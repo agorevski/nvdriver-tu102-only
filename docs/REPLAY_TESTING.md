@@ -708,8 +708,6 @@ The comparison does not validate GPU execution or memory contents.
   `diff` aligns a candidate with it step by step and gates on a baseline.
 - `captures/stock/*.jsonl`: raw stock recordings (evidence, category `[O]`). Not committed: they embed the GPU UUID. Re-record locally with `capture_stock.sh`.
 - `captures/golden/stock-620.73.04.json`, `controls.tsv`: normalised transcript and the control set.
-- `captures/golden/known-gaps.tsv`: controls the stock driver served that our 580-derived table does
-  not match. The offline test fails on a new entry and on a stale one.
 - `captures/baseline/*.json`: divergences of the candidate driver you accept, written locally by
   `replay_live.sh --update` or `replay_diff.py diff --update-baseline` (not committed).
   Ordinary comparisons report new and resolved divergences without rewriting the baseline;

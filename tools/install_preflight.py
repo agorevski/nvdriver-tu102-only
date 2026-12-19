@@ -204,8 +204,8 @@ def firmware_inventory(firmware_root, release):
                 for entry in entries:
                     if family == "nvidia" and entry.name in ("gsp", "sec2"):
                         # linux-firmware chipset layout, e.g.
-                        # nvidia/ga102/gsp/gsp-535.113.01.bin. Also inventory
-                        # the boot microcode emitted by extract_gsp_boot_ucode.py.
+                        # nvidia/tu102/gsp/gsp-535.113.01.bin, and its boot
+                        # microcode (bootloader/booter) next to it.
                         gsp_entries, state = directory_entries(entry)
                         visibility[entry.relative_to(firmware_root).as_posix()] = state
                         for firmware in gsp_entries:
