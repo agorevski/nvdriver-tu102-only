@@ -998,7 +998,7 @@ pub(crate) unsafe fn register_live_legacy_gpu(
 /// width outside the DMA API's 32..=64 range (the descriptor keeps its default).
 ///
 /// `bits` is the width `rmapi_node.c` recorded for the GPU: the probe's own value, or
-/// `nv_rs_uvm_dma_bits_for_boot0` (47 on GV100, 40 on the GV11B platform GPU).
+/// 47 when the probe recorded none.
 fn dma_addressable_limit_for_bits(bits: u32) -> Option<u64> {
     if !(32..=64).contains(&bits) {
         return None;

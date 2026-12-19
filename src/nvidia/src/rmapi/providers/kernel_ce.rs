@@ -142,8 +142,6 @@ impl CeMapping {
                     Some(Self::from_present_mask(0x0f, 0x03))
                 }
             }
-            // Tegra194 Xavier (GV11B, no NVLink): 2 shared GRCEs + 2 async CEs (0x0f).
-            0x150 => Some(Self::from_present_mask(0x0f, 0x03)),
             _ => None,
         }
     }
@@ -190,7 +188,6 @@ impl CeMapping {
     /// Architecture-aware CE topology decoder for [`REGISTERS`].
     ///
     /// - Volta (`0x140`, GV100): requires all 9 `PCE2LCE_CONFIG` + 2 `GRCE_CONFIG` words non-`0xbad`.
-    /// - Volta integrated (`0x150`, GV11B): reads the 4-PCE window and `GRCE_CONFIG(0..2)`.
     /// - Pascal (`0x130`): reads only the chip's physical PCE window (6 on GP100, 4 on
     ///   GP102/GP104/GP106, 3 on GP107/GP108) plus `GRCE_CONFIG(0..2)` so unimplemented
     ///   GV100 PCE registers returning `0xbadf10xx` do not discard Pascal CE state (#177).
@@ -212,7 +209,6 @@ impl CeMapping {
                 };
                 Self::decode_partial_pce(arch, values, pce_count, max_lce)
             }
-            0x150 => Self::decode_partial_pce(arch, values, 4, 4),
             _ => Self::from_registers(values),
         }
     }

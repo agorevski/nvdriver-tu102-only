@@ -139,18 +139,9 @@ impl GpuProperties {
         }
     }
 
-    /// Returns the streaming DMA address limit in bits (`40` for `GV11B`, `47` otherwise).
-    pub const fn dma_bits_for_arch(arch: u32) -> u8 {
-        match arch {
-            0x150 => 40,
-            _ => 47,
-        }
-    }
-
     /// Architecture-aware UVM parent-GPU properties (`uvm_maxwell.c`, `uvm_pascal.c`,
     /// `uvm_volta.c`): Pascal (`0x130`) supports replayable faults without scoped atomics,
-    /// Maxwell (`0x110`/`0x120`) supports neither, and Volta (`0x140` GV100, `0x150`
-    /// GV11B Xavier, or unknown `0`) keeps the 49-bit window. Blackwell2 (`0x1b0`,
+    /// Maxwell (`0x110`/`0x120`) supports neither, and Volta (`0x140` GV100, or unknown `0`) keeps the 49-bit window. Blackwell2 (`0x1b0`,
     /// GB202 and the other GB20x dies) uses the 57-bit MMU already in
     /// `mmu::Architecture::Blackwell` and `mmu_v3::NUM_VA_BITS`. Stock
     /// `uvm_hal_blackwell_arch_init_properties` (580.178.04) sets `max_channel_va`
@@ -181,7 +172,7 @@ impl GpuProperties {
                 props.scoped_atomics_supported = false;
                 props.replayable_faults_supported = true;
             }
-            0x140 | 0x150 => {}
+            0x140 => {}
             0x1b0 => {
                 props.va_bits = 57;
                 props.max_channel_va = 1 << 57;

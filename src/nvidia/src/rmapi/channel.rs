@@ -2127,8 +2127,6 @@ pub struct ChannelRequest<'a> {
     pub gpu: u32,
     /// Caller has admin / kernel privilege (`NVOS04_FLAGS_PRIVILEGED_CHANNEL`).
     pub admin: bool,
-    /// Integrated Volta (`GV11B`) permits unified system-memory USERD (`CLASS_SYSTEM` -> `SystemCoherent`).
-    pub allow_sysmem_userd: bool,
     /// Isolation id of the caller's channel ids (`pid`/process isolation key used by `owner_of`).
     pub owner: IsolationId,
     /// RM control file owner token passed to `Engine::userd_block_available` so Pascal BAR1
@@ -2694,7 +2692,6 @@ impl<A: RmAlloc> Table<A> {
     pub fn channel_alloc(
         &mut self,
         engine: &mut dyn Engine,
-        os: &mut dyn OsMemory,
         resolver: &dyn Resolver,
         owner_of: &dyn Fn(u32) -> Option<u64>,
         request: &mut ChannelRequest,
@@ -2937,100 +2934,60 @@ impl<A: RmAlloc> Table<A> {
         let userd_memory = word(request.params, 0x20);
         let userd_offset = quad(request.params, 0x40);
         let mut pascal_bar1_userd = false;
-        let (base, userd, userd_aperture, userd_memory, userd_pages, userd_sysmem) =
-            if userd_memory == 0 {
-                if matches!(request.class, CLASS_CHANNEL_MAXWELL | CLASS_CHANNEL_PASCAL) {
-                    let slot_off = u64::from(id) * (fifo::USERD_BYTES as u64);
-                    let (base, userd) = if request.class == CLASS_CHANNEL_PASCAL {
-                        match engine.pascal_userd_slot(request.gpu, id) {
-                            Ok(Some(slot)) => {
-                                pascal_bar1_userd = true;
-                                slot
-                            }
-                            Ok(None) => (slot_off, slot_off),
-                            Err(error) => {
-                                cleanup_rm_group(self, engine);
-                                return error;
-                            }
+        let (base, userd, userd_aperture, userd_memory, userd_pages) = if userd_memory == 0 {
+            if matches!(request.class, CLASS_CHANNEL_MAXWELL | CLASS_CHANNEL_PASCAL) {
+                let slot_off = u64::from(id) * (fifo::USERD_BYTES as u64);
+                let (base, userd) = if request.class == CLASS_CHANNEL_PASCAL {
+                    match engine.pascal_userd_slot(request.gpu, id) {
+                        Ok(Some(slot)) => {
+                            pascal_bar1_userd = true;
+                            slot
                         }
-                    } else {
-                        (slot_off, slot_off)
-                    };
-                    (base, userd, Aperture::Video, 0, 0, None)
+                        Ok(None) => (slot_off, slot_off),
+                        Err(error) => {
+                            cleanup_rm_group(self, engine);
+                            return error;
+                        }
+                    }
                 } else {
+                    (slot_off, slot_off)
+                };
+                (base, userd, Aperture::Video, 0, 0)
+            } else {
+                cleanup_rm_group(self, engine);
+                return status::NOT_SUPPORTED;
+            }
+        } else {
+            let Some(memory) = resolver.memory(request.client, userd_memory) else {
+                cleanup_rm_group(self, engine);
+                return status::OBJECT_NOT_FOUND;
+            };
+            let in_bounds = userd_offset
+                .checked_add(fifo::USERD_BYTES as u64)
+                .is_some_and(|end| end <= memory.size);
+            match memory.backing {
+                Backing::Video {
+                    offset: base,
+                    scatter_id: 0,
+                    ..
+                } => {
+                    let Some(addr) = base.checked_add(userd_offset) else {
+                        cleanup_rm_group(self, engine);
+                        return status::INVALID_ADDRESS;
+                    };
+                    if !in_bounds {
+                        cleanup_rm_group(self, engine);
+                        return status::INVALID_ARGUMENT;
+                    }
+                    (base, addr & !0x1ff, Aperture::Video, memory.handle, 0)
+                }
+                _ => {
                     cleanup_rm_group(self, engine);
+                    // USERD in system memory or non-contiguous video memory is not supported.
                     return status::NOT_SUPPORTED;
                 }
-            } else {
-                let Some(memory) = resolver.memory(request.client, userd_memory) else {
-                    cleanup_rm_group(self, engine);
-                    return status::OBJECT_NOT_FOUND;
-                };
-                let slot_offset = userd_offset & !0x1ff;
-                let in_bounds = userd_offset
-                    .checked_add(fifo::USERD_BYTES as u64)
-                    .is_some_and(|end| end <= memory.size);
-                match memory.backing {
-                    Backing::Video {
-                        offset: base,
-                        scatter_id: 0,
-                        ..
-                    } => {
-                        let Some(addr) = base.checked_add(userd_offset) else {
-                            cleanup_rm_group(self, engine);
-                            return status::INVALID_ADDRESS;
-                        };
-                        if !in_bounds {
-                            cleanup_rm_group(self, engine);
-                            return status::INVALID_ARGUMENT;
-                        }
-                        (base, addr & !0x1ff, Aperture::Video, memory.handle, 0, None)
-                    }
-                    Backing::System {
-                        pages,
-                        kernel_mapped,
-                        ..
-                    } if request.allow_sysmem_userd => {
-                        if !in_bounds {
-                            cleanup_rm_group(self, engine);
-                            return status::INVALID_ARGUMENT;
-                        }
-                        let page_dma = match os.page_dma(request.gpu, pages, slot_offset >> 12) {
-                            Ok(dma) => dma,
-                            Err(status) => {
-                                cleanup_rm_group(self, engine);
-                                return status;
-                            }
-                        };
-                        if page_dma & 0xfff != 0 {
-                            cleanup_rm_group(self, engine);
-                            return status::INVALID_ADDRESS;
-                        }
-                        let Some(addr) = page_dma.checked_add(slot_offset & 0xfff) else {
-                            cleanup_rm_group(self, engine);
-                            return status::INVALID_ADDRESS;
-                        };
-                        (
-                            0,
-                            addr,
-                            Aperture::SystemCoherent,
-                            memory.handle,
-                            pages,
-                            Some(SysmemUserd {
-                                pages,
-                                offset: slot_offset,
-                                size: memory.size,
-                                kernel_mapped,
-                            }),
-                        )
-                    }
-                    _ => {
-                        cleanup_rm_group(self, engine);
-                        // USERD in system memory (except GV11B unified sysmem) or non-contiguous video memory is not supported.
-                        return status::NOT_SUPPORTED;
-                    }
-                }
-            };
+            }
+        };
         if pascal_bar1_userd
             && !self.channels.iter().flatten().any(|channel| {
                 channel.gpu == request.gpu && channel.id / CHID_BLOCK == id / CHID_BLOCK
@@ -3084,7 +3041,6 @@ impl<A: RmAlloc> Table<A> {
             .map_or(0, |group| group.subcontexts);
         let built = self.build_channel(
             engine,
-            os,
             resolver,
             &Physical {
                 client: request.client,
@@ -3102,7 +3058,6 @@ impl<A: RmAlloc> Table<A> {
                 legacy,
                 userd,
                 userd_aperture,
-                userd_sysmem,
                 userd_words,
                 acquire_timeout: flags & CHANNEL_FLAG_ACQUIRE_TIMEOUT != 0,
                 privileged: request.admin,
@@ -3222,7 +3177,6 @@ impl<A: RmAlloc> Table<A> {
     fn build_channel(
         &mut self,
         engine: &mut dyn Engine,
-        os: &mut dyn OsMemory,
         resolver: &dyn Resolver,
         physical: &Physical,
     ) -> Result<Option<usize>, NvStatus> {
@@ -3317,23 +3271,9 @@ impl<A: RmAlloc> Table<A> {
         if result != status::OK {
             return Err(result);
         }
-        // `_nv040419rm`: never skipped for USERD in video memory; integrated sysmem USERD has no
-        // BAR2 window so zero its slot via the kernel mapping before scheduling.
+        // `_nv040419rm`: never skipped for USERD in video memory.
         if physical.userd_aperture == Aperture::Video {
             let result = engine.userd_clear(gpu, physical.userd, fifo::USERD_BYTES as u32);
-            if result != status::OK {
-                return Err(result);
-            }
-        } else if let Some(sysmem) = physical.userd_sysmem {
-            static ZERO_USERD: [u8; fifo::USERD_BYTES] = [0u8; fifo::USERD_BYTES];
-            let temp_map = !sysmem.kernel_mapped;
-            if temp_map {
-                os.kernel_map(gpu, sysmem.pages, sysmem.size)?;
-            }
-            let result = os.kernel_write(gpu, sysmem.pages, sysmem.offset, &ZERO_USERD);
-            if temp_map {
-                os.kernel_unmap(gpu, sysmem.pages);
-            }
             if result != status::OK {
                 return Err(result);
             }
@@ -5864,14 +5804,6 @@ fn apply(engine: &mut dyn Engine, gpu: u32, instance: Instance, op: Op) -> NvSta
 }
 
 /// Inputs of the physical channel construction.
-#[derive(Clone, Copy)]
-struct SysmemUserd {
-    pages: OsToken,
-    offset: u64,
-    size: u64,
-    kernel_mapped: bool,
-}
-
 struct Physical<'a> {
     client: u32,
     group: &'a Group,
@@ -5889,7 +5821,6 @@ struct Physical<'a> {
     legacy: bool,
     userd: u64,
     userd_aperture: Aperture,
-    userd_sysmem: Option<SysmemUserd>,
     userd_words: [u32; 2],
     acquire_timeout: bool,
     privileged: bool,

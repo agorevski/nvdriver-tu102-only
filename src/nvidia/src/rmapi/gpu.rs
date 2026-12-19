@@ -3163,9 +3163,7 @@ impl GpuFacts {
         if !self.swept {
             return Some(Stage::Constructed);
         }
-        let fuse = self
-            .display_fuse
-            .or_else(|| self.is_gv11b().then_some(DisplayFuse { jtag: 0, fuse: 1 }))?;
+        let fuse = self.display_fuse?;
         Some(match self.ce {
             CeState::Loaded(mapping) => kernel_ce::stage(fuse, &mapping),
             // With the mapping unknown the class list is taken as unaffected, which holds
@@ -3302,9 +3300,9 @@ impl GpuFacts {
             fallback.default_mw
         };
     }
-    /// Any pre-GSP GPU (Maxwell GM10x/GM20x, Pascal GP100..GP108, Volta GV100, Xavier GV11B).
+    /// Any pre-GSP GPU (Maxwell GM10x/GM20x, Pascal GP100..GP108, Volta GV100).
     pub fn is_pre_gsp(&self) -> bool {
-        matches!(self.arch()[0], 0x110 | 0x120 | 0x130 | 0x140) || self.is_gv11b()
+        matches!(self.arch()[0], 0x110 | 0x120 | 0x130 | 0x140)
     }
     /// An Ampere GA10x GPU (GA102..GA107), driven through GSP-RM.
     pub fn is_ga10x(&self) -> bool {
@@ -3365,15 +3363,6 @@ impl GpuFacts {
         } else {
             0x0
         }
-    }
-    /// Tegra194 Xavier integrated Volta GPU (`GV11B`, `0x150:0xb` / `0x15b`).
-    pub fn is_gv11b(&self) -> bool {
-        let [architecture, implementation, _] = self.arch();
-        (architecture, implementation) == (0x150, 0xb)
-    }
-    /// Discrete (`GV100`) or integrated Xavier (`GV11B`) Volta GPU.
-    pub fn is_volta(&self) -> bool {
-        self.is_gv100() || self.is_gv11b()
     }
     /// P8/P0 cutoff on the live GPC clock (kHz). The 555 MHz value is the
     /// 7.5 MHz NAFLL step at NDIV 74 (the GP100/GV100 P8 low-power ceiling).
@@ -3674,8 +3663,6 @@ pub fn gpu_name_string(gpu: &GpuFacts, params: &mut [u8]) -> NvStatus {
             0x130 => b"Tesla P100",
             0x131..=0x13f => b"NVIDIA Pascal GP10x",
             0x140..=0x14f => b"Tesla V100",
-            0x15b => b"NVIDIA Jetson AGX Xavier (GV11B)",
-            0x150..=0x15f => b"NVIDIA Volta Integrated GPU",
             0x160..=0x16f => b"NVIDIA Turing GPU",
             0x170 => b"NVIDIA A100",
             0x171..=0x17f => b"NVIDIA Ampere GA10x",
@@ -3730,8 +3717,6 @@ pub fn gpu_short_name_string(gpu: &GpuFacts, params: &mut [u8]) -> NvStatus {
         0x132 if gpu.pci_device_id >> 16 == 0x1b06 => b"GP102-A",
         0x131..=0x13f => b"GP10x",
         0x140..=0x14f => b"GV100GL-A",
-        0x15b => b"GV11B",
-        0x150..=0x15f => b"GV11x",
         0x160..=0x16f => b"TU10x",
         0x170 => b"GA100",
         0x171..=0x17f => b"GA10x",
@@ -4815,12 +4800,11 @@ pub fn gpu_gid_info(gpu_id: u32, gpu: &GpuFacts, params: &mut [u8]) -> NvStatus 
 /// Returns `(sms_per_tpc, sm_version)` for pre-GSP architectures (Maxwell/Pascal/Volta).
 pub const fn gr_arch_sm_params(arch: [u32; 3]) -> (u32, u32) {
     match (arch[0], arch[1]) {
-        (0x110, _) => (1, 0x500),   // GM10x (SM 5.0)
-        (0x120, _) => (1, 0x502),   // GM20x (SM 5.2)
-        (0x130, 0) => (1, 0x600),   // GP100 (SM 6.0)
-        (0x130, _) => (1, 0x601),   // GP102..GP108 (SM 6.1)
-        (0x150, 0xb) => (2, 0x702), // GV11B (Xavier, SM 7.2)
-        _ => (2, 0x700),            // GV100 (SM 7.0)
+        (0x110, _) => (1, 0x500), // GM10x (SM 5.0)
+        (0x120, _) => (1, 0x502), // GM20x (SM 5.2)
+        (0x130, 0) => (1, 0x600), // GP100 (SM 6.0)
+        (0x130, _) => (1, 0x601), // GP102..GP108 (SM 6.1)
+        _ => (2, 0x700),          // GV100 (SM 7.0)
     }
 }
 
@@ -5186,37 +5170,6 @@ pub fn ce_all_caps_for_arch(
                             }
                         }
                     }
-                };
-                if 2 * lce + 1 < params.len() {
-                    params[2 * lce] = (cap & 0xff) as u8;
-                    params[2 * lce + 1] = (cap >> 8) as u8;
-                }
-            }
-            if params.len() >= 0x84 {
-                params[0x80] = present as u8;
-            }
-            status::OK
-        }
-        0x150 => {
-            clear(params);
-            let mut present = (!mapping.stubbed()) & 0x0f;
-            if present == 0 {
-                present = 0x0f;
-            }
-            for lce in 0..4usize {
-                if (present >> lce) & 1 == 0 {
-                    continue;
-                }
-                let cap: u16 = match lce {
-                    0 | 1 => {
-                        if mapping.grce_shared(lce) {
-                            0x01e3
-                        } else {
-                            0x01e1
-                        }
-                    }
-                    2 => 0x03e4,
-                    _ => 0x03e8,
                 };
                 if 2 * lce + 1 < params.len() {
                     params[2 * lce] = (cap & 0xff) as u8;
@@ -10405,10 +10358,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             Ok(device) => device,
             Err(status) => return status,
         };
-        let allow_sysmem_userd = self
-            .gpus
-            .facts_mut(device.gpu_id)
-            .is_some_and(|facts| facts.is_gv11b());
         let parent_is_group = self
             .classes
             .find(object.client, object.parent)
@@ -10424,7 +10373,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         let owner = (scope.isolation_of)(object.client).unwrap_or(scope.caller.owner);
         let result = classes.channels.channel_alloc(
             &mut *self.engine,
-            &mut *self.os,
             &view,
             scope.isolation_of,
             &mut channel::ChannelRequest {
@@ -10436,7 +10384,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 va_mode: device.va_mode,
                 gpu: device.gpu_id,
                 admin: scope.caller.admin,
-                allow_sysmem_userd,
                 owner: channel::IsolationId(owner),
                 userd_owner: channel::UserdFileOwner(scope.caller.owner),
                 params,

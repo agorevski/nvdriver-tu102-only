@@ -4381,7 +4381,7 @@ pub unsafe extern "C" fn nv_rs_device_name(
 /// REVISION (0) and OEM_REVISION (1) and formats them only when the control returns `NV_OK`;
 /// this asks `nvml_ctrl::bios_info_v2_entry`, the per-entry rule of the native `0x20800810`
 /// handler, for the same two indices. Only for the native PROM-backed chips (Maxwell, Pascal,
-/// GV100): GSP-RM GPUs route the control to GSP-RM and GV11B has no PROM, so those keep the
+/// GV100): GSP-RM GPUs route the control to GSP-RM, so those keep the
 /// unknown string.
 ///
 /// Returns 1 with both words stored, 0 when there is nothing to print, or a negative errno.
@@ -4404,7 +4404,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_vbios_version(
             return 0;
         };
         // Before activation has tried the PROM read, the facts hold the registration seed.
-        if !facts.is_pre_gsp() || facts.is_gv11b() || !facts.bios_version_read {
+        if !facts.is_pre_gsp() || !facts.bios_version_read {
             return 0;
         }
         let entry = |index| {
@@ -7334,11 +7334,6 @@ pub unsafe extern "C" fn nv_rs_gpu_nice_drm_master(
     }
 }
 
-/// Returns the DMA addressable bit width derived from `NV_PMC_BOOT_0` for `rmapi_node.c`.
-#[unsafe(no_mangle)]
-pub extern "C" fn nv_rs_uvm_dma_bits_for_boot0(boot0: u32) -> u8 {
-    nv_rs_core::uvm::va_space::GpuProperties::dma_bits_for_arch((boot0 >> 20) & 0x1f0)
-}
 
 /// Where one `(h_client, h_memory, offset, size)` entry of `NV_ESC_EXPORT_TO_DMABUF_FD (0xd9)`
 /// lives: its GPU, the owner of its client, and how many BAR1 ranges it took.
