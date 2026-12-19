@@ -169,22 +169,16 @@ pub extern "C" fn nv_rs_gpu_pm_suspend_cleanup(gpu_id: u32, removing: bool) -> i
     ga10x_err
 }
 
-/// Returns `true` when `boot_id` identifies a GSP-RM architecture.
+/// Returns `true` when `boot_id` identifies a supported (Turing) GSP-RM architecture.
 pub const fn is_gsp_rm_arch(boot_id: &BootId) -> bool {
-    match boot_id.arch_family() {
-        Some(family) => family.uses_gsp_rm(),
-        None => false,
-    }
+    boot_id.arch_family().is_some()
 }
 
 /// First open of a GSP-RM GPU: a TU10x boots through the split-RM runtime (`ga10x*.rs` +
 /// `gsp_route.rs`) with FWSEC-FRTS and the SEC2 Booter; any other family is refused.
 #[inline(never)]
 pub fn boot_gsp_rm(lease: &crate::gpu::GpuLease, boot_id: BootId, level: u32) -> Result<(), i32> {
-    let family = boot_id.arch_family().ok_or(-95)?;
-    if !family.uses_gsp_rm() {
-        return Err(-95);
-    }
+    boot_id.arch_family().ok_or(-95)?;
     let fw_family = GspFirmwareChipFamily::from_boot_id(&boot_id);
     if fw_family != GspFirmwareChipFamily::Tu10x {
         return Err(-95);

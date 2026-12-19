@@ -601,14 +601,6 @@ fn legacy_train_pair_reaches_hs_and_runs_post_hs_steps() {
 }
 
 #[test]
-fn tu102_pass_is_opt_in_and_turing_gsp_only() {
-    assert!(!seq::pass_enabled(false, ArchFamily::Turing, true));
-    assert!(!seq::pass_enabled(true, ArchFamily::Ampere, true));
-    assert!(!seq::pass_enabled(true, ArchFamily::Turing, false));
-    assert!(seq::pass_enabled(true, ArchFamily::Turing, true));
-}
-
-#[test]
 fn trained_pair_publishes_connected_links_and_caps_from_that_state() {
     let (mut fa, mut fb) = paired_fakes();
     let mut la = links([0xa0, 0xa1], 0x11);

@@ -38,23 +38,15 @@ pub enum RuntimeBar1Window {
     /// but no identity window was established (failed map or not yet brought up).
     /// Must not fall back to the raw PCI BAR1 aperture.
     Unmapped,
-    /// Legacy pre-Volta aperture with no runtime-managed BAR1 identity table:
-    /// uses the raw PCI BAR1 base and size.
-    LegacyAperture,
 }
 
 /// Resolves the physical `(bar1_phys_base, bar1_mapped_bytes)` window for the
 /// modeset VRAM allocator and BAR1 query paths.
 ///
-/// Keeps a failed or unestablished runtime identity map (`RuntimeBar1Window::Unmapped`)
-/// distinct from a valid legacy aperture (`RuntimeBar1Window::LegacyAperture`) so
-/// BAR1-mappable allocations and queries fail closed (`bar1_mapped == 0`) until a
-/// runtime BAR1 window is verified.
-pub const fn resolve_modeset_bar1_window(
-    pci_bar1: u64,
-    pci_bar1_size: u64,
-    runtime: RuntimeBar1Window,
-) -> (u64, u64) {
+/// A failed or unestablished runtime identity map (`RuntimeBar1Window::Unmapped`) never
+/// falls back to the raw PCI BAR1 aperture, so BAR1-mappable allocations and queries fail
+/// closed (`bar1_mapped == 0`) until a runtime BAR1 window is verified.
+pub const fn resolve_modeset_bar1_window(pci_bar1: u64, runtime: RuntimeBar1Window) -> (u64, u64) {
     match runtime {
         RuntimeBar1Window::Mapped { base, bytes } => {
             if pci_bar1 == 0 || bytes == 0 {
@@ -66,13 +58,6 @@ pub const fn resolve_modeset_bar1_window(
             }
         }
         RuntimeBar1Window::Unmapped => (pci_bar1, 0),
-        RuntimeBar1Window::LegacyAperture => {
-            if pci_bar1 == 0 {
-                (0, 0)
-            } else {
-                (pci_bar1, pci_bar1_size)
-            }
-        }
     }
 }
 

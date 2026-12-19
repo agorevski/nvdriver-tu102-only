@@ -4643,26 +4643,6 @@ fn pascal_system_wide_atomics_succeeds_while_volta_and_maxwell_return_not_suppor
     }
 }
 
-#[test]
-fn gv11b_dma_bits_and_volta_properties() {
-    assert_eq!(GpuProperties::dma_bits_for_arch(0x150), 40);
-    assert_eq!(GpuProperties::dma_bits_for_arch(0x140), 47);
-    assert_eq!(
-        GpuProperties::dma_bits_for_arch((0x15b0_00a2u32 >> 20) & 0x1f0),
-        40
-    );
-    assert_eq!(
-        GpuProperties::dma_bits_for_arch((0x1400_00a1u32 >> 20) & 0x1f0),
-        47
-    );
-
-    let props = GpuProperties::for_arch(0, UUID_A, 0x150);
-    assert_eq!(props.va_bits, 49);
-    assert_eq!(props.max_channel_va, 1 << 40);
-    assert!(props.scoped_atomics_supported);
-    assert!(props.replayable_faults_supported);
-}
-
 /// GB202 (`NV2080_CTRL_MC_ARCH_INFO` architecture `0x1b0`, implementation 2)
 /// reports the 57-bit MMU v3 VA and the Blackwell channel limit `1 << 57`. Ampere stays on the Volta window.
 #[test]

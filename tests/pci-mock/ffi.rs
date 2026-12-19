@@ -12,7 +12,7 @@ use nv_rs_abi::NvStatus;
 use nv_rs_core::{
     fifo::deadline::{self, Mode, Program},
     gpu::{
-        gv100::load::access::PciAddress,
+        component_manifest::PciAddress,
         timer::{self as ptimer, interrupt::Kind},
         RuntimeVariant,
     },

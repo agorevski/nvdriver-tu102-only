@@ -338,8 +338,7 @@ VERIFY_RS = r"""use std::num::NonZeroU64;
 use nv_rs_core::gpu::{
     capability_contract::{Activation, Capability, Qualification},
     chip_arch::BootId,
-    component_manifest::{Candidate, DeviceScope, Error, Firmware, Manifest, Policy},
-    gv100::load::access::PciAddress,
+    component_manifest::{Candidate, DeviceScope, Error, Firmware, Manifest, PciAddress, Policy},
 };
 include!("contracts.rs");
 fn main() {

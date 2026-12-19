@@ -1,11 +1,10 @@
-//! Multi-architecture Display (`OBJDISP` / `NVDISP`) class hierarchy and fuse
-//! detection for NVIDIA 580.178.04 (Kepler GK10x through Blackwell GB20x).
+//! TU102 Display (`OBJDISP` / `NVDISP`) class hierarchy and fuse detection for
+//! NVIDIA 580.178.04.
 //!
-//! Headless datacenter GPUs (e.g. Tesla V100-SXM2 `0000:b3:00.0`, A100, H100,
-//! B200) report `display_present() == false` via `NV_FUSE_STATUS_OPT_DISPLAY`
-//! (`0x21c04`) and `0x1373a0`, while display-enabled SKUs instantiate the
-//! per-architecture `NV*70` display class and channel classes below.
-use crate::gpu::chip_arch::{kepler_class_set, ArchFamily, KeplerClassSet};
+//! Headless SKUs report `display_present() == false` via `NV_FUSE_STATUS_OPT_DISPLAY`
+//! (`0x21c04`) and `0x1373a0`, while display-enabled SKUs instantiate the `NVC570`
+//! display class and channel classes below.
+use crate::gpu::chip_arch::ArchFamily;
 
 #[path = "display_channels.rs"]
 pub mod display_channels;
@@ -53,305 +52,36 @@ pub struct DisplayProfile {
     pub is_nvdisplay: bool,
 }
 
-/// Existing display class layouts, selected independently of the rest of
-/// the GPU architecture. A matching layout is not proof of MMIO, fuse or
-/// display-engine compatibility.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DisplayLayout {
-    /// Earlier Kepler layout (EVO display class `0x9170`, base `0x917c`).
-    ///
-    /// The NVIDIA 470.256.02 oracle selects the display class with
-    /// `_nv028841rm`, which indexes a table at `0x1ed8664` whose class column
-    /// lists `0x9170` first and then the EVO families in generation order.
-    /// NVIDIA's published display-class table assigns DISP021X (`0x9170`) to
-    /// GK104, GK106, and GK107.
-    Evo9170,
-    /// Later Kepler layout (EVO display class `0x9270`, base `0x927c`).
-    ///
-    /// NVIDIA's published display-class table assigns DISP022X (`0x9270`) to
-    /// GK110, GK208B, and GK208.
-    Evo9270,
-    Evo9470,
-    Evo9570,
-    Evo9870,
-    NvC370,
-    NvC570,
-    NvC670,
-    NvC770,
-    NvC970,
-    NvCa70,
-    Evo9770,
-    NvCb70,
-}
-
-impl DisplayLayout {
-    pub const fn for_family(family: ArchFamily) -> Self {
-        match family {
-            ArchFamily::Kepler => Self::Evo9170,
-            ArchFamily::Maxwell1 => Self::Evo9470,
-            ArchFamily::Maxwell2 => Self::Evo9570,
-            ArchFamily::Pascal => Self::Evo9870,
-            ArchFamily::Volta => Self::NvC370,
-            ArchFamily::Turing => Self::NvC570,
-            ArchFamily::Ampere => Self::NvC670,
-            ArchFamily::Ada | ArchFamily::Hopper => Self::NvC770,
-            ArchFamily::Blackwell1 => Self::NvC970,
-            ArchFamily::Blackwell2 | ArchFamily::Rubin => Self::NvCa70,
-        }
-    }
-
-    pub const fn for_chip(family: ArchFamily, boot42_arch: u32, boot42_impl: u32) -> Self {
-        match (family, boot42_impl) {
-            (ArchFamily::Kepler, implementation) => {
-                match kepler_class_set(boot42_arch, implementation) {
-                    KeplerClassSet::GenerationA => Self::Evo9170,
-                    KeplerClassSet::GenerationB
-                    | KeplerClassSet::GenerationBWithGenerationAChannel => Self::Evo9270,
-                }
-            }
-            (ArchFamily::Pascal, 0) => Self::Evo9770,
-            (ArchFamily::Blackwell2, 0xb) => Self::NvCb70,
-            _ => Self::for_family(family),
-        }
-    }
-}
-
 impl DisplayProfile {
-    /// Returns the existing baseline class layout for this family.
+    /// TU102 `NVC570_DISPLAY` (`NvDisplay` v04) class layout.
     pub const fn for_family(family: ArchFamily) -> Self {
-        Self::for_layout(family, DisplayLayout::for_family(family))
-    }
-
-    /// Preserve the exact per-chip Kepler, GP100, and GB20B exceptions.
-    pub const fn for_chip(family: ArchFamily, boot42_arch: u32, boot42_impl: u32) -> Self {
-        Self::for_layout(
+        Self {
             family,
-            DisplayLayout::for_chip(family, boot42_arch, boot42_impl),
-        )
+            disp_class: 0xc570,
+            sf_user_class: 0xc371,
+            capabilities_class: 0xc573,
+            core_channel_class: 0xc57d,
+            window_channel_class: 0xc57e,
+            window_imm_channel_class: 0xc57b,
+            cursor_channel_class: 0xc57a,
+            overlay_channel_class: 0,
+            max_heads: 4,
+            max_sors: 4,
+            max_windows: 8,
+            is_nvdisplay: true,
+        }
     }
 
-    /// Reuse an independently reviewed layout without relabeling the GPU
-    /// family or enabling a previously absent display engine.
-    pub const fn for_layout(family: ArchFamily, layout: DisplayLayout) -> Self {
-        match layout {
-            DisplayLayout::Evo9170 => Self {
-                family,
-                disp_class: 0x9170,
-                sf_user_class: 0x9171,
-                capabilities_class: 0,
-                core_channel_class: 0x917d,
-                window_channel_class: 0x917c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::Evo9270 => Self {
-                family,
-                disp_class: 0x9270,
-                sf_user_class: 0x9271,
-                capabilities_class: 0,
-                core_channel_class: 0x927d,
-                window_channel_class: 0x927c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::Evo9470 => Self {
-                family,
-                disp_class: 0x9470,
-                sf_user_class: 0x9471,
-                capabilities_class: 0,
-                core_channel_class: 0x947d,
-                window_channel_class: 0x927c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::Evo9570 => Self {
-                family,
-                disp_class: 0x9570,
-                sf_user_class: 0x9571,
-                capabilities_class: 0,
-                core_channel_class: 0x957d,
-                window_channel_class: 0x927c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::Evo9870 => Self {
-                family,
-                disp_class: 0x9870,
-                sf_user_class: 0x9571,
-                capabilities_class: 0,
-                core_channel_class: 0x987d,
-                window_channel_class: 0x927c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::NvC370 => Self {
-                family,
-                disp_class: 0xc370,
-                sf_user_class: 0xc371,
-                capabilities_class: 0xc373,
-                core_channel_class: 0xc37d,
-                window_channel_class: 0xc37e,
-                window_imm_channel_class: 0xc37b,
-                cursor_channel_class: 0xc37a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::NvC570 => Self {
-                family,
-                disp_class: 0xc570,
-                sf_user_class: 0xc371,
-                capabilities_class: 0xc573,
-                core_channel_class: 0xc57d,
-                window_channel_class: 0xc57e,
-                window_imm_channel_class: 0xc57b,
-                cursor_channel_class: 0xc57a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::NvC670 => Self {
-                family,
-                disp_class: 0xc670,
-                sf_user_class: 0xc671,
-                capabilities_class: 0xc673,
-                core_channel_class: 0xc67d,
-                window_channel_class: 0xc67e,
-                window_imm_channel_class: 0xc67b,
-                cursor_channel_class: 0xc67a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::NvC770 => Self {
-                family,
-                disp_class: 0xc770,
-                sf_user_class: 0xc771,
-                capabilities_class: 0xc773,
-                core_channel_class: 0xc77d,
-                window_channel_class: 0xc67e,
-                window_imm_channel_class: 0xc67b,
-                cursor_channel_class: 0xc67a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::NvC970 => Self {
-                family,
-                disp_class: 0xc970,
-                sf_user_class: 0xc971,
-                capabilities_class: 0xc973,
-                core_channel_class: 0xc97d,
-                window_channel_class: 0xc97e,
-                window_imm_channel_class: 0xc97b,
-                cursor_channel_class: 0xc97a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::NvCa70 => Self {
-                family,
-                disp_class: 0xca70,
-                sf_user_class: 0xca71,
-                capabilities_class: 0xca73,
-                core_channel_class: 0xca7d,
-                window_channel_class: 0xca7e,
-                window_imm_channel_class: 0xca7b,
-                cursor_channel_class: 0xca7a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-            DisplayLayout::Evo9770 => Self {
-                family,
-                disp_class: 0x9770,
-                sf_user_class: 0x9571,
-                capabilities_class: 0,
-                core_channel_class: 0x977d,
-                window_channel_class: 0x927c,
-                window_imm_channel_class: 0x917b,
-                cursor_channel_class: 0x917a,
-                overlay_channel_class: 0x917e,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 0,
-                is_nvdisplay: false,
-            },
-            DisplayLayout::NvCb70 => Self {
-                family,
-                disp_class: 0xcb70,
-                sf_user_class: 0xcb71,
-                capabilities_class: 0xcb73,
-                core_channel_class: 0xcb7d,
-                window_channel_class: 0xcb7e,
-                window_imm_channel_class: 0xcb7b,
-                cursor_channel_class: 0xcb7a,
-                overlay_channel_class: 0,
-                max_heads: 4,
-                max_sors: 4,
-                max_windows: 8,
-                is_nvdisplay: true,
-            },
-        }
+    /// The class layout of the chip `(boot42_arch, boot42_impl)` of `family`.
+    pub const fn for_chip(family: ArchFamily, _boot42_arch: u32, _boot42_impl: u32) -> Self {
+        Self::for_family(family)
     }
 
     /// Returns the BAR0 offset of `NV_FUSE_STATUS_OPT_DISPLAY` for `family`:
     /// `0x21c04` on Maxwell–Turing (`_nv030374rm`) and `0x820c04` on Ampere+ (`_nv030373rm`).
     pub const fn opt_display_fuse_reg(family: ArchFamily) -> u32 {
         match family {
-            ArchFamily::Kepler => {
-                // The 470 evidence does not establish a Kepler display-fuse
-                // register.  Zero means that no probe is authorized.
-                0
-            }
-            ArchFamily::Maxwell1
-            | ArchFamily::Maxwell2
-            | ArchFamily::Pascal
-            | ArchFamily::Volta
-            | ArchFamily::Turing => REG_FUSE_STATUS_OPT_DISPLAY,
-            ArchFamily::Ampere
-            | ArchFamily::Ada
-            | ArchFamily::Hopper
-            | ArchFamily::Blackwell1
-            | ArchFamily::Blackwell2
-            | ArchFamily::Rubin => REG_FUSE_STATUS_OPT_DISPLAY_GA100,
+            ArchFamily::Turing => REG_FUSE_STATUS_OPT_DISPLAY,
         }
     }
 
@@ -490,160 +220,17 @@ pub struct MediaEngineProfile {
     pub ofa_class: Option<u32>,
 }
 
-/// Independent media class metadata, not a report of physically present engines.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MediaLayout {
-    /// Kepler GK10x/GK11x (NVDEC `0xa0b0`, NVENC `0xa0b7`).
-    ///
-    /// Read out of the NVIDIA 470.256.02 oracle: `_nv011384rm` names
-    /// `0xa0b0` (NVDEC) and `_nv031254rm` names `0xa0b7` (NVENC) for the
-    /// `0xa0` chip instance.
-    Gk10x,
-    Gm10x,
-    Gm20x,
-    Gp100,
-    Gp10x,
-    Gv100,
-    Tu10x,
-    Ga100,
-    Ga10x,
-    Ad10x,
-    Gh100,
-    Gb10x,
-    Gb20x,
-    Gb20b,
-}
-
-impl MediaLayout {
-    pub const fn for_chip(family: ArchFamily, boot42_impl: u32) -> Self {
-        match (family, boot42_impl) {
-            (ArchFamily::Kepler, _) => Self::Gk10x,
-            (ArchFamily::Maxwell1, _) => Self::Gm10x,
-            (ArchFamily::Maxwell2, _) => Self::Gm20x,
-            (ArchFamily::Pascal, 0) => Self::Gp100,
-            (ArchFamily::Pascal, _) => Self::Gp10x,
-            (ArchFamily::Volta, _) => Self::Gv100,
-            (ArchFamily::Turing, _) => Self::Tu10x,
-            (ArchFamily::Ampere, 0) => Self::Ga100,
-            (ArchFamily::Ampere, _) => Self::Ga10x,
-            (ArchFamily::Ada, _) => Self::Ad10x,
-            (ArchFamily::Hopper, _) => Self::Gh100,
-            (ArchFamily::Blackwell1, _) => Self::Gb10x,
-            (ArchFamily::Blackwell2, boot42_impl) if boot42_impl < 0xb => Self::Gb20x,
-            (ArchFamily::Blackwell2 | ArchFamily::Rubin, _) => Self::Gb20b,
-        }
-    }
-}
-
 impl MediaEngineProfile {
-    pub const fn for_chip(family: ArchFamily, boot42_impl: u32) -> Self {
-        Self::for_layout(family, MediaLayout::for_chip(family, boot42_impl))
-    }
-
-    /// Select class metadata only; presence and firmware qualification
-    /// remain with the existing engine-admission path.
-    pub const fn for_layout(family: ArchFamily, layout: MediaLayout) -> Self {
-        match layout {
-            MediaLayout::Gk10x => Self {
-                family,
-                nvdec_class: 0xa0b0,
-                nvenc_class: Some(0xa0b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Gm10x => Self {
-                family,
-                nvdec_class: 0xb0b0,
-                nvenc_class: Some(0xc0b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Gm20x => Self {
-                family,
-                nvdec_class: 0xb6b0,
-                nvenc_class: Some(0xd0b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Gp100 => Self {
-                family,
-                nvdec_class: 0xc1b0,
-                nvenc_class: Some(0xc1b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Gp10x => Self {
-                family,
-                nvdec_class: 0xc2b0,
-                nvenc_class: Some(0xc2b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Gv100 => Self {
-                family,
-                nvdec_class: 0xc3b0,
-                nvenc_class: Some(0xc3b7),
-                nvjpg_class: None,
-                ofa_class: None,
-            },
-            MediaLayout::Tu10x => Self {
-                family,
-                nvdec_class: 0xc4b0,
-                nvenc_class: Some(0xc4b7),
-                nvjpg_class: Some(0xc4d1),
-                ofa_class: Some(0xc6fa),
-            },
-            MediaLayout::Ga100 => Self {
-                family,
-                nvdec_class: 0xc6b0,
-                nvenc_class: None,
-                nvjpg_class: Some(0xc4d1),
-                ofa_class: Some(0xc6fa),
-            },
-            MediaLayout::Ga10x => Self {
-                family,
-                nvdec_class: 0xc7b0,
-                nvenc_class: Some(0xc7b7),
-                nvjpg_class: None,
-                ofa_class: Some(0xc7fa),
-            },
-            MediaLayout::Ad10x => Self {
-                family,
-                nvdec_class: 0xc9b0,
-                nvenc_class: Some(0xc9b7),
-                nvjpg_class: Some(0xc9d1),
-                ofa_class: Some(0xc9fa),
-            },
-            MediaLayout::Gh100 => Self {
-                family,
-                nvdec_class: 0xcdb0,
-                nvenc_class: None,
-                nvjpg_class: Some(0xcdd1),
-                ofa_class: Some(0xcdfa),
-            },
-            MediaLayout::Gb10x => Self {
-                family,
-                nvdec_class: 0xceb0,
-                nvenc_class: Some(0xceb7),
-                nvjpg_class: Some(0xced0),
-                ofa_class: Some(0xcefa),
-            },
-            MediaLayout::Gb20x => Self {
-                // Discrete Blackwell GB202..GB207 (RTX 50 series, `_nv030498rm`).
-                family,
-                nvdec_class: 0xcfb0,
-                nvenc_class: Some(0xcfb7),
-                nvjpg_class: Some(0xcfd1),
-                ofa_class: Some(0xcffa),
-            },
-            MediaLayout::Gb20b => Self {
-                // GB20B / GB20C (`_nv030499rm`) and Rubin.
-                family,
-                nvdec_class: 0xd1b0,
-                nvenc_class: Some(0xd1b7),
-                nvjpg_class: Some(0xced0),
-                ofa_class: Some(0xd1fa),
-            },
+    /// TU10x media classes: NVDEC `0xc4b0`, NVENC `0xc4b7`, NVJPG `0xc4d1`, OFA `0xc6fa`.
+    /// Class metadata only; presence and firmware qualification remain with the existing
+    /// engine-admission path.
+    pub const fn for_chip(family: ArchFamily, _boot42_impl: u32) -> Self {
+        Self {
+            family,
+            nvdec_class: 0xc4b0,
+            nvenc_class: Some(0xc4b7),
+            nvjpg_class: Some(0xc4d1),
+            ofa_class: Some(0xc6fa),
         }
     }
 }
@@ -884,138 +471,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reviewed_layout_reuse_keeps_the_target_family() {
-        // Hypothetical selection for an offline fixture only: this does
-        // not establish compatibility between Rubin and Ampere displays.
-        let family = ArchFamily::Rubin;
-        let display = DisplayProfile::for_layout(family, DisplayLayout::NvC670);
-        let media = MediaEngineProfile::for_layout(family, MediaLayout::Tu10x);
-        assert_eq!(display.family, family);
-        assert_eq!(display.disp_class, 0xc670);
-        assert_eq!(display.max_windows, 8);
-        assert_eq!(media.family, family);
-        assert_eq!(media.nvdec_class, 0xc4b0);
-        assert_eq!(media.nvenc_class, Some(0xc4b7));
-        assert_eq!(DisplayProfile::for_chip(family, 0, 0).disp_class, 0xca70);
-        assert_eq!(MediaEngineProfile::for_chip(family, 0).nvdec_class, 0xd1b0);
-        assert_eq!(
-            DisplayLayout::for_chip(ArchFamily::Pascal, 0x13, 0),
-            DisplayLayout::Evo9770
-        );
-        assert_eq!(
-            DisplayLayout::for_chip(ArchFamily::Blackwell2, 0x1b, 0xb),
-            DisplayLayout::NvCb70
-        );
-    }
-
-    #[test]
-    fn kepler_display_layouts_follow_the_per_chip_class_tables() {
-        let gk104 = DisplayProfile::for_chip(ArchFamily::Kepler, 0x0e, 4);
-        assert_eq!(gk104.disp_class, 0x9170);
-        assert_eq!(gk104.core_channel_class, 0x917d);
-        assert_eq!(gk104.window_channel_class, 0x917c);
-
-        let gk110 = DisplayProfile::for_chip(ArchFamily::Kepler, 0x0f, 0);
-        assert_eq!(gk110.disp_class, 0x9270);
-        assert_eq!(gk110.core_channel_class, 0x927d);
-        assert_eq!(gk110.window_channel_class, 0x927c);
-
-        let gk208b = DisplayProfile::for_chip(ArchFamily::Kepler, 0x10, 6);
-        assert_eq!(gk208b.disp_class, 0x9270);
-        assert_eq!(gk208b.core_channel_class, 0x927d);
-        assert_eq!(gk208b.window_channel_class, 0x927c);
-
-        let gk208 = DisplayProfile::for_chip(ArchFamily::Kepler, 0x10, 8);
-        assert_eq!(gk208.disp_class, 0x9270);
-        assert_eq!(gk208.core_channel_class, 0x927d);
-        assert_eq!(gk208.window_channel_class, 0x927c);
-
-        // The recovered classes are metadata, not an admitted runtime path.
-        assert!(!DisplayProfile::is_display_rm_class(0x9170));
-        assert!(!DisplayProfile::is_display_rm_class(0x9171));
-        assert!(!DisplayProfile::is_display_rm_class(0x9270));
-        assert!(!DisplayProfile::is_display_rm_class(0x9271));
-    }
-
-    #[test]
-    fn display_profiles_cover_maxwell_through_blackwell() {
-        let m1 = DisplayProfile::for_family(ArchFamily::Maxwell1);
-        assert_eq!(m1.disp_class, 0x9470);
-        assert_eq!(m1.core_channel_class, 0x947d);
-        assert_eq!(m1.window_channel_class, 0x927c);
-        assert!(!m1.is_nvdisplay);
-
-        let m2 = DisplayProfile::for_family(ArchFamily::Maxwell2);
-        assert_eq!(m2.disp_class, 0x9570);
-        assert_eq!(m2.window_channel_class, 0x927c);
-        assert!(!m2.is_nvdisplay);
-
-        assert_eq!(
-            DisplayProfile::for_chip(ArchFamily::Pascal, 0x13, 0).disp_class,
-            0x9770
-        );
-        assert_eq!(
-            DisplayProfile::for_chip(ArchFamily::Pascal, 0x13, 2).disp_class,
-            0x9870
-        );
-
-        let v = DisplayProfile::for_family(ArchFamily::Volta);
-        assert_eq!(v.disp_class, 0xc370);
-        assert_eq!(v.core_channel_class, 0xc37d);
-        assert!(v.is_nvdisplay);
-
-        let ada = DisplayProfile::for_family(ArchFamily::Ada);
-        assert_eq!(ada.disp_class, 0xc770);
-        assert_eq!(ada.window_channel_class, 0xc67e);
-        assert_eq!(ada.cursor_channel_class, 0xc67a);
-
-        let b1 = DisplayProfile::for_family(ArchFamily::Blackwell1);
-        assert_eq!(b1.disp_class, 0xc970);
-        assert_eq!(b1.window_channel_class, 0xc97e);
-
-        let b2 = DisplayProfile::for_family(ArchFamily::Blackwell2);
-        assert_eq!(b2.disp_class, 0xca70);
-        assert_eq!(b2.window_channel_class, 0xca7e);
-        assert!(b2.is_nvdisplay);
-        assert_eq!(
-            DisplayProfile::for_chip(ArchFamily::Blackwell2, 0x1b, 0xb).disp_class,
-            0xcb70
-        );
-
-        assert!(DisplayProfile::is_fused_enabled(0));
-        assert!(!DisplayProfile::is_fused_enabled(1));
-        assert!(DisplayProfile::is_ptop_display_enabled(0));
-        assert!(!DisplayProfile::is_ptop_display_enabled(0x8));
-
-        assert_eq!(DisplayProfile::count_heads(4, 0b1010, false), 4);
-        assert_eq!(DisplayProfile::count_heads(4, 0b1010, true), 2);
-        assert_eq!(DisplayProfile::count_heads(4, 0b1111_1010, true), 2);
-        assert_eq!(DisplayProfile::validate_head_index(3, 4), Ok(3));
-        assert_eq!(DisplayProfile::validate_head_index(4, 4), Err(0x1f));
-
-        let m1_media = MediaEngineProfile::for_chip(ArchFamily::Maxwell1, 7);
-        assert_eq!(m1_media.nvdec_class, 0xb0b0);
-        assert_eq!(m1_media.nvenc_class, Some(0xc0b7));
-        let v_media = MediaEngineProfile::for_chip(ArchFamily::Volta, 0);
-        assert_eq!(v_media.nvdec_class, 0xc3b0);
-        assert_eq!(v_media.nvenc_class, Some(0xc3b7));
-        let h_media = MediaEngineProfile::for_chip(ArchFamily::Hopper, 0);
-        assert_eq!(h_media.nvdec_class, 0xcdb0);
-        assert_eq!(h_media.nvenc_class, None);
-        assert_eq!(h_media.nvjpg_class, Some(0xcdd1));
-        assert_eq!(h_media.ofa_class, Some(0xcdfa));
-        let b2_media = MediaEngineProfile::for_chip(ArchFamily::Blackwell2, 2);
-        assert_eq!(b2_media.nvdec_class, 0xcfb0);
-        assert_eq!(b2_media.nvenc_class, Some(0xcfb7));
-        assert_eq!(b2_media.nvjpg_class, Some(0xcfd1));
-        assert_eq!(b2_media.ofa_class, Some(0xcffa));
-        let gb20b_media = MediaEngineProfile::for_chip(ArchFamily::Blackwell2, 0xb);
-        assert_eq!(gb20b_media.nvdec_class, 0xd1b0);
-        assert_eq!(gb20b_media.nvenc_class, Some(0xd1b7));
-        assert_eq!(gb20b_media.ofa_class, Some(0xd1fa));
-    }
-
-    #[test]
     fn modeset_registry_enumerates_opens_and_validates_version() {
         assert!(ModesetRegistry::validate_version("580.178.04"));
         assert!(!ModesetRegistry::validate_version("570.00.00"));
@@ -1050,36 +505,5 @@ mod tests {
         assert_eq!(reg.enumerate_gpus(&mut out), 1);
         assert!(reg.unregister_gpu(0x0000_b300));
         assert_eq!(reg.enumerate_gpus(&mut out), 0);
-    }
-
-    #[test]
-    fn ada_display_profile_and_opt_display_fuse_register_match_stock_580() {
-        let ada = DisplayProfile::for_family(ArchFamily::Ada);
-        assert_eq!(ada.disp_class, 0xc770);
-        assert_eq!(ada.sf_user_class, 0xc771);
-        assert_eq!(ada.capabilities_class, 0xc773);
-        assert_eq!(ada.core_channel_class, 0xc77d);
-        assert_eq!(ada.window_channel_class, 0xc67e);
-        assert_eq!(ada.window_imm_channel_class, 0xc67b);
-        assert_eq!(ada.cursor_channel_class, 0xc67a);
-        assert_eq!(ada.max_heads, 4);
-        assert_eq!(ada.max_sors, 4);
-        assert_eq!(ada.max_windows, 8);
-        assert_eq!(
-            DisplayProfile::opt_display_fuse_reg(ArchFamily::Turing),
-            REG_FUSE_STATUS_OPT_DISPLAY
-        );
-        assert_eq!(
-            DisplayProfile::opt_display_fuse_reg(ArchFamily::Ampere),
-            REG_FUSE_STATUS_OPT_DISPLAY_GA100
-        );
-        assert_eq!(
-            DisplayProfile::opt_display_fuse_reg(ArchFamily::Ada),
-            REG_FUSE_STATUS_OPT_DISPLAY_GA100
-        );
-        assert_eq!(
-            DisplayProfile::opt_display_fuse_reg(ArchFamily::Blackwell1),
-            REG_FUSE_STATUS_OPT_DISPLAY_GA100
-        );
     }
 }

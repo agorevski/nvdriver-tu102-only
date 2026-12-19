@@ -62,7 +62,7 @@ void fixture_rom_valid_image(void)
     u32 value; unsigned sum=0, i;
     memset(image,0,sizeof(image));image[0]=0x55;image[1]=0xaa;image[0x18]=0x40;
     value=0x52494350;memcpy(image+0x40,&value,4);
-    value=0x1db510de;memcpy(image+0x44,&value,4);
+    value=0x1e3010de;memcpy(image+0x44,&value,4);
     image[0x4f]=3;image[0x50]=1;image[0x55]=0x80;
     image[0x80]=0xff;image[0x81]=0xb8;image[0x82]='B';image[0x83]='I';image[0x84]='T';
     image[0x88]=12;image[0x89]=8;image[0x8a]=2;

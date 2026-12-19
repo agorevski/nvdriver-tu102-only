@@ -1,9 +1,19 @@
 //! Direct020153 dependencies044886/020418/045098. These small bodies consume
 //! actual owned FUSE/bus/table/memory state; they do not create a GPU owner
 //! or supply a complete level factory. Missing services remain outer errors.
-use super::{clock_cache, gv100::power::FusePolicy};
+use super::clock_cache;
 use core::num::{NonZeroU32, NonZeroU64};
 use nv_rs_abi::NvStatus;
+
+/// Result of an OBJFUSE policy query. Implementations must use the original
+/// initialized providers, not invent policy values when those providers or a
+/// platform field are unavailable.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FusePolicy {
+    Value(u32),
+    /// An actually executed provider returned this failure.
+    ProviderFailure(NvStatus),
+}
 
 /// Retained object identity and GPU affinity. Identity is metadata, never a raw
 /// pointer dereferenced by this module. Caller must retain the matching object.

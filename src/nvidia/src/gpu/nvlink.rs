@@ -102,21 +102,7 @@ impl NvlinkProfile {
     /// Returns the NVLink hardware profile for `family`, verified against `_nv047202rm`.
     pub const fn for_family(family: ArchFamily) -> Self {
         let (version, max_links, enabled) = match family {
-            // Kepler has no NVLink: the link was introduced with the Pascal
-            // Tesla P100, and the 470.256.02 Kepler classes carry no link
-            // capability.
-            ArchFamily::Kepler | ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Ada => {
-                (NvlinkVersion::None, 0, false)
-            }
-            ArchFamily::Pascal => (NvlinkVersion::V1_0, 4, true),
-            // V100-SXM2 stock capsTbl=0x111f, 6 links.
-            ArchFamily::Volta => (NvlinkVersion::V2_0, 6, true),
             ArchFamily::Turing => (NvlinkVersion::V2_2, 2, true),
-            ArchFamily::Ampere => (NvlinkVersion::V3_0, 12, true),
-            ArchFamily::Hopper => (NvlinkVersion::V4_0, 18, true),
-            ArchFamily::Blackwell1 | ArchFamily::Blackwell2 | ArchFamily::Rubin => {
-                (NvlinkVersion::V5_0, 18, true)
-            }
         };
         Self::protocol_metadata(version, max_links, enabled)
     }
@@ -475,15 +461,7 @@ impl NvswitchCapabilities {
 
     pub const fn for_gpu_family(family: ArchFamily) -> Self {
         match family {
-            ArchFamily::Volta | ArchFamily::Turing => {
-                Self::for_generation(NvswitchGeneration::WillowSv10)
-            }
-            ArchFamily::Ampere => Self::for_generation(NvswitchGeneration::LimeRockLr10),
-            ArchFamily::Hopper => Self::for_generation(NvswitchGeneration::LagunaLs10),
-            ArchFamily::Blackwell1 | ArchFamily::Blackwell2 | ArchFamily::Rubin => {
-                Self::for_generation(NvswitchGeneration::BlackwellNvswitch4)
-            }
-            _ => Self::for_generation(NvswitchGeneration::None),
+            ArchFamily::Turing => Self::for_generation(NvswitchGeneration::WillowSv10),
         }
     }
 
@@ -753,27 +731,6 @@ mod tests {
     }
 
     #[test]
-    fn non_turing_versions_keep_enum_discriminant_wire_byte() {
-        for v in [
-            NvlinkVersion::None,
-            NvlinkVersion::V1_0,
-            NvlinkVersion::V2_0,
-            NvlinkVersion::V3_0,
-            NvlinkVersion::V3_1,
-            NvlinkVersion::V4_0,
-            NvlinkVersion::V5_0,
-        ] {
-            assert_eq!(v.wire_version(), v as u8, "{v:?}");
-        }
-        assert_eq!(NvlinkVersion::V3_0.wire_version(), 4);
-        assert_eq!(NvlinkVersion::V5_0.wire_version(), 7);
-        let profile = NvlinkProfile::for_family(ArchFamily::Ampere);
-        let mut buf = [0u8; CAPS_PARAMS_BYTES];
-        assert_eq!(encode_caps(profile, 0x3, 0x3, &mut buf), NvStatus::OK);
-        assert_eq!(&buf[4..8], &[4, 4, 4, 4]);
-    }
-
-    #[test]
     fn turing_nvlink_2_2_caps_use_wire_version_4() {
         let profile = NvlinkProfile::for_family(ArchFamily::Turing);
         assert_eq!(profile.version.wire_version(), 4);
@@ -785,83 +742,13 @@ mod tests {
     }
 
     #[test]
-    fn gv100_nvlink_caps_matches_stock_sxm2_words() {
-        let mut buf = [0xa5u8; CAPS_PARAMS_BYTES];
-        let st = encode_caps(
-            NvlinkProfile::for_family(ArchFamily::Volta),
-            0x3f,
-            0x3f,
-            &mut buf,
-        );
-        assert_eq!(st, NvStatus::OK);
-        let words: [u32; 12] =
-            core::array::from_fn(|i| u32::from_le_bytes(buf[4 * i..4 * i + 4].try_into().unwrap()));
-        assert_eq!(
-            words,
-            [
-                0x111f,
-                0x0202_0202,
-                0x3f,
-                0x3f,
-                0x1,
-                0x0,
-                0x3f,
-                0x0,
-                0x1,
-                0x0,
-                0x3f,
-                0x0,
-            ]
-        );
-    }
-
-    #[test]
-    fn multi_arch_nvlink_profiles_cover_pascal_through_blackwell() {
-        assert_eq!(NvlinkProfile::for_family(ArchFamily::Maxwell2).max_links, 0);
-        assert_eq!(NvlinkProfile::for_family(ArchFamily::Pascal).max_links, 4);
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Pascal).caps_tbl,
-            0x110f
-        );
-        assert_eq!(NvlinkProfile::for_family(ArchFamily::Volta).max_links, 6);
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Volta).caps_tbl,
-            0x111f
-        );
-        assert_eq!(NvlinkProfile::for_family(ArchFamily::Ampere).max_links, 12);
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Ampere).caps_tbl,
-            0x151f
-        );
-        assert_eq!(NvlinkProfile::for_family(ArchFamily::Hopper).max_links, 18);
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Hopper).caps_tbl,
-            0x151f
-        );
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Blackwell1).version,
-            NvlinkVersion::V5_0
-        );
-        assert_eq!(
-            NvlinkProfile::for_family(ArchFamily::Blackwell1).caps_tbl,
-            0x131f
-        );
-        assert_eq!(unpack_err_info_flags(0b0000), [0, 0, 0, 0]);
-        assert_eq!(unpack_err_info_flags(0b1011), [1, 1, 0, 1]);
-        assert_eq!(unpack_err_info_flags(0xffff_fff5), [1, 0, 1, 0]);
-        let mut status_buf = [0xffu8; 24];
-        assert_eq!(encode_status(0, &mut status_buf), NvStatus::OK);
-        assert_eq!(status_buf, [0u8; 24]);
-    }
-
-    #[test]
     fn nvlink5_sharp_and_nvswitch_routing_table() {
         let nv5 = Nvlink5Capabilities::new(18, true, true);
         assert_eq!(nv5.caps_tbl, 0x131f);
         assert_eq!(nv5.aggregate_uni_mbps(), 900_000);
         assert_eq!(nv5.aggregate_bidi_mbps(), 1_800_000);
 
-        let bw_sw = NvswitchCapabilities::for_gpu_family(ArchFamily::Blackwell1);
+        let bw_sw = NvswitchCapabilities::for_generation(NvswitchGeneration::BlackwellNvswitch4);
         assert_eq!(bw_sw.generation, NvswitchGeneration::BlackwellNvswitch4);
         assert_eq!(bw_sw.port_count, 72);
         assert_eq!(bw_sw.sharp_version, 4);

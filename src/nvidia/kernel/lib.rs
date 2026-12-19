@@ -32,8 +32,6 @@ mod fifo_memory;
 #[allow(dead_code)]
 mod fifo_methods;
 #[allow(dead_code)]
-mod fifo_ramfc;
-#[allow(dead_code)]
 mod fifo_reset;
 mod firmware_pack;
 #[cfg(not(nv_rs_edu_guest))]
@@ -129,8 +127,6 @@ mod timer_event;
 #[allow(dead_code)]
 mod uvm_interface_ffi;
 mod uvm_node;
-#[allow(dead_code)]
-mod vram;
 use core::{mem, ptr, slice};
 use protocol::{Device, File};
 #[cfg(not(feature = "host"))]

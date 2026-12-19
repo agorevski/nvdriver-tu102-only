@@ -88,21 +88,6 @@ fn gpu_info_dmabuf_capability() {
 }
 
 #[test]
-fn gart_entries_use_the_mmu_format_without_reading_link_registers() {
-    use crate::gpu::chip_arch::ArchFamily;
-    for (family, low, high) in [
-        (Some(ArchFamily::Maxwell2), 0x10_0000, 0),
-        (Some(ArchFamily::Ampere), 0x2000_0000, 0),
-        (Some(ArchFamily::Hopper), 0, 0x20),
-        (None, 41, 42),
-    ] {
-        let mut b = list(&[(0x32, 42), (0xd, 41), (0x2d, 43)]);
-        patch_bus_info_list(&mut b, 4, 3, family, || panic!("no link caps needed"));
-        assert_eq!((data(&b, 0), data(&b, 1), data(&b, 2)), (high, low, 43));
-    }
-}
-
-#[test]
 fn bus_info_link_ctrl_status_uses_gpu_and_root_config_regs() {
     // Stock `kern_bus_ctrl.c:358-369` & `kernel_bif.c:1617-1675`:
     // 0x07 (GPU), 0x09 (UPSTREAM), 0x17 (BOARD) -> GPU LNKCTL | (LNKSTA << 16);
@@ -134,4 +119,14 @@ fn bus_info_link_ctrl_status_uses_gpu_and_root_config_regs() {
     assert_eq!(data(&b, 3), regs.root_ctrl_status);
     assert_eq!(data(&b, 4), regs.gpu_ctrl_status);
     assert_eq!(data(&b, 5), 0x0033_3000);
+}
+
+#[test]
+fn gart_entries_use_the_mmu_format_without_reading_link_registers() {
+    use crate::gpu::chip_arch::ArchFamily;
+    for (family, low, high) in [(Some(ArchFamily::Turing), 0x2000_0000, 0), (None, 41, 42)] {
+        let mut b = list(&[(0x32, 42), (0xd, 41), (0x2d, 43)]);
+        patch_bus_info_list(&mut b, 4, 3, family, || panic!("no link caps needed"));
+        assert_eq!((data(&b, 0), data(&b, 1), data(&b, 2)), (high, low, 43));
+    }
 }

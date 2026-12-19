@@ -231,28 +231,6 @@ fn exercise(img: &[u8]) {
                                 ptrs.thermal_table_ptr,
                                 &mut words,
                             );
-                            // The voltage map is BIT 'P' v2 data dword 8, not the voltage
-                            // table at dword 3 (`vbios_voltage_map` module docs).
-                            let map_ptr = (token.data_version >= 2)
-                                .then(|| {
-                                    let at = (token.data_ptr as usize).checked_add(32)?;
-                                    (token.data_size >= 36)
-                                        .then(|| img.get(at..at.checked_add(4)?))
-                                        .flatten()
-                                })
-                                .flatten()
-                                .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-                                .filter(|&ptr| ptr != 0);
-                            if let Some((map_ptr, voltage)) = map_ptr.and_then(|ptr| {
-                                nv_rs_core::gpu::vbios_voltage_map::voltage_map20_header(img, ptr)
-                                    .map(|header| (ptr, header))
-                            }) {
-                                for entry in 0..voltage.entry_count {
-                                    let _ = nv_rs_core::gpu::vbios_voltage_map::voltage_map20_entry(
-                                        img, map_ptr, &voltage, entry,
-                                    );
-                                }
-                            }
                         }
                     }
                     _ => {}

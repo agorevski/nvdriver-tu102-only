@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for gpu_generate_clock_object_metadata,
-gpu_generate_register_policy_oracle, gen_engine_set_tables,
+"""Offline tests for gpu_generate_clock_object_metadata, gen_engine_set_tables,
 timer-timeout-vgx-evidence, and timer-alarm-context-os-evidence.
 """
 import contextlib
@@ -108,10 +107,9 @@ def _load(name: str, rel: str):
 
 
 class ClockRegisterPolicyAndTimerToolsTest(unittest.TestCase):
-    def test_all_five_scripts_are_import_safe(self):
+    def test_all_four_scripts_are_import_safe(self):
         for rel in (
             "tools/gpu_generate_clock_object_metadata.py",
-            "tools/gpu_generate_register_policy_oracle.py",
             "tools/gen_engine_set_tables.py",
             "tools/timer-timeout-vgx-evidence.py",
             "tools/timer-alarm-context-os-evidence.py",
@@ -142,7 +140,6 @@ class ClockRegisterPolicyAndTimerToolsTest(unittest.TestCase):
     def test_rm_object_sha256_rejection_under_O(self):
         for rel in (
             "tools/gpu_generate_clock_object_metadata.py",
-            "tools/gpu_generate_register_policy_oracle.py",
         ):
             mod = _load(Path(rel).stem, rel)
             with tempfile.TemporaryDirectory() as tmp:
@@ -157,7 +154,6 @@ class ClockRegisterPolicyAndTimerToolsTest(unittest.TestCase):
         vgx = _load("timer_timeout_vgx_evidence", "tools/timer-timeout-vgx-evidence.py")
         alarm = _load("timer_alarm_context_os_evidence", "tools/timer-alarm-context-os-evidence.py")
         clk = _load("gpu_generate_clock_object_metadata", "tools/gpu_generate_clock_object_metadata.py")
-        reg = _load("gpu_generate_register_policy_oracle", "tools/gpu_generate_register_policy_oracle.py")
         with tempfile.TemporaryDirectory() as tmp:
             fake_ko = Path(tmp) / "nvidia.ko"
             fake_ko.write_bytes(b"not-elf")
@@ -182,12 +178,9 @@ class ClockRegisterPolicyAndTimerToolsTest(unittest.TestCase):
                     alarm.find_nvidia_ko()
                 with self.assertRaisesRegex(SystemExit, "NV_RS_RM_OBJECT not found"):
                     clk.find_rm_object()
-                with self.assertRaisesRegex(SystemExit, "NV_RS_RM_OBJECT not found"):
-                    reg.find_rm_object()
 
     def test_valid_elf64_readers_sections_xindex_and_relocations(self):
         clk = _load("gpu_generate_clock_object_metadata", "tools/gpu_generate_clock_object_metadata.py")
-        reg = _load("gpu_generate_register_policy_oracle", "tools/gpu_generate_register_policy_oracle.py")
         vgx = _load("timer_timeout_vgx_evidence", "tools/timer-timeout-vgx-evidence.py")
         alarm = _load("timer_alarm_context_os_evidence", "tools/timer-alarm-context-os-evidence.py")
 
@@ -222,11 +215,6 @@ class ClockRegisterPolicyAndTimerToolsTest(unittest.TestCase):
             by_sym = {s[0]: s for s in syms}
             self.assertEqual(by_sym["nv_jiffy_timer_callback_typed_data"][1], by_name[".text"])
             self.assertEqual(by_sym["os_execute_work_item"][1], by_name[".text"])
-
-        sections, by_name = reg.parse_elf64(raw)
-        reg_syms = reg.load_symbols(raw, sections, by_name[".symtab"])
-        self.assertEqual(reg_syms[2], (by_name[".text"], 0x20))
-        self.assertEqual(reg_syms[4], (by_name[".text"], 0x60))
 
         # Verify timer-timeout-vgx-evidence.symbol() reads relocations on the valid ELF.
         with tempfile.TemporaryDirectory() as tmp:

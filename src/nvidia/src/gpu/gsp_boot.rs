@@ -659,15 +659,6 @@ impl GspFirmwareChipFamily {
         match (family, boot.implementation) {
             (ArchFamily::Turing, 7 | 8) => Self::Tu11x,
             (ArchFamily::Turing, _) => Self::Tu10x,
-            (ArchFamily::Ampere, 0) => Self::Ga100,
-            (ArchFamily::Ampere, _) => Self::Ga10x,
-            (ArchFamily::Ada, _) => Self::Ad10x,
-            (ArchFamily::Hopper, _) => Self::Gh100,
-            (ArchFamily::Blackwell1, 0xb) => Self::Gb10y,
-            (ArchFamily::Blackwell1, _) => Self::Gb10x,
-            (ArchFamily::Blackwell2, 0xb | 0xc) => Self::Gb20y,
-            (ArchFamily::Blackwell2 | ArchFamily::Rubin, _) => Self::Gb20x,
-            _ => Self::Null,
         }
     }
 
@@ -969,52 +960,5 @@ impl GspSrMeta {
         out[16..24].copy_from_slice(&self.sysmem_addr_of_suspend_resume_data.to_le_bytes());
         out[24..32].copy_from_slice(&self.size_of_suspend_resume_data.to_le_bytes());
         Some(32)
-    }
-}
-
-#[cfg(test)]
-mod turing_family_tests {
-    use super::*;
-
-    #[test]
-    fn turing_tuples_select_tu10x_or_tu11x_assets_and_booters() {
-        use crate::gpu::chip_arch::{profile_for, BootId};
-        use crate::gpu::gsp_image::{signature_section_name, GspFwRelease};
-        use crate::gpu::gsp_ucode::{booters_for, BOOTER_LOAD_TU102, BOOTER_UNLOAD_TU102};
-        let boot = |implementation: u32| BootId::decode(0, ((0x16 << 4) | implementation) << 20);
-        // TU102 (2), TU104 (4), TU106 (6): Tu10x gsp_tu10x.bin + tu10x signature + TU102 booters.
-        for implementation in [2u32, 4, 6] {
-            assert_eq!(
-                GspFirmwareChipFamily::from_boot_id(&boot(implementation)),
-                GspFirmwareChipFamily::Tu10x,
-                "TU10x implementation {implementation}"
-            );
-            let profile = profile_for(0x16, implementation).expect("Turing profile");
-            assert_eq!(profile.gsp_firmware, Some("gsp_tu10x.bin"));
-            assert_eq!(
-                signature_section_name(&profile, false),
-                Some(".fwsignature_tu10x")
-            );
-        }
-        let (load, unload) = booters_for(GspFwRelease::V580_178_04).expect("TU102 booters");
-        assert_eq!(load, BOOTER_LOAD_TU102);
-        assert_eq!(unload, BOOTER_UNLOAD_TU102);
-        assert!(booters_for(GspFwRelease::V580_196_07).is_some());
-        // TU117 (7) and TU116 (8) are Tu11x, which this driver does not boot.
-        for implementation in [7u32, 8] {
-            assert_eq!(
-                GspFirmwareChipFamily::from_boot_id(&boot(implementation)),
-                GspFirmwareChipFamily::Tu11x,
-                "TU11x implementation {implementation}"
-            );
-        }
-        // pre-GSP architectures stay Null
-        for arch in [0x11u32, 0x12, 0x13, 0x14, 0x15] {
-            assert_eq!(
-                GspFirmwareChipFamily::from_boot_id(&BootId::decode(0, (arch << 4) << 20)),
-                GspFirmwareChipFamily::Null,
-                "pre-GSP arch {arch:#x}"
-            );
-        }
     }
 }

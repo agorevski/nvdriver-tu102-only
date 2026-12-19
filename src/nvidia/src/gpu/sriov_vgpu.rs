@@ -90,10 +90,7 @@ pub const fn encode_tsg_gfid(header: u32, gfid: u8) -> u32 {
 }
 
 fn vmmu_uses_turing_regs(family: ArchFamily) -> bool {
-    matches!(
-        family,
-        ArchFamily::Turing | ArchFamily::Ampere | ArchFamily::Ada
-    )
+    matches!(family, ArchFamily::Turing)
 }
 
 fn vmmu_reg_accessible(word: u32) -> bool {
@@ -520,41 +517,24 @@ mod tests {
     }
 
     #[test]
-    fn ampere_vmmu_programs_only_the_selected_gfid_segments() {
-        let mut io = Registers::default();
-        let mut ownership = VmmuOwnership::default();
-        io.values.insert(0x0010_0ef8, (64 << 22) | 1);
-        io.values.insert(0x001f_0010, 1);
-        let config = VmmuGeometry::read(&mut io, ArchFamily::Ampere).unwrap();
-        let seg = 64 << 20;
-        assert_eq!(config.segment_bytes(), seg);
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(2), 31 * seg, 3 * seg),
-            Ok(())
-        );
-        assert_eq!(
-            io.writes,
-            [
-                (0x0010_0ed0, 0x101),
-                (0x001f_0010, 0x8000_0001),
-                (0x001f_0014, 3)
-            ]
-        );
-        assert_eq!(
-            config.validate_span(63 * seg, 2 * seg),
-            Err(NvStatus::INVALID_ARGUMENT)
-        );
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(2), 63 * seg, 2 * seg),
-            Err(NvStatus::INVALID_ARGUMENT)
-        );
-        assert_eq!(io.writes.len(), 3);
-        io.writes.clear();
-        assert_eq!(
-            config.clear(&mut io, &mut ownership, g(2), 31 * seg, 3 * seg),
-            Ok(())
-        );
-        assert_eq!(io.writes, [(0x001f_0010, 1), (0x001f_0014, 0)]);
+    fn tsg_gfid_preserves_all_other_header_bits() {
+        assert_eq!(encode_tsg_gfid(0xdead_beef, 0x5a), 0xdead_b5af);
+        assert_eq!(encode_tsg_gfid(0xdead_beef, 0), 0xdead_b00f);
+    }
+
+    #[test]
+    fn sriov_vf_allocation_and_dirty_page_tracking_work() {
+        let mut mgr = SriovVgpuManager::new(16 * 1024 * 1024 * 1024);
+        assert_eq!(mgr.create_vf(4 * 1024 * 1024 * 1024), Err(NvStatus(0x56)));
+        mgr.set_mode(SriovMode::Heavy);
+
+        let vf1 = mgr.create_vf(4 * 1024 * 1024 * 1024).unwrap();
+        assert_eq!(vf1, 1);
+        assert_eq!(mgr.set_dirty_page_tracking(vf1, true), NvStatus::OK);
+        assert_eq!(mgr.mark_dirty_page(vf1, 3).unwrap(), 1 << 3);
+        assert_eq!(mgr.destroy_vf(vf1), NvStatus::OK);
+        // Destroying the sole VF reclaims VRAM watermark so a full 16 GiB VF fits.
+        assert_eq!(mgr.create_vf(16 * 1024 * 1024 * 1024).unwrap(), 1);
     }
 
     #[test]
@@ -564,7 +544,7 @@ mod tests {
         let ctl = REG_PFB_PRI_MMU_HYPERVISOR_CTL_TU102;
         let offset = REG_PFB_PRI_MMU_SRIOV_VMMU_TABLE_BASE + 4;
         io.values.insert(REG_PFB_PRI_MMU_VMMU_CFG0_TU102, 32 << 22);
-        let config = VmmuGeometry::read(&mut io, ArchFamily::Ampere).unwrap();
+        let config = VmmuGeometry::read(&mut io, ArchFamily::Turing).unwrap();
         let seg = config.segment_bytes();
 
         for inaccessible in [u32::MAX, 0xbadf_0101, 0xbad0_0000] {
@@ -605,176 +585,16 @@ mod tests {
         for word in [0, u32::MAX, 0xbadf_0000, (1025 << 16) | 1, (64 << 16) | 7] {
             io.values.insert(cfg, word);
             assert_eq!(
-                VmmuGeometry::read(&mut io, ArchFamily::Hopper),
+                VmmuGeometry::read(&mut io, ArchFamily::Turing),
                 Err(status::INVALID_STATE)
             );
         }
         io.values.insert(cfg, 64 << 16);
         io.read_failure = Some(cfg);
         assert_eq!(
-            VmmuGeometry::read(&mut io, ArchFamily::Hopper),
+            VmmuGeometry::read(&mut io, ArchFamily::Turing),
             Err(status::INVALID_STATE)
         );
         assert!(io.writes.is_empty());
-    }
-
-    #[test]
-    fn ampere_can_replace_and_clear_fully_owned_vmmu_words() {
-        let mut io = Registers::default();
-        let mut ownership = VmmuOwnership::default();
-        io.values
-            .insert(REG_PFB_PRI_MMU_VMMU_CFG0_TU102, (64 << 22) | 1);
-        let config = VmmuGeometry::read(&mut io, ArchFamily::Ampere).unwrap();
-        let bytes = 64 * config.segment_bytes();
-        let first = REG_PFB_PRI_MMU_SRIOV_VMMU_TABLE_BASE + 8;
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(1), 0, bytes),
-            Ok(())
-        );
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(1), 0, bytes),
-            Ok(())
-        );
-        assert_eq!(io.values[&first], u32::MAX);
-        assert_eq!(io.values[&(first + 4)], u32::MAX);
-        assert_eq!(
-            config.clear(&mut io, &mut ownership, g(1), 0, config.segment_bytes()),
-            Ok(())
-        );
-        assert_eq!(io.values[&first], u32::MAX - 1);
-        assert_eq!(
-            config.clear(&mut io, &mut ownership, g(1), 0, bytes),
-            Ok(())
-        );
-        assert_eq!(
-            &io.writes[io.writes.len() - 2..],
-            &[(first, 0), (first + 4, 0)]
-        );
-    }
-
-    #[test]
-    fn hopper_vmmu_programs_segment_valid_bits() {
-        let mut io = Registers::default();
-        let mut ownership = VmmuOwnership::default();
-        io.values.insert(0x001f_a5f8, 64 << 16);
-        let config = VmmuGeometry::read(&mut io, ArchFamily::Hopper).unwrap();
-        assert_eq!(config.segment_bytes(), 32 << 20);
-        assert_eq!(
-            config.program(
-                &mut io,
-                &mut ownership,
-                g(1),
-                0,
-                32 * config.segment_bytes()
-            ),
-            Ok(())
-        );
-        assert_eq!(
-            io.writes,
-            [
-                (0x001f_a5d0, 1),
-                (0x001f_0008, u32::MAX),
-                (0x001f_4008, u32::MAX)
-            ]
-        );
-        io.writes.clear();
-        assert_eq!(
-            config.program(
-                &mut io,
-                &mut ownership,
-                g(1),
-                0,
-                32 * config.segment_bytes()
-            ),
-            Ok(())
-        );
-        assert_eq!(io.writes, [(0x001f_0008, u32::MAX)]);
-
-        assert_eq!(
-            config.clear(
-                &mut io,
-                &mut ownership,
-                g(1),
-                0,
-                32 * config.segment_bytes()
-            ),
-            Ok(())
-        );
-        ownership.complete_retirement(g(1));
-        io.writes.clear();
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(1), 0, config.segment_bytes()),
-            Ok(())
-        );
-        assert_eq!(io.writes, [(0x001f_0008, 1)]);
-    }
-
-    #[test]
-    fn hopper_does_not_import_an_ambiguous_bitmap_word() {
-        let mut io = Registers::default();
-        let mut ownership = VmmuOwnership::default();
-        io.values.insert(REG_PFB_PRI_MMU_VMMU_CFG0_GH100, 32 << 16);
-        io.values.insert(REG_PFB_PRI_MMU_HYPERVISOR_CTL_GH100, 1);
-        let config = VmmuGeometry::read(&mut io, ArchFamily::Hopper).unwrap();
-        let bytes = config.segment_bytes();
-        for reg in [
-            REG_PFB_PRI_MMU_SRIOV_VMMU_TABLE_BASE + 4,
-            REG_PFB_PRI_MMU_SRIOV_VMMU_SEGMENT_VALID_BASE + 4,
-        ] {
-            for fault in [u32::MAX, 0xbadf_0000, 0xbad0_1234] {
-                io.values.insert(reg, fault);
-                assert_eq!(
-                    config.program(&mut io, &mut ownership, g(1), 0, bytes),
-                    Err(status::INVALID_STATE)
-                );
-                assert_eq!(
-                    config.clear(&mut io, &mut ownership, g(1), 0, bytes),
-                    Ok(())
-                );
-                assert!(io.writes.is_empty());
-            }
-            io.values.remove(&reg);
-        }
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(1), 0, 32 * bytes),
-            Ok(())
-        );
-        assert_eq!(
-            config.program(&mut io, &mut ownership, g(1), 0, bytes),
-            Ok(())
-        );
-        assert_eq!(
-            config.clear(&mut io, &mut ownership, g(1), 0, bytes),
-            Ok(())
-        );
-        assert_eq!(
-            io.values[&(REG_PFB_PRI_MMU_SRIOV_VMMU_TABLE_BASE + 4)],
-            u32::MAX - 1
-        );
-        assert_eq!(
-            io.values[&(REG_PFB_PRI_MMU_SRIOV_VMMU_SEGMENT_VALID_BASE + 4)],
-            u32::MAX
-        );
-    }
-
-    #[test]
-    fn tsg_gfid_preserves_all_other_header_bits() {
-        assert_eq!(encode_tsg_gfid(0xdead_beef, 0x5a), 0xdead_b5af);
-        assert_eq!(encode_tsg_gfid(0xdead_beef, 0), 0xdead_b00f);
-    }
-
-    #[test]
-    fn sriov_vf_allocation_and_dirty_page_tracking_work() {
-        let mut mgr = SriovVgpuManager::new(16 * 1024 * 1024 * 1024);
-        assert_eq!(mgr.create_vf(4 * 1024 * 1024 * 1024), Err(NvStatus(0x56)));
-        mgr.set_mode(SriovMode::Heavy);
-
-        let vf1 = mgr.create_vf(4 * 1024 * 1024 * 1024).unwrap();
-        assert_eq!(vf1, 1);
-        assert_eq!(mgr.set_dirty_page_tracking(vf1, true), NvStatus::OK);
-        assert_eq!(mgr.mark_dirty_page(vf1, 3).unwrap(), 1 << 3);
-        assert_eq!(mgr.destroy_vf(vf1), NvStatus::OK);
-        // Destroying the sole VF reclaims VRAM watermark so a full 16 GiB VF fits.
-        assert_eq!(mgr.create_vf(16 * 1024 * 1024 * 1024).unwrap(), 1);
     }
 }

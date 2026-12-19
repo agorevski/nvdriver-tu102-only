@@ -641,37 +641,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn gv100_sxm2_and_blackwell_p2p_caps_match_580_topology() {
-        assert_eq!(
-            arch_nvlink_uvm_type(ArchFamily::Volta),
-            UvmLinkType::NvLink2
-        );
-        assert_eq!(nvlink_line_rate_mbps(ArchFamily::Volta, 6), 150_000);
-        assert_eq!(
-            arch_nvlink_uvm_type(ArchFamily::Blackwell1),
-            UvmLinkType::NvLink5
-        );
-        assert_eq!(nvlink_line_rate_mbps(ArchFamily::Blackwell1, 18), 900_000);
-
-        let link = PeerLink {
-            link_type: UvmLinkType::NvLink2,
-            peer_id_a_to_b: 0,
-            peer_id_b_to_a: 1,
-            egm_peer_id_a_to_b: INVALID_PEER_ID,
-            egm_peer_id_b_to_a: INVALID_PEER_ID,
-            optimal_write_ce_a: 2,
-            optimal_write_ce_b: 3,
-            total_line_rate_mbps: 50_000,
-            bar1_dma_addr: [0; 2],
-            bar1_dma_size: [0; 2],
-        };
-        let caps = link.to_uvm_p2p_caps();
-        assert_eq!(caps.peer_ids, [0, 1]);
-        assert_eq!(caps.p2p_link, UvmLinkType::NvLink2 as u32);
-        assert_eq!(caps.total_link_line_rate_mbps, 50_000);
-    }
-
-    #[test]
     fn fabric_manager_status_and_session_match_nv019698rm() {
         let mut fm = FabricManagerState::default();
         assert_eq!(fm.query_status(), FabricStatus::Skipped);

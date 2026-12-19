@@ -3,9 +3,9 @@
 //! pointers. Unknown regions fail, and read-only images cannot receive stores.
 use super::{
     clock_factory::Level,
+    clock_inputs::FusePolicy,
     clock_inputs::{CacheServices, ObjectOwner, PartitionIo, PartitionOwners},
     clock_level::{Images, Io},
-    gv100::power::FusePolicy,
     registers::RegisterIo,
 };
 use core::num::{NonZeroU32, NonZeroU64};

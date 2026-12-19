@@ -18,7 +18,7 @@ use nv_rs_core::gpu::{
     clock_inputs::ObjectOwner,
     clock_level_memory::{Memory, Role},
     clock_registry::Arguments,
-    gv100::power::FusePolicy,
+    clock_inputs::FusePolicy,
 };
 unsafe extern "C" {
     fn fixture_pci_create() -> *mut c_void;
@@ -63,7 +63,7 @@ unsafe fn prepare() -> (*mut gpu::KernelGpu, gpu::GpuLease, *mut c_void) {
         let owner = Box::into_raw(Box::new(Owner { gpu: storage, pci }));
         let info = gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,

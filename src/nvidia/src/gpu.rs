@@ -9,7 +9,6 @@
 use core::sync::atomic::{AtomicU64, Ordering};
 use nv_rs_abi::NvStatus;
 pub mod acpi_nbci;
-pub mod acr_image;
 pub mod ada_tensor_unlock;
 pub mod bar0_poll;
 pub mod base_load;
@@ -55,12 +54,10 @@ pub mod engine_construct;
 mod engine_live_support;
 pub mod engine_set;
 pub mod engine_set_tables;
-pub mod evo_pushbuf;
 pub mod fan_cooler;
 pub mod fb_heap_gmc;
 pub mod ga10x_gsp;
 pub mod gddr5x_timings;
-pub mod gp100_inforom;
 pub mod gr_global_buffers;
 pub mod gr_golden;
 pub mod gsp_boot;
@@ -142,8 +139,6 @@ pub mod timeout;
 pub mod timer;
 pub mod uvm_push;
 pub mod vbios_devinit;
-pub mod vbios_voltage_map;
-pub mod vbios_voltage_map_eval;
 pub mod vrr_gsync;
 
 /// Exact original _nv006055 runtime-to-HAL selector. Callers must select the
@@ -593,4 +588,3 @@ pub mod register_aperture;
 pub mod registers;
 
 pub mod gpu_arch;
-pub mod gv100;

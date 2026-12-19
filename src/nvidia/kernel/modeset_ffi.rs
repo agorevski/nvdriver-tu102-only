@@ -76,11 +76,11 @@ static NVOS61_VBLANK_INFLIGHT: [AtomicU32; MAX_NVOS61_VBLANK_CBS] =
 #[inline(always)]
 fn arch_family_from_boot0(boot0: u32) -> nv_rs_core::gpu::chip_arch::ArchFamily {
     use nv_rs_core::gpu::chip_arch::ArchFamily;
-    // The arch ladder lives in one place: `ArchFamily::from_boot0_arch`.
-    // An unrecognised architecture keeps the historical Volta fallback.
+    // The arch ladder lives in one place: `ArchFamily::from_boot0_arch`; Turing is the only
+    // family, so an unrecognised architecture falls back to it.
     match ArchFamily::from_boot0_arch((boot0 >> 20) & 0x1ff) {
         Some(family) => family,
-        None => ArchFamily::Volta,
+        None => ArchFamily::Turing,
     }
 }
 
@@ -785,39 +785,25 @@ pub unsafe extern "C" fn nv_rs_modeset_query_gpu_caps(
             let _node_guard = RmapiNodeLockGuard::acquire();
             crate::rmapi_node::query_gpu_hw_facts(gpu_id)
         };
-        let Some((boot0, opt_display_fuse, bar0, bar0_size, bar1, bar1_size, uses_gsp)) = hw_facts
+        let Some((boot0, opt_display_fuse, bar0, bar0_size, bar1, bar1_size, _uses_gsp)) = hw_facts
         else {
             return -19;
         };
-        use nv_rs_core::gpu::chip_arch::ArchFamily;
         let arch_id = (boot0 >> 20) & 0x1ff;
         let boot42_arch = (arch_id & 0x1f0) >> 4;
         let boot42_impl = arch_id & 0xf;
         let family = arch_family_from_boot0(boot0);
         let prof = DisplayProfile::for_chip(family, boot42_arch, boot42_impl);
-        let is_turing_plus = matches!(
-            family,
-            ArchFamily::Turing
-                | ArchFamily::Ampere
-                | ArchFamily::Hopper
-                | ArchFamily::Ada
-                | ArchFamily::Blackwell1
-                | ArchFamily::Blackwell2
-                | ArchFamily::Rubin
-        );
-        // Turing+ desktop GOB page kind is 0x06 (gen 2, sector_layout 1); Maxwell–Volta is 0xfe (gen 0).
-        let (generic_page_kind, page_kind_generation) = if is_turing_plus {
-            (0x06u8, 2u8)
-        } else {
-            (0xfeu8, 0u8)
-        };
+        // Turing desktop GOB page kind is 0x06 (gen 2, sector_layout 1).
+        let (generic_page_kind, page_kind_generation) = (0x06u8, 2u8);
         let display_present = u8::from((opt_display_fuse & 1) == 0);
         *out = NvRsKmsGpuCaps {
             gpu_id,
             boot0,
             arch_family: arch_id,
             display_present,
-            is_gsp_rm: u8::from(uses_gsp || is_turing_plus),
+            // Every supported GPU (Turing) runs GSP-RM.
+            is_gsp_rm: 1,
             max_heads: prof.max_heads,
             max_sors: prof.max_sors,
             max_windows: prof.max_windows,

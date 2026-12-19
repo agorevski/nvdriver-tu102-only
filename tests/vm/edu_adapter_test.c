@@ -150,7 +150,7 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  struct nv_rs_sysmem_config config={1,2,3,32,4096,U64_MAX,4096,4096,0,0,0,0};
  /* Synthetic identity tests Rust lifetime policy on EDU, not NVIDIA support.
   * This preparation does not issue GPU register writes or publish readiness. */
- struct nv_rs_probe_info info={0x10de,0x1db5,0x10de,0,0x140000a1,0,0x14000000};
+ struct nv_rs_probe_info info={0x10de,0x1e30,0x10de,0,0x140000a1,0,0x14000000};
  CHECK(!nv_rs_gpu_owner_queue_init());
  CHECK(nv_rs_pci_get(pci));
  CHECK(!nv_rs_gpu_owner_create(pci,&info,&owner));

@@ -3,7 +3,7 @@ use core::{ffi::c_void, ptr::NonNull};
 use nv_rs_abi::NvStatus;
 use nv_rs_core::{
     gpu::{
-        gv100::load::access::PciAddress,
+        component_manifest::PciAddress,
         registers::RegisterIo,
         timer::interrupt,
     },

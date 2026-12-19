@@ -1,12 +1,3 @@
-struct Policy(u32);
-impl crate::fifo_ramfc::Policy for Policy {
-    fn register_timeslice(&mut self) -> Result<nv_rs_abi::NvStatus, nv_rs_abi::NvStatus> {
-        Ok(nv_rs_abi::NvStatus(0x65))
-    }
-    fn resolve_copy_engine_runlist(&mut self) -> Result<nv_rs_abi::NvStatus, nv_rs_abi::NvStatus> {
-        Ok(nv_rs_abi::NvStatus(self.0))
-    }
-}
 use crate::{
     fifo_memory::{self, FifoMemory},
     gpu::GpuLease,
@@ -117,7 +108,7 @@ pub unsafe fn check(lease: &GpuLease, pci: *mut c_void) {
                 0
             ]
         );
-        use crate::small_vm::{Layout, Program, Role, SmallVm};
+        use crate::small_vm::{Layout, Program, SmallVm};
         let mut vm = SmallVm::prepare(
             lease.try_clone().unwrap(),
             pci,
@@ -132,58 +123,12 @@ pub unsafe fn check(lease: &GpuLease, pci: *mut c_void) {
         .unwrap_or_else(|failure| panic!("actual VM {:?}", failure.error));
         assert!(vm.matches_gpu(lease));
         let instance = vm.instance_address().unwrap();
-        let mut old = [0u8; 4096];
-        vm.read_instance(0, &mut old).unwrap();
-        let parameters = nv_rs_core::fifo::RamfcParameters {
-            gpfifo_va: vm.gpu_va(Role::Gpfifo).unwrap(),
-            gpfifo_entries: 8,
-            channel_id: 7,
-            veid: 0,
-            device_mask: 1,
-            default_device: 0,
-            acquire_timeout_ms: 0,
-            acquire_timeout_enabled: false,
-            privileged: false,
-            flag_3f9: false,
-            engine_mode_84c: None,
-            method_buffer: None,
-        };
-        // This fixture scripts required software policy leaves and never activates
-        // the prepared instance; BAR2 method/GR/runtime owners are still absent.
-        assert_eq!(
-            crate::fifo_ramfc::initialize(&mut vm, lease, parameters, &mut Policy(0x31)),
-            Err(crate::fifo_ramfc::Error::Policy(
-                nv_rs_core::fifo::Error::Executed(nv_rs_abi::NvStatus(0x31))
-            ))
-        );
-        let mut partial = [0u8; 4];
-        vm.read_instance(0xac, &mut partial).unwrap();
-        assert_eq!(partial, [0; 4]);
-        let outcome =
-            crate::fifo_ramfc::initialize(&mut vm, lease, parameters, &mut Policy(0)).unwrap();
-        assert_eq!(outcome.timeslice_status, nv_rs_abi::NvStatus(0x65));
-        assert_eq!(outcome.flush_status, nv_rs_abi::NvStatus::OK);
-        crate::fifo_ramfc::bind_userd(&mut vm, lease, &memory).unwrap();
-        let mut now = [0u8; 4096];
-        vm.read_instance(0, &mut now).unwrap();
-        assert_eq!(&now[0x200..0x218], &old[0x200..0x218]);
-        assert_eq!(&now[0x21c..0x220], &old[0x21c..0x220]);
-        assert_eq!(&now[0x228..], &old[0x228..]);
-        assert_eq!(
-            u32::from_le_bytes(now[8..12].try_into().unwrap()),
-            userd as u32 | 2
-        );
-        assert_eq!(
-            u32::from_le_bytes(now[0x48..0x4c].try_into().unwrap()),
-            parameters.gpfifo_va as u32
-        );
         let actual_channel = RunlistChannel {
             instance_address: instance,
             ..channel
         };
         memory.configure(actual_channel, 8).unwrap();
         vm.freeze().unwrap();
-        assert!(crate::fifo_ramfc::bind_userd(&mut vm, lease, &memory).is_err());
         memory.freeze().unwrap();
         assert!(memory.frozen());
         assert_eq!(memory.close(), Err(fifo_memory::Error::State));

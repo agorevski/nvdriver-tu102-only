@@ -4241,47 +4241,6 @@ mod tests {
     }
 
     #[test]
-    fn plan_internal_vram_split_ga100_40g_rebar() {
-        const MIB: u64 = 1 << 20;
-        const GIB: u64 = 1 << 30;
-
-        // GA100 40 GB guest log (#1172): heap [0xa10_0000, 0x9_f19b_ffff], 64 GiB ReBAR, display fused off.
-        // Measured peak on 40 GB GA100: 30.75 MiB (1 ctx), 41.3 MiB (8 ctx), 89.6 MiB (32 concurrent inits);
-        // stock 580.178.04 total_mem is 42,404,806,656 B.
-        let heap_base = 0xa10_0000u64;
-        let heap_limit = 0x9_f19b_ffffu64;
-        let (bar1_usable, bar1_pt_bytes) = bar1_usable_and_pt_bytes(64 * GIB, 40 * GIB).unwrap();
-        assert_eq!(bar1_pt_bytes, 328 << 10);
-
-        let plan = plan_internal_vram_split(InternalVramSpec {
-            heap_base,
-            heap_limit,
-            bar1_usable,
-            vram_limit_mb: 0,
-            gr_global_bytes: 25 * MIB,
-            gr_global_max_align: 2 * MIB,
-            gr_ctx_bytes: 2 * MIB,
-            bar1_pt_bytes,
-            has_display: false,
-        })
-        .expect("GA100 40 GB plan");
-
-        // fixed = 25 MiB + 328 KiB + 64 KiB = 25.383 MiB;
-        // headroom = 40 * 2 MiB + 40,569.4375 / 512 MiB = 159.237 MiB;
-        // sum = 184.620 MiB -> align_up(2 MiB) = 186 MiB (~80 live contexts, matching #1172's
-        // target while still reclaiming +6 MiB over #1172's 192 MiB heuristic and +326 MiB over 512 MiB).
-        assert_eq!(plan.internal_bytes, 186 * MIB);
-        assert_eq!(plan.int_top, 0x9_f180_0000);
-        assert_eq!(plan.int_floor, plan.int_top - 186 * MIB);
-        assert_eq!(plan.client_base, heap_base);
-        assert_eq!(plan.client_last, plan.int_floor - 1);
-        assert!(plan.pt_wc_eligible(bar1_usable));
-        let client_extent = plan.client_last - plan.client_base + 1;
-        assert_eq!(client_extent, 42_342_547_456);
-        assert!(client_extent > 42_336_256_000);
-    }
-
-    #[test]
     fn plan_internal_vram_split_alignment_padding_two_32m_aligned_4k_globals() {
         const KIB: u64 = 1 << 10;
         const MIB: u64 = 1 << 20;

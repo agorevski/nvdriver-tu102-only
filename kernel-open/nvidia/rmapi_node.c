@@ -199,7 +199,6 @@ extern void nv_rs_rmapi_hbm_slot_reclaim(void *node, u32 gpu_id);
 extern bool nv_rs_modeset_register_gpu(u32 gpu_id, u32 domain, u8 bus, u8 slot, u8 function,
                                        void *os_device_ptr);
 extern bool nv_rs_modeset_unregister_gpu(u32 gpu_id);
-extern u8 nv_rs_uvm_dma_bits_for_boot0(u32 boot0);
 
 struct nv_rs_gpu_nice_row {
     u32 pid;
@@ -12418,8 +12417,7 @@ int nv_rs_rmapi_node_gpu_add_desc(const struct nv_rs_rmapi_gpu_desc *desc)
         node->pdev = pdev;
         node->gpu_id = gpu_id;
         node->boot0 = desc->boot0;
-        node->dma_bits = desc->dma_bits ? desc->dma_bits
-                                        : nv_rs_uvm_dma_bits_for_boot0(desc->boot0);
+        node->dma_bits = desc->dma_bits ? desc->dma_bits : 47;
         atomic_set(&node->idle_pstate_mode, 0);
         atomic64_set(&node->idle_pstate_transitions, 0);
         atomic64_set(&node->idle_pstate_total_secs, 0);

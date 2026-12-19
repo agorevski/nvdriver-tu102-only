@@ -583,11 +583,7 @@ pub(crate) fn bar1_identity_unmapped(gpu_id: u32) -> bool {
         (*ptr::addr_of!(LIVE_ENGINES))
             .by_gpu(gpu_id)
             .is_some_and(|e| {
-                matches!(
-                    e.arch_mode,
-                    crate::rmapi_engine::EngineArchMode::VoltaGv100
-                        | crate::rmapi_engine::EngineArchMode::GspRm(_)
-                ) && !e.has_dynamic_bar1()
+                !e.has_dynamic_bar1()
                     && (e.bar1_identity_base == 0
                         || (e.bar1_ext_bytes == 0 && e.bar1_identity_bytes == 0))
             })
@@ -850,65 +846,30 @@ pub(crate) fn map_hybrid_bar1_pieces(
 }
 
 /// Classifies `gpu_id`'s runtime BAR1 identity state for [`modeset_bar1_window`], keeping
-/// a failed or unestablished Volta/GSP identity map distinct from a legacy pre-Volta aperture.
+/// a failed or unestablished identity map distinct from a mapped one.
 #[cfg(not(nv_rs_edu_guest))]
-fn runtime_bar1_window(gpu_id: u32, boot0: u32) -> nv_rs_core::mmu::bar1_setup::RuntimeBar1Window {
+fn runtime_bar1_window(gpu_id: u32) -> nv_rs_core::mmu::bar1_setup::RuntimeBar1Window {
     use nv_rs_core::mmu::bar1_setup::RuntimeBar1Window;
-    if let Some(e) = unsafe { (*ptr::addr_of!(LIVE_ENGINES)).by_gpu(gpu_id) } {
-        return match e.arch_mode {
-            crate::rmapi_engine::EngineArchMode::VoltaGv100
-            | crate::rmapi_engine::EngineArchMode::GspRm(_) => {
-                let bytes = if e.bar1_identity_base == 0 {
-                    0
-                } else if e.bar1_ext_bytes != 0 {
-                    e.bar1_ext_bytes
-                } else {
-                    e.bar1_identity_bytes
-                };
-                if e.bar1_identity_base != 0 && bytes != 0 {
-                    RuntimeBar1Window::Mapped {
-                        base: e.bar1_identity_base,
-                        bytes,
-                    }
-                } else {
-                    RuntimeBar1Window::Unmapped
-                }
-            }
-            crate::rmapi_engine::EngineArchMode::Maxwell(_)
-            | crate::rmapi_engine::EngineArchMode::Pascal(_) => RuntimeBar1Window::LegacyAperture,
-        };
-    }
-    // Volta (0x140) and Turing+ (>= 0x160) require a runtime-established BAR1 identity
-    // window (`ga10x` on Turing+); do not fall back to the raw PCI BAR1 aperture
-    // before a window is verified.
-    let arch = (boot0 >> 20) & 0x1ff;
-    if arch == 0x140 || arch >= 0x160 {
-        RuntimeBar1Window::Unmapped
+    // SAFETY: Caller holds `nv_rs_rmapi_node_lock`, serializing all `LIVE_ENGINES` access.
+    let Some(e) = (unsafe { (*ptr::addr_of!(LIVE_ENGINES)).by_gpu(gpu_id) }) else {
+        // Turing requires a runtime-established BAR1 identity window (`ga10x`); never fall
+        // back to the raw PCI BAR1 aperture before a window is verified.
+        return RuntimeBar1Window::Unmapped;
+    };
+    let bytes = if e.bar1_identity_base == 0 {
+        0
+    } else if e.bar1_ext_bytes != 0 {
+        e.bar1_ext_bytes
     } else {
-        RuntimeBar1Window::LegacyAperture
-    }
-}
-
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) fn pascal_userd_bar1_active(gpu_id: u32) -> bool {
-    unsafe {
-        (&*ptr::addr_of!(LIVE_ENGINES))
-            .by_gpu(gpu_id)
-            .is_some_and(|engine| engine.has_pascal_userd_bar1())
-    }
-}
-
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) fn pascal_userd_offset(
-    gpu_id: u32,
-    address: u64,
-    length: u64,
-    block: u32,
-) -> Option<u64> {
-    unsafe {
-        (&*ptr::addr_of!(LIVE_ENGINES))
-            .by_gpu(gpu_id)?
-            .pascal_userd_offset(address, length, block)
+        e.bar1_identity_bytes
+    };
+    if e.bar1_identity_base != 0 && bytes != 0 {
+        RuntimeBar1Window::Mapped {
+            base: e.bar1_identity_base,
+            bytes,
+        }
+    } else {
+        RuntimeBar1Window::Unmapped
     }
 }
 
@@ -4418,7 +4379,7 @@ pub unsafe extern "C" fn nv_rs_device_name(
 /// REVISION (0) and OEM_REVISION (1) and formats them only when the control returns `NV_OK`;
 /// this asks `nvml_ctrl::bios_info_v2_entry`, the per-entry rule of the native `0x20800810`
 /// handler, for the same two indices. Only for the native PROM-backed chips (Maxwell, Pascal,
-/// GV100): GSP-RM GPUs route the control to GSP-RM and GV11B has no PROM, so those keep the
+/// GV100): GSP-RM GPUs route the control to GSP-RM, so those keep the
 /// unknown string.
 ///
 /// Returns 1 with both words stored, 0 when there is nothing to print, or a negative errno.
@@ -4441,7 +4402,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_vbios_version(
             return 0;
         };
         // Before activation has tried the PROM read, the facts hold the registration seed.
-        if !facts.is_pre_gsp() || facts.is_gv11b() || !facts.bios_version_read {
+        if !facts.is_pre_gsp() || !facts.bios_version_read {
             return 0;
         }
         let entry = |index| {
@@ -4757,10 +4718,10 @@ unsafe fn modeset_bar1_window(node: &mut Node, gpu_id: u32) -> Option<(u64, u64)
         return Some((g.mem.bar1_phys, g.mem.bar1_mapped));
     }
     let facts = node.gpus.facts_mut(gpu_id)?;
-    let (bar1, bar1_size) = facts.bars.map_or((0, 0), |b| (b.bar1, b.bar1_size));
-    let runtime = runtime_bar1_window(gpu_id, facts.boot0);
+    let bar1 = facts.bars.map_or(0, |b| b.bar1);
+    let runtime = runtime_bar1_window(gpu_id);
     Some(nv_rs_core::mmu::bar1_setup::resolve_modeset_bar1_window(
-        bar1, bar1_size, runtime,
+        bar1, runtime,
     ))
 }
 
@@ -7325,11 +7286,6 @@ pub unsafe extern "C" fn nv_rs_gpu_nice_drm_master(
     }
 }
 
-/// Returns the DMA addressable bit width derived from `NV_PMC_BOOT_0` for `rmapi_node.c`.
-#[unsafe(no_mangle)]
-pub extern "C" fn nv_rs_uvm_dma_bits_for_boot0(boot0: u32) -> u8 {
-    nv_rs_core::uvm::va_space::GpuProperties::dma_bits_for_arch((boot0 >> 20) & 0x1f0)
-}
 
 /// Where one `(h_client, h_memory, offset, size)` entry of `NV_ESC_EXPORT_TO_DMABUF_FD (0xd9)`
 /// lives: its GPU, the owner of its client, and how many BAR1 ranges it took.
