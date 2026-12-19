@@ -37,7 +37,12 @@ from typing import Any, Callable, Iterable, Iterator, Sequence
 ROOT = Path(__file__).resolve().parents[1]
 HELPERS = ROOT / "tools" / "llama_turing_2gpu"
 DOC = "docs/LLAMA_TURING_2GPU_BENCH.md"
-DEFAULT_MODEL = Path("/home/algore/models/qwen4-35b-a3b-gguf/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf")
+# Local models selectable by name with --model (a path still works). The tool never downloads them.
+MODEL_PRESETS = {
+    "qwen4-35b-a3b": Path("/home/algore/models/qwen4-35b-a3b-gguf/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf"),
+    "muse-glimmer-1.5-30b": Path("/home/algore/models/muse-glimmer-1.5-30b-gguf/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"),
+}
+DEFAULT_MODEL = MODEL_PRESETS["qwen4-35b-a3b"]
 DEFAULT_HARNESS = ROOT / "target" / "llama_turing_2gpu" / "bin" / "llama_kv_harness"
 DEFAULT_PEER_BENCH = ROOT / "target" / "llama_turing_2gpu" / "bin" / "peer_bench"
 DEFAULT_OUTPUT = ROOT / "artifacts" / "llama_turing_2gpu"
@@ -1906,8 +1911,10 @@ def decode_bottleneck(summary: dict[str, Any], tele: dict[str, Any], physical: S
         text += ("Both GPUs idle for a large share of decode: synchronization/communication gaps [Hypothesis]."
                  if max(u for u in util if u is not None) < 70 else "At least one GPU is busy most of decode [Hypothesis].")
     rate = summary.get("decode_tokens_per_second")
+    weights = ("of this MoE (active experts only)" if ((summary.get("model") or {}).get("expert_count") or 0) > 0
+               else "(weights, KV cache and activations)")
     text += (f" Memory-controller utilization during decode: {mem} at {fmt(rate)} tok/s [Measured]. An effective-bandwidth "
-             "figure is not given: the bytes read per token of this MoE (active experts only) were not measured.")
+             f"figure is not given: the bytes read per token {weights} were not measured.")
     return text
 
 
@@ -2020,8 +2027,9 @@ def render_report(summary: dict[str, Any], env: dict[str, Any] | None, configura
     if model:
         digests = model.get("sha256")
         out.append(f"- Model: {model.get('model')} ({model.get('shards')} shard(s), {fmt((model.get('model_bytes') or 0) / 2**30)} GiB, "
-                   f"arch {model.get('architecture')}, quant {model.get('quant_from_filename')}, experts "
-                   f"{model.get('active_experts')}/{model.get('expert_count')}); sha256 "
+                   f"arch {model.get('architecture')}, quant {model.get('quant_from_filename')}, "
+                   + (f"experts {model.get('active_experts')}/{model.get('expert_count')}" if (model.get("expert_count") or 0) > 0
+                      else "dense") + "); sha256 "
                    + (", ".join(d["sha256"][:16] + "…" for d in digests) if isinstance(digests, list) else f"not computed ({model.get('sha256_reason')})"))
     for gpu in env.get("gpus") or []:
         out.append(f"- GPU {gpu.get('index')} {gpu.get('name')} {gpu.get('pci.bus_id')}: {gpu.get('memory.total')} MiB, "
@@ -2230,7 +2238,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.ArgumentDefaultsHelpFormatter,
                                 epilog=f"See {DOC}.")
     p.add_argument("--config", type=Path, help="JSON file whose keys mirror the long option names (CLI wins)")
-    p.add_argument("--model", type=Path, default=DEFAULT_MODEL, help="first GGUF shard (never downloaded)")
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL,
+                   help=f"first GGUF shard, or a preset name: {', '.join(MODEL_PRESETS)} (never downloaded)")
     p.add_argument("--harness", type=Path, default=DEFAULT_HARNESS)
     p.add_argument("--peer-bench", type=Path, default=DEFAULT_PEER_BENCH)
     p.add_argument("--llama-cpp-dir", type=Path, default=Path("~/GIT/llama.cpp-latest"))
@@ -2307,6 +2316,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                 setattr(args, key, csv_list(kind)(getattr(args, key)))
             except argparse.ArgumentTypeError as error:
                 parser.error(str(error))
+    preset = MODEL_PRESETS.get(str(args.model))
+    if preset is not None and not Path(str(args.model)).exists():
+        args.model = preset
     for key in ("model", "harness", "peer_bench", "llama_cpp_dir", "output_dir", "lock_file", "llama_bench_bin"):
         if getattr(args, key) is not None:
             setattr(args, key, Path(getattr(args, key)).expanduser())

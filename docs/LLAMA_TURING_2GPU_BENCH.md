@@ -1,7 +1,7 @@
 # llama.cpp two-GPU long-context benchmark (Quadro RTX 8000, physical GPUs 2 and 3)
 
-`tools/llama_turing_2gpu_bench.py` measures how fast the latest llama.cpp runs a large MoE GGUF
-(default: Qwen4-35B-A3B UD-Q4_K_M) split across two Turing GPUs driven by `nvidia_rs`, with a
+`tools/llama_turing_2gpu_bench.py` measures how fast the latest llama.cpp runs a large GGUF
+(default: the Qwen4-35B-A3B UD-Q4_K_M MoE) split across two Turing GPUs driven by `nvidia_rs`, with a
 32,768-token prompt and 512 generated tokens. It compares llama.cpp split modes (`layer`, `row`,
 `tensor`), records the environment, validates every run against exact token counts, profiles the
 best configuration, measures GPU-to-GPU bandwidth and writes a report.
@@ -35,8 +35,14 @@ top of `build.sh`.
 
 ## Supplying the model
 
-Pass the **first** shard with `--model`. The default is
-`/home/algore/models/qwen4-35b-a3b-gguf/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf`.
+Pass the **first** shard with `--model PATH`, or one of these preset names (`MODEL_PRESETS` in the tool):
+
+| `--model` | file |
+|---|---|
+| `qwen4-35b-a3b` (default) | `/home/algore/models/qwen4-35b-a3b-gguf/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf` |
+| `muse-glimmer-1.5-30b` | `/home/algore/models/muse-glimmer-1.5-30b-gguf/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf` (dense, single file; from `meta-models/Muse-Glimmer-1.5-30B-GGUF`) |
+
+A preset name is used only when no file of that name exists in the working directory.
 All `-NNNNN-of-NNNNN` shards are found from that name and checked with `tools/llama_cpp_load.py`
 (GGUF v3 header, split metadata, architecture, tensor count). The quantization is read from the
 file name. SHA-256 of every shard is cached in `artifacts/llama_turing_2gpu/.model_hash_cache.json`,
@@ -181,7 +187,7 @@ determinism warning.
     split mode: under layer split the GPUs run one after the other for each token, so their
     utilizations add (45% + 51% ≈ 96% means the pair is almost always busy); under tensor split they
     run concurrently and each is compared with 100%. No effective-bandwidth figure is given because
-    the bytes read per token of the MoE are not measured; memory-controller utilization is reported.
+    the bytes read per token are not measured; memory-controller utilization is reported.
 
 ### Batch defaults (measured prefill sweep)
 

@@ -230,6 +230,22 @@ class FindingTests(unittest.TestCase):
         tensor = bench.decode_bottleneck({"best_config": "tensor"}, tele, [2, 3])
         self.assertIn("compared with 100%", tensor)
         self.assertIn("idle", tensor)
+        self.assertIn("of this MoE", bench.decode_bottleneck(
+            {"best_config": "layer", "model": {"expert_count": 256}}, tele, [2, 3]))
+        self.assertNotIn("MoE", bench.decode_bottleneck(
+            {"best_config": "layer", "model": {"expert_count": None}}, tele, [2, 3]))
+
+    def test_model_preset_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(bench.parse_args(["--model", "muse-glimmer-1.5-30b"]).model,
+                             bench.MODEL_PRESETS["muse-glimmer-1.5-30b"])
+            self.assertEqual(bench.parse_args([]).model, bench.MODEL_PRESETS["qwen4-35b-a3b"])
+            config = Path(td) / "c.json"
+            config.write_text(json.dumps({"model": "muse-glimmer-1.5-30b"}))
+            self.assertEqual(bench.parse_args(["--config", str(config)]).model,
+                             bench.MODEL_PRESETS["muse-glimmer-1.5-30b"])
+            path = Path(td) / "other.gguf"
+            self.assertEqual(bench.parse_args(["--model", str(path)]).model, path)
 
     def test_nsys_failure_and_ftrace_categories(self):
         profiling = bench.profiling_module()
