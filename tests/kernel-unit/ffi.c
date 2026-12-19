@@ -392,8 +392,26 @@ void nv_rs_uvm_schedule_deferred_drain(void) {}
 
 void nv_rs_os_busy_us(u32 microseconds) { (void)microseconds; }
 
+/* Identity DMA translation that counts its calls; `cpu_to_dma_fail` fails one page. */
+static u32 cpu_to_dma_calls;
+static void *cpu_to_dma_fail;
+
+u64 nv_rs_uvm_cpu_to_dma(u32 gpu_id, void *cpu)
+{
+    (void)gpu_id;
+    cpu_to_dma_calls++;
+    return !cpu || cpu == cpu_to_dma_fail ? 0 : (uintptr_t)cpu;
+}
+
+void nv_rs_test_cpu_to_dma_reset(void *fail)
+{
+    cpu_to_dma_calls = 0;
+    cpu_to_dma_fail = fail;
+}
+
+u32 nv_rs_test_cpu_to_dma_calls(void) { return cpu_to_dma_calls; }
+
 UNEXPECTED_KERNEL_CALL(void, nv_rs_uvm_dev_put, void *)
-UNEXPECTED_KERNEL_CALL(u64, nv_rs_uvm_cpu_to_dma, u32, void *)
 UNEXPECTED_KERNEL_CALL(int, nv_rs_uvm_insert_page, void *, u64, void *)
 UNEXPECTED_KERNEL_CALL(void, nv_rs_uvm_cond_resched, void)
 UNEXPECTED_KERNEL_CALL(u64, nv_rs_uvm_eager_budget_bytes, void)
