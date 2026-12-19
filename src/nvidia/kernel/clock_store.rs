@@ -24,6 +24,39 @@ unsafe extern "C" {
     fn nv_rs_clock_store_alloc(bytes: usize) -> *mut c_void;
     fn nv_rs_clock_store_free(buffer: *mut c_void) -> i32;
 }
+/// Zeroed kernel heap bytes from the clock-store allocator, released on drop.
+pub(crate) struct HeapBuf {
+    ptr: NonNull<u8>,
+    len: usize,
+}
+impl HeapBuf {
+    pub(crate) fn alloc(len: usize) -> Option<Self> {
+        // SAFETY: the allocator takes any byte count and returns null or an
+        // exclusive allocation of at least `len` bytes.
+        let p = unsafe { nv_rs_clock_store_alloc(len) }.cast::<u8>();
+        let ptr = NonNull::new(p)?;
+        let mut buf = Self { ptr, len };
+        for b in buf.as_mut_slice().iter_mut() {
+            *b = core::hint::black_box(0);
+        }
+        Some(buf)
+    }
+    /// The allocator returns at least pointer alignment.
+    pub(crate) fn aligned_for<T>(&self) -> bool {
+        (self.ptr.as_ptr() as usize).is_multiple_of(mem::align_of::<T>())
+    }
+    pub(crate) fn as_mut_slice(&mut self) -> &mut [u8] {
+        // SAFETY: `ptr` is an exclusive live allocation of `len` bytes owned by `self`.
+        unsafe { core::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
+    }
+}
+impl Drop for HeapBuf {
+    fn drop(&mut self) {
+        // SAFETY: `ptr` came from `nv_rs_clock_store_alloc` and is freed once, in
+        // the same process context it was allocated in, so the free cannot refuse.
+        let _ = unsafe { nv_rs_clock_store_free(self.ptr.as_ptr().cast()) };
+    }
+}
 /// Canonical layout bytes encoded from independently constructed Rust GPU,
 /// MemorySystem, bus, FUSE and VBIOS/table owners at the selected stage.
 /// These are internal Rust-owned layouts, not a proprietary RM heap/native

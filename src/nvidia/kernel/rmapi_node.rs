@@ -3560,10 +3560,11 @@ unsafe fn read_p4_ce_topology(
     pci: *mut core::ffi::c_void,
 ) -> Option<nv_rs_core::rmapi::providers::kernel_ce::Gp104Topology> {
     use nv_rs_core::{mmu::engine_discovery::Topology, rmapi::providers::kernel_ce::Gp104Topology};
-    let scratch = crate::nvdec_bringup::Storage::zeroed(core::mem::size_of::<Topology>())
+    let mut scratch = crate::clock_store::HeapBuf::alloc(core::mem::size_of::<Topology>())
         .filter(|storage| storage.aligned_for::<Topology>())?;
-    // All-zero is a valid empty Topology. The allocation is exclusive and outlives the read.
-    let table = unsafe { scratch.pointer.cast::<Topology>().as_mut() };
+    // SAFETY: all-zero is a valid empty Topology, the buffer is aligned and sized for
+    // one, and the allocation is exclusive and outlives the read.
+    let table = unsafe { &mut *scratch.as_mut_slice().as_mut_ptr().cast::<Topology>() };
     unsafe { crate::gpu::with_pci_registers(pci, |io| Gp104Topology::read(io, table).ok()) }
 }
 
@@ -3666,7 +3667,7 @@ pub(crate) unsafe fn activate_legacy_runtime(
                 // Keep BAR0 P0 clock and ECC facts when `read_prom_bios_version(&rd)` fails
                 // (their BIT tokens do not require the `0x42` version token) unless the ACPI
                 // `_ROM` fallback succeeds and provides them.
-                if let Some(mut page) = crate::devinit_bringup::HeapBuf::alloc(4096) {
+                if let Some(mut page) = crate::clock_store::HeapBuf::alloc(4096) {
                     unsafe extern "C" {
                         fn nv_rs_rom_acpi_read(
                             pci: *mut core::ffi::c_void,
