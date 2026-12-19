@@ -48,8 +48,6 @@ unsafe extern "C" {
     #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_rmapi_node_unlock();
     #[cfg(not(nv_rs_edu_guest))]
-    fn nv_rs_os_sleep_us(us: u32);
-    #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_rmapi_os_page_dma(gpu_id: u32, token: u64, page_index: u64, dma_out: *mut u64) -> u32;
 }
 
@@ -447,11 +445,10 @@ impl TeardownLocks for TeardownLockSet {
     }
 }
 
-// Setup retries under rm_api. The retry count has not been measured on hardware yet.
+// Setup retries under rm_api for up to 100 ms (the former 100 x 1 ms budget). The budget
+// has not been measured on hardware yet.
 #[cfg(not(nv_rs_edu_guest))]
-const NODE_TRY_COUNT: u32 = 100;
-#[cfg(not(nv_rs_edu_guest))]
-const NODE_TRY_SLEEP_US: u32 = 1000;
+const NODE_TRY_BUDGET_US: u64 = 100_000;
 
 // Protected by nv_rs_rm_api_lock. Each new dup first drains the table under the node
 // mutex. Until the next drain, each live slot can be released once: at most
@@ -478,18 +475,19 @@ impl NodeTryGuard {
         }
     }
 
+    /// Retries [`Self::try_once`] through [`crate::ga10x_gsp::poll_sleep`]: spins first so a
+    /// briefly held node mutex is taken without a scheduler sleep, then sleeps 20 us between
+    /// tries until [`NODE_TRY_BUDGET_US`] has passed.
     unsafe fn acquire() -> Option<Self> {
-        unsafe {
-            for attempt in 1..=NODE_TRY_COUNT {
-                if let Some(guard) = Self::try_once() {
-                    return Some(guard);
-                }
-                if attempt < NODE_TRY_COUNT {
-                    nv_rs_os_sleep_us(NODE_TRY_SLEEP_US);
-                }
-            }
-            None
-        }
+        let mut guard = None;
+        crate::ga10x_gsp::poll_sleep(NODE_TRY_BUDGET_US, || {
+            // SAFETY: the caller of `acquire` holds the bridge lock, which is what
+            // `try_once` requires. `poll_sleep` stops calling this closure once it returns true,
+            // so a taken guard is never overwritten.
+            guard = unsafe { Self::try_once() };
+            guard.is_some()
+        });
+        guard
     }
 }
 
