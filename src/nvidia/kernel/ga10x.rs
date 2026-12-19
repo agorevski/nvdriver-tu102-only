@@ -556,12 +556,6 @@ impl Ga10xGpu {
         ).bytes
     }
 
-    /// GB20x: preserve the existing generic memory-kind policy.
-    pub fn gmk_only_kinds(&self) -> bool {
-        use nv_rs_core::gpu::gsp_resource_profile::MemoryKinds;
-        MemoryKinds::for_existing_boot(self.boot_id()) == MemoryKinds::GenericOnly
-    }
-
     /// Returns `(gpfifo_channel_class, ce_copy_class)` for internal CE scrubbing across all
     /// GSP-RM generations (Turing `0xc5b5` through Blackwell `0xcab5`). Unlike
     /// [`Self::ce_classes`], an unknown copy class is `None`: the scrubber's methods are

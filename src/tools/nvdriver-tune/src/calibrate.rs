@@ -1033,7 +1033,7 @@ fn apply_profiles_to_sysfs_inner<B: TuneBackend>(
                         .get(hbm_param)
                         .and_then(|m| m.effective_value(&gpu.bdf));
                     // Detect autonomous driver backoff when the kernel's effective sysfs map
-                    // entry (last matching selector, matching `hbm_clock.rs`) is at or above
+                    // entry (last matching selector) is at or above
                     // `prof.hbm_ndiv`. While `pending_confirm_hbm` is active (crash recovery
                     // stepped down to an untested rung), require two-sided confirmation before
                     // clearing protection, and end protection to allow backoff only when the

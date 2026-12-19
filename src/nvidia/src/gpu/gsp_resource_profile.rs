@@ -4,18 +4,6 @@ use super::chip_arch::{primary_classes, ArchFamily, BootId};
 use super::ga10x_gsp::main_ctx_buffer_size;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum MemoryKinds {
-    Existing,
-    GenericOnly,
-}
-
-impl MemoryKinds {
-    pub const fn for_existing_boot(_boot: BootId) -> Self {
-        Self::Existing
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GraphicsResources {
     pub default_context_sizes: [u64; 3],
     pub golden_classes: (u32, u32),
@@ -113,7 +101,6 @@ impl GraphicsResources {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ResourceProfile {
     pub graphics: GraphicsResources,
-    pub memory_kinds: MemoryKinds,
 }
 
 impl ResourceProfile {
@@ -124,7 +111,6 @@ impl ResourceProfile {
     pub const fn for_existing_boot(boot: BootId) -> Self {
         Self {
             graphics: GraphicsResources::for_existing_boot(boot),
-            memory_kinds: MemoryKinds::for_existing_boot(boot),
         }
     }
 }

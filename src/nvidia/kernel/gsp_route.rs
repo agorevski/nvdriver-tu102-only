@@ -4215,17 +4215,6 @@ fn prepare_ga10x_dma_map(
     }))
 }
 
-/// The PTE kind `g`'s MMU accepts for `kind`: GB20x maps only PITCH and GENERIC_MEMORY kinds
-/// (`memmgrGetUncompressedKind_GB202`), so Z/S kinds from a Turing-style surface become GMK there.
-#[inline]
-fn gpu_pte_kind(g: &Ga10xGpu, kind: u8) -> u8 {
-    if g.gmk_only_kinds() {
-        nv_rs_core::rmapi::memory::gmk_only_kind(kind)
-    } else {
-        kind
-    }
-}
-
 /// Publishes the prepared mapping only after FB flush and TLB invalidation. On failure,
 /// reports the touched prefix and whether its rollback was confirmed.
 #[inline(never)]
@@ -4267,7 +4256,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             let empty_backing = nv_rs_core::rmapi::memory::backing_is_empty(mem.backing);
             // An empty backing names no frames, so its only valid PTE is the SMSKED_MESSAGE kind
             // whose address the GPU ignores. An explicit or virtual kind override that resolves
@@ -4349,7 +4337,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             // shared pages and a GPU's RUSD buffer (written by GSP-RM, read by every 0xde object) map read-only
             let eff_ro =
                 read_only || shared || access_ro || node.classes.rusd.is_buffer(mem.gpu, pages);
@@ -4402,7 +4389,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             let start_pg = aligned_off >> 12;
             let mut batch = core::mem::MaybeUninit::<[u64; 64]>::uninit();
             let mut r = Ok(());
