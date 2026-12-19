@@ -2699,8 +2699,6 @@ pub struct GpuFacts {
     pub swept: bool,
     /// The copy-engine topology (`providers::kernel_ce`).
     pub ce: CeState,
-    /// GP104 copy engines discovered from the live P4 FIFO table.
-    pub gp104_topology: Option<kernel_ce::Gp104Topology>,
     /// The framebuffer range the physical memory allocator manages, once the memory
     /// manager's heap exists (`rmapi::memory`); `None` leaves video memory unavailable.
     pub video: Option<VideoRegion>,
@@ -3056,7 +3054,6 @@ impl GpuFacts {
             display_fuse: None,
             swept: false,
             ce: CeState::NotLoaded,
-            gp104_topology: None,
             video: None,
             vram_total_bytes: 0,
             bars: None,
@@ -3169,9 +3166,6 @@ impl GpuFacts {
         let fuse = self
             .display_fuse
             .or_else(|| self.is_gv11b().then_some(DisplayFuse { jtag: 0, fuse: 1 }))?;
-        if let Some(topology) = self.gp104_topology {
-            return Some(Stage::Loaded(fuse, !u32::from(topology.present)));
-        }
         Some(match self.ce {
             CeState::Loaded(mapping) => kernel_ce::stage(fuse, &mapping),
             // With the mapping unknown the class list is taken as unaffected, which holds
@@ -13521,29 +13515,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     4,
                     crate::gpu::thermal_power::clamp_utilization_pct(pct),
                 );
-                status::OK
-            }
-            CMD_CE_ALL_CAPS if let Some(topology) = gpu.gp104_topology => {
-                let Some(reply) = params.get_mut(..136) else {
-                    return status::INVALID_PARAM_STRUCT;
-                };
-                // Stock reads 0x104034 for each present CE. Publish after all reads succeed.
-                let mut caps = [0u8; 12];
-                for (instance, slot) in caps.as_chunks_mut::<2>().0.iter_mut().enumerate() {
-                    if topology.present & (1 << instance) != 0 {
-                        let Some(config) = self
-                            .os
-                            .gp104_ce_config(entry.gpu_id)
-                            .filter(|&word| !kernel_ce::register_unreadable(word))
-                        else {
-                            return status::NOT_SUPPORTED;
-                        };
-                        slot.copy_from_slice(&topology.caps(instance as u32, config).to_le_bytes());
-                    }
-                }
-                clear(&mut reply[caps.len()..]);
-                reply[..caps.len()].copy_from_slice(&caps);
-                reply[0x80] = topology.present;
                 status::OK
             }
             ctrl_ext3::CMD_CE_2A02 if gpu.ce == CeState::Invalidated => status::INVALID_STATE,

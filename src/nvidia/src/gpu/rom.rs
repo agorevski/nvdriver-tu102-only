@@ -52,7 +52,7 @@ impl VbiosLayout {
             .relative_offset
             .checked_add(last.extension_offset)
             .ok_or(CaptureError::Bounds)?;
-        let (expansion, base) = super::gr_level::vbios_expansion(
+        let (expansion, base) = vbios_expansion(
             entries
                 .iter()
                 .map(|e| (e.relative_offset, e.bytes, e.code_type)),
@@ -199,6 +199,32 @@ impl PromSelection {
         }
         Ok(())
     }
+}
+
+/// OBJVBIOS+124c and +1250 from the image list at OBJVBIOS+fd0, as the end
+/// of the image acquisition `_nv059933rm` stores them. Each item is an
+/// image's offset, length and code type in list order.
+///
+/// +124c is `_nv059989rm`: the offset of an image of code type 0xe0 less the
+/// length of an image of code type 0, each the last one seen when the walk
+/// first holds both; zero without such a pair. +1250 is the length of the
+/// first image of code type 0, or zero (read from the pseudocode of
+/// `_nv059933rm`; the oracle covers `_nv059989rm`).
+fn vbios_expansion(images: impl Iterator<Item = (u32, u32, u8)>) -> (u32, u32) {
+    let (mut extended, mut legacy) = (None, None);
+    let (mut expansion, mut base) = (None, None);
+    for (offset, length, code_type) in images {
+        if code_type == 0xe0 {
+            extended = Some(offset);
+        } else if code_type == 0 {
+            legacy = Some(length);
+            base.get_or_insert(length);
+        }
+        if let (None, Some(extended), Some(legacy)) = (expansion, extended, legacy) {
+            expansion = Some(extended.wrapping_sub(legacy));
+        }
+    }
+    (expansion.unwrap_or(0), base.unwrap_or(0))
 }
 
 #[cfg(test)]

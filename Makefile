@@ -184,8 +184,6 @@ check-maintainer:
 
 .PHONY: test-host-adapters test-vm-adapters
 test-host-adapters:
-	cd $(ROOT) && bash tools/test_gpu_firmware_owner.sh
-	cd $(ROOT) && bash tools/test_lsf_image_owner.sh
 	cd $(ROOT) && sh tools/test_file_cleanup.sh
 	cd $(ROOT) && sh tools/test_native_compute.sh
 	cd $(ROOT) && src/nvidia/kernel/run-host-fixtures.sh

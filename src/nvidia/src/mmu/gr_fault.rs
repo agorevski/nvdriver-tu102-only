@@ -124,9 +124,6 @@ impl<G> Context<G> {
     pub fn resources(&mut self) -> &mut G {
         &mut self.resources
     }
-    pub(super) fn record(&mut self, p: &Parsed) {
-        self.history.record(p);
-    }
 }
 /// Resource object registered in the real per-channel instance registry. An
 /// absent context stays absent; no default context or recovery success is made.

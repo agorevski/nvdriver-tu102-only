@@ -1510,8 +1510,7 @@ pub mod pre_gsp_boot {
     }
 
     /// Encode WPR1 region query via self-indexed `NV_PFB_PRI_MMU_WPR_INFO` (`0x100cd4`,
-    /// REA `_nv016745rm`/`_nv016948rm`). Full bounds/access decoding is
-    /// `acr_wpr_region::read_region`; register `0x100cd0` is VPR.
+    /// REA `_nv016745rm`/`_nv016948rm`); register `0x100cd0` is VPR.
     pub fn encode_wpr_query_mmio() -> [MmioOp; 4] {
         [
             MmioOp::Write32 {
@@ -2854,12 +2853,6 @@ mod tests {
         assert_eq!(chip::ChipId::Gm204.firmware_pack_name(), "gm20x.fw");
         assert_eq!(chip::ChipId::Gp100.firmware_pack_name(), "gp100.fw");
         assert_eq!(chip::ChipId::Gp102.firmware_pack_name(), "gp10x.fw");
-
-        use crate::gpu::video_falcon::VideoEngine;
-        assert_eq!(VideoEngine::Nvdec0.class_id_for_arch(0x124), 0xb0b0);
-        assert_eq!(VideoEngine::Nvdec0.class_id_for_arch(0x130), 0xc1b0);
-        assert_eq!(VideoEngine::Nvdec0.class_id_for_arch(0x132), 0xc2b0);
-        assert_eq!(VideoEngine::Nvdec0.base_for_arch(0x172), 0x0084_8000);
     }
 
     /// Stock `_nv040663rm` writes `0x100cbc` and then reads `0x100c80` until bit 15
@@ -3192,25 +3185,6 @@ mod tests {
             );
             assert_eq!(io.mmu, 0x0020_8000);
         }
-    }
-
-    #[test]
-    fn legacy_start_wires_gm10x_big_page_128k_init_before_acr() {
-        let src = include_str!("../../kernel/adapter_start.rs");
-        let start = src
-            .find("fn boot_maxwell_pascal_pre_gsp_inner(")
-            .expect("boot_maxwell_pascal_pre_gsp_inner present in adapter_start.rs");
-        let body = &src[start..];
-        let bp_pos = body
-            .find("init_gm10x_big_page_128k")
-            .expect("boot_maxwell_pascal_pre_gsp_inner must call init_gm10x_big_page_128k");
-        let acr_pos = body
-            .find("pre_gsp_boot::acr_bootstrap_plan")
-            .expect("acr_bootstrap_plan present");
-        assert!(
-            bp_pos < acr_pos,
-            "GM10x big-page mode init must run before ACR / engine bring-up"
-        );
     }
 
     #[test]

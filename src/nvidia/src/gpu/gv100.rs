@@ -255,14 +255,8 @@ mod bif_tests {
 
 #[path = "gv100_load.rs"]
 pub mod load;
-#[path = "gv100_nonstall.rs"]
-pub mod nonstall;
 #[path = "gv100_power.rs"]
 pub mod power;
-#[path = "gv100_stall.rs"]
-pub mod stall;
-#[path = "gv100_stall_routes.rs"]
-pub mod stall_routes;
 
 /// Exact selected original first-engine callback within base StatePreInit: class5dc772 OBJVBIOS,
 /// EngState vtable+0x40->_nv004494->primary vtable+0xb8->_nv060193;

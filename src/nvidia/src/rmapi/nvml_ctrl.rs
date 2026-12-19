@@ -3655,8 +3655,7 @@ pub fn read_prom_vbios_volt_pwm_v50(mut rd32: impl FnMut(u64) -> u32) -> Option<
 
 /// Reads the Total GPU Power (TGP) policy envelope `(min_mw, default_mw, max_mw)` from
 /// PROM VBIOS Power Policy Table 3.x (`BIT 'P'` slot `0x2c`, header `+0x0a` = `tgpPolicyIdx`,
-/// entry `+2/+6/+10` = `limitMin` / `limitRated` / `limitMax` in mW — matching
-/// `gpu::gv100_pmu_tables::pwr_policy_tgp_limits`).
+/// entry `+2/+6/+10` = `limitMin` / `limitRated` / `limitMax` in mW).
 #[inline(never)]
 pub fn read_prom_vbios_pwr_limits(mut rd32: impl FnMut(u64) -> u32) -> Option<PwrLimits> {
     const TOKEN_PERF: u8 = 0x50;

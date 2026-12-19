@@ -924,7 +924,7 @@ unsafe fn register_live_gpu_inner(
 /// (`nv_rs_rmapi_gpu_dma_bits`), not a fixed 47 bits.
 ///
 /// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held (e.g., from `activate_runtime`
+/// Must be called while `nv_rs_rm_api_lock` is already held (e.g., from runtime activation
 /// on `nvidia_rs_rt` while the opener thread holds `nv_rs_rm_api_lock`). Re-acquiring the
 /// lock here would self-deadlock.
 #[inline(never)]

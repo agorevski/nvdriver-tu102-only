@@ -69,8 +69,6 @@ int nv_rs_pci_function_present(struct nv_rs_pci *pci, u32 domain, u32 bus,
  * or target ENODEV, PCI read failure EIO. A successful ffffffff is a value. */
 int nv_rs_pci_read_config32(struct nv_rs_pci *pci, u32 domain, u32 bus,
                            u32 slot, u32 function, u32 offset, u32 *value);
-int nv_rs_pci_bar2_map(struct nv_rs_pci *pci, u64 bytes);
-void nv_rs_pci_bar2_unmap(struct nv_rs_pci *pci);
 int nv_rs_pci_bar2_read32(struct nv_rs_pci *pci, u64 offset, u32 *value);
 int nv_rs_pci_bar2_write32(struct nv_rs_pci *pci, u64 offset, u32 value);
 int nv_rs_pci_bar1_bytes(struct nv_rs_pci *pci, u64 *bytes);
@@ -124,11 +122,5 @@ void nv_rs_pci_timer_irq_unlock(struct nv_rs_pci *pci, unsigned long flags);
 unsigned long nv_rs_pci_fifo_irq_lock(struct nv_rs_pci *pci);
 void nv_rs_pci_fifo_irq_unlock(struct nv_rs_pci *pci, unsigned long flags);
 void nv_rs_pci_context_wc_flush(void);
-unsigned long nv_rs_pci_context_irq_lock(struct nv_rs_pci *pci);
-void nv_rs_pci_context_irq_unlock(struct nv_rs_pci *pci, unsigned long flags);
-unsigned long nv_rs_pci_pmu_mutex_lock(struct nv_rs_pci *pci);
-void nv_rs_pci_pmu_mutex_unlock(struct nv_rs_pci *pci, unsigned long flags);
-unsigned long nv_rs_pci_pmu_dmem_lock(struct nv_rs_pci *pci);
-void nv_rs_pci_pmu_dmem_unlock(struct nv_rs_pci *pci, unsigned long flags);
 int nv_rs_pci_flush32(struct nv_rs_pci *pci, u64 offset, u32 *value);
 #endif

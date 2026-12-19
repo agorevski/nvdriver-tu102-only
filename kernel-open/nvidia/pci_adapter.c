@@ -184,9 +184,6 @@ struct nv_rs_pci {
     struct mutex access;
     raw_spinlock_t timer_irq;
     raw_spinlock_t fifo_irq;
-    raw_spinlock_t fifo_context_irq;
-    raw_spinlock_t pmu_mutex_irq;
-    raw_spinlock_t pmu_dmem_irq;
     struct kref refs;
     bool removed;
     bool suspend_dma_revoked;
@@ -1014,9 +1011,6 @@ int nv_rs_pci_open(struct pci_dev *pdev, struct nv_rs_pci **out)
 #endif
     raw_spin_lock_init(&p->timer_irq);
     raw_spin_lock_init(&p->fifo_irq);
-    raw_spin_lock_init(&p->fifo_context_irq);
-    raw_spin_lock_init(&p->pmu_mutex_irq);
-    raw_spin_lock_init(&p->pmu_dmem_irq);
     kref_init(&p->refs);
     *out = p;
     return 0;
@@ -1388,42 +1382,6 @@ static int nv_rs_pci_access(struct nv_rs_pci *p, u64 offset, u32 *value, bool wr
     else *value = readl(p->bar0 + offset);
     mutex_unlock(&p->access);
     return error;
-}
-/* Direct bring-up only: map the first `bytes` of the BAR2 aperture (PCI
- * resource 3 on these GPUs). Uncached, not write-combined, so no flush is
- * needed after a store. The mapping is dropped by unmap or with the lease. */
-int nv_rs_pci_bar2_map(struct nv_rs_pci *p, u64 bytes)
-{
-    int error = 0;
-    int bar3;
-    if (!p || !bytes || (bytes & 0xfff)) return -EINVAL;
-#ifdef NV_RS_PCI_TEST_EDU
-    return -ENODEV;
-#else
-    bar3 = nv_rs_pci_bar_index(p->pdev, 2);
-    mutex_lock(&p->access);
-    if (nv_rs_pci_is_removed(p)) error = -ENODEV;
-    else if (p->bar2) error = -EBUSY;
-    else if (!(pci_resource_flags(p->pdev, bar3) & IORESOURCE_MEM) ||
-             !pci_resource_start(p->pdev, bar3) || pci_resource_len(p->pdev, bar3) < bytes)
-        error = -ENXIO;
-    else {
-        p->bar2 = pci_iomap(p->pdev, bar3, bytes);
-        if (!p->bar2) error = -ENOMEM;
-        else p->bar2_length = bytes;
-    }
-    mutex_unlock(&p->access);
-    return error;
-#endif
-}
-void nv_rs_pci_bar2_unmap(struct nv_rs_pci *p)
-{
-    if (!p) return;
-    mutex_lock(&p->access);
-    if (p->bar2) pci_iounmap(p->pdev, p->bar2);
-    p->bar2 = NULL;
-    p->bar2_length = 0;
-    mutex_unlock(&p->access);
 }
 static int nv_rs_pci_bar2_access(struct nv_rs_pci *p, u64 offset, u32 *value, bool write)
 {
@@ -1942,42 +1900,3 @@ void nv_rs_pci_context_wc_flush(void)
 #endif
 }
 
-unsigned long nv_rs_pci_context_irq_lock(struct nv_rs_pci *p)
-{
-    unsigned long flags;
-
-    raw_spin_lock_irqsave(&p->fifo_context_irq, flags);
-    return flags;
-}
-
-void nv_rs_pci_context_irq_unlock(struct nv_rs_pci *p, unsigned long flags)
-{
-    raw_spin_unlock_irqrestore(&p->fifo_context_irq, flags);
-}
-
-unsigned long nv_rs_pci_pmu_mutex_lock(struct nv_rs_pci *p)
-{
-    unsigned long flags;
-
-    raw_spin_lock_irqsave(&p->pmu_mutex_irq, flags);
-    return flags;
-}
-
-void nv_rs_pci_pmu_mutex_unlock(struct nv_rs_pci *p, unsigned long flags)
-{
-    raw_spin_unlock_irqrestore(&p->pmu_mutex_irq, flags);
-}
-
-
-unsigned long nv_rs_pci_pmu_dmem_lock(struct nv_rs_pci *p)
-{
-    unsigned long flags;
-
-    raw_spin_lock_irqsave(&p->pmu_dmem_irq, flags);
-    return flags;
-}
-
-void nv_rs_pci_pmu_dmem_unlock(struct nv_rs_pci *p, unsigned long flags)
-{
-    raw_spin_unlock_irqrestore(&p->pmu_dmem_irq, flags);
-}

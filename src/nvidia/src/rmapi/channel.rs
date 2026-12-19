@@ -277,8 +277,7 @@ pub trait Engine {
     fn kernel_ids(&mut self, gpu: u32) -> KernelIds;
 
     /// Runlist of an engine given by its NV2080 type: column 3 of the engine table
-    /// (`kfifoEngineInfoXlate_GV100` `_nv040256rm`; `mmu/engine_discovery.rs`, built from
-    /// the PTOP registers). `None` when the table has no such engine. Level 6.
+    /// (`kfifoEngineInfoXlate_GV100` `_nv040256rm`, built from the PTOP registers). `None` when the table has no such engine. Level 6.
     fn engine_runlist(&mut self, gpu: u32, engine: u32) -> Option<u32>;
 
     /// GPU-object inputs of the RAMFC image (`_nv027965rm`, `_nv027989rm`,

@@ -2186,11 +2186,6 @@ pub const CAP_MINOR_MIG_MONITOR: u32 = 2;
 /// The operating-system side of memory objects: the functions of the open kernel interface
 /// layer the original calls on these paths, plus the two hardware operations of this slice.
 pub trait OsMemory {
-    /// Current P4 CE shim configuration, via the retained device-node BAR0 reader.
-    fn gp104_ce_config(&mut self, _gpu: u32) -> Option<u32> {
-        None
-    }
-
     /// `nv_alloc_pages` of `count` 4 KiB pages in granules of `page` bytes (zeroed,
     /// encrypted as the host is; `node` is a NUMA node or -1).
     fn alloc_pages(
@@ -7274,7 +7269,7 @@ impl<A: RmAlloc> Table<A> {
     }
 
     /// Releases all runtime BAR1 mappings recorded for `gpu` before runtime BAR1 hardware is
-    /// torn down (`deactivate_runtime`): unmaps any live kernel `ioremap_wc` virtual mapping
+    /// torn down (runtime deactivation): unmaps any live kernel `ioremap_wc` virtual mapping
     /// (including static-prefix hybrid runtime mappings with `bar1_cookie == 0`), releases each
     /// mapping's dynamic BAR1 cookie via [`release_video_mapping`], and removes the stale BAR1
     /// mapping records so later unmap/free neither double-`iounmap`s nor leaves orphaned BAR1

@@ -15,21 +15,11 @@ REQUIRED = [
     'SMALL_VM_PREPARE', 'SMALL_VM_FREEZE', 'SMALL_VM_CLOSE', 'NATIVE_POPULATE',
     'VRAM_PREPARE', 'VRAM_CLOSE', 'VRAM_CREATE', 'VRAM_ALLOCATE', 'VRAM_MAP',
     'VRAM_COPY', 'VRAM_UNMAP', 'VRAM_RELEASE', 'VRAM_READ', 'VRAM_READ_LOCKED',
-    'VRAM_COPY_LOCKED', 'FIRMWARE_UNPACK', 'FIRMWARE_CLOSE',
+    'VRAM_COPY_LOCKED',
     'NATIVE_WPR_POLICY_READ', 'NATIVE_WPR_POLICY_CLOSE', 'NATIVE_WPR_GATHER',
-    'COLD_PCI_IRQ_POLICY', 'GV100_STALL_PROGRAM', 'GV100_NONSTALL_SERVICE',
     'GV100_TIMER_ACK', 'GV100_FIFO_DEADLINE', 'GV100_FIFO_NAMESPACE',
     'GV100_FIFO_PTIMER', 'GV100_FIFO_ROTATION', 'GV100_FIFO_WEIGHTED',
-    'GV100_RUNLIST_PREEMPT', 'GV100_FIFO_SWITCH', 'GV100_FIFO_CONTEXT',
-    'GV100_FIFO_CONTEXT_WRAPPER', 'GV100_FIFO_LPWR', 'GV100_PMU_MUTEX_ACQUIRE',
-    'GV100_PMU_MUTEX_RELEASE', 'GV100_LPWR_ENGINE', 'GV100_PMU_COMMAND_MEMORY',
-    'GV100_PMU_INIT', 'GV100_PMU_WAIT', 'GV100_PMU_STARTUP',
-    'GV100_PMU_STAGE_COMMAND', 'GV100_PMU_PUBLISH_COMMAND',
-    'GV100_PMU_SUBMIT_COMMAND', 'GV100_PMU_SUBMIT_SYNC',
-    'GV100_PMU_STALL_SCOPE', 'GV100_PMU_DEFERRED', 'GV100_PMU_DEFERRED_WORKER',
-    'GV100_STALL_PENDING', 'GV100_ENGINE_DISCOVER', 'GV100_STALL_FROM_FIFO',
-    'LSF_IMAGE_PREPARE', 'LSF_IMAGE_CLOSE', 'LSF_ENTRY_HEADERS',
-    'LSF_BOOT_DESCRIPTOR', 'SHARED_BAR2_PREPARE', 'SHARED_BAR2_CLOSE',
+    'SHARED_BAR2_PREPARE', 'SHARED_BAR2_CLOSE',
     'SHARED_BAR2_FREEZE', 'SHARED_BAR2_BIND', 'SHARED_BAR2_RETIRE',
     'SHARED_BAR2_REFERENCE', 'SHARED_BAR2_INSERT', 'SHARED_BAR2_REMOVE',
     'DEVICE_SOFTWARE_PREPARE', 'TIMEOUT_FIELDS', 'TIMEOUT_COMMIT',
@@ -102,8 +92,8 @@ def main(argv=None) -> None:
         'undefined_symbols': undefined_symbols,
         'scope': (
             'Compile-only retained production SmallVm prepare/freeze/close and native payload '
-            'composition/writers plus VRAM owner methods firmware unpack/close, and native WPR '
-            'policy/gather and selected LSF image construction/headers/boot descriptors and '
+            'composition/writers plus VRAM owner methods, and native WPR '
+            'policy/gather and '
             'concrete shared BAR2 prepare/close/freeze/bind/retire/reference/insert/remove and '
             'its actual fault prepare/default/close/retire, and actual canonical timeout field '
             'reads/commits and named DWORD base/complete registry composition and cold PCI IRQ '

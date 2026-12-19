@@ -70,7 +70,7 @@ pub const BAR1_PAGE_2M: u64 = 0x20_0000;
 pub const BAR1_SPARSE_ENTRY: u64 = SPARSE_PTE;
 
 /// Returns `true` when `aperture_bytes` cannot cover the full client VRAM window
-/// `[0, video_last]` with `bar1_bringup`'s static 2 MiB huge-page 1:1 identity map
+/// `[0, video_last]` with the static 2 MiB huge-page 1:1 BAR1 identity map
 /// (`aperture - 4 MiB`, aligned down to 2 MiB), requiring dynamic BAR1 VA management
 /// (e.g. Quadro GV100 256 MiB BAR1 / 32 GiB VRAM, TITAN V 256 MiB / 12 GiB).
 #[inline]

@@ -198,10 +198,6 @@ static unsigned int bringup;
 module_param(bringup, uint, 0400);
 MODULE_PARM_DESC(bringup, "Faithful first-open stage bring-up bound (stage::pre_init -> stage::init -> stage::load): 0 software-only gate (no register writes), 1 MC engine enable, 2 adds timer init, 3 pre-stage engine reset first, 4 adds BAR2 setup, 5 adds NVDEC HS Falcon run + reset, 6 adds PFIFO host load + unload, 7 adds Graphics InitLocked/StateLoad/StateUnload with BAR2 bound, 8 adds OBJACR Load/Unload on SEC2/PMU, 9 adds LS PMU/SEC2/FECS/GPCCS + golden GR context + reverse-order unload");
 u32 nv_rs_bringup_level(void) { return bringup; }
-static bool bringup_bar1;
-module_param(bringup_bar1, bool, 0400);
-MODULE_PARM_DESC(bringup_bar1, "With bringup >= 4: during first-open stage::load while BAR2 is bound, run BAR1 KernelBus PostLoad setup, proof mapping, and unbind (notes 4231xxxx). Off: levels 1 to 9 make no BAR1 access");
-bool nv_rs_bringup_bar1(void) { return bringup_bar1; }
 #ifdef NV_RS_PCI_TEST_EDU
 static bool runtime_engines = false;
 #else
@@ -214,112 +210,6 @@ static bool live_pci_irq = true;
 module_param(live_pci_irq, bool, 0444);
 MODULE_PARM_DESC(live_pci_irq, "Storm-guarded PCI IRQ arming in LiveEngine (default on; pass 0 to disable)");
 bool nv_rs_live_pci_irq(void) { return live_pci_irq; }
-static bool uvm_pma_window = false;
-module_param(uvm_pma_window, bool, 0444);
-MODULE_PARM_DESC(uvm_pma_window, "GV100/legacy: carve a PMA window for nvidia_rs_uvm_bridge out of the RM user heap (default 0: full heap, the bridge gets no PMA frames)");
-bool nv_rs_uvm_pma_window_enabled(void)
-{
-    if (!uvm_pma_window) {
-        pr_info_once("nvidia_rs: UVM bridge PMA window is disabled by default (fail-closed); "
-                     "pass nvidia_rs.uvm_pma_window=1 to carve PMA frames for nvidia_rs_uvm_bridge\n");
-    }
-    return uvm_pma_window;
-}
-static unsigned int v100_hbm_ndiv = 0;
-static atomic_t v100_hbm_ndiv_gen = ATOMIC_INIT(0);
-static int v100_hbm_ndiv_set(const char *val, const struct kernel_param *kp)
-{
-    int ret = param_set_uint(val, kp);
-    if (ret == 0) {
-        smp_wmb();
-        atomic_inc(&v100_hbm_ndiv_gen);
-    }
-    return ret;
-}
-static const struct kernel_param_ops v100_hbm_ndiv_ops = {
-    .set = v100_hbm_ndiv_set,
-    .get = param_get_uint,
-};
-module_param_cb(v100_hbm_ndiv, &v100_hbm_ndiv_ops, &v100_hbm_ndiv, 0644);
-MODULE_PARM_DESC(v100_hbm_ndiv, "Live GV100/V100 HBM2 PLL NDIV target (runtime-writable via sysfs; default 0=stock 877.5MHz safe across all silicon bins; opt-in 82=1107MHz V100S +26%, 80=1080MHz +23%, 78=1053MHz +20%, 67=905MHz)");
-u32 nv_rs_v100_hbm_ndiv(void) { return READ_ONCE(v100_hbm_ndiv); }
-u32 nv_rs_v100_hbm_ndiv_gen(void)
-{
-    u32 gen = (u32)atomic_read(&v100_hbm_ndiv_gen);
-    smp_rmb();
-    return gen;
-}
-static char v100_hbm_ndiv_map[256] = "";
-static atomic_t v100_hbm_ndiv_map_gen = ATOMIC_INIT(0);
-static int v100_hbm_ndiv_map_set(const char *val, const struct kernel_param *kp)
-{
-    int ret = param_set_copystring(val, kp);
-    if (ret == 0) {
-        smp_wmb();
-        atomic_inc(&v100_hbm_ndiv_map_gen);
-    }
-    return ret;
-}
-static const struct kernel_param_ops v100_hbm_ndiv_map_ops = {
-    .set = v100_hbm_ndiv_map_set,
-    .get = param_get_string,
-};
-static struct kparam_string v100_hbm_ndiv_map_kps = {
-    .maxlen = sizeof(v100_hbm_ndiv_map),
-    .string = v100_hbm_ndiv_map,
-};
-module_param_cb(v100_hbm_ndiv_map, &v100_hbm_ndiv_map_ops, &v100_hbm_ndiv_map_kps, 0644);
-MODULE_PARM_DESC(v100_hbm_ndiv_map, "Optional per-PCI-BDF GV100 HBM2 NDIV overrides, e.g. '0000:81:00.0=67,82:00.0=82' (runtime-writable via sysfs)");
-u32 nv_rs_v100_hbm_ndiv_map_gen(void)
-{
-    u32 gen = (u32)atomic_read(&v100_hbm_ndiv_map_gen);
-    smp_rmb();
-    return gen;
-}
-size_t nv_rs_v100_hbm_ndiv_map_copy(u8 *out, size_t cap)
-{
-    size_t n;
-    if (!out || !cap)
-        return 0;
-    kernel_param_lock(THIS_MODULE);
-    n = strnlen(v100_hbm_ndiv_map, sizeof(v100_hbm_ndiv_map));
-    if (n > cap)
-        n = cap;
-    memcpy(out, v100_hbm_ndiv_map, n);
-    kernel_param_unlock(THIS_MODULE);
-    return n;
-}
-void nv_rs_hbm_clock_log(u32 from_khz, u32 to_khz, u32 from_ndiv, u32 to_ndiv, u32 lock_us)
-{
-    pr_info("nvidia_rs: GV100 HBM2 clock unlocked: %u.%u MHz -> %u.%u MHz (NDIV %u -> %u, locked in %u us)\n",
-            from_khz / 1000, (from_khz % 1000) / 100,
-            to_khz / 1000, (to_khz % 1000) / 100,
-            from_ndiv, to_ndiv, lock_us);
-}
-static unsigned int p100_hbm_ndiv = 0;
-module_param(p100_hbm_ndiv, uint, 0644);
-MODULE_PARM_DESC(p100_hbm_ndiv, "Opt-in GP100 (Tesla P100 / CMP 100-100) HBM2 PLL NDIV target (default 0=stock 715.5MHz; range 45..66 at 13.5MHz/step; restored on teardown, #1 #170)");
-u32 nv_rs_p100_hbm_ndiv(void) { return READ_ONCE(p100_hbm_ndiv); }
-static char p100_hbm_ndiv_map[256] = "";
-module_param_string(p100_hbm_ndiv_map, p100_hbm_ndiv_map, sizeof(p100_hbm_ndiv_map), 0644);
-MODULE_PARM_DESC(p100_hbm_ndiv_map, "Optional per-PCI-BDF GP100 HBM2 NDIV overrides, e.g. '0000:01:00.0=58,02:00.0=0' (runtime-writable via sysfs, #1 #170)");
-size_t nv_rs_p100_hbm_ndiv_map_copy(u8 *out, size_t cap)
-{
-    size_t n;
-    size_t i;
-    if (!out || !cap)
-        return 0;
-    kernel_param_lock(THIS_MODULE);
-    n = strnlen(p100_hbm_ndiv_map, sizeof(p100_hbm_ndiv_map));
-    if (n > cap)
-        n = cap;
-    for (i = 0; i < n; i++) {
-        WRITE_ONCE(out[i], (u8)p100_hbm_ndiv_map[i]);
-        barrier();
-    }
-    kernel_param_unlock(THIS_MODULE);
-    return n;
-}
 static unsigned int ga100_hbm_ndiv = 0;
 module_param(ga100_hbm_ndiv, uint, 0644);
 MODULE_PARM_DESC(ga100_hbm_ndiv, "Opt-in GA100 (A100 / CMP 170HX) HBM2e PLL NDIV target (default 0=leave the device clock unchanged; requires unlocked PLM WRITE_L0; range 30..80 at 27MHz/step; restored on teardown, #170)");
@@ -352,181 +242,6 @@ void nv_rs_hbm_clock_arch_log(u32 arch_id, u32 from_khz, u32 to_khz, u32 from_nd
             from_khz / 1000, (from_khz % 1000) / 100,
             to_khz / 1000, (to_khz % 1000) / 100,
             from_ndiv, to_ndiv, lock_us);
-}
-void nv_rs_hbm_clock_backoff_log(u32 from_khz, u32 to_khz, u32 from_ndiv, u32 to_ndiv,
-                                 u32 lock_us, u32 reason_mask)
-{
-    char reasons[96];
-    int pos = 0;
-
-    reasons[0] = '\0';
-    if (reason_mask & (1u << 1))
-        pos += scnprintf(reasons + pos, sizeof(reasons) - pos, "%sFBPA DRAM ECC DBE",
-                         pos ? ", " : "");
-    if (reason_mask & (1u << 0))
-        pos += scnprintf(reasons + pos, sizeof(reasons) - pos, "%sFBPA DRAM ECC SBE",
-                         pos ? ", " : "");
-    if (reason_mask & (1u << 2))
-        pos += scnprintf(reasons + pos, sizeof(reasons) - pos, "%sCE scrub timeout",
-                         pos ? ", " : "");
-    if (reason_mask & (1u << 3))
-        pos += scnprintf(reasons + pos, sizeof(reasons) - pos, "%sECC poison Xid",
-                         pos ? ", " : "");
-    if (pos == 0)
-        scnprintf(reasons, sizeof(reasons), "unknown (0x%x)", reason_mask);
-
-    pr_warn("nvidia_rs: GV100 HBM2 adaptive backoff: %u.%u MHz -> %u.%u MHz (NDIV %u -> %u, locked in %u us, reason: %s)\n",
-            from_khz / 1000, (from_khz % 1000) / 100,
-            to_khz / 1000, (to_khz % 1000) / 100,
-            from_ndiv, to_ndiv, lock_us, reasons);
-}
-void nv_rs_ecc_dbe_xid_log(u32 gpu_id, u64 delta_dbe, u64 total_dbe, u64 total_sbe,
-                           u32 active_ndiv)
-{
-    pr_err("NVRM: Xid (GPU:0x%08x): 48, An uncorrectable double bit error (DBE) has been detected on GPU in the framebuffer (delta=%llu total_dbe=%llu total_sbe=%llu hbm_ndiv=%u)\n",
-           gpu_id, (unsigned long long)delta_dbe, (unsigned long long)total_dbe,
-           (unsigned long long)total_sbe, active_ndiv);
-}
-/*
- * Every GV100 HBM2 session outcome other than a verified unlock, which the two functions above
- * report. outcome is HbmOutcome and fault_kind is HbmSurveyFaultKind from hbm_clock.rs; the
- * fault triple is only meaningful for a failed survey. current_khz is 0 when the live clock is
- * unknown.
- */
-void nv_rs_hbm_clock_outcome_log(u32 outcome, u32 requested_ndiv, u32 current_khz,
-                                 u32 fault_kind, u32 fault_fbpa, u32 fault_value)
-{
-    char fault[80];
-    u32 mhz = current_khz / 1000, mhz_tenth = (current_khz % 1000) / 100;
-
-    switch (fault_kind) {
-    case 1:
-        scnprintf(fault, sizeof(fault), "PMC_BOOT_0 read 0x%08x, not GV100", fault_value);
-        break;
-    case 2:
-        scnprintf(fault, sizeof(fault), "FBPA %u PLL config unreadable (0x%08x)",
-                  fault_fbpa, fault_value);
-        break;
-    case 3:
-        scnprintf(fault, sizeof(fault), "FBPA %u PLL coefficient unreadable (0x%08x)",
-                  fault_fbpa, fault_value);
-        break;
-    case 4:
-        scnprintf(fault, sizeof(fault), "FBPA %u PLL not locked (config 0x%08x)",
-                  fault_fbpa, fault_value);
-        break;
-    case 5:
-        scnprintf(fault, sizeof(fault), "FBPA %u PLL coefficient 0x%08x differs from the first enabled FBPA",
-                  fault_fbpa, fault_value);
-        break;
-    case 6:
-        scnprintf(fault, sizeof(fault), "FBPA count 0x2243c unusable (0x%08x)", fault_value);
-        break;
-    case 7:
-        scnprintf(fault, sizeof(fault), "FBIO floorsweep fuse 0x21c14 unusable (0x%08x)",
-                  fault_value);
-        break;
-    default:
-        scnprintf(fault, sizeof(fault), "unknown fault %u", fault_kind);
-        break;
-    }
-
-    switch (outcome) {
-    case 0:
-        pr_info("nvidia_rs: GV100 HBM2 clock: left at %u.%u MHz (v100_hbm_ndiv=0)\n",
-                mhz, mhz_tenth);
-        break;
-    case 1:
-        pr_warn("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u not applied, PLL is not at a stock coefficient; left at %u.%u MHz\n",
-                requested_ndiv, mhz, mhz_tenth);
-        break;
-    case 2:
-        pr_info("nvidia_rs: GV100 HBM2 clock: already at %u.%u MHz, v100_hbm_ndiv=%u needs no change\n",
-                mhz, mhz_tenth, requested_ndiv);
-        break;
-    case 4:
-        if (requested_ndiv)
-            pr_warn("nvidia_rs: GV100 HBM2 clock: survey failed (%s); target coefficient not written, v100_hbm_ndiv=%u ignored until the next bring-up\n",
-                    fault, requested_ndiv);
-        else
-            pr_info("nvidia_rs: GV100 HBM2 clock: survey failed (%s); target coefficient not written, v100_hbm_ndiv writes are ignored until the next bring-up\n",
-                    fault);
-        break;
-    case 5:
-        pr_warn("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u did not lock or read back; rolled back to %u.%u MHz, further changes ignored until the next bring-up\n",
-                requested_ndiv, mhz, mhz_tenth);
-        break;
-    case 6:
-        pr_err("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u failed and the rollback could not be verified; live HBM2 clock unknown, further changes ignored until the next bring-up\n",
-               requested_ndiv);
-        break;
-    case 7:
-        pr_warn("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u ignored, an earlier survey or lock failure disabled HBM2 clock changes until the next bring-up\n",
-                requested_ndiv);
-        break;
-    case 8:
-        pr_err("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u did not lock or read back and was rolled back, but the survey after the rollback failed (%s); live HBM2 clock unknown, further changes ignored until the next bring-up\n",
-               requested_ndiv, fault);
-        break;
-    case 9:
-        pr_warn("nvidia_rs: GV100 HBM2 clock: v100_hbm_ndiv=%u not applied (%s); left at %u.%u MHz\n",
-                requested_ndiv, fault, mhz, mhz_tenth);
-        break;
-    default:
-        pr_warn("nvidia_rs: GV100 HBM2 clock: unexpected outcome %u (v100_hbm_ndiv=%u)\n",
-                outcome, requested_ndiv);
-        break;
-    }
-}
-static unsigned int v100_p0_gpc_ndiv = 511;
-module_param(v100_p0_gpc_ndiv, uint, 0644);
-MODULE_PARM_DESC(v100_p0_gpc_ndiv, "Live GV100/V100 dynamic P0 NAFLL GPC NDIV target (runtime-writable via sysfs; default 511=auto from VBIOS VPSTATE, capped at 172=1290MHz while NAFLL runs rigid open-loop SW_OVERRIDE_NDIV; explicit override e.g. 190=1425MHz or 204=1530MHz w/ PMU VOLT V/F scaling; 0=boot 555MHz)");
-u32 nv_rs_v100_p0_gpc_ndiv(void) { return READ_ONCE(v100_p0_gpc_ndiv); }
-static char v100_p0_gpc_ndiv_map[256] = "";
-module_param_string(v100_p0_gpc_ndiv_map, v100_p0_gpc_ndiv_map, sizeof(v100_p0_gpc_ndiv_map), 0644);
-MODULE_PARM_DESC(v100_p0_gpc_ndiv_map, "Optional per-PCI-BDF GV100 P0 GPC NDIV overrides, e.g. '0000:81:00.0=172,82:00.0=190' (runtime-writable via sysfs)");
-size_t nv_rs_v100_p0_gpc_ndiv_map_copy(u8 *out, size_t cap)
-{
-    size_t n;
-    if (!out || !cap)
-        return 0;
-    kernel_param_lock(THIS_MODULE);
-    n = strnlen(v100_p0_gpc_ndiv_map, sizeof(v100_p0_gpc_ndiv_map));
-    if (n > cap)
-        n = cap;
-    memcpy(out, v100_p0_gpc_ndiv_map, n);
-    kernel_param_unlock(THIS_MODULE);
-    return n;
-}
-static unsigned int v100_p0_volt_uv = 0;
-module_param(v100_p0_volt_uv, uint, 0444);
-MODULE_PARM_DESC(v100_p0_volt_uv, "Live GV100/V100 PMU VOLT LOGIC rail target voltage in uV (0=auto V/F curve, clamped to [800000, 1050000] uV)");
-u32 nv_rs_v100_p0_volt_uv(void) {
-    if (v100_p0_volt_uv == 0)
-        return 0;
-    if (v100_p0_volt_uv < 800000u)
-        return 800000u;
-    if (v100_p0_volt_uv > 1050000u)
-        return 1050000u;
-    return v100_p0_volt_uv;
-}
-static bool v100_pmu_volt = true;
-module_param(v100_pmu_volt, bool, 0444);
-MODULE_PARM_DESC(v100_pmu_volt, "GV100: enable automatic PMU VOLT dynamic V/F scaling from VBIOS tables (default 1; 0 disables automatic V/F selection, keeping boot rail & 1290 MHz cap unless explicit v100_p0_volt_uv override is set, #543/#853)");
-bool nv_rs_v100_pmu_volt(void) { return v100_pmu_volt; }
-/* #136: live board power + `nvidia-smi -pl` on GV100 boards whose PMU PMGR groups are
- * otherwise never populated (seen on SXM2-to-PCIe adapter boards). Builds the nine
- * PERF/PMGR board-object groups from the card's own VBIOS, sends them to the PMU, then
- * reads power through the PWR_DEVICE status copy-out. Opt-in: the field mappings are
- * observed on one card, not yet REA-confirmed. */
-static bool v100_pmu_power = false;
-module_param(v100_pmu_power, bool, 0444);
-MODULE_PARM_DESC(v100_pmu_power, "GV100: force PMU PERF/PMGR groups from VBIOS for live board power even when INA3221 is present (#136/#484; automatic fallback when INA3221 is absent)");
-bool nv_rs_v100_pmu_power(void) { return v100_pmu_power; }
-void nv_rs_pmu_power_log(u32 gpu_id, u32 stage, u32 a, u32 b, u32 c)
-{
-    pr_info("nvidia_rs: GV100 PMU power gpu=0x%08x stage=%u a=0x%x b=0x%x c=0x%x\n",
-            gpu_id, stage, a, b, c);
 }
 static unsigned int force_pcie_gen = 0;
 module_param(force_pcie_gen, uint, 0644);
@@ -613,10 +328,6 @@ static unsigned int idle_pstate_gpc_khz = 0;
 module_param(idle_pstate_gpc_khz, uint, 0644);
 MODULE_PARM_DESC(idle_pstate_gpc_khz, "Explicit idle GPC clock floor in kHz for idle_pstate=1 (0=safe 300 MHz P8 w/ V/F or 555 MHz boot-rail default, #169/#397)");
 u32 nv_rs_idle_pstate_gpc_khz(void) { return READ_ONCE(idle_pstate_gpc_khz); }
-static bool idle_pcie_gen = false;
-module_param(idle_pcie_gen, bool, 0644);
-MODULE_PARM_DESC(idle_pcie_gen, "Opt-in PCIe Gen1 downstep during idle_pstate LowPower and Gen3 restore on wake (default 0, #397)");
-bool nv_rs_idle_pcie_gen(void) { return READ_ONCE(idle_pcie_gen); }
 static unsigned int pascal_tlb_ack = 1;
 module_param(pascal_tlb_ack, uint, 0400);
 MODULE_PARM_DESC(pascal_tlb_ack, "Pascal only, the GPU TLB invalidate of client address spaces (UVM channel registration and mappings, RM default mappings): 1 = wait for room in the MMU PRI FIFO before the invalidate and for PRI_FIFO_EMPTY set after it, as nouveau does, then the bus flush; 0 = the legacy wait for that bit clear, which an idle MMU never shows, so each invalidate waits out 10000 register reads and is reported failed (default: 1)");
@@ -643,60 +354,6 @@ size_t nv_rs_vram_limit_mb_map_copy(u8 *out, size_t cap)
     for (i = 0; i < n; i++)
         out[i] = (u8)vram_limit_mb_map[i];
     return n;
-}
-static unsigned int gddr5x_timing_profile = 0;
-module_param(gddr5x_timing_profile, uint, 0644);
-MODULE_PARM_DESC(gddr5x_timing_profile, "Opt-in Pascal GP102/GP104 GDDR5X runtime memory-timing profile (0=stock default, 1=mild t0=20/t1=5, 2=aggressive t0=16/t1=4; restored on teardown, #171)");
-u32 nv_rs_gddr5x_timing_profile(void) { return READ_ONCE(gddr5x_timing_profile); }
-static char gddr5x_timing_map[256] = "";
-module_param_string(gddr5x_timing_map, gddr5x_timing_map, sizeof(gddr5x_timing_map), 0644);
-MODULE_PARM_DESC(gddr5x_timing_map, "Optional per-PCI-BDF Pascal GDDR5X timing profile overrides, e.g. '0000:01:00.0=1,02:00.0=0' (runtime-writable via sysfs, #171)");
-size_t nv_rs_gddr5x_timing_map_copy(u8 *out, size_t cap)
-{
-    size_t n;
-    size_t i;
-    if (!out || !cap)
-        return 0;
-    kernel_param_lock(THIS_MODULE);
-    n = strnlen(gddr5x_timing_map, sizeof(gddr5x_timing_map));
-    if (n > cap)
-        n = cap;
-    for (i = 0; i < n; i++) {
-        WRITE_ONCE(out[i], (u8)gddr5x_timing_map[i]);
-        barrier();
-    }
-    kernel_param_unlock(THIS_MODULE);
-    return n;
-}
-void nv_rs_gddr5x_timing_log(u32 profile, u32 from_t0, u32 to_t0, u32 from_t1, u32 to_t1)
-{
-    pr_info("nvidia_rs: Pascal GDDR5X timings applied (profile=%u): t0 %u -> %u, t1 %u -> %u\n",
-            profile, from_t0, to_t0, from_t1, to_t1);
-}
-void nv_rs_p0_boost_log(u32 gpc_from_khz, u32 gpc_to_khz, u32 xbar_to_khz)
-{
-    pr_info("nvidia_rs: GV100 P0 boost active: GPC %u.%u -> %u.%u MHz, XBAR %u.%u MHz\n",
-            gpc_from_khz / 1000, (gpc_from_khz % 1000) / 100,
-            gpc_to_khz / 1000, (gpc_to_khz % 1000) / 100,
-            xbar_to_khz / 1000, (xbar_to_khz % 1000) / 100);
-}
-void nv_rs_p0_gpc_clamp_log(u32 gpu_id, u32 req_ndiv, u32 req_khz, u32 applied_ndiv, u32 applied_khz)
-{
-    pr_info("nvidia_rs: GV100 P0 GPC NDIV request capped gpu=0x%08x: requested %u (%u.%u MHz), applied %u (%u.%u MHz); boot-voltage cap active (LOGIC rail raise not confirmed)\n",
-            gpu_id,
-            req_ndiv, req_khz / 1000, (req_khz % 1000) / 100,
-            applied_ndiv, applied_khz / 1000, (applied_khz % 1000) / 100);
-}
-void nv_rs_volt_scale_log(u32 gpu_id, u32 load_st, u32 get_st, u32 set_st,
-                          u32 boot_uv, u32 target_uv, u32 pwm_before, u32 pwm_after)
-{
-    pr_info("nvidia_rs: GV100 PMU VOLT gpu=0x%08x load=0x%x get=0x%x set=0x%x uv=%u->%u vid0_pwm1=0x%08x->0x%08x\n",
-            gpu_id, load_st, get_st, set_st, boot_uv, target_uv, pwm_before, pwm_after);
-}
-void nv_rs_pmgr_power_log(u32 gpu_id, u32 load_st, u32 poll_st, u32 ch0_mw, u32 ch7_mw)
-{
-    pr_info("nvidia_rs: GV100 PMU PMGR gpu=0x%08x load=0x%x poll=0x%x ch0=%u mW ch7=%u mW\n",
-            gpu_id, load_st, poll_st, ch0_mw, ch7_mw);
 }
 static bool nvlink = true;
 module_param(nvlink, bool, 0444);
@@ -745,17 +402,6 @@ static bool unpriv_profiling = true;
 module_param(unpriv_profiling, bool, 0444);
 MODULE_PARM_DESC(unpriv_profiling, "Allow non-root userspace CUPTI/ncu/nsys hardware performance counters (RMRestrictProfilingToAdminUsers=0; default: 1)");
 bool nv_rs_unpriv_profiling(void) { return unpriv_profiling; }
-void nv_rs_nvlink_boot_log(u32 gpu_id, bool booted, u32 status, u32 dlcmd_mask, u32 safe_mask,
-                           u32 cmd0_pll, u32 cmd0_phy)
-{
-    pr_info("nvidia_rs: GV100 NVLink MINION gpu=0x%08x booted=%u status=0x%08x dlcmd_mask=0x%02x safe_mask=0x%02x pll0=0x%08x phy0=0x%08x\n",
-            gpu_id, booted ? 1u : 0u, status, dlcmd_mask, safe_mask, cmd0_pll, cmd0_phy);
-}
-void nv_rs_nvlink_link_log(u32 gpu_a, u32 link_a, u32 gpu_b, u32 link_b, u32 state_a, u32 state_b)
-{
-    pr_info("nvidia_rs: GV100 NVLink ACTIVE gpu=0x%08x:L%u <-> gpu=0x%08x:L%u (state=%u/%u)\n",
-            gpu_a, link_a, gpu_b, link_b, state_a, state_b);
-}
 void nv_rs_nvlink_hshub_log(u32 gpu_id, u32 peer_id, u32 link_mask, u32 cfg0, u32 cfg1, u32 cfg2)
 {
     pr_info("nvidia_rs: GV100 NVLink HSHUB gpu=0x%08x peer=%u mask=0x%02x cfg0=0x%08x cfg1=0x%08x cfg2=0x%08x\n",
@@ -1346,17 +992,6 @@ void nv_rs_bringup_note(struct nv_rs_pci *pci, u32 code, u32 value)
         return;
     dev_info(nv_rs_pci_device(pci), "bringup note %08x %08x\n", code, value);
 }
-void nv_rs_legacy_fw_log(struct nv_rs_pci *pci, const char *what, int err)
-{
-    struct device *dev = pci ? nv_rs_pci_device(pci) : NULL;
-
-    if (!what)
-        what = "";
-    if (dev)
-        dev_err(dev, "%s: %d\n", what, err);
-    else
-        pr_err("nvidia_rs: %s: %d\n", what, err);
-}
 void nv_rs_open_trace(const char *where)
 {
     if (!READ_ONCE(open_trace))
@@ -1368,16 +1003,6 @@ void nv_rs_hardware_inventory_log(struct nv_rs_pci *pci, u32 offset, u32 value)
     if (!pci)
         return;
     dev_info(nv_rs_pci_device(pci), "inventory %06x %08x\n", offset, value);
-}
-void nv_rs_hardware_inventory_firmware(struct nv_rs_pci *pci, int error, u32 records, u32 bytes)
-{
-    if (!pci)
-        return;
-    if (error)
-        dev_info(nv_rs_pci_device(pci), "inventory firmware container unavailable: %d\n", error);
-    else
-        dev_info(nv_rs_pci_device(pci), "inventory firmware container: %u records, %u bytes\n",
-                 records, bytes);
 }
 /* Process context. The loader owns the buffer until the matching release. */
 int nv_rs_firmware_request(struct nv_rs_pci *pci, const char *name, const u8 **data,
@@ -1413,11 +1038,8 @@ static struct workqueue_struct *cleanup_queue;
 static atomic_t pending_owners = ATOMIC_INIT(0);
 static atomic_t cleanup_retries = ATOMIC_INIT(0);
 static DECLARE_WAIT_QUEUE_HEAD(owner_wait);
-static bool module_init_committed;
 bool nv_rs_gpu_module_get(void) { return try_module_get(THIS_MODULE); }
 void nv_rs_gpu_module_put(void) { module_put(THIS_MODULE); }
-void nv_rs_gpu_module_init_commit(void) { smp_store_release(&module_init_committed, true); }
-bool nv_rs_gpu_module_init_committed(void) { return smp_load_acquire(&module_init_committed); }
 unsigned int nv_rs_gpu_owner_pending(void) { return atomic_read(&pending_owners); }
 unsigned int nv_rs_gpu_owner_retries(void) { return atomic_read(&cleanup_retries); }
 unsigned int nv_rs_gpu_owner_waiters(struct nv_rs_gpu_owner *owner) { return owner ? atomic_read(&owner->operation_waiters) : 0; }
@@ -1685,13 +1307,9 @@ void nv_rs_gpu_owner_remove(struct nv_rs_gpu_owner *owner)
     wait_operation(owner);
     {
         int hbm_rc = nv_rs_gpu_retry_gp100_hbm_restore(owner->gpu);
-        int p0_rc = nv_rs_gpu_retry_gv100_p0_restore(owner->gpu);
         if (hbm_rc)
             pr_err("nvidia_rs: GP100 HBM baseline restore failed (%d) during removal; retaining stock baseline\n",
                    hbm_rc);
-        if (p0_rc)
-            pr_err("nvidia_rs: GV100 P0/VOLT restore incomplete (%d) during removal; pinning module and retaining recovery baseline until the same die rebinds and restores, completes a verified cold reset, or host reboot\n",
-                   p0_rc);
     }
     nv_rs_pci_mark_removed(owner->pci);
     unlock_operation(owner);

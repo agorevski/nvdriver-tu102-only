@@ -1,11 +1,7 @@
 //! GV100 PF RAMFC and FIFO publication. All addresses belong to retained DMA/VM
 //! owners. This module neither initializes GR nor grants a GPU-ready capability.
-pub mod context;
 pub mod deadline;
 pub mod ids;
-pub mod init;
-pub mod load;
-pub mod lpwr;
 pub mod preempt;
 pub mod reset;
 pub mod switch;

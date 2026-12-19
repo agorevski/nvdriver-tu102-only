@@ -55,7 +55,87 @@
 //! All arithmetic is checked. The original wraps in 32 bits; no chip input reaches the
 //! limit, and an out-of-range input here yields `None` rather than a wrapped size.
 
-use crate::gpu::gr_fecs_start::{self as fecs, Buffers, Chip};
+/// The values GPU+420 `_nv030624rm` returns on a chip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Chip {
+    /// Ids 0x14 and 0x17: their product is the TPC count without GRinfo+530.
+    pub id_14: u32,
+    pub id_17: u32,
+    pub id_1c: u32,
+    pub id_1e: u32,
+    /// Id 0x25: the number of LTC units (MemorySystem+8d08 less one).
+    pub id_25: u32,
+    pub id_2f: u32,
+}
+
+/// GV100 (chip HAL 0x23), row C of the oracle.
+pub const GV100: Chip = Chip {
+    id_14: 6,
+    id_17: 7,
+    id_1c: 3,
+    id_1e: 3,
+    id_25: 0x10,
+    id_2f: 0,
+};
+
+/// GRinfo words the computed sizes read. Graphics+d80 `_nv033724rm` clamps
+/// the first six in place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Buffers {
+    pub grinfo_c: u32,
+    pub grinfo_14: u32,
+    pub grinfo_18: u32,
+    pub grinfo_1c: u32,
+    pub grinfo_20: u32,
+    pub grinfo_28: u32,
+    pub grinfo_2c: u32,
+    pub grinfo_40: u32,
+}
+
+/// What the Graphics constructor `_nv031721rm` leaves on a GV100 when none
+/// of the registry keys RMFermiCBSize, RMFermiAlphaCBSize, RMGfxpCBSize,
+/// RMGfxpSpillSize and RMFermiPagepoolSize has a value (row C).
+pub const GV100_BUFFERS: Buffers = Buffers {
+    grinfo_c: 0x6c0,
+    grinfo_14: 0x480,
+    grinfo_18: 0xc00,
+    grinfo_1c: 0x800,
+    grinfo_20: 0xd10,
+    grinfo_28: 0xd10,
+    grinfo_2c: 0x4b0,
+    grinfo_40: 0x200,
+};
+/// Graphics+15c0 from the GV100 property initializer; registry key
+/// RMSetupBetaAsTpcPerPpcMax replaces it.
+pub const GV100_GR_15C0: bool = true;
+
+/// Graphics+d80 `_nv033724rm` (GV100) on the GRinfo words. Returns false, with the words
+/// unchanged, where the original asserts (GPU+420 id 0x1e is zero).
+pub const fn clamp_buffers(chip: &Chip, buffers: &mut Buffers) -> bool {
+    if chip.id_1e == 0 {
+        return false;
+    }
+    let limit = 0x3f_ffff / chip.id_1e;
+    buffers.grinfo_c = min(buffers.grinfo_c, limit);
+    buffers.grinfo_14 = min(buffers.grinfo_14, buffers.grinfo_c);
+    buffers.grinfo_20 = min(buffers.grinfo_20, limit);
+    buffers.grinfo_28 = min(buffers.grinfo_28, buffers.grinfo_20);
+    buffers.grinfo_14 = min(buffers.grinfo_14, buffers.grinfo_28);
+    let small = 0xffff / chip.id_1e;
+    if buffers.grinfo_18 > small {
+        buffers.grinfo_18 = small & !3;
+    }
+    buffers.grinfo_1c = min(buffers.grinfo_1c, buffers.grinfo_18);
+    true
+}
+
+const fn min(a: u32, b: u32) -> u32 {
+    if a < b {
+        a
+    } else {
+        b
+    }
+}
 
 /// Bytes and alignment of one global context buffer, as `_nv031653rm` reports them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,10 +205,10 @@ pub const GM10X_FAMILY: Family = Family {
 
 /// GV100 (chip HAL 0x23).
 pub const GV100_FAMILY: Family = Family {
-    chip: fecs::GV100,
-    buffers: fecs::GV100_BUFFERS,
+    chip: GV100,
+    buffers: GV100_BUFFERS,
     grinfo_34: 0x30,
-    gr_15c0: fecs::GV100_GR_15C0,
+    gr_15c0: GV100_GR_15C0,
     gr_15c1: true,
     kgr_1a8: true,
     attribute: Attribute::Volta,
@@ -215,7 +295,7 @@ const fn attribute_words(beta_units: u32, beta: u32, tpcs: u32, alpha: u32) -> O
 }
 
 /// Graphics+d80 `_nv033723rm`. Its limit differs from GV100's `_nv033724rm`
-/// (`gr_fecs_start::clamp_buffers`): 0xffff, not 0x3fffff, per GPU+420 id 0x1e for the
+/// (`clamp_buffers`): 0xffff, not 0x3fffff, per GPU+420 id 0x1e for the
 /// beta maximum, and GRinfo+20/+28 are left alone. `None` where the original asserts.
 const fn maxwell1_clamp(chip: &Chip, buffers: &Buffers) -> Option<Buffers> {
     if chip.id_1e == 0 {
@@ -260,7 +340,7 @@ const fn maxwell1_attribute(family: &Family, tpcs: u32, gpcs: u32) -> Option<u32
 /// Graphics+d88 `_nv031652rm` (GV100).
 const fn volta_attribute(family: &Family, tpcs: u32, gpcs: u32) -> Option<u32> {
     let mut buffers = family.buffers;
-    if !fecs::clamp_buffers(&family.chip, &mut buffers) {
+    if !clamp_buffers(&family.chip, &mut buffers) {
         return None;
     }
     let mut beta_units = tpcs;

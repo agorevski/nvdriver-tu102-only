@@ -133,35 +133,13 @@ static void nv_rs_irq_free_handlers(struct nv_rs_irq *owner)
         }
     }
 }
-/* Cold Linux PCI startup tries exact MSI-X, single MSI, then INTx.
- * Handler installation happens only after a vector allocation succeeds. */
-static int nv_rs_irq_alloc_cold(struct nv_rs_irq *owner, unsigned int allowed,
-                               unsigned int msix_vectors)
-{
-    int result;
-
-    if (allowed & NV_RS_IRQ_MSIX) {
-        result = pci_alloc_irq_vectors(owner->pdev, msix_vectors, msix_vectors, PCI_IRQ_MSIX);
-        if (result >= 0)
-            return result;
-    }
-    if (allowed & NV_RS_IRQ_MSI) {
-        result = pci_alloc_irq_vectors(owner->pdev, 1, 1, PCI_IRQ_MSI);
-        if (result >= 0)
-            return result;
-    }
-    if (allowed & NV_RS_IRQ_INTX)
-        return pci_alloc_irq_vectors(owner->pdev, 1, 1, NV_RS_PCI_IRQ_INTX);
-    return -EIO;
-}
-
 static bool valid_callbacks(const struct nv_rs_irq_ops *ops, void *context)
 {
     return context && ops && ops->mask && ops->unmask && ops->top && ops->thread;
 }
 
 static int nv_rs_irq_prepare_internal(struct nv_rs_pci *pci, unsigned int allowed,
-                     unsigned int max_vectors, bool cold_pci, bool unbound, const struct nv_rs_irq_ops *ops,
+                     unsigned int max_vectors, const struct nv_rs_irq_ops *ops,
                      void *context, struct nv_rs_irq **out)
 {
     struct nv_rs_irq *owner;
@@ -170,7 +148,7 @@ static int nv_rs_irq_prepare_internal(struct nv_rs_pci *pci, unsigned int allowe
     int error;
     if (!out) return -EINVAL;
     *out = NULL;
-    if (!pci || (!unbound && !valid_callbacks(ops, context)) ||
+    if (!pci || !valid_callbacks(ops, context) ||
         !max_vectors || max_vectors > NV_RS_IRQ_MAX_VECTORS || !allowed || (allowed & ~7U)) return -EINVAL;
     if (!nv_rs_pci_get(pci)) return -ENODEV;
     if (nv_rs_pci_is_removed(pci)) { error = -ENODEV; goto fail_lease; }
@@ -183,19 +161,14 @@ static int nv_rs_irq_prepare_internal(struct nv_rs_pci *pci, unsigned int allowe
     owner->pdev = to_pci_dev(nv_rs_pci_device(pci));
     mutex_init(&owner->transition);
     spin_lock_init(&owner->top_lock);
-    if (!unbound) {
-        owner->ops = *ops;
-        owner->context = context;
-        error = ops->mask(context);
-        if (error) goto fail_owner;
-    }
+    owner->ops = *ops;
+    owner->context = context;
+    error = ops->mask(context);
+    if (error) goto fail_owner;
     if (allowed & NV_RS_IRQ_MSIX) flags |= PCI_IRQ_MSIX;
     if (allowed & NV_RS_IRQ_MSI) flags |= PCI_IRQ_MSI;
     if (allowed & NV_RS_IRQ_INTX) flags |= NV_RS_PCI_IRQ_INTX;
-    if (cold_pci)
-        error = nv_rs_irq_alloc_cold(owner, allowed, max_vectors);
-    else
-        error = pci_alloc_irq_vectors(owner->pdev, 1, max_vectors, flags);
+    error = pci_alloc_irq_vectors(owner->pdev, 1, max_vectors, flags);
     if (error < 0) goto fail_owner;
     owner->count = error;
     owner->mode = owner->pdev->msix_enabled ? NV_RS_IRQ_MSIX : owner->pdev->msi_enabled ? NV_RS_IRQ_MSI : NV_RS_IRQ_INTX;
@@ -231,49 +204,7 @@ int nv_rs_irq_prepare(struct nv_rs_pci *pci, unsigned int allowed,
                      unsigned int max_vectors, const struct nv_rs_irq_ops *ops,
                      void *context, struct nv_rs_irq **out)
 {
-    return nv_rs_irq_prepare_internal(pci, allowed, max_vectors, false, false, ops, context, out);
-}
-
-static int prepare_cold_pci(struct nv_rs_pci *pci, unsigned int msi_config,
-                              unsigned int admitted_msix_vectors, bool msi_capable,
-                              bool legacy_irq_present, bool unbound, const struct nv_rs_irq_ops *ops,
-                              void *context, struct nv_rs_irq **out)
-{
-    unsigned int allowed = legacy_irq_present ? NV_RS_IRQ_INTX : 0;
-    unsigned int capacity = 1;
-
-    if (!out)
-        return -EINVAL;
-    *out = NULL;
-    if (msi_config == 1) {
-        if (admitted_msix_vectors) {
-            allowed |= NV_RS_IRQ_MSIX;
-            capacity = admitted_msix_vectors > NV_RS_IRQ_MAX_VECTORS
-                       ? NV_RS_IRQ_MAX_VECTORS : admitted_msix_vectors;
-        }
-        if (msi_capable)
-            allowed |= NV_RS_IRQ_MSI;
-    }
-    if (!allowed)
-        return -EIO;
-    return nv_rs_irq_prepare_internal(pci, allowed, capacity, true, unbound, ops, context, out);
-}
-
-int nv_rs_irq_prepare_cold_pci(struct nv_rs_pci *pci, unsigned int msi_config,
-                              unsigned int admitted_msix_vectors, bool msi_capable,
-                              bool legacy_irq_present, const struct nv_rs_irq_ops *ops,
-                              void *context, struct nv_rs_irq **out)
-{
-    return prepare_cold_pci(pci, msi_config, admitted_msix_vectors, msi_capable,
-                            legacy_irq_present, false, ops, context, out);
-}
-
-int nv_rs_irq_register_cold_pci(struct nv_rs_pci *pci, unsigned int msi_config,
-                               unsigned int admitted_msix_vectors, bool msi_capable,
-                               bool legacy_irq_present, struct nv_rs_irq **out)
-{
-    return prepare_cold_pci(pci, msi_config, admitted_msix_vectors, msi_capable,
-                            legacy_irq_present, true, NULL, NULL, out);
+    return nv_rs_irq_prepare_internal(pci, allowed, max_vectors, ops, context, out);
 }
 
 int nv_rs_irq_bind(struct nv_rs_irq *owner, const struct nv_rs_irq_ops *ops, void *context)
@@ -298,37 +229,6 @@ int nv_rs_irq_bind(struct nv_rs_irq *owner, const struct nv_rs_irq_ops *ops, voi
     return error;
 }
 
-#ifndef NV_RS_IRQ_HOST_FIXTURE
-int nv_rs_irq_cold_capabilities(struct nv_rs_pci *pci, bool query_msix,
-                                unsigned int *msix_vectors,
-                                bool *msi_capable, bool *legacy_irq_present)
-{
-    struct pci_dev *pdev;
-    int count;
-
-    if (!pci || !msix_vectors || !msi_capable || !legacy_irq_present)
-        return -EINVAL;
-    if (nv_rs_pci_is_removed(pci))
-        return -ENODEV;
-    pdev = to_pci_dev(nv_rs_pci_device(pci));
-    count = query_msix && pdev->msix_cap ? pci_msix_vec_count(pdev) : 0;
-    if (count < 0)
-        return count;
-    *msix_vectors = count;
-    *msi_capable = pdev->msi_cap != 0;
-    *legacy_irq_present = pdev->irq != 0;
-    return 0;
-}
-
-void nv_rs_irq_msix_boot_timeout(struct nv_rs_pci *pci, u8 progress)
-{
-    if (!pci)
-        return;
-    dev_warn_ratelimited(nv_rs_pci_device(pci),
-                         "MSI-X admission timed out waiting for GFW boot (progress %#x)\n",
-                         (unsigned int)progress);
-}
-#endif
 
 int nv_rs_irq_arm(struct nv_rs_irq *owner)
 {
@@ -387,7 +287,7 @@ int nv_rs_irq_quiesce(struct nv_rs_irq *owner)
 {
     return irq_quiesce(owner, true);
 }
-static int irq_close(struct nv_rs_irq *owner, bool hardware_live, void (*retire)(void *))
+static int irq_close(struct nv_rs_irq *owner, bool hardware_live)
 {
     int error;
     bool pinned_module;
@@ -424,8 +324,6 @@ static int irq_close(struct nv_rs_irq *owner, bool hardware_live, void (*retire)
     }
     pinned_module = owner->pinned_module;
     nv_rs_irq_free_handlers(owner);
-    if (retire)
-        retire(owner);
     pci_free_irq_vectors(owner->pdev);
     nv_rs_pci_put(owner->pci);
     kfree(owner);
@@ -433,17 +331,13 @@ static int irq_close(struct nv_rs_irq *owner, bool hardware_live, void (*retire)
         module_put(THIS_MODULE);
     return 0;
 }
-int nv_rs_irq_close_notify(struct nv_rs_irq *owner, void (*retire)(void *))
-{
-    return irq_close(owner, true, retire);
-}
 int nv_rs_irq_close(struct nv_rs_irq *owner)
 {
-    return irq_close(owner, true, NULL);
+    return irq_close(owner, true);
 }
 int nv_rs_irq_close_lost(struct nv_rs_irq *owner)
 {
-    return irq_close(owner, false, NULL);
+    return irq_close(owner, false);
 }
 unsigned int nv_rs_irq_vectors(const struct nv_rs_irq *owner) { return owner ? owner->count : 0; }
 unsigned int nv_rs_irq_mode(const struct nv_rs_irq *owner) { return owner ? owner->mode : 0; }

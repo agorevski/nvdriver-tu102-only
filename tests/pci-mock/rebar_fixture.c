@@ -282,11 +282,9 @@ int main(void)
         CHECK(!nv_rs_pci_bar1_bytes(lease, &bar1_bytes));
         CHECK(bar1_bytes == (128ULL << 30));
     }
-    /* The BAR1 and BAR3 mappings use resources 2 and 4, not the empty resources 1 and 3. */
+    /* The BAR1 mapping uses resource 2, not the empty resource 1. */
     CHECK(!nv_rs_pci_bar1_map(lease, 0, 2ULL << 20) && last_iomap_bar == 2);
     nv_rs_pci_bar1_unmap(lease);
-    CHECK(!nv_rs_pci_bar2_map(lease, 32ULL << 20) && last_iomap_bar == 4);
-    nv_rs_pci_bar2_unmap(lease);
     CHECK(rebar_resize_calls == 0);
     nv_rs_pci_put(lease);
 

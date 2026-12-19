@@ -24,7 +24,6 @@ use nv_rs_core::rmapi::status;
 use crate::kernel_vec::{AutoKernelVec, KernelVec};
 
 unsafe extern "C" {
-    fn nv_rs_rmapi_gp104_ce_config(gpu: u32, value: *mut u32) -> bool;
     fn nv_rs_rmapi_os_alloc_pages(
         count: u64,
         page: u64,
@@ -520,11 +519,6 @@ fn map_video_user_hybrid(
 }
 
 impl OsMemory for KernelOs {
-    fn gp104_ce_config(&mut self, gpu: u32) -> Option<u32> {
-        let mut value = 0;
-        unsafe { nv_rs_rmapi_gp104_ce_config(gpu, &mut value) }.then_some(value)
-    }
-
     /// One zeroed kernel page per 4 KiB page. Big and huge granules and contiguous runs of
     /// more than one page are NOT_SUPPORTED; past the node's page budget NO_MEMORY (0x51).
     /// On x86, cache type 1 (uncached) gets an uncached (`UC-`) kernel mapping
