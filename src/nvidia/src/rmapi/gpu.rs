@@ -3019,7 +3019,6 @@ impl GpuFacts {
         let arch = (((boot0 >> 3) & 0x20) | ((boot0 >> 24) & 0x1f)) << 4;
         let imp = (boot0 >> 20) & 0xf;
         match (arch, imp) {
-            (0x150, 0xb) => Self::gv11b_clock_defaults(),
             // GP100 (Tesla P100 / CMP 100-100): 1189.5 MHz base, 1328 MHz boost, 715.5 MHz HBM2.
             (0x130, 0x0) => (1_189_500, 1_328_000, 715_500),
             // GP102..GP108 (Pascal GDDR5/GDDR5X): 1480.5 MHz base, 1582 MHz boost, 1251 MHz MCLK.
@@ -3037,19 +3036,6 @@ impl GpuFacts {
         (self.mclk_state != crate::gpu::telemetry_validity::State::Failed
             && self.live_mclk_khz != 0)
             .then_some(self.live_mclk_khz)
-    }
-
-    /// GV11B (Xavier) has no VBIOS P-state table: BPMP owns GPCCLK and EMC.
-    /// Base and boost are the BPMP OPP ceilings of the default and maximum
-    /// nvpmodel power envelopes. EMC is SoC DRAM, not a GPU MCLK, so it is
-    /// left unknown (0) rather than borrowed from another board.
-    fn gv11b_clock_defaults() -> (u32, u32, u32) {
-        use crate::gpu::gv11b_dvfs::max_gpcclk_for_power_mw;
-        use crate::rmapi::nvml_ctrl::GV11B_PWR_LIMITS;
-
-        let base_khz = max_gpcclk_for_power_mw(GV11B_PWR_LIMITS.default_mw);
-        let boost_khz = max_gpcclk_for_power_mw(GV11B_PWR_LIMITS.max_mw);
-        (base_khz, boost_khz, 0)
     }
 
     pub fn new(boot0: u32, device_id: u32, subsystem_id: u32, revision: u8) -> Self {

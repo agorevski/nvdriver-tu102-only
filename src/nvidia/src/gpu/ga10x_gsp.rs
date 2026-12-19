@@ -8414,9 +8414,7 @@ mod tests {
     /// when VRAM stays powered (D3hot), or measure the re-zero per resume.
     ///
     /// Every `.c`, `.h` and `.rs` under `kernel-open/` and `src/nvidia/kernel/` is scanned.
-    /// The only allowed calls are the balanced pairs in `ALLOWED`. The GV11B platform
-    /// driver's `pm_runtime_put_sync` (its test stub and the unbind put of probe's
-    /// `pm_runtime_resume_and_get`) is a platform device, not the PCI runtime suspend.
+    /// The only allowed calls are the balanced pairs in `ALLOWED`.
     #[test]
     fn runtime_pm_stays_off_while_runtime_suspend_forgets_heap_zero() {
         const CALLS: [&str; 10] = [
@@ -8431,15 +8429,10 @@ mod tests {
             "pm_runtime_mark_last_busy(",
             "pm_runtime_put_noidle(",
         ];
-        const ALLOWED: [(&str, &str, usize); 3] = [
+        const ALLOWED: [(&str, &str, usize); 2] = [
             (
                 "kernel-open/nvidia/pci_adapter.c",
                 "pm_runtime_put_noidle(",
-                2,
-            ),
-            (
-                "kernel-open/nvidia/platform_driver.c",
-                "pm_runtime_put_sync(",
                 2,
             ),
             (
@@ -8492,9 +8485,6 @@ mod tests {
         }
         assert_eq!(seen, ALLOWED.len());
         let adapter = include_str!("../../../../kernel-open/nvidia/pci_adapter.c");
-        let platform = include_str!("../../../../kernel-open/nvidia/platform_driver.c");
-        assert!(platform.contains("pm_runtime_resume_and_get(dev)"));
-        assert!(platform.contains("if (g->pm_active) {\n        pm_runtime_put_sync(dev);"));
         let power = glue_fn(adapter, "int nv_rs_pci_power_get(");
         assert!(power.contains("pm_runtime_put_noidle(dev);"));
         let put = glue_fn(adapter, "void nv_rs_pci_power_put(");
