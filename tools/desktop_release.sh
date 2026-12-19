@@ -7,13 +7,12 @@
 # Supported releases; any other is refused:
 # - 580.x: nvidia_rs presents the 580 RM API (gsp_abi=580 driver_version=<release>); the stock modules come from
 #   Ubuntu's kernel/nvidia-580{,srv}{-open,} (unchanged). Stage 2 (own nvidia_rs_modeset.ko, 580's nvkms-api.h) too.
-# - 615.71.09: nvidia_rs boots GSP-RM 615 through its driver profile (ga10x_gsp_rm=<release>, as
-#   `GSP_RM=615 tools/ada_single_gpu_trial.sh run`); the bridge must be built for it
-#   (`make modeset-bridge NV_RS_MODESET_RELEASE=615.71.09`, MODULE_VERSION = the release); the stock modules are
+# - 615.71.09: nvidia_rs boots GSP-RM 615 through its driver profile (ga10x_gsp_rm=<release>); the bridge must be built
+#   for it (`make modeset-bridge NV_RS_MODESET_RELEASE=615.71.09`, MODULE_VERSION = the release); the stock modules are
 #   where modinfo finds them. Stage 1 only: Stage 2's nvkms-api.h is 580's.
 
 # The exact release, not the major: `ga10x_gsp_rm=615` would pick the newest compiled-in 615 profile, and the
-# firmware nvidia_rs loads is nvidia/<release>/ (as in tools/ada_single_gpu_trial.sh).
+# firmware nvidia_rs loads is nvidia/<release>/.
 NV_RS_RELEASE_615=615.71.09
 # Used when no stock nvidia-modeset.ko is installed, as the 580 scripts always did (Stage 2 needs none).
 NV_RS_RELEASE_DEFAULT=580.178.04
@@ -95,8 +94,7 @@ nv_rs_desktop_release() { # nv_rs_desktop_release KVER
 }
 
 # The nvidia_rs parameters that select the release, on top of compat_chardev_major, pci_target and
-# runtime_engines. 615: as the 615 trial (tools/ada_single_gpu_trial.sh INSMOD_ARGS, GSP_RM=615), which keeps
-# gsp_abi=580.
+# runtime_engines. 615: ga10x_gsp_rm=<release>, which keeps gsp_abi=580.
 nv_rs_release_args() { # nv_rs_release_args FORM DRIVER_VERSION
     case "$1" in
         580) printf '%s\n' "gsp_abi=580 driver_version=$2" ;;

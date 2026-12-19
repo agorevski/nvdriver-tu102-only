@@ -139,7 +139,7 @@ def run_rust_batch(requests: list[tuple[int, int, bytes]]) -> list[tuple[bool, i
 
 
 def build_unicorn_world():
-    """Initialize GV100 gpu_world() via check_rmapi_binary (same clean setup as mock_gv100_diff.py)."""
+    """Initialize GV100 gpu_world() via check_rmapi_binary."""
     import check_rmapi_binary as crb
 
     if not crb.TRANSCRIPT.exists():
@@ -540,7 +540,7 @@ def run_checks(discover_only: bool = False) -> list[dict]:
         )
 
     # Controls whose zero-state behavior is specifically asserted against standalone
-    # Emulator() or live GV100 NVML/PMGR tables in gpu_tests.rs & mock_gv100_diff.py.
+    # Emulator() or live GV100 NVML/PMGR tables in gpu_tests.rs.
     LIVE_GV100_TABLE_CONTROLS = {0x00000110, 0x20800112, 0x20800194, 0x2080A028, 0x2080A635}
 
     multistate_controls_verified = 0

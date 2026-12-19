@@ -1310,7 +1310,7 @@ def dir_digest(rel: str, repo: Optional[Path] = None) -> str:
     except (ValueError, OSError):  # a lookup or link read that fails below the top is an unknown identity, not an error
         return None
 
-LIVE_RUST_MODULE = "kernel-open/nvidia_rs.ko"  # git-ignored; a guest script (gb202_reload.sh) may insmod it from /repo
+LIVE_RUST_MODULE = "kernel-open/nvidia_rs.ko"  # git-ignored; a guest script may insmod it from /repo
 
 def _lexists(p: Path) -> bool:
     """False only for a path that is not there; any other lookup error (EACCES, EIO) propagates as unknown,

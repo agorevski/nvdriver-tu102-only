@@ -30,7 +30,7 @@ Only `NvP64` members count as user pointers; plain `T *` members are not looked 
 usage: check_pointer_controls.py [tree ...]
 Each tree is checked in turn; the exit status is 1 when any fails. Without an argument the 620
 tree is `$NV_RS_OGKM_620`, then `$OPEN_GPU_ROOT`, then target/ref/ogkm in the repository (the
-last two are the defaults of tools/oracle_gsp_620.py). A 580 tree is checked only when given as an
+last two are the usual 620 open-gpu-kernel-modules checkouts). A 580 tree is checked only when given as an
 argument.
 """
 import os
