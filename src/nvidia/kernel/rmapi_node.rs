@@ -4255,10 +4255,8 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_add(node: *mut Node, gpu: *const RmapiG
             Ok(_) => {
                 node.gpus
                     .set_translating_iommu(gpu_id, (gpu.reserved & 2) != 0);
-                // #489: `driver_version=auto` follows `gsp_abi` (620 by default), but a
-                // pre-GSP GPU only ever has R580 userspace (R590+ dropped it), whose cuInit
-                // reads the build version (0x101) before any 0xd2 negotiation and fails
-                // with 803 on 620.73.04.
+                // #489: a pre-GSP GPU only ever has R580 userspace (R590+ dropped it), whose
+                // cuInit reads the build version (0x101) before any 0xd2 negotiation.
                 prefer_pre_gsp_auto_version(gpu.boot0);
                 minor as i32
             }
@@ -4269,8 +4267,8 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_add(node: *mut Node, gpu: *const RmapiG
 
 /// #489: with `driver_version=auto` and a pre-GSP GPU (Maxwell, Pascal, Volta; PMC_BOOT_0
 /// architecture 0x110..0x140 as in `GpuFacts::arch`), report 580.178.04 instead of the
-/// `gsp_abi` default. R590+ userspace dropped these GPUs, and R580's `cuInit` reads the
-/// build version (0x101) before any 0xd2 negotiation, so 620.73.04 fails it with 803.
+/// firmware-derived auto default. R590+ userspace dropped these GPUs, and R580's `cuInit` reads
+/// the build version (0x101) before any 0xd2 negotiation.
 #[inline(never)]
 fn prefer_pre_gsp_auto_version(boot0: u32) {
     let architecture = (boot0 >> 3 & 0x20 | boot0 >> 24 & 0x1f) << 4;
@@ -4306,7 +4304,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_remove(
                 .classes
                 .memory
                 .release_bar1_mappings_for_gpu(&mut KernelOs, gpu_id);
-            let _ = crate::ga10x::end(gpu_id, true);
+            let _ = crate::ga10x::end(gpu_id);
             // A waited teardown already dropped the channel without closing. Closing
             // again would leave scrub-on-free off for the rest of this load.
             if ga10x_scrub_armed(gpu_id) {
@@ -4577,7 +4575,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_prepare_alloc(
 pub unsafe extern "C" fn nv_rs_rmapi_prepare(
     node: *mut Node,
     owner: u64,
-    file_owner: u64,
     admin: bool,
     control_node: bool,
     gpu_access: u32,
@@ -4618,17 +4615,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_prepare(
             escape,
             control_node,
         };
-        let build_major = if escape == nv_rs_core::rmapi::escape::RM_ALLOC {
-            current_build_major()
-        } else {
-            None
-        };
-        match (&*node).prepare_with_file_owner(
-            &call,
-            file_owner,
-            build_major,
-            block(top, top_length),
-        ) {
+        match (&*node).prepare(&call, block(top, top_length)) {
             Step::Finish(value) => {
                 ptr::write(result, value);
                 1
@@ -5721,7 +5708,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
                 escape,
                 control_node,
             };
-            match (&*node).prepare_with_file_owner(&call, file_owner, None, top) {
+            match (&*node).prepare(&call, top) {
                 Step::Finish(0) => return 1,
                 Step::Finish(value) => return value,
                 Step::Copy { len, .. } => {
@@ -6516,7 +6503,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_set_force_p2p(node: *mut Node, force_p2p: u
     }
 }
 
-fn auto_default_version_for_abi() -> &'static [u8] {
+fn auto_default_driver_version() -> &'static [u8] {
     #[cfg(not(nv_rs_edu_guest))]
     {
         // When `driver_version=auto` runs on a host that only carries 580.196.07 GSP-RM
@@ -6526,16 +6513,12 @@ fn auto_default_version_for_abi() -> &'static [u8] {
         // Probe both the stock `nvidia/` and private `nvdriver/` firmware namespaces
         // (matching `nv_rs_request_gsp_firmware` in `firmware_store.h`).
         let has_178 = unsafe {
-            nv_rs_firmware_installed(b"nvidia/580.178.04/gsp_ga10x.bin\0".as_ptr())
-                || nv_rs_firmware_installed(b"nvdriver/580.178.04/gsp_ga10x.bin\0".as_ptr())
-                || nv_rs_firmware_installed(b"nvidia/580.178.04/gsp_tu10x.bin\0".as_ptr())
+            nv_rs_firmware_installed(b"nvidia/580.178.04/gsp_tu10x.bin\0".as_ptr())
                 || nv_rs_firmware_installed(b"nvdriver/580.178.04/gsp_tu10x.bin\0".as_ptr())
         };
         if !has_178 {
             let has_196 = unsafe {
-                nv_rs_firmware_installed(b"nvidia/580.196.07/gsp_ga10x.bin\0".as_ptr())
-                    || nv_rs_firmware_installed(b"nvdriver/580.196.07/gsp_ga10x.bin\0".as_ptr())
-                    || nv_rs_firmware_installed(b"nvidia/580.196.07/gsp_tu10x.bin\0".as_ptr())
+                nv_rs_firmware_installed(b"nvidia/580.196.07/gsp_tu10x.bin\0".as_ptr())
                     || nv_rs_firmware_installed(b"nvdriver/580.196.07/gsp_tu10x.bin\0".as_ptr())
             };
             if has_196 {
@@ -6730,9 +6713,8 @@ pub unsafe extern "C" fn nv_rs_rmapi_hint_caller_version(
 }
 
 /// Sets an optional runtime override for the reported NVIDIA driver version string.
-/// Empty or `"auto"` enables auto-selection: 615.71.09 under the 615 interface, else from `gsp_abi`
-/// (`620.73.04` / `580.178.04`)
-/// and adopts valid versions negotiated by userspace clients.
+/// Empty or `"auto"` enables auto-selection (`580.178.04`, or `580.196.07` when only that release's
+/// GSP-RM firmware is installed) and adopts valid versions negotiated by userspace clients.
 ///
 /// # Safety
 /// `ptr` must be valid for `len` bytes when `len != 0`. Called once during module init.
@@ -6754,7 +6736,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_set_driver_version(ptr: *const u8, len: usi
                 && raw[3] == b'o');
         let _ver_guard = VersionLockGuard::acquire();
         if is_auto {
-            let default_ver = auto_default_version_for_abi();
+            let default_ver = auto_default_driver_version();
             nv_rs_core::rmapi::client::set_auto_driver_version(true);
             nv_rs_core::rmapi::client::set_configured_driver_version(default_ver);
             nv_rs_core::rmapi::client::set_driver_version_override(default_ver);
@@ -6763,36 +6745,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_set_driver_version(ptr: *const u8, len: usi
             nv_rs_core::rmapi::client::set_configured_driver_version(raw);
             nv_rs_core::rmapi::client::set_driver_version_override(raw);
         }
-    }
-}
-
-/// Sets the GSP-RM wire protocol ABI version (`620` = 620.70.06 MCTP+NVDM default,
-/// `580` = 580.178.04 legacy).
-///
-/// Returns `false` when `gsp_abi_ver` is neither `580` nor `620`; the active ABI is
-/// then left unchanged, so an out-of-range `gsp_abi` module parameter keeps the
-/// default framing instead of silently selecting the 620 wire protocol.
-#[unsafe(no_mangle)]
-pub extern "C" fn nv_rs_rmapi_set_gsp_abi(gsp_abi_ver: u32) -> bool {
-    #[cfg(not(nv_rs_edu_guest))]
-    {
-        match nv_rs_core::gpu::gsp_rpc::GspAbiVersion::from_module_param(gsp_abi_ver) {
-            Some(abi) => {
-                crate::gsp_bringup::set_gsp_abi(abi);
-                let _ver_guard = VersionLockGuard::acquire();
-                if nv_rs_core::rmapi::client::is_auto_driver_version() {
-                    let default_ver = auto_default_version_for_abi();
-                    nv_rs_core::rmapi::client::sync_auto_booted_driver_version(default_ver);
-                }
-                true
-            }
-            None => false,
-        }
-    }
-    #[cfg(nv_rs_edu_guest)]
-    {
-        let _ = gsp_abi_ver;
-        true
     }
 }
 

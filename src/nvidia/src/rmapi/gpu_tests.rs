@@ -2319,9 +2319,10 @@ fn gpu_info_compression_backing_copy_type_follows_the_gpu_and_memory_manager() {
         if gpu.facts().is_gp100() {
             gpu.facts().gp100_pdi = Some(0x4567_89ab_cdef);
         }
-        // R580 and the R620-on-R580 resized control both use the local handler.
-        for len in [564, 588] {
-            // The R620 Vulkan client requests just the backing copy type.
+        // The R580 control uses the local handler.
+        {
+            let len = 564;
+            // A Vulkan client requests just the backing copy type.
             let mut query = std::vec![0u8; len];
             query[..4].copy_from_slice(&1u32.to_le_bytes());
             query[4..8].copy_from_slice(&0x45u32.to_le_bytes());
@@ -6645,68 +6646,17 @@ fn wave8_wpr_info_three_tier_vram_pascal_uvm_and_ptop_discovery() {
 }
 
 #[test]
-fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
-    use crate::gpu::gsp_boot::GspFirmwareChipFamily;
-    use crate::gpu::gsp_ucode::{booter_firmware_names, bootloader_firmware_name};
-    use crate::rmapi::server::{control_info, control_size_matches, r620_resized_control};
+fn controls_take_580_sizes_and_sec2_booter_load_sequence() {
+    use crate::rmapi::server::{control_info, control_size_matches};
 
-    // All 3 previously missing controls are now handled cleanly (0x101 via converter, 0x3d0f & 0x20801802 in control_info).
+    // The 0x101 converter and the synthetic v1 bus-info descriptor have sizes.
     assert!(control_size_matches(0x0000_0101, 40));
-    assert_eq!(control_info(0x0000_3d0f).unwrap().param_size, 4);
     assert_eq!(control_info(0x2080_1802).unwrap().param_size, 16);
-
-    // All R620 resized controls match both 580 and 620 sizes cleanly.
-    for &(cmd, r620_sz) in &[
-        (0x0073_010cu32, 20u32),
-        (0x0073_1369, 64),
-        (0x2080_0102, 588),
-        (0x2080_0110, 68),
-        (0x2080_019f, 688),
-        (0x2080_01a3, 320),
-        (0x2080_121b, 10_264),
-        (0x2080_1361, 8_208),
-        (0x2080_3002, 27_704),
-        (0x2080_3083, 40),
-        (0x2080_852e, 1_432),
-        (0x2080_a612, 54_352),
-        (0x2080_a618, 20_512),
-        (0x2081_0108, 1_376),
-    ] {
-        assert_eq!(r620_resized_control(cmd), Some(r620_sz));
-        assert!(control_size_matches(cmd, r620_sz));
-    }
-    // R595 sizes that r620_translate maps onto 580; other 595 resizes stay refused.
-    for &(cmd, r595_sz) in &[
-        (0x2080_012fu32, 1_664u32),
-        (0x2080_019f, 400),
-        (0x2080_3002, 13_864),
-    ] {
-        assert!(control_size_matches(cmd, r595_sz));
-    }
+    // A control is accepted at its 580 size only.
+    assert!(control_info(0x0000_3d0f).is_none());
+    assert!(!control_size_matches(0x2080_0102, 588));
+    assert!(!control_size_matches(0x2080_852e, 1_432));
     assert!(!control_size_matches(0x2080_852e, 596));
-    assert!(!control_size_matches(0x2080_a618, 8_632));
-    assert!(!control_size_matches(0x2080_1362, 48));
-
-    // Multi-gen GSP-RM bootloader & booter firmware names cover Turing through Blackwell.
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Ad10x).contains("ad102"));
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Gh100).contains("gh100"));
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Gb20x).contains("gb202"));
-    assert_eq!(
-        booter_firmware_names(GspFirmwareChipFamily::Tu10x),
-        Some((
-            "nvidia/tu102/gsp/booter_load-580.bin",
-            "nvidia/tu102/gsp/booter_unload-580.bin",
-        ))
-    );
-    assert_eq!(
-        booter_firmware_names(GspFirmwareChipFamily::Tu11x),
-        Some((
-            "nvidia/tu116/gsp/booter_load-580.bin",
-            "nvidia/tu116/gsp/booter_unload-580.bin",
-        ))
-    );
-    assert!(booter_firmware_names(GspFirmwareChipFamily::Ad10x).is_some());
-    assert!(booter_firmware_names(GspFirmwareChipFamily::Gh100).is_none());
 
     // SEC2 HS Booter Load sequence (#74 Turing TU10x/TU11x + Ampere/Ada):
     use crate::gpu::gsp_boot::{
@@ -7653,179 +7603,6 @@ fn turing_gsp_objects_get_placeholders_and_other_gpus_keep_their_constructors() 
 }
 
 #[test]
-fn r620_resized_controls_execute_cleanly_on_gv100() {
-    let mut node = Box::new(Node::new());
-    let mut g = v100(0);
-    if let Some(f) = g.facts.as_mut() {
-        f.gr_fs = Some(GrFloorsweeping {
-            gpc_mask: 0x3f,                                        // 6 GPCs
-            tpc_masks: [0x7f, 0x7f, 0x7f, 0x7f, 0x3f, 0x3f, 0, 0], // 40 TPCs -> 80 SMs
-        });
-    }
-    node.gpus.add(g).unwrap();
-    node.gpu_open(0).unwrap();
-    let who = caller(0, true, 1);
-    let client = root(&mut node, &who);
-    let block = device_block(client);
-    let (st, device) = alloc(&mut node, &who, client, CLASS_DEVICE, &block);
-    assert_eq!(st, 0);
-    let (st, subdev) = alloc(&mut node, &who, device, CLASS_SUBDEVICE, &[0; 4]);
-    assert_eq!(st, 0);
-
-    let run_ctrl = |node: &mut Node, obj: u32, cmd: u32, params: &mut Vec<u8>| -> u32 {
-        let mut req = [0u8; 32];
-        req[0..4].copy_from_slice(&client.to_le_bytes());
-        req[4..8].copy_from_slice(&obj.to_le_bytes());
-        req[8..12].copy_from_slice(&cmd.to_le_bytes());
-        if !params.is_empty() {
-            req[16..24].copy_from_slice(&0x2000u64.to_le_bytes());
-        }
-        req[24..28].copy_from_slice(&(params.len() as u32).to_le_bytes());
-        let call = Call {
-            caller: who,
-            escape: escape::RM_CONTROL,
-            control_node: true,
-        };
-        let (rc, top) = escape_call(node, &call, &req, params);
-        assert_eq!(rc, 0);
-        word(&top, 28)
-    };
-
-    // 1. 0x0000_3d0f (R620 NV0000_CTRL_CMD_OS_UNIX_MEMACCT_GET_IMPL, 4 bytes) -> NV_OK
-    //    and explicitly writes `impl = 0` (`NONE`), even when caller pre-fills 0xffffffff.
-    let mut p3d0f = std::vec![0u8; 4];
-    assert_eq!(run_ctrl(&mut node, client, 0x0000_3d0f, &mut p3d0f), 0);
-    assert_eq!(word(&p3d0f, 0), 0);
-    let mut p3d0f_sentinel = std::vec![0xffu8; 4];
-    assert_eq!(
-        run_ctrl(&mut node, client, 0x0000_3d0f, &mut p3d0f_sentinel),
-        0
-    );
-    assert_eq!(word(&p3d0f_sentinel, 0), 0);
-
-    // 2. 0x2080_0110 (NV2080_CTRL_CMD_GPU_GET_NAME_STRING): 68 B (R620) & 132 B (580).
-    let mut name620 = std::vec![0u8; 68];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_NAME_STRING, &mut name620),
-        0
-    );
-    assert!(name620[4..].starts_with(b"Tesla V100-SXM2-32GB\0"));
-    let mut name620_u16 = std::vec![0u8; 68];
-    name620_u16[0..4].copy_from_slice(&1u32.to_le_bytes());
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_NAME_STRING, &mut name620_u16),
-        0
-    );
-    assert_eq!(name620_u16[4], b'T');
-    assert_eq!(name620_u16[5], 0);
-    assert_eq!(name620_u16[66], 0);
-    assert_eq!(name620_u16[67], 0);
-
-    let mut name580 = std::vec![0u8; 132];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_NAME_STRING, &mut name580),
-        0
-    );
-    assert!(name580[4..].starts_with(b"Tesla V100-SXM2-32GB\0"));
-
-    // 3. 0x2080_0102 (NV2080_CTRL_CMD_GPU_GET_INFO_V2): 588 B accepts 73 entries; 564 B caps at 70.
-    let mut info620 = std::vec![0u8; 588];
-    info620[0..4].copy_from_slice(&73u32.to_le_bytes());
-    for i in 0..73usize {
-        info620[4 + 8 * i..8 + 8 * i].copy_from_slice(&0x11u32.to_le_bytes());
-    }
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_INFO_V2, &mut info620),
-        0
-    );
-    assert_eq!(word(&info620, 8 + 8 * 72), 1);
-
-    info620[0..4].copy_from_slice(&74u32.to_le_bytes());
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_INFO_V2, &mut info620),
-        status::INVALID_ARGUMENT.0
-    );
-
-    let mut info580 = std::vec![0u8; 564];
-    info580[0..4].copy_from_slice(&71u32.to_le_bytes());
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GPU_INFO_V2, &mut info580),
-        status::INVALID_ARGUMENT.0
-    );
-
-    // 4. 0x2080_121b (NV2080_CTRL_CMD_GR_GET_GLOBAL_SM_ORDER): 9,240 B (0x2400) vs 10,264 B (0x2800).
-    let mut sm580 = std::vec![0u8; 9240];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GR_GLOBAL_SM_ORDER, &mut sm580),
-        0
-    );
-    assert_eq!(u16::from_le_bytes([sm580[0x2400], sm580[0x2401]]), 80);
-    assert_eq!(u16::from_le_bytes([sm580[0x2402], sm580[0x2403]]), 40);
-
-    let mut sm620 = std::vec![0u8; 10_264];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_GR_GLOBAL_SM_ORDER, &mut sm620),
-        0
-    );
-    assert_eq!(u16::from_le_bytes([sm620[0x2800], sm620[0x2801]]), 80);
-    assert_eq!(u16::from_le_bytes([sm620[0x2802], sm620[0x2803]]), 40);
-    // Entry 1 starts at stride 20 (not 18) on R620: gpc=0, tpc=0, sm_in_tpc=1.
-    assert_eq!(u16::from_le_bytes([sm620[20 + 4], sm620[20 + 5]]), 1);
-
-    // 5. Larger R620 resized subdevice controls execute cleanly without truncation or panic.
-    let mut p_a612 = std::vec![0u8; 54_352];
-    assert_eq!(
-        run_ctrl(
-            &mut node,
-            subdev,
-            CMD_PMGR_PWR_MONITOR_GET_INFO,
-            &mut p_a612
-        ),
-        0
-    );
-    let mut p_a618 = std::vec![0u8; 20_512];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_PMGR_PWR_POLICY_GET_INFO, &mut p_a618),
-        0
-    );
-    let mut p_3002 = std::vec![0u8; 27_704];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_NVLINK_STATUS, &mut p_3002),
-        0
-    );
-    let mut p_852e = std::vec![0u8; 1_432];
-    assert_eq!(run_ctrl(&mut node, subdev, 0x2080_852e, &mut p_852e), 0);
-
-    // 0x2080_01a3 (GET_GPU_FABRIC_PROBE_INFO): 320 B (R620) returns NV_OK with state=0 (UNSUPPORTED)
-    // under both R580 and Gmc ABIs; 0x2080_3083 (40 B) returns NV_OK; 0x2080_1361 (8,208 B)
-    // returns NV_ERR_NOT_SUPPORTED (0x56 -> N/A) instead of INVALID_ARGUMENT (0x1f).
-    let mut p_01a3 = std::vec![0xffu8; 320];
-    assert_eq!(
-        run_ctrl(
-            &mut node,
-            subdev,
-            CMD_GPU_GET_FABRIC_PROBE_STATE,
-            &mut p_01a3
-        ),
-        0
-    );
-    assert!(p_01a3.iter().all(|&b| b == 0));
-
-    let mut p_3083 = std::vec![0xa5u8; 40];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, CMD_NVLINK_GET_PLATFORM_INFO, &mut p_3083),
-        0
-    );
-    assert!(p_3083.iter().all(|&b| b == 0));
-
-    let mut p_1361 = std::vec![0u8; 8_208];
-    assert_eq!(
-        run_ctrl(&mut node, subdev, 0x2080_1361, &mut p_1361),
-        status::NOT_SUPPORTED.0
-    );
-}
-
-#[test]
 fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
     let mut node = Box::new(Node::new());
     node.gpus.add(v100(0)).unwrap();
@@ -7888,7 +7665,7 @@ fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
     assert!(node.server.resource_meta(cl, dev).is_none());
     assert!(node.server.resource_meta(cl, sub).is_none());
 
-    let mut params = std::vec![0xffu8; 320];
+    let mut params = std::vec![0xffu8; 56];
     let mut req = [0u8; 0x20];
     req[0..4].copy_from_slice(&cl.to_le_bytes());
     req[4..8].copy_from_slice(&sub.to_le_bytes());
@@ -12565,8 +12342,7 @@ fn nvlink_caps_and_status_without_kernel_nvlink_on_pre_gsp_chips() {
 
 /// The no-KernelNvlink replies are derived only for a physical GPU (GPU+0xe00 clear; a VF
 /// installs `_nv057430rm` for caps and `_nv057433rm` takes its virtual branch) and only for the
-/// 580 status layout (13,344 B). A virtual GPU and an R620-sized (27,704 B) status request keep
-/// the prior GV100-shaped replies.
+/// 580 status layout (13,344 B). A virtual GPU keeps the prior GV100-shaped replies.
 #[test]
 fn nvlink_no_kernel_nvlink_reply_is_limited_to_physical_gpu_and_580_layout() {
     // GP102 (#371 board), GM204, GP108.
@@ -12592,28 +12368,6 @@ fn nvlink_no_kernel_nvlink_reply_is_limited_to_physical_gpu_and_580_layout() {
             word(&status, 0x00),
             0x3f,
             "virtual status, boot0 {boot0:#x}"
-        );
-        let (st, status) =
-            subdevice_control_on(boot0, device_id, CMD_NVLINK_STATUS, std::vec![0; 27_704]);
-        assert_eq!(st, 0);
-        assert_eq!(word(&status, 0x00), 0x3f, "R620 status, boot0 {boot0:#x}");
-        let (st, status_595) =
-            subdevice_control_on(boot0, device_id, CMD_NVLINK_STATUS, std::vec![0; 13_864]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            word(&status_595, 0x00),
-            0x3f,
-            "R595 status, boot0 {boot0:#x}"
-        );
-        assert_eq!(
-            status_595[0x20 + 208 + 4],
-            0,
-            "R595 link 0 nvlpwIdx gap zeroed"
-        );
-        assert_eq!(
-            status_595[0x20 + 216 + 4],
-            1,
-            "R595 link 1 phyType at +248+4"
         );
     }
 }

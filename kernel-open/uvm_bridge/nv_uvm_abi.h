@@ -561,30 +561,6 @@ typedef struct UvmGpuAccessCntrConfig_tag {
 	NvU32 threshold;
 } UvmGpuAccessCntrConfig;
 
-/* 620.73.04 nv_uvm_user_types.h / nv_uvm_types.h (seen in ../nvidia-open-620.73.04) */
-typedef enum {
-	UVM_ACCESS_BITS_DUMP_MODE_AGGREGATE = 0,
-	UVM_ACCESS_BITS_DUMP_MODE_DIFF = 1,
-	UVM_ACCESS_BITS_DUMP_MODE_CURRENT = 2,
-} UVM_ACCESS_BITS_DUMP_MODE;
-
-typedef struct UvmGpuAccessBitsBufferAlloc_tag {
-	NvHandle accessBitsBufferHandle;
-	NvBool bDirtyBits;
-	NvU32 granularity;
-	NvU64 enabledMask[64] __attribute__((aligned(8)));
-	NvU64 currentBits[64] __attribute__((aligned(8)));
-} UvmGpuAccessBitsBufferAlloc;
-
-/* 620 struct UvmEventsLinux: field order differs from the 580 UvmOpsUvmEvents. */
-struct UvmEventsLinux {
-	uvmEventIsrTopHalf_t isrTopHalf;
-	uvmEventSuspend_t    suspend;
-	uvmEventResume_t     resume;
-	uvmEventDrainP2P_t   drainP2P;
-	uvmEventResumeP2P_t  resumeP2P;
-};
-
 typedef enum UvmPmaGpuMemoryType_tag {
 	UVM_PMA_GPU_MEMORY_TYPE_UNPROTECTED = 0,
 	UVM_PMA_GPU_MEMORY_TYPE_PROTECTED   = 1

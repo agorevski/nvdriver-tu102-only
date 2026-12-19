@@ -39,14 +39,13 @@ class LiveControlAndSummaryToolsTest(unittest.TestCase):
 
     def test_live_control_expected_version_is_580_for_auto(self):
         live = _load("live_control_test", "tools/live_control_test.py")
-        for version, abi, expected in (
-            ("auto", "620", b"580.178.04"),
-            ("auto", "580", b"580.178.04"),
-            ("", "620", b"580.178.04"),
-            ("580.196.07", "620", b"580.196.07"),
+        for version, expected in (
+            ("auto", b"580.178.04"),
+            ("", b"580.178.04"),
+            ("580.196.07", b"580.196.07"),
         ):
-            with self.subTest(version=version, abi=abi):
-                values = {"driver_version": version, "gsp_abi": abi}
+            with self.subTest(version=version):
+                values = {"driver_version": version}
                 # A 580.178.04 GSP-RM image is installed, so the host's firmware does not matter.
                 with mock.patch.object(live, "_read_optional_text",
                                        side_effect=lambda path, default: values.get(path.name, default)), \
@@ -141,7 +140,7 @@ class LiveControlAndSummaryToolsTest(unittest.TestCase):
             (None, None, (b"580.196.07", b"580.178.04")),
         ):
             with self.subTest(has_178=has_178, has_196=has_196):
-                values = {"driver_version": "auto", "gsp_abi": "620"}
+                values = {"driver_version": "auto"}
                 installed = {"580.178.04": has_178, "580.196.07": has_196}
                 with mock.patch.object(live, "_read_optional_text",
                                        side_effect=lambda path, default: values.get(path.name, default)), \

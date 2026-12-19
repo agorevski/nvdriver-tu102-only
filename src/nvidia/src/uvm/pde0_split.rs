@@ -1,9 +1,8 @@
-//! The writes into the 2 MiB window of one PDE0 entry (16 bytes: `mmu_v2` depth 3, `mmu_v3` depth 4): a 2 MiB PTE, a
+//! The writes into the 2 MiB window of one PDE0 entry (16 bytes: `mmu_v2` depth 3): a 2 MiB PTE, a
 //! 4 KiB PTE (including into a window whose entry holds a valid 2 MiB PTE), and the 4 KiB and whole-window unmaps.
 //!
-//! Both MMU formats keep a 2 MiB PTE in the low 8 bytes of the entry (`MMU_BIG` 0: 580.178.04 uvm_pascal_mmu.c:46,
-//! uvm_hopper_mmu.c:48) with `VALID` in bit 0 (`NV_MMU_VER2_PTE_VALID` and `NV_MMU_VER3_PTE_VALID` 0:0), so only the
-//! 4 KiB PTE a split derives from it depends on the format ([`Pde0Entry::v3`]).
+//! The format keeps a 2 MiB PTE in the low 8 bytes of the entry (`MMU_BIG` 0: 580.178.04 uvm_pascal_mmu.c:46) with
+//! `VALID` in bit 0 (`NV_MMU_VER2_PTE_VALID` 0:0).
 //!
 //! Stock never writes 4 KiB PTEs under a valid 2 MiB PTE: when a map covers part of a 2 MiB mapping,
 //! `block_map_gpu_to` takes `block_gpu_map_split_2m` (580.178.04 uvm_va_block.c:8528-8531, :6822-6918), which writes
@@ -27,18 +26,16 @@
 //! The kernel page tree (`kernel/uvm_node.rs`, `SysmemPageTree`) implements [`Pde0Entry`]; the order of the writes
 //! and TLB invalidates is decided here, where host tests check it.
 
-use super::{mmu_v2, mmu_v3};
+use super::mmu_v2;
 
 /// The PDE0 entry of one 2 MiB window of a GPU page tree, and the writes the functions of this module need.
 pub trait Pde0Entry {
     /// A 4 KiB page table of the tree.
     type Table: Copy;
 
-    /// Whether the tree's entries are in MMU format version 3 (Hopper and later); version 2 otherwise.
-    fn v3(&self) -> bool;
     /// The 4 KiB page table the entry's small PDE points at, if any.
     fn table(&self) -> Option<Self::Table>;
-    /// The low 8 bytes of the entry: a 2 MiB PTE when bit 0 (`NV_MMU_VER2_PTE_VALID`, `NV_MMU_VER3_PTE_VALID`) is set.
+    /// The low 8 bytes of the entry: a 2 MiB PTE when bit 0 (`NV_MMU_VER2_PTE_VALID`) is set.
     /// `None`: those bytes could not be read. That is not an empty entry.
     fn low(&self) -> Option<u64>;
     /// The pages [`unmap_4k`] recorded since the entry's 2 MiB PTE was written: bit `i % 64` of word `i / 64` for
@@ -181,7 +178,7 @@ pub fn unmap_4k_now<E: Pde0Entry>(entry: &mut E, index: u16) -> Unmap4k {
         let value = if i == index || unmapped[usize::from(i / 64)] >> (i % 64) & 1 != 0 {
             0
         } else {
-            split_pte(entry, pte_2m, i)
+            split_pte(pte_2m, i)
         };
         entry.write_pte(table, i, value);
     }
@@ -245,13 +242,9 @@ pub enum Write4k {
     StoreFailed,
 }
 
-/// The 4 KiB PTE of page `page` of the window that the 2 MiB PTE `pte_2m` maps, in the format of `entry`'s tree.
-fn split_pte<E: Pde0Entry>(entry: &E, pte_2m: u64, page: u16) -> u64 {
-    if entry.v3() {
-        mmu_v3::split_2m_pte(pte_2m, usize::from(page))
-    } else {
-        mmu_v2::split_2m_pte(pte_2m, usize::from(page))
-    }
+/// The 4 KiB PTE of page `page` of the window that the 2 MiB PTE `pte_2m` maps.
+fn split_pte(pte_2m: u64, page: u16) -> u64 {
+    mmu_v2::split_2m_pte(pte_2m, usize::from(page))
 }
 
 /// Writes 4 KiB PTE `index` (0..512) of the window of `entry` as `pte`.
@@ -262,7 +255,7 @@ fn split_pte<E: Pde0Entry>(entry: &E, pte_2m: u64, page: u16) -> u64 {
 /// - A valid 2 MiB PTE `p` (low half, bit 0): `block_gpu_map_split_2m` (uvm_va_block.c:6822-6918) with one page
 ///   to write. The new table gets 0 at every page [`unmap_4k`] recorded (stock writes an unmapped page under a split
 ///   as 0: `block_gpu_pte_big_split_write_4k`, :6286, from `block_gpu_unmap_split_2m`, :7389-7396), and
-///   `mmu_v2::split_2m_pte(p, i)` (`mmu_v3::split_2m_pte` in version 3) at every other `i` (the pages "inherit the
+///   `mmu_v2::split_2m_pte(p, i)` at every other `i` (the pages "inherit the
 ///   mapping of the current 2M PTE", :6816-6817). The table is written while the 2 MiB PTE is still valid ("the GPU
 ///   MMU can't fetch entries from the lower levels", :6849-6851). Then `block_gpu_pte_finish_split_2m`
 ///   (:6636-6677): the entry is cleared and invalidated ("We can't directly transition from a valid 2M PTE to valid
@@ -386,7 +379,7 @@ fn split_valid_2m<E: Pde0Entry>(entry: &mut E, pte_2m: u64) -> Result<E::Table, 
         let value = if unmapped[usize::from(i / 64)] >> (i % 64) & 1 != 0 {
             0
         } else {
-            split_pte(entry, pte_2m, i)
+            split_pte(pte_2m, i)
         };
         entry.write_pte(table, i, value);
     }

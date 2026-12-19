@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline check of the pointer deny-lists (`nv_rs_core::gpu::gsp_pointer_controls`) against an
-NVIDIA open-gpu-kernel-modules tree of 620 or 580. Needs no GPU and no module.
+NVIDIA open-gpu-kernel-modules tree of 580. Needs no GPU and no module.
 
-The release comes from the tree's version.mk (`NVIDIA_VERSION`) and picks the list: 620.x checks
-`NVP64_CONTROLS_620` (the R620 ABI), 580.x checks `NVP64_CONTROLS_580` (the R580 ABI). That list
+The release comes from the tree's version.mk (`NVIDIA_VERSION`); a 580.x tree checks
+`NVP64_CONTROLS_580`. That list
 must be exactly the controls the tree's RM exports (the NVOC method tables of
 src/nvidia/generated/g_*_nvoc.c: methodId and `sizeof(<params>)`) whose parameter struct holds an
 `NvP64`, directly or through a nested struct, union or typedef (the SDK headers under src/common,
@@ -28,10 +28,8 @@ its headers do not define it.
 Only `NvP64` members count as user pointers; plain `T *` members are not looked at.
 
 usage: check_pointer_controls.py [tree ...]
-Each tree is checked in turn; the exit status is 1 when any fails. Without an argument the 620
-tree is `$NV_RS_OGKM_620`, then `$OPEN_GPU_ROOT`, then target/ref/ogkm in the repository (the
-last two are the usual 620 open-gpu-kernel-modules checkouts). A 580 tree is checked only when given as an
-argument.
+Each tree is checked in turn; the exit status is 1 when any fails. Without an argument the 580
+tree is `$NV_RS_OGKM_580`, then `$OPEN_GPU_ROOT`, then target/ref/ogkm in the repository.
 """
 import os
 import re
@@ -42,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def default_tree():
-    for env in ("NV_RS_OGKM_620", "OPEN_GPU_ROOT"):
+    for env in ("NV_RS_OGKM_580", "OPEN_GPU_ROOT"):
         if os.environ.get(env):
             return Path(os.environ[env])
     return ROOT / "target/ref/ogkm"
@@ -51,7 +49,7 @@ def default_tree():
 RUST = ROOT / "src/nvidia/src/gpu/gsp_pointer_controls.rs"
 HEADER_DIRS = ["src/common/sdk/nvidia/inc", "src/common/inc", "src/nvidia/inc", "src/nvidia/interface"]
 # NVIDIA_VERSION major -> the list of exported NvP64 controls for that release
-NVP64_LISTS = {"620": "NVP64_CONTROLS_620", "580": "NVP64_CONTROLS_580"}
+NVP64_LISTS = {"580": "NVP64_CONTROLS_580"}
 
 
 def release(tree):
@@ -263,7 +261,7 @@ def rust_list(name):
 def check(tree):
     """Checks the lists against one tree; True when they match it."""
     if not (tree / "src/nvidia/generated").is_dir():
-        print(f"no open-gpu-kernel-modules tree at {tree} (set NV_RS_OGKM_620 or pass the tree)")
+        print(f"no open-gpu-kernel-modules tree at {tree} (set NV_RS_OGKM_580 or pass the tree)")
         return False
     version = release(tree)
     list_name = NVP64_LISTS.get((version or "").split(".")[0])

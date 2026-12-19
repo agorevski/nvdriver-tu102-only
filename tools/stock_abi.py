@@ -1,8 +1,8 @@
 """Target stock-driver ABI selection shared by the bridge conformance checks.
 
-`--target-stock-abi` / `NV_RS_TARGET_STOCK_ABI` accepts a release major (`580`, `620`) or a
-full release (`620.73.04`).  580.178.04 stays the parity reference (`version.mk`); 620 is
-supported alongside it.  Setting a target makes the exact stock symbol/CRC gate mandatory
+`--target-stock-abi` / `NV_RS_TARGET_STOCK_ABI` accepts the release major `580` or a full
+580 release (`580.196.07`).  580.178.04 stays the parity reference (`version.mk`).  Setting a
+target makes the exact stock symbol/CRC gate mandatory
 (it is never skipped for a release mismatch) and refuses a stock tree of another release.
 """
 from __future__ import annotations
@@ -11,11 +11,11 @@ import os
 
 ENV = "NV_RS_TARGET_STOCK_ABI"
 # nvUvmInterface* symbols stock nvidia-uvm.ko imports from nvidia.ko, per release major.
-UVM_SYMBOL_COUNT = {"580": 76, "620": 79}
+UVM_SYMBOL_COUNT = {"580": 76}
 
 
 def target_abi(arg: str | None) -> str | None:
-    """The requested target ('580', '620', '620.73.04', ...), argument first, then environment."""
+    """The requested target ('580', '580.196.07', ...), argument first, then environment."""
     value = (arg or os.environ.get(ENV) or "").strip()
     if not value:
         return None
@@ -28,7 +28,7 @@ def target_abi(arg: str | None) -> str | None:
     ):
         raise SystemExit(
             f"ERROR: unsupported target stock ABI {value!r}; expected one of "
-            f"{', '.join(sorted(UVM_SYMBOL_COUNT))} or a full release such as 620.73.04"
+            f"{', '.join(sorted(UVM_SYMBOL_COUNT))} or a full release such as 580.196.07"
         )
     return value
 

@@ -125,7 +125,7 @@ class DesktopBootGrubTests(unittest.TestCase):
             params = work / "sys/module/nvidia_rs/parameters"
             params.mkdir(parents=True)
             for name, value in (("compat_chardev_major", "Y"), ("uvm_sysfs_compat", "N"),
-                                ("pci_target", "0000:01:00.0"), ("runtime_engines", "Y"), ("gsp_abi", "580"),
+                                ("pci_target", "0000:01:00.0"), ("runtime_engines", "Y"),
                                 ("driver_version", "580.178.04")):
                 (params / name).write_text(value + "\n")
             (work / "sys/bus/pci/drivers/nvidia_rs/0000:01:00.0").mkdir(parents=True)

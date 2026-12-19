@@ -1702,48 +1702,43 @@ pub fn thermal_system_execute_v2(temp_celsius: i32, params: &mut [u8]) -> NvStat
 }
 
 const FAN_COOLER_TYPE_ACTIVE_PWM: u32 = 3;
+/// `sizeof(NV2080_CTRL_FAN_COOLER_INFO_PARAMS)` (580.178.04).
+const FAN_COOLER_INFO_BYTES: usize = 528;
+/// `sizeof(NV2080_CTRL_FAN_COOLER_STATUS_PARAMS)` (580.178.04).
+const FAN_COOLER_STATUS_BYTES: usize = 776;
 
-/// `0x2080852e` `_nv057638rm` (`NV2080_CTRL_CMD_FAN_COOLER_GET_INFO`, 528 B on R580 / 1432 B on R620).
+/// `0x2080852e` `_nv057638rm` (`NV2080_CTRL_CMD_FAN_COOLER_GET_INFO`, 528 B).
 ///
 /// When live shared thermal PWM (`0x200d8`/`0x200dc`) is active, advertises cooler 0
 /// (`NV2080_CTRL_FAN_COOLER_TYPE_ACTIVE_PWM = 3`) in `super.objMask` and `coolerMask`.
 /// Headless boards (`live_fan_pwm_fxp16 == None`) retain a zero-filled `OK` reply.
 #[inline(never)]
 pub fn fan_cooler_get_info(live_fan_pwm_fxp16: Option<u32>, params: &mut [u8]) -> NvStatus {
-    use crate::rmapi::r620_translate::{SIZE_580_FAN_COOLER_INFO, SIZE_620_FAN_COOLER_INFO};
     zero_slice(params);
     if live_fan_pwm_fxp16.is_none() {
         return status::OK;
     }
-    if params.len() == SIZE_580_FAN_COOLER_INFO {
+    if params.len() == FAN_COOLER_INFO_BYTES {
         put(params, 0x04, 1); // super.objMask
         put(params, 0x08, 1); // coolerMask
         put(params, 0x10, FAN_COOLER_TYPE_ACTIVE_PWM); // coolers[0].type
-        status::OK
-    } else if params.len() >= SIZE_620_FAN_COOLER_INFO {
-        put(params, 0x00, 1); // R620 super header version/count
-        put(params, 0x04, 1); // super.objMask
-        put(params, 0x0c, 1); // coolerMask
-        put(params, 0x14, 1);
-        put(params, 0x18, FAN_COOLER_TYPE_ACTIVE_PWM);
         status::OK
     } else {
         status::INVALID_PARAM_STRUCT
     }
 }
 
-/// `0x2080852f` `_nv057639rm` (`NV2080_CTRL_CMD_FAN_COOLER_GET_STATUS`, 776 B on R580 / 844 B on R620).
+/// `0x2080852f` `_nv057639rm` (`NV2080_CTRL_CMD_FAN_COOLER_GET_STATUS`, 776 B).
 ///
 /// Populates cooler 0 `levelCurrent` and `levelTarget` (`UFXP16_16` fraction `0..=0x10000`,
 /// matching `libnvidia-ml.so.580.178.04` `0xbac89..0xbad00` / `0xbc850..0xbc8b2`) from live
 /// `NV_THERM_PWM0`/`PWM1`. Returns `NOT_SUPPORTED` when no active PWM cooler is detected.
 #[inline(never)]
 pub fn fan_cooler_get_status(live_fan_pwm_fxp16: Option<u32>, params: &mut [u8]) -> NvStatus {
-    use crate::rmapi::r620_translate::{SIZE_580_FAN_COOLER_STATUS, SIZE_620_FAN_COOLER_STATUS};
     let Some(fxp16) = live_fan_pwm_fxp16 else {
         return status::NOT_SUPPORTED;
     };
-    if params.len() < SIZE_580_FAN_COOLER_STATUS {
+    if params.len() < FAN_COOLER_STATUS_BYTES {
         return status::INVALID_PARAM_STRUCT;
     }
     let mask = get(params, 4);
@@ -1751,18 +1746,11 @@ pub fn fan_cooler_get_status(live_fan_pwm_fxp16: Option<u32>, params: &mut [u8])
         return status::INVALID_ARGUMENT;
     }
     zero_slice(params);
-    if params.len() == SIZE_580_FAN_COOLER_STATUS {
+    if params.len() == FAN_COOLER_STATUS_BYTES {
         put(params, 0x04, 1); // super.objMask
         put(params, 0x08, FAN_COOLER_TYPE_ACTIVE_PWM); // coolers[0].type
         put(params, 0x10, fxp16); // coolers[0].levelCurrent (UFXP16_16)
         put(params, 0x18, fxp16); // coolers[0].levelTarget (UFXP16_16)
-        status::OK
-    } else if params.len() >= SIZE_620_FAN_COOLER_STATUS {
-        put(params, 0x00, 1);
-        put(params, 0x04, 1);
-        put(params, 0x0c, FAN_COOLER_TYPE_ACTIVE_PWM);
-        put(params, 0x18, fxp16);
-        put(params, 0x20, fxp16);
         status::OK
     } else {
         status::INVALID_PARAM_STRUCT

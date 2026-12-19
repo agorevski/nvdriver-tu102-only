@@ -117,7 +117,7 @@ If neither location has the matching firmware:
 ## 5. Install (staged for the next boot)
 
 ```sh
-LOAD_DESKTOP_KMS=0 MODPROBE_ARGS="runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580" \
+LOAD_DESKTOP_KMS=0 MODPROBE_ARGS="runtime_engines=1 pci_target=* driver_version=580.196.07" \
   ./install.sh --boot-only
 ```
 

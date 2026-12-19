@@ -52,22 +52,6 @@ REQUIRED_BRIDGE_HELPERS = frozenset({
 })
 
 
-# Rust handlers behind the 620.73.04 access-bits entry points. They are not
-# part of the stock 580 symbol set, but the bridge has to reach them: stock
-# UVM allocates one access-bits buffer per parent GPU and aborts the whole GPU
-# registration when the allocation fails (uvm_gpu.c:3034-3038).
-R620_ACCESS_BITS_SYMBOLS = frozenset({
-    "nvUvmInterfaceAccessBitsBufAlloc",
-    "nvUvmInterfaceAccessBitsBufFree",
-    "nvUvmInterfaceAccessBitsDump",
-})
-R620_ACCESS_BITS_HANDLERS = (
-    "nv_rs_uvm_iface_access_bits_buf_alloc",
-    "nv_rs_uvm_iface_access_bits_buf_free",
-    "nv_rs_uvm_iface_access_bits_buf_dump",
-)
-
-
 def find_tool(name: str) -> str:
     return shutil.which(name) or f"/sbin/{name}"
 
@@ -290,18 +274,7 @@ def evaluate_conformance(
     nv_rs_direct_uvm_collisions = sorted(s for s in nv_rs_symvers if s.startswith("nvUvmInterface"))
     required_uvm_iface_syms = [s for s in required_uvm_syms if s.startswith("nvUvmInterface")]
 
-    missing_access_bits_handlers = [
-        s for s in R620_ACCESS_BITS_HANDLERS if s not in bridge_nv_rs_imports
-    ]
-    # The host's stock UVM may need these even when exact stock CRC checks are skipped.
-    check_access_bits = (
-        bool(R620_ACCESS_BITS_SYMBOLS.intersection(stock_uvm_und))
-        or expected_symbol_count >= 79
-        or len(missing_access_bits_handlers) < len(R620_ACCESS_BITS_HANDLERS)
-    )
     expected_backing_count = 76 + len(REQUIRED_BRIDGE_HELPERS)
-    if check_access_bits:
-        expected_backing_count += len(R620_ACCESS_BITS_HANDLERS)
     allowed_crc_mismatches = []
     unexpected_crc_mismatches = []
     for mismatch in crc_mismatches:
@@ -325,8 +298,6 @@ def evaluate_conformance(
         "bridge_to_nvidia_rs_modversions_crcs_match": (not modversions_mismatch) and len(bridge_to_nv_rs_crc_mismatches) == 0,
         "no_direct_nvUvmInterface_collision_in_nvidia_rs": len(nv_rs_direct_uvm_collisions) == 0,
     }
-    if check_access_bits:
-        internal_checks["r620_access_bits_handlers_wired"] = not missing_access_bits_handlers
     checks = {**exact_checks, **internal_checks}
     passed = all(internal_checks.values()) if skipped_exact_gate else all(checks.values())
 
@@ -341,7 +312,6 @@ def evaluate_conformance(
         "expected_symbol_count": expected_symbol_count,
         "allowed_crc_differences": sorted(allowed_crc_differences),
         "allowed_crc_mismatches": allowed_crc_mismatches,
-        "missing_access_bits_handlers": missing_access_bits_handlers,
         "unexpected_crc_mismatches": unexpected_crc_mismatches,
         "required_symbol_count": len(required_uvm_syms),
         "bridge_exported_count": len(required_uvm_syms) - len(missing_bridge_exports),
@@ -385,7 +355,7 @@ def main() -> int:
     parser.add_argument(
         "--target-stock-abi",
         help=(
-            "stock release to conform to: 580, 620 or a full release such as 620.73.04 "
+            "stock release to conform to: 580 or a full release such as 580.178.04 "
             f"(default: ${stock_abi.ENV}); makes the exact gate mandatory"
         ),
     )
@@ -394,7 +364,7 @@ def main() -> int:
         type=int,
         help=(
             "number of required nvUvmInterface* symbols the stock tree must import "
-            "(default: 76 for 580, 79 for 620)"
+            "(default: 76 for 580)"
         ),
     )
     parser.add_argument(

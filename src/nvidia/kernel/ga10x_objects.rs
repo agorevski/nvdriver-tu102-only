@@ -41,10 +41,6 @@ const _: () = assert!(MAX_CHAN <= nv_rs_core::gpu_nice::MAX_TRACKED_CHANNELS);
 const MAX_SHARE: usize = 1024;
 const MAX_VAS: usize = 256;
 const CHID_MIN: usize = 8;
-/// `sizeof(NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS)` in R620+ (`nvos.h:2912-2923`):
-/// `internalFlags` sits at byte offset 28 (`+0x1c`), absent in 20-byte R580 / 28-byte R615 params.
-const TSG_ALLOC_PARAMS_620: usize = 32;
-const TSG_INTERNAL_FLAGS_OFFSET: usize = 28;
 /// Counting hash buckets tracking channel-referenced memory handles (`userd_mem` / `err_mem`)
 /// so `channel_using_memory` rejects the 99.9% unattached allocations in O(1).
 const CHAN_MEM_BUCKETS: usize = 1024;
@@ -1118,22 +1114,20 @@ pub(crate) fn ensure_device_vas_kernel_side(
 
 /// Frees the tables of the kernel-managed space with root `root` (`free_tree`).
 fn free_space(g: &mut Ga10xGpu, root: u64) {
-    let level = if g.mem.v3 { 4 } else { 3 };
-    free_tree(g, root, level);
+    free_tree(g, root, 3);
 }
 
 /// Frees a kernel-managed space's tables: every directory and page table reached from `table` that is in the
-/// kernel-side area (GSP-RM's own tables below its reserved range are not ours and stay). `level`: 4 = PD4 (the root
-/// in MMU format version 3) .. 0 = PD0.
+/// kernel-side area (GSP-RM's own tables below its reserved range are not ours and stay). `level`: 3 = PD3 (the root)
+/// .. 0 = PD0.
 #[inline(never)]
 fn free_tree(g: &mut Ga10xGpu, table: u64, level: u32) {
     if table < g.mem.int_floor || table >= g.mem.int_top {
         return;
     }
     let (entries, stride) = match level {
-        4 => (2u64, 8u64),
-        3 if !g.mem.v3 => (4, 8),
-        1..=3 => (512, 8),
+        3 => (4u64, 8u64),
+        1..=2 => (512, 8),
         0 => (256, 16),
         _ => (0, 0),
     };
@@ -1448,12 +1442,6 @@ pub(crate) fn tsg_alloc(
     if params.len() >= 8 {
         let _ = fw::wr32(params, 0, 0);
         let _ = fw::wr32(params, 4, 0);
-    }
-    // Stock `kchangrpapiConstruct` (ogkm-620.73.04 `kernel_channel_group_api.c:124-125`) clears
-    // `internalFlags` (+28 in the 32-byte R620 struct) on every client call so userspace cannot
-    // forge `TSG_ID_VALID` or `GSP_OWNED`, letting GSP-RM assign a free `grpID` from its own pool.
-    if params.len() >= TSG_ALLOC_PARAMS_620 {
-        let _ = fw::wr32(params, TSG_INTERNAL_FLAGS_OFFSET, 0);
     }
     let st = g.rm_alloc(client, parent, object, 0xa06c, params)?;
     crate::gsp_route::trace(
@@ -2022,21 +2010,6 @@ fn golden_run(
     }
     // those addresses fit a GA102's sizes: by the GPU's own sizes here, each aligned to its size (the attribute CB
     // must be, `kgraphicsMapCtxBuffer`)
-    if g.mem.v3 {
-        let mut va = GVA[6];
-        for i in 0..9 {
-            let size = match GID[i] {
-                0 => ctx[0],
-                2 => ctx[2],
-                id => g.gr_global_size[id as usize],
-            };
-            if gva[i] != 0 && size != 0 {
-                let size = size.next_power_of_two();
-                gva[i] = fw::align_up(va, size);
-                va = gva[i] + size;
-            }
-        }
-    }
     let mut pb = crate::ga10x_mem::params(0x230)?;
     let fail = |g: &Ga10xGpu, what: &'static [u8], st: u32| {
         ga10x_gsp::error(g.pci, what, u64::from(st), 0, 0, 0);
@@ -3097,7 +3070,7 @@ pub(crate) fn set_page_directory(
     let mut p = [0u8; 0x20];
     let e = |_| (EINVAL, false);
     fw::wr64(&mut p, 0, root).map_err(e)?;
-    fw::wr32(&mut p, 0x08, if g.mem.v3 { 2 } else { 4 }).map_err(e)?;
+    fw::wr32(&mut p, 0x08, 4).map_err(e)?;
     fw::wr32(&mut p, 0x0c, (1 << 3) | u32::from(sysmem)).map_err(e)?;
     fw::wr32(&mut p, 0x10, vas).map_err(e)?;
     fw::wr32(&mut p, 0x18, 1).map_err(e)?;
@@ -3845,11 +3818,12 @@ mod tests {
     }
 
     #[test]
-    fn tsg_alloc_clears_client_internal_flags_and_notifier_handles_on_620_params() {
+    fn tsg_alloc_clears_notifier_handles() {
         use nv_rs_core::gpu::gsp_rpc::{
             RM_ALLOC_HEADER_BYTES as H, RM_CONTROL_HEADER_BYTES as CH,
         };
-        const TSG_INTERNAL_FLAGS_TSG_ID_VALID: u32 = 1 << 16;
+        // `sizeof(NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS)` in 580.178.04
+        const TSG_ALLOC_PARAMS: usize = 20;
 
         let gpu_id = 0x0007_0062u32;
         let client = 0xc1d0_0062u32;
@@ -3876,21 +3850,14 @@ mod tests {
             |gsp| {
                 let st = crate::ga10x::with_test_control_gpu(gpu_id, gsp, || {
                     let g = crate::ga10x::get(gpu_id).unwrap();
-                    let mut params = [0u8; TSG_ALLOC_PARAMS_620];
+                    let mut params = [0u8; TSG_ALLOC_PARAMS];
                     fw::wr32(&mut params, 0, 0xdead_0001).unwrap(); // hObjectError
                     fw::wr32(&mut params, 4, 0xdead_0002).unwrap(); // hObjectEccError
                     fw::wr32(&mut params, 8, 0x5c00_0001).unwrap(); // hVASpace
                     fw::wr32(&mut params, 12, 0x0b).unwrap(); // engineType COPY2
-                    // Client-supplied forged internalFlags: TSG_ID=1 | TSG_ID_VALID | GSP_OWNED
-                    fw::wr32(
-                        &mut params,
-                        TSG_INTERNAL_FLAGS_OFFSET,
-                        1 | TSG_INTERNAL_FLAGS_TSG_ID_VALID | (1 << 17),
-                    )
-                    .unwrap();
                     tsg_alloc(g, client, device, tsg, &mut params)
                 });
-                (st, gsp.test_cmdq_payload(1, H + TSG_ALLOC_PARAMS_620))
+                (st, gsp.test_cmdq_payload(1, H + TSG_ALLOC_PARAMS))
             },
         );
         assert_eq!(st, Ok(ST_INSUFFICIENT_RESOURCES));
@@ -3899,16 +3866,11 @@ mod tests {
         assert_eq!(fw::rd32(&sent, 8).unwrap(), tsg);
         assert_eq!(fw::rd32(&sent, 12).unwrap(), 0xa06c);
 
-        let wire = &sent[H..H + TSG_ALLOC_PARAMS_620];
+        let wire = &sent[H..H + TSG_ALLOC_PARAMS];
         assert_eq!(fw::rd32(wire, 0).unwrap(), 0);
         assert_eq!(fw::rd32(wire, 4).unwrap(), 0);
         assert_eq!(fw::rd32(wire, 8).unwrap(), 0x5c00_0001);
         assert_eq!(fw::rd32(wire, 12).unwrap(), 0x0b);
-        assert_eq!(
-            fw::rd32(wire, TSG_INTERNAL_FLAGS_OFFSET).unwrap(),
-            0,
-            "client internalFlags must be cleared per kernel_channel_group_api.c:125"
-        );
     }
 
     #[test]

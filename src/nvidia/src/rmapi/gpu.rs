@@ -3661,8 +3661,7 @@ pub fn pci_bar_info(bars: &PciBars, params: &mut [u8]) -> NvStatus {
     status::OK
 }
 
-/// 0x20800110 `NV2080_CTRL_CMD_GPU_GET_NAME_STRING` (`_nv057825rm` [A], 132 bytes in 580,
-/// 68 bytes in R620 `620.73.04`).
+/// 0x20800110 `NV2080_CTRL_CMD_GPU_GET_NAME_STRING` (`_nv057825rm` [A], 132 bytes in 580).
 pub fn gpu_name_string(gpu: &GpuFacts, params: &mut [u8]) -> NvStatus {
     if params.len() < 8 {
         return status::INVALID_PARAM_STRUCT;
@@ -3888,7 +3887,7 @@ pub fn gp100_pdi_from_fuses(low: u32, high: u32) -> Option<u64> {
 }
 
 /// 0x20800102 `NV2080_CTRL_CMD_GPU_GET_INFO_V2` with explicit 48-bit GPU PDI
-/// (564 bytes = 70 entries in 580; 588 bytes = 73 entries in R620).
+/// (564 bytes = 70 entries in 580).
 pub fn gpu_info_v2_with_pdi(pdi: u64, params: &mut [u8]) -> NvStatus {
     gpu_info_v2_with_pdi_and_gemini(pdi, false, params)
 }
@@ -3936,9 +3935,6 @@ pub(super) fn gpu_info_v2_for_gpu(
                 };
                 u32::from(props.is_virtual || props.use_virtual_copy_on_suspend)
             }
-            // 0x48 GPU_CXL_DEVICE: added in R620 (588-byte / 73-entry layout); keep rejected on
-            // 564-byte (580) and 580-byte (615) layouts while supporting R620-on-R580 588-byte blocks.
-            0x48 if max_count >= 73 => 0,
             _ => return status::INVALID_ARGUMENT,
         };
         put(params, 8 + 8 * i, val);
@@ -4863,9 +4859,7 @@ pub fn gr_info_for_arch(
 fn gr_info_list<'a>(params: &[u8], nested: &'a mut [u8]) -> Option<&'a mut [[u8; 8]]> {
     let count = get(params, 0) as usize;
     let list_ptr = quad(params, 8);
-    // Under R580 (`gr_info_max_size() == 0x3a`), keep the native handler limited to 58 entries
-    // (`0x00..=0x39`); R620-only indices (`0x3a..=0x3e`) are answered in `gsp_route` via
-    // `r620::gr_info_fill_r620_only`. Under GMC/615, `gr_info_max_size()` is 0x3f.
+    // `gr_info_max_size()` is 0x3a in 580: at most 58 entries (`0x00..=0x39`).
     if list_ptr == 0 || count == 0 || count > crate::rmapi::abi::gr_info_max_size() {
         return None;
     }
@@ -5062,16 +5056,11 @@ pub fn gr_global_sm_order_for_arch(
     params: &mut [u8],
 ) -> NvStatus {
     // 580.178.04: 9,240 bytes = 512 * 18 B (`0x2400`) + `numSmCount`/`numTpc` at `0x2400`.
-    // R620 620.73.04: 10,264 bytes = 512 * 20 B (`0x2800`) + `numSmCount`/`numTpc` at `0x2800`.
     if params.len() < 9240 {
         return status::INVALID_PARAM_STRUCT;
     }
     clear(params);
-    let (entry_stride, tail_offset) = if params.len() >= 10_264 {
-        (20usize, 0x2800usize)
-    } else {
-        (18usize, 0x2400usize)
-    };
+    let (entry_stride, tail_offset) = (18usize, 0x2400usize);
     let (sms_per_tpc, _) = gr_arch_sm_params(arch);
     let gpc_count = (fs.gpc_mask.count_ones() as usize).min(fs.tpc_masks.len());
     let mut num_tpc = 0u16;
@@ -9976,11 +9965,11 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
     /// `0xde` on a GPU with an RUSD buffer (`gpushareddataConstruct_IMPL`): a system-memory object of
     /// `sizeof(NV00DE_SHARED_DATA)` bytes on the GPU's one buffer, which it never releases. `None` for a GPU without
     /// a buffer. The allocation's `polledDataMask` is the kernel side's to send (`rusd::Table::alloc_poll`). A shadow
-    /// buffer (GSP-RM 580) is mapped as its 620-layout page, for R620 userspace only; other callers get `None`.
+    /// buffer (GSP-RM 580) holds the 620 layout, which no 580 caller reads: `None` for it too.
     fn shared_data(&mut self, object: &ObjectRef) -> Option<NvStatus> {
         let device = self.device_above(object)?;
         let buffer = self.classes.rusd.buffer(device.gpu_id)?;
-        if buffer.shadow && !self.classes.rusd.r620_caller {
+        if buffer.shadow {
             return None;
         }
         if !self.classes.memory.has_room() {
@@ -13196,8 +13185,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 crate::gpu::nvlink::encode_caps_without_kernel_nvlink(params)
             }
             // 0x20803002 `_nv057433rm` [A]: same gate (GPU+0x2320), bare-metal branch only
-            // (GPU+0xe00 clear), #371. Only the 580 layout (13,344 B) is derived; the R620
-            // 27,704-byte block keeps the prior path.
+            // (GPU+0xe00 clear), #371. Only the 580 layout (13,344 B) is derived.
             CMD_NVLINK_STATUS
                 if physical_pre_gsp_without_kernel_nvlink(gpu)
                     && params.len() == crate::gpu::nvlink::STATUS_PARAMS_BYTES_580 =>
@@ -13245,28 +13233,13 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                         }
                     }
                 }
-                let st = crate::gpu::nvlink::encode_status_gv100_with_pci(
+                crate::gpu::nvlink::encode_status_gv100_with_pci(
                     entry.gpu_id,
                     local_pci,
                     &links,
                     &remote_pcis,
                     params,
-                );
-                if st == status::OK
-                    && params.len() == crate::rmapi::r620_translate::SIZE_595_NVLINK_STATUS
-                {
-                    let mut i = links.len();
-                    while i > 0 {
-                        i -= 1;
-                        let src = 0x20 + i * 208;
-                        let dst = 0x20 + i * 216;
-                        if i > 0 {
-                            crate::le::idx::copy_within(params, src, 208, dst);
-                        }
-                        crate::le::idx::zero(&mut params[dst + 208..dst + 216]);
-                    }
-                }
-                st
+                )
             }
             // 0x20809001 `_nv057541rm` [A][O]: NV2080_CTRL_CMD_CLK_GET_DOMAINS (8 bytes).
             CMD_CLK_GET_DOMAINS => {
@@ -13670,11 +13643,11 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             CMD_THERMAL_SYSTEM_EXECUTE_V2 => {
                 crate::rmapi::nvml_ctrl::thermal_system_execute_v2(gpu.temp_celsius, params)
             }
-            // 0x2080852e `_nv057638rm`: NV2080_CTRL_CMD_FAN_COOLER_GET_INFO (528 B R580 / 1432 B R620).
+            // 0x2080852e `_nv057638rm`: NV2080_CTRL_CMD_FAN_COOLER_GET_INFO (528 B).
             ctrl_ext4::CMD_THERM_852E => {
                 crate::rmapi::nvml_ctrl::fan_cooler_get_info(gpu.live_fan_pwm_fxp16, params)
             }
-            // 0x2080852f `_nv057639rm`: NV2080_CTRL_CMD_FAN_COOLER_GET_STATUS (776 B R580 / 844 B R620).
+            // 0x2080852f `_nv057639rm`: NV2080_CTRL_CMD_FAN_COOLER_GET_STATUS (776 B).
             ctrl_ext2::CMD_THERM_852F => {
                 crate::rmapi::nvml_ctrl::fan_cooler_get_status(gpu.live_fan_pwm_fxp16, params)
             }

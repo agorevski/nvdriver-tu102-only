@@ -1,7 +1,7 @@
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 include $(ROOT)/version.mk
 include $(ROOT)/utils.mk
-# TARGET_STOCK_ABI=580|620|<release> (or NV_RS_TARGET_STOCK_ABI) selects the stock release the bridge checks conform to.
+# TARGET_STOCK_ABI=580|<580 release> (or NV_RS_TARGET_STOCK_ABI) selects the stock release the bridge checks conform to.
 TARGET_STOCK_ABI_ARG := $(if $(TARGET_STOCK_ABI),--target-stock-abi $(TARGET_STOCK_ABI))
 .PHONY: all modules uvm-bridge modeset-bridge modules_install clean help
 all: modules
@@ -33,7 +33,7 @@ help:
 	@echo "make modules: build the nvidia_rs kernel module"
 	@echo "make uvm-bridge: build nvidia_rs and the nvidia_rs_uvm_bridge module"
 	@echo "make modeset-bridge: build nvidia_rs and the nvidia_rs_modeset_bridge module"
-	@echo "make uvm-bridge|modeset-bridge TARGET_STOCK_ABI=580|620: conform to that stock release (default: the installed one)"
+	@echo "make uvm-bridge|modeset-bridge TARGET_STOCK_ABI=580|<580 release>: conform to that stock release (default: the installed one)"
 	@echo "make test: run the Rust workspace tests on the host"
 	@echo "make modules_install INSTALL_MOD_PATH=/absolute/staging: stage only"
 	@echo "make clean; override KERNEL_UNAME/KERNEL_SOURCES/KERNEL_OUTPUT as needed"

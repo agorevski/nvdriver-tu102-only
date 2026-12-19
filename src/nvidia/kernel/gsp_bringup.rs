@@ -1,16 +1,11 @@
-//! Turing–Blackwell GSP-RM first-open entry and the PM/AER DMA-quarantine hooks.
+//! Turing (TU10x) GSP-RM first-open entry and the PM/AER DMA-quarantine hooks.
 //!
-//! Pre-GSP architectures (Maxwell, Pascal, Volta) remain on the pre-GSP first-open
-//! path in `adapter_start.rs`. A GSP-RM architecture, selected by
-//! `BootId::from_pmc_boot(pmc_boot_0, pmc_boot_42)`, boots through the split-RM runtime
-//! (`ga10x*.rs` + `gsp_route.rs`), which owns its GSP-RM session and DMA.
+//! A TU10x GPU, selected by `BootId::from_pmc_boot(pmc_boot_0, pmc_boot_42)`, boots GSP-RM 580
+//! through the split-RM runtime (`ga10x*.rs` + `gsp_route.rs`), which owns its GSP-RM session and
+//! DMA.
 
-use core::{ffi::c_void, ptr};
-use nv_rs_core::gpu::{
-    chip_arch::BootId,
-    gsp_boot::GspFirmwareChipFamily,
-    gsp_rpc::{GspAbiVersion, DEFAULT_GSP_ABI},
-};
+use core::ffi::c_void;
+use nv_rs_core::gpu::{chip_arch::BootId, gsp_boot::GspFirmwareChipFamily};
 
 /// PM/AER DMA quarantine levels shared with `kernel-open/nvidia/pci_driver.c`.
 pub(crate) const PM_QUARANTINE_NONE: u32 = 0;
@@ -21,22 +16,6 @@ pub(crate) const PM_QUARANTINE_BOOT_IN_PROGRESS: u32 = 3;
 
 const NOTE_GSP_STAGE: u32 = 0x4753_0001;
 const NOTE_GSP_FAMILY: u32 = 0x4753_0002;
-
-static mut GSP_ABI: GspAbiVersion = DEFAULT_GSP_ABI;
-
-/// Sets the `gsp_abi` module parameter's GSP-RM wire protocol ABI (`620` or `580`).
-pub fn set_gsp_abi(abi: GspAbiVersion) {
-    // SAFETY: written once from module init (`nv_rs_rmapi_set_gsp_abi`) before any GPU open reads it.
-    unsafe {
-        *ptr::addr_of_mut!(GSP_ABI) = abi;
-    }
-}
-
-/// Returns the `gsp_abi` module parameter's GSP-RM wire protocol ABI.
-pub fn gsp_abi() -> GspAbiVersion {
-    // SAFETY: plain `Copy` read of a value only written during module init.
-    unsafe { *ptr::addr_of!(GSP_ABI) }
-}
 
 unsafe extern "C" {
     fn nv_rs_bringup_note(pci: *mut c_void, code: u32, value: u32);
@@ -175,7 +154,7 @@ pub extern "C" fn nv_rs_gpu_pm_suspend_cleanup(gpu_id: u32, removing: bool) -> i
         // non-parked `level < 9` opens and bounded runtime-stop timeouts) before `end()`.
         // SAFETY: `_node_guard` holds `nv_rs_rmapi_node_lock` for this call.
         unsafe { crate::rmapi_node::release_bar1_mappings_locked(gpu_id) };
-        let r = crate::ga10x::end(gpu_id, removing);
+        let r = crate::ga10x::end(gpu_id);
         // A hibernated card may come back from another OS, a D3cold one with VRAM lost.
         // SAFETY: `_node_guard` holds `nv_rs_rmapi_node_lock` for this call.
         unsafe { crate::rmapi_node::ga10x_forget_heap_zeroed(gpu_id) };
@@ -190,7 +169,7 @@ pub extern "C" fn nv_rs_gpu_pm_suspend_cleanup(gpu_id: u32, removing: bool) -> i
     ga10x_err
 }
 
-/// Returns `true` when `boot_id` identifies a Turing–Blackwell GSP-RM architecture.
+/// Returns `true` when `boot_id` identifies a GSP-RM architecture.
 pub const fn is_gsp_rm_arch(boot_id: &BootId) -> bool {
     match boot_id.arch_family() {
         Some(family) => family.uses_gsp_rm(),
@@ -198,9 +177,8 @@ pub const fn is_gsp_rm_arch(boot_id: &BootId) -> bool {
     }
 }
 
-/// First open of a Turing–Blackwell GSP-RM GPU: every GSP-RM family boots through the unified
-/// split-RM runtime (`ga10x*.rs` + `gsp_route.rs`), which selects FWSEC+SEC2 Booter or
-/// Hopper/Blackwell FMC from `fw_family.boot_mode()`.
+/// First open of a GSP-RM GPU: a TU10x boots through the split-RM runtime (`ga10x*.rs` +
+/// `gsp_route.rs`) with FWSEC-FRTS and the SEC2 Booter; any other family is refused.
 #[inline(never)]
 pub fn boot_gsp_rm(lease: &crate::gpu::GpuLease, boot_id: BootId, level: u32) -> Result<(), i32> {
     let family = boot_id.arch_family().ok_or(-95)?;
@@ -208,7 +186,7 @@ pub fn boot_gsp_rm(lease: &crate::gpu::GpuLease, boot_id: BootId, level: u32) ->
         return Err(-95);
     }
     let fw_family = GspFirmwareChipFamily::from_boot_id(&boot_id);
-    if fw_family.boot_mode().is_none() {
+    if fw_family != GspFirmwareChipFamily::Tu10x {
         return Err(-95);
     }
     let pci = lease.pci_token();

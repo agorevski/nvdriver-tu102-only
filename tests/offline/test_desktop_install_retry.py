@@ -83,7 +83,7 @@ HEADER = "#!/bin/sh\nexec tail -n +3 $0\n# Managed by tools/install_desktop_boot
 @unittest.skipUnless(sandbox_works(), "requires bubblewrap and a usable namespace")
 class DesktopInstallRetryTests(unittest.TestCase):
     def retry(self, fail_update_at=0, after_uninstall=False, source_left=False, grub_cmdline="",
-              published_arguments="", allow_unsigned=False, firmware=True, ada_gpu=False, ada_ucode=False,
+              published_arguments="", allow_unsigned=False, firmware=True,
               initramfs=True, custom_firmware=False, stock_depends="", missing_dep="", deleted_dep="",
               image=True):
         """Run the installer on the state an interrupted earlier run left, with /boot/grub/grub.cfg still offering
@@ -93,8 +93,7 @@ class DesktopInstallRetryTests(unittest.TestCase):
         uninstall removes the hook first). GRUB_CMDLINE is /etc/default/grub's GRUB_CMDLINE_LINUX, PUBLISHED_ARGUMENTS
         are on the published Stage 1 entry's command line. With allow_unsigned, NV_RS_ALLOW_UNSIGNED=1 on a running
         kernel that loads unsigned modules (lockdown none, no Secure Boot, no sig_enforce). Without firmware, the
-        release's GSP-RM firmware is missing. With ada_gpu, the target is an AD102 whose 580 cold-boot ucodes are
-        installed only with ada_ucode. Without initramfs, /boot lacks the running kernel's initrd.img. With
+        release's GSP-RM firmware is missing. Without initramfs, /boot lacks the running kernel's initrd.img. With
         custom_firmware the release firmware is only in /work/custom, the running kernel's firmware_class.path.
         STOCK_DEPENDS is what modinfo gives as the stock modules' dependencies, MISSING_DEP one the target kernel's
         module index lacks, DELETED_DEP one it still names whose file is gone. Without image, /boot lacks the running
@@ -118,13 +117,6 @@ class DesktopInstallRetryTests(unittest.TestCase):
                     (where / "nvidia" / RELEASE / name).touch()
             (work / "fw-path").write_text("/work/custom\n" if custom_firmware else "")
             (work / "pci" / "0000:01:00.0").mkdir(parents=True)
-            if ada_gpu:
-                (work / "pci" / "0000:01:00.0" / "device").write_text("0x2684\n")
-            if ada_ucode:
-                (work / "firmware" / "nvidia" / "ad102" / "gsp").mkdir(parents=True)
-                for name in ("bootloader-580.bin", "booter_load-580.bin", "booter_unload-580.bin",
-                             "scrubber-580.bin"):
-                    (work / "firmware" / "nvidia" / "ad102" / "gsp" / name).touch()
             for script in ("install_desktop_boot.sh", "desktop_release.sh"):
                 shutil.copyfile(ROOT / "tools" / script, work / "tools" / script)
             (work / "tools/sign_modules.sh").write_text("exit 0\n")
@@ -228,17 +220,6 @@ class DesktopInstallRetryTests(unittest.TestCase):
         self.assertEqual(ops, [], ops)
         self.assertIn("nv_rs_desktop=stage1", menu)
         self.assertIn("nv_rs_desktop=stage2", menu)
-
-    def test_missing_cold_boot_ucode_stops_before_the_entries_are_withdrawn(self):
-        # An AD10x cold boot needs the SEC2 scrubber and the GSP booters besides the release files.
-        result, ops, menu = self.retry(ada_gpu=True)
-        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("scrubber-580.bin", result.stderr)
-        self.assertEqual(ops, [], ops)
-        self.assertIn("nv_rs_desktop=stage1", menu)
-        self.assertIn("nv_rs_desktop=stage2", menu)
-        result, ops, menu = self.retry(ada_gpu=True, ada_ucode=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_missing_initramfs_stops_before_the_entries_are_withdrawn(self):
         # The Debian/Ubuntu entries name initrd.img-KVER: without it the earlier entries stay offered.

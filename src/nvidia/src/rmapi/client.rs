@@ -247,7 +247,7 @@ impl VersionStore {
     }
 
     /// Sets the configured driver version (module-init `driver_version=` or `auto`
-    /// default derived from `gsp_abi`) used for GSP firmware selection.
+    /// default) used for GSP firmware selection.
     pub fn set_configured(&self, version: &[u8]) {
         self.write_slot(&self.configured_buf, &self.configured_len, version);
     }
@@ -268,7 +268,7 @@ impl VersionStore {
 
     /// `driver_version=auto` with a pre-GSP GPU (Maxwell..Volta) present: R590+ userspace
     /// dropped those GPUs, so the only userspace that can drive one is R580. Reports
-    /// [`PRE_GSP_AUTO_DRIVER_VERSION`] instead of the `gsp_abi`-derived default, but only
+    /// [`PRE_GSP_AUTO_DRIVER_VERSION`] instead of the auto default, but only
     /// while nothing has been negotiated (the reported version still equals the configured
     /// one and no auto-mode negotiation has run). The configured version is left alone because it also selects GSP-RM firmware.
     /// Returns whether the reported version changed.
@@ -516,7 +516,7 @@ pub fn global_version_store() -> &'static VersionStore {
     &GLOBAL_VERSION_STORE
 }
 
-/// Sets the module-configured driver version string (from `driver_version=` or `gsp_abi`
+/// Sets the module-configured driver version string (from `driver_version=` or the
 /// auto default), kept separate from runtime `0xd2` userspace negotiations.
 pub fn set_configured_driver_version(version: &[u8]) {
     GLOBAL_VERSION_STORE.set_configured(version);
@@ -529,27 +529,17 @@ pub fn copy_configured_driver_version(out: &mut [u8; 64]) -> usize {
 }
 
 /// Whether `version` names a userspace major this build has an ABI for. Empty and
-/// `auto` are valid; the supported majors are 580 (R580), 615 (GMC profile), 620
-/// (R620) and 621 (the compiled-in 621 profile). Unsupported majors such as 595 are
-/// rejected before a device opens rather than being reported to userspace and
-/// stalling it.
+/// `auto` are valid; the supported major is 580 (580.178.04 and 580.196.07 GSP-RM).
+/// Other majors (595, 620, ...) are rejected before a device opens rather than being
+/// reported to userspace and stalling it.
 pub fn driver_version_major_supported(version: &[u8]) -> bool {
     let end = version
         .iter()
         .position(|&b| b == 0)
         .unwrap_or(version.len());
     let v = &version[..end];
-    if v.is_empty() || v == b"auto" {
-        return true;
-    }
-    v == b"580"
-        || v.starts_with(b"580.")
-        || v == b"615"
-        || v.starts_with(b"615.")
-        || v == b"620"
-        || v.starts_with(b"620.")
-        || v == b"621"
-        || v.starts_with(b"621.")
+    use crate::le::idx::eq;
+    v.is_empty() || eq(v, b"auto") || eq(v, b"580") || v.get(..4).is_some_and(|p| eq(p, b"580."))
 }
 
 /// Sets an optional runtime override for the reported driver version string (e.g.
@@ -2191,7 +2181,7 @@ pub(crate) mod tests {
             let len = store.copy_configured(&mut out);
             out[..len].to_vec()
         };
-        // auto, gsp_abi=620 default, nothing negotiated: switches, configured untouched.
+        // auto, a non-580 default, nothing negotiated: switches, configured untouched.
         let store = VersionStore::new();
         store.set_auto_mode(true);
         store.set_configured(b"620.73.04");
@@ -2574,12 +2564,7 @@ pub(crate) mod tests {
             b"580",
             b"580.178.04",
             b"580.196.07",
-            b"615",
-            b"615.71.09",
-            b"620",
-            b"620.73.04",
-            b"621",
-            b"621.73.03",
+            b"auto\0junk",
         ] {
             assert!(super::driver_version_major_supported(ok), "{ok:?}");
         }
@@ -2590,6 +2575,9 @@ pub(crate) mod tests {
             b"619.0",
             b"580x",
             b"1620.1",
+            b"615.71.09",
+            b"620.73.04",
+            b"621",
         ] {
             assert!(!super::driver_version_major_supported(bad), "{bad:?}");
         }

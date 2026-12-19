@@ -64,25 +64,24 @@ class TestSymbolConformance(unittest.TestCase):
     def test_target_abi_parsing(self) -> None:
         with mock.patch.dict("os.environ", {}, clear=True):
             self.assertIsNone(stock_abi.target_abi(None))
-            self.assertEqual(stock_abi.target_abi("620"), "620")
-        with mock.patch.dict("os.environ", {stock_abi.ENV: "620.73.04"}, clear=True):
-            self.assertEqual(stock_abi.target_abi(None), "620.73.04")
             self.assertEqual(stock_abi.target_abi("580"), "580")
-        for bad in ("570", "620.x", "abc", "6200", "620.73", "620.73.04.1"):
+        with mock.patch.dict("os.environ", {stock_abi.ENV: "580.196.07"}, clear=True):
+            self.assertEqual(stock_abi.target_abi(None), "580.196.07")
+            self.assertEqual(stock_abi.target_abi("580"), "580")
+        for bad in ("570", "620", "620.73.04", "580.x", "abc", "5800", "580.196", "580.196.07.1"):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 stock_abi.target_abi(bad)
 
     def test_target_abi_release_match_and_symbol_count(self) -> None:
-        self.assertTrue(stock_abi.matches("620", "620.73.04"))
-        self.assertTrue(stock_abi.matches("620.73.04", "620.73.04"))
-        self.assertFalse(stock_abi.matches("620.73.04", "620.70.06"))
-        self.assertFalse(stock_abi.matches("62", "620.73.04"))
+        self.assertTrue(stock_abi.matches("580", "580.196.07"))
+        self.assertTrue(stock_abi.matches("580.196.07", "580.196.07"))
+        self.assertFalse(stock_abi.matches("580.196.07", "580.178.04"))
+        self.assertFalse(stock_abi.matches("58", "580.178.04"))
         stock_abi.require_stock_release(None, "580.178.04")
         with self.assertRaises(SystemExit):
-            stock_abi.require_stock_release("620", "580.178.04")
+            stock_abi.require_stock_release("580.196.07", "580.178.04")
         self.assertEqual(stock_abi.uvm_symbol_count(None), 76)
         self.assertEqual(stock_abi.uvm_symbol_count("580.178.04"), 76)
-        self.assertEqual(stock_abi.uvm_symbol_count("620.73.04"), 79)
 
     def test_main_refuses_a_stock_tree_of_another_release(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -98,10 +97,10 @@ class TestSymbolConformance(unittest.TestCase):
                 with self.subTest(module=module.__name__), \
                         mock.patch.multiple(module, **artifacts), \
                         mock.patch.object(module, "run", return_value="580.178.04\n"), \
-                        mock.patch.object(module.sys, "argv", ["x", "--target-stock-abi", "620"] + argv):
+                        mock.patch.object(module.sys, "argv", ["x", "--target-stock-abi", "580.196.07"] + argv):
                     with self.assertRaises(SystemExit) as caught:
                         module.main()
-                    self.assertIn("target stock ABI is 620", str(caught.exception))
+                    self.assertIn("target stock ABI is 580.196.07", str(caught.exception))
 
     def test_uvm_passes_with_modversions(self) -> None:
         report = uvm_check.evaluate_conformance(**self._uvm_base_inputs(modversions=True))
@@ -115,30 +114,6 @@ class TestSymbolConformance(unittest.TestCase):
         self.assertFalse(report["modversions_enabled"])
         self.assertEqual(report["exact_crc_match_count"], 0)
         self.assertEqual(report["bridge_exported_count"], 76)
-
-    def test_explicit_r620_detects_missing_access_bits_backing(self) -> None:
-        data = self._uvm_base_inputs()
-        data["expected_symbol_count"] = 79
-        result = uvm_check.evaluate_conformance(**data)
-        self.assertFalse(result["passed"])
-        self.assertFalse(result["checks"]["r620_access_bits_handlers_wired"])
-        self.assertEqual(set(result["missing_access_bits_handlers"]), set(uvm_check.R620_ACCESS_BITS_HANDLERS))
-
-    def test_stock_imports_require_access_bits_even_when_exact_checks_are_skipped(self) -> None:
-        inputs = self._uvm_base_inputs(modversions=False)
-        inputs["stock_uvm_und"].update(uvm_check.R620_ACCESS_BITS_SYMBOLS)
-        inputs["stock_nv_def"].update(uvm_check.R620_ACCESS_BITS_SYMBOLS)
-        inputs["skipped_exact_gate"] = True
-        report = uvm_check.evaluate_conformance(**inputs)
-        self.assertFalse(report["passed"])
-        self.assertFalse(report["checks"]["r620_access_bits_handlers_wired"])
-        handlers = set(uvm_check.R620_ACCESS_BITS_HANDLERS)
-        inputs["bridge_und"].update(handlers)
-        inputs["rust_def"].update(handlers)
-        inputs["nv_rs_symvers"].update(dict.fromkeys(handlers, "0x00000000"))
-        report = uvm_check.evaluate_conformance(**inputs)
-        self.assertTrue(report["passed"])
-        self.assertTrue(report["checks"]["r620_access_bits_handlers_wired"])
 
     def test_uvm_rejects_wrong_bridge_helper_with_correct_import_count(self) -> None:
         for helper in sorted(uvm_check.REQUIRED_BRIDGE_HELPERS):

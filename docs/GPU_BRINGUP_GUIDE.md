@@ -45,7 +45,7 @@ unload. The render nodes matter because a compositor or a compute process can ho
 
 ### Extracting Firmware Blobs
 
-- **GSP-RM (TU102):** Stage the matching `580.x` `gsp_tu10x.bin` under `/lib/firmware/nvidia/<version>/` (or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)), then boot with `gsp_abi=580`.
+- **GSP-RM (TU102):** Stage the matching `gsp_tu10x.bin` under `/lib/firmware/nvidia/580.178.04/` (or `580.196.07/` with `driver_version=580.196.07`, or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)), then boot with `gsp_abi=580`. The TU10x bootloader and TU102 Booters are compiled into the module.
 
 ---
 
@@ -105,7 +105,7 @@ Key kernel-module hygiene invariants enforced automatically by `tools/check_kern
 # Example: TU102 (the sm_70 cubin also runs on sm_75)
 sudo python3 tools/vm/run_vfio_guest.py \
   --bdf 0000:01:00.0 \
-  --modparams 'gsp_abi=580' \
+  --modparams 'driver_version=580.178.04' \
   --cmd 'timeout 15 nvidia-smi && timeout 15 /repo/target/hardware-hello/cuda-parity-suite /repo/target/hardware-hello/native_hello.sm70.cubin "$GPU_BDF"'
 ```
 

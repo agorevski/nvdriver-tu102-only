@@ -1,47 +1,8 @@
 use nv_rs_core::{
-    gpu::{
-        chip_arch::ArchFamily, gsp_boot::GspFirmwareChipFamily as F, gsp_image::*,
-        gsp_rpc::GspAbiVersion as A,
-    },
-    mmu::vram::read_vram_bytes_for_family,
+    gpu::chip_arch::ArchFamily, mmu::vram::read_vram_bytes_for_family,
     uvm::interface_abi::arch_uvm_classes_for_chip,
 };
 fn main() {
-    for f in [
-        F::Null,
-        F::Tu10x,
-        F::Tu11x,
-        F::Ga100,
-        F::Ga10x,
-        F::Ad10x,
-        F::Gh100,
-        F::Gb10x,
-        F::Gb20x,
-        F::Gb10y,
-        F::Gb20y,
-    ] {
-        for a in [A::R580, A::R620] {
-            println!(
-                "{f:?}/{a:?} {:?} {:?}",
-                firmware_filename_for_abi(f, a),
-                firmware_filename_cstr_for_abi(f, a)
-            );
-        }
-        for r in [
-            GspFwRelease::V580_178_04,
-            GspFwRelease::V580_196_07,
-            GspFwRelease::V620_70_06,
-            GspFwRelease::V620_73_04,
-            GspFwRelease::V620_85_02,
-        ] {
-            println!(
-                "{f:?}/{r:?} {:?} {:?} {:?}",
-                firmware_filename_for_release(f, r),
-                firmware_filename_cstr_for_release(f, r),
-                ucodes_filename_cstr_for_release(f, r)
-            );
-        }
-    }
     for f in [
         ArchFamily::Maxwell1,
         ArchFamily::Maxwell2,

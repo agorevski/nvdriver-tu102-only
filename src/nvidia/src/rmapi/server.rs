@@ -17,7 +17,7 @@ use crate::rmapi::client::{self, ShareList, SystemView, UserWrites};
 use crate::rmapi::control_access::PrivLevel;
 use crate::rmapi::control_table::ControlMethod;
 use crate::rmapi::slab::{DefaultAlloc, DynVec, HandleIndex, RmAlloc, Slab};
-use crate::rmapi::{escape, r620_translate, status};
+use crate::rmapi::{escape, status};
 use nv_rs_abi::NvStatus;
 
 /// `_nv054244rm` passes this base to `_nv056365rm` (serverSetClientHandleBase).
@@ -309,96 +309,17 @@ pub const fn is_null_command(cmd: u32) -> bool {
     cmd & 0x3fff == 0
 }
 
-/// R620 (620.73.04) resized RM controls whose parameter struct size changed relative to
-/// the 580.178.04 export table (`captures/golden/controls.tsv`, `ctrl2080{gpu,fb,nvlink}.h`).
-pub const fn r620_resized_control(cmd: u32) -> Option<u32> {
-    match cmd {
-        0x0073_010c => Some(20),
-        0x0073_1369 => Some(64),
-        0x2080_0102 => Some(588),
-        0x2080_0110 => Some(68),
-        0x2080_012f => Some(1_824),
-        0x2080_019f => Some(688),
-        0x2080_01a3 => Some(320),
-        0x2080_121b => Some(10_264),
-        0x2080_1361 => Some(8_208),
-        0x2080_3002 => Some(27_704),
-        0x2080_3083 => Some(40),
-        0x2080_852e => Some(1_432),
-        0x2080_852f => Some(844),
-        0x2080_a612 => Some(54_352),
-        0x2080_a618 => Some(20_512),
-        0x2081_0108 => Some(1_376),
-        _ => None,
-    }
-}
-
-/// R595 (595.112.07) resized RM controls that `r620_translate` maps onto the 580.178.04 layout:
-/// sizes from the 595 `nv-kernel.o_binary` export table, equal to `libcuda.so.595.112.07`'s
-/// paramsSize immediates. Other 595 resizes stay refused (no verified translation).
-pub const fn r595_resized_control(cmd: u32) -> Option<u32> {
-    match cmd {
-        0x2080_012f => Some(1_664),
-        0x2080_019f => Some(400),
-        0x2080_3002 => Some(13_864),
-        _ => None,
-    }
-}
-
-/// Whether `size` is the R620 or R595 size of `cmd` (accepted next to the 580 table size).
-pub const fn resized_control_matches(cmd: u32, size: u32) -> bool {
-    matches!(r620_resized_control(cmd), Some(s) if s == size)
-        || matches!(r595_resized_control(cmd), Some(s) if s == size)
-}
-
-/// Controls that 580.178.04 exports PRIVILEGED (`RMCTRL_FLAGS_PRIVILEGED`, 0x4) and 615.71.09 and later export
-/// NON_PRIVILEGED (0x8) with the same parameter block. `0x2080_2a0c` is `NV2080_CTRL_CMD_CE_GET_LCE_SHIM_INFO`
-/// (`subdeviceCtrlCmdCeGetLceShimInfo`, 12 bytes): `g_subdevice_nvoc.c` gives it flags 0x145 through 610.57.04
-/// and 0x149 from 615.71.09 on. `libcuda.so` sends it from `cuInit` as any user from those releases on (620.85.02
-/// does, 580.178.04's never does) and reports `CUDA_ERROR_NO_DEVICE` when it is refused.
-pub const fn r615_unprivileged_control(cmd: u32) -> bool {
-    matches!(cmd, 0x2080_2a0c)
-}
-
-/// Whether `cmd` may be sent without being an administrator although the active table lists it PRIVILEGED:
-/// under the 580.178.04 interface, the commands of [`r615_unprivileged_control`], for every caller, the way
-/// the R620 parameter sizes are accepted next to the table's ([`extra_control_size_matches`]).
-///
-/// The caller's own release is not asked. It cannot be established: `libcuda.so` never sends
-/// `NV_ESC_CHECK_VERSION_STR`, and what a client does send is its own claim, so a rule keyed on it would not
-/// restrict anyone. This is a deliberate difference from 580.178.04, whose RM refuses these commands to a
-/// caller without administrator rights and whose own userspace never sends them.
-pub fn unprivileged_since_r615(cmd: u32) -> bool {
-    r615_unprivileged_control(cmd)
-}
-
-/// Whether `size` is a 620.73.04 or 595.112.07 extra size of `cmd`, accepted next to the
-/// 580.178.04 table size.
-pub fn extra_control_size_matches(cmd: u32, size: u32) -> bool {
-    resized_control_matches(cmd, size)
-}
-
-/// Returns `true` when `size` matches either the active table's size, the 620.73.04 or
-/// 595.112.07 resized control size (580 interface only), or the deprecated `0x101` (40-byte)
-/// build-version converter.
+/// Returns `true` when `size` matches either the 580 table's size or the deprecated `0x101`
+/// (40-byte) build-version converter.
 pub fn control_size_matches(cmd: u32, size: u32) -> bool {
     if cmd == client::CMD_BUILD_VERSION {
         return size == 40;
     }
-    control_info(cmd).is_some_and(|m| m.param_size == size || extra_control_size_matches(cmd, size))
+    control_info(cmd).is_some_and(|m| m.param_size == size)
 }
 
 /// Static synthetic descriptors for controls handled outside the 580 class export table
-/// (`0x3d0f` OS-Unix 620 control, `0x20800802` BIOS info v1, `0x20801802` bus info v1,
-/// `0x2080183c` PCI info v2).
-const SYNTH_CMD_3D0F: ControlMethod = ControlMethod {
-    class: CLIENT_CLASS_ID,
-    id: 0x0000_3d0f,
-    flags: 0x48,
-    access_right: 0,
-    param_size: 4,
-    handler: 0,
-};
+/// (`0x20800802` BIOS info v1, `0x20801802` bus info v1, `0x2080183c` PCI info v2).
 const SYNTH_CMD_2080_0802: ControlMethod = ControlMethod {
     class: 0x4b01b3,
     id: 0x2080_0802,
@@ -657,7 +578,6 @@ pub fn control_info(cmd: u32) -> Option<&'static ControlMethod> {
         return Some(method);
     }
     match cmd {
-        0x0000_3d0f => Some(&SYNTH_CMD_3D0F),
         0x2080_0802 => Some(&SYNTH_CMD_2080_0802),
         0x2080_1802 => Some(&SYNTH_CMD_2080_1802),
         0x2080_183c => Some(&SYNTH_CMD_2080_183C),
@@ -1405,14 +1325,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
             Err(status) => return status,
         };
         if params.len() != expected {
-            // An R620+ userspace sends the 376-byte `NV_CHANNEL_ALLOC_PARAMS` (it added
-            // `hHandleVASpace`), which the GSP route translates into this table's 368-byte struct
-            // after the handle is placed here; the extra 8 bytes are never read as R580 fields.
-            let r620_channel = expected == r620_translate::SIZE_580_CHANNEL_ALLOC
-                && params.len() == r620_translate::SIZE_620_CHANNEL_ALLOC;
-            if !r620_channel {
-                return status::INVALID_ARGUMENT;
-            }
+            return status::INVALID_ARGUMENT;
         }
         if request.flags & ALLOC_FLAG_SERIALIZED != 0 {
             return status::LIB_RM_VERSION_MISMATCH;
@@ -2117,10 +2030,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         if !self.slot_owned_by(slot, caller.owner) {
             return ControlPlan::Done(status::INVALID_CLIENT);
         }
-        if control_info(request.cmd).is_some_and(|method| {
-            method.param_size != request.params_size
-                && !extra_control_size_matches(request.cmd, request.params_size)
-        }) || (request.params_size != 0) != request.pointer_nonnull
+        if control_info(request.cmd).is_some_and(|method| method.param_size != request.params_size)
+            || (request.params_size != 0) != request.pointer_nonnull
         {
             return ControlPlan::Done(status::INVALID_ARGUMENT);
         }
@@ -2196,11 +2107,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         let method =
             if let Some(method) = object_method(&tables, object.internal_class, request.cmd) {
                 method
-            } else if request.cmd == 0x0000_3d0f
-                && object.internal_class == CLIENT_CLASS_ID
-                && request.params_size == 4
-            {
-                &SYNTH_CMD_3D0F
             } else if ((request.cmd == crate::rmapi::gpu::CMD_BUS_INFO
                 || request.cmd == crate::rmapi::gpu::CMD_BIOS_INFO
                 || request.cmd == crate::rmapi::gpu::CMD_FB_INFO_V1)
@@ -2296,15 +2202,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
                         || left.iter().flatten().any(|c| c.handle == handle)
                         || right.iter().flatten().any(|c| c.handle == handle)
                 })
-            }
-            // R620 OS-Unix client control `NV0000_CTRL_CMD_OS_UNIX_MEMACCT_GET_IMPL` (4 bytes):
-            // explicitly report `NV0000_CTRL_OS_UNIX_MEMACCT_IMPL_NONE` (0).
-            0x0000_3d0f => {
-                if params.len() < 4 {
-                    return status::INVALID_PARAM_STRUCT;
-                }
-                params[0..4].copy_from_slice(&0u32.to_le_bytes());
-                status::OK
             }
             // The other RmClientResource commands have no body yet, unless the class
             // table answers them from its objects.

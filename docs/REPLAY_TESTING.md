@@ -764,8 +764,8 @@ it. The exceptions mirror stock: an exported control flagged `RMCTRL_FLAGS_ROUTE
 that FINN does not serialize goes to GSP-RM flat in stock (`serverSerializeCtrlDown` leaves the
 block unchanged, `rmresControl_Prologue_IMPL` sends `NV_RM_RPC_CONTROL`), so it goes flat here
 too. Those are DEFERRED_API, DEFERRED_API_INTERNAL and MIGRATE_ENGINE_CTX_DATA in both releases.
-Each GSP-RM ABI has its own `NvP64` list: `NVP64_CONTROLS_620` for `gsp_abi=620` and
-`NVP64_CONTROLS_580` for `gsp_abi=580`. Two checks keep the lists right, neither needs hardware:
+The 580 GSP-RM ABI's `NvP64` list is `NVP64_CONTROLS_580`. Two checks keep it right, neither
+needs hardware:
 
 ```sh
 cargo test -p nv-rs-core --lib gsp_pointer_controls

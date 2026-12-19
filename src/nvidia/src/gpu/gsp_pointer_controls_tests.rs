@@ -3,62 +3,27 @@ use super::*;
 use crate::rmapi::control_table::METHODS;
 use std::collections::BTreeSet;
 
-const R620: GspAbiVersion = GspAbiVersion::R620;
-const R580: GspAbiVersion = GspAbiVersion::R580;
-const ABIS: [GspAbiVersion; 2] = [R620, R580];
-
-/// The `NvP64` list of `abi`.
-fn nvp64(abi: GspAbiVersion) -> &'static [u32] {
-    match abi {
-        GspAbiVersion::R620 => &NVP64_CONTROLS_620,
-        GspAbiVersion::R580 => &NVP64_CONTROLS_580,
-    }
-}
-
-/// `holds_user_pointer` binary-searches the `NvP64` list of each ABI, so each is sorted and
-/// unique; the second list holds only what neither of them does.
+/// `holds_user_pointer` binary-searches the `NvP64` list, so it is sorted and unique; the second
+/// list holds only what the first does not.
 #[test]
 fn pointer_lists_are_sorted_unique_and_disjoint() {
-    for abi in ABIS {
-        assert!(nvp64(abi).windows(2).all(|w| w[0] < w[1]), "{abi:?}");
-    }
+    assert!(NVP64_CONTROLS_580.windows(2).all(|w| w[0] < w[1]));
     let others: BTreeSet<u32> = POINTER_CONTROLS.iter().copied().collect();
     assert_eq!(others.len(), POINTER_CONTROLS.len());
     for &cmd in POINTER_CONTROLS.iter() {
-        for abi in ABIS {
-            assert!(nvp64(abi).binary_search(&cmd).is_err(), "{abi:?} {cmd:#x}");
-        }
+        assert!(NVP64_CONTROLS_580.binary_search(&cmd).is_err(), "{cmd:#x}");
     }
 }
 
-/// The 580.178.04 list is the 620.73.04 list without the three commands whose difference
-/// `tools/check_pointer_controls.py` finds between the two trees: NVPCF_GET_POWER_MODE_INFO
-/// (no `NvP64` in 580's struct), GSP_CRYPTO_CONTROL and VIRTUAL_DISPLAY_GET_DEFAULT_EDID (not
-/// exported by 580).
-#[test]
-fn r580_list_is_the_620_list_without_three_commands() {
-    let only_620 = [0x0000_013b, 0x2080_01f2, 0xa083_0103];
-    let expected: std::vec::Vec<u32> = NVP64_CONTROLS_620
-        .iter()
-        .copied()
-        .filter(|cmd| !only_620.contains(cmd))
-        .collect();
-    assert_eq!(NVP64_CONTROLS_580.as_slice(), expected.as_slice());
-    for cmd in only_620 {
-        assert!(holds_user_pointer(R620, cmd), "{cmd:#x}");
-        assert!(!holds_user_pointer(R580, cmd), "{cmd:#x}");
-    }
-}
-
-/// On either ABI no control on its lists goes to GSP-RM flat. Without the check,
+/// No control on the lists goes to GSP-RM flat. Without the check,
 /// `gsp_bringup::forward_escape` would forward NV2080_CTRL_CMD_GPU_EXEC_REG_OPS (0x20800122,
-/// NvP64 regOps, ctrl2080gpu.h:729 in 620, :743 in 580) and NV2080_CTRL_CMD_FB_GET_BAR1_OFFSET
+/// NvP64 regOps, ctrl2080gpu.h:743) and NV2080_CTRL_CMD_FB_GET_BAR1_OFFSET
 /// (0x20801310) flat whenever `Node::escape_target_gpu_id` finds the object in `Node::classes`.
 #[test]
 fn no_pointer_control_is_forwarded_flat() {
-    for abi in ABIS {
-        for &cmd in nvp64(abi).iter().chain(POINTER_CONTROLS.iter()) {
-            assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
+    {
+        for &cmd in NVP64_CONTROLS_580.iter().chain(POINTER_CONTROLS.iter()) {
+            assert!(holds_user_pointer(cmd), "{cmd:#x}");
         }
         for cmd in [
             0x2080_0122, // GPU_EXEC_REG_OPS
@@ -68,8 +33,7 @@ fn no_pointer_control_is_forwarded_flat() {
             0x83de_0316, // DEBUG_WRITE_MEMORY
             0x2080_2204, // RC_READ_VIRTUAL_MEM
         ] {
-            assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
+            assert!(holds_user_pointer(cmd), "{cmd:#x}");
         }
         // the V2 forms carry their lists inline and still go
         for cmd in [
@@ -79,20 +43,19 @@ fn no_pointer_control_is_forwarded_flat() {
             0x2080_1823, // BUS_GET_INFO_V2
             0x0080_0292, // GPU_GET_CLASSLIST_V2
         ] {
-            assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
+            assert!(!holds_user_pointer(cmd), "{cmd:#x}");
         }
     }
 }
 
-/// The three exported controls flagged ROUTE_TO_PHYSICAL that FINN does not serialize, the same
-/// in 620.73.04 and 580.178.04: DEFERRED_API, DEFERRED_API_INTERNAL and MIGRATE_ENGINE_CTX_DATA.
+/// The three exported controls flagged ROUTE_TO_PHYSICAL that FINN does not serialize in
+/// 580.178.04: DEFERRED_API, DEFERRED_API_INTERNAL and MIGRATE_ENGINE_CTX_DATA.
 const STOCK_FLAT: [u32; 3] = [0x5080_0101, 0x5080_0104, 0xb06f_010d];
 
 /// Stock forwards these three to GSP-RM as they are: `serverSerializeCtrlDown` returns with the
-/// block unchanged (rmapi_finn.c:85-87 in 620, :86-88 in 580) and `rmresControl_Prologue_IMPL`
+/// block unchanged (rmapi_finn.c:86-88) and `rmresControl_Prologue_IMPL`
 /// sends `NV_RM_RPC_CONTROL` (resource.c:289). So they hold an `NvP64` but are on no list, and
-/// they go to GSP-RM flat on either ABI. The original 580.178.04 method table
+/// they go to GSP-RM flat. The original 580.178.04 method table
 /// (`control_table::METHODS`) flags each of them ROUTE_TO_PHYSICAL (0x40) as well.
 #[test]
 fn route_to_physical_controls_stock_forwards_flat_still_go() {
@@ -109,15 +72,13 @@ fn route_to_physical_controls_stock_forwards_flat_still_go() {
             );
         }
         assert!(!POINTER_CONTROLS.contains(&cmd), "{cmd:#x}");
-        for abi in ABIS {
-            assert!(nvp64(abi).binary_search(&cmd).is_err(), "{abi:?} {cmd:#x}");
-            assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-        }
+        assert!(NVP64_CONTROLS_580.binary_search(&cmd).is_err(), "{cmd:#x}");
+        assert!(!holds_user_pointer(cmd), "{cmd:#x}");
     }
 }
 
 /// Every control the RM API node copies a nested buffer for keeps the user's pointer in its flat
-/// block, so none of them goes to GSP-RM flat on either ABI. Probed over the control table and
+/// block, so none of them goes to GSP-RM flat. Probed over the control table and
 /// stock's deprecated converter table (rmapi_deprecated_control.c:78-88), which is not exported.
 #[test]
 fn nested_buffer_controls_never_go_flat() {
@@ -145,9 +106,7 @@ fn nested_buffer_controls_never_go_flat() {
         for len in [16usize, 24, 32] {
             if Node::nested_plan(&top, &params[..len]).is_some() {
                 planned.insert(cmd);
-                for abi in ABIS {
-                    assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-                }
+                assert!(holds_user_pointer(cmd), "{cmd:#x}");
             }
         }
     }
@@ -172,7 +131,7 @@ fn ga10x_route_refuses_v1_caps_controls_without_a_nested_buffer() {
 }
 
 /// The GA10x route (`gsp_route::pre`) never forwards a pointer control flat, whether or not
-/// the caller's block came with a nested buffer: every `NvP64` control of either ABI and every
+/// the caller's block came with a nested buffer: every `NvP64` control and every
 /// POINTER_CONTROLS entry. The examples from the finding are named. The three ROUTE_TO_PHYSICAL
 /// controls stock forwards flat, and ordinary inline controls, still go.
 #[test]
@@ -186,10 +145,7 @@ fn ga10x_route_never_forwards_a_pointer_control_flat() {
     ] {
         assert!(!ga10x_route_forwards_flat(cmd, true), "{cmd:#x}");
     }
-    let all = NVP64_CONTROLS_620
-        .iter()
-        .chain(NVP64_CONTROLS_580.iter())
-        .chain(POINTER_CONTROLS.iter());
+    let all = NVP64_CONTROLS_580.iter().chain(POINTER_CONTROLS.iter());
     for &cmd in all {
         assert!(!ga10x_route_forwards_flat(cmd, true), "{cmd:#x}");
         assert!(!ga10x_route_forwards_flat(cmd, false), "{cmd:#x}");

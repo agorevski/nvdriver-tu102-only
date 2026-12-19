@@ -120,7 +120,7 @@ counts whether the first copy is old code or was added in the same commit.
   - `Notes::registers`.
   - `KernelVec<T, H>` / `AutoKernelVec<T, H>` over a `Heap`.
   - `system_os::release`.
-  - `firmware_pack::request_cstr` / `request_bytes`.
+  - `firmware_pack::request_cstr`.
   - `core` slice methods such as `trim_ascii`, `first_chunk`.
 - **Share instead of copying.**
   - Never copy a function body into another module. Move it to the closest common place and call it from both.

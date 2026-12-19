@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild the SEC2 Booter and generic falcon bootloader images in src/nvidia/src/gpu/ucode/ from NVIDIA's
+"""Rebuild the TU102 SEC2 Booter and generic falcon bootloader images in src/nvidia/src/gpu/ucode/ from NVIDIA's
 MIT-licensed open-gpu-kernel-modules checkout at tag 580.178.04 (src/nvidia/generated/g_bindata_*.c).
 
 Booters are written as nvfw_bin_hdr + nvfw_hs_header_v2 + nvfw_hs_load_header_v2 with the production image and
 signatures (the layout nouveau and linux-firmware use, and ga10x_gsp::parse_booter reads). --check compares
-instead of writing; the GA102 images already in the tree reproduce byte for byte.
+instead of writing.
 
 The images in ucode/ come from tag 580.178.04. --release 580.196.07 writes the Booters of a checkout of that tag
 into ucode/580.196.07/ (its bootloaders are byte-identical to 580.178.04's, so they are not duplicated).
@@ -20,12 +20,8 @@ import zlib
 
 UCODE = pathlib.Path(__file__).resolve().parent.parent / "src/nvidia/src/gpu/ucode"
 BOOTERS = {
-    "booter_load_ga102.bin": "BooterLoadUcode_GA102",
-    "booter_unload_ga102.bin": "BooterUnloadUcode_GA102",
     "booter_load_tu102.bin": "BooterLoadUcode_TU102",
     "booter_unload_tu102.bin": "BooterUnloadUcode_TU102",
-    "booter_load_tu116.bin": "BooterLoadUcode_TU116",
-    "booter_unload_tu116.bin": "BooterUnloadUcode_TU116",
 }
 ENTRY = re.compile(
     r'// FUNCTION: \w+\("(\w+)"\)\n(?://.*\n)*?// COMPRESSION: (\w+)\n(?://.*\n)*?'
@@ -69,12 +65,6 @@ def main():
     if not a.release:
         bl = labels(gen / "g_bindata_ksec2GetBinArchiveBlUcode_TU102.c")
         images["falcon_bl_tu102.bin"] = bl["BINDATA_LABEL_UCODE_IMAGE"]
-        # GA100 Booters: 580.178.04 only
-        for name, src in (("booter_load_ga100.bin", "BooterLoadUcode_GA100"),
-                          ("booter_unload_ga100.bin", "BooterUnloadUcode_GA100")):
-            images[name] = booter(gen / f"g_bindata_kgspGetBinArchive{src}.c")
-        rm_boot = labels(gen / "g_bindata_kgspGetBinArchiveGspRmBoot_GA100.c")
-        images["gsp_rm_boot_ga100.bin"] = rm_boot["BINDATA_LABEL_UCODE_IMAGE"]
     if not a.check:
         out.mkdir(exist_ok=True)
     bad = 0

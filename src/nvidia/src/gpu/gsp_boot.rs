@@ -1,13 +1,9 @@
 //! GSP-RM WPR2 metadata (`GspFwWprMeta`) and LIBOS memory region boot arguments
-//! (`LibosMemoryRegionInitArgument`) for Turing (TU10x), Ampere (GA10x), Ada (AD10x),
-//! Hopper (GH100), and Blackwell (GB10x/GB20x).
+//! (`LibosMemoryRegionInitArgument`) for Turing (TU10x).
 //!
 //! Layout and top-down WPR2 address math are verified directly against
-//! `nv-kernel.o_binary` (580.178.04):
-//! - `_nv041392rm` = `kgspPopulateWprMeta_TU102` (`arch/turing/kernel_gsp_tu102.c`),
-//!   Turing / Ampere / Ada
-//! - `_nv041391rm` = `kgspPopulateWprMeta_GH100` (`arch/hopper/kernel_gsp_gh100.c`),
-//!   Hopper / Blackwell
+//! `nv-kernel.o_binary` (580.178.04): `_nv041392rm` = `kgspPopulateWprMeta_TU102`
+//! (`arch/turing/kernel_gsp_tu102.c`).
 
 use nv_rs_abi::NvStatus;
 
@@ -17,13 +13,9 @@ pub const GSP_FW_WPR_META_VERIFIED: u64 = 0xa0a0_a0a0_a0a0_a0a0;
 
 pub const GSP_FW_WPR_META_FLAG_BOOST_CLOCKS: u8 = 1 << 0;
 pub const GSP_FW_WPR_META_FLAG_SRIOV_ENABLED: u8 = 1 << 2;
-/// 620.70.06 `GSP_FW_FLAGS_MULTI_GPU_NVLE_ENABLED` (`gsp_fw_wpr_meta.h:219`).
-pub const GSP_FW_WPR_META_FLAG_MULTI_GPU_NVLE: u8 = 1 << 3;
 
 /// Default VGA workspace reservation (1 MiB) when display is absent or unmapped (`_nv041392rm`).
 pub const DEFAULT_VGA_WORKSPACE_SIZE: u64 = 0x10_0000;
-/// Hopper/Blackwell VGA workspace reservation (128 KiB, `_nv041391rm` `puVar1[0x18] = 0x20000`).
-pub const GH100_VGA_WORKSPACE_SIZE: u64 = 0x2_0000;
 /// Fixed 1 MiB WPR2 metadata / alignment guard below `gsp_fw_heap_offset` (`_nv041392rm`).
 pub const WPR2_META_GUARD_SIZE: u64 = 0x10_0000;
 
@@ -172,68 +164,6 @@ impl GspFwWprMeta {
     }
 }
 
-/// Inputs for Hopper/Blackwell FSP-booted WPR2 metadata (`_nv041391rm`).
-#[derive(Clone, Copy, Debug)]
-pub struct Gh100WprInputs {
-    pub pmu_reserved_size: u32,
-    pub sysmem_addr_of_radix3_elf: u64,
-    pub size_of_radix3_elf: u64,
-    pub sysmem_addr_of_bootloader: u64,
-    pub size_of_bootloader: u64,
-    pub bootloader_code_offset: u64,
-    pub bootloader_data_offset: u64,
-    pub bootloader_manifest_offset: u64,
-    pub sysmem_addr_of_signature: u64,
-    pub size_of_signature: u64,
-    pub non_wpr_heap_size: u64,
-    pub gsp_fw_heap_size: u64,
-    pub frts_size: u64,
-    pub vf_partition_count: u8,
-    pub sysmem_addr_of_crash_report: u64,
-    pub size_of_crash_report: u32,
-    pub sriov_enabled: bool,
-}
-
-/// Exact Hopper/Blackwell WPR2 metadata initializer matching `_nv041391rm`.
-pub fn init_wpr_meta_gh100(inp: &Gh100WprInputs) -> GspFwWprMeta {
-    let mut m = GspFwWprMeta::zeroed();
-    m.vga_workspace_size = GH100_VGA_WORKSPACE_SIZE;
-    m.pmu_reserved_size = inp.pmu_reserved_size;
-    m.size_of_bootloader = inp.size_of_bootloader;
-    m.sysmem_addr_of_bootloader = inp.sysmem_addr_of_bootloader;
-    m.size_of_radix3_elf = inp.size_of_radix3_elf;
-    m.sysmem_addr_of_radix3_elf = inp.sysmem_addr_of_radix3_elf;
-    m.bootloader_code_offset = inp.bootloader_code_offset;
-    m.bootloader_data_offset = inp.bootloader_data_offset;
-    m.bootloader_manifest_offset = inp.bootloader_manifest_offset;
-    m.sysmem_addr_of_signature = inp.sysmem_addr_of_signature;
-    m.size_of_signature = inp.size_of_signature;
-    m.non_wpr_heap_size = inp.non_wpr_heap_size;
-    m.gsp_fw_heap_size = inp.gsp_fw_heap_size;
-    m.frts_size = inp.frts_size;
-    m.gsp_fw_heap_vf_partition_count = inp.vf_partition_count;
-    m.sysmem_addr_of_crash_report = inp.sysmem_addr_of_crash_report;
-    m.size_of_crash_report = inp.size_of_crash_report;
-    m.revision = GSP_FW_WPR_META_REVISION;
-    m.magic = GSP_FW_WPR_META_MAGIC;
-    if inp.sriov_enabled {
-        m.flags |= GSP_FW_WPR_META_FLAG_SRIOV_ENABLED;
-    }
-    m
-}
-
-/// Exact Blackwell SoC (`GB10B` / `GB20B`) WPR2 metadata initializer matching `_nv041390rm`.
-///
-/// Calls `init_wpr_meta_gh100` (`_nv041391rm`) and then zeroes `vga_workspace_size` (`+0xc0`),
-/// `pmu_reserved_size` (`+0xf4`), and `non_wpr_heap_size` (`+0x68`).
-pub fn init_wpr_meta_gb10b(inp: &Gh100WprInputs) -> GspFwWprMeta {
-    let mut m = init_wpr_meta_gh100(inp);
-    m.vga_workspace_size = 0;
-    m.pmu_reserved_size = 0;
-    m.non_wpr_heap_size = 0;
-    m
-}
-
 /// Exact GSP-RM WPR heap size calculation matching `_nv041332rm` (`kgspCalculateWprHeapSize`).
 ///
 /// When `override_mb != 0`, clamps `override_mb` into `[min_mb, min(max_mb, cap_mb)]` and returns
@@ -277,206 +207,6 @@ pub const fn calculate_wpr_heap_size(
         size = cap_bytes;
     }
     size
-}
-
-/// Per-generation GSP-RM WPR2 / FWSEC / Scrubber / HS-Falcon parameters matching
-/// stock 580.178.04 `_nv005920rm` (`__nvoc_init_funcTable_KernelGsp` `[A]`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct GspFamilyWprParams {
-    pub heap_min_mb: u32,
-    pub heap_max_mb: u32,
-    pub heap_extra_bytes: u32,
-    pub frts_size: u64,
-    pub non_wpr_heap_size: u64,
-    pub pmu_reserved_size: u64,
-    pub wpr2_size_cap: Option<u64>,
-    pub needs_ad102_scrubber: bool,
-    pub uses_legacy_hs_falcon: bool,
-    pub has_tu102_debug_fuse: bool,
-}
-
-/// `kpmuReservedMemorySizeGet` on GB202..GB207 (`PDB_PROP_KPMU_SELF_INIT`): 9 MiB + 16 MiB + 4 KiB, 128 KiB-aligned.
-pub const GB20X_PMU_RESERVED: u64 = 0x192_0000;
-
-/// Returns the exact stock 580.178.04 `_nv005920rm` WPR2 & boot parameters for `profile`.
-pub const fn wpr_params_for_profile(
-    profile: &super::chip_arch::ChipProfile,
-    vgpu_host: bool,
-) -> GspFamilyWprParams {
-    use super::chip_arch::ArchFamily;
-    let is_ga100 = matches!(profile.family, ArchFamily::Ampere) && profile.boot42_impl == 0x0;
-    let is_gb_tegra = (matches!(profile.family, ArchFamily::Blackwell1)
-        && profile.boot42_impl == 0xb)
-        || (matches!(profile.family, ArchFamily::Blackwell2)
-            && matches!(profile.boot42_impl, 0xb | 0xc));
-
-    match profile.family {
-        ArchFamily::Turing => GspFamilyWprParams {
-            heap_min_mb: 64,
-            heap_max_mb: 256,
-            heap_extra_bytes: 0,
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: Some(0x1000_0000),
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: true,
-            has_tu102_debug_fuse: true,
-        },
-        ArchFamily::Ampere if is_ga100 => GspFamilyWprParams {
-            heap_min_mb: 64,
-            heap_max_mb: 256,
-            heap_extra_bytes: 0,
-            // `_nv041327rm` (slot +0x878): GA100 has no VBIOS FRTS region.
-            frts_size: 0,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            // `_nv041355rm` (slot +0x880): GA100 WPR2 is uncapped.
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: true,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Ampere => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: Some(0x1000_0000),
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Ada => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: Some(0x1000_0000),
-            // `_nv041258rm` (`kgspExecuteScrubberIfNeeded_AD102`, slot +0x8b0).
-            needs_ad102_scrubber: true,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Hopper | ArchFamily::Blackwell1 => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0,
-            non_wpr_heap_size: if is_gb_tegra { 0 } else { 0x20_0000 },
-            pmu_reserved_size: if is_gb_tegra { 0 } else { 0x40_0000 },
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        // GB202..GB207 (open-gpu-kernel-modules 580.178.04): the bare-metal heap is the 22 MiB LibOS3 carveout plus
-        // the 14 MiB Hopper+ base (`fwHeapParamBaseSize`), `kgspGetFrtsSize_TU102` gives 1 MiB, and
-        // `kpmuReservedMemorySizeGet` reserves the self-init PMU's FRTS-side buffers.
-        ArchFamily::Blackwell2 if !is_gb_tegra => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: 0x240_0000,
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x23_0000,
-            pmu_reserved_size: GB20X_PMU_RESERVED,
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Blackwell2 | ArchFamily::Rubin => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0,
-            non_wpr_heap_size: if is_gb_tegra { 0 } else { 0x23_0000 },
-            pmu_reserved_size: if is_gb_tegra { 0 } else { 0x40_0000 },
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Kepler
-        | ArchFamily::Maxwell1
-        | ArchFamily::Maxwell2
-        | ArchFamily::Pascal
-        | ArchFamily::Volta => GspFamilyWprParams {
-            heap_min_mb: 64,
-            heap_max_mb: 256,
-            heap_extra_bytes: 0,
-            frts_size: 0,
-            non_wpr_heap_size: 0,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-    }
-}
-
-/// Architectural RM class IDs for GSP-RM GPUs (`GPFIFO`, `Compute`, `CopyEngine`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct GspArchClasses {
-    pub gpfifo: u32,
-    pub compute: u32,
-    pub copy_engine: u32,
-}
-
-pub const fn gsp_classes_for_profile(
-    profile: &super::chip_arch::ChipProfile,
-) -> Option<GspArchClasses> {
-    use super::chip_arch::ArchFamily;
-    let is_ga100 = matches!(profile.family, ArchFamily::Ampere) && profile.boot42_impl == 0x0;
-    match profile.family {
-        ArchFamily::Turing => Some(GspArchClasses {
-            gpfifo: 0xc46f,
-            compute: 0xc5c0,
-            copy_engine: 0xc5b5,
-        }),
-        ArchFamily::Ampere if is_ga100 => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc6c0,
-            copy_engine: 0xc6b5,
-        }),
-        ArchFamily::Ampere => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc7c0,
-            copy_engine: 0xc7b5,
-        }),
-        ArchFamily::Ada => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc9c0,
-            copy_engine: 0xc7b5,
-        }),
-        ArchFamily::Hopper => Some(GspArchClasses {
-            gpfifo: 0xc86f,
-            compute: 0xcbc0,
-            copy_engine: 0xc8b5,
-        }),
-        ArchFamily::Blackwell1 => Some(GspArchClasses {
-            gpfifo: 0xc96f,
-            compute: 0xcdc0,
-            copy_engine: 0xc9b5,
-        }),
-        ArchFamily::Blackwell2 => Some(GspArchClasses {
-            // Discrete Blackwell GB202..GB207 (`_nv030498rm`, matching `chip_arch::arch_classes`).
-            gpfifo: 0xca6f,
-            compute: 0xcec0,
-            copy_engine: 0xcab5,
-        }),
-        ArchFamily::Rubin => Some(GspArchClasses {
-            gpfifo: 0xcb6f,
-            compute: 0xcfc0,
-            copy_engine: 0xcbb5,
-        }),
-        _ => None,
-    }
 }
 
 /// Exact GSP-RM WPR2 carveout size calculation matching `_nv041361rm` (`kgspGetWprEndMargin`).
@@ -786,62 +516,7 @@ mod tests {
     extern crate std;
 
     #[test]
-    fn gh100_wpr_meta_matches_nv041391rm() {
-        let m = init_wpr_meta_gh100(&Gh100WprInputs {
-            pmu_reserved_size: 0x40_0000,
-            sysmem_addr_of_radix3_elf: 0x1_2345_0000,
-            size_of_radix3_elf: 0x300_0000,
-            sysmem_addr_of_bootloader: 0x1_5000_0000,
-            size_of_bootloader: 0x2_0000,
-            bootloader_code_offset: 0,
-            bootloader_data_offset: 0x1_0000,
-            bootloader_manifest_offset: 0x1_f000,
-            sysmem_addr_of_signature: 0x1_6000_0000,
-            size_of_signature: 0x1000,
-            non_wpr_heap_size: 0x10_0000,
-            gsp_fw_heap_size: 0x800_0000,
-            frts_size: 0x10_0000,
-            vf_partition_count: 8,
-            sysmem_addr_of_crash_report: 0x1_7000_0000,
-            size_of_crash_report: 0x8000,
-            sriov_enabled: true,
-        });
-        assert_eq!(m.magic, GSP_FW_WPR_META_MAGIC);
-        assert_eq!(m.revision, 1);
-        assert_eq!(m.vga_workspace_size, 0x2_0000);
-        assert_eq!(m.pmu_reserved_size, 0x40_0000);
-        assert_eq!(m.gsp_fw_heap_vf_partition_count, 8);
-        assert_eq!(m.flags, GSP_FW_WPR_META_FLAG_SRIOV_ENABLED);
-    }
-
-    #[test]
-    fn gb10b_wpr_meta_and_radix3_layout_match_580() {
-        let inp = Gh100WprInputs {
-            pmu_reserved_size: 0x40_0000,
-            sysmem_addr_of_radix3_elf: 0x1_2345_0000,
-            size_of_radix3_elf: 0x300_0000,
-            sysmem_addr_of_bootloader: 0x1_5000_0000,
-            size_of_bootloader: 0x2_0000,
-            bootloader_code_offset: 0,
-            bootloader_data_offset: 0x1_0000,
-            bootloader_manifest_offset: 0x1_f000,
-            sysmem_addr_of_signature: 0x1_6000_0000,
-            size_of_signature: 0x1000,
-            non_wpr_heap_size: 0x10_0000,
-            gsp_fw_heap_size: 0x800_0000,
-            frts_size: 0x10_0000,
-            vf_partition_count: 8,
-            sysmem_addr_of_crash_report: 0x1_7000_0000,
-            size_of_crash_report: 0x8000,
-            sriov_enabled: true,
-        };
-        let m = init_wpr_meta_gb10b(&inp);
-        assert_eq!(m.magic, GSP_FW_WPR_META_MAGIC);
-        assert_eq!(m.vga_workspace_size, 0);
-        assert_eq!(m.pmu_reserved_size, 0);
-        assert_eq!(m.non_wpr_heap_size, 0);
-        assert_eq!(m.gsp_fw_heap_size, 0x800_0000);
-
+    fn radix3_layout_matches_580() {
         // 48 MiB ELF -> 12288 pages -> lvl0=1, lvl1=1, lvl2=24 -> 26 * 4 KiB
         let r3 = GspRadix3Layout::compute(0x300_0000).unwrap();
         assert_eq!(r3.num_pages, 12288);
@@ -871,21 +546,8 @@ mod tests {
     #[test]
     fn gsp_firmware_chip_family_matches_580_header() {
         assert_eq!(GspFirmwareChipFamily::Tu10x as u32, 1);
-        assert_eq!(
-            GspFirmwareChipFamily::Ga100.gsp_firmware_name(),
-            "gsp_tu10x"
-        );
-        assert_eq!(
-            GspFirmwareChipFamily::Ga10x.gsp_firmware_name(),
-            "gsp_ga10x"
-        );
-        assert_eq!(GspFirmwareChipFamily::Gh100.as_str(), "gh100");
+        assert_eq!(GspFirmwareChipFamily::Tu10x.as_str(), "tu10x");
         assert_eq!(GspFirmwareChipFamily::Gb20y as u32, 12);
-        assert_eq!(
-            GspFirmwareChipFamily::Gb20y.gsp_firmware_name(),
-            "gsp_ga10x"
-        );
-        assert_eq!(GspFirmwareChipFamily::Null.gsp_firmware_name(), "");
     }
 
     #[test]
@@ -895,7 +557,7 @@ mod tests {
             calculate_wpr_heap_size(16 << 30, 0, 64, 512, u32::MAX, 0, 0),
             0x0620_0000
         );
-        // 80 GiB FB (H100) -> 80 * 0x18000 = 0x780000 -> aligned 0x800000 + 0x6000000 = 0x6800000
+        // 80 GiB FB -> 80 * 0x18000 = 0x780000 -> aligned 0x800000 + 0x6000000 = 0x6800000
         assert_eq!(
             calculate_wpr_heap_size(80 << 30, 0, 64, 512, u32::MAX, 0, 0),
             0x0680_0000
@@ -923,223 +585,6 @@ mod tests {
             calculate_wpr_carveout_size(0x8000_0040, 0, 0),
             (0x0400_0000, true)
         );
-    }
-
-    #[test]
-    fn riscv_bootstrap_sequences_match_tu102_and_gh100_blackwell() {
-        extern crate std;
-        use std::collections::BTreeMap;
-        use std::vec::Vec;
-        struct MockIo {
-            regs: BTreeMap<u32, u32>,
-            writes: Vec<(u32, u32)>,
-        }
-        impl crate::gpu::registers::RegisterIo for MockIo {
-            fn read32(&mut self, offset: u32) -> Result<u32, nv_rs_abi::NvStatus> {
-                Ok(self.regs.get(&offset).copied().unwrap_or(0))
-            }
-            fn write32(&mut self, offset: u32, value: u32) -> Result<(), nv_rs_abi::NvStatus> {
-                self.regs.insert(offset, value);
-                self.writes.push((offset, value));
-                Ok(())
-            }
-        }
-
-        // GH100/GB100/GB202 BCR sequence (`_nv041222rm`)
-        let mut io = MockIo {
-            regs: BTreeMap::new(),
-            writes: Vec::new(),
-        };
-        let args = GspRiscvBootstrapArgs {
-            class: GspBootstrapClass::Gh100Blackwell,
-            wpr_meta_dma: 0x0000_0001_2345_6000,
-            libos_args_dma: 0,
-            bootloader_dma: 0x0000_0002_0000_0000,
-            bootloader_code_offset: 0x1000,
-            bootloader_data_offset: 0x2000,
-            bootloader_manifest_offset: 0x3000,
-            os_version: 0x580,
-            cc_scratch_val: 0xdead_beef,
-        };
-        bootstrap_riscv_os_early(&mut io, &args).unwrap();
-        assert_eq!(io.regs[&riscv_reg::NV_PGSP_FALCON_MAILBOX0], 0x2345_6000);
-        assert_eq!(io.regs[&riscv_reg::NV_PGSP_FALCON_MAILBOX1], 0x0000_0001);
-        assert_eq!(io.regs[&riscv_reg::NV_PGSP_FALCON_SCRATCH], 0xdead_beef);
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCDATA_LO],
-            0x0200_0020
-        );
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCCODE_LO],
-            0x0200_0010
-        );
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_PKCPARAM_LO],
-            0x0200_0030
-        );
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_BCR_DMACFG],
-            riscv_reg::BCR_DMACFG_VALUE
-        );
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_BCR_CTRL],
-            riscv_reg::BCR_CTRL_RISCV_BRFETCH
-        );
-        assert_eq!(
-            io.regs[&riscv_reg::NV_PRISCV_RISCV_CPUCTL],
-            riscv_reg::RISCV_CPUCTL_STARTCPU
-        );
-
-        // Poll in progress -> false, then MAILBOX0=0 + HWCFG2[13]=0 -> true (`_nv013979rm`)
-        assert_eq!(
-            poll_gh100_bcr_boot_done(&mut io, args.wpr_meta_dma),
-            Ok(false)
-        );
-        io.regs.insert(riscv_reg::NV_PGSP_FALCON_MAILBOX0, 0);
-        io.regs.insert(riscv_reg::NV_PGSP_FALCON_HWCFG2, 0);
-        assert_eq!(
-            poll_gh100_bcr_boot_done(&mut io, args.wpr_meta_dma),
-            Ok(true)
-        );
-    }
-
-    #[test]
-    fn multi_gen_wpr_params_classes_scrubber_and_gh100_reset_match_580_rea() {
-        use crate::gpu::chip_arch::BootId;
-        let tu102 = BootId::from_pmc_boot(0x1620_00a1, 0x1620_0000)
-            .profile()
-            .unwrap();
-        let ga100 = BootId::from_pmc_boot(0x1700_00a1, 0x1700_0000)
-            .profile()
-            .unwrap();
-        let ga102 = BootId::from_pmc_boot(0x1720_00a1, 0x1720_0000)
-            .profile()
-            .unwrap();
-        let ad102 = BootId::from_pmc_boot(0x1920_00a1, 0x1920_0000)
-            .profile()
-            .unwrap();
-        let gh100 = BootId::from_pmc_boot(0x1800_00a1, 0x1800_0000)
-            .profile()
-            .unwrap();
-        let gb100 = BootId::from_pmc_boot(0x1a00_00a1, 0x1a00_0000)
-            .profile()
-            .unwrap();
-        let gb202 = BootId::from_pmc_boot(0x1b20_00a1, 0x1b20_0000)
-            .profile()
-            .unwrap();
-
-        let p_tu = wpr_params_for_profile(&tu102, false);
-        assert_eq!(
-            (p_tu.heap_min_mb, p_tu.heap_max_mb, p_tu.heap_extra_bytes),
-            (64, 256, 0)
-        );
-        assert!(p_tu.uses_legacy_hs_falcon && p_tu.has_tu102_debug_fuse);
-
-        let p_ga100 = wpr_params_for_profile(&ga100, false);
-        assert_eq!(p_ga100.frts_size, 0);
-        assert_eq!(p_ga100.wpr2_size_cap, None);
-        assert!(p_ga100.uses_legacy_hs_falcon);
-
-        let p_ga102 = wpr_params_for_profile(&ga102, false);
-        assert_eq!(
-            (
-                p_ga102.heap_min_mb,
-                p_ga102.heap_max_mb,
-                p_ga102.heap_extra_bytes
-            ),
-            (88, 280, 0x160_0000)
-        );
-        assert_eq!(p_ga102.frts_size, 0x10_0000);
-        assert_eq!(p_ga102.wpr2_size_cap, Some(0x1000_0000));
-
-        let p_ad = wpr_params_for_profile(&ad102, false);
-        assert!(p_ad.needs_ad102_scrubber);
-
-        assert_eq!(
-            wpr_params_for_profile(&gh100, false).non_wpr_heap_size,
-            0x20_0000
-        );
-        assert_eq!(
-            wpr_params_for_profile(&gb100, false).non_wpr_heap_size,
-            0x20_0000
-        );
-        assert_eq!(
-            wpr_params_for_profile(&gb202, false).non_wpr_heap_size,
-            0x23_0000
-        );
-        let p_gb202 = wpr_params_for_profile(&gb202, false);
-        assert_eq!(p_gb202.frts_size, 0x10_0000);
-        assert_eq!(p_gb202.pmu_reserved_size, 0x192_0000);
-        // RTX 5070 (12 GiB): 22 + 14 + align(12 * 96 KiB, 1 MiB) + 96 MiB
-        assert_eq!(
-            calculate_wpr_heap_size(
-                12 << 30,
-                0,
-                p_gb202.heap_min_mb,
-                p_gb202.heap_max_mb,
-                p_gb202.heap_max_mb,
-                p_gb202.heap_extra_bytes,
-                0
-            ),
-            134 << 20
-        );
-
-        assert_eq!(gsp_classes_for_profile(&tu102).unwrap().compute, 0xc5c0);
-        assert_eq!(gsp_classes_for_profile(&ga100).unwrap().compute, 0xc6c0);
-        assert_eq!(gsp_classes_for_profile(&ga102).unwrap().compute, 0xc7c0);
-        assert_eq!(gsp_classes_for_profile(&ad102).unwrap().compute, 0xc9c0);
-        assert_eq!(gsp_classes_for_profile(&gh100).unwrap().compute, 0xcbc0);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().compute, 0xcec0);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().gpfifo, 0xca6f);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().copy_engine, 0xcab5);
-
-        struct GhMock {
-            engine: u32,
-            scrub: u32,
-            fuse: u32,
-            mbox0: u32,
-        }
-        impl crate::gpu::registers::RegisterIo for GhMock {
-            fn read32(&mut self, offset: u32) -> Result<u32, nv_rs_abi::NvStatus> {
-                Ok(match offset {
-                    riscv_reg::NV_PGSP_FALCON_HWCFG2 => riscv_reg::FALCON_HWCFG2_RESET_READY,
-                    riscv_reg::NV_PGSP_FALCON_ENGINE => self.engine,
-                    riscv_reg::NV_PGSP_FALCON_DMACTL => 0,
-                    0x0011_80fc => self.scrub,
-                    0x0002_174c => self.fuse,
-                    riscv_reg::NV_PGSP_FALCON_MAILBOX0 => self.mbox0,
-                    _ => 0,
-                })
-            }
-            fn write32(&mut self, offset: u32, value: u32) -> Result<(), nv_rs_abi::NvStatus> {
-                if offset == riscv_reg::NV_PGSP_FALCON_ENGINE {
-                    // Assert (bit 0 = 1) -> RESET_STATUS[10:8] = 0; deassert (0) -> 2.
-                    self.engine = if (value & 1) != 0 {
-                        value & !(7 << 8)
-                    } else {
-                        (value & !(7 << 8)) | (2 << 8)
-                    };
-                } else if offset == riscv_reg::NV_PGSP_FALCON_MAILBOX0 {
-                    self.mbox0 = value;
-                }
-                Ok(())
-            }
-        }
-        let mut gh = GhMock {
-            engine: 2 << 8,
-            scrub: 0x5fff_ffff,
-            fuse: 0,
-            mbox0: GSP_CC_HANDSHAKE_READY,
-        };
-        assert_eq!(reset_gsp_falcon_gh100(&mut gh), Ok(()));
-        assert_eq!(ad102_scrubber_needed(&mut gh), Ok(true));
-        gh.scrub = 0x6000_0000;
-        assert_eq!(ad102_scrubber_needed(&mut gh), Ok(false));
-        assert_eq!(tu102_is_debug_mode(&mut gh), Ok(true));
-        gh.fuse = 1;
-        assert_eq!(tu102_is_debug_mode(&mut gh), Ok(false));
-        assert_eq!(complete_cc_boot_handshake(&mut gh, 4), Ok(()));
-        assert_eq!(gh.mbox0, GSP_CC_HANDSHAKE_ACK);
     }
 
     #[test]
@@ -1204,29 +649,7 @@ pub enum GspFirmwareChipFamily {
     Gb20y = 12,
 }
 
-/// Hardware boot mechanism used by a GSP-RM chip family.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GspBootMode {
-    /// VBIOS PROM FWSEC-FRTS + SEC2 Booter Load + RISC-V bootloader (Turing, Ampere, Ada).
-    FwsecBooter,
-    /// Direct RISC-V FMC BootROM handshake (Hopper, Blackwell).
-    Fmc,
-}
-
 impl GspFirmwareChipFamily {
-    /// Returns the hardware boot mechanism for this GSP-RM family, or `None` for `Null`.
-    pub const fn boot_mode(self) -> Option<GspBootMode> {
-        match self {
-            Self::Null => None,
-            Self::Tu10x | Self::Tu11x | Self::Ga100 | Self::Ga10x | Self::Ad10x => {
-                Some(GspBootMode::FwsecBooter)
-            }
-            Self::Gh100 | Self::Gb10x | Self::Gb20x | Self::Gb10y | Self::Gb20y => {
-                Some(GspBootMode::Fmc)
-            }
-        }
-    }
-
     /// Resolves the 580.178.04 `nv_firmware_chip_family_t` from a decoded [`super::chip_arch::BootId`].
     pub const fn from_boot_id(boot: &super::chip_arch::BootId) -> Self {
         use super::chip_arch::ArchFamily;
@@ -1262,317 +685,6 @@ impl GspFirmwareChipFamily {
             Self::Gb20x => "gb20x",
             Self::Gb10y => "gb10y",
             Self::Gb20y => "gb20y",
-        }
-    }
-
-    /// Matches `nv_firmware_for_chip_family(NV_FIRMWARE_TYPE_GSP, ...)` in 580.178.04 `nv-firmware.h`.
-    pub const fn gsp_firmware_name(self) -> &'static str {
-        use super::gsp_image::FirmwareContainer;
-        match FirmwareContainer::for_family(self) {
-            None => "",
-            Some(FirmwareContainer::Tu10x) => "gsp_tu10x",
-            Some(FirmwareContainer::Ga10x) => "gsp_ga10x",
-        }
-    }
-}
-
-/// BAR0 registers used by the GSP-RM bootstrap (`kgspBootstrap_HAL`, dispatching to
-/// `kgspBootstrap_TU102` / `kgspBootstrap_GH100`) across Turing (`TU10x`), Ampere
-/// (`GA100`/`GA10x`), Ada (`AD10x`), Hopper (`GH100`), and Blackwell (`GB10x`/`GB20x`),
-/// verified in `_nv041407rm`, `_nv041420rm`, `_nv041253rm`, `_nv041223rm`, `_nv041222rm`,
-/// and `_nv013979rm` `[A]`.
-pub mod riscv_reg {
-    pub const NV_PGSP_FALCON_MAILBOX0: u32 = 0x0011_0040;
-    pub const NV_PGSP_FALCON_MAILBOX1: u32 = 0x0011_0044;
-    pub const NV_PGSP_FALCON_OS: u32 = 0x0011_0080;
-    pub const NV_PGSP_FALCON_HWCFG2: u32 = 0x0011_00f4;
-    pub const NV_PGSP_FALCON_ENGINE: u32 = 0x0011_03c0;
-    pub const NV_PGSP_FALCON_SCRATCH: u32 = 0x0011_0804;
-
-    /// GSP RISC-V Boot-from-ROM (BCR) & CPUCTL registers (`0x111000` base, `_nv041222rm` `[A]`).
-    pub const NV_PRISCV_RISCV_CPUCTL: u32 = 0x0011_1388;
-    pub const NV_PRISCV_RISCV_BCR_CTRL: u32 = 0x0011_1668;
-    pub const NV_PRISCV_RISCV_BCR_DMACFG: u32 = 0x0011_166c;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_PKCPARAM_LO: u32 = 0x0011_1670;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_PKCPARAM_HI: u32 = 0x0011_1674;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_FMCDATA_LO: u32 = 0x0011_1678;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_FMCDATA_HI: u32 = 0x0011_167c;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_FMCCODE_LO: u32 = 0x0011_1680;
-    pub const NV_PRISCV_RISCV_BCR_DMAADDR_FMCCODE_HI: u32 = 0x0011_1684;
-
-    /// `NV_PRISCV_RISCV_BCR_DMACFG` value written by `_nv041222rm` (LOCK=1, TARGET=COH_SYS/FB).
-    pub const BCR_DMACFG_VALUE: u32 = 0x8000_0001;
-    /// `NV_PRISCV_RISCV_BCR_CTRL` value (VALID=1, CORE_SELECT=RISCV, BRFETCH=1).
-    pub const BCR_CTRL_RISCV_BRFETCH: u32 = 0x0000_0111;
-    /// `NV_PRISCV_RISCV_CPUCTL` start bit (`STARTCPU=1`).
-    pub const RISCV_CPUCTL_STARTCPU: u32 = 0x0000_0001;
-    pub const NV_PGSP_FALCON_DMACTL: u32 = 0x0011_010c;
-
-    /// `NV_PGSP_FALCON_HWCFG2` bit 13: `RISCV_BR_PRIV_LOCKDOWN`, which `_nv013979rm` tests
-    /// to decide the BCR boot finished. Published `dev_falcon_v4.h` puts `MEM_SCRUBBING` at
-    /// 12:12, so this bit is *not* a scrub status; the reset path polls `DMACTL` for that.
-    pub const FALCON_HWCFG2_RISCV_BR_PRIV_LOCKDOWN: u32 = 1 << 13;
-    /// `NV_PGSP_FALCON_HWCFG2` bit 31: `RESET_READY`, the pre-reset handshake.
-    pub const FALCON_HWCFG2_RESET_READY: u32 = 1 << 31;
-    /// `NV_PGSP_FALCON_DMACTL` bit 1: DMEM scrubbing still running while set.
-    pub const FALCON_DMACTL_DMEM_SCRUBBING: u32 = 1 << 1;
-    /// `NV_PGSP_FALCON_DMACTL` bit 2: IMEM scrubbing still running while set.
-    pub const FALCON_DMACTL_IMEM_SCRUBBING: u32 = 1 << 2;
-
-    /// WPR2 & FRTS verification registers (`_nv041253rm` `[A]`).
-    pub const NV_PBUS_VBIOS_SCRATCH_FRTS_ERR: u32 = 0x0000_1438;
-    pub const NV_PBUS_VBIOS_SCRATCH_FRTS_STATUS: u32 = 0x0000_1454;
-    pub const NV_PFB_PRI_MMU_WPR2_ADDR_LO: u32 = 0x001f_a824;
-    pub const NV_PFB_PRI_MMU_WPR2_ADDR_HI: u32 = 0x001f_a828;
-    pub const NV_PSEC_FALCON_OS_STATUS: u32 = 0x0011_80fc;
-    pub const NV_PSEC_FALCON_WPR2_READY: u32 = 0x0011_8128;
-    pub const NV_PSEC_FALCON_FRTS_STATUS: u32 = 0x0011_8234;
-}
-
-/// Architecture-specific GSP-RM RISC-V bootstrap path (`_nv041397rm`/`_nv041223rm` vs `_nv041396rm`/`_nv041222rm`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GspBootstrapClass {
-    /// Turing (`TU10x`/`TU11x`) and Ampere `GA100` (SEC2 Booter Load + FRTS + Falcon MAILBOX0/1).
-    Tu10xGa100,
-    /// Ampere `GA10x` and Ada `AD10x` (SEC2 HS Booter Load + FRTS/WPR2 + Falcon MAILBOX0/1).
-    Ga10xAd10x,
-    /// Hopper (`GH100`) and Blackwell (`GB10x`/`GB20x`) (FSP/BCR RISC-V Boot-from-ROM).
-    Gh100Blackwell,
-}
-
-/// Inputs for `bootstrap_riscv_os_early` matching `_nv041223rm` (TU10x/GA10x/AD10x)
-/// and `_nv041222rm` (GH100/GB10x/GB20x).
-#[derive(Clone, Copy, Debug)]
-pub struct GspRiscvBootstrapArgs {
-    pub class: GspBootstrapClass,
-    pub wpr_meta_dma: u64,
-    pub libos_args_dma: u64,
-    pub bootloader_dma: u64,
-    pub bootloader_code_offset: u32,
-    pub bootloader_data_offset: u32,
-    pub bootloader_manifest_offset: u32,
-    pub os_version: u32,
-    pub cc_scratch_val: u32,
-}
-
-/// Upper bound on the pre-reset handshake poll: `PRE_RESET_TIMEOUT_US` in
-/// `kernel_falcon_ga102.c`. Each iteration is one MMIO read of `HWCFG2`.
-const GSP_PRE_RESET_POLL_ITERS: u32 = 150;
-/// Upper bound on the post-reset scrubber poll, matching the boot/RPC poll budget used by
-/// this driver.
-const GSP_RESET_SCRUB_POLL_ITERS: u32 = 100_000;
-/// `NV_ERR_TIMEOUT`.
-const NV_ERR_TIMEOUT: nv_rs_abi::NvStatus = nv_rs_abi::NvStatus(0x65);
-
-/// `kgspResetHw_GH100` / `kgspResetHw_GB100` (`_nv041419rm` / `_nv041418rm` `[A]`):
-/// asserts `NV_PGSP_FALCON_ENGINE[0]`, polls `RESET_STATUS[10:8] == 0` (ASSERTED),
-/// deasserts bit 0, polls `RESET_STATUS[10:8] == 2` (DEASSERTED), then drains DMACTL scrubbers.
-pub fn reset_gsp_falcon_gh100(
-    io: &mut impl super::registers::RegisterIo,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    for _ in 0..GSP_PRE_RESET_POLL_ITERS {
-        let hwcfg2 = io.read32(riscv_reg::NV_PGSP_FALCON_HWCFG2)?;
-        if hwcfg2 == u32::MAX || (hwcfg2 & riscv_reg::FALCON_HWCFG2_RESET_READY) != 0 {
-            break;
-        }
-    }
-    let v = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    io.write32(riscv_reg::NV_PGSP_FALCON_ENGINE, v | 1)?;
-    let mut asserted = false;
-    for _ in 0..GSP_RESET_SCRUB_POLL_ITERS {
-        let cur = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-        if cur == u32::MAX {
-            return Err(NV_ERR_TIMEOUT);
-        }
-        if ((cur >> 8) & 7) == 0 {
-            asserted = true;
-            break;
-        }
-    }
-    if !asserted {
-        return Err(NV_ERR_TIMEOUT);
-    }
-    let v2 = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    io.write32(riscv_reg::NV_PGSP_FALCON_ENGINE, v2 & !1)?;
-    let mut deasserted = false;
-    for _ in 0..GSP_RESET_SCRUB_POLL_ITERS {
-        let cur = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-        if cur == u32::MAX {
-            return Err(NV_ERR_TIMEOUT);
-        }
-        if ((cur >> 8) & 7) == 2 {
-            deasserted = true;
-            break;
-        }
-    }
-    if !deasserted {
-        return Err(NV_ERR_TIMEOUT);
-    }
-    for _ in 0..GSP_RESET_SCRUB_POLL_ITERS {
-        let dmactl = io.read32(riscv_reg::NV_PGSP_FALCON_DMACTL)?;
-        if dmactl == u32::MAX {
-            break;
-        }
-        let scrubbing =
-            riscv_reg::FALCON_DMACTL_DMEM_SCRUBBING | riscv_reg::FALCON_DMACTL_IMEM_SCRUBBING;
-        if dmactl & scrubbing == 0 {
-            return Ok(());
-        }
-    }
-    Err(NV_ERR_TIMEOUT)
-}
-
-/// `_nv041258rm` (`kgspExecuteScrubberIfNeeded_AD102`): returns `true` when Ada memory
-/// scrubbing is required (`NV_PFB_PRI_MMU_WPR_SCRUB_STATE` `0x1180fc < 0x6000_0000`).
-pub fn ad102_scrubber_needed(
-    io: &mut impl super::registers::RegisterIo,
-) -> Result<bool, nv_rs_abi::NvStatus> {
-    const NV_AD102_SCRUB_STATE_REG: u32 = 0x0011_80fc;
-    const NV_AD102_SCRUB_DONE_MIN: u32 = 0x6000_0000;
-    Ok(io.read32(NV_AD102_SCRUB_STATE_REG)? < NV_AD102_SCRUB_DONE_MIN)
-}
-
-/// `_nv041374rm` (`kgspIsDebugModeEnabled_TU102`): reads fuse `0x2174c` bit 0 (`~reg & 1`).
-pub fn tu102_is_debug_mode(
-    io: &mut impl super::registers::RegisterIo,
-) -> Result<bool, nv_rs_abi::NvStatus> {
-    const NV_FUSE_OPT_SECURE_GSP_DEBUG_DIS: u32 = 0x0002_174c;
-    Ok((io.read32(NV_FUSE_OPT_SECURE_GSP_DEBUG_DIS)? & 1) == 0)
-}
-
-/// Hopper/Blackwell Confidential Compute SPDM boot mailbox handshake (`_nv041222rm` `[A]`):
-/// waits for `MAILBOX0 == 0x59d3_b007` and acknowledges with `0x59d3_5ded`.
-pub const GSP_CC_HANDSHAKE_READY: u32 = 0x59d3_b007;
-pub const GSP_CC_HANDSHAKE_ACK: u32 = 0x59d3_5ded;
-
-pub fn complete_cc_boot_handshake(
-    io: &mut impl super::registers::RegisterIo,
-    max_polls: u32,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    for _ in 0..max_polls.max(1) {
-        let m0 = io.read32(riscv_reg::NV_PGSP_FALCON_MAILBOX0)?;
-        if m0 == GSP_CC_HANDSHAKE_READY {
-            io.write32(riscv_reg::NV_PGSP_FALCON_MAILBOX0, GSP_CC_HANDSHAKE_ACK)?;
-            return Ok(());
-        }
-        if m0 == u32::MAX {
-            break;
-        }
-    }
-    Err(NV_ERR_TIMEOUT)
-}
-
-/// Programs `NV_PGSP_FALCON_MAILBOX0/1` (`0x110040`/`0x110044`) with the 64-bit DMA address
-/// of `LibosMemoryRegionInitArgument[]`, matching `_nv041407rm` (`[A]`).
-pub fn program_libos_boot_args_addr(
-    io: &mut impl super::registers::RegisterIo,
-    libos_args_dma: u64,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    io.write32(riscv_reg::NV_PGSP_FALCON_MAILBOX0, libos_args_dma as u32)?;
-    io.write32(
-        riscv_reg::NV_PGSP_FALCON_MAILBOX1,
-        (libos_args_dma >> 32) as u32,
-    )?;
-    Ok(())
-}
-
-/// Checks Hopper/Blackwell RISC-V BCR boot completion matching `_nv013979rm` `[A]`.
-///
-/// Returns `Ok(true)` when `MAILBOX0 == 0` and `HWCFG2[13] == 0` (boot succeeded),
-/// `Ok(false)` when `MAILBOX0/1` still hold `wpr_meta_dma` (in progress),
-/// or `Err(NvStatus(0x55))` when `MAILBOX0` holds a non-zero error code.
-pub fn poll_gh100_bcr_boot_done(
-    io: &mut impl super::registers::RegisterIo,
-    wpr_meta_dma: u64,
-) -> Result<bool, nv_rs_abi::NvStatus> {
-    let mb0 = io.read32(riscv_reg::NV_PGSP_FALCON_MAILBOX0)?;
-    if mb0 == 0 {
-        let hwcfg2 = io.read32(riscv_reg::NV_PGSP_FALCON_HWCFG2)?;
-        return Ok((hwcfg2 & riscv_reg::FALCON_HWCFG2_RISCV_BR_PRIV_LOCKDOWN) == 0);
-    }
-    if mb0 == (wpr_meta_dma as u32) {
-        let mb1 = io.read32(riscv_reg::NV_PGSP_FALCON_MAILBOX1)?;
-        if mb1 == ((wpr_meta_dma >> 32) as u32) {
-            return Ok(false);
-        }
-    }
-    let _ = io.read32(riscv_reg::NV_PGSP_FALCON_HWCFG2)?;
-    Err(nv_rs_abi::NvStatus(0x55))
-}
-
-/// Executes the architecture-exact RISC-V early bootstrap register sequence:
-/// - `Tu10xGa100` / `Ga10xAd10x`: programs `NV_PGSP_FALCON_MAILBOX0/1` (`_nv041407rm`) and
-///   `NV_PGSP_FALCON_OS` (`_nv041223rm`).
-/// - `Gh100Blackwell`: programs `NV_PGSP_FALCON_MAILBOX0/1`, `NV_PGSP_FALCON_SCRATCH` (`0x110804`),
-///   all 6 `NV_PRISCV_RISCV_BCR_DMAADDR_*` registers (`>> 8` / `>> 40`), `BCR_DMACFG` (`0x80000001`),
-///   `BCR_CTRL` (`0x111`), and `RISCV_CPUCTL` (`1`), matching `_nv041222rm` `[A]`.
-pub fn bootstrap_riscv_os_early(
-    io: &mut impl super::registers::RegisterIo,
-    args: &GspRiscvBootstrapArgs,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    match args.class {
-        GspBootstrapClass::Tu10xGa100 | GspBootstrapClass::Ga10xAd10x => {
-            program_libos_boot_args_addr(io, args.libos_args_dma)?;
-            io.write32(riscv_reg::NV_PGSP_FALCON_OS, args.os_version)?;
-            Ok(())
-        }
-        GspBootstrapClass::Gh100Blackwell => {
-            io.write32(riscv_reg::NV_PGSP_FALCON_MAILBOX0, args.wpr_meta_dma as u32)?;
-            io.write32(
-                riscv_reg::NV_PGSP_FALCON_MAILBOX1,
-                (args.wpr_meta_dma >> 32) as u32,
-            )?;
-            io.write32(riscv_reg::NV_PGSP_FALCON_SCRATCH, args.cc_scratch_val)?;
-
-            let fmc_data = args
-                .bootloader_dma
-                .wrapping_add(u64::from(args.bootloader_data_offset));
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCDATA_LO,
-                (fmc_data >> 8) as u32,
-            )?;
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCDATA_HI,
-                (fmc_data >> 40) as u32,
-            )?;
-
-            let fmc_code = args
-                .bootloader_dma
-                .wrapping_add(u64::from(args.bootloader_code_offset));
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCCODE_LO,
-                (fmc_code >> 8) as u32,
-            )?;
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_FMCCODE_HI,
-                (fmc_code >> 40) as u32,
-            )?;
-
-            let pkc_param = args
-                .bootloader_dma
-                .wrapping_add(u64::from(args.bootloader_manifest_offset));
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_PKCPARAM_LO,
-                (pkc_param >> 8) as u32,
-            )?;
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMAADDR_PKCPARAM_HI,
-                (pkc_param >> 40) as u32,
-            )?;
-
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_DMACFG,
-                riscv_reg::BCR_DMACFG_VALUE,
-            )?;
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_BCR_CTRL,
-                riscv_reg::BCR_CTRL_RISCV_BRFETCH,
-            )?;
-            io.write32(
-                riscv_reg::NV_PRISCV_RISCV_CPUCTL,
-                riscv_reg::RISCV_CPUCTL_STARTCPU,
-            )?;
-            Ok(())
         }
     }
 }
@@ -1861,27 +973,14 @@ impl GspSrMeta {
 }
 
 #[cfg(test)]
-mod ada_class_tests {
+mod turing_family_tests {
     use super::*;
-    use crate::gpu::chip_arch::{profile_for, ArchFamily};
 
-    #[test]
-    fn ada_gsp_classes_match_chip_arch_ampere_dma_copy_b() {
-        let ad102 = profile_for(0x19, 0x2).expect("AD102 profile");
-        assert_eq!(ad102.family, ArchFamily::Ada);
-        let cls = gsp_classes_for_profile(&ad102).expect("Ada GSP classes");
-        assert_eq!(cls.gpfifo, 0xc56f);
-        assert_eq!(cls.compute, 0xc9c0);
-        assert_eq!(cls.copy_engine, 0xc7b5);
-    }
     #[test]
     fn turing_tuples_select_tu10x_or_tu11x_assets_and_booters() {
         use crate::gpu::chip_arch::{profile_for, BootId};
         use crate::gpu::gsp_image::{signature_section_name, GspFwRelease};
-        use crate::gpu::gsp_ucode::{
-            booters_for, BOOTER_LOAD_TU102, BOOTER_LOAD_TU116, BOOTER_UNLOAD_TU102,
-            BOOTER_UNLOAD_TU116,
-        };
+        use crate::gpu::gsp_ucode::{booters_for, BOOTER_LOAD_TU102, BOOTER_UNLOAD_TU102};
         let boot = |implementation: u32| BootId::decode(0, ((0x16 << 4) | implementation) << 20);
         // TU102 (2), TU104 (4), TU106 (6): Tu10x gsp_tu10x.bin + tu10x signature + TU102 booters.
         for implementation in [2u32, 4, 6] {
@@ -1896,75 +995,24 @@ mod ada_class_tests {
                 signature_section_name(&profile, false),
                 Some(".fwsignature_tu10x")
             );
-            let (load, unload) =
-                booters_for(GspFirmwareChipFamily::Tu10x, GspFwRelease::V580_178_04)
-                    .expect("Tu10x booters");
-            assert_eq!(load, BOOTER_LOAD_TU102);
-            assert_eq!(unload, BOOTER_UNLOAD_TU102);
-            assert!(booters_for(GspFirmwareChipFamily::Tu10x, GspFwRelease::V580_196_07).is_some());
         }
-        // TU117 (7) and TU116 (8): Tu11x container (gsp_tu10x.bin) + tu11x signature + TU116 booters.
+        let (load, unload) = booters_for(GspFwRelease::V580_178_04).expect("TU102 booters");
+        assert_eq!(load, BOOTER_LOAD_TU102);
+        assert_eq!(unload, BOOTER_UNLOAD_TU102);
+        assert!(booters_for(GspFwRelease::V580_196_07).is_some());
+        // TU117 (7) and TU116 (8) are Tu11x, which this driver does not boot.
         for implementation in [7u32, 8] {
             assert_eq!(
                 GspFirmwareChipFamily::from_boot_id(&boot(implementation)),
                 GspFirmwareChipFamily::Tu11x,
                 "TU11x implementation {implementation}"
             );
-            let profile = profile_for(0x16, implementation).expect("Turing profile");
-            assert_eq!(profile.gsp_firmware, Some("gsp_tu10x.bin"));
-            assert_eq!(
-                signature_section_name(&profile, false),
-                Some(".fwsignature_tu11x")
-            );
         }
-        let (load, unload) = booters_for(GspFirmwareChipFamily::Tu11x, GspFwRelease::V580_178_04)
-            .expect("Tu11x booters");
-        assert_eq!(load, BOOTER_LOAD_TU116);
-        assert_eq!(unload, BOOTER_UNLOAD_TU116);
-    }
-
-    /// Every GSP architecture decodes to a non-Null family with a boot mode and
-    /// a firmware path for the base release; pre-GSP architectures stay Null.
-    #[test]
-    fn gsp_family_from_boot_id_covers_every_gsp_architecture() {
-        use crate::gpu::chip_arch::BootId;
-        use crate::gpu::gsp_image::{firmware_filename_for_release, GspFwRelease};
-        let boot = |arch: u32, implementation: u32| {
-            BootId::decode(0, ((arch << 4) | implementation) << 20)
-        };
-        // PMC_BOOT_42 architecture numbers and the implementations that select
-        // each family in GspFirmwareChipFamily::from_boot_id.
-        let cases: &[(u32, &[u32])] = &[
-            (0x16, &[0, 7, 8]), // Turing: Tu10x, Tu11x
-            (0x17, &[0, 1]),    // Ampere: Ga100, Ga10x
-            (0x19, &[0]),       // Ada: Ad10x
-            (0x18, &[0]),       // Hopper: Gh100
-            (0x1a, &[0, 0xb]),  // Blackwell1: Gb10x, Gb10y
-            (0x1b, &[0, 0xb]),  // Blackwell2: Gb20x, Gb20y
-            (0x1c, &[0]),       // Rubin: Gb20x
-        ];
-        for &(arch, implementations) in cases {
-            for &implementation in implementations {
-                let family = GspFirmwareChipFamily::from_boot_id(&boot(arch, implementation));
-                assert!(
-                    !matches!(family, GspFirmwareChipFamily::Null),
-                    "arch {arch:#x} implementation {implementation:#x}"
-                );
-                assert!(family.boot_mode().is_some(), "{family:?}");
-                let path = firmware_filename_for_release(family, GspFwRelease::V580_178_04)
-                    .unwrap_or_else(|| panic!("{family:?} has no base firmware path"));
-                assert!(
-                    path.contains(family.gsp_firmware_name()),
-                    "{path} {family:?}"
-                );
-            }
-        }
+        // pre-GSP architectures stay Null
         for arch in [0x11u32, 0x12, 0x13, 0x14, 0x15] {
-            assert!(
-                matches!(
-                    GspFirmwareChipFamily::from_boot_id(&boot(arch, 0)),
-                    GspFirmwareChipFamily::Null
-                ),
+            assert_eq!(
+                GspFirmwareChipFamily::from_boot_id(&BootId::decode(0, (arch << 4) << 20)),
+                GspFirmwareChipFamily::Null,
                 "pre-GSP arch {arch:#x}"
             );
         }

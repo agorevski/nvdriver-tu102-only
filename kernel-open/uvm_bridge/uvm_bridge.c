@@ -99,15 +99,6 @@ extern u32 nv_rs_uvm_iface_csl_encrypt(u64 csl_ctx, const u8 *input, u8 *output,
 extern u32 nv_rs_uvm_iface_csl_decrypt(u64 csl_ctx, const u8 *input, u8 *output, size_t len);
 extern u32 nv_rs_uvm_iface_get_p2p_caps(u64 dev_a, u64 dev_b, void *out_caps);
 extern u32 nv_rs_uvm_iface_csl_sign(u64 csl_ctx, const u8 *input, size_t len, u8 *auth_tag_out);
-/* R620 nvUvmInterface* extensions (5 new symbols). */
-extern u32 nv_rs_uvm_iface_access_bits_buf_alloc(u64 device, u64 *handle_out,
-						 u8 *dirty_out, u32 *granularity_out,
-						 u64 *enabled_mask_out);
-extern u32 nv_rs_uvm_iface_access_bits_buf_free(u64 device, u64 handle);
-extern u32 nv_rs_uvm_iface_access_bits_buf_dump(u64 device, u64 handle, u32 mode,
-						u64 *current_bits_out, u32 *count_out);
-extern u32 nv_rs_uvm_iface_register_uvm_events(size_t cookie);
-extern void nv_rs_uvm_iface_deregister_uvm_events(void);
 
 static UvmPmaStatistics g_pma_stats;
 static bool debug_trace;
@@ -1312,107 +1303,6 @@ NV_STATUS nvUvmInterfaceDisableAccessCntr(uvmGpuDeviceHandle device,
 						   pAccessCntrInfo->accessCntrBufferHandle);
 }
 EXPORT_SYMBOL(nvUvmInterfaceDisableAccessCntr);
-
-/*
- * Access-bits buffer interface (R620 nv_gpu_ops.c:nvGpuOpsAccessBitsBufAlloc/Free/Dump).
- * Wired to Rust UvmInterfaceRegistry NVC763 access-bits state machine (AGGREGATE/DIFF/CURRENT).
- */
-NV_STATUS nvUvmInterfaceAccessBitsBufAlloc(uvmGpuDeviceHandle device,
-					   UvmGpuAccessBitsBufferAlloc *pAccessBitsInfo)
-{
-	u64 handle = 0;
-	u8 dirty = 0;
-	u32 gran = 0;
-	NV_STATUS st;
-
-	if (!device || !pAccessBitsInfo)
-		return NV_ERR_INVALID_ARGUMENT;
-	pAccessBitsInfo->accessBitsBufferHandle = 0;
-	st = nv_rs_uvm_iface_access_bits_buf_alloc(h2u(device), &handle,
-						   &dirty, &gran,
-						   pAccessBitsInfo->enabledMask);
-	if (st != NV_OK)
-		return st;
-	pAccessBitsInfo->accessBitsBufferHandle = (NvHandle)handle;
-	pAccessBitsInfo->bDirtyBits = dirty;
-	pAccessBitsInfo->granularity = gran;
-	memset(pAccessBitsInfo->currentBits, 0, sizeof(pAccessBitsInfo->currentBits));
-	return NV_OK;
-}
-EXPORT_SYMBOL(nvUvmInterfaceAccessBitsBufAlloc);
-
-NV_STATUS nvUvmInterfaceAccessBitsBufFree(uvmGpuDeviceHandle device,
-					  UvmGpuAccessBitsBufferAlloc *pAccessBitsInfo)
-{
-	NV_STATUS st;
-
-	if (!device || !pAccessBitsInfo)
-		return NV_ERR_INVALID_ARGUMENT;
-	st = nv_rs_uvm_iface_access_bits_buf_free(h2u(device),
-						  pAccessBitsInfo->accessBitsBufferHandle);
-	if (st == NV_OK)
-		pAccessBitsInfo->accessBitsBufferHandle = 0;
-	return st;
-}
-EXPORT_SYMBOL(nvUvmInterfaceAccessBitsBufFree);
-
-NV_STATUS nvUvmInterfaceAccessBitsDump(uvmGpuDeviceHandle device,
-				       UvmGpuAccessBitsBufferAlloc *pAccessBitsInfo,
-				       UVM_ACCESS_BITS_DUMP_MODE mode)
-{
-	if (!device || !pAccessBitsInfo || (unsigned int)mode > UVM_ACCESS_BITS_DUMP_MODE_CURRENT)
-		return NV_ERR_INVALID_ARGUMENT;
-	return nv_rs_uvm_iface_access_bits_buf_dump(h2u(device),
-						    pAccessBitsInfo->accessBitsBufferHandle,
-						    (u32)mode,
-						    pAccessBitsInfo->currentBits,
-						    NULL);
-}
-EXPORT_SYMBOL(nvUvmInterfaceAccessBitsDump);
-
-/*
- * 620 event registration. Stock (seen): NULL -> NV_ERR_INVALID_ARGUMENT; a
- * second registration -> NV_ERR_IN_USE; otherwise store the pointer. Here the
- * events are mapped onto the existing 580-style callback path (startDevice and
- * stopDevice are absent from UvmEventsLinux, left NULL; inferred equivalent).
- */
-static DEFINE_MUTEX(g_uvm_events_lock);
-static bool g_uvm_events_registered;
-
-NV_STATUS nvUvmInterfaceRegisterUvmEvents(struct UvmEventsLinux *importedEvents)
-{
-	struct UvmOpsUvmEvents ops;
-	NV_STATUS st;
-
-	if (!importedEvents)
-		return NV_ERR_INVALID_ARGUMENT;
-	mutex_lock(&g_uvm_events_lock);
-	if (g_uvm_events_registered) {
-		mutex_unlock(&g_uvm_events_lock);
-		return NV_ERR_IN_USE;
-	}
-	memset(&ops, 0, sizeof(ops));
-	ops.isrTopHalf = importedEvents->isrTopHalf;
-	ops.suspend = importedEvents->suspend;
-	ops.resume = importedEvents->resume;
-	ops.drainP2P = importedEvents->drainP2P;
-	ops.resumeP2P = importedEvents->resumeP2P;
-	st = nvUvmInterfaceRegisterUvmCallbacks(&ops);
-	if (st == NV_OK)
-		g_uvm_events_registered = true;
-	mutex_unlock(&g_uvm_events_lock);
-	return st;
-}
-EXPORT_SYMBOL(nvUvmInterfaceRegisterUvmEvents);
-
-void nvUvmInterfaceDeRegisterUvmEvents(void)
-{
-	mutex_lock(&g_uvm_events_lock);
-	nvUvmInterfaceDeRegisterUvmOps();
-	g_uvm_events_registered = false;
-	mutex_unlock(&g_uvm_events_lock);
-}
-EXPORT_SYMBOL(nvUvmInterfaceDeRegisterUvmEvents);
 
 NV_STATUS nvUvmInterfaceGetNvlinkInfo(uvmGpuDeviceHandle device, UvmGpuNvlinkInfo *nvlinkInfo)
 {

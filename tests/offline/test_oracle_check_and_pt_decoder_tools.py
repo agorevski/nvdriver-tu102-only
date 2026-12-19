@@ -37,18 +37,6 @@ class TestOracleCheckAndPtDecoderTools(unittest.TestCase):
                 parser.parse_args(["--input", "a", "--kallsyms", "b", "--output", "c", "--max-errors", bad])
             self.assertEqual(ctx.exception.code, 2)
 
-    def test_check_uvm_620_exports_rejects_empty_needed_set(self):
-        mod = _load("tools/check_uvm_620_exports.py", "check_uvm_620_exports")
-        with tempfile.TemporaryDirectory() as td:
-            stock = Path(td) / "stock.ko"
-            bridge = Path(td) / "bridge.ko"
-            stock.write_bytes(b"")
-            bridge.write_bytes(b"")
-            with mock.patch.object(mod.subprocess, "check_output", return_value="00000000 T unrelated\n"):
-                with self.assertRaises(SystemExit) as ctx:
-                    mod.main([str(stock), str(bridge)])
-                self.assertIn("no undefined nvUvmInterface* symbols", str(ctx.exception))
-
     def test_check_compat_layout_resolves_env_overrides(self):
         mod = _load("tools/check_compat_layout.py", "check_compat_layout")
         with tempfile.TemporaryDirectory() as td:

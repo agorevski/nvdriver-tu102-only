@@ -21,7 +21,7 @@ use nv_rs_core::uvm::va_space::{
     GpuProperties, KernelFile, Protection, QuarantineOutcome, RmUserObject, TreeHold, UnmapOutcome,
     Vma, FILE_CHANNELS, FILE_RANGES,
 };
-use nv_rs_core::uvm::{mmu_v2, mmu_v3, tools};
+use nv_rs_core::uvm::{mmu_v2, tools};
 
 unsafe extern "C" {
     fn nv_rs_uvm_dev_get(gpu_id: u32) -> *mut c_void;
@@ -320,11 +320,10 @@ struct UnmappedPages {
 /// optional 64 KiB promotion cannot consume a fallback 4 KiB leaf reservation.
 const RESERVED_BIG_LEAF_LEVEL: u8 = 5;
 
-/// Dynamically scaled 5-level GV100 sysmem GPU page-table tree (PDE3 -> PDE2 -> PDE1 -> PDE0 -> 4K PTE). In MMU format
-/// version 3 (`v3`) a PDE4 page is the root.
+/// Dynamically scaled 5-level sysmem GPU page-table tree (PDE3 -> PDE2 -> PDE1 -> PDE0 -> 4K PTE), MMU format
+/// version 2.
 struct SysmemPageTree {
     active: bool,
-    v3: bool,
     gsp_backed: bool,
     globals_mapped: bool,
     hold: TreeHold,
@@ -380,7 +379,6 @@ impl SysmemPageTree {
     const fn new() -> Self {
         Self {
             active: false,
-            v3: false,
             gsp_backed: false,
             globals_mapped: false,
             hold: TreeHold::Normal,
@@ -714,7 +712,6 @@ impl SysmemPageTree {
 
     fn init(&mut self, token: u64, gpu_id: u32, rm_space_id: u64) -> bool {
         self.dev = unsafe { nv_rs_uvm_dev_get(gpu_id) };
-        self.v3 = v3_tables(gpu_id);
         self.gpu_id = gpu_id;
         self.ga10x_leaf = ga10x_leaf(gpu_id);
         self.vid = None;
@@ -737,45 +734,28 @@ impl SysmemPageTree {
         }
     }
 
-    /// The PDE3 page for `va`: the root in version 2, and in version 3 the child of the PDE4 root that VA bit 56 picks.
-    fn pde3(&self, va: u64) -> Option<usize> {
-        if self.v3 {
-            self.find_child(0, mmu_v3::va_indices_4k(va).0)
-        } else {
-            Some(0)
-        }
+    /// The PDE3 page for `va`: the root.
+    fn pde3(&self, _va: u64) -> Option<usize> {
+        Some(0)
     }
 
     /// [`Self::pde3`], made if it is not there yet.
-    fn pde3_or_alloc(&mut self, va: u64) -> Option<usize> {
-        if self.v3 {
-            self.find_or_alloc_child(0, mmu_v3::va_indices_4k(va).0, 0)
-        } else {
-            Some(0)
-        }
+    fn pde3_or_alloc(&mut self, _va: u64) -> Option<usize> {
+        Some(0)
     }
 
-    /// [`mmu_v2::dir_child_slots`], with the 512 entries a version 3 PDE3 has. The PDE4 root is made as level 0 too.
+    /// [`mmu_v2::dir_child_slots`].
     fn child_slots(&self, level: u8) -> usize {
-        if self.v3 && level == 0 {
-            512
-        } else {
-            mmu_v2::dir_child_slots(level)
-        }
+        mmu_v2::dir_child_slots(level)
     }
 
-    /// `(pde3, pde2, pde1, pde0, pte4k)`: PDE3 has 4 entries in version 2 and 512 in version 3.
+    /// `(pde3, pde2, pde1, pde0, pte4k)`: PDE3 has 4 entries in version 2.
     fn indices(&self, va: u64) -> (u16, u16, u16, u16, u16) {
-        let (_, i3, i2, i1, i0, ip) = mmu_v3::va_indices_4k(va);
-        (if self.v3 { i3 } else { i3 & 3 }, i2, i1, i0, ip)
+        mmu_v2::va_indices_4k(va)
     }
 
     fn pde(&self, phys: u64, vid: bool) -> u64 {
-        if self.v3 {
-            mmu_v3::make_single_pde(Some((phys, vid)), false)
-        } else {
-            mmu_v2::make_single_pde(phys, vid)
-        }
+        mmu_v2::make_single_pde(phys, vid)
     }
 
     /// Frees one table's DMA/vidmem page and child, 64 KiB child and pending arrays.
@@ -803,11 +783,7 @@ impl SysmemPageTree {
     }
 
     fn pde_big(&self, phys: u64, is_video: bool) -> u64 {
-        if self.v3 {
-            mmu_v3::make_dual_pde(Some((phys, is_video)), None, false)[0]
-        } else {
-            mmu_v2::make_dual_pde_big(phys, is_video)
-        }
+        mmu_v2::make_dual_pde_big(phys, is_video)
     }
 
     fn destroy(&mut self, pools: &mut SemaphorePoolTable) {
@@ -1216,8 +1192,7 @@ impl SysmemPageTree {
     /// If PDE0 `(p0, i0)` has a valid 64 KiB PTE covering `va`, splits it into `16` 4 KiB PTEs in
     /// `small_pt` (zeroing `va`'s slot when `zero_target` is set) using stock's mandatory two-phase
     /// barrier (`580.178.04 uvm_va_block.c:7191-7268`, `620.73.04 uvm_va_block.c:6991-7070`):
-    /// 1. Write `unmapped_pte_64k(v3)` (`0x18` `NO_VALID_4KB_PAGE` on V3 Hopper/Blackwell; `0x20`
-    ///    `PRIVILEGE` on V2 Pascal–Ada) to `big_pt[big_idx]` and complete a GPU TLB invalidate so
+    /// 1. Write `UNMAPPED_PTE_64K` (`0x20` `PRIVILEGE`) to `big_pt[big_idx]` and complete a GPU TLB invalidate so
     ///    the TLB never caches both the 64 KiB and 4 KiB translations for the same VA.
     /// 2. Write the `16` 4 KiB PTEs into `small_pt` and clear `big_pt[big_idx]` to `0` (`INVALID`).
     ///
@@ -1247,7 +1222,7 @@ impl SysmemPageTree {
             return false;
         };
         // Phase 1: block 4 KiB fallback with unmapped_pte and evict cached 64 KiB TLB entries.
-        if !self.write64(big_pt, big_idx * 8, mmu_v2::unmapped_pte_64k(self.v3)) {
+        if !self.write64(big_pt, big_idx * 8, mmu_v2::UNMAPPED_PTE_64K) {
             SplitTlb::end(locked);
             return false;
         }
@@ -1269,7 +1244,7 @@ impl SysmemPageTree {
             let pte_4k = if zero_target && sub == target_sub {
                 0
             } else {
-                mmu_v2::split_64k_pte(pte_64k, sub, self.v3)
+                mmu_v2::split_64k_pte(pte_64k, sub)
             };
             wrote_all &= self.write64(small_pt, ((chunk_base_ip + sub) as u32) * 8, pte_4k);
         }
@@ -1453,7 +1428,7 @@ impl SysmemPageTree {
             return HugeMapResult::HasSubtable;
         }
         #[cfg(not(nv_rs_edu_guest))]
-        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte, self.v3) } else { pte };
+        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte) } else { pte };
         let mut entry = Pde0Slot::new(self, p0, i0, SplitTlb::Unavailable);
         match pde0_split::write_2m(&mut entry, pte) {
             Write2m::HasTable => HugeMapResult::HasSubtable,
@@ -1503,7 +1478,7 @@ impl SysmemPageTree {
             return false;
         }
         #[cfg(not(nv_rs_edu_guest))]
-        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte, self.v3) } else { pte };
+        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte) } else { pte };
         self.write_pte_4k_in(va, pte, SplitTlb::Locked)
     }
 
@@ -1631,7 +1606,7 @@ impl SysmemPageTree {
         #[cfg(not(nv_rs_edu_guest))]
         {
             if self.ga10x_leaf {
-                crate::gsp_route::ga10x_kind(raw, self.v3)
+                crate::gsp_route::ga10x_kind(raw)
             } else {
                 raw
             }
@@ -1679,7 +1654,7 @@ impl SysmemPageTree {
     ) -> bool {
         let pte = mmu_v2::make_pte_4k_kind(phys, false, prot, cached, mmu_v2::PTE_KIND_PITCH);
         #[cfg(not(nv_rs_edu_guest))]
-        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte, self.v3) } else { pte };
+        let pte = if self.ga10x_leaf { crate::gsp_route::ga10x_kind(pte) } else { pte };
         self.write_pte_4k_in(va, pte, tlb)
     }
 
@@ -1890,11 +1865,7 @@ impl SysmemPageTree {
         let end = base.saturating_add(length - 1);
         let mut va = base & !(PAGE_2M - 1);
         loop {
-            let i4 = if self.v3 {
-                mmu_v3::va_indices_4k(va).0
-            } else {
-                0
-            };
+            let i4 = 0u16;
             let (i3, i2, i1, i0, _) = self.indices(va);
             let p3 = self.pde3(va);
             if p3.is_none() && last_l0 != Some(i4) {
@@ -2284,10 +2255,6 @@ impl<'a> Pde0Slot<'a> {
 impl Pde0Entry for Pde0Slot<'_> {
     type Table = usize;
 
-    fn v3(&self) -> bool {
-        self.tree.v3
-    }
-
     fn table(&self) -> Option<usize> {
         self.tree.find_child(self.p0, self.slot)
     }
@@ -2428,14 +2395,6 @@ fn ga10x_leaf(_gpu_id: u32) -> bool {
     false
 }
 
-#[cfg(not(nv_rs_edu_guest))]
-fn v3_tables(gpu_id: u32) -> bool {
-    crate::gsp_route::mmu_v3(gpu_id)
-}
-#[cfg(nv_rs_edu_guest)]
-fn v3_tables(_gpu_id: u32) -> bool {
-    false
-}
 
 static mut PAGE_TREES: KernelVec<SysmemPageTree> = KernelVec::new();
 static mut PT_DMA_SCRATCH: [u64; 512] = [0; 512];
@@ -2534,7 +2493,6 @@ fn map_external_sysmem_runs_into(
         });
     }
     let tpl = tree.sysmem_pte_template(prot, cached, kind);
-    let tree_v3 = tree.v3;
     let no_mem = |mapped_bytes| ExternalHostMapFailure {
         status: status::NO_MEMORY,
         stage: c"host-pte",
@@ -2564,7 +2522,7 @@ fn map_external_sysmem_runs_into(
             && big_pt.is_none()
             && mmu_v2::is_2m_contiguous_sysmem(dma_buf)
         {
-            let pte_2m = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[0], tree_v3);
+            let pte_2m = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[0]);
             // the new 2 MiB PTE maps every page, so a record of unmapped pages goes ([`pde0_split::write_2m`])
             let mut entry = Pde0Slot::new(tree, p0, i0, SplitTlb::Unavailable);
             if pde0_split::write_2m(&mut entry, pte_2m) == Write2m::Written {
@@ -2605,7 +2563,7 @@ fn map_external_sysmem_runs_into(
                 && small_pt.is_none_or(|sp| tree.small_chunk_empty(sp, cur_ip as u32));
             if can_64k {
                 let big_idx = (cur_ip >> 4) as u32;
-                let pte_64k = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[k], tree_v3);
+                let pte_64k = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[k]);
                 let promoted = if let Some(bp) = big_pt {
                     if !tree.write64(bp, big_idx * 8, pte_64k) {
                         return Err(no_mem(cur + (k as u64) * PAGE_4K));
@@ -2675,7 +2633,7 @@ fn map_external_sysmem_runs_into(
             }
             let count = (16 - (cur_ip & 0xf)).min(n - k);
             for j in 0..count {
-                dma_buf[k + j] = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[k + j], tree_v3);
+                dma_buf[k + j] = mmu_v2::sysmem_pte_from_template(tpl, dma_buf[k + j]);
             }
             if batch_start.is_none() {
                 batch_start = Some(k);
@@ -3060,7 +3018,7 @@ fn map_vram_4k_run(
             };
             #[cfg(not(nv_rs_edu_guest))]
             let pte = if tree.ga10x_leaf {
-                crate::gsp_route::ga10x_kind(raw, tree.v3)
+                crate::gsp_route::ga10x_kind(raw)
             } else {
                 raw
             };
@@ -4106,7 +4064,6 @@ impl Backend for KernelUvmBackend {
         };
         let pool = &mut table.pools.as_mut_slice()[pool_idx];
         let tpl = tree.sysmem_pte_template(protection, cached, mmu_v2::PTE_KIND_PITCH);
-        let tree_v3 = tree.v3;
         let mut cached_pt: Option<(u64, usize, u16, usize, bool)> = None;
         for index in 0..pool.pages.len() {
             let cpu = pool.pages.as_slice()[index];
@@ -4138,7 +4095,7 @@ impl Backend for KernelUvmBackend {
                     pt
                 }
             };
-            let pte = mmu_v2::sysmem_pte_from_template(tpl, dma, tree_v3);
+            let pte = mmu_v2::sysmem_pte_from_template(tpl, dma);
             if !tree.write64(pt, ip * 8, pte) {
                 return Ok(status::NO_MEMORY);
             }
@@ -7812,24 +7769,14 @@ mod tests {
         pools.pools.clear_and_free();
     }
 
-    fn expected_sysmem_pte(phys: u64, v3: bool) -> u64 {
-        if v3 {
-            mmu_v3::make_pte(
-                mmu_v3::Aperture::SystemCoherent,
-                phys,
-                Protection::ReadWriteAtomic,
-                false,
-                true,
-            )
-        } else {
-            mmu_v2::make_pte_4k_kind(
-                phys,
-                false,
-                Protection::ReadWriteAtomic,
-                false,
-                mmu_v2::PTE_KIND_GENERIC_16BX2,
-            )
-        }
+    fn expected_sysmem_pte(phys: u64) -> u64 {
+        mmu_v2::make_pte_4k_kind(
+            phys,
+            false,
+            Protection::ReadWriteAtomic,
+            false,
+            mmu_v2::PTE_KIND_GENERIC_16BX2,
+        )
     }
 
     /// `KernelUvmBackend::unmap_external`'s page-tree steps: the partial boundaries split (a 2 MiB PTE with its checked
@@ -7841,12 +7788,11 @@ mod tests {
             && tree.unmap_range(base, length)
     }
 
-    fn run_sysmem_64k_2m_and_split_case(v3: bool, gpu_id: u32) {
+    fn run_sysmem_64k_2m_and_split_case(gpu_id: u32) {
         let _tlb = TlbInvalidateGuard::completes();
         let mut pools = SemaphorePoolTable::new();
         let mut tree = SysmemPageTree::new();
         tree.active = true;
-        tree.v3 = v3;
         tree.gpu_id = gpu_id;
         tree.ga10x_leaf = ga10x_leaf(gpu_id);
         tree.owner = 1;
@@ -7877,7 +7823,7 @@ mod tests {
         let (p0, i0) = tree.pde0_of(base).unwrap();
         assert!(tree.find_child(p0, i0).is_none());
         assert!(tree.find_big_child(p0, i0).is_none());
-        assert_eq!(tree.pde0_low(p0, i0).unwrap(), expected_sysmem_pte(phys_2m, v3));
+        assert_eq!(tree.pde0_low(p0, i0).unwrap(), expected_sysmem_pte(phys_2m));
 
         // 1b. Partial 4 KiB unmap inside a 2 MiB PTE splits into 512 x 4K PTEs and preserves siblings.
         assert!(unmap_external_range(&mut tree, base + 5 * PAGE_4K, PAGE_4K));
@@ -7887,7 +7833,7 @@ mod tests {
             let expected = if page == 5 {
                 0
             } else {
-                expected_sysmem_pte(phys_2m + (page as u64) * PAGE_4K, v3)
+                expected_sysmem_pte(phys_2m + (page as u64) * PAGE_4K)
             };
             assert_eq!(tree.read64(sp_2m, (page as u32) * 8).unwrap(), expected);
         }
@@ -7924,7 +7870,7 @@ mod tests {
             let expected = if (16..32).contains(&page) {
                 0
             } else {
-                expected_sysmem_pte(phys_2m_b + (page as u64) * PAGE_4K, v3)
+                expected_sysmem_pte(phys_2m_b + (page as u64) * PAGE_4K)
             };
             assert_eq!(tree.read64(sp_b, (page as u32) * 8).unwrap(), expected);
         }
@@ -7970,15 +7916,15 @@ mod tests {
         assert_eq!(tree.pde0_low(p0_c, i0_c).unwrap(), 0);
         assert_eq!(
             tree.read64(sp_c, 6 * 8).unwrap(),
-            expected_sysmem_pte(phys_2m_c + 6 * PAGE_4K, v3)
+            expected_sysmem_pte(phys_2m_c + 6 * PAGE_4K)
         );
         assert_eq!(
             tree.read64(sp_c, 7 * 8).unwrap(),
-            expected_sysmem_pte(replacement_phys, v3)
+            expected_sysmem_pte(replacement_phys)
         );
         assert_eq!(
             tree.read64(sp_c, 8 * 8).unwrap(),
-            expected_sysmem_pte(phys_2m_c + 8 * PAGE_4K, v3)
+            expected_sysmem_pte(phys_2m_c + 8 * PAGE_4K)
         );
 
         // 2. Mixed 64 KiB contiguous chunk [0..16) + non-contiguous 4 KiB chunk [16..32) in next 2M window.
@@ -8016,12 +7962,12 @@ mod tests {
             tree.read64(p0_2, u32::from(i0_2) * 16 + 8).unwrap(),
             tree.pde(tree.pages.as_slice()[sp].phys, false)
         );
-        assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_64k, v3));
+        assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_64k));
         assert_eq!(tree.read64(bp, 8).unwrap(), 0);
         assert!(tree.small_chunk_empty(sp, 0));
         assert_eq!(
             tree.read64(sp, 16 * 8).unwrap(),
-            expected_sysmem_pte(0x6_0000_0000 + 32 * PAGE_4K, v3)
+            expected_sysmem_pte(0x6_0000_0000 + 32 * PAGE_4K)
         );
 
         // 3. Unmap one 4K page inside the 64K chunk -> splits 64K PTE into 15 4K PTEs + 0 at target!
@@ -8031,7 +7977,7 @@ mod tests {
             let expected = if sub == 3 {
                 0
             } else {
-                expected_sysmem_pte(phys_64k + (sub as u64) * PAGE_4K, v3)
+                expected_sysmem_pte(phys_64k + (sub as u64) * PAGE_4K)
             };
             assert_eq!(tree.read64(sp, (sub as u32) * 8).unwrap(), expected);
         }
@@ -8048,14 +7994,7 @@ mod tests {
 
     #[test]
     fn external_sysmem_64k_dual_pde_2m_and_split_round_trip() {
-        run_sysmem_64k_2m_and_split_case(false, 0);
-        #[cfg(not(nv_rs_edu_guest))]
-        crate::ga10x_gsp::with_test_enodev_transport(false, |gsp| {
-            crate::ga10x::with_test_control_gpu(1, gsp, || {
-                crate::ga10x::get(1).unwrap().mem.v3 = true;
-                run_sysmem_64k_2m_and_split_case(true, 1);
-            });
-        });
+        run_sysmem_64k_2m_and_split_case(0);
     }
 
     #[test]
@@ -8207,7 +8146,7 @@ mod tests {
             },
         )
         .unwrap();
-        let expected_2m = expected_sysmem_pte(phys_2m, false);
+        let expected_2m = expected_sysmem_pte(phys_2m);
 
         page_trees.push(tree);
 
@@ -8241,7 +8180,7 @@ mod tests {
                 let expected = if page == 5 {
                     0
                 } else {
-                    expected_sysmem_pte(phys_2m + (page as u64) * PAGE_4K, false)
+                    expected_sysmem_pte(phys_2m + (page as u64) * PAGE_4K)
                 };
                 assert_eq!(tree.read64(sp, (page as u32) * 8).unwrap(), expected);
             }
@@ -8279,7 +8218,7 @@ mod tests {
             },
         )
         .unwrap();
-        let expected_2m = expected_sysmem_pte(phys_2m, false);
+        let expected_2m = expected_sysmem_pte(phys_2m);
 
         page_trees.push(tree);
 
@@ -8307,10 +8246,10 @@ mod tests {
             let (p0, i0) = tree.pde0_of(base).unwrap();
             let sp = tree.find_child(p0, i0).unwrap();
             assert_eq!(tree.pde0_low(p0, i0).unwrap(), 0);
-            assert_eq!(tree.read64(sp, 0).unwrap(), expected_sysmem_pte(phys_2m, false));
+            assert_eq!(tree.read64(sp, 0).unwrap(), expected_sysmem_pte(phys_2m));
             assert_eq!(
                 tree.read64(sp, 8).unwrap(),
-                expected_sysmem_pte(phys_2m + PAGE_4K, false)
+                expected_sysmem_pte(phys_2m + PAGE_4K)
             );
             // A repeat preflight on an already-4 KiB table rewrites no PTEs.
             assert_eq!(
@@ -8330,7 +8269,7 @@ mod tests {
             assert_eq!(tree.read64(sp, 0).unwrap(), 0);
             assert_eq!(
                 tree.read64(sp, 8).unwrap(),
-                expected_sysmem_pte(phys_2m + PAGE_4K, false)
+                expected_sysmem_pte(phys_2m + PAGE_4K)
             );
         }
     }
@@ -8395,7 +8334,7 @@ mod tests {
         for i in 0..16usize {
             assert_eq!(
                 tree.read64(sp, (i as u32) * 8).unwrap(),
-                expected_sysmem_pte(phys_new + (i as u64) * PAGE_4K, false)
+                expected_sysmem_pte(phys_new + (i as u64) * PAGE_4K)
             );
         }
         tree.destroy(&mut pools);
@@ -8435,7 +8374,7 @@ mod tests {
             },
         )
         .unwrap();
-        let expected_64k = expected_sysmem_pte(phys_old, false);
+        let expected_64k = expected_sysmem_pte(phys_old);
         {
             let (p0, i0) = tree.pde0_of(base).unwrap();
             assert!(tree.find_child(p0, i0).is_none());
@@ -8521,35 +8460,17 @@ mod tests {
             for i in 0..16usize {
                 assert_eq!(
                     tree.read64(sp, (i as u32) * 8).unwrap(),
-                    expected_sysmem_pte(phys_new + (i as u64) * 2 * PAGE_4K, false)
+                    expected_sysmem_pte(phys_new + (i as u64) * 2 * PAGE_4K)
                 );
             }
         }
     }
 
     #[test]
-    fn pde_big_and_pde_honor_video_and_sysmem_apertures_v2_and_v3() {
-        let mut tree = SysmemPageTree::new();
-
-        // MMU V3 (Hopper / Blackwell GB203): exact stock dual-PDE big and single-PDE encodings
-        // (`uvm_page_tree_test.c:1775,1783`, `uvm_hopper_mmu.c:406-442`, `gmmu_walk.c:705-726`).
-        tree.v3 = true;
-        let sys_pa = 0x0009_9999_9999_9900u64;
-        let vid_pa = 0x0000_00bb_bbbb_bb00u64;
-        assert_eq!(tree.pde_big(sys_pa, false), 0x0009_9999_9999_991cu64);
-        assert_eq!(tree.pde_big(vid_pa, true), 0x0000_00bb_bbbb_bb1au64);
-        assert_eq!(
-            tree.pde(0x0009_9999_9999_9000u64, false),
-            0x0009_9999_9999_901cu64
-        );
-        assert_eq!(
-            tree.pde(0x0000_00bb_bbbb_b000u64, true),
-            0x0000_00bb_bbbb_b01au64
-        );
-
-        // MMU V2 (Volta–Ada): exact stock dual-PDE big VIDEO_MEMORY vs SYSTEM_COHERENT_MEMORY
-        // (`580.178.04 uvm_pascal_mmu.c:92-112`, `620.73.04 uvm_turing_mmu.c:91-115`).
-        tree.v3 = false;
+    fn pde_big_honors_video_and_sysmem_apertures() {
+        let tree = SysmemPageTree::new();
+        // MMU V2: exact stock dual-PDE big VIDEO_MEMORY vs SYSTEM_COHERENT_MEMORY
+        // (`580.178.04 uvm_pascal_mmu.c:92-112`).
         let pt_v2 = 0x0_7fff_f000u64;
         assert_eq!(
             tree.pde_big(pt_v2, false),
@@ -8562,11 +8483,10 @@ mod tests {
         assert_ne!(tree.pde_big(pt_v2, false), tree.pde_big(pt_v2, true));
     }
 
-    fn run_split_64k_two_phase_case(v3: bool, gpu_id: u32) {
+    fn run_split_64k_two_phase_case(gpu_id: u32) {
         let mut pools = SemaphorePoolTable::new();
         let mut tree = SysmemPageTree::new();
         tree.active = true;
-        tree.v3 = v3;
         tree.gpu_id = gpu_id;
         tree.ga10x_leaf = ga10x_leaf(gpu_id);
         tree.owner = 1;
@@ -8596,7 +8516,7 @@ mod tests {
         let (p0, i0) = tree.pde0_of(base).unwrap();
         let bp = tree.find_big_child(p0, i0).unwrap();
         let sp = tree.attach_small_table(p0, i0).unwrap();
-        let expected_64k = expected_sysmem_pte(phys_64k, v3);
+        let expected_64k = expected_sysmem_pte(phys_64k);
         assert_eq!(tree.read64(bp, 0).unwrap(), expected_64k);
         assert!(tree.small_chunk_empty(sp, 0));
 
@@ -8607,7 +8527,7 @@ mod tests {
         assert!(!tree.tlb_rollback_pending);
         assert!(!tree.is_quarantined());
 
-        // 2. Failed intermediate TLB invalidate observes unmapped_pte_64k(v3) during the flush,
+        // 2. Failed intermediate TLB invalidate observes UNMAPPED_PTE_64K during the flush,
         //    restores the valid 64 KiB PTE, leaves small_pt untouched, and latches
         //    `tlb_rollback_pending` so `ensure_ready()` blocks GPU use until a checked flush
         //    succeeds.
@@ -8631,7 +8551,7 @@ mod tests {
         assert_eq!(
             *observed.borrow(),
             vec![
-                (mmu_v2::unmapped_pte_64k(v3), 0),
+                (mmu_v2::UNMAPPED_PTE_64K, 0),
                 (expected_64k, 0),
             ]
         );
@@ -8639,7 +8559,7 @@ mod tests {
         assert!(tree.small_chunk_empty(sp, 0));
 
         // 3. Successful two-phase split: during the intermediate TLB invalidate big_pt[0] holds
-        //    unmapped_pte_64k(v3) (0x18 V3 / 0x20 V2) and small_pt[0..16] are still zero; after
+        //    UNMAPPED_PTE_64K (0x20) and small_pt[0..16] are still zero; after
         //    completion all 16 4K PTEs (0 at target sub-page 1) are populated, big_pt[0] == 0,
         //    and `tlb_rollback_pending` is cleared.
         observed.borrow_mut().clear();
@@ -8658,13 +8578,13 @@ mod tests {
         }
         assert!(!tree.tlb_rollback_pending);
         assert!(!tree.is_quarantined());
-        assert_eq!(*observed.borrow(), vec![(mmu_v2::unmapped_pte_64k(v3), 0)]);
+        assert_eq!(*observed.borrow(), vec![(mmu_v2::UNMAPPED_PTE_64K, 0)]);
         assert_eq!(tree.read64(bp, 0).unwrap(), 0);
         for sub in 0..16usize {
             let expected = if sub == 1 {
                 0
             } else {
-                expected_sysmem_pte(phys_64k + (sub as u64) * PAGE_4K, v3)
+                expected_sysmem_pte(phys_64k + (sub as u64) * PAGE_4K)
             };
             assert_eq!(tree.read64(sp, (sub as u32) * 8).unwrap(), expected);
         }
@@ -8674,24 +8594,16 @@ mod tests {
     }
 
     #[test]
-    fn split_64k_two_phase_unmapped_pte_and_tlb_invalidate_v2_and_v3() {
-        run_split_64k_two_phase_case(false, 0);
-        #[cfg(not(nv_rs_edu_guest))]
-        crate::ga10x_gsp::with_test_enodev_transport(false, |gsp| {
-            crate::ga10x::with_test_control_gpu(1, gsp, || {
-                crate::ga10x::get(1).unwrap().mem.v3 = true;
-                run_split_64k_two_phase_case(true, 1);
-            });
-        });
+    fn split_64k_two_phase_unmapped_pte_and_tlb_invalidate() {
+        run_split_64k_two_phase_case(0);
     }
 
     #[test]
     fn pt_page_video_aperture_routes_through_vid_into_pde_and_pde_big() {
         let mut pools = SemaphorePoolTable::new();
-        for v3 in [false, true] {
+        {
             let mut tree = SysmemPageTree::new();
             tree.active = true;
-            tree.v3 = v3;
             assert_eq!(tree.alloc_page(0), Some(0));
             let sys_idx = tree.alloc_page(4).unwrap();
             let vid_idx = tree.alloc_page(4).unwrap();
@@ -8704,19 +8616,11 @@ mod tests {
 
             assert_eq!(
                 tree.pde(vid_page.phys, vid_page.vid()),
-                if v3 {
-                    mmu_v3::make_single_pde(Some((vid_page.phys, true)), false)
-                } else {
-                    mmu_v2::make_single_pde(vid_page.phys, true)
-                }
+                mmu_v2::make_single_pde(vid_page.phys, true)
             );
             assert_eq!(
                 tree.pde_big(vid_page.phys, vid_page.vid()),
-                if v3 {
-                    mmu_v3::make_dual_pde(Some((vid_page.phys, true)), None, false)[0]
-                } else {
-                    mmu_v2::make_dual_pde_big(vid_page.phys, true)
-                }
+                mmu_v2::make_dual_pde_big(vid_page.phys, true)
             );
             assert_ne!(
                 tree.pde_big(vid_page.phys, vid_page.vid()),
@@ -8759,7 +8663,7 @@ mod tests {
             },
         )
         .unwrap();
-        let expected_64k = expected_sysmem_pte(phys_64k, false);
+        let expected_64k = expected_sysmem_pte(phys_64k);
         page_trees.push(tree);
 
         let mut backend = KernelUvmBackend::default();
@@ -9042,7 +8946,7 @@ mod tests {
             },
         )
         .unwrap();
-        let pte_2m = expected_sysmem_pte(phys_2m, false);
+        let pte_2m = expected_sysmem_pte(phys_2m);
         assert_eq!(tree.write_pte_2m(base_2m, pte_2m), HugeMapResult::Mapped);
         page_trees.push(tree);
 
@@ -9150,8 +9054,8 @@ mod tests {
         tree.owner = 1;
         assert_eq!(tree.alloc_page(0), Some(0));
 
-        let pte_a = expected_sysmem_pte(phys_a, false);
-        let pte_b = expected_sysmem_pte(phys_b, false);
+        let pte_a = expected_sysmem_pte(phys_a);
+        let pte_b = expected_sysmem_pte(phys_b);
         assert_eq!(tree.write_pte_2m(base_a, pte_a), HugeMapResult::Mapped);
         assert_eq!(tree.write_pte_2m(base_b, pte_b), HugeMapResult::Mapped);
         page_trees.push(tree);
@@ -9220,7 +9124,7 @@ mod tests {
                 let expected = if page == 3 {
                     0
                 } else {
-                    expected_sysmem_pte(phys_a + (page as u64) * PAGE_4K, false)
+                    expected_sysmem_pte(phys_a + (page as u64) * PAGE_4K)
                 };
                 assert_eq!(tree.read64(sp, (page as u32) * 8).unwrap(), expected);
             }
@@ -9416,7 +9320,7 @@ mod tests {
                 assert!(tree.find_child(p0, i0).is_none());
                 assert_eq!(tree.pages.len(), pages_before);
                 let bp = tree.find_big_child(p0, i0).unwrap();
-                assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_old, false));
+                assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_old));
             }
             assert_eq!(backend.unmap_external(TOKEN, base, PAGE_64K), Ok(status::OK));
             let tree = find_tree_mut(TOKEN).unwrap();
@@ -9441,7 +9345,7 @@ mod tests {
             assert!(tree.find_child(p0, i0).is_none());
             assert_eq!(tree.pages.len(), pages_before);
             let bp = tree.find_big_child(p0, i0).unwrap();
-            assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_new, false));
+            assert_eq!(tree.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_new));
         }
 
         // 2. Partial 4 KiB replacement inside the 64 KiB window STILL reserves the small table
@@ -9653,12 +9557,12 @@ mod tests {
         // skips window 3 while advancing the single forward scatter cursor across all 4 segments.
         for win in [0u64, 1, 2, 4] {
             let va = base + win * PAGE_2M;
-            let pte = expected_sysmem_pte(0x9_0000_0000 + win * PAGE_2M, false);
+            let pte = expected_sysmem_pte(0x9_0000_0000 + win * PAGE_2M);
             assert_eq!(tree.write_pte_2m(va, pte), HugeMapResult::Mapped);
         }
         assert!(tree.write_pte_4k(
             base + 3 * PAGE_2M,
-            expected_sysmem_pte(0x9_0060_0000, false)
+            expected_sysmem_pte(0x9_0060_0000)
         ));
         let pages_before = tree.pages.len();
         page_trees.push(tree);
@@ -9927,7 +9831,7 @@ mod tests {
         const TOKEN_B: u64 = 0xfeed_000b;
         let span_base = 0x3fe0_0000u64;
         let hole_va = 0x4000_0000u64;
-        let old_pte_a = expected_sysmem_pte(0x8_0000_0000, false);
+        let old_pte_a = expected_sysmem_pte(0x8_0000_0000);
 
         let mut tree_a = SysmemPageTree::new();
         tree_a.active = true;
@@ -10071,7 +9975,7 @@ mod tests {
             assert_eq!(tree_b.reserved_page_count(), 0);
             assert!(tree_b.find_child(p0, i0).is_none());
             let bp = tree_b.find_big_child(p0, i0).unwrap();
-            assert_eq!(tree_b.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_64k, false));
+            assert_eq!(tree_b.read64(bp, 0).unwrap(), expected_sysmem_pte(phys_64k));
         }
 
         // 3. Single-GPU spanning replacement on GPU A across [0x3fe0_0000, 0x4020_0000): window 0
@@ -10211,7 +10115,7 @@ mod tests {
             assert!(tree_b.find_big_child(p0, i0).is_none());
             assert_eq!(
                 tree_b.pde0_low(p0, i0).unwrap(),
-                expected_sysmem_pte(phys_2m_sys, false)
+                expected_sysmem_pte(phys_2m_sys)
             );
             // The unused fallback 4 KiB leaf reservation is still in `reserved_pages` until released.
             assert_eq!(tree_b.reserved_page_count(), 1);
@@ -10251,7 +10155,7 @@ mod tests {
             for i in 0..512usize {
                 assert_eq!(
                     tree_b.read64(sp, (i as u32) * 8).unwrap(),
-                    expected_sysmem_pte(0xa_0000_0000u64 + (i as u64) * 2 * PAGE_4K, false)
+                    expected_sysmem_pte(0xa_0000_0000u64 + (i as u64) * 2 * PAGE_4K)
                 );
             }
         }
@@ -10328,18 +10232,18 @@ mod tests {
             let sp_1 = tree_b.find_child(p0_1, i0_1).unwrap();
             assert_eq!(
                 tree_b.read64(sp_1, 0).unwrap(),
-                expected_sysmem_pte(0xb_0000_0000u64, false)
+                expected_sysmem_pte(0xb_0000_0000u64)
             );
             let (p0_2, i0_2) = tree_b.pde0_of(va_two_win + PAGE_2M).unwrap();
             assert!(tree_b.find_child(p0_2, i0_2).is_none());
             let bp_2 = tree_b.find_big_child(p0_2, i0_2).unwrap();
             assert_eq!(
                 tree_b.read64(bp_2, 0).unwrap(),
-                expected_sysmem_pte(0xc_0000_0000u64, false)
+                expected_sysmem_pte(0xc_0000_0000u64)
             );
             assert_eq!(
                 tree_b.read64(bp_2, 31 * 8).unwrap(),
-                expected_sysmem_pte(0xc_0000_0000u64 + 31 * 2 * PAGE_64K, false)
+                expected_sysmem_pte(0xc_0000_0000u64 + 31 * 2 * PAGE_64K)
             );
         }
     }
@@ -10362,7 +10266,7 @@ mod tests {
             for w in 0..3u64 {
                 let va = dir_base + w * PAGE_2M;
                 assert!(
-                    tree.write_pte_4k(va, expected_sysmem_pte(0x5_0000_0000 + w * PAGE_4K, false))
+                    tree.write_pte_4k(va, expected_sysmem_pte(0x5_0000_0000 + w * PAGE_4K))
                 );
             }
             assert_eq!(tree.pages.len(), 7);
@@ -10420,11 +10324,11 @@ mod tests {
             let sp = tree_oom.find_child(p0, i0).unwrap();
             assert_eq!(
                 tree_oom.read64(sp, 0).unwrap(),
-                expected_sysmem_pte(0x7_0000_0000, false)
+                expected_sysmem_pte(0x7_0000_0000)
             );
             assert_eq!(
                 tree_oom.read64(sp, 16 * 8).unwrap(),
-                expected_sysmem_pte(0x7_0010_0000, false)
+                expected_sysmem_pte(0x7_0010_0000)
             );
         }
         tree_oom.destroy(&mut pools);
@@ -10457,11 +10361,11 @@ mod tests {
             let sp = tree_grow.find_child(p0, i0).unwrap();
             assert_eq!(
                 tree_grow.read64(bp, 0).unwrap(),
-                expected_sysmem_pte(0x7_0000_0000, false)
+                expected_sysmem_pte(0x7_0000_0000)
             );
             assert_eq!(
                 tree_grow.read64(sp, 16 * 8).unwrap(),
-                expected_sysmem_pte(0x7_0010_0000, false)
+                expected_sysmem_pte(0x7_0010_0000)
             );
         }
         tree_grow.destroy(&mut pools);

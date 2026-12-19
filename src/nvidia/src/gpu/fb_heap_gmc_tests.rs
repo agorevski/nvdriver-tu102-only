@@ -163,7 +163,7 @@ fn r580_rtx5070_ti_pma_total_matches_stock() {
     // A 512 MiB BAR1 can fit the internal pool below the client heap.
     let mib = 1 << 20;
     let (bar1_usable, bar1_pt_bytes) =
-        bar1_usable_and_pt_bytes(512 * mib, 16 * 1024 * mib, true).unwrap();
+        bar1_usable_and_pt_bytes(512 * mib, 16 * 1024 * mib).unwrap();
     let bottom = plan_internal_vram_split(InternalVramSpec {
         heap_base: 0x30_0000,
         heap_limit: 0x3_e5f1_ffff,

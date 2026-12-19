@@ -127,15 +127,6 @@ class FirmwareDiagnosticsTests(unittest.TestCase):
         self.assertIn("nvidia/615.71.09/ucodes_ga10x.bin (missing)", result.stdout)
         self.assertNotIn("gsp_ga10x.bin (missing)", result.stdout)
 
-    def test_cold_boot_ucode(self):
-        ucode = ["nvidia/ad102/gsp/" + n for n in ("bootloader-580.bin.zst", "booter_load-580.bin",
-                                                     "booter_unload-580.bin")]
-        result = self.run_checks(ucode, 'nv_rs_boot_ucode_ok 0.0.0-x 0000:01:00.0 580.178.04 /repo "testing"')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("bootloader-580.bin (only compressed", result.stderr)
-        self.assertIn("scrubber-580.bin (missing)", result.stderr)
-        self.assertNotIn("booter_load-580.bin", result.stderr.split("cold-boot ucode", 1)[1].splitlines()[0])
-
 
 class EntryFirmwarePathTests(unittest.TestCase):
     def path(self, text, override=None):

@@ -20,16 +20,13 @@ const E2BIG: i32 = -7;
 const EINVAL: i32 = -22;
 const EOPNOTSUPP: i32 = -95;
 const ETIMEDOUT: i32 = -110;
-#[derive(Clone, Copy)]
-enum Abi { R580 }
-const RPC_ABI: Abi = Abi::R580;
 
 mod le {
     @LE_GET@
 }
 
 mod fw {
-    use super::{Abi, GSP_PAGE};
+    use super::GSP_PAGE;
     pub enum Error { Unsupported, NotFound, BadLayout, Truncated }
     pub type Result<T> = core::result::Result<T, Error>;
     const MSGQ_TX_HEADER_BYTES: u64 = 0x20;
@@ -41,12 +38,10 @@ mod fw {
     @QUEUES@
     @IMPL_QUEUES@
 
-    pub fn max_rpc_payload(_: Abi) -> usize {
-        MAX_ELEMENT_BYTES - ELEMENT_HEADER_BYTES - RPC_HEADER_BYTES
-    }
+    pub const MAX_RPC_PAYLOAD: usize = MAX_ELEMENT_BYTES - ELEMENT_HEADER_BYTES - RPC_HEADER_BYTES;
 
-    pub fn frame_element_abi(buf: &mut [u8], function: u32, payload: &[u8],
-                             rpc_seq: u32, elem_seq: u32, _: Abi) -> Result<usize> {
+    pub fn frame_request(buf: &mut [u8], function: u32, payload: &[u8],
+                         rpc_seq: u32, elem_seq: u32) -> Result<usize> {
         buf.fill(0);
         let start = ELEMENT_HEADER_BYTES + RPC_HEADER_BYTES;
         buf[start..start + payload.len()].copy_from_slice(payload);
@@ -196,7 +191,7 @@ fn wrapped_two_page_element_advances_once() {
 #[test]
 fn oversize_payload_keeps_cmdq_seq() {
     let mut g = G::new();
-    let payload = vec![0; fw::max_rpc_payload(RPC_ABI) + 1];
+    let payload = vec![0; fw::MAX_RPC_PAYLOAD + 1];
     assert_eq!(g.push(1, &payload, 0), Err(E2BIG));
     g.assert_publication(0, 0);
     assert_eq!(g.cmdq_seq, 7);
