@@ -87,8 +87,9 @@ pub(crate) mod set {
 /// Little-endian accessors that index the slice directly, so an offset past the end panics
 /// (a `UD2` in the kernel build) exactly like the open-coded `bytes[off]` reads they replace.
 /// Use these where the caller has already sized the buffer and a short one is a driver bug;
-/// use the zero-fill readers above for untrusted data. The copy and zero loops go byte by byte
-/// through `black_box` so the kernel object never calls `memcpy`/`memset`.
+/// use the zero-fill readers above for untrusted data. The copy, zero and compare loops go eight
+/// bytes (then one byte) per step through `black_box` so the kernel object never calls
+/// `memcpy`/`memset`/`memcmp`.
 pub mod idx {
     /// Read a `u16` at `off`.
     #[inline]
@@ -157,30 +158,40 @@ pub mod idx {
         bytes[off + 3] = core::hint::black_box(b[3]);
     }
 
-    /// Byte-wise equality of `a` and `b` (lengths included), through `black_box` so the loop
-    /// never becomes a `memcmp`/`bcmp` call.
+    /// Equality of `a` and `b` (lengths included), eight bytes per step then byte by byte, each
+    /// step through `black_box` so the loop never becomes a `memcmp`/`bcmp` call.
     pub fn eq(a: &[u8], b: &[u8]) -> bool {
         if a.len() != b.len() {
             return false;
         }
-        let mut i = 0;
-        while i < a.len() {
-            if core::hint::black_box(a[i]) != b[i] {
+        let (aw, at) = a.as_chunks::<8>();
+        let (bw, bt) = b.as_chunks::<8>();
+        for (x, y) in aw.iter().zip(bw) {
+            if core::hint::black_box(u64::from_ne_bytes(*x)) != u64::from_ne_bytes(*y) {
                 return false;
             }
-            i += 1;
+        }
+        for (x, y) in at.iter().zip(bt) {
+            if core::hint::black_box(*x) != *y {
+                return false;
+            }
         }
         true
     }
 
-    /// Copy `min(dst.len(), src.len())` bytes from the start of `src` to the start of `dst`.
+    /// Copy `min(dst.len(), src.len())` bytes from the start of `src` to the start of `dst`,
+    /// eight bytes per step then byte by byte, each step through `black_box` so the loop never
+    /// becomes a `memcpy` call.
     #[inline]
     pub fn copy(dst: &mut [u8], src: &[u8]) {
         let n = dst.len().min(src.len());
-        let mut i = 0usize;
-        while i < n {
-            dst[i] = core::hint::black_box(src[i]);
-            i += 1;
+        let (dw, dt) = dst[..n].as_chunks_mut::<8>();
+        let (sw, st) = src[..n].as_chunks::<8>();
+        for (d, s) in dw.iter_mut().zip(sw) {
+            *d = core::hint::black_box(u64::from_ne_bytes(*s)).to_ne_bytes();
+        }
+        for (d, s) in dt.iter_mut().zip(st) {
+            *d = core::hint::black_box(*s);
         }
     }
 
@@ -205,13 +216,16 @@ pub mod idx {
         }
     }
 
-    /// Zero every byte of `dst`.
+    /// Zero every byte of `dst`, eight bytes per step then byte by byte, each step through
+    /// `black_box` so the loop never becomes a `memset` call.
     #[inline]
     pub fn zero(dst: &mut [u8]) {
-        let mut i = 0usize;
-        while i < dst.len() {
-            dst[i] = core::hint::black_box(0);
-            i += 1;
+        let (dw, dt) = dst.as_chunks_mut::<8>();
+        for d in dw {
+            *d = core::hint::black_box(0u64).to_ne_bytes();
+        }
+        for d in dt {
+            *d = core::hint::black_box(0);
         }
     }
 }
@@ -234,5 +248,68 @@ mod tests {
 
         idx::copy_within(&mut buf, 8, 0, 8);
         assert_eq!(buf, [0, 1, 2, 3, 4, 3, 4, 7]);
+    }
+
+    const LENS: [usize; 8] = [0, 1, 7, 8, 9, 15, 16, 17];
+
+    fn pattern(len: usize, seed: u8) -> [u8; 40] {
+        let mut b = [0u8; 40];
+        for (i, v) in b.iter_mut().enumerate().take(len + 3) {
+            *v = seed.wrapping_add(i as u8).wrapping_mul(31) | 1;
+        }
+        b
+    }
+
+    #[test]
+    fn copy_word_and_tail_lengths_at_unaligned_offsets() {
+        for &len in &LENS {
+            for off in 0..3 {
+                let src = pattern(len, 7);
+                let mut dst = [0xAAu8; 40];
+                idx::copy(&mut dst[off..off + len], &src[1..1 + len]);
+                assert_eq!(&dst[off..off + len], &src[1..1 + len]);
+                assert!(dst[..off].iter().all(|&b| b == 0xAA));
+                assert!(dst[off + len..].iter().all(|&b| b == 0xAA));
+
+                // Shorter source: only `min` bytes move.
+                let mut dst = [0xAAu8; 40];
+                idx::copy(&mut dst[off..off + len + 2], &src[1..1 + len]);
+                assert_eq!(&dst[off..off + len], &src[1..1 + len]);
+                assert!(dst[off + len..].iter().all(|&b| b == 0xAA));
+            }
+        }
+    }
+
+    #[test]
+    fn zero_word_and_tail_lengths_at_unaligned_offsets() {
+        for &len in &LENS {
+            for off in 0..3 {
+                let mut dst = [0x5Au8; 40];
+                idx::zero(&mut dst[off..off + len]);
+                assert!(dst[off..off + len].iter().all(|&b| b == 0));
+                assert!(dst[..off].iter().all(|&b| b == 0x5A));
+                assert!(dst[off + len..].iter().all(|&b| b == 0x5A));
+            }
+        }
+    }
+
+    #[test]
+    fn eq_word_and_tail_lengths_at_unaligned_offsets() {
+        for &len in &LENS {
+            for off in 0..3 {
+                let a = pattern(len, 3);
+                let mut b = [0u8; 40];
+                b[off..off + len].copy_from_slice(&a[1..1 + len]);
+                assert!(idx::eq(&a[1..1 + len], &b[off..off + len]));
+                if len > 0 {
+                    assert!(!idx::eq(&a[1..1 + len], &b[off..off + len - 1]));
+                }
+                for flip in 0..len {
+                    let mut c = b;
+                    c[off + flip] ^= 0x80;
+                    assert!(!idx::eq(&a[1..1 + len], &c[off..off + len]));
+                }
+            }
+        }
     }
 }
