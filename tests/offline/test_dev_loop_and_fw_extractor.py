@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Offline tests for development scripts and the GV100 firmware extractor."""
+"""Offline tests for the development scripts."""
 from __future__ import annotations
 
-import importlib.util
 import os
 from pathlib import Path
 import re
 import shutil
-import stat
 import subprocess
-import sys
 import tempfile
 import unittest
-from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 BIND_HOST_PATHS = re.compile(r"/run/\.containerenv|/\.dockerenv|/(?:dev|sys|proc)/")
@@ -27,9 +23,6 @@ def sandboxed_bind_script(root: Path) -> str:
     """
     source = (REPO / "tools/bind_dev_nodes.sh").read_text()
     return BIND_HOST_PATHS.sub(lambda m: f"{root}{m.group(0)}", source)
-
-
-STOCK_OBJ = Path("/usr/src/nvidia-580.178.04/nvidia/nv-kernel.o_binary")
 
 
 class TestDevLoopScripts(unittest.TestCase):
@@ -892,142 +885,6 @@ class TestSelectedDeviceAliases(unittest.TestCase):
         proc, calls = self.exercise(["--bind"], modeset_entry="stock")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertFalse(any(line.endswith("/dev/nvidia-modeset") for line in calls), calls)
-
-
-class TestExtractGv100Firmware(unittest.TestCase):
-    def test_all_rejects_conflicting_pack_and_manifest_paths_before_writing(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            for out, manifest in (("gp104-runtime.fw", "gv100.json"),
-                                  ("custom.fw", "gp100.fw"), ("custom.fw", "custom.fw")):
-                with self.subTest(out=out, manifest=manifest):
-                    pack = root / out
-                    pack.write_bytes(b"existing pack")
-                    proc = subprocess.run(
-                        [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                         "--family", "all", "--out", str(pack), "--manifest", str(root / manifest),
-                         "--rm-object", str(root / "missing-object")],
-                        capture_output=True, text=True,
-                    )
-                    self.assertNotEqual(proc.returncode, 0)
-                    self.assertIn("output path conflict", proc.stderr)
-                    self.assertEqual(pack.read_bytes(), b"existing pack")
-                    self.assertEqual(list(root.iterdir()), [pack])
-                    pack.unlink()
-
-    def test_all_rejects_implied_output_alias_of_rm_source(self):
-        for alias in ("direct", "symlink", "hardlink", "directory-symlink"):
-            with self.subTest(alias=alias), tempfile.TemporaryDirectory() as td:
-                root = Path(td)
-                implied = root / "gp104-runtime.fw"
-                source = implied if alias == "direct" else root / "rm-object"
-                source.write_bytes(b"source")
-                if alias == "symlink":
-                    implied.symlink_to(source)
-                if alias == "hardlink":
-                    implied.hardlink_to(source)
-                if alias == "directory-symlink":
-                    directory = root / "inputs"
-                    directory.mkdir()
-                    implied.symlink_to(directory, target_is_directory=True)
-                    (directory / "rm").symlink_to(source)
-                    source = implied / "rm"
-                before = set(root.iterdir())
-                proc = subprocess.run(
-                    [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                     "--family", "all", "--out", str(root / "gv100.fw"),
-                     "--manifest", str(root / "manifest.json"), "--rm-object", str(source)],
-                    capture_output=True, text=True,
-                )
-                self.assertNotEqual(proc.returncode, 0)
-                self.assertIn("output path conflict", proc.stderr)
-                self.assertEqual(set(root.iterdir()), before)
-                self.assertEqual(source.read_bytes(), b"source")
-
-    def test_atomic_write_sets_readable_mode_and_preserves_existing_metadata(self):
-        spec = importlib.util.spec_from_file_location(
-            "extract_gv100_firmware", REPO / "tools/extract_gv100_firmware.py"
-        )
-        assert spec is not None and spec.loader is not None
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        with tempfile.TemporaryDirectory() as td:
-            p = Path(td) / "manifest.json"
-            mod._atomic_write_bytes(p, b"first\n")
-            self.assertEqual(p.read_bytes(), b"first\n")
-            self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o644)
-
-            p.chmod(0o640)
-            st_before = p.stat()
-            with mock.patch.object(mod.os, "chown", wraps=mod.os.chown) as chown_mock:
-                mod._atomic_write_bytes(p, b"second\n")
-            self.assertEqual(p.read_bytes(), b"second\n")
-            self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o640)
-            chown_mock.assert_called_once()
-            self.assertEqual(chown_mock.call_args.args[1:], (st_before.st_uid, st_before.st_gid))
-
-    def test_missing_rm_object_gives_clean_error(self):
-        proc = subprocess.run(
-            [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-             "--rm-object", "/nonexistent/nv-kernel.o_binary"],
-            capture_output=True,
-            text=True,
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("kernel object not found", proc.stderr)
-        self.assertNotIn("Traceback", proc.stderr)
-
-    def test_legacy_family_check_mode_does_not_write_and_detects_staleness(self):
-        if not STOCK_OBJ.is_file():
-            self.skipTest("580.178.04 nv-kernel.o_binary not present on host")
-        with tempfile.TemporaryDirectory() as td:
-            out_gv = Path(td) / "gv100.fw"
-            out_gm = Path(td) / "gm20x.fw"
-            manifest = Path(td) / "gv100.json"
-
-            # --check on missing gm20x.fw must fail and NOT create gm20x.fw
-            proc = subprocess.run(
-                [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                 "--rm-object", str(STOCK_OBJ), "--family", "gm20x",
-                 "--out", str(out_gv), "--manifest", str(manifest), "--check"],
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(proc.returncode, 0)
-            self.assertFalse(out_gm.exists(), "--check must never write gm20x.fw")
-
-            # Extract gm20x.fw, then --check must pass
-            proc = subprocess.run(
-                [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                 "--rm-object", str(STOCK_OBJ), "--family", "gm20x",
-                 "--out", str(out_gv), "--manifest", str(manifest)],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertTrue(out_gm.is_file())
-
-            proc = subprocess.run(
-                [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                 "--rm-object", str(STOCK_OBJ), "--family", "gm20x",
-                 "--out", str(out_gv), "--manifest", str(manifest), "--check"],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-
-            # Corrupt one byte -> --check must fail
-            data = bytearray(out_gm.read_bytes())
-            data[-1] ^= 0xff
-            out_gm.write_bytes(bytes(data))
-            proc = subprocess.run(
-                [sys.executable, str(REPO / "tools/extract_gv100_firmware.py"),
-                 "--rm-object", str(STOCK_OBJ), "--family", "gm20x",
-                 "--out", str(out_gv), "--manifest", str(manifest), "--check"],
-                capture_output=True,
-                text=True,
-            )
-            self.assertNotEqual(proc.returncode, 0)
 
 
 if __name__ == "__main__":

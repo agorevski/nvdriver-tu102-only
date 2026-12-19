@@ -157,8 +157,7 @@ This builds and installs the modules and boot configuration without unbinding GP
 |---|---|---|
 | `AUTOLOAD=0` | `AUTOLOAD=0 ./install.sh` | Live trial, not boot staging: with `CONFIGURE_MODPROBE=1`, remove installer-managed autoload and stock-driver blocks. The live install still attempts to unload stock unless `UNLOAD_STOCK=0`, which also defaults `AUTOLOAD` to `0`. |
 | `BUILD_BRIDGES=0` | `BUILD_BRIDGES=0 ./install.sh` | Skip building the stock `nvidia-uvm.ko` / `nvidia-modeset.ko` bridge modules (use `nvidia_rs.ko`'s built-in UVM instead — useful if stock kernel modules aren't installed or have a different ABI). |
-| `SKIP_VOLTA_FOREVER=1` | `SKIP_VOLTA_FOREVER=1 ./install.sh` | Skip automatic `volta-forever` installation on Volta (V100) GPUs. |
-| `MODPROBE_ARGS=...` | `MODPROBE_ARGS="pci_target=* runtime_engines=1 v100_hbm_ndiv=0" ./install.sh` | Pass options to the immediate `modprobe nvidia_rs` load. With the default `CONFIGURE_MODPROBE=1`, the installer also saves them in `/etc/modprobe.d/nvdriver.conf`. Set `CONFIGURE_MODPROBE=0` to leave modprobe configuration untouched. If the initramfs includes the configuration, rebuild it before rebooting (Step 5). |
+| `MODPROBE_ARGS=...` | `MODPROBE_ARGS="pci_target=* runtime_engines=1 driver_version=580.196.07 gsp_abi=580" ./install.sh` | Pass options to the immediate `modprobe nvidia_rs` load. With the default `CONFIGURE_MODPROBE=1`, the installer also saves them in `/etc/modprobe.d/nvdriver.conf`. Set `CONFIGURE_MODPROBE=0` to leave modprobe configuration untouched. If the initramfs includes the configuration, rebuild it before rebooting (Step 5). |
 | `LLVM=1` | `LLVM=1 make modules` | Required if your distro kernel (such as some Arch/CachyOS kernels) was built with Clang/LLVM. |
 
 Concurrent installs serialize their configuration writes through `/run/lock/nvdriver-policy.lock`; if an install was killed mid-way, remove that directory before the next run.
@@ -219,28 +218,13 @@ For quick non-persistent testing, load `kernel-open/nvidia_rs.ko` interactively 
 
 Because `./install.sh` assumes writable FHS paths, persist the modules on NixOS by packaging them into a derivation and adding it to `boot.extraModulePackages` and `boot.kernelModules` (required because `nvidia_rs` omits a PCI modalias table). Because Nix builds run in a network-isolated sandbox (so `rustup` cannot download toolchains at build time), add `oxalica/rust-overlay` to `nixpkgs.overlays` (e.g. via your flake's `rust-overlay` input) and supply the pinned Rust toolchain from `rust-toolchain.toml` (`1.100.0` with `x86_64-unknown-none`, or `aarch64-unknown-none` on ARM64) in `nativeBuildInputs`.
 
-For **pre-GSP GPUs (Maxwell / Pascal / Volta)**, extract the firmware packs (`gm20x.fw`, `gp100.fw`, `gp10x.fw`, `gv100.fw`) from the matching NVIDIA `580.178.04` `nv-kernel.o_binary` (which passes the script's built-in SHA-256 check). Because NixOS does not populate `/usr/src/nvidia-580.178.04/`, extract the official `580.178.04` `.run` installer (or point at your local extracted `580.178.04` tree) and pass `--rm-object`:
-
-```sh
-sh NVIDIA-Linux-x86_64-580.178.04.run --extract-only
-python3 tools/extract_gv100_firmware.py --family all \
-  --rm-object ./NVIDIA-Linux-x86_64-580.178.04/kernel/nvidia/nv-kernel.o_binary
-# Produces target/firmware/nvidia-rs/580.178.04/*.fw
-```
-
-Then expose the kernel module (and, optionally for pre-GSP GPUs only, the versioned firmware directory) in your NixOS module (`configuration.nix`):
+Then expose the kernel module in your NixOS module (`configuration.nix`). The RTX 8000 also needs the matching `580.x` `gsp_tu10x.bin` in `hardware.firmware` (see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)):
 
 ```nix
-# In your NixOS module (pass `rust-overlay` and `nvdriver-src` via `specialArgs` / flake inputs;
-# pass `nvdriver-fw` ONLY on pre-GSP Maxwell/Pascal/Volta GPUs after extracting firmware above,
-# or omit it on GSP-RM Turing+ GPUs):
-args@{ config, pkgs, lib, rust-overlay, nvdriver-src, ... }:
+# In your NixOS module (pass `rust-overlay` and `nvdriver-src` via `specialArgs` / flake inputs):
+{ config, pkgs, lib, rust-overlay, nvdriver-src, ... }:
 let
   kernel = config.boot.kernelPackages.kernel;
-  # Read optional `nvdriver-fw` from `args` (`specialArgs`) / `_module.args` rather than a
-  # formal `? null` parameter, because NixOS's `applyModuleArgs` treats declared formal
-  # arguments as required.
-  nvdriverFw = args.nvdriver-fw or config._module.args.nvdriver-fw or null;
   rustTarget = if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64-unknown-none" else "x86_64-unknown-none";
   rustToolchain = pkgs.rust-bin.stable."1.100.0".minimal.override {
     targets = [ rustTarget ];
@@ -258,17 +242,10 @@ let
       cp kernel-open/nvidia_rs*.ko $out/lib/modules/${kernel.modDirVersion}/extra/
     '';
   };
-  # Pre-GSP GPUs (Maxwell/Pascal/Volta) only; preserves nvidia-rs/580.178.04/*.fw.
-  # Lazy evaluation skips this derivation when `nvdriverFw` is null (GSP-RM hosts).
-  nvdriverFirmware = pkgs.runCommand "nvdriver-firmware" {} ''
-    mkdir -p $out/lib/firmware/nvidia-rs
-    cp -r ${nvdriverFw}/. $out/lib/firmware/nvidia-rs/
-  '';
 in {
   nixpkgs.overlays = [ rust-overlay.overlays.default ];
   boot.extraModulePackages = [ nvdriver ];
   boot.kernelModules = [ "nvidia_rs" ];
-  hardware.firmware = lib.optional (nvdriverFw != null) nvdriverFirmware;
   boot.blacklistedKernelModules = [ "nouveau" "nvidia" "nvidia_uvm" "nvidia_modeset" "nvidia_drm" ];
 }
 ```
@@ -399,14 +376,10 @@ sudo systemctl restart nvidia-cdi-refresh.service
 
 Some custom kernels (such as CachyOS or custom Gentoo kernels) disable `CONFIG_MODVERSIONS`. Update to the latest `master` (or pass `BUILD_BRIDGES=0 ./install.sh` to use `nvidia_rs.ko`'s built-in UVM).
 
-### Firmware file not found (`gv100.fw` / `gp10x.fw` / `gsp_*.bin`)
+### Firmware file not found (`gsp_tu10x.bin`)
 
-- **Pre-GSP cards (Maxwell / Pascal / Volta):** Extract the signed firmware packs from your installed 580.178.04 driver package:
-  ```sh
-  sudo python3 tools/extract_gv100_firmware.py --family all
-  sudo cp -r target/firmware/nvidia-rs /lib/firmware/
-  ```
-- **GSP-RM cards (Turing / Ampere / Ada / Hopper / Blackwell):** Ensure `/lib/firmware/nvidia/<version>/gsp_tu10x.bin` or `gsp_ga10x.bin` is installed (provided by your distro's `linux-firmware` or NVIDIA driver package).
+Ensure the matching `580.x` `gsp_tu10x.bin` is installed under `/lib/firmware/nvidia/<version>/` (from the NVIDIA
+driver package) or `/usr/lib/firmware/nvdriver/<version>/` (see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)).
 
 ### GP104 recovery after a Devinit DMA timeout
 
@@ -467,8 +440,7 @@ To remove `nvdriver` and return to your distribution's stock `nvidia` or `nouvea
 and removes installer-managed boot settings, the udev rule, services and helpers. It leaves DKMS-managed
 modules to DKMS. Live unload checks for clients with `fuser` (`psmisc` on Debian/Ubuntu); if the check can't
 run or the module is in use, it leaves the module loaded. Set `UNLOAD=0` to skip live unload and device-alias
-cleanup, or `REMOVE_FIRMWARE=1` to also delete the pre-GSP packs under `/lib/firmware/nvidia-rs`; this doesn't
-remove stock or retained GSP images.
+cleanup. It doesn't remove stock or retained GSP images.
 
 Restore or re-enable your stock driver package if needed and remove any stock blacklist you added yourself.
 Rebuild any initramfs images you may boot (on Ubuntu/Debian, `sudo update-initramfs -u -k all`; see Step 5 for

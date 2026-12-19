@@ -1,16 +1,12 @@
-"""Exercise installer configuration and pre-GSP firmware staging against fake sysfs."""
+"""Exercise installer configuration and TU102 GSP firmware staging against fake sysfs."""
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKS = ("gv100.fw", "gm20x.fw", "gp100.fw", "gp10x.fw")
-FIRMWARE = Path("nvidia-rs/580.178.04")
-STAGED = Path("target/firmware") / FIRMWARE
-RM_OBJECT = Path("nvidia-580.178.04/nvidia/nv-kernel.o_binary")
+STOCK_FIRMWARE = Path("nvidia-580.196.07/firmware")
 HOOKS = r"""
 make() { printf '%s\n' "$*" >>make.log; }
 lsmod() { :; }
@@ -55,8 +51,8 @@ sudo() {
 """
 
 
-class InstallPreGspFirmware(unittest.TestCase):
-    def exercise(self, staged, extract="1", unit_present=False, stale_autoload=False,
+class InstallScript(unittest.TestCase):
+    def exercise(self, stock_images=(), installed_images=(), unit_present=False, stale_autoload=False,
                  arguments=(), pci=(), expected_rc=0, **settings):
         with tempfile.TemporaryDirectory() as td:
             work = Path(td)
@@ -87,31 +83,17 @@ class InstallPreGspFirmware(unittest.TestCase):
                     driver = work / "sys/bus/pci/drivers" / owner
                     driver.mkdir(parents=True, exist_ok=True)
                     (dev / "driver").symlink_to(driver)
-            obj = work / "usr/src" / RM_OBJECT
-            obj.parent.mkdir(parents=True)
-            obj.touch()
-            if staged:
-                (work / STAGED).mkdir(parents=True, exist_ok=True)
-            for name in staged:
-                (work / STAGED / name).write_bytes(b"staged")
-            (work / "tools").mkdir()
-            # A no-op here: the fake PCI tree has no Ada GPU.
-            shutil.copyfile(ROOT / "tools/stage_ad102_firmware.sh", work / "tools/stage_ad102_firmware.sh")
-            (work / "tools/extract_gv100_firmware.py").write_text(f"""
-from pathlib import Path
-import sys
-
-with Path("extract-args").open("a") as log:
-    print(*sys.argv[1:], file=log)
-family = sys.argv[-1]
-stage = Path({str(STAGED)!r})
-stage.mkdir(parents=True, exist_ok=True)
-for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
-    (stage / name).write_bytes(b"extracted")
-""")
+            for name in stock_images:
+                image = work / "usr/src" / STOCK_FIRMWARE / name
+                image.parent.mkdir(parents=True, exist_ok=True)
+                image.write_bytes(b"stock " + name.encode())
+            for rel in installed_images:
+                image = work / rel
+                image.parent.mkdir(parents=True, exist_ok=True)
+                image.write_bytes(b"installed")
             env = dict(PATH="/usr/bin:/bin", BASH_ENV=str(work / "hooks.sh"), FIXTURE_ROOT=str(work),
-                       BUILD_BRIDGES="0", CONFIGURE_UDEV="0", AUTO_TUNE="0", SKIP_VOLTA_FOREVER="1",
-                       EXTRACT_FIRMWARE=extract, NVDRIVER_POLICY_LOCK=str(work / "policy.lock"),
+                       BUILD_BRIDGES="0", CONFIGURE_UDEV="0", AUTO_TUNE="0",
+                       NVDRIVER_POLICY_LOCK=str(work / "policy.lock"),
                        BIND_DEV_NODES="0", CONFIGURE_MODPROBE="0")
             env.update(settings)
             proc = subprocess.run(["/bin/bash", str(work / "install.sh"), *arguments],
@@ -131,48 +113,37 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
             etc = work / "etc"
             self.last_etc = {str(path.relative_to(etc)): path.read_text()
                              for path in etc.rglob("*") if path.is_file()}
-            args = work / "extract-args"
-            installed = {pack.name: pack.read_bytes()
-                         for pack in (work / "lib/firmware" / FIRMWARE).glob("*.fw")}
+            firmware = work / "lib/firmware"
+            installed = {str(path.relative_to(firmware)): path.read_bytes()
+                         for path in firmware.rglob("*") if path.is_file()} if firmware.exists() else {}
             config = work / "modprobe.conf"
             autoload = work / "modules-load.conf"
             loaded = work / "modprobe-args"
-            return (args.read_text().replace(str(work), "").splitlines() if args.exists() else [], installed,
+            return (installed,
                     loaded.read_text().splitlines() if loaded.exists() else [],
                     config.read_text() if config.exists() else None,
                     autoload.read_text() if autoload.exists() else None)
 
-    def assert_extracts_missing_packs(self, staged, families):
-        args, installed, _, _, _ = self.exercise(staged)
-        self.assertEqual(args, [
-            f"--rm-object /usr/src/{RM_OBJECT} --family {family}" for family in families
-        ])
-        self.assertEqual(installed, {
-            name: b"staged" if name in staged else b"extracted" for name in PACKS
-        })
+    def test_copies_only_the_tu102_gsp_image_from_the_stock_package(self):
+        installed, _, _, _ = self.exercise(stock_images=("gsp_tu10x.bin", "gsp_ga10x.bin"))
+        self.assertEqual(installed, {"nvidia/580.196.07/gsp_tu10x.bin": b"stock gsp_tu10x.bin"})
+        self.assertNotIn("gsp_tu10x.bin", self.last_proc.stderr)
 
-    def test_extracts_when_any_pack_is_missing(self):
-        for missing in PACKS:
-            with self.subTest(missing=missing):
-                self.assert_extracts_missing_packs(
-                    [name for name in PACKS if name != missing], [Path(missing).stem]
-                )
+    def test_keeps_an_installed_tu102_gsp_image(self):
+        installed, _, _, _ = self.exercise(stock_images=("gsp_tu10x.bin",),
+                                           installed_images=("lib/firmware/nvidia/580.196.07/gsp_tu10x.bin",))
+        self.assertEqual(installed, {"nvidia/580.196.07/gsp_tu10x.bin": b"installed"})
 
-    def test_extracts_maxwell_and_pascal_when_only_volta_is_staged(self):
-        self.assert_extracts_missing_packs(["gv100.fw"], ["gm20x", "gp100", "gp10x"])
-
-    def test_extracts_with_no_staging_directory(self):
-        self.assert_extracts_missing_packs([], ["all"])
-
-    def test_skips_extraction_when_all_packs_are_staged(self):
-        args, installed, _, _, _ = self.exercise(PACKS)
-        self.assertEqual(args, [])
-        self.assertEqual(installed, dict.fromkeys(PACKS, b"staged"))
-
-    def test_extraction_opt_out_still_installs_staged_packs(self):
-        args, installed, _, _, _ = self.exercise(["gv100.fw"], extract="0")
-        self.assertEqual(args, [])
-        self.assertEqual(installed, {"gv100.fw": b"staged"})
+    def test_warns_when_no_580_tu102_gsp_image_is_present(self):
+        installed, _, _, _ = self.exercise(installed_images=("lib/firmware/nvidia/620.73.04/gsp_tu10x.bin",))
+        self.assertEqual(set(installed), {"nvidia/620.73.04/gsp_tu10x.bin"})
+        self.assertIn("no 580.178.04 / 580.196.07 gsp_tu10x.bin", self.last_proc.stderr)
+        self.assertIn("only found", self.last_proc.stderr)
+        for retained in ("usr/lib/firmware/nvdriver/580.178.04/gsp_tu10x.bin",
+                         "usr/lib/firmware/nvdriver/580.196.07/gsp_tu10x.bin.zst"):
+            with self.subTest(retained=retained):
+                self.exercise(installed_images=(retained,))
+                self.assertNotIn("gsp_tu10x.bin", self.last_proc.stderr)
 
     def test_uvm_sysfs_compat_install_options(self):
         cases = (
@@ -186,8 +157,8 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         )
         for name, bind_nodes, configure_modprobe, settings, expected in cases:
             with self.subTest(name=name):
-                _, _, loaded, config, _ = self.exercise(
-                    PACKS, BIND_DEV_NODES=bind_nodes, CONFIGURE_MODPROBE=configure_modprobe, **settings,
+                _, loaded, config, _ = self.exercise(
+                    BIND_DEV_NODES=bind_nodes, CONFIGURE_MODPROBE=configure_modprobe, **settings,
                 )
                 self.assertEqual([arg for arg in loaded if arg.startswith("uvm_sysfs_compat=")], expected)
                 if configure_modprobe == "0":
@@ -199,8 +170,8 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
                     self.assertEqual(saved, [loaded])
 
     def test_standalone_autoload_and_explicit_trial(self):
-        _, _, loaded, config, autoload = self.exercise(
-            PACKS, CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1")
+        _, loaded, config, autoload = self.exercise(
+            CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1")
         self.assertIn("blacklist nvidia\n", config)
         self.assertIn("install nvidia /bin/false\n", config)
         self.assertIn("pci_target=*", loaded)
@@ -208,8 +179,8 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         self.assertEqual(autoload.splitlines(), ["nvidia_rs"])
         self.assertIn("enable nvdriver-devnodes.service", " ".join(self.last_systemctl))
 
-        _, _, _, config, autoload = self.exercise(
-            PACKS, CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1", AUTOLOAD="0")
+        _, _, config, autoload = self.exercise(
+            CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1", AUTOLOAD="0")
         self.assertIsNotNone(config)
         self.assertNotIn("blacklist", config)
         self.assertNotIn("install nvidia", config)
@@ -222,14 +193,14 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         # A rerun with BIND_DEV_NODES=0 installs nothing, but must still disable the unit
         # an earlier persistent install enabled: at boot it would wait 60 s for a control node
         # that nothing creates and then delay the services ordered after it.
-        self.exercise(PACKS, CONFIGURE_MODPROBE="1", BIND_DEV_NODES="0", unit_present=True)
+        self.exercise(CONFIGURE_MODPROBE="1", BIND_DEV_NODES="0", unit_present=True)
         self.assertIn("disable nvdriver-devnodes.service", " ".join(self.last_systemctl))
         self.assertFalse(self.last_policy_lock_left)
 
         # A host that manages module loading itself (CONFIGURE_MODPROBE=0) keeps the
         # binder: nvidia_rs still loads at boot, and only the unit creates the
         # /dev/nvidia* nodes its workloads open.
-        self.exercise(PACKS, CONFIGURE_MODPROBE="0", BIND_DEV_NODES="1")
+        self.exercise(CONFIGURE_MODPROBE="0", BIND_DEV_NODES="1")
         self.assertIn("enable nvdriver-devnodes.service", " ".join(self.last_systemctl))
         self.assertFalse(self.last_policy_lock_left)
 
@@ -238,7 +209,7 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         # nothing loading nvidia_rs, which keeps the console. The reverse order would
         # leave nvidia_rs_drm (fbdev=0) able to claim the display ahead of the stock
         # driver that trial mode is supposed to bring back.
-        self.exercise(PACKS, CONFIGURE_MODPROBE="1", BIND_DEV_NODES="0",
+        self.exercise(CONFIGURE_MODPROBE="1", BIND_DEV_NODES="0",
                       AUTOLOAD="0", stale_autoload=True)
         self.assertNotIn("modules-load.d/nvdriver.conf", self.last_etc)
         self.assertNotIn("blacklist", self.last_etc["modprobe.d/nvdriver.conf"])
@@ -248,14 +219,14 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         # An all-off rerun writes no configuration file, but the binder reconcile still
         # touches systemd state, so it has to take the same lock an opt-in install does:
         # otherwise its disable can land right after that install enabled the unit.
-        self.exercise(PACKS, unit_present=True)
+        self.exercise(unit_present=True)
         self.assertIn("disable nvdriver-devnodes.service", " ".join(self.last_systemctl))
         self.assertIn("mkdir /policy.lock", self.last_order)
         self.assertFalse(self.last_policy_lock_left)
 
     def test_boot_only_stages_policy_without_a_live_swap(self):
-        _, _, _, config, autoload = self.exercise(
-            PACKS, arguments=("--boot-only",), CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1",
+        _, _, config, autoload = self.exercise(
+            arguments=("--boot-only",), CONFIGURE_MODPROBE="1", BIND_DEV_NODES="1",
             pci=(("0000:01:00.0", "0x10de", "0x030000", "nvidia"),))
         self.assertIn("blacklist nvidia\n", config)
         self.assertIn("pci_target=*", config)
@@ -270,7 +241,7 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
         self.assertIn("running driver was not changed", self.last_proc.stdout)
 
     def test_boot_only_reports_boot_binder_setup_failure(self):
-        self.exercise(PACKS, arguments=("--boot-only",), CONFIGURE_MODPROBE="1",
+        self.exercise(arguments=("--boot-only",), CONFIGURE_MODPROBE="1",
                       BIND_DEV_NODES="1", FAIL_ENABLE="1", expected_rc=1)
         self.assertIn("could not enable nvdriver-devnodes.service", self.last_proc.stderr)
         self.assertNotIn("staged for kernel", self.last_proc.stdout)
@@ -278,7 +249,7 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
     def test_boot_only_rejects_disabled_boot_configuration(self):
         for settings in (dict(CONFIGURE_MODPROBE="0"), dict(CONFIGURE_MODPROBE="1", AUTOLOAD="0")):
             with self.subTest(settings=settings):
-                self.exercise(PACKS, arguments=("--boot-only",), expected_rc=2, **settings)
+                self.exercise(arguments=("--boot-only",), expected_rc=2, **settings)
                 self.assertEqual(self.last_sudo, [])
 
     def test_verify_requires_each_expected_gpu_to_be_present_and_owned(self):
@@ -289,14 +260,14 @@ for name in {PACKS!r} if family == "all" else (f"{{family}}.fw",):
             (unbound, "0x10de", "0x030200", None),
             (audio, "0x10de", "0x040300", "snd_hda_intel"),
         )
-        self.exercise(PACKS, arguments=("--verify",), pci=pci, expected_rc=1)
+        self.exercise(arguments=("--verify",), pci=pci, expected_rc=1)
         self.assertEqual(self.last_proc.stdout.splitlines(),
                          [f"{owned}: nvidia_rs", f"{other}: vfio-pci", f"{unbound}: unbound"])
         self.assertEqual(self.last_sudo, [])
         self.assertEqual(self.last_make, [])
-        self.exercise(PACKS, arguments=("--verify", owned), pci=pci)
+        self.exercise(arguments=("--verify", owned), pci=pci)
         self.assertEqual(self.last_proc.stdout.strip(), f"{owned}: nvidia_rs")
-        self.exercise(PACKS, arguments=("--verify", owned, missing), pci=pci, expected_rc=1)
+        self.exercise(arguments=("--verify", owned, missing), pci=pci, expected_rc=1)
         self.assertIn(f"{missing}: NVIDIA GPU not detected", self.last_proc.stderr)
 
 

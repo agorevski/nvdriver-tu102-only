@@ -74,8 +74,8 @@ MOK_PRIV=${MOK_PRIV:-/var/lib/shim-signed/mok/MOK.priv}
 MOK_DER=${MOK_DER:-/var/lib/shim-signed/mok/MOK.der}
 INSTALL_DIR=/lib/modules/$KREL/updates/nvdriver
 STANDALONE_DESKTOP=${STANDALONE_DESKTOP:-1}
-# On hosts where every NVIDIA GPU is a headless 3D controller (PCI class 0x030200,
-# e.g. Tesla V100 SXM2/PCIe) with no VGA/display controller (0x030000), default
+# On hosts where every NVIDIA GPU is a headless 3D controller (PCI class 0x030200)
+# with no VGA/display controller (0x030000), default
 # LOAD_DESKTOP_KMS=0 unless explicitly overridden so Wayland compositors running
 # on an iGPU do not bind libEGL_nvidia to a headless compute card (#994).
 if [ -z "${LOAD_DESKTOP_KMS+x}" ]; then
@@ -178,108 +178,16 @@ if [ "$BOOT_ONLY" = "1" ] && { [ "$AUTOLOAD" != "1" ] || [ "$CONFIGURE_MODPROBE"
   echo "ERROR: --boot-only requires AUTOLOAD=1 and CONFIGURE_MODPROBE=1." >&2
   exit 2
 fi
-EXTRACT_FIRMWARE=${EXTRACT_FIRMWARE:-1}
 MODPROBE_ARGS=${MODPROBE_ARGS:-"runtime_engines=1 pci_target=*"}
 # Only standalone installs reserve the stock UVM sysfs name. A supplied
 # uvm_sysfs_compat option in MODPROBE_ARGS can override the default.
 if [ "$CONFIGURE_MODPROBE" = "1" ] && [ "$BIND_DEV_NODES" = "1" ] && [ "$UNLOAD_STOCK" = "1" ]; then
   MODPROBE_ARGS="uvm_sysfs_compat=1 $MODPROBE_ARGS"
 fi
-INSTALL_VOLTA_FOREVER=${INSTALL_VOLTA_FOREVER:-auto}
-SKIP_VOLTA_FOREVER=${SKIP_VOLTA_FOREVER:-0}
-VOLTA_FOREVER_VERSION=${VOLTA_FOREVER_VERSION:-0.1.6}
-VOLTA_FOREVER_DEFAULT_VERSION=0.1.6
-VOLTA_FOREVER_DEFAULT_INSTALLER_SHA256=c71507aada55892087bce2df05621533ba9edf60cd805ac12bc0e6f55c5b52e1
 
 sb_enabled() { mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; }
 # mokutil exits non-zero when the key IS enrolled; under pipefail a plain pipeline would read as "not enrolled"
 mok_enrolled() { local out; out=$(mokutil --test-key "$MOK_DER" 2>/dev/null || true); grep -q 'is already enrolled' <<<"$out"; }
-
-has_volta_gpu() {
-  local dev vendor id
-  for dev in /sys/bus/pci/devices/*; do
-    [ -r "$dev/vendor" ] && [ -r "$dev/device" ] || continue
-    vendor=$(<"$dev/vendor")
-    [ "$vendor" = "0x10de" ] || continue
-    id=$(<"$dev/device")
-    case "${id,,}" in
-      0x1d81|0x1db1|0x1db2|0x1db3|0x1db4|0x1db5|0x1db6|0x1db7|0x1db8|0x1dba|0x1df0|0x1df2|0x1df5|0x1df6)
-        return 0
-        ;;
-    esac
-  done
-  return 1
-}
-
-install_volta_forever() {
-  if [ "$SKIP_VOLTA_FOREVER" = "1" ] || [ "$INSTALL_VOLTA_FOREVER" = "0" ]; then
-    return 0
-  fi
-  if [ "$INSTALL_VOLTA_FOREVER" = "auto" ]; then
-    if ! has_volta_gpu; then
-      return 0
-    fi
-  elif [ "$INSTALL_VOLTA_FOREVER" != "1" ]; then
-    echo "WARN: unknown INSTALL_VOLTA_FOREVER=$INSTALL_VOLTA_FOREVER (expected auto, 1, or 0); skipping volta-forever." >&2
-    return 0
-  fi
-
-  local vf_prefix vf_bin vf_url vf_script expected_sha got_sha
-  if [ "$(id -u)" = "0" ]; then
-    vf_prefix=${VF_PREFIX:-/opt/volta-forever}
-    vf_bin=${VF_BIN:-/usr/local/bin}
-  else
-    vf_prefix=${VF_PREFIX:-${XDG_DATA_HOME:-$HOME/.local/share}/volta-forever}
-    vf_bin=${VF_BIN:-$HOME/.local/bin}
-  fi
-
-  if [ -x "$vf_bin/vf" ] && [ -f "$vf_prefix/volta-forever-$VOLTA_FOREVER_VERSION-linux-x86_64/VERSION" ]; then
-    echo "== volta-forever =="
-    echo "volta-forever v$VOLTA_FOREVER_VERSION already installed at $vf_bin/vf (set SKIP_VOLTA_FOREVER=1 to skip)."
-    return 0
-  fi
-
-  echo "== volta-forever (CUDA 13 compatibility for Volta / V100) =="
-  echo "Volta GPU detected; installing pinned volta-forever v$VOLTA_FOREVER_VERSION (set SKIP_VOLTA_FOREVER=1 to opt out)."
-  vf_url="https://raw.githubusercontent.com/nbald/volta-forever/v${VOLTA_FOREVER_VERSION}/install.sh"
-  vf_script=$(mktemp "${TMPDIR:-/tmp}/nvdriver-vf-install.XXXXXX")
-
-  if command -v curl >/dev/null 2>&1; then
-    if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$vf_script" "$vf_url"; then
-      rm -f "$vf_script"
-      echo "WARN: failed to download volta-forever installer ($vf_url); skipping (nvdriver itself is installed)." >&2
-      return 0
-    fi
-  elif command -v wget >/dev/null 2>&1; then
-    if ! wget -q --https-only -O "$vf_script" "$vf_url"; then
-      rm -f "$vf_script"
-      echo "WARN: failed to download volta-forever installer ($vf_url); skipping (nvdriver itself is installed)." >&2
-      return 0
-    fi
-  else
-    rm -f "$vf_script"
-    echo "WARN: neither curl nor wget found; skipping volta-forever install." >&2
-    return 0
-  fi
-
-  expected_sha=${VOLTA_FOREVER_INSTALLER_SHA256:-}
-  if [ -z "$expected_sha" ] && [ "$VOLTA_FOREVER_VERSION" = "$VOLTA_FOREVER_DEFAULT_VERSION" ]; then
-    expected_sha=$VOLTA_FOREVER_DEFAULT_INSTALLER_SHA256
-  fi
-  if [ -n "$expected_sha" ]; then
-    got_sha=$(sha256sum "$vf_script" | awk '{print $1}')
-    if [ "$got_sha" != "$expected_sha" ]; then
-      rm -f "$vf_script"
-      echo "WARN: volta-forever installer SHA-256 mismatch (got $got_sha, expected $expected_sha); refusing to run it." >&2
-      return 0
-    fi
-  fi
-
-  if ! VF_VERSION="$VOLTA_FOREVER_VERSION" sh "$vf_script"; then
-    echo "WARN: volta-forever install did not complete; nvdriver itself is installed and verified." >&2
-  fi
-  rm -f "$vf_script"
-}
 
 echo "== build =="
 make modules
@@ -327,11 +235,6 @@ if sb_enabled; then
     sudo "$SIGN_FILE" sha256 "$MOK_PRIV" "$MOK_DER" "$ko"
     modinfo -F signer "$ko" | grep -q . || { echo "ABORT: signing $ko failed" >&2; exit 1; }
   done
-fi
-
-if [ "$EXTRACT_FIRMWARE" = "1" ]; then
-  source tools/stage_ad102_firmware.sh
-  stage_ad102_firmware /sys/bus/pci/devices /usr/src /lib/firmware "$MODPROBE_ARGS"
 fi
 
 # Two installs that select opposite AUTOLOAD modes must not interleave their
@@ -426,69 +329,30 @@ if [ "$BOOT_ONLY" = "0" ]; then
 fi
 
 echo "== install =="
-# Auto-extract packed pre-GSP firmware (GV100 / Maxwell / Pascal) from the local
-# 580.178.04 nv-kernel.o_binary when present, so first-open bring-up works out of the box.
-if [ "$EXTRACT_FIRMWARE" = "1" ] && [ -f tools/extract_gv100_firmware.py ]; then
-  pre_gsp_dir=target/firmware/nvidia-rs/580.178.04
-  pre_gsp_families=(gv100 gm20x gp100 gp10x)
-  missing_families=()
-  for family in "${pre_gsp_families[@]}"; do
-    if [ ! -f "$pre_gsp_dir/$family.fw" ]; then
-      missing_families+=("$family")
-    fi
-  done
-  if [ "${#missing_families[@]}" -eq "${#pre_gsp_families[@]}" ]; then
-    missing_families=(all)
-  fi
-  if [ "${#missing_families[@]}" -gt 0 ]; then
-    for cand in \
-      /usr/src/nvidia-srv-580.178.04/nvidia/nv-kernel.o_binary \
-      /usr/src/nvidia-580.178.04/nvidia/nv-kernel.o_binary \
-      /usr/src/nvidia*/nvidia/nv-kernel.o_binary; do
-      if [ -r "$cand" ]; then
-        for family in "${missing_families[@]}"; do
-          echo "Extracting pre-GSP firmware ($family) from $cand ..."
-          python3 tools/extract_gv100_firmware.py --rm-object "$cand" --family "$family" || \
-            echo "WARN: pre-GSP firmware extraction ($family) from $cand failed; continuing." >&2
-        done
-        break
-      fi
-    done
-  fi
-fi
-# Install any extracted ROM/firmware packs (tools/extract_gv100_firmware.py writes
-# under target/firmware) so first-open PMU/SEC2 bring-up finds them.
-if [ -d target/firmware/nvidia-rs ]; then
-  for fw in target/firmware/nvidia-rs/*/*.fw; do
-    [ -e "$fw" ] || continue
-    rel=${fw#target/firmware/}
-    sudo install -d -m 0755 "/lib/firmware/$(dirname "$rel")"
-    sudo install -m 0644 "$fw" "/lib/firmware/$rel"
-  done
-fi
-# Copy GSP firmware blobs into /lib/firmware/nvidia/<ver>/ if found under /usr/src/nvidia*
-# and not already installed.
+# Copy the TU102 GSP-RM image (gsp_tu10x.bin) into /lib/firmware/nvidia/<ver>/ if found
+# under /usr/src/nvidia* and not already installed.
 for fwdir in /usr/src/nvidia*/firmware; do
   [ -d "$fwdir" ] || continue
-  for gsp in "$fwdir"/gsp_*.bin; do
-    [ -r "$gsp" ] || continue
-    ver=$(basename "$(dirname "$fwdir")" | sed -E 's/^nvidia(-srv)?-//')
-    if [ -n "$ver" ] && [ ! -f "/lib/firmware/nvidia/$ver/$(basename "$gsp")" ]; then
-      sudo install -d -m 0755 "/lib/firmware/nvidia/$ver"
-      sudo install -m 0644 "$gsp" "/lib/firmware/nvidia/$ver/$(basename "$gsp")"
-    fi
-  done
+  gsp=$fwdir/gsp_tu10x.bin
+  [ -r "$gsp" ] || continue
+  ver=$(basename "$(dirname "$fwdir")" | sed -E 's/^nvidia(-srv)?-//')
+  if [ -n "$ver" ] && [ ! -f "/lib/firmware/nvidia/$ver/gsp_tu10x.bin" ]; then
+    sudo install -d -m 0755 "/lib/firmware/nvidia/$ver"
+    sudo install -m 0644 "$gsp" "/lib/firmware/nvidia/$ver/gsp_tu10x.bin"
+  fi
 done
 # Warn early when a host has non-580 stock GSP firmware (e.g. 595/620) but lacks the
-# 580.178.04 / 580.196.07 GSP-RM blobs required by default ga10x_gsp=1 (#501).
-if [ ! -f /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin ] && \
-   [ ! -f /lib/firmware/nvidia/580.196.07/gsp_ga10x.bin ]; then
-  other_gsp=$(ls /lib/firmware/nvidia/*/gsp_ga10x.bin 2>/dev/null | head -n 1 || true)
-  if [ -n "$other_gsp" ]; then
-    echo "WARN: /lib/firmware/nvidia/580.178.04/gsp_ga10x.bin not found (only found $other_gsp)." >&2
-    echo "      Do NOT copy a 595/620 blob into 580.178.04/; extract genuine 580.178.04 gsp_ga10x.bin" >&2
-    echo "      (or gsp_tu10x.bin for Turing/GA100) from NVIDIA-Linux-x86_64-580.178.04.run." >&2
-  fi
+# 580.178.04 / 580.196.07 gsp_tu10x.bin the RTX 8000 (TU102) needs (#501).
+tu102_gsp_found=0
+for ver in 580.178.04 580.196.07; do
+  for gsp in /lib/firmware/nvidia/$ver/gsp_tu10x.bin* /usr/lib/firmware/nvdriver/$ver/gsp_tu10x.bin*; do
+    if [ -f "$gsp" ]; then tu102_gsp_found=1; fi
+  done
+done
+if [ "$tu102_gsp_found" = "0" ]; then
+  other_gsp=$(ls /lib/firmware/nvidia/*/gsp_tu10x.bin* 2>/dev/null | head -n 1 || true)
+  echo "WARN: no 580.178.04 / 580.196.07 gsp_tu10x.bin under /lib/firmware/nvidia or /usr/lib/firmware/nvdriver${other_gsp:+ (only found $other_gsp)}." >&2
+  echo "      Do NOT copy a blob from another release; install the matching one (docs/GSP_FIRMWARE.md)." >&2
 fi
 # Detect NVIDIA userspace library version mismatch early to prevent black screens on reboot (#1473).
 detect_nv_lib_version() {
@@ -530,7 +394,7 @@ check_userspace_version_mismatch() {
   fi
   if [ -n "$cuda_ver" ] && [ -n "$glx_ver" ] && [ "$cuda_ver" != "$glx_ver" ]; then
     echo "WARN: installed NVIDIA userspace libraries disagree: libcuda=$cuda_ver vs libGLX_nvidia=$glx_ver (#1473)." >&2
-    echo "      Align both packages to the same supported version (580/615/620/621) before rebooting." >&2
+    echo "      Align both packages to the same supported 580 version before rebooting." >&2
   fi
   if [[ "$MODPROBE_ARGS" =~ driver_version=([^[:space:]]+) ]]; then
     configured_ver="${BASH_REMATCH[1]}"
@@ -538,10 +402,10 @@ check_userspace_version_mismatch() {
   for ver in "$cuda_ver" "$glx_ver"; do
     [ -n "$ver" ] || continue
     major="${ver%%.*}"
-    if [ "$major" != "580" ] && [ "$major" != "615" ] && [ "$major" != "620" ] && [ "$major" != "621" ]; then
+    if [ "$major" != "580" ]; then
       any_unsupported=1
-      echo "WARN: installed NVIDIA userspace ($ver) is outside supported nvdriver profiles (580/615/620/621, #1473)." >&2
-      echo "      Install matching 580.178.04 / 580.196.07 / 620.x userspace and pin it (e.g. apt-mark hold / pacman IgnorePkg)." >&2
+      echo "WARN: installed NVIDIA userspace ($ver) is outside the supported nvdriver profile (580, #1473)." >&2
+      echo "      Install matching 580.178.04 / 580.196.07 userspace and pin it (e.g. apt-mark hold / pacman IgnorePkg)." >&2
     elif [ -n "$configured_ver" ] && [ "$configured_ver" != "auto" ] && [ "$configured_ver" != "$ver" ]; then
       echo "WARN: installed NVIDIA userspace ($ver) does not match configured driver_version=$configured_ver (#1473)." >&2
       echo "      A version mismatch can cause a black screen on reboot. Either pass" >&2
@@ -866,4 +730,3 @@ if [ -e /etc/systemd/system/nvdriver-tune.service ] && command -v systemctl >/de
   release_policy_lock
 fi
 
-install_volta_forever

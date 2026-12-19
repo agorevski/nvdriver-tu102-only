@@ -45,13 +45,7 @@ unload. The render nodes matter because a compositor or a compute process can ho
 
 ### Extracting Firmware Blobs
 
-- **Pre-GSP (Maxwell / Pascal / Volta):** Extract the signed firmware pack from your installed `580.178.04` package into `/lib/firmware/nvidia-rs/580.178.04/` (or run `./install.sh`, which handles extraction automatically):
-  ```bash
-  python3 tools/extract_gv100_firmware.py --help
-  # Example (Volta GV100; use --family gm20x|gp100|gp10x|all for Maxwell/Pascal):
-  sudo python3 tools/extract_gv100_firmware.py --family gv100 --out /lib/firmware/nvidia-rs/580.178.04/gv100.fw
-  ```
-- **GSP-RM (Turing / Ampere / Hopper / Ada / Blackwell):** Stage the matching `580.178.04` `gsp_*.bin` under `/lib/firmware/nvidia/580.178.04/` (and extract RISC-V boot ucode if needed via `python3 tools/extract_gsp_boot_ucode.py --help`), then boot with `gsp_abi=580`.
+- **GSP-RM (TU102):** Stage the matching `580.x` `gsp_tu10x.bin` under `/lib/firmware/nvidia/<version>/` (or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)), then boot with `gsp_abi=580`.
 
 ---
 

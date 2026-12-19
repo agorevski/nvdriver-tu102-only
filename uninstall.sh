@@ -2,14 +2,12 @@
 # Undo ./install.sh: unload nvdriver, remove its modules and the host configuration it
 # wrote (modprobe.d, modules-load.d, udev rule, /dev/nvidia* bind-mount service, CDI patch).
 #
-# Left in place: /lib/firmware/nvidia/<ver>/gsp_*.bin (install.sh only copies those when
-# missing, so they may belong to a stock driver package) and volta-forever (it has its own
-# uninstaller). Set REMOVE_FIRMWARE=1 to also remove the extracted packs under
-# /lib/firmware/nvidia-rs. Set UNLOAD=0 to leave the running modules loaded until the next boot.
+# Left in place: /lib/firmware/nvidia/<ver>/gsp_tu10x.bin (install.sh only copies it when
+# missing, so it may belong to a stock driver package). Set UNLOAD=0 to leave the running
+# modules loaded until the next boot.
 set -euo pipefail
 
 UNLOAD=${UNLOAD:-1}
-REMOVE_FIRMWARE=${REMOVE_FIRMWARE:-0}
 
 have_systemd() { command -v systemctl >/dev/null 2>&1; }
 
@@ -278,11 +276,6 @@ if have_systemd; then
 fi
 if command -v udevadm >/dev/null 2>&1; then
   sudo udevadm control --reload-rules 2>/dev/null || true
-fi
-
-if [ "$REMOVE_FIRMWARE" = "1" ] && [ -d /lib/firmware/nvidia-rs ]; then
-  sudo rm -rf /lib/firmware/nvidia-rs
-  echo "removed /lib/firmware/nvidia-rs"
 fi
 
 echo "nvdriver uninstalled. The stock nvidia blacklist is gone; reinstall or re-enable your stock driver"

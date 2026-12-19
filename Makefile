@@ -127,7 +127,6 @@ check-maintainer:
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_engine_dispatch_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_engine_live_binary.py
 	cd $(ROOT) && NV_RS_ENGINE_DISPATCH_ORACLE=$(ROOT)/target/gpu-stage/original-engine-dispatch.txt NV_RS_ENGINE_LIVE_ORACLE=$(ROOT)/target/gpu-stage/original-engine-live.txt $(CARGO) test -p nv-rs-core --lib gpu::engine_ -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/extract_gv100_firmware.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bar2_setup_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_kernel_mc_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_init_binary.py
