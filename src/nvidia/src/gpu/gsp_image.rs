@@ -493,11 +493,15 @@ mod tests {
             if chip.architecture != 0x16 || chip.soc != 0 {
                 continue;
             }
-            let prof = profile_for(chip.architecture, chip.implementation).unwrap();
-            assert_eq!(
-                signature_section_name(&prof, false).is_some(),
-                prof.gsp_supported
-            );
+            // only TU102 has a profile
+            let prof = profile_for(chip.architecture, chip.implementation);
+            assert_eq!(prof.is_some(), chip.implementation == 0x2);
+            if let Some(prof) = prof {
+                assert_eq!(
+                    signature_section_name(&prof, false).is_some(),
+                    prof.gsp_supported
+                );
+            }
         }
         let tu102 = profile_for(0x16, 0x2).unwrap();
         assert_eq!(
