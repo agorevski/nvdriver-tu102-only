@@ -93,6 +93,31 @@ A driver bug then costs a VM restart instead of a host reboot. Read the safety r
 
 ---
 
+## Inference Performance Work (Qwen4-35B-A3B)
+
+A driver-side sweep aimed at llama.cpp prefill and decode of Qwen4-35B-A3B (UD-Q4_K_M) on the RTX 8000s.
+**The gains are minimal.** Once a model is loaded, llama.cpp barely calls the kernel driver: launches go
+through libcuda's usermode pushbuffer and doorbell, and waits spin in userspace. The driver only
+matters through clocks, page tables, mapping types and the NVLink path, and those were already at or
+near stock.
+
+| Branch | PR | Change | Measured effect |
+|---|---|---|---|
+| [`perf/pstate-p2`](https://github.com/agorevski/nvdriver-tu102-only/tree/perf/pstate-p2) | [#4](https://github.com/agorevski/nvdriver-tu102-only/pull/4) | Documents that CUDA's P2 cap (memory at 6500 MHz) is stock behaviour and that the existing opt-in `disable_cuda_p2=1` gives P0 / 7000 MHz; results in `HANDOFF.md`; A/B and fan tools | decode **+2.9%** (87.7 → 90.2 tok/s), prefill within noise |
+| [`perf/gmmu-pagesize`](https://github.com/agorevski/nvdriver-tu102-only/tree/perf/gmmu-pagesize) | [#2](https://github.com/agorevski/nvdriver-tu102-only/pull/2) | 64 KiB VRAM PTEs where stock uses them | within noise |
+| [`perf/nvlink-peer`](https://github.com/agorevski/nvdriver-tu102-only/tree/perf/nvlink-peer) | [#3](https://github.com/agorevski/nvdriver-tu102-only/pull/3) | Peer PTE cache bit and kind as stock; `peer_bench` SM peer tests | within noise |
+| [`perf/thermal-fan`](https://github.com/agorevski/nvdriver-tu102-only/tree/perf/thermal-fan) | [#1](https://github.com/agorevski/nvdriver-tu102-only/pull/1) | Stop reporting GV100 thermal limits when GSP-RM refuses a query | none (reporting only) |
+
+Measured in a VFIO guest on one NVLink pair with `llama-bench -ngl 99 -sm layer -fa 1 -b 4096 -ub 2048 -p 8192 -n 256 -r 3`.
+Also tried with no gain: `unlock_tensor_fp32_acc=1` (PLM-locked on this SKU), `gpc_clk_offset_mhz=150`
+(prefill is power-capped at 260 W), single-GPU instead of layer split (slower). CPU mapping cache types
+were audited and already match stock. Prefill on the host is also limited by heat (SW thermal slowdown
+at 84–87 °C).
+
+Tools: `tools/vm/llama_vfio_ab.sh` runs one A/B leg of any build in a disposable VFIO guest;
+`tools/gpu_fan_offset.py` keeps one GPU's fan a fixed number of points above the others (NVML, opened per
+cycle, resets to the VBIOS curve on exit).
+
 ## Provenance
 
 This tree was cut from [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver) at **`09d1606a`** (#1874, 2026-12-18), by way of the pre-rebase `tu102-nvlink` branch of [`agorevski/nvdriver`](https://github.com/agorevski/nvdriver) (`874ee0c3`), and stripped to TU102. Since then:
