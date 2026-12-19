@@ -824,7 +824,6 @@ class EnsureHostRlibsTests(unittest.TestCase):
             "tools/test_thread_state_bridge.sh",
             "tools/test_timeout_runtime.sh",
             "tools/test_timer_init_bridge.sh",
-            "tools/test_wpr_shadow_owner.sh",
         ]
         for rel in posix_scripts:
             proc = subprocess.run(

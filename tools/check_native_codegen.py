@@ -16,7 +16,6 @@ REQUIRED = [
     'VRAM_PREPARE', 'VRAM_CLOSE', 'VRAM_CREATE', 'VRAM_ALLOCATE', 'VRAM_MAP',
     'VRAM_COPY', 'VRAM_UNMAP', 'VRAM_RELEASE', 'VRAM_READ', 'VRAM_READ_LOCKED',
     'VRAM_COPY_LOCKED',
-    'NATIVE_WPR_POLICY_READ', 'NATIVE_WPR_POLICY_CLOSE', 'NATIVE_WPR_GATHER',
     'GV100_TIMER_ACK', 'GV100_FIFO_DEADLINE', 'GV100_FIFO_NAMESPACE',
     'GV100_FIFO_PTIMER', 'GV100_FIFO_ROTATION', 'GV100_FIFO_WEIGHTED',
     'SHARED_BAR2_PREPARE', 'SHARED_BAR2_CLOSE',
@@ -92,8 +91,7 @@ def main(argv=None) -> None:
         'undefined_symbols': undefined_symbols,
         'scope': (
             'Compile-only retained production SmallVm prepare/freeze/close and native payload '
-            'composition/writers plus VRAM owner methods, and native WPR '
-            'policy/gather and '
+            'composition/writers plus VRAM owner methods and '
             'concrete shared BAR2 prepare/close/freeze/bind/retire/reference/insert/remove and '
             'its actual fault prepare/default/close/retire, and actual canonical timeout field '
             'reads/commits and named DWORD base/complete registry composition and cold PCI IRQ '

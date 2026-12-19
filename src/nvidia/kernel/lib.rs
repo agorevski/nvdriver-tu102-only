@@ -135,8 +135,6 @@ mod uvm_interface_ffi;
 mod uvm_node;
 #[allow(dead_code)]
 mod vram;
-#[allow(dead_code)]
-mod wpr_shadow;
 use core::{mem, ptr, slice};
 use protocol::{Device, File};
 #[cfg(not(feature = "host"))]
