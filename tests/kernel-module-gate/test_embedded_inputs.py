@@ -18,7 +18,7 @@ class EmbeddedInputTests(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, dest)
             driver = tree / "src/nvidia"
-            for name in ("src/lib.rs", "kernel/lib.rs", "src/compute/native_hello_sm70.bin",
+            for name in ("src/lib.rs", "kernel/lib.rs", "src/gpu/ucode/booter_load_tu102.bin",
                          "../common/abi/src/lib.rs"):
                 file = driver / name
                 file.parent.mkdir(parents=True, exist_ok=True)
@@ -37,7 +37,7 @@ class EmbeddedInputTests(unittest.TestCase):
             env = dict(os.environ, KERNEL_OUTPUT=str(tree / "headers"))
             subprocess.run(make, env=env, capture_output=True, check=True)
             self.assertEqual(subprocess.run([*make, "-q"], env=env).returncode, 0)
-            changed = subprocess.run([*make, "-q", "-W", "src/compute/native_hello_sm70.bin"], env=env)
+            changed = subprocess.run([*make, "-q", "-W", "src/gpu/ucode/booter_load_tu102.bin"], env=env)
             self.assertEqual(changed.returncode, 1)
 
 

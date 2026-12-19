@@ -714,8 +714,6 @@ mod fault_bar2;
 #[path = "fault_bar2_ffi.rs"]
 mod fault_bar2_ffi;
 
-#[path = "../../src/nvidia/kernel/native_program.rs"]
-mod native_program;
 #[path = "../../src/nvidia/kernel/small_vm.rs"]
 mod small_vm;
 #[path = "small_vm_ffi.rs"]

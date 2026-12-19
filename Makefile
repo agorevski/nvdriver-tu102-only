@@ -172,7 +172,6 @@ check-maintainer:
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_init_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_table_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_mc_init_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_native_shader.py
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_gr_load_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_gr_netlist_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_fecs_mailbox_oracle.py --check
@@ -229,7 +228,6 @@ test-host-adapters:
 	cd $(ROOT) && bash tools/test_gpu_firmware_owner.sh
 	cd $(ROOT) && bash tools/test_lsf_image_owner.sh
 	cd $(ROOT) && sh tools/test_file_cleanup.sh
-	cd $(ROOT) && sh tools/test_native_compute.sh
 	cd $(ROOT) && src/nvidia/kernel/run-host-fixtures.sh
 	cd $(ROOT) && tools/test_dma_bridge.sh
 	cd $(ROOT) && tools/test_system_memory_bridge.sh

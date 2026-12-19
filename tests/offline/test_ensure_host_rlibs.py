@@ -813,7 +813,6 @@ class EnsureHostRlibsTests(unittest.TestCase):
             "tools/test_device_software.sh",
             "tools/test_dma_bridge.sh",
             "tools/test_gpu_registry.sh",
-            "tools/test_native_compute.sh",
             "tools/test_pci_bridge.sh",
             "tools/test_pf_software.sh",
             "tools/test_registry_bridge.sh",

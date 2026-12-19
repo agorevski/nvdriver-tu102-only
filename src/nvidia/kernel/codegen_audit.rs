@@ -6,7 +6,6 @@ use crate::{
     small_vm::{Error, Layout, PrepareFailure, Program, SmallVm},
 };
 use core::{ffi::c_void, num::NonZeroU32};
-use nv_rs_core::compute::gv100::{self, Validated, CONSTANT_WORDS, PUSH_WORDS, QMD_WORDS};
 use nv_rs_core::fifo::{context, deadline, lpwr, preempt, switch, timeslice};
 use nv_rs_core::{
     gpu::{
@@ -540,17 +539,6 @@ pub static NV_RS_AUDIT_FIRMWARE_CLOSE: fn(
 ) -> Result<(), crate::firmware::Error> = crate::firmware::Firmware::close;
 
 #[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_NATIVE_POPULATE: fn(
-    &mut SmallVm,
-    u32,
-    NonZeroU32,
-    u8,
-) -> Result<
-    crate::native_program::ProgramInfo,
-    crate::native_program::Error,
-> = crate::native_program::populate;
-
-#[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_SMALL_VM_PREPARE: for<'a> unsafe fn(
     GpuLease,
     *mut c_void,
@@ -561,17 +549,6 @@ pub static NV_RS_AUDIT_SMALL_VM_PREPARE: for<'a> unsafe fn(
 pub static NV_RS_AUDIT_SMALL_VM_FREEZE: fn(&mut SmallVm) -> Result<(), Error> = SmallVm::freeze;
 #[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_SMALL_VM_CLOSE: fn(&mut SmallVm) -> Result<(), Error> = SmallVm::close;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_QMD: fn(&mut [u32; QMD_WORDS], Validated, NonZeroU32) = gv100::write_qmd;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_CONSTANTS: fn(&mut [u32; CONSTANT_WORDS], Validated, u32) =
-    gv100::write_constants;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_PUSHBUFFER: fn(
-    &mut [u32; PUSH_WORDS],
-    Validated,
-    u8,
-) -> Result<(), nv_rs_core::channels::EncodeError> = gv100::write_pushbuffer;
 
 #[cfg(not(nv_rs_edu_guest))]
 #[unsafe(no_mangle)]

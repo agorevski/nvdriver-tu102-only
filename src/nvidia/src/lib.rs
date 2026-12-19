@@ -22,7 +22,6 @@ mod note;
 
 pub mod backend_generation;
 pub mod channels;
-pub mod compute;
 pub mod controls;
 pub mod events;
 pub mod fifo;

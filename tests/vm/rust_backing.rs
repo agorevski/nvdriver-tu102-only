@@ -41,8 +41,6 @@ mod kernel_vec;
 mod nano_timer;
 #[path = "nano_timer.rs"]
 mod nano_timer_test;
-#[path = "../../src/nvidia/kernel/native_program.rs"]
-mod native_program;
 #[path = "../../src/nvidia/kernel/nvdec_bringup.rs"]
 mod nvdec_bringup;
 #[path = "../../src/nvidia/kernel/page_tables.rs"]
