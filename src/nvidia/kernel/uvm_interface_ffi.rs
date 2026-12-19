@@ -380,21 +380,6 @@ impl Drop for PageDirectoryBacking {
     }
 }
 
-static mut UVM_RUNLIST_SCRATCH: [(u16, u16, u64, u64); UVM_INST_SCRATCH_LEN] =
-    [(0, 0, 0, 0); UVM_INST_SCRATCH_LEN];
-static mut UVM_INST_SCRATCH: [u64; UVM_INST_SCRATCH_LEN] = [0; UVM_INST_SCRATCH_LEN];
-
-/// Collects all hardware channel instance-block physical addresses belonging to `va_space` into
-/// `scratch`, returning a slice tied to the lifetime of that mutable borrow.
-pub(crate) fn collect_vas_channel_insts_into_scratch<'a>(
-    iface: &UvmInterfaceRegistry,
-    va_space: u64,
-    scratch: &'a mut [u64; UVM_INST_SCRATCH_LEN],
-) -> &'a [u64] {
-    let n = iface.collect_vas_channel_insts(va_space, scratch);
-    &scratch[..n]
-}
-
 /// The one lock order of the UVM bridge, the RM ioctl path and the IRQ thread:
 ///
 /// `nv_rs_rm_api_lock` (this guard) -> `nv_rs_rmapi_lock` (the node mutex) -> the C locks of
@@ -644,24 +629,11 @@ fn reclaim_retained_bridge_chan_pages(iface: &UvmInterfaceRegistry) {
     }
 }
 
-const CHANNEL_RETIRE_ATTEMPTS_PER_PASS: usize = 2;
-
 #[inline(never)]
 fn retire_channel_batch(iface: &mut UvmInterfaceRegistry, scope: Option<UvmChannelScope>) -> NvStatus {
     let mut cursor = iface.retiring_channel_pass(scope);
-    let mut attempts = 0;
     let mut first_error = NvStatus::OK;
-    while let Some((index, channel, hardware)) = iface.next_retiring_channel_from(&mut cursor, scope) {
-        if hardware.is_some() {
-            if attempts == CHANNEL_RETIRE_ATTEMPTS_PER_PASS {
-                if scope.is_none() {
-                    iface.resume_retiring_channels_at(index);
-                }
-                schedule_retirement_retry(true);
-                return first_error;
-            }
-            attempts += 1;
-        }
+    while let Some((_, channel)) = iface.next_retiring_channel_from(&mut cursor, scope) {
         let st = NvStatus(unsafe { retire_channel_hw(iface, channel) });
         if first_error == NvStatus::OK {
             first_error = st;

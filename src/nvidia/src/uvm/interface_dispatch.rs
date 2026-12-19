@@ -735,24 +735,7 @@ struct ChannelSlot {
     handle: u64,
     tsg_handle: u64,
     num_gp_fifo_entries: u32,
-    hw_gpu_id: u32,
-    hw_runlist: u32,
-    hw_tsg_id: u16,
-    hw_chid: u16,
     hw_retiring: bool,
-    hw_inst_phys: u64,
-    hw_userd_phys: u64,
-    hw_lifetime: u64,
-    hw_gpfifo_pde3: u64,
-    hw_gpfifo_pde0: u64,
-    hw_gpfifo_va: u64,
-    hw_gpfifo_bytes: u64,
-}
-
-impl ChannelSlot {
-    fn has_hw_resources(&self) -> bool {
-        self.hw_inst_phys != 0 || self.hw_gpfifo_bytes != 0
-    }
 }
 
 #[allow(dead_code)]
@@ -1666,7 +1649,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             if let Some(t) = *tsg {
                 if t.va_space_handle == va_space {
                     for ch in self.channels.iter_mut() {
-                        if ch.is_some_and(|c| c.tsg_handle == t.handle && !c.has_hw_resources()) {
+                        if ch.is_some_and(|c| c.tsg_handle == t.handle) {
                             *ch = None;
                         }
                     }
@@ -1842,7 +1825,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             return st;
         }
         for ch in self.channels.iter_mut() {
-            if ch.is_some_and(|c| c.tsg_handle == tsg && !c.has_hw_resources()) {
+            if ch.is_some_and(|c| c.tsg_handle == tsg) {
                 *ch = None;
             }
         }
@@ -1879,18 +1862,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                     handle,
                     tsg_handle: tsg,
                     num_gp_fifo_entries: params.num_gp_fifo_entries,
-                    hw_gpu_id: 0,
-                    hw_runlist: 0,
-                    hw_tsg_id: 0,
-                    hw_chid: 0,
                     hw_retiring: false,
-                    hw_inst_phys: 0,
-                    hw_userd_phys: 0,
-                    hw_lifetime: 0,
-                    hw_gpfifo_pde3: 0,
-                    hw_gpfifo_pde0: 0,
-                    hw_gpfifo_va: 0,
-                    hw_gpfifo_bytes: 0,
                 });
                 return Ok(handle);
             }
@@ -1922,40 +1894,18 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         start..start + self.channels.len()
     }
 
-    pub fn resume_retiring_channels_at(&mut self, index: usize) {
-        self.channel_reclaim_cursor = index;
-    }
-
     pub fn next_retiring_channel_from(
         &self,
         cursor: &mut core::ops::Range<usize>,
         scope: Option<UvmChannelScope>,
-    ) -> Option<(usize, u64, Option<(u32, u64)>)> {
+    ) -> Option<(usize, u64)> {
         cursor.find_map(|index| {
             let index = index % self.channels.len();
             let channel = self.channels[index].as_ref()?;
             (channel.hw_retiring
                 && scope.is_none_or(|scope| self.tsg_in_scope(channel.tsg_handle, scope)))
-            .then(|| {
-                (
-                    index,
-                    channel.handle,
-                    channel
-                        .has_hw_resources()
-                        .then_some((channel.hw_gpu_id, channel.hw_lifetime)),
-                )
-            })
+            .then_some((index, channel.handle))
         })
-    }
-
-    pub fn retire_engine_channels(&mut self, mut is_retired: impl FnMut(u64) -> bool) {
-        for slot in &mut self.channels {
-            if slot
-                .is_some_and(|channel| channel.hw_lifetime != 0 && is_retired(channel.hw_lifetime))
-            {
-                *slot = None;
-            }
-        }
     }
 
     pub fn channel_slot_index(&self, channel: u64) -> Option<usize> {
@@ -1969,9 +1919,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         let Some(slot) = find_first_slot(&mut self.channels, |c| c.handle == channel) else {
             return NV_ERR_INVALID_OBJECT_HANDLE;
         };
-        if slot.is_some_and(|c| c.hw_gpfifo_bytes != 0) {
-            return NvStatus::STATE_IN_USE;
-        }
         *slot = None;
         NvStatus::OK
     }
@@ -2869,18 +2816,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         Some((g.gpu_id, g.bar0_vaddr))
     }
 
-    /// Associates a live GV100 V2 page directory `(pde3, pde0)` with a UVM VA space.
-    pub fn set_vas_hw_pdb(&mut self, va_space: u64, pde3: u64, pde0: u64, lifetime: u64) {
-        for slot in self.address_spaces.iter_mut().flatten() {
-            if slot.handle == va_space {
-                slot.default_hw_pde3 = pde3;
-                slot.hw_pde0 = pde0;
-                slot.hw_engine_lifetime = lifetime;
-                return;
-            }
-        }
-    }
-
     fn address_space_slot(&self, va_space: u64) -> Option<&AddressSpaceSlot> {
         self.address_spaces
             .iter()
@@ -2902,11 +2837,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         self.active_address_space_slot(va_space).map(|_| ())
     }
 
-    pub fn vas_hw_lifetime(&self, va_space: u64) -> u64 {
-        self.address_space_slot(va_space)
-            .map_or(0, |vas| vas.hw_engine_lifetime)
-    }
-
     /// Returns the GPU ID, default vidmem root, and currently installed root.
     pub fn vas_hw_roots(
         &self,
@@ -2915,19 +2845,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         let vas = self.address_space_slot(va_space)?;
         let (gpu_id, _) = self.device_hw_ids(vas.device_handle)?;
         Some((gpu_id, vas.default_root(), vas.active_root()))
-    }
-
-    /// Returns the vidmem root that owns this VA space's pending PRAMIN recovery.
-    pub fn vas_hw_recovery_pde3(&self, va_space: u64) -> u64 {
-        self.address_space_slot(va_space)
-            .map_or(0, AddressSpaceSlot::vidmem_recovery_pde3)
-    }
-
-    /// Returns the last vidmem root for pending PRAMIN page-table cleanup.
-    pub fn vas_hw_recovery(&self, va_space: u64) -> Option<(u32, u64)> {
-        let vas = self.address_space_slot(va_space)?;
-        let (gpu_id, _) = self.device_hw_ids(vas.device_handle)?;
-        Some((gpu_id, vas.vidmem_recovery_pde3()))
     }
 
     /// Returns `(gpu_id, bar0_vaddr, active_vidmem_pde3, hw_pde0)` for PRAMIN callers.
@@ -2971,12 +2888,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             }
             let mut has_overlap = false;
 
-            let channels = self
-                .channels
-                .iter()
-                .flatten()
-                .filter(|channel| channel.hw_gpu_id == gpu_id && channel.hw_gpfifo_bytes != 0)
-                .map(|channel| (channel.hw_gpfifo_va, channel.hw_gpfifo_bytes));
             let sysmem = self
                 .allocs
                 .iter()
@@ -2988,7 +2899,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                 })
                 .map(|alloc| (alloc.gpu_va, alloc.length));
 
-            for (base, length) in channels.chain(sysmem) {
+            for (base, length) in sysmem {
                 let limit =
                     base.saturating_add(length.checked_next_multiple_of(PAGE).unwrap_or(u64::MAX));
                 let clamped_start = base.max(chunk_base);
@@ -3104,59 +3015,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         ))
     }
 
-    /// Assigns live GV100 hardware channel metadata and returns its `(hw_chid, slot_idx)`.
-    pub fn channel_set_hw(
-        &mut self,
-        channel: u64,
-        gpu_id: u32,
-        runlist: u32,
-        hw_tsg_id: u16,
-        hw_inst_phys: u64,
-        hw_userd_phys: u64,
-    ) -> Option<u16> {
-        for (idx, slot) in self.channels.iter_mut().enumerate() {
-            if let Some(c) = slot.as_mut() {
-                if c.handle == channel {
-                    let hw_chid = (64 + idx) as u16;
-                    c.hw_gpu_id = gpu_id;
-                    c.hw_runlist = runlist;
-                    c.hw_tsg_id = hw_tsg_id;
-                    c.hw_chid = hw_chid;
-                    c.hw_inst_phys = hw_inst_phys;
-                    c.hw_userd_phys = hw_userd_phys;
-                    return Some(hw_chid);
-                }
-            }
-        }
-        None
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    pub fn channel_set_gpfifo_mapping(
-        &mut self,
-        channel: u64,
-        gpu_id: u32,
-        lifetime: u64,
-        pde3: u64,
-        pde0: u64,
-        va_base: u64,
-        bytes: u64,
-    ) {
-        if let Some(c) = self
-            .channels
-            .iter_mut()
-            .flatten()
-            .find(|c| c.handle == channel)
-        {
-            c.hw_gpu_id = gpu_id;
-            c.hw_lifetime = lifetime;
-            c.hw_gpfifo_pde3 = pde3;
-            c.hw_gpfifo_pde0 = pde0;
-            c.hw_gpfifo_va = va_base;
-            c.hw_gpfifo_bytes = bytes;
-        }
-    }
-
     pub fn mark_channel_retiring(&mut self, channel: u64) {
         if let Some(c) = self
             .channels
@@ -3166,80 +3024,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         {
             c.hw_retiring = true;
         }
-    }
-
-    pub fn channel_clear_hw_bind(&mut self, channel: u64) {
-        if let Some(c) = self
-            .channels
-            .iter_mut()
-            .flatten()
-            .find(|c| c.handle == channel)
-        {
-            c.hw_inst_phys = 0;
-            c.hw_userd_phys = 0;
-            c.hw_runlist = 0;
-            c.hw_tsg_id = 0;
-            c.hw_chid = 0;
-        }
-    }
-
-    pub fn channel_hw_lifetime(&self, channel: u64) -> u64 {
-        self.channel_slot_index(channel)
-            .and_then(|idx| self.channels[idx])
-            .map_or(0, |c| c.hw_lifetime)
-    }
-
-    pub fn channel_gpfifo_mapping(&self, channel: u64) -> Option<(u32, u64, u64, u64, u64, u64)> {
-        let c = self
-            .channels
-            .iter()
-            .flatten()
-            .find(|c| c.handle == channel && c.hw_gpfifo_bytes != 0)?;
-        let active_pde3 = self
-            .tsgs
-            .iter()
-            .flatten()
-            .find(|t| t.handle == c.tsg_handle)
-            .and_then(|t| self.address_space_slot(t.va_space_handle))
-            .map_or(0, AddressSpaceSlot::active_vidmem_pde3);
-        Some((
-            c.hw_gpu_id,
-            c.hw_gpfifo_pde3,
-            active_pde3,
-            c.hw_gpfifo_pde0,
-            c.hw_gpfifo_va,
-            c.hw_gpfifo_bytes,
-        ))
-    }
-
-    pub fn channel_clear_gpfifo_mapping(&mut self, channel: u64) {
-        if let Some(c) = self
-            .channels
-            .iter_mut()
-            .flatten()
-            .find(|c| c.handle == channel)
-        {
-            c.hw_gpfifo_pde3 = 0;
-            c.hw_gpfifo_pde0 = 0;
-            c.hw_gpfifo_va = 0;
-            c.hw_gpfifo_bytes = 0;
-        }
-    }
-
-    /// Returns the deterministic `hw_chid` (`64 + slot_idx`) for a channel handle.
-    pub fn channel_hw_chid(&self, channel: u64) -> Option<u16> {
-        self.channel_slot_index(channel).map(|i| (64 + i) as u16)
-    }
-
-    /// Returns `(hw_gpu_id, hw_runlist, hw_tsg_id, hw_chid)` for a channel handle if hardware-bound.
-    pub fn channel_hw_info(&self, channel: u64) -> Option<(u32, u32, u16, u16)> {
-        self.channels.iter().flatten().find_map(|c| {
-            if c.handle == channel && c.hw_inst_phys != 0 {
-                Some((c.hw_gpu_id, c.hw_runlist, c.hw_tsg_id, c.hw_chid))
-            } else {
-                None
-            }
-        })
     }
 
     /// Returns the next channel handle belonging to `tsg` (for FFI hardware unbind before destroy).
@@ -3275,65 +3059,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             .flatten()
             .filter(|d| d.session_handle == session)
             .find_map(|d| self.next_channel_in_device(d.handle))
-    }
-
-    /// Collects all non-retiring hardware-bound channels on `(gpu_id, lifetime, runlist)` into `out`.
-    pub fn collect_runlist_channels(
-        &self,
-        gpu_id: u32,
-        lifetime: u64,
-        runlist: u32,
-        out: &mut [(u16, u16, u64, u64)],
-    ) -> usize {
-        self.collect_runlist_channels_excluding(gpu_id, lifetime, runlist, 0, out)
-    }
-
-    /// Collects all non-retiring hardware-bound channels on `(gpu_id, lifetime, runlist)` except `exclude_channel`
-    /// (`0` excludes none), allowing hardware runlist removal before the channel's registry
-    /// entry is dropped.
-    pub fn collect_runlist_channels_excluding(
-        &self,
-        gpu_id: u32,
-        lifetime: u64,
-        runlist: u32,
-        exclude_channel: u64,
-        out: &mut [(u16, u16, u64, u64)],
-    ) -> usize {
-        let mut n = 0usize;
-        for c in self.channels.iter().flatten() {
-            if c.handle != exclude_channel
-                && !c.hw_retiring
-                && c.hw_inst_phys != 0
-                && c.hw_gpu_id == gpu_id
-                && c.hw_lifetime == lifetime
-                && c.hw_runlist == runlist
-                && n < out.len()
-            {
-                out[n] = (c.hw_tsg_id, c.hw_chid, c.hw_inst_phys, c.hw_userd_phys);
-                n += 1;
-            }
-        }
-        n
-    }
-
-    /// Collects all hardware instance-block VRAM physical addresses belonging to `va_space`.
-    pub fn collect_vas_channel_insts(&self, va_space: u64, out: &mut [u64]) -> usize {
-        let mut n = 0usize;
-        for c in self.channels.iter().flatten() {
-            if c.hw_inst_phys == 0 {
-                continue;
-            }
-            let in_vas = self
-                .tsgs
-                .iter()
-                .flatten()
-                .any(|t| t.handle == c.tsg_handle && t.va_space_handle == va_space);
-            if in_vas && n < out.len() {
-                out[n] = c.hw_inst_phys;
-                n += 1;
-            }
-        }
-        n
     }
 
     /// `nvUvmInterfaceDestroyFaultInfo` (`nv_uvm_interface.c:956-968`).
@@ -4103,59 +3828,6 @@ mod tests {
     }
 
     #[test]
-    fn active_page_directory_follows_aperture_and_unset_restores_default() {
-        const GPU_ID: u32 = 1;
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        let uuid = [0x42; 16];
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb(uuid);
-        desc.gpu_id = GPU_ID;
-        reg.add_probed_gpu(desc).unwrap();
-        let (session, _) = reg.session_create().unwrap();
-        let device = reg.device_create(session, &uuid).unwrap();
-        let (vas, _) = reg.address_space_create(device, 0, 1 << 49, false).unwrap();
-        let default = UvmPageDirectoryRoot {
-            phys: 0x1000,
-            vidmem: true,
-        };
-        let sysmem = UvmPageDirectoryRoot {
-            phys: 0x2000,
-            vidmem: false,
-        };
-        let vidmem = UvmPageDirectoryRoot {
-            phys: 0x3000,
-            vidmem: true,
-        };
-        reg.set_vas_hw_pdb(vas, default.phys, 0x4000, 1);
-        assert_eq!(reg.vas_hw_roots(vas), Some((GPU_ID, default, default)));
-
-        assert_eq!(
-            reg.set_page_directory(vas, sysmem.phys, 512, sysmem.vidmem, 0),
-            Ok(sysmem.phys)
-        );
-        assert_eq!(reg.vas_hw_roots(vas), Some((GPU_ID, default, sysmem)));
-        assert_eq!(reg.vas_hw_info(vas), Some((GPU_ID, 0, 0, 0x4000)));
-        assert_eq!(
-            reg.set_page_directory(vas, vidmem.phys, 0, vidmem.vidmem, 0),
-            Err(NvStatus::INVALID_ARGUMENT)
-        );
-        assert_eq!(reg.vas_hw_roots(vas), Some((GPU_ID, default, sysmem)));
-
-        assert_eq!(
-            reg.set_page_directory(vas, vidmem.phys, 512, vidmem.vidmem, 0),
-            Ok(vidmem.phys)
-        );
-        assert_eq!(reg.vas_hw_roots(vas), Some((GPU_ID, default, vidmem)));
-        assert_eq!(reg.vas_hw_info(vas), Some((GPU_ID, 0, vidmem.phys, 0x4000)));
-        assert_eq!(
-            reg.set_page_directory(vas, sysmem.phys, 512, sysmem.vidmem, 0),
-            Ok(sysmem.phys)
-        );
-        assert_eq!(reg.vas_hw_recovery(vas), Some((GPU_ID, vidmem.phys)));
-        assert_eq!(reg.unset_page_directory(vas), NvStatus::OK);
-        assert_eq!(reg.vas_hw_roots(vas), Some((GPU_ID, default, default)));
-    }
-
-    #[test]
     fn query_copy_engines_caps_into_matches_by_value_and_zeroes_tail() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x42u8; 16];
@@ -4228,146 +3900,6 @@ mod tests {
         assert_eq!(p16[0], 0x2_0020_0000);
 
         assert!(!reg.uvm_callbacks_registered());
-    }
-
-    #[test]
-    fn hw_bound_channel_enumeration_and_protection_on_cascade_destroy() {
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        let uuid = [0x88u8; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
-            .unwrap();
-        let (sess, _) = reg.session_create().unwrap();
-        let dev = reg.device_create(sess, &uuid).unwrap();
-        let (vas, _) = reg.address_space_create(dev, 0, 1u64 << 49, false).unwrap();
-        let tsg = reg
-            .tsg_allocate(
-                vas,
-                UvmGpuTsgAllocParams {
-                    engine_type: 1,
-                    engine_index: 0,
-                },
-            )
-            .unwrap();
-        let ch = reg
-            .channel_allocate(
-                tsg,
-                UvmGpuChannelAllocParams {
-                    num_gp_fifo_entries: 1024,
-                    gp_fifo_loc: 1,
-                    gp_put_loc: 1,
-                },
-            )
-            .unwrap();
-        let chid = reg
-            .channel_set_hw(ch, 1, 2, 3, 0x10_0000, 0x20_0000)
-            .unwrap();
-
-        // Cascade helpers discover the channel at every parent level.
-        assert_eq!(reg.next_channel_in_tsg(tsg), Some(ch));
-        assert_eq!(reg.next_channel_in_va_space(vas), Some(ch));
-        assert_eq!(reg.next_channel_in_device(dev), Some(ch));
-        assert_eq!(reg.next_channel_in_session(sess), Some(ch));
-
-        // Direct session_destroy without explicit hardware unbind must retain the
-        // hardware-bound channel metadata so hw_chid cannot be reused before unbind.
-        assert_eq!(reg.session_destroy(sess, |_| {}), NvStatus::OK);
-        assert_eq!(reg.channel_hw_info(ch), Some((1, 2, 3, chid)));
-
-        // Explicit channel_destroy removes the hardware-bound channel slot cleanly.
-        assert_eq!(reg.channel_destroy(ch), NvStatus::OK);
-        assert_eq!(reg.channel_hw_info(ch), None);
-    }
-
-    #[test]
-    fn runlist_excluding_and_p2p_cascade_drain_preserve_surviving_entries() {
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        let uuid_a = [0x11u8; 16];
-        let uuid_b = [0x22u8; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid_a))
-            .unwrap();
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid_b))
-            .unwrap();
-
-        let (sess1, _) = reg.session_create().unwrap();
-        let dev1a = reg.device_create(sess1, &uuid_a).unwrap();
-        let dev1b = reg.device_create(sess1, &uuid_b).unwrap();
-        let (sess2, _) = reg.session_create().unwrap();
-        let dev2a = reg.device_create(sess2, &uuid_a).unwrap();
-        let dev2b = reg.device_create(sess2, &uuid_b).unwrap();
-
-        // Two hardware channels on the same (gpu_id=1, runlist=2): excluding ch1 omits only ch1
-        // while keeping ch1 registered until explicit channel_destroy.
-        let (vas, _) = reg
-            .address_space_create(dev1a, 0, 1u64 << 49, false)
-            .unwrap();
-        let tsg = reg
-            .tsg_allocate(
-                vas,
-                UvmGpuTsgAllocParams {
-                    engine_type: 1,
-                    engine_index: 0,
-                },
-            )
-            .unwrap();
-        let ch_params = UvmGpuChannelAllocParams {
-            num_gp_fifo_entries: 1024,
-            gp_fifo_loc: 1,
-            gp_put_loc: 1,
-        };
-        let ch1 = reg.channel_allocate(tsg, ch_params).unwrap();
-        let ch2 = reg.channel_allocate(tsg, ch_params).unwrap();
-        let chid1 = reg
-            .channel_set_hw(ch1, 1, 2, 3, 0x10_0000, 0x20_0000)
-            .unwrap();
-        let chid2 = reg
-            .channel_set_hw(ch2, 1, 2, 3, 0x30_0000, 0x40_0000)
-            .unwrap();
-
-        let mut scratch = [(0u16, 0u16, 0u64, 0u64); 8];
-        let n_all = reg.collect_runlist_channels(1, 0, 2, &mut scratch);
-        assert_eq!(n_all, 2);
-        assert_eq!(reg.collect_runlist_channels(1, 1, 2, &mut scratch), 0);
-        let n_excl = reg.collect_runlist_channels_excluding(1, 0, 2, ch1, &mut scratch);
-        assert_eq!(n_excl, 1);
-        assert_eq!(scratch[0].1, chid2);
-        assert_eq!(reg.channel_hw_info(ch1), Some((1, 2, 3, chid1)));
-
-        reg.mark_channel_retiring(ch1);
-        assert_eq!(reg.collect_runlist_channels(1, 0, 2, &mut scratch), 1);
-        assert_eq!(scratch[0].1, chid2);
-        assert_eq!(
-            reg.collect_runlist_channels_excluding(1, 0, 2, ch2, &mut scratch),
-            0
-        );
-        assert_eq!(reg.channel_hw_info(ch1), Some((1, 2, 3, chid1)));
-
-        // P2P objects: two in sess1 on (dev1a, dev1b) plus one surviving object in sess2.
-        let p1 = reg.p2p_object_create(dev1a, dev1b).unwrap();
-        let p2 = reg.p2p_object_create(dev1a, dev1b).unwrap();
-        let p_other = reg.p2p_object_create(dev2a, dev2b).unwrap();
-
-        // Draining dev1a removes p1 and p2 once each while keeping dev1a/dev1b IDs intact
-        // and leaving sess2's p_other untouched.
-        assert_eq!(reg.take_p2p_object_for_device(dev1a), Some((dev1a, dev1b)));
-        assert_eq!(reg.take_p2p_object_for_device(dev1a), Some((dev1a, dev1b)));
-        assert_eq!(reg.take_p2p_object_for_device(dev1a), None);
-        assert_eq!(
-            reg.p2p_object_destroy(sess1, p1),
-            NV_ERR_INVALID_OBJECT_HANDLE
-        );
-        assert_eq!(
-            reg.p2p_object_destroy(sess1, p2),
-            NV_ERR_INVALID_OBJECT_HANDLE
-        );
-        assert_eq!(reg.p2p_object_devices(sess2, p_other), Some((dev2a, dev2b)));
-
-        // Draining sess2 removes p_other once.
-        assert_eq!(reg.take_p2p_object_for_session(sess2), Some((dev2a, dev2b)));
-        assert_eq!(reg.take_p2p_object_for_session(sess2), None);
-        assert_eq!(
-            reg.p2p_object_destroy(sess2, p_other),
-            NV_ERR_INVALID_OBJECT_HANDLE
-        );
     }
 
     #[test]
