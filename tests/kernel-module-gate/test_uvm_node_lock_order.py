@@ -103,14 +103,16 @@ def pin_calls(source):
 
 
 def pin_window(body):
-    prepares = list(re.finditer(r"\bnv_rs_rmapi_prepare\s*\(", body))
+    # Every prepare-phase call (the stateless planners and the locked fallback, which drops the
+    # node lock before it returns) ends before the window opens.
+    prepares = list(re.finditer(
+        r"\bnv_rs_rmapi_(?:prepare|prepare_alloc|ctrl_prepare_fallback)\s*\([^;]*;", body))
     if prepares:
-        release = NODE_UNLOCK.search(body, prepares[-1].end())
-        if release:
-            lock = NODE_MUTEX.search(body, release.end())
-            if lock:
-                return release.end(), lock
-    raise AssertionError("Missing prepare unlock or execute lock in nv_rs_rmapi_ioctl")
+        start = prepares[-1].end()
+        lock = NODE_MUTEX.search(body, start)
+        if lock:
+            return start, lock
+    raise AssertionError("Missing prepare phase or execute lock in nv_rs_rmapi_ioctl")
 
 
 def pin_call_error(source):

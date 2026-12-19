@@ -959,7 +959,7 @@ mod tests {
         assert!(!chid_used_after);
         assert!(golden_still_used);
 
-        // Inspect exact `GSP_RM_ALLOC` wire payload for `NV_CHANNEL_ALLOC_PARAMS` (376 B R620).
+        // Inspect exact `GSP_RM_ALLOC` wire payload for `NV_CHANNEL_ALLOC_PARAMS`.
         assert_eq!(fw::rd32(&sent, 0).unwrap(), TEST_HANDLES.client);
         assert_eq!(fw::rd32(&sent, 4).unwrap(), TEST_HANDLES.device);
         assert_eq!(fw::rd32(&sent, 8).unwrap(), TEST_HANDLES.channel);

@@ -18,11 +18,11 @@
 //! timestamp 0 (`RUSD_TIMESTAMP_INVALID`), so readers fall back to the controls for them.
 //!
 //! 580.178.04 has the same object with a different `NV00DE_SHARED_DATA` layout (2608 bytes) and a simpler poll
-//! protocol (mask only; `pollFrequencyMs` left 0 after init, `gpu_user_shared_data.c` of 580.178.04). nvdriver's 580
-//! mode serves 620 userspace through `r620_translate`, whose NVML reads the 3184-byte 620.73.04 layout. There a GPU's
-//! buffer is a [`Buffer::shadow`] one, two pages: GSP-RM 580 writes its layout at byte [`SHADOW_GSP_OFFSET`], and
-//! the `0xde` objects of R620 userspace map offset 0, which [`refresh_shadow`] fills from it in the 620 layout. 580
-//! userspace keeps nvdriver's earlier path (no RUSD data).
+//! protocol (mask only; `pollFrequencyMs` left 0 after init, `gpu_user_shared_data.c` of 580.178.04). A GPU run by
+//! GSP-RM 580 has a [`Buffer::shadow`] buffer, two pages: GSP-RM 580 writes its layout at byte
+//! [`SHADOW_GSP_OFFSET`], and [`refresh_shadow`] keeps offset 0 in the 620 layout. That layout was mapped by the
+//! `0xde` objects of R620 userspace only, which this driver no longer serves: 580 userspace keeps nvdriver's
+//! earlier path (no RUSD data, `0xde` is not allocated on such a GPU).
 
 use crate::rmapi::memory::OsToken;
 use crate::rmapi::slab::{DefaultAlloc, RmAlloc, Slab};
@@ -270,9 +270,6 @@ pub struct Table<A: RmAlloc = DefaultAlloc> {
     aliases: Slab<(u32, u32, u32, u32), 0, A>,
     /// The last key [`Self::add_export_ref`] handed out (client 0, which no RM client handle is).
     export_key: u32,
-    /// The `0xde` allocation being constructed comes from R620 or later userspace, the only callers a shadow
-    /// buffer's 620 layout is offered to (set by the RM API node around the allocation).
-    pub r620_caller: bool,
 }
 
 impl<A: RmAlloc> Default for Table<A> {
@@ -289,7 +286,6 @@ impl<A: RmAlloc> Table<A> {
             retired: Slab::new(),
             aliases: Slab::new(),
             export_key: 0,
-            r620_caller: false,
         }
     }
 

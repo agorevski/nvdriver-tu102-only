@@ -4575,7 +4575,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_prepare_alloc(
 pub unsafe extern "C" fn nv_rs_rmapi_prepare(
     node: *mut Node,
     owner: u64,
-    file_owner: u64,
     admin: bool,
     control_node: bool,
     gpu_access: u32,
@@ -4616,17 +4615,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_prepare(
             escape,
             control_node,
         };
-        let build_major = if escape == nv_rs_core::rmapi::escape::RM_ALLOC {
-            current_build_major()
-        } else {
-            None
-        };
-        match (&*node).prepare_with_file_owner(
-            &call,
-            file_owner,
-            build_major,
-            block(top, top_length),
-        ) {
+        match (&*node).prepare(&call, block(top, top_length)) {
             Step::Finish(value) => {
                 ptr::write(result, value);
                 1
@@ -5719,7 +5708,7 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
                 escape,
                 control_node,
             };
-            match (&*node).prepare_with_file_owner(&call, file_owner, None, top) {
+            match (&*node).prepare(&call, top) {
                 Step::Finish(0) => return 1,
                 Step::Finish(value) => return value,
                 Step::Copy { len, .. } => {

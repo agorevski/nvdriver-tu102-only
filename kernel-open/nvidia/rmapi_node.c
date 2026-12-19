@@ -119,7 +119,7 @@ extern int nv_rs_rmapi_gpu_minor(void *node, u32 domain, u8 bus, u8 slot);
 extern int nv_rs_rmapi_gpu_uuid(void *node, u32 gpu_id, u8 *out_uuid);
 extern int nv_rs_rmapi_gpu_vbios_version(void *node, u32 gpu_id, u32 *out_revision, u32 *out_oem);
 extern const char *nv_rs_device_name(u16 device, u16 subvendor, u16 subdevice, size_t *out_len);
-extern int nv_rs_rmapi_prepare(void *node, u64 owner, u64 file_owner, bool admin, bool control_node,
+extern int nv_rs_rmapi_prepare(void *node, u64 owner, bool admin, bool control_node,
                                u32 gpu_access, u32 escape, u8 *top, size_t top_length,
                                u64 *address, size_t *length, int *result);
 extern int nv_rs_rmapi_prepare_alloc(bool control_node, const u8 *top, size_t top_length,
@@ -10536,8 +10536,7 @@ reply:
  * pre-copy hits a kvmalloc() failure or user copy fault, preserving RM status
  * precedence (e.g. INVALID_CLIENT Finish instead of returning -ENOMEM/-EFAULT). */
 static int nv_rs_rmapi_ctrl_prepare_fallback(struct nv_rs_rmapi_file *context,
-                                             u64 owner, u64 file_owner,
-                                             bool admin, bool control_node,
+                                             u64 owner, bool admin, bool control_node,
                                              const struct nv_rs_rmapi_access *access,
                                              const struct nv_rs_request *request,
                                              u8 *top, int *result)
@@ -10552,7 +10551,7 @@ static int nv_rs_rmapi_ctrl_prepare_fallback(struct nv_rs_rmapi_file *context,
     if (context->control)
         owner = ((struct nv_rs_rmapi_file *)context->control->private_data)->owner;
     gpu_access = nv_rs_rmapi_gpu_access(access);
-    step = nv_rs_rmapi_prepare(nv_rs_rmapi_state, owner, file_owner, admin,
+    step = nv_rs_rmapi_prepare(nv_rs_rmapi_state, owner, admin,
                                control_node, gpu_access, request->command, top,
                                request->size, &addr, &len, result);
     mutex_unlock(&nv_rs_rmapi_lock);
@@ -10805,11 +10804,9 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
      * on all other RM escapes to avoid taking files->file_lock on every ioctl. */
     if (request.command == 0x2b && request.size >= 16 && *(u32 *)(top + 12) == 0x80u)
         iterate_fd(current->files, 0, nv_rs_rmapi_match_gpu, &access);
-    /* Stateless parameter-copy planning for RM_CONTROL (0x2a) and non-channel
-     * RM_ALLOC (0x2b): read params pointer/size from `top` without acquiring
-     * nv_rs_rmapi_lock so each ioctl takes the global lock only once. Only channel
-     * RM_ALLOC (368-byte R580 NV_CHANNEL_ALLOC_PARAMS, which grows to 376 B on
-     * R620+ userspace) inspects negotiated version state during prepare(). */
+    /* Stateless parameter-copy planning for RM_CONTROL (0x2a) and RM_ALLOC (0x2b):
+     * read params pointer/size from `top` without acquiring nv_rs_rmapi_lock so
+     * each ioctl takes the global lock only once. */
     if (request.command == 0x2a) {
         if (control_node && request.size == 0x20) {
             u32 ctrl_cmd = *(u32 *)(top + 8);
@@ -10841,26 +10838,6 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
             result = step;
             goto out;
         }
-        if (length == 368u) {
-            if (nv_rs_rmapi_lock_acquire_interruptible()) {
-                result = -ERESTARTSYS;
-                goto out;
-            }
-            if (context->control)
-                owner = ((struct nv_rs_rmapi_file *)context->control->private_data)->owner;
-            owner_resolved = true;
-            gpu_access = nv_rs_rmapi_gpu_access(&access);
-            step = nv_rs_rmapi_prepare(nv_rs_rmapi_state, owner, file_owner, admin, control_node,
-                                       gpu_access, request.command, top, request.size, &address,
-                                       &length, &result);
-            mutex_unlock(&nv_rs_rmapi_lock);
-            if (step < 0) {
-                result = step;
-                goto out;
-            }
-            if (step == 1)
-                goto copy_top;
-        }
     }
     if (length) {
         if (length <= sizeof(params_buf)) {
@@ -10870,7 +10847,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
             if (!params) {
                 if (request.command == 0x2a) {
                     step = nv_rs_rmapi_ctrl_prepare_fallback(
-                        context, owner, file_owner, admin, control_node,
+                        context, owner, admin, control_node,
                         &access, &request, top, &result);
                     if (step < 0) {
                         result = step;
@@ -10888,7 +10865,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
         if (copy_from_user(params, u64_to_user_ptr(address), length)) {
             if (request.command == 0x2a) {
                 step = nv_rs_rmapi_ctrl_prepare_fallback(
-                    context, owner, file_owner, admin, control_node,
+                    context, owner, admin, control_node,
                     &access, &request, top, &result);
                 if (step < 0) {
                     result = step;
@@ -10909,7 +10886,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
             if (!nested) {
                 if (request.command == 0x2a) {
                     step = nv_rs_rmapi_ctrl_prepare_fallback(
-                        context, owner, file_owner, admin, control_node,
+                        context, owner, admin, control_node,
                         &access, &request, top, &result);
                     if (step < 0) {
                         result = step;
@@ -10927,7 +10904,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
             if (copy_from_user(nested, u64_to_user_ptr(nested_in), nested_len)) {
                 if (request.command == 0x2a) {
                     step = nv_rs_rmapi_ctrl_prepare_fallback(
-                        context, owner, file_owner, admin, control_node,
+                        context, owner, admin, control_node,
                         &access, &request, top, &result);
                     if (step < 0) {
                         result = step;
@@ -10956,7 +10933,7 @@ static long nv_rs_rmapi_ioctl(struct file *file, unsigned int command, unsigned 
         goto out;
     }
     /* Keep the owner selected during prepare() when prepare() ran under lock
-     * (RM_CONTROL or channel RM_ALLOC) so a concurrent REGISTER_FD between
+     * (the RM_CONTROL fallback) so a concurrent REGISTER_FD between
      * prepare and execute cannot split preflight and execution across two
      * owners. Single-lock escapes resolve context->control once here under
      * nv_rs_rmapi_lock. */

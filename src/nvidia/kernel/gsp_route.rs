@@ -235,6 +235,10 @@ const CLASS_ROOT: u32 = 0;
 const ST_BUSY_RETRY: u32 = 0x03;
 const ST_INSUFFICIENT_PERMISSIONS: u32 = 0x1b;
 const ST_INVALID_ARGUMENT: u32 = 0x1f;
+/// `NV2080_CTRL_GR_INFO_MAX_SIZE` (0x3a in 580.178.04).
+const GR_INFO_MAX: usize = nv_rs_core::rmapi::abi::gr_info_max_size();
+/// `sizeof(NV2080_CTRL_GR_GET_INFO_V2_PARAMS)` (580.178.04).
+const GR_INFO_V2_BYTES: usize = 488;
 const ST_INVALID_CLIENT: u32 = nv_rs_core::rmapi::status::INVALID_CLIENT.0;
 const ST_INVALID_OBJECT_HANDLE: u32 = nv_rs_core::rmapi::status::INVALID_OBJECT_HANDLE.0;
 const ST_INVALID_STATE: u32 = 0x40;
@@ -1552,8 +1556,8 @@ fn class_list_v2(g: &mut Ga10xGpu, client: u32, object: u32, v2: &mut [u8]) -> R
 
 /// GSP-RM's reply to `NV2080_CTRL_CMD_BUS_GET_INFO_V2` / `NV2080_CTRL_CMD_GPU_GET_INFO_V2` completed with the entries
 /// NVIDIA's kernel-side RM answers itself ([`cpu_rm_info`]: link capabilities, DMA flags, dma-buf capability), for
-/// either GSP-RM release. Every path that sends these controls (the controls themselves, their v1 forms and the R620
-/// translation) answers through here.
+/// either GSP-RM release. Every path that sends these controls (the controls themselves and their v1 forms) answers
+/// through here.
 fn answer_cpu_rm_entries(g: &Ga10xGpu, cmd: u32, v2: &mut [u8]) {
     if v2.len() < 4 {
         return;
@@ -1785,9 +1789,7 @@ fn validate(
     let Some(m) = nv_rs_core::rmapi::server::control_info(cmd) else {
         return Err(ST_NOT_SUPPORTED);
     };
-    if m.param_size as usize != params_len
-        && !nv_rs_core::rmapi::server::extra_control_size_matches(cmd, params_len as u32)
-    {
+    if m.param_size as usize != params_len {
         return Err(ST_INVALID_ARGUMENT);
     }
     if kernel_caller {
@@ -1800,10 +1802,7 @@ fn validate(
     if nv_rs_core::rmapi::abi::gss_legacy_privileged(cmd) && !admin {
         return Err(ST_INSUFFICIENT_PERMISSIONS);
     }
-    if m.flags & RMCTRL_PRIVILEGED != 0
-        && !admin
-        && !nv_rs_core::rmapi::server::unprivileged_since_r615(cmd)
-    {
+    if m.flags & RMCTRL_PRIVILEGED != 0 && !admin {
         return Err(ST_INSUFFICIENT_PERMISSIONS);
     }
     // Stock RM runs with the resource server's access rights on (`serverConstruct`: bRsAccessEnabled), so the
@@ -2657,56 +2656,42 @@ pub(crate) fn pre(
             );
             return Some(0);
         }
-        // Under 580 GSP-RM, R620 620.73.04 accepts up to 63 entries (indices 0x00..=0x3e); indices <= 0x39 are batched
-        // to R580 GSP-RM and R620-only indices 0x3a..=0x3e are answered locally as 0.
+        // NV2080_CTRL_CMD_GR_GET_INFO (0x20801201): embedded user pointer `grInfoList`, up to
+        // NV2080_CTRL_GR_INFO_MAX_SIZE (0x3a) entries, sent to GSP-RM as one inline V2 (`0x20801228`, 488 B:
+        // the list, then `grRouteInfo` at +472) whose indices GSP-RM validates.
         0x2080_1201 if m.class == 0x2080 && params.len() >= 32 => {
-            use nv_rs_core::rmapi::r620_translate as r620;
             let n = rd(params, 0) as usize;
-            let plan = match r620::gr_info_plan(n, nested) {
-                Ok(p) => p,
-                Err(st) => {
-                    wr(top, 28, st);
-                    return Some(0);
-                }
-            };
-            let total_fwd = plan.forwarded_len as usize;
-            let mut start = 0usize;
-            while start < total_fwd {
-                let end = (start + r620::GR_INFO_MAX_580).min(total_fwd);
-                let v2 = scratch(r620::SIZE_580_GR_INFO_V2);
-                r620::gr_info_encode_batch(&plan, start, end, nested, &params[16..32], v2);
-                // Decode only a complete 488-byte reply: `rm_control` returns `Ok(0)` without
-                // replacing `v2` on a short copyback, which would decode the zeroed request.
-                let r =
-                    require_copyback(g.rm_control_with_copyback(client, object, 0x2080_1228, v2));
-                if r != Ok(0) {
-                    let st = status(r);
-                    wr(top, 28, st);
-                    trace(
-                        b"control GR_GET_INFO (object, count, status)\0",
-                        object,
-                        n as u32,
-                        st,
-                        0,
-                    );
-                    return Some(0);
-                }
-                r620::gr_info_decode_batch(&plan, start, end, v2, nested);
-                start = end;
+            if n == 0 || n > GR_INFO_MAX || nested.len() < n * 8 {
+                wr(top, 28, ST_INVALID_ARGUMENT);
+                return Some(0);
             }
-            r620::gr_info_fill_r620_only(&plan, nested);
-            wr(top, 28, 0);
+            let v2 = scratch(GR_INFO_V2_BYTES);
+            wr(v2, 0, n as u32);
+            for i in 0..n {
+                wr(v2, 4 + i * 8, rd(nested, i * 8));
+            }
+            fw::copy(&mut v2[472..488], &params[16..32]);
+            // Decode only a complete 488-byte reply: `rm_control` returns `Ok(0)` without
+            // replacing `v2` on a short copyback, which would decode the zeroed request.
+            let r = require_copyback(g.rm_control_with_copyback(client, object, 0x2080_1228, v2));
+            if r == Ok(0) {
+                for i in 0..n {
+                    wr(nested, i * 8 + 4, rd(v2, 4 + i * 8 + 4));
+                }
+            }
+            let st = status(r);
+            wr(top, 28, st);
             trace(
                 b"control GR_GET_INFO (object, count, status)\0",
                 object,
                 n as u32,
-                0,
+                st,
                 0,
             );
             return Some(0);
         }
         // NV2080_CTRL_CMD_GPU_GET_INFO (0x20800101): embedded user pointer `gpuInfoList`.
-        // Translate to inline V2 (`0x20800102`: 564 bytes on 580, 580 on 615, 588 on 620).
+        // Translate to inline V2 (`0x20800102`, 564 bytes).
         0x2080_0101 if m.class == 0x2080 && params.len() >= 16 => {
             let bytes = gsp_param_size(0x2080_0102);
             let max = bytes.saturating_sub(4) / 8;
@@ -2856,15 +2841,6 @@ pub(crate) fn pre(
             0,
         );
         return None; // other controls with user pointers: nvdriver's own
-    }
-    // the R620 translations target 580 GSP-RM
-    if nv_rs_core::rmapi::r620_translate::is_unsupported_r620_control_on_580(cmd, params.len()) {
-        wr(top, 28, ST_NOT_SUPPORTED);
-        return Some(0);
-    }
-    if let Some(target_len) = nv_rs_core::rmapi::r620_translate::target_580_size(cmd, params.len())
-    {
-        return forward_r620_resized_gsp(g, client, object, cmd, target_len, top, params);
     }
     if cmd == 0x2080_121b
         && m.class == 0x2080
@@ -3085,92 +3061,6 @@ pub(crate) fn pre(
         }
     }
     wr(top, 28, 0);
-    Some(0)
-}
-
-/// Translates R620-sized RM controls accepted by `validate()` into R580 parameter layouts
-/// inside `g.scratch` before forwarding them to R580 GSP-RM (`ga10x_gsp=1`), then expands
-/// the reply back into the caller's R620 buffer.
-#[inline(never)]
-fn forward_r620_resized_gsp(
-    g: &mut Ga10xGpu,
-    client: u32,
-    object: u32,
-    cmd: u32,
-    target_len: usize,
-    top: &mut [u8],
-    params: &mut [u8],
-) -> Option<i32> {
-    use nv_rs_core::rmapi::r620_translate as r620;
-    if cmd == r620::CMD_GPU_GET_INFO_V2 {
-        let plan = match r620::gpu_info_v2_plan(params) {
-            Ok(p) => p,
-            Err(st) => {
-                wr(top, 28, st);
-                return Some(0);
-            }
-        };
-        let total_fwd = plan.forwarded_len as usize;
-        let mut start = 0usize;
-        while start < total_fwd {
-            let end = (start + r620::GPU_INFO_V2_MAX_580).min(total_fwd);
-            let r = g.rm_control_in_scratch(client, object, cmd, target_len, |v580| {
-                r620::gpu_info_v2_encode_batch(&plan, start, end, params, v580);
-                Ok(())
-            });
-            trace(
-                b"control -> GSP-RM R620->580 (object, command, size, status)\0",
-                object,
-                cmd,
-                target_len as u32,
-                err(r.map(|(st, _)| st).map_err(|(e, _)| e)),
-            );
-            let reply = r.map_err(|(e, published)| (e, published || start != 0));
-            match fw::route_control_reply(reply)? {
-                Ok(v580) => {
-                    r620::gpu_info_v2_decode_batch(&plan, start, end, v580, params);
-                }
-                Err(st) => {
-                    wr(top, 28, st);
-                    return Some(0);
-                }
-            }
-            start = end;
-        }
-        r620::gpu_info_v2_fill_r620_only(&plan, params);
-        answer_cpu_rm_entries(g, cmd, params);
-        wr(top, 28, 0);
-        return Some(0);
-    }
-
-    let r = g.rm_control_in_scratch(client, object, cmd, target_len, |v580| {
-        r620::encode_single_req(cmd, params, v580)
-    });
-    trace(
-        b"control -> GSP-RM R620->580 (object, command, size, status)\0",
-        object,
-        cmd,
-        target_len as u32,
-        err(r.map(|(st, _)| st).map_err(|(e, _)| e)),
-    );
-    let st = match fw::route_control_reply(r) {
-        Some(Ok(v580)) => match r620::decode_single_reply(cmd, v580, params) {
-            Ok(()) => 0,
-            Err(st) => st,
-        },
-        Some(Err(st)) => st,
-        None => {
-            // Only fall back to native handlers that explicitly understand R620 buffer layouts.
-            if matches!(
-                cmd,
-                r620::CMD_GPU_GET_NAME_STRING | r620::CMD_GR_GET_GLOBAL_SM_ORDER
-            ) {
-                return None;
-            }
-            ST_NOT_SUPPORTED
-        }
-    };
-    wr(top, 28, st);
     Some(0)
 }
 
@@ -6053,17 +5943,13 @@ fn post_alloc(
             }
             let len = params.len().min(0x400);
             let p = scratch(len);
-            // An R620+ userspace sends a 376-byte `NV_CHANNEL_ALLOC_PARAMS` (`hHandleVASpace` at +0x20);
-            // toward 580 GSP-RM the kernel-side channel path reads the R580 layout, so translate it first.
-            let r620_alloc = is_gsp_channel_class(class)
-                && params.len() == nv_rs_core::rmapi::r620_translate::SIZE_620_CHANNEL_ALLOC;
             if is_gsp_channel_class(class) {
                 trace(
-                    b"channel alloc params (bytes, R620 struct, userspace major, +0x20)\0",
+                    b"channel alloc params (bytes, +0x20)\0",
                     params.len() as u32,
-                    u32::from(r620_alloc),
-                    node.negotiated_major(owner).unwrap_or(0),
                     rd(params, 0x20),
+                    0,
+                    0,
                 );
                 trace(
                     b"channel alloc params (+0x24, +0x40, +0x44, +0x48)\0",
@@ -6073,14 +5959,7 @@ fn post_alloc(
                     rd(params, 0x48),
                 );
             }
-            if r620_alloc {
-                if nv_rs_core::rmapi::r620_translate::channel_alloc_r620_to_580(params, p).is_err()
-                {
-                    return Some(ST_INVALID_ARGUMENT);
-                }
-            } else {
-                fw::copy(p, &params[..len]);
-            }
+            fw::copy(p, &params[..len]);
             let r = if class == 0xa06c {
                 objs::tsg_alloc(g, client, parent, object, p)
             } else if class == 0x9067 {
@@ -6113,14 +5992,9 @@ fn post_alloc(
             // back to the caller: the context share's subcontext id, a channel's ChID only (the kernel-side fields
             // of NV_CHANNEL_ALLOC_PARAMS stay ours, as with NVIDIA's kernel side)
             if is_gsp_channel_class(class) {
-                let from = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580.cid;
-                let at = if r620_alloc {
-                    nv_rs_core::rmapi::r620_translate::CHANNEL_620_CID
-                } else {
-                    from
-                };
+                let at = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580.cid;
                 if params.len() >= at + 4 {
-                    wr(params, at, rd(p, from));
+                    wr(params, at, rd(p, at));
                 }
                 if let Some(dev) = node.classes.ancestor_device(client, object) {
                     if let Some(root) = objs::vas_root(g, client, dev.handle) {

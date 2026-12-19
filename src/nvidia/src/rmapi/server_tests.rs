@@ -1097,31 +1097,3 @@ fn global_control_index_preserves_first_match_and_misses() {
         );
     }
 }
-
-const FLAG_PRIVILEGED: u32 = 0x4;
-
-#[test]
-fn r615_unprivileged_controls_are_the_ones_the_release_tables_relax() {
-    // NV2080_CTRL_CMD_CE_GET_LCE_SHIM_INFO: 0x145 in 580.178.04, 0x149 from 615.71.09 on, 12 bytes in both.
-    assert!(r615_unprivileged_control(0x2080_2a0c));
-    // A command the 615 generation relaxed with a different parameter block is not one of them
-    // (0x2080_1361: 16 bytes PRIVILEGED in 580.178.04, 8,208 bytes NON_PRIVILEGED from 615.71.09 on).
-    assert!(!r615_unprivileged_control(0x2080_1361));
-    assert!(!r615_unprivileged_control(0x2080_1362));
-}
-
-#[test]
-fn lce_shim_info_needs_no_administrator_under_the_580_interface() {
-    const LCE_SHIM_INFO: u32 = 0x2080_2a0c;
-    // Still PRIVILEGED in 580.178.04's table: NV2080_CTRL_CMD_CE_UPDATE_PCE_LCE_MAPPINGS_V2 (the next entry).
-    const STILL_PRIVILEGED: u32 = 0x2080_2a0d;
-
-    let method = control_info(LCE_SHIM_INFO).unwrap();
-    assert_ne!(method.flags & FLAG_PRIVILEGED, 0);
-    assert!(unprivileged_since_r615(LCE_SHIM_INFO));
-    assert_ne!(
-        control_info(STILL_PRIVILEGED).unwrap().flags & FLAG_PRIVILEGED,
-        0
-    );
-    assert!(!unprivileged_since_r615(STILL_PRIVILEGED));
-}
