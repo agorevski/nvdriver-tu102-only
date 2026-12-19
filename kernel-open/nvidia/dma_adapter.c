@@ -91,19 +91,11 @@ static u64 allocate_token(void)
         old = previous;
     }
 }
-/*
- * A context is owned either through a PCI lease (ctx->pci != NULL: DMA user
- * count plus PCI reference) or, for platform GPUs such as Tegra194 GV11B,
- * through a plain struct device reference (ctx->pci == NULL).
- */
-static void context_release_owner(struct device *dev, struct nv_rs_pci *pci)
+/* A context is owned through a PCI lease: DMA user count plus PCI reference. */
+static void context_release_owner(struct nv_rs_pci *pci)
 {
-    if (pci) {
-        nv_rs_pci_dma_release(pci);
-        nv_rs_pci_put(pci);
-    } else {
-        put_device(dev);
-    }
+    nv_rs_pci_dma_release(pci);
+    nv_rs_pci_put(pci);
 }
 static bool context_removed(const struct nv_rs_dma_context *ctx)
 {
@@ -120,7 +112,7 @@ static int context_init(struct device *dev, struct nv_rs_pci *pci, unsigned int 
         error = -EINVAL;
         goto fail;
     }
-    if (pci && nv_rs_pci_is_removed(pci)) {
+    if (nv_rs_pci_is_removed(pci)) {
         error = -ENODEV;
         goto fail;
     }
@@ -134,15 +126,13 @@ static int context_init(struct device *dev, struct nv_rs_pci *pci, unsigned int 
         error = -ENOMEM;
         goto fail;
     }
-    if (pci) {
-        if (atomic_inc_return(&nv_rs_dma_abandoned) > NV_RS_DMA_MAX_ABANDONED) {
-            atomic_dec(&nv_rs_dma_abandoned);
-            kfree(ctx);
-            error = -EBUSY;
-            goto fail;
-        }
-        ctx->retention_slot = true;
+    if (atomic_inc_return(&nv_rs_dma_abandoned) > NV_RS_DMA_MAX_ABANDONED) {
+        atomic_dec(&nv_rs_dma_abandoned);
+        kfree(ctx);
+        error = -EBUSY;
+        goto fail;
     }
+    ctx->retention_slot = true;
     ctx->device = dev;
     ctx->pci = pci;
     mutex_init(&ctx->lock);
@@ -150,7 +140,7 @@ static int context_init(struct device *dev, struct nv_rs_pci *pci, unsigned int 
     *result = ctx;
     return 0;
 fail:
-    context_release_owner(dev, pci);
+    context_release_owner(pci);
     return error;
 }
 static void context_destroy(struct nv_rs_dma_context *ctx)
@@ -167,7 +157,7 @@ static void context_destroy(struct nv_rs_dma_context *ctx)
         module_put(THIS_MODULE);
 #endif
     if (!ctx->pci_abandoned)
-        context_release_owner(ctx->device, ctx->pci);
+        context_release_owner(ctx->pci);
     kfree(ctx);
 }
 int nv_rs_dma_context_create(struct nv_rs_pci *pci, unsigned int bits,
@@ -182,14 +172,6 @@ int nv_rs_dma_context_create(struct nv_rs_pci *pci, unsigned int bits,
     error = nv_rs_pci_dma_acquire(pci, bits);
     if (error) { nv_rs_pci_put(pci); return error; }
     return context_init(nv_rs_pci_device(pci), pci, bits, result);
-}
-int nv_rs_dma_context_create_dev(struct device *dev, unsigned int bits,
-                                 struct nv_rs_dma_context **result)
-{
-    if (!result) return -EINVAL;
-    *result = NULL;
-    if (!dev) return -ENODEV;
-    return context_init(get_device(dev), NULL, bits, result);
 }
 int nv_rs_dma_context_close(struct nv_rs_dma_context *ctx)
 {

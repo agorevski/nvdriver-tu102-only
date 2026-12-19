@@ -5,9 +5,7 @@
 //! architectures (Maxwell through Blackwell).
 
 use super::device::{ARCH_VOLTA, ARCH_VOLTA2};
-use super::va_space::GpuProperties;
 use crate::gpu::chip_arch::ArchFamily;
-use crate::gpu::gv11b_gr::{GV11B_GPC_COUNT, GV11B_TPC_PER_GPC};
 use crate::gpu::multi_gpu::PeerLink;
 use crate::rmapi::gpu::{gv100_ce_caps, CeState, GpuFacts};
 use crate::rmapi::{memory::heapsort_by_key, status};
@@ -147,38 +145,6 @@ impl UvmGpuDescriptor {
             pci_dev_cookie: 0,
             dma_addressable_start: 0,
             dma_addressable_limit: (1u64 << 47) - 1,
-            bar0_vaddr: 0,
-            fault_ring_cpu: 0,
-            fault_ring_size: 0,
-            gpu_id: 0,
-        }
-    }
-
-    /// Helper for the Tegra194 Jetson AGX Xavier integrated GPU (`GV11B`, architecture
-    /// `0x150`, implementation `0xb`): unified system memory only (`fb_size_bytes == 0`,
-    /// `PDB_PROP_GPU_ZERO_FB`), a streaming DMA limit from
-    /// [`GpuProperties::dma_bits_for_arch`], no NVLink, and the `gv11b_gr` GPC/TPC count.
-    pub const fn gv11b(uuid: [u8; 16]) -> Self {
-        let dma_bits = GpuProperties::dma_bits_for_arch(ARCH_VOLTA2);
-        Self {
-            uuid,
-            name: copy_gpu_name(b"NVIDIA Jetson AGX Xavier (GV11B)"),
-            family: ArchFamily::Volta,
-            gpu_arch: ARCH_VOLTA2,
-            gpu_implementation: 0xb,
-            gpc_count: GV11B_GPC_COUNT,
-            max_gpc_count: GV11B_GPC_COUNT,
-            tpc_count: GV11B_GPC_COUNT * GV11B_TPC_PER_GPC,
-            max_tpc_per_gpc_count: GV11B_TPC_PER_GPC,
-            fb_size_bytes: 0,
-            reserved_fb_bytes: 0,
-            ecc_enabled: false,
-            nvlink_recovery_enabled: false,
-            numa_enabled: false,
-            numa_node_id: 0,
-            pci_dev_cookie: 0,
-            dma_addressable_start: 0,
-            dma_addressable_limit: (1u64 << dma_bits) - 1,
             bar0_vaddr: 0,
             fault_ring_cpu: 0,
             fault_ring_size: 0,
@@ -5661,64 +5627,6 @@ mod tests {
         assert_eq!(
             reg.p2p_object_destroy(sess2, p_other),
             NV_ERR_INVALID_OBJECT_HANDLE
-        );
-    }
-
-    #[test]
-    fn gv11b_zero_fb_descriptor_gpu_fb_and_ce_info() {
-        let uuid = [0x0bu8; 16];
-        let desc = UvmGpuDescriptor::gv11b(uuid);
-        assert!(desc.is_zero_fb());
-        assert_eq!(desc.reserved_fb_bytes, 0);
-        assert_eq!(desc.dma_addressable_limit, (1u64 << 40) - 1);
-        assert_eq!(
-            desc.dma_addressable_limit,
-            (1u64 << GpuProperties::dma_bits_for_arch(ARCH_VOLTA2)) - 1
-        );
-        assert!(desc.name.starts_with(b"NVIDIA Jetson AGX Xavier (GV11B)\0"));
-
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        reg.add_probed_gpu(desc).unwrap();
-        let (sess, _) = reg.session_create().unwrap();
-        let dev = reg.device_create(sess, &uuid).unwrap();
-
-        let client = UvmGpuClientInfo {
-            h_client: 0,
-            h_smc_part_ref: 0,
-        };
-        let info = reg.get_gpu_info(&uuid, client).unwrap();
-        assert_eq!((info.gpu_arch, info.gpu_implementation), (0x150, 0xb));
-        assert_eq!(
-            (info.host_class, info.ce_class, info.compute_class),
-            (0xc36f, 0xc3b5, 0xc3c0)
-        );
-        assert_eq!((info.gpc_count, info.tpc_count), (1, 4));
-
-        // Zero FB: queryFbInfo leaves every field zeroed, never "size - 1" wrapping.
-        let fb = reg.get_fb_info(dev).unwrap();
-        assert_eq!(fb.max_allocatable_address, 0);
-        assert_eq!(fb.heap_size, 0);
-        assert_eq!(fb.reserved_heap_size, 0);
-        assert_eq!(fb.max_vidmem_page_size, 0);
-
-        // Four LCEs, none of them an NVLink P2P engine.
-        let caps = reg.query_copy_engines_caps(dev).unwrap();
-        for (idx, ce) in caps.copy_engine_caps.iter().enumerate() {
-            assert_eq!(ce.flags & ce_cap_bits::SUPPORTED != 0, idx < 4, "CE {idx}");
-            assert_eq!(ce.flags & ce_cap_bits::NVLINK_P2P, 0, "CE {idx}");
-        }
-
-        // A discrete GV100 keeps nine CEs with NVLink P2P from CE 3.
-        let v100 = [0x64u8; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(v100))
-            .unwrap();
-        let dev_v100 = reg.device_create(sess, &v100).unwrap();
-        let caps = reg.query_copy_engines_caps(dev_v100).unwrap();
-        assert_ne!(caps.copy_engine_caps[8].flags & ce_cap_bits::SUPPORTED, 0);
-        assert_ne!(caps.copy_engine_caps[3].flags & ce_cap_bits::NVLINK_P2P, 0);
-        assert_ne!(
-            reg.get_fb_info(dev_v100).unwrap().max_allocatable_address,
-            0
         );
     }
 

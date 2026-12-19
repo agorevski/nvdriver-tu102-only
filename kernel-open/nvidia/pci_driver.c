@@ -14,7 +14,6 @@
 #include <linux/workqueue.h>
 #include "pci_adapter.h"
 #include "pci_driver.h"
-#include "platform_driver.h"
 #include "sriov_reveal.h"
 #include "gpu_owner.h"
 #include "rmapi_node.h"
@@ -1253,24 +1252,12 @@ int nv_rs_pci_driver_register(void)
         nv_rs_sriov_drain_and_destroy_wq();
 #endif
         nv_rs_gpu_owner_queue_destroy();
-        return error;
-    }
-    error = nv_rs_platform_driver_register();
-    if (error) {
-        nv_rs_rmapi_stop_backing_reclaim();
-        pci_unregister_driver(&nv_rs_driver);
-        nv_rs_acpi_power_exit();
-#ifdef CONFIG_PCI_IOV
-        nv_rs_sriov_drain_and_destroy_wq();
-#endif
-        nv_rs_gpu_owner_queue_destroy();
     }
     return error;
 }
 void nv_rs_pci_driver_unregister(void)
 {
     nv_rs_rmapi_stop_backing_reclaim();
-    nv_rs_platform_driver_unregister();
     pci_unregister_driver(&nv_rs_driver);
     nv_rs_acpi_power_exit();
 #ifdef CONFIG_PCI_IOV

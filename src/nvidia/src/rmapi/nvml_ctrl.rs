@@ -2285,35 +2285,6 @@ pub const GV100_PWR_LIMITS: PwrLimits = PwrLimits {
     max_mw: PMGR_PWR_LIMIT_MAX_MW,
 };
 
-/// Xavier nvpmodel default (`MODE_15W`) power budget in mW.
-const GV11B_PWR_DEFAULT_MW: u32 = 15_000;
-
-/// Tegra194 Jetson AGX Xavier (`GV11B`) SoC power envelope: bounds come from the
-/// `gv11b_dvfs` module envelope, the default is the 15 W nvpmodel mode.
-pub const GV11B_PWR_LIMITS: PwrLimits = PwrLimits {
-    min_mw: crate::gpu::gv11b_dvfs::GV11B_POWER_MIN_MW,
-    default_mw: GV11B_PWR_DEFAULT_MW,
-    max_mw: crate::gpu::gv11b_dvfs::GV11B_POWER_MAX_MW,
-};
-
-/// `PMC_BOOT_0` architecture / implementation of Tegra194 `GV11B`.
-const GV11B_ARCH: u32 = 0x150;
-const GV11B_IMPL: u32 = 0xb;
-
-/// True when `[arch, imp, rev]` identifies Tegra194 `GV11B`.
-const fn is_gv11b_arch(arch: [u32; 3]) -> bool {
-    arch[0] == GV11B_ARCH && arch[1] == GV11B_IMPL
-}
-
-/// Returns the power policy envelope for `[arch, imp, rev]`.
-pub const fn pwr_limits_for_arch(arch: [u32; 3]) -> PwrLimits {
-    if is_gv11b_arch(arch) {
-        GV11B_PWR_LIMITS
-    } else {
-        GV100_PWR_LIMITS
-    }
-}
-
 /// Tesla P100 PCIe 16 GB (`GP100`, 10de:15f8) board envelope: min 125 W, default and max
 /// 250 W, as stock 580.178.04 reports on that board [O]. Stored and reported only: nothing
 /// under this driver enforces a power limit on GP100.
@@ -2352,7 +2323,7 @@ pub const fn pwr_limits_for_board(arch: [u32; 3], pci_device_id: u32) -> PwrLimi
     } else if arch[0] == 0x160 && dev == 0x1e30 {
         TU102_QUADRO_RTX_6000_PWR_LIMITS
     } else {
-        pwr_limits_for_arch(arch)
+        GV100_PWR_LIMITS
     }
 }
 
@@ -4479,10 +4450,11 @@ mod tests {
     }
 
     #[test]
-    fn gv11b_power_limits_enforce_xavier_envelope() {
-        let gv11b = pwr_limits_for_arch([0x150, 0xb, 0xa2]);
-        assert_eq!(gv11b, GV11B_PWR_LIMITS);
-        assert_eq!(pwr_limits_for_arch([0x140, 0, 0xa1]), GV100_PWR_LIMITS);
+    fn board_power_limits_fall_back_per_board() {
+        assert_eq!(
+            pwr_limits_for_board([0x140, 0, 0xa1], 0x1db1_10de),
+            GV100_PWR_LIMITS
+        );
         // Quadro RTX 6000 (TU102GL 10de:1e30): stock 580.178.04 reports min 100 W,
         // default/max 260 W [T]; a different Turing board keeps the generic fallback.
         assert_eq!(
@@ -4501,62 +4473,6 @@ mod tests {
             pwr_limits_for_board([0x160, 2, 0xa1], 0x1e04_10de),
             GV100_PWR_LIMITS
         );
-
-        let mut info = [0u8; 8620];
-        assert_eq!(
-            pmgr_pwr_policy_info_for_limits(gv11b, &mut info),
-            status::OK
-        );
-        assert_eq!(get(&info, 0x03f0), 10_000);
-        assert_eq!(get(&info, 0x03f4), 15_000);
-        assert_eq!(get(&info, 0x03f8), 30_000);
-
-        let mut slot = gv11b.default_mw;
-        let mut req = [0u8; 12];
-        put(&mut req, 4, 25_000);
-        assert_eq!(
-            pmgr_pwr_policy_limit_arb_input_set_for_limits(gv11b, &mut slot, &mut req),
-            status::OK
-        );
-        assert_eq!(slot, 25_000);
-
-        put(&mut req, 4, 5_000);
-        assert_eq!(
-            pmgr_pwr_policy_limit_arb_input_set_for_limits(gv11b, &mut slot, &mut req),
-            status::INVALID_ARGUMENT
-        );
-        put(&mut req, 4, 40_000);
-        assert_eq!(
-            pmgr_pwr_policy_limit_arb_input_set_for_limits(gv11b, &mut slot, &mut req),
-            status::INVALID_ARGUMENT
-        );
-        assert_eq!(slot, 25_000);
-
-        put(&mut req, 4, 0xffff_ffff);
-        assert_eq!(
-            pmgr_pwr_policy_limit_arb_input_set_for_limits(gv11b, &mut slot, &mut req),
-            status::OK
-        );
-        assert_eq!(slot, 15_000);
-    }
-
-    #[test]
-    fn gv11b_power_limits_follow_dvfs_envelope() {
-        use crate::gpu::gv11b_dvfs::{
-            build_gv11b_hwmon_sample, max_gpcclk_for_power_mw, GV11B_GPCCLK_OPP_KHZ,
-        };
-        let l = GV11B_PWR_LIMITS;
-        assert!(l.min_mw <= l.default_mw && l.default_mw <= l.max_mw);
-        // The hwmon power cap and the RM policy envelope must agree at both ends.
-        for mw in [l.min_mw, l.default_mw, l.max_mw] {
-            let cap_uw = build_gv11b_hwmon_sample(None, None, None, mw).power_cap_uw;
-            assert_eq!(cap_uw, u64::from(mw) * 1000);
-            assert!(GV11B_GPCCLK_OPP_KHZ.contains(&max_gpcclk_for_power_mw(mw)));
-        }
-        // Only arch 0x150 / impl 0xb is GV11B; GV100 (0x140) and other impls are not.
-        assert!(is_gv11b_arch([0x150, 0xb, 0]));
-        assert!(!is_gv11b_arch([0x150, 0x0, 0]));
-        assert!(!is_gv11b_arch([0x140, 0xb, 0]));
     }
 
     #[test]

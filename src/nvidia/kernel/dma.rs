@@ -1,6 +1,5 @@
 //! Linux coherent DMA backend for core::dma::Manager. Context creation requires
-//! a valid owned PCI lease or, for platform GPUs (Tegra194 GV11B), a live
-//! driver-bound `struct device`; no adapter is constructed from a userspace
+//! a valid owned PCI lease; no adapter is constructed from a userspace
 //! address.
 use core::{ffi::c_void, ptr::NonNull};
 use nv_rs_core::dma::{Backend, BackendError, Backing, DeviceMapping};
@@ -46,7 +45,6 @@ unsafe extern "C" {
     fn nv_rs_dma_flush_sysmem(context: *mut c_void, backing: *const RawBacking) -> i32;
 
     fn nv_rs_dma_context_create(pci: *mut c_void, bits: u32, result: *mut *mut c_void) -> i32;
-    fn nv_rs_dma_context_create_dev(dev: *mut c_void, bits: u32, result: *mut *mut c_void) -> i32;
     fn nv_rs_dma_read(
         ctx: *mut c_void,
         backing: *const RawBacking,
@@ -156,22 +154,6 @@ impl LinuxDma {
             }
             let mut raw = core::ptr::null_mut();
             status(nv_rs_dma_context_create(pci, bits, &mut raw))?;
-            Self::from_raw(raw)
-        }
-    }
-    /// # Safety
-    /// `dev` must be a live `struct device` of a platform GPU bound to this
-    /// driver, with its DMA masks already negotiated and wide enough for
-    /// `bits`. C takes its own `get_device` reference, dropped on close. There
-    /// is no removal tracking: the owner closes the context before unbinding.
-    /// The caller keeps this module's code alive until close.
-    pub unsafe fn from_device(dev: *mut c_void, bits: u32) -> Result<Self, BackendError> {
-        unsafe {
-            if dev.is_null() {
-                return Err(BackendError(ENODEV));
-            }
-            let mut raw = core::ptr::null_mut();
-            status(nv_rs_dma_context_create_dev(dev, bits, &mut raw))?;
             Self::from_raw(raw)
         }
     }
