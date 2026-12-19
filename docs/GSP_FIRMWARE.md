@@ -13,9 +13,6 @@ Each release keeps its full version number:
 /usr/lib/firmware/nvdriver/580.178.04/gsp_tu10x.bin
 /usr/lib/firmware/nvdriver/580.178.04/gsp_ga10x.bin
 /usr/lib/firmware/nvdriver/580.196.07/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.70.06/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.73.04/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.85.02/gsp_ga10x.bin
 ```
 
 For an existing request such as `nvidia/580.178.04/gsp_ga10x.bin`, the Linux
@@ -32,10 +29,8 @@ The existing GPU family and runtime select the image and supported release:
 
 | Selection | Image policy |
 | --- | --- |
-| Turing TU10x/TU11x and GA100 | `gsp_tu10x.bin` |
-| GA10x, Ada, Hopper and Blackwell GSP image families | `gsp_ga10x.bin` |
+| Turing (TU102) | `gsp_tu10x.bin` |
 | Unified R580 runtime | Configured 580.196.07 is preferred when matching Booters are supported; default 580.178.04. Auto mode may try the other R580 release on ENOENT. |
-| Separate R620 runtime | Existing ABI-specific candidate order, with 620.70.06, 620.73.04 and 620.85.02 and the configured release hint |
 
 The existing parser checks the image version and per-chip signature sections.
 Hardware bring-up support remains specific to each GPU and runtime.

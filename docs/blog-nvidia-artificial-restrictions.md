@@ -168,7 +168,7 @@ Rather than patching binary blobs with fragile hex edits that break on every dri
 For every subsystem — RM controls, MMU page tables (V1/V2/V3), FIFO/runlist/CCSR sequences, PMU/ACR/FECS/GPCCS/NVDEC/NVENC falcon firmware boot, GSP-RM RPC framing, Display/NvDisplay channels, and UVM/modeset bridges — we first inspect the original `nv-kernel.o_binary`, `nvidia-uvm.ko`, and `nvidia-modeset.ko` using Ghidra decompilation, raw x86_64 disassembly, `.rodata` table dumps, and call-graph/vtable resolution. We extract the exact struct offsets, bitmasks, error-check ordering, and BAR0/PRAMIN register sequences before writing code.
 
 ### Step 2: Bitwise x86_64 Unicorn Binary Oracles (Offline)
-Before ever touching a physical GPU, we verify our Rust algorithms **bit-for-bit against the original x86_64 machine code** inside a Unicorn CPU emulator (`tools/mock_gv100_diff.py` and our subsystem oracle suites):
+Before ever touching a physical GPU, we verify our Rust algorithms **bit-for-bit against the original x86_64 machine code** inside a Unicorn CPU emulator (our subsystem oracle suites, such as `tools/oracle_gsp_rm.py`):
 - We load `nv-kernel.o_binary` directly into Unicorn with a seeded mock GPU/BAR0/OBJGPU world (`28,889` registers).
 - We execute the **original closed-source x86_64 function** and our **compiled Rust implementation** on identical inputs.
 - We diff **every return status, every single byte of every output struct, and every MMIO register read/write** (`0` diffs required).

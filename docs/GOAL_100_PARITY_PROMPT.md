@@ -3,7 +3,7 @@
 ## Core Rule
 Do NOT sample "top N gaps" and stop. You MUST enumerate the COMPLETE surface of the original 580.178.04 driver binaries on disk (`target/stock-580-kmods/nvidia/nv-kernel.o_binary`, `target/stock-580-kmods/nvidia.ko`, `target/stock-580-kmods/nvidia-uvm.ko`, `target/stock-580-kmods/nvidia-modeset.ko`, `target/stock-580-kmods/nvidia-drm.ko`, `target/stock-580-kmods/nvidia-peermem.ko`, plus userspace callers `libcuda.so.1`, `libnvidia-ml.so.1`, `libGLX_nvidia.so`) using REA MCP tools (`inspect_kernel_module`, `inspect_with_objdump`, `open_binary`, `procedure_pseudo_code`, `procedure_assembly`, `procedure_callees`, `xrefs`, `build_reconstruction_obligation_ledger`, `evaluate_reconstruction_coverage`).
 
-Follow `AGENTS.md` strictly at all times (7-step REA-first loop, clean-room MIT `#![no_std]`, `geodd03` machine safety rules, and §3 review gate). Treat the shared Ghidra project as read-only.
+Follow `AGENTS.md` strictly at all times (7-step REA-first loop, clean-room MIT `#![no_std]`, machine safety rules, and §3 review gate). Treat the shared Ghidra project as read-only.
 
 ## Step 1 — Build a Machine-Verified Closed-World Parity Ledger
 Maintain `tools/build_parity_ledger.py`, `reports/parity_ledger_580.json`, and `docs/PARITY_LEDGER.md` containing **every single item** extracted from the stock 580.178.04 binaries across all 8 domains:
@@ -11,10 +11,10 @@ Maintain `tools/build_parity_ledger.py`, `reports/parity_ledger_580.json`, and `
 1. **RMAPI Escapes** (`RmIoctl` + `nvidia_unlocked_ioctl`): every `NV_ESC_*` command (`0x27`..`0x5F`, `0xC8`..`0xDB`), exact struct size, field offsets, error ordering, and side effects.
 2. **RM Control Commands** (`0x0000_*`, `0x0041_*`, `0x0073_*`, `0x0080_*`, `0x2080_*`, `0x2081_*`, `0x503c_*`, `0x90f1_*`, `0xa06c_*`, `0xa06f_*`, `0xc361_*`, `0xc36f_*`): every control command present in stock 580.178.04 RM control tables and/or referenced by `libcuda.so.1`, `libnvidia-ml.so.1`, or `libGLX_nvidia.so`.
 3. **RM Object Classes** (`NV_ESC_RM_ALLOC` / `NV_ESC_RM_ALLOC_OBJECT` / `NV_ESC_RM_ALLOC_MEMORY` / `NV_ESC_RM_VID_HEAP_CONTROL`): every class ID, constructor, destructor, and cross-client/cross-GPU access check.
-4. **UVM Ioctls & Internal Helpers** (`/dev/nvidia-uvm` + `/dev/nvidia-uvm-tools`): every `uvm_api_*` and `uvm_tools_*` handler in `nvidia-uvm.ko`, exact ABI struct sizes/offsets, arch property tables (Maxwell–Blackwell), and fault/migration/atomics semantics.
+4. **UVM Ioctls & Internal Helpers** (`/dev/nvidia-uvm` + `/dev/nvidia-uvm-tools`): every `uvm_api_*` and `uvm_tools_*` handler in `nvidia-uvm.ko`, exact ABI struct sizes/offsets, arch property tables (Turing), and fault/migration/atomics semantics.
 5. **DRM & NVKMS UAPI** (`nvidia-drm.ko` + `nvidia-modeset.ko`): every `nv_drm_*_ioctl` (all 24) and every `NVKMS_IOCTL_*` command, dma-buf export/revocation, and fence/semsurf path.
 6. **Character Devices, `/proc/driver/nvidia/*`, sysfs & hwmon**: every `/proc` file, `/dev/nvidia-caps/*`, `DeviceFileMode`, and hwmon attribute exposed by stock `nvidia.ko`.
-7. **Hardware Engines & GSP/Pre-GSP Silicon Paths**: every Maxwell/Pascal/Volta Pre-GSP engine routine (MMU/BAR1/BAR2/FIFO/GR/CE/PMU/SEC2/ACR/NVLINK/THERM/CLK/VOLT/PMGR) and every Turing/Ampere/Ada/Hopper/Blackwell GSP-RM boot, RPC, sequencer, and telemetry routine — including BAR0 `0xffff_ffff` bus-loss guards on every MMIO poll loop.
+7. **Hardware Engines & GSP/Pre-GSP Silicon Paths**: every Turing (TU102) GSP-RM boot, RPC, sequencer, and telemetry routine — including BAR0 `0xffff_ffff` bus-loss guards on every MMIO poll loop.
 8. **Retrospective PR/Issue Gap Sweep**: Inspect EVERY PR opened or merged in the last 48 hours and every open GitHub issue; for each one, identify the underlying unported stock 580.178.04 behavior it exposed and add the entire *family* of related stock functions (not just the single reported symptom) to the ledger.
 
 Every ledger entry MUST have:

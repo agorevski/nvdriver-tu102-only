@@ -1,6 +1,6 @@
 # GPU Bring-Up & Hardware Testing Guide
 
-This guide explains how contributors can safely test `nvdriver` on new NVIDIA GPU families (Maxwell through Blackwell), capture actionable diagnostic reports, and follow the REA-first parity workflow.
+This guide explains how contributors can safely test `nvdriver` on the Quadro RTX 8000 (TU102, `10de:1e30`, GSP-RM 580), capture actionable diagnostic reports, and follow the REA-first parity workflow.
 
 ---
 
@@ -39,19 +39,13 @@ unload. The render nodes matter because a compositor or a compute process can ho
 
 | Branch / Component | Status in `nvdriver` | Notes |
 |---|---|---|
-| **`580.178.04`** | **Primary parity baseline** | Default target for Pre-GSP (`GM10x`–`GV100`), GSP-RM (`TU10x`–`GB20x`), `nvidia-uvm` bridge, and `nvidia-modeset` bridge. |
+| **`580.178.04`** | **Primary parity baseline** | Default target for GSP-RM on TU102, `nvidia-uvm` bridge, and `nvidia-modeset` bridge. |
 | **Other `580.x` (e.g. `580.196.07`)** | Supported via `driver_version=<ver>` | Pass `driver_version=580.196.07` so userspace `libcuda.so` / `libnvidia-ml.so` version checks match. Bridge CRCs require matching stock `.ko` modules on the host. |
 | **`620.73.04` / `620.70.06`** | GSP / `STOCK_ABI` support | `Makefile` auto-detects `STOCK_ABI` from `modinfo -F version nvidia`; see [docs/KERNEL_COMPAT.md](KERNEL_COMPAT.md). |
 
 ### Extracting Firmware Blobs
 
-- **Pre-GSP (Maxwell / Pascal / Volta):** Extract the signed firmware pack from your installed `580.178.04` package into `/lib/firmware/nvidia-rs/580.178.04/` (or run `./install.sh`, which handles extraction automatically):
-  ```bash
-  python3 tools/extract_gv100_firmware.py --help
-  # Example (Volta GV100; use --family gm20x|gp100|gp10x|all for Maxwell/Pascal):
-  sudo python3 tools/extract_gv100_firmware.py --family gv100 --out /lib/firmware/nvidia-rs/580.178.04/gv100.fw
-  ```
-- **GSP-RM (Turing / Ampere / Hopper / Ada / Blackwell):** Stage the matching `580.178.04` `gsp_*.bin` under `/lib/firmware/nvidia/580.178.04/` (and extract RISC-V boot ucode if needed via `python3 tools/extract_gsp_boot_ucode.py --help`), then boot with `gsp_abi=580`.
+- **GSP-RM (TU102):** Stage the matching `580.x` `gsp_tu10x.bin` under `/lib/firmware/nvidia/<version>/` (or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)), then boot with `gsp_abi=580`.
 
 ---
 
@@ -99,22 +93,16 @@ Key kernel-module hygiene invariants enforced automatically by `tools/check_kern
    lspci -nnD | grep -i nvidia
    ls -la /sys/bus/pci/devices/0000:01:00.0/iommu_group/devices/
    ```
-   Single-function server cards (V100/P100/P40) have only `.0`; consumer cards (Turing–Blackwell) typically share the group with sibling functions on the same slot (`.1` HDA audio, `.2` USB-C, `.3` UCSI).
+   The TU102 typically shares the group with sibling functions on the same slot (`.1` HDA audio, `.2` USB-C, `.3` UCSI).
 3. Stop any process holding `/dev/nvidia*` open (`lsof /dev/nvidia*` or `fuser -v /dev/nvidia*`).
 
 ### Run Inside a Disposable VM
 
 > [!IMPORTANT]
-> `tools/vm/run_vfio_guest.py`'s `ensure_vfio_bound()` accepts **single-device IOMMU groups** (typical for server cards such as V100/P100/P40) and also consumer multi-function GPU groups (`.0` GPU + `.1` HDA audio + `.2` USB-C + `.3` UCSI), provided every member of the group sits on the same PCI slot (`domain:bus:slot`). It binds all same-slot members to `vfio-pci` itself; only a group containing an *unrelated* PCI device (a different slot) is refused — in that case move the unrelated devices to their own group or use a manual QEMU invocation instead.
+> `tools/vm/run_vfio_guest.py`'s `ensure_vfio_bound()` accepts **single-device IOMMU groups** and also multi-function GPU groups (`.0` GPU + `.1` HDA audio + `.2` USB-C + `.3` UCSI), provided every member of the group sits on the same PCI slot (`domain:bus:slot`). It binds all same-slot members to `vfio-pci` itself; only a group containing an *unrelated* PCI device (a different slot) is refused — in that case move the unrelated devices to their own group or use a manual QEMU invocation instead.
 
 ```bash
-# Example: Volta / Pascal headless card (single-device IOMMU group)
-sudo python3 tools/vm/run_vfio_guest.py \
-  --bdf 0000:b3:00.0 \
-  --cmd 'timeout 15 nvidia-smi -q > /tmp/smi.txt; s=$?; head -n 60 /tmp/smi.txt; [ "$s" -eq 0 ]'
-
-# Example: Turing card in an isolated single-device IOMMU group (sm_70 cubin is valid on Volta/Turing;
-# for Ampere/Ada/Blackwell, compile and pass a cubin targeting your GPU's compute capability, e.g. sm_86/sm_89)
+# Example: TU102 (the sm_70 cubin also runs on sm_75)
 sudo python3 tools/vm/run_vfio_guest.py \
   --bdf 0000:01:00.0 \
   --modparams 'gsp_abi=580' \
@@ -131,28 +119,14 @@ When testing directly on bare metal (or inside a VM to isolate which boot stage 
 
 | Parameter | Behavior |
 |---|---|
-| `bringup=0 runtime_engines=0` | Software-only gate — zero hardware register writes. |
-| `bringup=1..3` | `MC` engine enable, `PTIMER` init, pre-stage engine reset. |
-| `bringup=4` | `BAR2` page-table & instance-block setup. |
-| `bringup=5` | `NVDEC` HS Falcon run + reset. |
-| `bringup=6` | `PFIFO` host load + unload. |
-| `bringup=7` | `PGRAPH` InitLocked / StateLoad / StateUnload with BAR2 bound. |
-| `bringup=8` | `OBJACR` Load / Unload on SEC2 / PMU. |
-| `bringup=9` | Full LS PMU / SEC2 / FECS / GPCCS + golden GR context + reverse-order unload. |
+| `bringup=0 runtime_engines=0` | Software-only gate: `boot_gsp_rm` returns at its level-0 gate before any register write. |
+| `bringup=1..9` | Diagnostic staging request passed to the GA10x/TU102 GSP-RM open (`ga10x::open`); a nonzero `bringup` disables runtime mode. |
 | `runtime_engines=1` | Full bring-up + persistent runtime engines for `nvidia-smi` / CUDA / UVM. |
 
 > [!NOTE]
-> Per-stage behavior is architecture-dependent. The stages above are implemented on the
-> non-legacy pre-GSP path (`run_first_open_stages`), i.e. Volta `GV100`. Maxwell/Pascal
-> GPUs take `boot_maxwell_pascal_pre_gsp`. Its `bringup=0 runtime_engines=0` path enables
-> PCI bus mastering and then stops at the gate (so `bringup=0` is not a zero-write stage on
-> those chips), and **any** `bringup>=1` runs the same pre-GSP sequence (firmware pack →
-> ACR → FECS golden-context size → STAGE 2). On those chips `bringup=2..9` adds no extra
-> steps, so a successful `bringup=1` run completes the legacy sequence. Note that `STAGE 2`
-> does not confirm ACR execution (the sequence continues without ACR when the firmware pack
-> is missing, when the HS Falcon ACR run fails, and on GM107/GM108). `runtime_engines=1`
-> (Stage 3b) adds the persistent runtime engines only when `bringup` is unset or `0`; any
-> nonzero `bringup` disables runtime mode even with `runtime_engines=1`.
+> The numbered pre-GSP stages (MC, BAR2, NVDEC, PFIFO, PGRAPH, ACR, LS falcons) belonged to
+> the native Volta/Pascal/Maxwell path, which was removed. On TU102 GSP-RM brings these
+> engines up itself.
 
 ### Stage 3a — Staged Bring-Up (`bringup=0..9`, one stage at a time)
 
@@ -166,10 +140,10 @@ fi
 echo "" | sudo tee "/sys/bus/pci/devices/$BDF/driver_override" >/dev/null
 ```
 
-Then run each stage one at a time, starting at `bringup=0` and advancing through `bringup=9`. On the GV100 path, `bringup=0` is a software-only gate with zero hardware register writes; on Maxwell/Pascal, `bringup=0` enables PCI bus mastering before it stops.
+Then run each stage one at a time, starting at `bringup=0` and advancing through `bringup=9`. `bringup=0` is a software-only gate with zero hardware register writes.
 
 > [!NOTE]
-> On the GV100/pre-GSP path with `runtime_engines=0`, `finish_result` intentionally returns `-95` (`EOPNOTSUPP`) after tearing down a clean diagnostic stage (GSP-RM returns earlier from `boot_gsp_rm`). **However, `errno 95` alone does not prove success** because stage errors can also map to `-95`. Always treat any timeout or any errno other than `95` as an immediate failure, **and** verify the stage-specific `dmesg` diagnostics (`nvidia_rs` / `NVRM` / `bringup note`, confirming expected milestones and clean teardown with zero error statuses) before advancing to the next stage or loading `runtime_engines=1`.
+> With `runtime_engines=0`, a clean diagnostic stage can return `-95` (`EOPNOTSUPP`). **However, `errno 95` alone does not prove success** because stage errors can also map to `-95`. Always treat any timeout or any errno other than `95` as an immediate failure, **and** verify the stage-specific `dmesg` diagnostics (`nvidia_rs` / `NVRM` / `bringup note`, confirming expected milestones and clean teardown with zero error statuses) before advancing to the next stage or loading `runtime_engines=1`.
 
 ```bash
 set -eu
@@ -214,7 +188,7 @@ sudo insmod kernel-open/nvidia_rs.ko \
 
 # Trigger nv_rs_gpu_first_open() with a short timeout (with runtime_engines=0,
 # insmod only registers the GPU; stages execute on first open of the device node).
-# On GV100/pre-GSP with runtime_engines=0, errno 95 (EOPNOTSUPP) is returned on
+# With runtime_engines=0, errno 95 (EOPNOTSUPP) is returned on
 # clean teardown, so accept errno 95 here ONLY to proceed to dmesg verification;
 # treat timeouts and any other errno as an immediate STOP.
 if ! sudo timeout 15 python3 -c "
@@ -351,8 +325,6 @@ rmmod nvidia_rs
 > a well-meant `bringup=9` here turns this check into a staging run with no runtime to verify.
 
 ### Decoding Common `bringup note` & RM Control Logs
-- `4c470001`..`4c470004`: Legacy Maxwell/Pascal pre-GSP bring-up stage milestones (firmware pack, ACR, FECS golden context size, runtime active).
-- `47520001`..`4752001a`: Volta GV100 GR/engine milestones (`4752001a 00000000` confirms clean teardown).
 - `47530001`..`47530003`: GSP-RM boot milestones.
 - `fb_size=0x...` in bring-up logs: **BAR1 aperture size, not total VRAM** (mapped from `gpu.bar1_size` in `rmapi_node.rs`); total VRAM is reported on the `FB length` line in the same `dmesg` output.
 - `RM_CONTROL 0x2080xxxx status 0x56` (`NV_ERR_NOT_SUPPORTED`), `0x57` (`NV_ERR_OBJECT_NOT_FOUND`), or `0x1f` (`NV_ERR_INVALID_ARGUMENT`): Identifies the exact RM control command that `nvidia-smi` or `libcuda.so` expected for your architecture. `0x56` has two distinct causes: the command can be genuinely unimplemented for the addressed class on this chip generation, or the command can simply have been sent to an object whose class does not own it — see below before diagnosing an architecture gap.

@@ -1,8 +1,7 @@
 # VRAM memory accounting
 
-How `nvidia_rs` accounts for video memory differs between the GSP-RM
-(Turing/Ampere/Ada and newer) and legacy pre-GSP
-(Maxwell/Pascal/Volta) paths. This document explains the three numbers operators see, where
+How `nvidia_rs` accounts for video memory on the GSP-RM path (the TU102
+boots through it). This document explains the three numbers operators see, where
 they come from, and why reserved amounts differ from the stock NVIDIA
 driver. No mechanism below changes physical VRAM: every reservation is
 driver-internal accounting for page tables, runlists and kernel-side
@@ -29,7 +28,7 @@ pools, never a hardware reservation or protection mechanism.
   `memory.total - memory.reserved` under both drivers, again for the
   reported (possibly clamped) totals.
 
-## GSP-RM path (e.g. RTX A400, GA107)
+## GSP-RM path
 
 The framebuffer size comes from GSP-RM's own static information
 (`FB length`). `nvidia_rs` additionally carves a kernel-side pool from
@@ -83,52 +82,12 @@ The +77 MiB reserved delta decomposes as +128 MiB kernel-side pool
 minus ~51 MiB less GSP-RM top reserve. Peak measured usage of the
 kernel-side pool was ~11 MiB (llama.cpp-class workload).
 
-## Legacy pre-GSP path (e.g. Tesla P100, GP100)
-
-`legacy_vram_window(vram_bytes)` (`src/nvidia/src/mmu/vram.rs`)
-applies to Maxwell and Pascal boards and reserves, for boards
->= 512 MiB:
-
-- `min(total / 8, 512 MiB)` at the top, **including** a 48 MiB top
-  guard inside that window, hosting the downward internal allocator
-  (page tables, dummy page, runlists);
-- the RM user video heap ends at `video_last` (below the reserved
-  region); NVML reports the reserved window size correspondingly.
-
-On the 16 GiB Tesla P100 this is a fixed 512 MiB window (16 GiB / 8
-is clamped to 512 MiB). The stock driver's RM reserves 115 MiB for
-the same purpose.
-
-### Physical evidence (Tesla P100 PCIe 16 GB, VM qualification)
-
-| | NVML total | NVML reserved |
-|---|---|---|
-| stock 580.196.07 | 16384 MiB | 115 MiB |
-| nvdriver | 16384 MiB | 512 MiB |
-
-Small `vram_limit_mb` / `vram_limit_mb_map` clamps scale the reserved
-region proportionally inside the clamped limit; they never enlarge it.
-
-Volta (GV100) uses a separate window, `gv100_vram_window` / `gv100_vram_window_with_reserve`:
-a configurable top-of-VRAM reservation controlled by the read-only module parameter
-`v100_internal_vram_mb` (default `512` MiB, clamped to `192..1024` MiB and rounded up to an even
-MiB for 2 MiB BAR1 huge-page alignment, with a 48 MiB top guard inside it) regardless of board
-size, so the Maxwell/Pascal formula above must not be applied to GV100 boards. Setting
-`v100_internal_vram_mb=256` reduces `memory.reserved` from 512 MiB to 256 MiB (+256 MiB available
-to CUDA per card); bring-up notes `0x4957_0001` / `0x4957_0002` report the internal allocator
-window size excluding the 48 MiB top guard (`effective_reserve - 48 MiB`, e.g. `475136 KiB` =
-`464 MiB` at `512`, `212992 KiB` = `208 MiB` at `256`, `147456 KiB` = `144 MiB` at `192`) and
-bump-cursor KiB consumed at activate/deactivate. Below a 1 GiB effective `vram_limit_mb` clamp the
-GV100 window ignores `v100_internal_vram_mb` and scales proportionally (a 512 MiB effective limit
-reserves 160 MiB) instead of the fixed reserve.
-
 ## Practical implications
 
 - `cudaMemGetInfo` totals below the board size under `nvidia_rs` are
   reported reservations, not lost hardware; physical capacity is
   unchanged.
-- The legacy P100 window is a fixed architectural reserve, the GSP
-  carve is heap-proportional; both are driver-internal accounting.
+- The GSP carve is heap-proportional driver-internal accounting.
 - Operators comparing stock and `nvidia_rs` should compare
   `memory.total` (which matches when no effective VRAM clamp is
   configured) and treat the `memory.reserved` delta as the
