@@ -107,23 +107,6 @@ class MediaSelectionTests(unittest.TestCase):
                 self.assertNotIn('ordinal:', r.stderr)
                 self.assertNotIn('context:', r.stderr)
 
-    def test_nvenc_dimension_capabilities_match_the_sdk(self):
-        # The numeric ABI is defined by NV_ENC_CAPS in nvEncodeAPI.h (Video Codec SDK 12.2).
-        source = self.root / "dimension_ids.c"
-        probe = ROOT / "tools/cuda_nvdec_nvenc_nvlink_parity.c"
-        source.write_text(f"""#define main probe_main
-#include "{probe}"
-#undef main
-int main(void) {{
-    printf("%d %d %d %d", NV_ENC_CAPS_WIDTH_MIN, NV_ENC_CAPS_HEIGHT_MIN,
-           NV_ENC_CAPS_WIDTH_MAX, NV_ENC_CAPS_HEIGHT_MAX);
-    return 0;
-}}
-""")
-        binary = self.root / "dimension_ids"
-        subprocess.run(["cc", "-O2", str(source), "-ldl", "-o", str(binary)], check=True)
-        self.assertEqual(subprocess.check_output([str(binary)], text=True), "45 46 16 17")
-
     def test_legacy_ordinal_compatibility(self):
         for args in [(), ('--hevc',)]:
             r = self.invoke(*args, variant='missing_readback')

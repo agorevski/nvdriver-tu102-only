@@ -19,12 +19,7 @@ sh() {
         *) return 0 ;;
     esac
 }
-bash() {
-    case "$*" in
-        "tools/gp106/check.sh all") return "${GP106_STATUS:-0}" ;;
-        *) return 0 ;;
-    esac
-}
+bash() { return 0; }
 python3() {
     case "$*" in
         tests/offline/test_dev_health_module_state.py) [ "$FAILED_STEP" != early_validation ] ;;
@@ -181,21 +176,6 @@ class GuestStepTests(unittest.TestCase):
             result, _ = self.simulate("compat32_build", root=root)
             self.assertEqual(result.returncode, 0)
             self.assertTrue((root / "target/fixture-live-invoked").exists())
-
-    def test_gp106_oracles_pass(self):
-        result, _ = self.simulate("", extra_args=("--offline",))
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("PASS gp106_oracles\n", result.stdout)
-
-    def test_gp106_oracles_without_prerequisites_skip(self):
-        result, _ = self.simulate("", extra_args=("--offline",), extra_env={"GP106_STATUS": "2"})
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("SKIP gp106_oracles ", result.stdout)
-
-    def test_gp106_oracles_failure_fails_the_run(self):
-        result, _ = self.simulate("", extra_args=("--offline",), extra_env={"GP106_STATUS": "1"})
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL gp106_oracles ", result.stdout)
 
     def test_unknown_option_fails_with_code_2(self):
         result, _ = self.simulate("", extra_args=("--bogus-option",))

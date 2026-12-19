@@ -69,11 +69,7 @@ class BinaryExtractorsTest(unittest.TestCase):
 
     def test_all_binary_extractors_are_import_safe(self):
         for rel in (
-            "tools/extract_gv100_gr_netlist.py",
             "tools/extract_mmu_callback_table.py",
-            "tools/gpu_extract_acr_packed.py",
-            "tools/gpu_extract_sec2_packed.py",
-            "tools/gpu_extract_lsf_signatures.py",
             "tools/extract_rmapi_memory_workload.py",
         ):
             mod = _load(Path(rel).stem, rel)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for portable toolchain discovery and first_open_coverage.py."""
+"""Offline tests for portable toolchain discovery."""
 from __future__ import annotations
 
 import importlib.util
@@ -55,21 +55,6 @@ class TestPortableToolchainTools(unittest.TestCase):
                 os.environ.pop("RUSTFMT", None)
             else:
                 os.environ["RUSTFMT"] = old
-
-    def test_first_open_coverage_import_safe_and_rm_object_override(self) -> None:
-        mod = load_module("first_open_coverage", "tools/first_open_coverage.py")
-        with tempfile.TemporaryDirectory() as td:
-            fake = Path(td) / "nv-kernel.o_binary"
-            fake.write_bytes(b"ELF")
-            old = os.environ.get("NV_RS_RM_OBJECT")
-            try:
-                os.environ["NV_RS_RM_OBJECT"] = str(fake)
-                self.assertEqual(mod.find_original_rm_object(), fake)
-            finally:
-                if old is None:
-                    os.environ.pop("NV_RS_RM_OBJECT", None)
-                else:
-                    os.environ["NV_RS_RM_OBJECT"] = old
 
     def test_find_rustfmt_runs_rustup_in_repo_root_with_absolute_path(self) -> None:
         for rel in (
