@@ -2659,11 +2659,11 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
                     let obj_kind = backing.pte_kind;
                     let is_peer_vram =
                         is_video && vas_gpu_id != 0 && mem_gpu_id != 0 && vas_gpu_id != mem_gpu_id;
-                    let (mut prot, mut cached) = match mmu_v2::external_mapping_attributes(
+                    let (mut prot, cached) = match mmu_v2::external_mapping_attributes(
                         mapping_type,
                         caching_type,
                         backing.device_read_only,
-                        backing.gpu_cacheable && !is_peer_vram,
+                        backing.default_cached(is_peer_vram),
                     ) {
                         Ok(attrs) => attrs,
                         Err(st) => return st.0,
@@ -2680,22 +2680,15 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
                         0
                     };
                     if is_peer_vram {
-                        // Peer VRAM (`NV_MMU_VER2_PTE_APERTURE_PEER_MEMORY`): always uncached in local L2 (`VOL=1`),
-                        // even if the caller passes `caching_type=2` (`ForceCached`).
-                        // Preserve `ReadWriteAtomic` (`ATOMIC_DISABLE=0`) over NVLink 2.0 peers (`uvm_volta_mmu.c:178-251`),
+                        // Peer VRAM (`NV_MMU_VER2_PTE_APERTURE_PEER_MEMORY`): caching as
+                        // `ExternalMemory::default_cached`. Preserve `ReadWriteAtomic`
+                        // (`ATOMIC_DISABLE=0`) over NVLink 2.0 peers (`uvm_volta_mmu.c:178-251`),
                         // and downgrade to `ReadWrite` (`ATOMIC_DISABLE=1`) only for PCIe P2P peers.
-                        cached = false;
                         let has_nvlink =
                             crate::rmapi_node::nvlink_reciprocal(vas_gpu_id, mem_gpu_id);
                         prot = mmu_v2::peer_protection(prot, has_nvlink);
                     }
-                    let kind = if is_peer_vram {
-                        mmu_v2::PTE_KIND_PITCH
-                    } else if format_type == 1 {
-                        mmu_v2::PTE_KIND_GENERIC_16BX2
-                    } else {
-                        u64::from(obj_kind)
-                    };
+                    let kind = mmu_v2::external_pte_kind(format_type, obj_kind);
                     if let Err(st) = write_external_pages(
                         pin,
                         is_video,

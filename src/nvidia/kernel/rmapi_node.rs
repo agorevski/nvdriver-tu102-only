@@ -1210,6 +1210,22 @@ pub(crate) struct ExternalMemory {
     pub pte_kind: u8,
     pub device_read_only: bool,
     pub gpu_cacheable: bool,
+    /// `memory::Object::p2p_gpu_cacheable`: the default caching of a peer GPU's mapping.
+    pub p2p_gpu_cacheable: bool,
+}
+
+impl ExternalMemory {
+    /// Whether a mapping with the default caching type (`UvmGpuCachingTypeDefault`) is cached.
+    /// Stock `nvGpuOpsBuildExternalAllocPtes` (`_nv046777rm`, 580.178.04) sets VOL from the
+    /// descriptor's GPU cache attribute (+0x74) on the owning GPU and from its GPU P2P cache
+    /// attribute (`_nv043710rm`, +0x78) for a peer aperture (`peer`: video memory of another GPU).
+    pub fn default_cached(&self, peer: bool) -> bool {
+        if peer {
+            self.p2p_gpu_cacheable
+        } else {
+            self.gpu_cacheable
+        }
+    }
 }
 
 /// Cross-node lookup of a `0x3e` sysmem, `0x40` video, or `0x71` OS-descriptor memory object
@@ -1241,6 +1257,7 @@ pub(crate) unsafe fn lookup_memory(client: u32, handle: u32) -> Option<ExternalM
             pte_kind,
             device_read_only: obj.device_read_only || read_only,
             gpu_cacheable,
+            p2p_gpu_cacheable: obj.p2p_gpu_cacheable,
         })
     }
 }
@@ -3142,6 +3159,7 @@ pub(crate) unsafe fn modeset_vram_alloc(
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .is_err()

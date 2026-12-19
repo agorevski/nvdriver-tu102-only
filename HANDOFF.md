@@ -9,6 +9,12 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - **Not tested on silicon:** display, graphics, peer access/NVLink, four-way CUDA.
 - **Hardware work** runs only in disposable VFIO guests (`tools/vm/run_vfio_guest.py`), under the safety rules in `AGENTS.md` §2.
 
+## Peer VRAM PTE caching and kind as stock (2026-12-19 UTC, offline only)
+
+- REA `[A]` on stock 580.178.04 `nv-kernel.o_binary` `_nv046777rm` (nvGpuOpsBuildExternalAllocPtes): caching Default sets VOL from the descriptor's GPU cache attribute (+0x74) on its own GPU, and for a peer aperture from the GPU P2P cache attribute (`_nv043710rm`, +0x78; CACHED only for `NVOS32_ATTR2_P2P_GPU_CACHEABLE` YES); ForceCached/ForceUncached win for peers too. The PTE kind is the memory's mapping kind for every aperture. Stock `nvidia-uvm.ko` (`uvm_mem_translate_gpu_attributes`, `uvm_map_external_allocation_on_gpu`) adds no peer override.
+- Code: `memory::Object::p2p_gpu_cacheable` (from attr2 at vidmem alloc, copied on dup), `ExternalMemory::default_cached`, `mmu_v2::external_pte_kind`; peer mappings in `uvm_node::map_external` and `nv_rs_uvm_iface_get_external_alloc_ptes` no longer force VOL=1 and PITCH. Default caching of a normal allocation is still VOL=1.
+- `peer_bench`: new `peer_kernel` results (SM pointer-chase ns/load local vs peer, SM read/write GB/s, flag ping-pong round trip, cross-device event wait). Not run on hardware.
+
 ## TU102 NVLink: CE PCE→LCE remap after UPDATE_CURRENT_CONFIG (2026-12-19 UTC, offline only)
 
 - REA `[A]`/`[E]` on stock 580.178.04 `nv-kernel.o_binary` (objdump with relocations, Unicorn of the KernelCE HAL binder `_nv005904rm`, chip `0x25`, GSP client):

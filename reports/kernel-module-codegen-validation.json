@@ -21,7 +21,7 @@
     "distinct_diagnostic_module_name": true,
     "no_PCI_aliases": true
   },
-  "largest_conservative_function_stack_bytes": 952,
+  "largest_conservative_function_stack_bytes": 960,
   "ibt_gate_enforced": false,
   "functions_without_endbr": 4747,
   "endbr64_at_every_function_entry_informational": false,
@@ -32,8 +32,8 @@
   "ambiguous_truncated_names": 0,
   "unattributable_duplicate_names": 2,
   "elf_machine": "Advanced Micro Devices X86-64",
-  "object_sha256": "43d7883853b0546941a204093427afd56758d6a9980eca24cce661589b28c149",
-  "module_sha256": "c32a27fba36474e085662f365efbe1455a2241e3b12e0dc9f54c8ad9f8d6e105",
+  "object_sha256": "af7ff2109ce92917884056414421bf2d5ce00cda5d5f3d3e315d5e1a682261aa",
+  "module_sha256": "4c455abac8df2fc2d2723076a7254e04b4f6d8d79f21db70e391f5b7ab89f8ba",
   "undefined_kernel_symbols": [
     "                 U BUG_func",
     "                 U __SCT__cond_resched",

@@ -2058,6 +2058,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: true,
         })
     }
@@ -5607,6 +5608,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 backing,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped,
             })
             .is_err()
@@ -5829,6 +5831,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 backing: mem_ref.backing,
                 p2p: mem_ref.p2p,
                 device_read_only: mem_ref.device_read_only,
+                p2p_gpu_cacheable: mem_ref.p2p_gpu_cacheable,
                 duped: true,
             };
             if self.classes.memory.insert(mem).is_err() {

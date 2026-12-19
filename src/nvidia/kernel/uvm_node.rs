@@ -3503,32 +3503,25 @@ impl Backend for KernelUvmBackend {
             return Ok(status::BUSY_RETRY);
         }
         let is_peer_vram = is_video && tree.gpu_id != 0 && mem_gpu_id != tree.gpu_id;
-        let (mut prot, mut cached) = match mmu_v2::external_mapping_attributes(
+        // Peer VRAM (`NV_MMU_VER2_PTE_APERTURE_PEER_MEMORY`) defaults to the memory's GPU P2P
+        // cache attribute (`ExternalMemory::default_cached`); ForceCached/ForceUncached win.
+        let (mut prot, cached) = match mmu_v2::external_mapping_attributes(
             attributes.mapping_type,
             attributes.caching_type,
             backing.device_read_only,
-            backing.gpu_cacheable && !is_peer_vram,
+            backing.default_cached(is_peer_vram),
         ) {
             Ok(attrs) => attrs,
             Err(st) => return Ok(st),
         };
         if is_peer_vram {
-            // Peer VRAM (`NV_MMU_VER2_PTE_APERTURE_PEER_MEMORY`): always uncached in local L2 (`VOL=1`),
-            // even if the caller passes `caching_type=2` (`ForceCached`).
             // A PCIe BAR1 peer downgrades `ReadWriteAtomic` to `ReadWrite` (`ATOMIC_DISABLE=1`,
             // `uvm_volta_mmu.c:178-251`).
-            cached = false;
             // SAFETY: the mapping path holds the node lock, which the NVLink queries read under.
             let has_nvlink = unsafe { rmapi_node::nvlink_reciprocal(tree.gpu_id, mem_gpu_id) };
             prot = mmu_v2::peer_protection(prot, has_nvlink);
         }
-        let kind = if is_peer_vram {
-            mmu_v2::PTE_KIND_PITCH
-        } else if attributes.format_type == 1 {
-            mmu_v2::PTE_KIND_GENERIC_16BX2
-        } else {
-            u64::from(obj_pte_kind)
-        };
+        let kind = mmu_v2::external_pte_kind(attributes.format_type, obj_pte_kind);
         if is_video {
             if (base & (PAGE_4K - 1)) != 0
                 || (offset & (PAGE_4K - 1)) != 0
@@ -9751,6 +9744,7 @@ mod tests {
                     p2p: 0,
                     duped: false,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                 })
                 .unwrap();
             }
@@ -9784,6 +9778,7 @@ mod tests {
                 p2p: 0,
                 duped: false,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
             })
             .unwrap();
             granted
@@ -10008,6 +10003,7 @@ mod tests {
                         p2p: 0,
                         duped: false,
                         device_read_only: false,
+                        p2p_gpu_cacheable: false,
                     })
                     .unwrap();
             }

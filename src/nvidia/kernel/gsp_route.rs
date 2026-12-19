@@ -12451,6 +12451,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             };
             if op_type <= 2 {
