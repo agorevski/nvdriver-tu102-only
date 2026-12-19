@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Safely reload Stage 1 live desktop stack:
 #   nvidia_rs.ko + nvidia_rs_modeset_bridge.ko + stock nvidia-modeset.ko + stock nvidia-drm.ko
-# for the installed driver release (tools/desktop_release.sh: 580.x or 615.71.09; NV_RS_DRIVER_VERSION
-# overrides). For 615.71.09 build the bridge with `make modeset-bridge NV_RS_MODESET_RELEASE=615.71.09`.
+# for the installed 580.x driver release (tools/desktop_release.sh; NV_RS_DRIVER_VERSION overrides).
 # Run from an SSH session (stopping the display manager ends any active graphical session): gdm3 under systemd,
 # the enabled display manager service under runit (tools/desktop_release.sh, nv_rs_dm_service).
 # The replacements must be signed with a MOK key (MOK_KEY/MOK_CERT or the usual locations, tools/sign_modules.sh).
@@ -23,21 +22,13 @@ PCI_BDF="${NV_RS_PCI_TARGET:-0000:01:00.0}"
 . "${REPO_ROOT}/tools/desktop_release.sh"
 nv_rs_desktop_lock || exit 1
 nv_rs_desktop_release "${KVER}"
-if [ "${NV_RS_FORM}" = 580 ]; then
-    STOCK_MODESET="$(nv_rs_stock_580_pair_ko "${KVER}" nvidia-modeset)"
-    STOCK_DRM="$(nv_rs_stock_580_pair_ko "${KVER}" nvidia-drm)"
-    STOCK_MODESET_DIR="$(basename -- "$(dirname -- "${STOCK_MODESET}")")"
-    STOCK_DRM_DIR="$(basename -- "$(dirname -- "${STOCK_DRM}")")"
-    # the dependencies are read from the canonical files this reload loads
-    DEPS_MODESET="${STOCK_MODESET}"
-    DEPS_DRM="${STOCK_DRM}"
-else
-    # Loaded by path (insmod; modprobe would pull in the stock nvidia.ko through `depends: video,nvidia`).
-    # Refuse before any teardown unless both are this release.
-    DRIVER_VER="${NV_RS_RELEASE}"
-    STOCK_MODESET="$(nv_rs_stock_ko "${KVER}" nvidia-modeset)" || STOCK_MODESET=""
-    STOCK_DRM="$(nv_rs_stock_ko "${KVER}" nvidia-drm)" || STOCK_DRM=""
-fi
+STOCK_MODESET="$(nv_rs_stock_580_pair_ko "${KVER}" nvidia-modeset)"
+STOCK_DRM="$(nv_rs_stock_580_pair_ko "${KVER}" nvidia-drm)"
+STOCK_MODESET_DIR="$(basename -- "$(dirname -- "${STOCK_MODESET}")")"
+STOCK_DRM_DIR="$(basename -- "$(dirname -- "${STOCK_DRM}")")"
+# the dependencies are read from the canonical files this reload loads
+DEPS_MODESET="${STOCK_MODESET}"
+DEPS_DRM="${STOCK_DRM}"
 # Everything this reload checks, signs, installs and loads is a private copy made here, before any check: the desktop
 # lock keeps the other desktop scripts out, not the package manager or a build, and a file replaced or removed after
 # this point must change neither what was checked nor what is installed, loaded or restored. nvidia_rs.ko and the
@@ -62,46 +53,33 @@ STOCK_DRM="$(stage_module "${STOCK_DRM}")" || exit 1
 # the stock modules' dependencies are read from the copies this reload loads
 DEPS_MODESET="${STOCK_MODESET}"
 DEPS_DRM="${STOCK_DRM}"
-if [ "${NV_RS_FORM}" = 580 ]; then
-    # Derive and validate the 580 release from the staged private copies so a concurrent package
-    # update or mismatched NV_RS_DRIVER_VERSION override cannot separate the checked release from
-    # the bytes loaded below.
-    if [ "${STOCK_MODESET_DIR}" != "${STOCK_DRM_DIR}" ]; then
-        echo "error: stock nvidia-modeset (kernel/${STOCK_MODESET_DIR}) and nvidia-drm" \
-            "(kernel/${STOCK_DRM_DIR}) come from different trees; refusing to mix releases." >&2
-        exit 1
-    fi
-    STOCK_MODESET_VER="$(modinfo -F version "${STOCK_MODESET}" 2>/dev/null || true)"
-    STOCK_DRM_VER="$(modinfo -F version "${STOCK_DRM}" 2>/dev/null || true)"
-    DRIVER_VER="${NV_RS_DRIVER_VERSION:-${STOCK_MODESET_VER:-580.178.04}}"
-    if [ -n "${STOCK_MODESET_VER}" ] && [ "${STOCK_MODESET_VER}" != "${DRIVER_VER}" ]; then
-        echo "error: staged stock nvidia-modeset (${STOCK_MODESET_VER}) does not match selected" \
-            "release ${DRIVER_VER}; refusing to tear down the running desktop." >&2
-        exit 1
-    fi
-    if [ -n "${STOCK_DRM_VER}" ] && [ "${STOCK_DRM_VER}" != "${DRIVER_VER}" ]; then
-        echo "error: staged stock nvidia-drm (${STOCK_DRM_VER}) does not match selected" \
-            "release ${DRIVER_VER}; refusing to tear down the running desktop." >&2
-        exit 1
-    fi
+# Derive and validate the 580 release from the staged private copies so a concurrent package
+# update or mismatched NV_RS_DRIVER_VERSION override cannot separate the checked release from
+# the bytes loaded below.
+if [ "${STOCK_MODESET_DIR}" != "${STOCK_DRM_DIR}" ]; then
+    echo "error: stock nvidia-modeset (kernel/${STOCK_MODESET_DIR}) and nvidia-drm" \
+        "(kernel/${STOCK_DRM_DIR}) come from different trees; refusing to mix releases." >&2
+    exit 1
 fi
-if [ "${NV_RS_FORM}" = 615 ]; then
-    # The stock modules and the bridge (its NV_RS_MODESET_RELEASE as MODULE_VERSION) must be this release; checked on
-    # the copies, which are the bytes installed and loaded below.
-    for ko in "${STOCK_MODESET}" "${STOCK_DRM}"; do
-        nv_rs_check_release "${ko}" "${DRIVER_VER}" || exit 1
-    done
-    if ! nv_rs_check_release "${BRIDGE_KO}" "${DRIVER_VER}"; then
-        echo "       rebuild the bridge: make modeset-bridge NV_RS_MODESET_RELEASE=${DRIVER_VER}" >&2
-        exit 1
-    fi
+STOCK_MODESET_VER="$(modinfo -F version "${STOCK_MODESET}" 2>/dev/null || true)"
+STOCK_DRM_VER="$(modinfo -F version "${STOCK_DRM}" 2>/dev/null || true)"
+DRIVER_VER="${NV_RS_DRIVER_VERSION:-${STOCK_MODESET_VER:-580.178.04}}"
+if [ -n "${STOCK_MODESET_VER}" ] && [ "${STOCK_MODESET_VER}" != "${DRIVER_VER}" ]; then
+    echo "error: staged stock nvidia-modeset (${STOCK_MODESET_VER}) does not match selected" \
+        "release ${DRIVER_VER}; refusing to tear down the running desktop." >&2
+    exit 1
+fi
+if [ -n "${STOCK_DRM_VER}" ] && [ "${STOCK_DRM_VER}" != "${DRIVER_VER}" ]; then
+    echo "error: staged stock nvidia-drm (${STOCK_DRM_VER}) does not match selected" \
+        "release ${DRIVER_VER}; refusing to tear down the running desktop." >&2
+    exit 1
 fi
 # A failed teardown restores the removed modules from the files this reload installs, so the running stack must be
 # the same release. Refuse before anything is replaced when it is not (a driver update since the stack was loaded):
-# boot the Stage 1 entry instead. A running Stage 2 (nvidia_rs_modeset, 580 only) has no stock nvidia_modeset
-# version to compare: it needs a 580 reload and its own modules still installed, which a 615 install withdraws.
+# boot the Stage 1 entry instead. A running Stage 2 (nvidia_rs_modeset) has no stock nvidia_modeset version to
+# compare: it needs its own modules still installed.
 if [ -d /sys/module/nvidia_rs_modeset ] || [ -d /sys/module/nvidia_rs_drm ]; then
-    if [ "${NV_RS_FORM}" != 580 ] || [ ! -f "${MOD_DIR}/nvidia_rs_modeset.ko" ] || [ ! -f "${MOD_DIR}/nvidia_rs_drm.ko" ]; then
+    if [ ! -f "${MOD_DIR}/nvidia_rs_modeset.ko" ] || [ ! -f "${MOD_DIR}/nvidia_rs_drm.ko" ]; then
         echo "error: Stage 2 (nvidia_rs_modeset) is running and this reload (${DRIVER_VER}) could not restore it" \
             "after a failed teardown. Boot the Stage 1 entry instead." >&2
         exit 1
@@ -117,35 +95,33 @@ if [ -r /sys/module/nvidia_modeset/version ]; then
 fi
 # This reload replaces nvidia_rs.ko and the bridge that the installed boot hook loads at the next Stage 1 boot. Refuse
 # before anything is replaced when the hook is for another release: the hook would refuse the replaced bridge.
-if nv_rs_hook_differs "${NV_RS_FORM}" "${DRIVER_VER}"; then
+if nv_rs_hook_differs "${NV_RS_FORM}"; then
     echo "error: the installed boot hook (${NV_RS_BOOT_HOOK}) loads form ${HOOK_FORM} ${HOOK_VER}; this reload" \
         "(${DRIVER_VER}) would replace the modules it uses. Run install_desktop_boot.sh for ${DRIVER_VER} first," \
         "or select the hook's release with NV_RS_DRIVER_VERSION." >&2
     exit 1
 fi
-if [ "${NV_RS_FORM}" = 580 ]; then
-    for stock_dir in "${STOCK_MODESET_DIR}" "${STOCK_DRM_DIR}"; do
-        if nv_rs_hook_missing_580_dir "${stock_dir}"; then
-            echo "error: the installed boot hook (${NV_RS_BOOT_HOOK}) does not resolve stock modules under" \
-                "kernel/${stock_dir}; run install_desktop_boot.sh first so Stage 1 boot can load them." >&2
-            exit 1
-        fi
-    done
-    if [ "${STOCK_MODESET_DIR}" != "nvidia-580-open" ] && \
-       [ "${NV_RS_ALLOW_MISSING_FW:-0}" != "1" ]; then
-        GSP_RC=0
-        nv_rs_gsp_image_present "${KVER}" "${DRIVER_VER}" "${PCI_BDF}" || GSP_RC=$?
-        if [ "${GSP_RC}" -eq 2 ]; then
-            echo "error: GSP-RM ${DRIVER_VER} firmware for ${PCI_BDF} is compressed and kernel ${KVER}" \
-                "decompression support is unknown; refusing to tear down the running desktop" \
-                "(set NV_RS_FW_COMPRESSION or NV_RS_ALLOW_MISSING_FW=1 to override)." >&2
-            exit 1
-        elif [ "${GSP_RC}" -ne 0 ]; then
-            echo "error: GSP-RM ${DRIVER_VER} firmware not found for ${PCI_BDF} (needed by Stage 1 under" \
-                "kernel/${STOCK_MODESET_DIR}); refusing to tear down the running desktop" \
-                "(set NV_RS_ALLOW_MISSING_FW=1 to override)." >&2
-            exit 1
-        fi
+for stock_dir in "${STOCK_MODESET_DIR}" "${STOCK_DRM_DIR}"; do
+    if nv_rs_hook_missing_580_dir "${stock_dir}"; then
+        echo "error: the installed boot hook (${NV_RS_BOOT_HOOK}) does not resolve stock modules under" \
+            "kernel/${stock_dir}; run install_desktop_boot.sh first so Stage 1 boot can load them." >&2
+        exit 1
+    fi
+done
+if [ "${STOCK_MODESET_DIR}" != "nvidia-580-open" ] && \
+   [ "${NV_RS_ALLOW_MISSING_FW:-0}" != "1" ]; then
+    GSP_RC=0
+    nv_rs_gsp_image_present "${KVER}" "${DRIVER_VER}" "${PCI_BDF}" || GSP_RC=$?
+    if [ "${GSP_RC}" -eq 2 ]; then
+        echo "error: GSP-RM ${DRIVER_VER} firmware for ${PCI_BDF} is compressed and kernel ${KVER}" \
+            "decompression support is unknown; refusing to tear down the running desktop" \
+            "(set NV_RS_FW_COMPRESSION or NV_RS_ALLOW_MISSING_FW=1 to override)." >&2
+        exit 1
+    elif [ "${GSP_RC}" -ne 0 ]; then
+        echo "error: GSP-RM ${DRIVER_VER} firmware not found for ${PCI_BDF} (needed by Stage 1 under" \
+            "kernel/${STOCK_MODESET_DIR}); refusing to tear down the running desktop" \
+            "(set NV_RS_ALLOW_MISSING_FW=1 to override)." >&2
+        exit 1
     fi
 fi
 read -r -a RELEASE_ARGS <<< "$(nv_rs_release_args "${NV_RS_FORM}" "${DRIVER_VER}")"
@@ -160,14 +136,6 @@ if [ -n "${STUCK_NV}" ]; then
     exit 1
 fi
 
-MISSING_RELEASE_FW="$(nv_rs_release_fw_missing "${KVER}" "${NV_RS_FORM}" "${DRIVER_VER}")"
-if [ -n "${MISSING_RELEASE_FW}" ]; then
-    echo "error: GSP-RM ${DRIVER_VER} firmware not usable under /lib/firmware:${MISSING_RELEASE_FW} (installed by the ${DRIVER_VER} driver itself)" >&2
-    if [ "${NV_RS_ALLOW_MISSING_FW:-0}" != "1" ]; then
-        echo "       Refusing to stop GDM without it (set NV_RS_ALLOW_MISSING_FW=1 to override)." >&2
-        exit 1
-    fi
-fi
 
 # Resolve the selected MOK certificate using the same key-pair precedence as
 # tools/sign_modules.sh, with certificate-only fallback for pre-signed modules.

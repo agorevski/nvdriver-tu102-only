@@ -9,7 +9,7 @@ import unittest
 from test_uninstall_unbind_order import sandbox_works
 
 ROOT = Path(__file__).resolve().parents[2]
-RELEASE = "615.71.09"
+RELEASE = "580.178.04"
 
 # Every step that would change the running stack or the installed files is recorded. The running kernel loads
 # unsigned modules (lockdown none below, no Secure Boot, no sig_enforce parameter) and no signing key is there.
@@ -18,12 +18,11 @@ for cmd in rmmod insmod modprobe sv systemctl install depmod udevadm; do
     eval "$cmd() { echo \"$cmd \$*\" >> /work/ops; }"
 done
 mokutil() { echo "SecureBoot disabled"; }
+uname() { echo test-kernel; }
 modinfo() {
     case "$*" in
-        *"-F version"*) echo 615.71.09 ;;
+        *"-F version"*) echo 580.178.04 ;;
         *"-F depends"*) echo ;;
-        *nvidia-modeset*) echo /work/stock/nvidia-modeset.ko ;;
-        *nvidia-drm*) echo /work/stock/nvidia-drm.ko ;;
         *) return 1 ;;
     esac
 }
@@ -50,9 +49,10 @@ class ReloadSignaturePolicyTests(unittest.TestCase):
             bridge.parent.mkdir(parents=True)
             bridge.touch()
             (work / "kernel-open/nvidia_rs.ko").touch()
-            (work / "stock").mkdir()
-            (work / "stock/nvidia-modeset.ko").write_text("modeset")
-            (work / "stock/nvidia-drm.ko").write_text("drm")
+            stock = work / "modules/test-kernel/kernel/nvidia-580-open"
+            stock.mkdir(parents=True)
+            (stock / "nvidia-modeset.ko").write_text("modeset")
+            (stock / "nvidia-drm.ko").write_text("drm")
             (work / "boot/grub").mkdir(parents=True)
             (work / "boot/grub/grub.cfg").write_text("menuentry Ubuntu {}\n" + stage1(published_arguments))
             (work / "lockdown").write_text("[none] integrity confidentiality\n")
@@ -66,7 +66,8 @@ class ReloadSignaturePolicyTests(unittest.TestCase):
                  "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
                  "--tmpfs", "/usr/local/sbin",
                  "--dir", "/run/systemd/system",
-                 "--bind", tmp, "/work", "--bind", str(work / "boot"), "/boot",
+                 "--bind", tmp, "/work", "--bind", str(work / "modules"), "/usr/lib/modules",
+                 "--bind", str(work / "boot"), "/boot",
                  "--ro-bind", str(work / "lockdown"), "/sys/kernel/security/lockdown",
                  "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
                  "--setenv", "NV_RS_DRIVER_VERSION", RELEASE,

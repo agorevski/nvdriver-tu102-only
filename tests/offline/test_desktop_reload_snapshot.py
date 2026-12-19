@@ -8,7 +8,7 @@ import unittest
 from test_uninstall_unbind_order import sandbox_works
 
 ROOT = Path(__file__).resolve().parents[2]
-RELEASE = "615.71.09"
+RELEASE = "580.178.04"
 
 # Every step that would change the running stack is recorded; none may run. cp hides nvidia-drm.ko while it is being
 # copied and puts it back right after (CP_VANISH=1), as a package update replacing the file during the snapshot would.
@@ -16,21 +16,20 @@ HOOKS = r'''
 for cmd in rmmod insmod modprobe sv systemctl install depmod udevadm; do
     eval "$cmd() { echo \"$cmd \$*\" >> /work/ops; }"
 done
+uname() { echo test-kernel; }
 modinfo() {
     case "$*" in
-        *"-F version"*) echo 615.71.09 ;;
+        *"-F version"*) echo 580.178.04 ;;
         *"-F depends"*) echo ;;
-        *nvidia-modeset*) echo /work/stock/nvidia-modeset.ko ;;
-        *nvidia-drm*) echo /work/stock/nvidia-drm.ko ;;
         *) return 1 ;;
     esac
 }
 cp() {
     local rc=0
-    if [ "${CP_VANISH:-0}" = 1 ] && [ "$2" = /work/stock/nvidia-drm.ko ]; then
-        mv /work/stock/nvidia-drm.ko /work/hidden.ko
+    if [ "${CP_VANISH:-0}" = 1 ] && [ "$2" = /lib/modules/test-kernel/kernel/nvidia-580-open/nvidia-drm.ko ]; then
+        mv /lib/modules/test-kernel/kernel/nvidia-580-open/nvidia-drm.ko /work/hidden.ko
         command cp "$@" || rc=$?
-        mv /work/hidden.ko /work/stock/nvidia-drm.ko
+        mv /work/hidden.ko /lib/modules/test-kernel/kernel/nvidia-580-open/nvidia-drm.ko
         return "$rc"
     fi
     command cp "$@"
@@ -50,10 +49,11 @@ class ReloadSnapshotTests(unittest.TestCase):
             bridge.parent.mkdir(parents=True)
             bridge.touch()
             (work / "kernel-open/nvidia_rs.ko").touch()
-            (work / "stock").mkdir()
-            (work / "stock/nvidia-modeset.ko").write_text("modeset")
+            stock = work / "modules/test-kernel/kernel/nvidia-580-open"
+            stock.mkdir(parents=True)
+            (stock / "nvidia-modeset.ko").write_text("modeset")
             if drm_present:
-                (work / "stock/nvidia-drm.ko").write_text("drm")
+                (stock / "nvidia-drm.ko").write_text("drm")
             (work / "hooks.sh").write_text(HOOKS)
             result = subprocess.run(
                 [shutil.which("bwrap"), "--unshare-all", "--uid", "0", "--gid", "0",
@@ -61,7 +61,7 @@ class ReloadSnapshotTests(unittest.TestCase):
                  "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin",
                  "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
                  "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run",
-                 "--bind", tmp, "/work",
+                 "--bind", tmp, "/work", "--bind", str(work / "modules"), "/usr/lib/modules",
                  "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
                  "--setenv", "NV_RS_DRIVER_VERSION", RELEASE,
                  "--setenv", "CP_VANISH", "1" if vanish else "0",
@@ -70,12 +70,12 @@ class ReloadSnapshotTests(unittest.TestCase):
                 capture_output=True, text=True, timeout=15,
             )
             ops = (work / "ops").read_text().splitlines() if (work / "ops").exists() else []
-            return result, ops, (work / "stock/nvidia-drm.ko").exists()
+            return result, ops, (stock / "nvidia-drm.ko").exists()
 
     def test_module_missing_at_snapshot_stops_before_teardown(self):
         result, ops, _ = self.reload(drm_present=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("cannot copy /work/stock/nvidia-drm.ko", result.stderr)
+        self.assertIn("cannot copy /lib/modules/test-kernel/kernel/nvidia-580-open/nvidia-drm.ko", result.stderr)
         self.assertEqual(ops, [], ops)
 
     def test_module_vanishing_during_the_copy_stops_although_it_reappears(self):
@@ -83,7 +83,7 @@ class ReloadSnapshotTests(unittest.TestCase):
         result, ops, reappeared = self.reload(vanish=True)
         self.assertTrue(reappeared)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("cannot copy /work/stock/nvidia-drm.ko", result.stderr)
+        self.assertIn("cannot copy /lib/modules/test-kernel/kernel/nvidia-580-open/nvidia-drm.ko", result.stderr)
         self.assertEqual(ops, [], ops)
 
 
