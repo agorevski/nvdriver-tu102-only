@@ -2,34 +2,10 @@
 #![cfg_attr(not(feature = "host"), no_std)]
 mod adapter_start;
 mod bar1_dynamic_hw;
-#[allow(dead_code)]
-mod bar2_tables;
-#[allow(dead_code)]
-mod clock;
-#[allow(dead_code)]
-mod clock_store;
 #[cfg(feature = "codegen_audit")]
 mod codegen_audit;
 #[allow(dead_code)]
 mod dma;
-#[allow(dead_code)]
-mod fault_bar2;
-#[allow(dead_code)]
-mod fault_owner;
-#[allow(dead_code)]
-mod fault_ring;
-#[allow(dead_code)]
-mod fault_thread;
-#[allow(dead_code)]
-mod fifo;
-#[allow(dead_code)]
-mod fifo_ids;
-#[allow(dead_code)]
-mod fifo_memory;
-#[allow(dead_code)]
-mod fifo_methods;
-#[allow(dead_code)]
-mod fifo_reset;
 mod firmware_pack;
 #[cfg(not(nv_rs_edu_guest))]
 mod ga10x;
@@ -56,46 +32,19 @@ mod gsp_bringup;
 #[cfg(not(nv_rs_edu_guest))]
 mod gsp_route;
 #[allow(dead_code)]
-#[allow(dead_code)]
 mod hypervisor;
-#[allow(dead_code)]
-mod instance;
 #[allow(dead_code)]
 mod irq;
 mod kernel_vec;
 #[allow(dead_code)]
 mod modeset_ffi;
 #[allow(dead_code)]
-mod nano_timer;
-#[allow(dead_code)]
-mod page_tables;
-#[allow(dead_code)]
 mod pci;
 mod protocol;
-#[allow(dead_code)]
-mod rm_device_controls;
-#[allow(dead_code)]
-mod rm_devices;
 mod rmapi_engine;
 mod rmapi_node;
 #[allow(dead_code)]
-mod rom;
-#[allow(dead_code)]
-mod rom_acquire;
-#[allow(dead_code)]
-mod rom_cache;
-#[allow(dead_code)]
-mod rom_fw;
-#[allow(dead_code)]
-mod rom_source;
-#[allow(dead_code)]
 mod runtime_threads;
-#[allow(dead_code)]
-mod scheduling;
-#[allow(dead_code)]
-mod shared_bar2;
-#[allow(dead_code)]
-mod small_vm;
 #[allow(dead_code)]
 mod software_manager;
 #[allow(dead_code)]
@@ -105,10 +54,6 @@ mod system_memory_ffi;
 mod thread;
 #[allow(dead_code)]
 mod thread_state;
-#[allow(dead_code)]
-mod timer;
-#[allow(dead_code)]
-mod timer_event;
 #[allow(dead_code)]
 mod uvm_interface_ffi;
 mod uvm_node;

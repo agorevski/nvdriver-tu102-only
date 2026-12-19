@@ -73,21 +73,10 @@ $(AUDIT_CFG_DIR)/audit.a: $(AUDIT_CFG_DIR)/audit-rustc.a $(ROOT)/tools/prepare_k
 	python3 $(ROOT)/tools/prepare_kernel_archive.py $< "$$tmp" --ar "$(AR)" --nm "$(NM)" && mv -f "$$tmp" "$@" || { rc=$$?; rm -f "$$tmp"; exit $$rc; }
 $(AUDIT_CFG_DIR)/audit.o: $(AUDIT_CFG_DIR)/audit.a Makefile
 	@tmp="$@.tmp.$$$$"; \
-	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,SMALL_VM_PREPARE SMALL_VM_FREEZE SMALL_VM_CLOSE GV100_TIMER_ACK GV100_FIFO_DEADLINE GV100_FIFO_NAMESPACE GV100_FIFO_PTIMER GV100_FIFO_ROTATION GV100_FIFO_WEIGHTED SHARED_BAR2_PREPARE SHARED_BAR2_CLOSE SHARED_BAR2_FREEZE SHARED_BAR2_BIND SHARED_BAR2_RETIRE SHARED_BAR2_REFERENCE SHARED_BAR2_INSERT SHARED_BAR2_REMOVE FAULT_PREPARE_DEFAULT FAULT_CLOSE FAULT_RETIRE QMD CONSTANTS PUSHBUFFER GA10X_KCHAN_BUILD GA10X_KCHAN_RELEASE GA10X_KCHAN_RELEASE_IDLE GA10X_KCHAN_PICK_CE,-u NV_RS_AUDIT_$(name)) -o "$$tmp" \
+	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,GA10X_KCHAN_BUILD GA10X_KCHAN_RELEASE GA10X_KCHAN_RELEASE_IDLE GA10X_KCHAN_PICK_CE,-u NV_RS_AUDIT_$(name)) -o "$$tmp" \
 		&& $(OBJCOPY) --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table "$$tmp" \
 		&& mv -f "$$tmp" "$@" \
 		|| { rc=$$?; rm -f "$$tmp"; exit $$rc; }
-
-# Compile the exact OS-event exercise under production flags, independently of
-# the legacy guest image's memcpy/memset lowering overrides. Never load this object.
-.PHONY: audit-os-event
-audit-os-event: $(RLIB_DIR)/libnv_rs_core.rlib $(RLIB_DIR)/libnv_rs_abi.rlib
-	@mkdir -p $(ROOT)/target/codegen
-	"$(RUSTC)" $(RUST_COMMON) --crate-type=staticlib -C lto=fat --crate-name nv_rs_os_event_audit $(ROOT)/tests/vm/rust_backing.rs --extern nv_rs_abi=$(RLIB_DIR)/libnv_rs_abi.rlib --extern nv_rs_core=$(RLIB_DIR)/libnv_rs_core.rlib -L dependency=$(RLIB_DIR) -o $(ROOT)/target/codegen/os-event-production-rustc.a
-	python3 $(ROOT)/tools/prepare_kernel_archive.py $(ROOT)/target/codegen/os-event-production-rustc.a $(ROOT)/target/codegen/os-event-production.a --ar "$(AR)" --nm "$(NM)"
-	$(LD) -r --gc-sections --whole-archive $(ROOT)/target/codegen/os-event-production.a --no-whole-archive -u vm_os_event -o $(ROOT)/target/codegen/os-event-production.o
-	$(OBJCOPY) --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table $(ROOT)/target/codegen/os-event-production.o
-	cd $(ROOT) && python3 tools/check_native_codegen.py --object target/codegen/os-event-production.o --report reports/timer-os-event-production-codegen.json --entrypoint vm_os_event --scope 'Compile-only real Linux OS-event wrapper exercise with the QEMU one-event test dispatch under unchanged utils.mk production flags; no guest memcpy/memset lowering overrides. This tests one concrete OS-only callback type, not an RM list/dispatch provider or GPU readiness. Per-function stack is not a call-chain bound. Object never loaded.'
 
 # The OsMemory provider of the RM API nodes is a submodule file of kernel/rmapi_node.rs.
 $(OUT)/libnv_rs_kernel.a: kernel/rmapi_memory.rs

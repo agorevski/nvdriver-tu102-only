@@ -5708,7 +5708,7 @@ mod tests {
         let mut files = Vec::new();
         walk(&root.join("kernel-open"), &mut files);
         walk(&root.join("src/nvidia/kernel"), &mut files);
-        assert!(files.len() >= 120, "scanned only {} files", files.len());
+        assert!(files.len() >= 80, "scanned only {} files", files.len());
         let mut seen = 0;
         for path in &files {
             let rel = path

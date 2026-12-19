@@ -21,11 +21,9 @@ class ResultGate(unittest.TestCase):
 
         for field, value in (
             ("irq_mode", 2.0),
-            ("checks", 136.0),
-            ("thread_state_checks", 12.0),
-            ("rom_fw_removed", True),
-            ("rom_fw_uc_pages", 133.0),
-            ("rom_fw_wb_retries", True),
+            ("checks", 120.0),
+            ("gpu_registry_cleanup_retries", True),
+            ("fault_word_checks", 45.0),
             ("dma_roundtrip_bytes", 64.0),
         ):
             with self.subTest(field=field, value=value):
@@ -45,23 +43,14 @@ class ResultGate(unittest.TestCase):
             results = report["guest_results"]
             with self.subTest(iommu=iommu, mutation="unchanged"):
                 self.assertEqual(validate_guest_results(results, serial, iommu), [])
-            for field, value in (("checks", 135), ("checks", 137),
-                                 ("rust_context_checks", 3), ("rust_context_checks", 5), ("rust_context_checks", None), ("rust_context_checks", 4.0),
+            for field, value in (("checks", 119), ("checks", 121),
                                  ("gpu_cleanup_retries", 0), ("gpu_cleanup_retries", None),
                                  ("gpu_register_checks", 0), ("gpu_register_checks", None),
                                  ("gpu_operation_checks", 0), ("gpu_operation_checks", None),
                                  ("dma_poll_reads", 0), ("dma_poll_reads", None),
-                                 ("host_os_checks", 0), ("host_os_checks", None), ("host_os_checks", 8),
                                  ("fault_word_checks", 0), ("fault_word_checks", None), ("fault_word_checks", 44), ("fault_word_checks", 46), ("fault_word_checks", 45.0), ("fault_word_checks", True), ("fault_word_checks", "45"),
-                                 ("rom_cpu_checks", 0), ("rom_cpu_checks", None), ("rom_cpu_checks", 4), ("rom_cpu_checks", 6), ("rom_cpu_checks", 5.0),
                                  ("gpu_registry_cleanup_retries", 0), ("gpu_registry_cleanup_retries", None), ("gpu_registry_cleanup_retries", 1.0),
                                  ("gpu_registry_checks", 0), ("gpu_registry_checks", None), ("gpu_registry_checks", 15), ("gpu_registry_checks", 17), ("gpu_registry_checks", 16.0),
-                                 ("os_event_checks", 0), ("os_event_checks", None), ("os_event_checks", 31), ("os_event_checks", 33), ("os_event_checks", 32.0), ("os_event_checks", True), ("nano_timer_checks", 0), ("nano_timer_checks", None), ("nano_timer_checks", 28), ("nano_timer_checks", 30), ("nano_timer_checks", 29.0),
-                                 ("thread_state_checks", 0), ("thread_state_checks", None), ("thread_state_checks", 11),
-                                 ("host_irq_checks", 0), ("host_irq_checks", None),
-                                 ("rom_fw_checks", 946), ("rom_fw_checks", 948), ("rom_fw_checks", 0), ("rom_fw_checks", None), ("rom_fw_uc_pages", 0), ("rom_fw_uc_pages", None),
-                                 ("rom_fw_removed", 0), ("rom_fw_removed", None), ("rom_fw_cached_pages", 0), ("rom_fw_wb_pages", 0),
-                                 ("rom_fw_wb_retries", 0), ("rom_fw_dma_bytes", 0),
                                  ("iommu_dma_domain", not iommu), ("gpu_parity", True),
                                  ("dma_roundtrip_bytes", 0), ("irq_mode", 99)):
                 modified = copy.deepcopy(results)

@@ -25,41 +25,20 @@ def validate_guest_results(results, serial, iommu):
     for index, result in enumerate(results):
         # Fixed probe, transfer, cold-policy and GPU/event lifetime assertions.
         # Variable DMA polling reads are counted separately.
-        if not _exact_int(result, "checks", 136):
-            errors.append(f"result {index}: expected 136 distinct assertions")
-        if not _exact_int(result, "rust_context_checks", 4):
-            errors.append(f"result {index}: missing/incomplete rust_context_checks")
+        if not _exact_int(result, "checks", 120):
+            errors.append(f"result {index}: expected 120 distinct assertions")
         for field, minimum in (("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
                                ("gpu_operation_checks", 22),
                                ("dma_poll_reads", 2)):
             value = result.get(field)
             if type(value) is not int or value < minimum:
                 errors.append(f"result {index}: missing/incomplete {field}")
-        for field, minimum in (("host_os_checks", 9), ("host_irq_checks", 8)):
-            value=result.get(field)
-            if type(value) is not int or value<minimum:
-                errors.append(f"result {index}: missing/incomplete {field}")
         if type(result.get("fault_word_checks")) is not int or result["fault_word_checks"] != 45:
             errors.append(f"result {index}: missing/incomplete fault_word_checks")
-        if type(result.get("os_event_checks")) is not int or result["os_event_checks"] != 32:
-            errors.append(f"result {index}: missing/incomplete os_event_checks")
-        if type(result.get("nano_timer_checks")) is not int or result["nano_timer_checks"] != 29:
-            errors.append(f"result {index}: missing/incomplete nano_timer_checks")
-        if type(result.get("rom_cpu_checks")) is not int or result["rom_cpu_checks"] != 5:
-            errors.append(f"result {index}: missing/incomplete rom_cpu_checks")
         if type(result.get("gpu_registry_checks")) is not int or result["gpu_registry_checks"] != 16:
             errors.append(f"result {index}: missing/incomplete gpu_registry_checks")
         if type(result.get("gpu_registry_cleanup_retries")) is not int or result["gpu_registry_cleanup_retries"] != 1:
             errors.append(f"result {index}: missing/incomplete gpu_registry_cleanup_retries")
-        if not _exact_int(result, "thread_state_checks", 12):
-            errors.append(f"result {index}: missing/incomplete thread_state_checks")
-        for field,expected in (("rom_fw_uc_pages",133),("rom_fw_cached_pages",2),
-                                ("rom_fw_wb_pages",135),("rom_fw_wb_retries",1),
-                                ("rom_fw_dma_bytes",12305),("rom_fw_removed",1)):
-            if not _exact_int(result, field, expected):
-                errors.append(f"result {index}: missing/incomplete {field}")
-        if type(result.get("rom_fw_checks")) is not int or result["rom_fw_checks"]!=947:
-            errors.append(f"result {index}: missing/incomplete rom_fw_checks")
         if result.get("iommu_dma_domain") is not iommu:
             errors.append(f"result {index}: unexpected DMA domain")
         if result.get("gpu_parity") is not False:

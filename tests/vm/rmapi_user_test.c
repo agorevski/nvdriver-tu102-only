@@ -473,13 +473,14 @@ int main(void)
         CHECK(make(fd, client, hsub, htsg, 0xa06c, tsg) == 0x36);
         CHECK(make(fd, client, hdev, htsg, 0xa06c, NULL) == 0x1f);
         CHECK(make(fd, client, hdev, htsg + 1, 0x9067, share) == 0x36);
-        /* Failed allocations do not copy out parameters (cid at +0x84 stays 0). */
+        /* Failed allocations do not copy out parameters (cid at +0x84 stays 0). Without
+         * GSP-RM behind the node a channel class is refused before its parameters are read. */
         CHECK(make(fd, client, hdev, htsg + 2, 0xc36f, chan) == 0x56 && chan[33] == 0);
         CHECK(make(fd, client, hdev, htsg + 2, 0xc36f, chan) == 0x56 && chan[33] == 0);
         chan[5] = 1;
         CHECK(make(fd, client, hdev, htsg + 2, 0xc36f, chan) == 0x56 && chan[33] == 0);
         chan[5] = 0; chan[6] = 1; chan[7] = 1;
-        CHECK(make(fd, client, hdev, htsg + 2, 0xc36f, chan) == 0x1f && chan[33] == 0);
+        CHECK(make(fd, client, hdev, htsg + 2, 0xc36f, chan) == 0x56 && chan[33] == 0);
         (void)first;
         CHECK(make(fd, client, hdev, htsg + 3, 0xc3c0, engine) == 0x36);
         CHECK(make(fd, client, hdev, htsg + 3, 0xc3b5, engine) == 0x36);

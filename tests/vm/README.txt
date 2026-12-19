@@ -39,11 +39,8 @@ Queue destruction begins before waiting for that retry, exercising the
 production teardown wait and clean module unload. This finite fault does
 not establish recovery from permanent failure or physical GPU removal.
 
-The runner requires exactly136 distinct assertions per IRQ mode, exactly4
-Rust context checks (clock properties and the process-context snapshot),
+The runner requires exactly120 distinct assertions per IRQ mode,
 at least11 register-owner checks, 22 operation-mutex checks,
-9 process-context OS-service checks,12 owned-thread-state checks,
-and at least8 hard-IRQ OS-service checks,
 one cleanup retry, the expected DMA domain, both IRQ modes and clean unload.
 It also requires16 prepared-GPU registry checks and1 separate cleanup retry
 for a failed duplicate probe. The duplicate caller holds its own PCI reference;
@@ -80,39 +77,6 @@ the caller's sleepable-context and lock-order obligations.
 These tests establish emulated OS-adapter and Rust ownership behavior, not
 NVIDIA register, engine, firmware, CUDA, or full hardware parity.
 
-The owned ordinary-thread registry fixture uses the actual Linux allocation,
-retained task/module and IRQ-saving spinlock adapters. It checks duplicate
-registration, registered timeout access and FIFO callback cleanup before module
-unload. Its timeout database is explicit fixture configuration, not an invented
-production RM global. Registry ISR routing and GPU deferred work are not covered.
-
-The ninth process OS-service check calls the actual Linux wall-clock adapter,
-validating a nonzero current seconds sample and canonical microseconds. The
-exact seconds-wrap/usecond-truncation policy is separately compared against
-compiled unchanged shipped Linux source. No PTIMER initialization registers
-are written on EDU; the selected init backend uses MMIO/clock recorder leaves
-in its owned GPU host fixture. Physical timer programming remains untested.
-
-Firmware-copy Linux validation
-The guest compiles the actual SYS firmware-copy adapter and uses real buddy
-allocations, set_memory_uc/wb, PFN enumeration, direct-map PTE observation,
-and streaming DMA. Each IRQ/IOMMU mode requires947 firmware predicates:
-133 UC and2 cached allocation-page observations,135 WB-before-free page
-observations, one deliberately failed WB call with retained UC pages/retry,
-and retained-resource cleanup after logical PCI removal. These are page
-observations, not counts of distinct reused PFNs. Device DMA reads all12305
-source bytes through an independent coherent return buffer, using interior
-2KiB EDU scratch transfers (QEMU6.2 rejects a full4096-byte end boundary).
-The512KiB UC case additionally checks64KiB DMA alignment. Test-only hooks
-return raw PTE/PFN facts and observe WB immediately before physical free;
-the production module contains none of those hooks.
-
-Guest PFN/PTE facts do not establish host-physical contiguity, effective MTRR
-cache policy, forced SWIOTLB target backing or physical NVIDIA support.
-Removal is a logical adapter mark with the PCI device still present; physical
-PCI hot-unplug/IOMMU detach remains untested. The unsafe FW close contract
-requires actual device-consumer quiescence before unmap/free.
-
 The fault shared-word fixture runs45 separate predicates per guest mode. EDU
 writes a32-byte packet into real coherent DMA memory: payload first, then the
 valid header word in a separate completed DMA command. The actual production
@@ -122,28 +86,8 @@ cleared packet back into a separate range for comparison. Alignment, bounds,
 overflow and stale mapping identities reject access. Logical PCI removal then
 rejects word accesses while explicit unmap/free/close succeeds. Retained memory
 has no active producer before removal. These are actual Linux primitives and
-emulated device DMA, not a physical NVIDIA fault producer or a full guest run
-of the Rust LinuxFaultRing/backend-to-IRQ integration. The latter has separate
-actual Rust/C host fixtures with mocked OS allocation and register ownership.
-
-The nano-timer test executes actual Rust-owned Linux CLOCK_MONOTONIC relative
-hrtimers. All four guest modes require29 timer predicates. IRQ-disabled start, pending cancellation,
-real IRQ callback delivery, idempotent cancel, rejected IRQ-disabled close,
-retained callback storage and subsequent close are checked. A second timer
-survives logical GPU/PCI removal and the release of every other external GPU
-lease. Cleanup retry cannot begin until that timer is canceled and closed; its
-callback is destroyed before the payload allocation and GPU/module pin release.
-The existing delayed-cleanup retry must then run and join before module unload.
-Callback payloads are synthetic atomic counters. RM ISR registration, deferred
-work, event lists and StateLoad are not implemented by this fixture. No active
-NVIDIA timer or other physical GPU register is programmed. Cancel-during-a-blocked-callback stress remains additional validation work.
-
-The CPU-only ROM storage fixture allocates524289 bytes through the actual Linux
-kvzalloc/kvfree adapter, verifies every byte was zero, and traverses the full
-allocation with volatile pattern writes/reads. Zero and above-U32-size requests
-reject before allocation. Five predicates per guest mode establish this size
-boundary for CPU storage; they do not change PROM acquisition or physically
-contiguous firmware DMA bounds.
+emulated device DMA, not a physical NVIDIA producer. The GA10x/TU102 GSP path
+uses the same read-word, write-word and CPU-pointer adapter calls.
 
 The registry predicates also compare captured Linux PCI domain/bus/slot/function
 and VF status to the actual guest PCI device, and check the original32-bit GPU

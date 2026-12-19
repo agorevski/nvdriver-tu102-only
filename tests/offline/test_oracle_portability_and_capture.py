@@ -38,21 +38,14 @@ class TestOraclePortabilityAndCapture(unittest.TestCase):
             mod.main(["--unknown-flag"])
         self.assertEqual(ctx.exception.code, 2)
 
-    def test_tlb_and_system_time_oracles_honor_env_override(self):
+    def test_tlb_oracle_honors_env_override(self):
         tlb = _load("tools/check_gv100_tlb_oracle.py", "check_gv100_tlb_oracle")
-        systime = _load("tools/check_system_time_source.py", "check_system_time_source")
         with tempfile.TemporaryDirectory() as td:
             tree = Path(td)
             (tree / "nvidia-uvm").mkdir(parents=True)
-            (tree / "nvidia").mkdir(parents=True)
             (tree / "nvidia-uvm/uvm_pascal_host.c").write_text("")
-            (tree / "nvidia/os-interface.c").write_text("")
             with mock.patch.dict(os.environ, {"NV_RS_KERNEL_SRC": str(tree)}, clear=False):
                 self.assertEqual(tlb.resolve_uvm_source_dir(), tree / "nvidia-uvm")
-                self.assertEqual(
-                    systime.resolve_original_os_interface(),
-                    tree / "nvidia/os-interface.c",
-                )
 
     def test_compare_software_controls_label_normalization_is_single_pass(self):
         mod = _load("tools/compare_software_controls.py", "compare_software_controls")

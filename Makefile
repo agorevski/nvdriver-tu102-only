@@ -146,7 +146,6 @@ check-maintainer:
 	cd $(ROOT) && $(REA_PYTHON) tools/check_bar2_timeout_policy_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_timeout_config_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_timeout_registry_binary.py --check
-	cd $(ROOT) && python3 tools/check_system_time_source.py
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_fwcopy_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_tail_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_source_oracle.py --check
@@ -175,12 +174,8 @@ test-host-adapters:
 	cd $(ROOT) && src/nvidia/kernel/run-host-fixtures.sh
 	cd $(ROOT) && tools/test_dma_bridge.sh
 	cd $(ROOT) && tools/test_system_memory_bridge.sh
-	cd $(ROOT) && sh tools/test_rom_capture_bridge.sh
 	cd $(ROOT) && sh tools/test_thread_state_bridge.sh
 	cd $(ROOT) && sh tools/test_gpu_registry.sh
-	cd $(ROOT) && sh tools/test_clock_store.sh
-	cd $(ROOT) && sh tools/test_timer_init_bridge.sh
-	cd $(ROOT) && sh tools/test_rom_fw_bridge.sh
 	cd $(ROOT) && tools/check_irq_mock.sh
 	cd $(ROOT) && tools/test_pci_bridge.sh
 	cd $(ROOT) && mkdir -p target

@@ -1,8 +1,6 @@
 #[path = "../../src/nvidia/kernel/dma.rs"]
 mod linux_dma;
 use linux_dma as dma;
-#[path = "../../src/nvidia/kernel/page_tables.rs"]
-mod page_tables;
 use core::ffi::c_void;
 static OS_MOCK_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 use nv_rs_core::dma::{Backend, Constraints, Error, Manager, PinKind};
@@ -10,9 +8,6 @@ unsafe extern "C" {
     fn fixture_pci_create() -> *mut c_void;
     fn fixture_pci_close(p: *mut c_void) -> i32;
     fn fixture_live_dma() -> u32;
-    fn fixture_volta_sys_pde(address: u64, depth: u32, ats: u32) -> u64;
-    fn fixture_volta_small_sys_pde(address: u64) -> u64;
-    fn fixture_volta_video_pte(address: u64) -> u64;
 }
 #[test]
 fn actual_rust_backend_links_actual_c_adapter() {
@@ -80,94 +75,6 @@ fn actual_rust_backend_links_actual_c_adapter() {
     assert_eq!(failure.error.0, -16);
     let mut backend = failure.backend;
     backend.release(&backing).unwrap();
-    assert!(backend.close().is_ok());
-    let backend = unsafe { linux_dma::LinuxDma::from_owned_pci(pci, 40) }.unwrap();
-    let manager = Manager::<_, 16>::new(
-        backend,
-        Constraints {
-            dma_bits: 40,
-            max_segment_bytes: 65536,
-            segment_boundary_mask: 65535,
-        },
-    )
-    .unwrap();
-    let mut root = match page_tables::UnpublishedRoot::build(
-        manager,
-        nv_rs_core::mmu::Architecture::Volta,
-        true,
-    ) {
-        Ok(r) => r,
-        Err(_) => panic!("root creation failed"),
-    };
-    let address = root.dma_address().unwrap();
-    let pte = nv_rs_core::mmu::Pte {
-        address: 0x800000,
-        aperture: nv_rs_core::mmu::Aperture::Video,
-        protection: nv_rs_core::mmu::Protection::ReadWriteAtomic,
-        cached: true,
-        access_counters_disabled: false,
-    };
-    root.map_4k(0x12345000, pte).unwrap();
-    assert_eq!(root.table_count(), 5);
-    let words = root.inspect_4k(0x12345000).unwrap();
-    let addresses = root.inspect_addresses_4k(0x12345000).unwrap();
-    assert_eq!(addresses[0], address);
-    for level in 0..3 {
-        assert_eq!(words[level], unsafe {
-            fixture_volta_sys_pde(addresses[level + 1], level as u32, 1)
-        });
-    }
-    assert_eq!(words[3], unsafe {
-        fixture_volta_small_sys_pde(addresses[4])
-    });
-    assert_eq!(words[4], unsafe { fixture_volta_video_pte(pte.address) });
-    let pins = match root.freeze() {
-        Ok(p) => p,
-        Err(_) => panic!("freeze"),
-    };
-    assert!(root.map_4k(0x12346000, pte).is_err());
-    let failure = match root.close() {
-        Ok(_) => panic!("frozen root must retain ownership"),
-        Err(f) => f,
-    };
-    assert_eq!(failure.error, nv_rs_core::mmu::table_store::Error::Busy);
-    let mut root = failure.root;
-    assert!(unsafe { root.thaw_after_gpu_quiescence(pins) }.is_ok());
-    root.unmap_4k(0x12345000).unwrap();
-    assert_eq!(root.inspect_4k(0x12345000).unwrap()[4], 0);
-    root.recover().unwrap();
-    let backend = match root.close() {
-        Ok(b) => b,
-        Err(_) => panic!("root close"),
-    };
-    assert!(backend.close().is_ok());
-    assert_eq!(unsafe { fixture_live_dma() }, 0);
-    let backend = unsafe { linux_dma::LinuxDma::from_owned_pci(pci, 40) }.unwrap();
-    let manager = Manager::<_, 16>::new(
-        backend,
-        Constraints {
-            dma_bits: 40,
-            max_segment_bytes: 65536,
-            segment_boundary_mask: 65535,
-        },
-    )
-    .unwrap();
-    let failure = match page_tables::UnpublishedRoot::build(
-        manager,
-        nv_rs_core::mmu::Architecture::Hopper,
-        false,
-    ) {
-        Ok(_) => panic!("unsupported57-bit root"),
-        Err(f) => f,
-    };
-    assert_eq!(
-        failure.error,
-        nv_rs_core::mmu::table_store::Error::UnsupportedArchitecture
-    );
-    let backend = match failure.root.close() {
-        Ok(b) => b,
-        Err(_) => panic!("failed build cleanup"),
-    };
     assert!(backend.close().is_ok());
     assert_eq!(unsafe { fixture_pci_close(pci) }, 0);
 }
@@ -418,105 +325,8 @@ fn probe_preparation_retains_and_releases_actual_adapter_lease() {
     assert_eq!(unsafe { fixture_pci_close(pci) }, 0);
 }
 
-#[path = "../../src/nvidia/kernel/instance.rs"]
-mod instance;
 unsafe extern "C" {
     fn fixture_full_barriers() -> u32;
-    fn fixture_ramin_base_low(address: u64) -> u64;
-    fn fixture_ramin_base_high(address: u64) -> u64;
-}
-#[test]
-fn actual_linux_instance_backing_commits_root_words_and_flushes_sysmem() {
-    use nv_rs_core::mmu::{
-        instance::{Update, VaLimit},
-        ramin::{self, Aperture, BaseFeatures, RootDescriptor, Target},
-        Architecture,
-    };
-    let _guard = OS_MOCK_LOCK.lock().unwrap();
-    let pci = unsafe { fixture_pci_create() };
-    assert!(!pci.is_null());
-    let constraints = Constraints {
-        dma_bits: 40,
-        max_segment_bytes: 65536,
-        segment_boundary_mask: u64::MAX,
-    };
-    let backend = unsafe { linux_dma::LinuxDma::from_owned_pci(pci, 40) }.unwrap();
-    let manager = Manager::<_, 8>::new(backend, constraints).unwrap();
-    let mut root = page_tables::UnpublishedRoot::uninitialized(manager, Architecture::Volta, false);
-    root.initialize().unwrap();
-    let root_address = root.dma_address().unwrap();
-    let backend = unsafe { linux_dma::LinuxDma::from_owned_pci(pci, 40) }.unwrap();
-    let manager = Manager::<_, 1>::new(backend, constraints).unwrap();
-    let mut instance = instance::LinuxInstance::new(manager);
-    instance.initialize().unwrap();
-    let mut zero = [0x99; 16];
-    instance.read_unpublished(512, &mut zero).unwrap();
-    assert_eq!(zero, [0; 16]);
-    assert!(instance.dma_address().is_err());
-    let pdb = ramin::encode_pdb(
-        Some(RootDescriptor {
-            dma_address: root_address,
-            aperture: Aperture::SystemCoherent,
-            volatile: false,
-        }),
-        Target::Base,
-        true,
-        BaseFeatures {
-            version2: true,
-            big_page_64k: true,
-        },
-    )
-    .unwrap();
-    instance
-        .commit(Update {
-            pdb,
-            va_limit: Some(VaLimit {
-                offset: 520,
-                value: 0x1fffffffffff,
-            }),
-            ats: ramin::encode_ats(true, Some(7)).unwrap(),
-            magic: None,
-        })
-        .unwrap();
-    assert!(instance.freeze().is_err());
-    assert!(instance.dma_address().is_err());
-    let mut actual = [0; 4];
-    instance.read_unpublished(512, &mut actual).unwrap();
-    assert_eq!(
-        u32::from_le_bytes(actual),
-        unsafe { fixture_ramin_base_low(root_address) } as u32
-    );
-    instance.read_unpublished(516, &mut actual).unwrap();
-    assert_eq!(
-        u32::from_le_bytes(actual),
-        unsafe { fixture_ramin_base_high(root_address) } as u32
-    );
-    instance.read_unpublished(540, &mut actual).unwrap();
-    assert_eq!(u32::from_le_bytes(actual), 0x80000007);
-    let before = unsafe { fixture_full_barriers() };
-    instance.flush_system_memory().unwrap();
-    assert_eq!(unsafe { fixture_full_barriers() }, before + 1);
-    assert_ne!(instance.dma_address().unwrap(), root_address);
-    let root_pins = match root.freeze() {
-        Ok(p) => p,
-        Err(_) => panic!("root pin failed"),
-    };
-    let pin = instance.freeze().unwrap();
-    assert!(instance.close().is_err());
-    assert!(instance.read_unpublished(512, &mut actual).is_err());
-    assert_eq!(unsafe { fixture_pci_close(pci) }, -16);
-    // Neither block was installed in hardware; all GPU references are absent.
-    unsafe { instance.thaw_after_gpu_quiescence(pin) }.unwrap();
-    instance.close().unwrap();
-    assert!(instance.initialize().is_err());
-    assert_eq!(unsafe { fixture_live_dma() }, 1);
-    assert!(instance.recover().is_err());
-    if unsafe { root.thaw_after_gpu_quiescence(root_pins) }.is_err() {
-        panic!("root thaw failed");
-    }
-    root.drain_and_close().unwrap();
-    assert_eq!(unsafe { fixture_live_dma() }, 0);
-    assert_eq!(unsafe { fixture_pci_close(pci) }, 0);
 }
 
 unsafe extern "C" {
@@ -698,48 +508,3 @@ fn locked_register_owner_unlocks_before_cleanup_and_rechecks_removed_after_lock(
     }
 }
 
-#[path = "../../src/nvidia/kernel/fault_ring.rs"]
-mod fault_ring;
-#[path = "fault_ring_ffi.rs"]
-mod fault_ring_ffi;
-
-use kernel_gpu as gpu;
-#[path = "../../src/nvidia/kernel/fault_owner.rs"]
-mod fault_owner;
-#[path = "fault_owner_ffi.rs"]
-mod fault_owner_ffi;
-
-#[path = "../../src/nvidia/kernel/fault_bar2.rs"]
-mod fault_bar2;
-#[path = "fault_bar2_ffi.rs"]
-mod fault_bar2_ffi;
-
-#[path = "../../src/nvidia/kernel/small_vm.rs"]
-mod small_vm;
-#[path = "small_vm_ffi.rs"]
-mod small_vm_ffi;
-
-#[allow(dead_code)]
-#[path = "../../src/nvidia/kernel/bar2_tables.rs"]
-mod bar2_tables;
-#[path = "bar2_tables_ffi.rs"]
-mod bar2_tables_ffi;
-
-#[allow(dead_code)]
-#[path = "../../src/nvidia/kernel/fifo_methods.rs"]
-mod fifo_methods;
-#[allow(dead_code)]
-#[path = "../../src/nvidia/kernel/shared_bar2.rs"]
-mod shared_bar2;
-
-#[path = "shared_bar2_ffi.rs"]
-mod shared_bar2_ffi;
-
-#[path = "../../src/nvidia/kernel/nano_timer.rs"]
-#[allow(dead_code)]
-mod nano_timer;
-#[path = "../../src/nvidia/kernel/timer_event.rs"]
-#[allow(dead_code)]
-mod timer_event;
-#[path = "timer_event_ffi.rs"]
-mod timer_event_ffi;

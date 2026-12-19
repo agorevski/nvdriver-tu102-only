@@ -19,7 +19,9 @@ use nv_rs_abi::NvStatus;
 use nv_rs_abi::{CardInfo, PciInfo};
 use nv_rs_core::inventory::CardInventory;
 use nv_rs_core::rmapi::client::UserWrites;
-use nv_rs_core::rmapi::gpu::{self, GpuFacts, PciBars};
+#[cfg(not(nv_rs_edu_guest))]
+use nv_rs_core::rmapi::gpu;
+use nv_rs_core::rmapi::gpu::{GpuFacts, PciBars};
 use nv_rs_core::rmapi::memory::{os_desc_prepin, OsDescPin};
 use nv_rs_core::rmapi::node::{self, Call, ControlNode, FileRole, Step};
 use nv_rs_core::rmapi::server::Caller;
@@ -1856,6 +1858,7 @@ pub extern "C" fn nv_rs_modeset_unregister_gpu(_gpu_id: u32) -> bool {
     true
 }
 
+#[cfg(not(nv_rs_edu_guest))]
 use core::sync::atomic::{AtomicU32, Ordering};
 
 /// Publishes `cap_mw` as `gpu_id`'s power cap to the RM API side and to hwmon (`power1_cap`).
@@ -2820,6 +2823,7 @@ pub(crate) unsafe fn query_gpu_hw_facts(
         let node = live_rmapi_node_mut()?;
         let facts = node.gpus.facts_mut(gpu_id)?;
         let boot0 = facts.boot0;
+        #[cfg_attr(nv_rs_edu_guest, allow(unused_mut))]
         let mut opt_display_fuse = facts.display_fuse.map_or(0, |d| d.fuse);
         #[cfg(not(nv_rs_edu_guest))]
         if let Some(g) = crate::ga10x::get(gpu_id) {

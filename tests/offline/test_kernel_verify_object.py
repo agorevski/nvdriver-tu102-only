@@ -43,9 +43,6 @@ def _base_inputs() -> dict[str, object]:
         "0000000000000000 T nv_rs_custom_adapter",
         "0000000000000010 T nv_rs_gpu_registry_lock",
         "0000000000000020 T nv_rs_gpu_registry_unlock",
-    ] + [
-        f"00000000000001{idx:02x} T {name}"
-        for idx, name in enumerate(sorted(MOD.NANO_ADAPTERS))
     ]
     return {
         "assembly": (

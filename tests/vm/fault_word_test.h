@@ -8,3 +8,4 @@ struct nv_rs_vm_fault_words {
 };
 int vm_fault_words_test(struct nv_rs_pci *,struct nv_rs_vm_fault_words *);
 int vm_fault_words_removed(struct nv_rs_vm_fault_words *);
+void vm_edu_copy(struct nv_rs_pci *,u64,u64,u32,u32);

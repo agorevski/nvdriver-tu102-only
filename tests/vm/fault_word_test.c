@@ -6,7 +6,24 @@
 #include <linux/errno.h>
 #include "pci_adapter.h"
 #include "fault_word_test.h"
-#include "rom_fw_test.h"
+#include <linux/delay.h>
+#include <linux/jiffies.h>
+/* Bounded guest EDU command: returns only after device DMA has stopped. */
+void vm_edu_copy(struct nv_rs_pci *pci,u64 source,u64 destination,u32 bytes,u32 command)
+{
+    unsigned long deadline=jiffies+3*HZ;u32 busy=1;
+    if(nv_rs_pci_write32(pci,0x80,(u32)source) || nv_rs_pci_write32(pci,0x84,source>>32) ||
+       nv_rs_pci_write32(pci,0x88,(u32)destination) || nv_rs_pci_write32(pci,0x8c,destination>>32) ||
+       nv_rs_pci_write32(pci,0x90,bytes) || nv_rs_pci_write32(pci,0x94,0) ||
+       nv_rs_pci_write32(pci,0x98,command)) panic("NV_RS_VM_FAIL EDU DMA issue");
+    do {
+        if(nv_rs_pci_read32(pci,0x98,&busy))panic("NV_RS_VM_FAIL EDU DMA poll");
+        if(!(busy&1))return;
+        msleep(1);
+    }while(time_before(jiffies,deadline));
+    /* This fixture cannot free an allocation still owned by a DMA producer. */
+    panic("NV_RS_VM_FAIL EDU DMA did not quiesce");
+}
 #define WORD_CHECK(p) do { if(!(p))panic("NV_RS_VM_FAIL shared-word line%d",__LINE__); owner->checks++; } while(0)
 int vm_fault_words_test(struct nv_rs_pci *pci,struct nv_rs_vm_fault_words *owner)
 {

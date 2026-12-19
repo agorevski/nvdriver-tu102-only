@@ -37,16 +37,6 @@ ALLOWED_KERNEL_EXTERNAL_PREFIXES = (
 )
 FORBIDDEN_MEMORY_ROUTINES = frozenset({"memcpy", "memset", "memmove"})
 
-NANO_ADAPTERS = frozenset(
-    {
-        "nv_rs_nano_payload_alloc",
-        "nv_rs_nano_payload_free",
-        "nv_rs_nano_create",
-        "nv_rs_nano_start",
-        "nv_rs_nano_cancel",
-        "nv_rs_nano_destroy",
-    }
-)
 REGISTRY_LOCK_ADAPTERS = frozenset(
     {
         "nv_rs_gpu_registry_lock",
@@ -192,7 +182,6 @@ def evaluate_outputs(
         and not unresolved_private_adapters,
         "no_forbidden_memcpy_memset_memmove": not forbidden_memory_symbols,
         "private_adapters_resolved_in_module": not unresolved_private_adapters,
-        "nano_timer_adapters_present": NANO_ADAPTERS <= module_definitions,
         "prepared_gpu_registry_entries_present": all(
             f"nv_rs_gpu_registry_{name}" in obj_text_exports for name in ("publish", "retire")
         ),

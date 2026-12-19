@@ -12,13 +12,6 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
-    'SMALL_VM_PREPARE', 'SMALL_VM_FREEZE', 'SMALL_VM_CLOSE',
-    'GV100_TIMER_ACK', 'GV100_FIFO_DEADLINE', 'GV100_FIFO_NAMESPACE',
-    'GV100_FIFO_PTIMER', 'GV100_FIFO_ROTATION', 'GV100_FIFO_WEIGHTED',
-    'SHARED_BAR2_PREPARE', 'SHARED_BAR2_CLOSE',
-    'SHARED_BAR2_FREEZE', 'SHARED_BAR2_BIND', 'SHARED_BAR2_RETIRE',
-    'SHARED_BAR2_REFERENCE', 'SHARED_BAR2_INSERT', 'SHARED_BAR2_REMOVE',
-    'FAULT_PREPARE_DEFAULT', 'FAULT_CLOSE', 'FAULT_RETIRE',
     'GA10X_KCHAN_BUILD', 'GA10X_KCHAN_RELEASE',
     'GA10X_KCHAN_RELEASE_IDLE', 'GA10X_KCHAN_PICK_CE',
 ]
@@ -85,15 +78,10 @@ def main(argv=None) -> None:
         'object_sha256': object_sha256,
         'undefined_symbols': undefined_symbols,
         'scope': (
-            'Compile-only retained production SmallVm prepare/freeze/close and native payload '
-            'composition/writers plus VRAM owner methods and '
-            'concrete shared BAR2 prepare/close/freeze/bind/retire/reference/insert/remove and '
-            'its actual fault prepare/default/close/retire, and actual canonical timeout field '
-            'reads/commits and named DWORD base/complete registry composition and cold PCI IRQ '
-            'policy and GV100 stall programming/routing and engine discovery, with utils.mk '
-            'production flags and no guest memcpy/memset threshold overrides. Conservative '
-            'per-function frame accounting is not a complete call-chain stack proof. This object '
-            'must never be loaded or executed.'
+            'Compile-only retained production GA10x/TU102 kernel copy-engine channel '
+            'build/release/release-idle/CE selection with utils.mk production flags and no guest '
+            'memcpy/memset threshold overrides. Conservative per-function frame accounting is not '
+            'a complete call-chain stack proof. This object must never be loaded or executed.'
         ),
     }
     if options.scope:
