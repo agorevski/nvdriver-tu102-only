@@ -2,13 +2,9 @@
 //!
 //! TU102 runs every channel, context and video-memory operation through GSP-RM
 //! (`gsp_route`), so no native FIFO/PGRAPH runtime sits behind this provider: the
-//! channel-side hooks report the GPU absent, and the memory-side hooks forward to the
-//! GSP route's VAS roots, scrubber and BAR1 pinning.
+//! memory-side hooks forward to the GSP route's VAS roots, scrubber and BAR1 pinning.
 use nv_rs_abi::NvStatus;
-use nv_rs_core::rmapi::channel::{
-    ContextBuffer, Engine, GrObject, Instance, KernelIds, Phase, PromoteEntry, RamfcPolicy,
-    RunlistOwner, CONTEXT_BUFFERS, RUNQUEUES,
-};
+use nv_rs_core::rmapi::channel::Engine;
 use nv_rs_core::rmapi::status;
 
 /// Stateless `Engine` the RM API node dispatches into.
@@ -35,274 +31,8 @@ fn gsp_pdb_ok(gpu: u32, pdb_phys: u64) -> bool {
 }
 
 impl Engine for RmapiEngine {
-    fn present(&self, _gpu: u32) -> bool {
-        false
-    }
-
-    fn kernel_ids(&mut self, _gpu: u32) -> KernelIds {
-        KernelIds {
-            channel_blocks: 0,
-            groups: 0,
-            channels: 0,
-        }
-    }
-
-    fn engine_runlist(&mut self, _gpu: u32, _engine: u32) -> Option<u32> {
-        None
-    }
-
-    fn ramfc_policy(&mut self, _gpu: u32) -> RamfcPolicy {
-        RamfcPolicy {
-            flag_3f9: false,
-            engine_mode_84c: Some(2),
-            subdevice: 0,
-        }
-    }
-
-    fn timestamp(&mut self, _gpu: u32) -> [u32; 2] {
-        [0, 0]
-    }
-
-    fn dummy_page(&mut self, _gpu: u32) -> Option<u64> {
-        None
-    }
-
-    fn method_buffers_alloc(
-        &mut self,
-        _gpu: u32,
-        _group: u32,
-    ) -> Result<[u64; RUNQUEUES], NvStatus> {
-        Err(status::INVALID_STATE)
-    }
-
-    fn method_buffers_free(&mut self, _gpu: u32, _group: u32) {}
-
-    fn method_buffers_reuse(&mut self, _gpu: u32, _buffers: [u64; RUNQUEUES]) {}
-
-    fn instance_alloc(&mut self, _gpu: u32, _channel: u32) -> Result<Instance, NvStatus> {
-        Err(status::INVALID_STATE)
-    }
-
-    fn instance_free(&mut self, _gpu: u32, _channel: u32, _instance: Instance) {}
-
-    fn channel_retired(&mut self, _gpu: u32) {
-        #[cfg(all(not(nv_rs_edu_guest), not(feature = "host")))]
-        crate::uvm_interface_ffi::notify_backing_retirement();
-    }
-
-    fn instance_begin(&mut self, _gpu: u32, _instance: Instance, _phase: Phase) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn instance_end(&mut self, _gpu: u32, _instance: Instance, _phase: Phase) {}
-
-    fn instance_zero(
-        &mut self,
-        _gpu: u32,
-        _instance: Instance,
-        _offset: u32,
-        _bytes: u32,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn instance_write(
-        &mut self,
-        _gpu: u32,
-        _instance: Instance,
-        _words: &[(u32, u32)],
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn instance_write64(
-        &mut self,
-        _gpu: u32,
-        _instance: Instance,
-        _offset: u32,
-        _value: u64,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn instance_flush(&mut self, _gpu: u32, _instance: Instance) {}
-
-    fn instance_modify(
-        &mut self,
-        _gpu: u32,
-        _instance: Instance,
-        _offset: u32,
-        _clear: u32,
-        _set: u32,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn userd_clear(&mut self, _gpu: u32, _address: u64, _bytes: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn bind(&mut self, _gpu: u32, _channel: u32, _word: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn enable(&mut self, _gpu: u32, _channel: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn disable(&mut self, _gpu: u32, _channel: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn channel_idle(&mut self, _gpu: u32, _channel: u32) {}
-
-    fn unbind(&mut self, _gpu: u32, _channel: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn channel_status(&mut self, _gpu: u32, _channel: u32) -> u32 {
-        0
-    }
-
-    fn bus_flush(&mut self, _gpu: u32) {}
-
-    fn runlist_flush(&mut self, _gpu: u32) {}
-
-    fn runlist_begin(&mut self, _gpu: u32, _runlist: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn runlist_wait(&mut self, _gpu: u32, _runlist: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn runlist_prefix_entries(&self, _gpu: u32, _runlist: u32) -> usize {
-        0
-    }
-
-    fn runlist_max_entries(&self, _gpu: u32) -> usize {
-        0x2_0000 / 16
-    }
-
-    fn runlist_group(&mut self, _gpu: u32, _header: [u32; 4]) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn runlist_channel(&mut self, _gpu: u32, _entry: [u32; 4]) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn runlist_submit(&mut self, _gpu: u32, _runlist: u32) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn timeslice_fields(&mut self, _gpu: u32, _microseconds: u64) -> Result<(u8, u8), NvStatus> {
-        Err(status::INVALID_STATE)
-    }
-
-    fn set_timeslice(
-        &mut self,
-        _gpu: u32,
-        _runlist: Option<u32>,
-        _group: u32,
-        _microseconds: u64,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn preempt_group(
-        &mut self,
-        _gpu: u32,
-        _group: u32,
-        _wait: bool,
-        _timeout_us: Option<u32>,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn rc_recover_preempt_timeout(
-        &mut self,
-        _gpu: u32,
-        _runlist: u32,
-        _allow_shared_gr_reset: bool,
-    ) -> bool {
-        false
-    }
-
-    fn gr_reset_in_flight(&self, _gpu: u32) -> bool {
-        false
-    }
-
-    fn video_notify_begin(&mut self, _gpu: u32, _address: u64, _size: u64) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn video_notify_write(
-        &mut self,
-        _gpu: u32,
-        _address: u64,
-        _offset: u64,
-        _bytes: &[u8],
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn video_notify_end(&mut self, _gpu: u32, _address: u64) {}
-
-    fn video_object_alloc(
-        &mut self,
-        _gpu: u32,
-        _channel: u32,
-        _runlist: u32,
-        _instance: Instance,
-        _class: u32,
-    ) -> NvStatus {
-        status::OK
-    }
-    fn gr_object_alloc(&mut self, _gpu: u32, _object: &GrObject) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn gr_object_free(&mut self, _gpu: u32, _object: &GrObject) {}
-
-    fn gr_context_buffers(
-        &mut self,
-        _gpu: u32,
-        _group: u32,
-        _buffers: &mut [ContextBuffer; CONTEXT_BUFFERS],
-    ) -> Result<usize, NvStatus> {
-        Err(status::INVALID_STATE)
-    }
-
-    fn promote_ctx(
-        &mut self,
-        _gpu: u32,
-        _group: u32,
-        _channel: u32,
-        _instance: Instance,
-        _entries: &[PromoteEntry],
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn evict_ctx(
-        &mut self,
-        _gpu: u32,
-        _group: u32,
-        _channel: u32,
-        _instance: Instance,
-    ) -> NvStatus {
-        status::INVALID_STATE
-    }
-
-    fn scrub_video_memory(
-        &mut self,
-        gpu: u32,
-        offset: u64,
-        bytes: u64,
-        runlists: &dyn RunlistOwner,
-    ) -> NvStatus {
-        self.scrub_video_memory_for_kind(gpu, offset, bytes, 0, runlists)
+    fn scrub_video_memory(&mut self, gpu: u32, offset: u64, bytes: u64) -> NvStatus {
+        self.scrub_video_memory_for_kind(gpu, offset, bytes, 0)
     }
 
     fn scrub_video_memory_for_kind(
@@ -311,7 +41,6 @@ impl Engine for RmapiEngine {
         offset: u64,
         bytes: u64,
         pte_kind: u8,
-        _runlists: &dyn RunlistOwner,
     ) -> NvStatus {
         if bytes == 0 {
             return status::OK;
@@ -519,10 +248,6 @@ impl Engine for RmapiEngine {
 
     fn p2p_mailbox_teardown(&mut self, gpu_a: u32, gpu_b: u32) {
         let _ = (gpu_a, gpu_b);
-    }
-
-    fn default_page_dir(&mut self, _gpu: u32) -> Option<u64> {
-        None
     }
 
     fn map_default_sysmem(

@@ -31,14 +31,12 @@ use nv_rs_core::uvm::interface_abi::{
 };
 use nv_rs_core::uvm::interface_dispatch::{
     run_teardown, BridgeOwner, FaultDeviceHandles, PmaRange, PmaStorage, TeardownLocks,
-    UvmChannelScope, UvmDestroyParent, UvmGpuDescriptor, UvmGpuPlatformInfo,
+    UvmChannelScope, UvmDestroyParent, UvmGpuPlatformInfo,
     UvmPageDirectoryRoot, UvmSysmemBacking,
     NV_ERR_INVALID_OBJECT_HANDLE, NV_ERR_NOT_SUPPORTED,
 };
 #[cfg(not(nv_rs_edu_guest))]
-use nv_rs_core::uvm::interface_dispatch::{
-    defer_or_release, PendingUnpins, MAX_UVM_RETAINED_CHANNELS,
-};
+use nv_rs_core::uvm::interface_dispatch::{defer_or_release, PendingUnpins};
 
 unsafe extern "C" {
     fn nv_rs_rm_api_lock();
@@ -51,7 +49,6 @@ unsafe extern "C" {
     fn nv_rs_rmapi_node_unlock();
     #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_os_sleep_us(us: u32);
-    fn nv_rs_rmapi_gpu_dma_bits(gpu_id: u32) -> u32;
     #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_rmapi_os_page_dma(gpu_id: u32, token: u64, page_index: u64, dma_out: *mut u64) -> u32;
 }
@@ -456,14 +453,11 @@ const NODE_TRY_COUNT: u32 = 100;
 #[cfg(not(nv_rs_edu_guest))]
 const NODE_TRY_SLEEP_US: u32 = 1000;
 
-// Protected by nv_rs_rm_api_lock. Each new dup or retain first drains both tables
-// under the node mutex. Until the next drain, each live slot can be released once:
-// at most MAX_UVM_DUPED_HANDLES memory pins and MAX_UVM_RETAINED_CHANNELS channel pins.
+// Protected by nv_rs_rm_api_lock. Each new dup first drains the table under the node
+// mutex. Until the next drain, each live slot can be released once: at most
+// MAX_UVM_DUPED_HANDLES memory pins.
 #[cfg(not(nv_rs_edu_guest))]
 static mut PENDING_UNPINS: PendingUnpins = PendingUnpins::new();
-#[cfg(not(nv_rs_edu_guest))]
-static mut PENDING_CHANNEL_UNPINS: PendingUnpins<u64, MAX_UVM_RETAINED_CHANNELS> =
-    PendingUnpins::empty(0);
 
 /// Takes the node mutex by trylock only, inside the bridge lock.
 /// No callback into stock UVM and no user copy is made while the node guard is held.
@@ -512,8 +506,6 @@ pub(crate) unsafe fn drain_pending_unpins() {
     unsafe {
         (&mut *ptr::addr_of_mut!(PENDING_UNPINS))
             .drain(|pin| crate::rmapi_node::uvm_unpin_memory(pin));
-        (&mut *ptr::addr_of_mut!(PENDING_CHANNEL_UNPINS))
-            .drain(|retained| crate::rmapi_node::uvm_unpin_channel(retained));
     }
 }
 
@@ -553,35 +545,6 @@ unsafe fn unpin_or_defer(pin: u32) {
     }
 }
 
-/// The caller holds only the bridge lock and has released the retained channel slot.
-#[cfg(not(nv_rs_edu_guest))]
-unsafe fn unpin_channel_or_defer(retained: u64) {
-    unsafe {
-        if let Some(_node) = NodeTryGuard::try_once() {
-            crate::rmapi_node::uvm_unpin_channel(retained);
-            return;
-        }
-        defer_or_release(
-            retained,
-            |retained| {
-                let queued = (&mut *ptr::addr_of_mut!(PENDING_CHANNEL_UNPINS)).push(retained);
-                debug_assert!(queued, "each retained-channel slot is released once per drain");
-                if queued {
-                    schedule_retirement_retry(true);
-                }
-                queued
-            },
-            |retained| {
-                NodeTryGuard::acquire()
-                    .map(|_node| crate::rmapi_node::uvm_unpin_channel(retained))
-                    .is_some()
-            },
-            |_| {
-                UVM_UNPIN_LEAKS.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
-            },
-        );
-    }
-}
 
 #[inline(always)]
 unsafe fn iface_mut() -> &'static mut UvmInterfaceRegistry {
@@ -708,7 +671,7 @@ fn reclaim_page_directory_backings(iface: &mut UvmInterfaceRegistry, worker: boo
                         || b.gsp_recovery.is_some()
                         || (b.gsp_pending && crate::ga10x::get(b.gpu_id).is_some())
                         || node.is_some_and(|node| {
-                            node.classes.root_in_use(b.rm_space_id, b.gpu_id, b.root.phys, !b.root.vidmem)
+                            node.classes.page_directory_in_use(b.rm_space_id, b.root.phys, !b.root.vidmem)
                         }));
                 registered || rm_in_use
             });
@@ -774,8 +737,7 @@ pub unsafe extern "C" fn nv_rs_uvm_reclaim_backings() {
     let mut retry_unpins = false;
     unsafe {
         let _guard = LockGuard::acquire();
-        let has_pending_unpins = !(&*ptr::addr_of!(PENDING_UNPINS)).is_empty()
-            || !(&*ptr::addr_of!(PENDING_CHANNEL_UNPINS)).is_empty();
+        let has_pending_unpins = !(&*ptr::addr_of!(PENDING_UNPINS)).is_empty();
         if has_pending_unpins && NodeTryGuard::try_once().is_none() {
             retry_unpins = true;
         }
@@ -797,139 +759,6 @@ mod test_locks {
 
     #[unsafe(no_mangle)]
     extern "C" fn nv_rs_rm_api_unlock() {}
-}
-
-/// Registers a live GPU in the RM↔UVM interface table with its live PCI/BAR0/DMA/PMA metadata.
-/// When `legacy_arch` is `Some((family, gpu_arch, gpu_implementation, ecc_enabled))`, overrides
-/// the descriptor's Volta defaults so Maxwell/Pascal GPUs use legacy BAR0 timer offsets
-/// (`0x9400`/`0x9410`), `max_subctx_count = 1`, and per-chip UVM classes.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-unsafe fn register_live_gpu_inner(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    legacy_arch: Option<(nv_rs_core::gpu::chip_arch::ArchFamily, u32, u32, bool)>,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    fault_ring_cpu: usize,
-    fault_ring_size: u32,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        let mut desc = UvmGpuDescriptor::tesla_v100(uuid, pci_device_id, fb_size_bytes);
-        if let Some((family, gpu_arch, gpu_implementation, ecc_enabled)) = legacy_arch {
-            desc.family = family;
-            desc.gpu_arch = gpu_arch;
-            desc.gpu_implementation = gpu_implementation;
-            desc.ecc_enabled = ecc_enabled;
-        }
-        desc.gpu_id = gpu_id;
-        desc.pci_dev_cookie = pci_dev_cookie;
-        desc.bar0_vaddr = bar0_vaddr;
-        desc.fault_ring_cpu = fault_ring_cpu;
-        desc.fault_ring_size = fault_ring_size;
-        if let Some(limit) = dma_addressable_limit_for_bits(nv_rs_rmapi_gpu_dma_bits(gpu_id)) {
-            desc.dma_addressable_limit = limit;
-        }
-        let iface = iface_mut();
-        let _ = iface.add_probed_gpu(desc);
-        // `pma_window` comes from `mmu::vram::uvm_pma_split`: disjoint from the RM user heap
-        // and below the internal VRAM pool.
-        iface.set_gpu_pma_window(&uuid, pma_window.0, pma_window.1);
-    }
-}
-
-/// Registers a live GV100 Tesla V100 GPU UUID (16 GiB or 32 GiB) in the RM↔UVM interface table.
-///
-/// The platform info's `dma_addressable_limit` follows the GPU's recorded DMA width
-/// (`nv_rs_rmapi_gpu_dma_bits`), not a fixed 47 bits.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held (e.g., from runtime activation
-/// on `nvidia_rs_rt` while the opener thread holds `nv_rs_rm_api_lock`). Re-acquiring the
-/// lock here would self-deadlock.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-pub(crate) unsafe fn register_live_gv100(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    fault_ring_cpu: usize,
-    fault_ring_size: u32,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        register_live_gpu_inner(
-            gpu_id,
-            uuid,
-            pci_device_id,
-            fb_size_bytes,
-            None,
-            pci_dev_cookie,
-            bar0_vaddr,
-            fault_ring_cpu,
-            fault_ring_size,
-            pma_window,
-        );
-    }
-}
-
-/// Registers a live legacy pre-Volta GPU (Maxwell or Pascal) in the RM↔UVM interface table
-/// with its actual [`nv_rs_core::gpu::chip_arch::ArchFamily`], architecture, implementation,
-/// and ECC state so UVM selects legacy BAR0 timer offsets (`0x9400`/`0x9410`),
-/// `max_subctx_count = 1`, and per-chip UVM classes rather than Volta defaults.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-pub(crate) unsafe fn register_live_legacy_gpu(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    family: nv_rs_core::gpu::chip_arch::ArchFamily,
-    gpu_arch: u32,
-    gpu_implementation: u32,
-    ecc_enabled: bool,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        register_live_gpu_inner(
-            gpu_id,
-            uuid,
-            pci_device_id,
-            fb_size_bytes,
-            Some((family, gpu_arch, gpu_implementation, ecc_enabled)),
-            pci_dev_cookie,
-            bar0_vaddr,
-            0,
-            0,
-            pma_window,
-        );
-    }
-}
-
-/// Highest bus address a GPU with a `bits`-wide DMA mask reaches, or `None` for a
-/// width outside the DMA API's 32..=64 range (the descriptor keeps its default).
-///
-/// `bits` is the width `rmapi_node.c` recorded for the GPU: the probe's own value, or
-/// 47 when the probe recorded none.
-fn dma_addressable_limit_for_bits(bits: u32) -> Option<u64> {
-    if !(32..=64).contains(&bits) {
-        return None;
-    }
-    Some(u64::MAX >> (64 - bits))
 }
 
 #[unsafe(no_mangle)]
@@ -2351,31 +2180,10 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
         match iface.retain_channel(va_space, user_client, user_channel, owner) {
             Ok(h) => {
                 *retained_out = h;
-                #[cfg(not(nv_rs_edu_guest))]
-                let ch_lookup = match crate::rmapi_node::lookup_channel(user_client, user_channel) {
-                    Ok(v) => Some(v),
-                    Err(st)
-                        if st == NvStatus(0x65) || st == nv_rs_core::rmapi::status::NO_MEMORY =>
-                    {
-                        let _ = iface.release_channel(h);
-                        *retained_out = 0;
-                        return st.0;
-                    }
-                    Err(_) => None,
-                };
-                #[cfg(not(nv_rs_edu_guest))]
-                {
-                    let st = crate::rmapi_node::uvm_pin_channel(h, user_client, user_channel);
-                    if st != NvStatus::OK {
-                        let _ = iface.release_channel(h);
-                        *retained_out = 0;
-                        return st.0;
-                    }
-                }
-                #[cfg(nv_rs_edu_guest)]
-                let ch_lookup: Option<(u32, u32, u32, u64, u64, u64)> = None;
+                // The node holds no channel of its own (every channel lives in GSP-RM), so
+                // there is no instance block to report or pin.
                 let (runlist_id, group_id, chid, inst_addr, ctx_vram, ctx_size) =
-                    ch_lookup.unwrap_or((0, 0, 0, 0, 0, 0));
+                    (0u32, 0u32, 0u32, 0u64, 0u64, 0u64);
                 let engine_type = if runlist_id == 0 { 1u32 } else { 2u32 };
                 if !inst_base_out.is_null() {
                     *inst_base_out = inst_addr;
@@ -2470,10 +2278,9 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_bind_channel_resources(
             if let Err(status) = check_channel_resource_mapping(iface, va_space, count) {
                 return status.0;
             }
-            let (st, _) = crate::rmapi_node::bind_channel_context(user_client, user_channel);
-            if st != NvStatus::OK {
-                return st.0;
-            }
+            // Every channel lives in GSP-RM: a handle it does not hold is not a channel.
+            let _ = (user_client, user_channel);
+            return nv_rs_core::rmapi::status::INVALID_CHANNEL.0;
         }
         iface.bind_channel_resources(retained_channel, count).0
     }
@@ -2523,12 +2330,7 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_stop_channel(
 pub unsafe extern "C" fn nv_rs_uvm_iface_release_channel(retained_channel: u64) -> u32 {
     unsafe {
         let _guard = LockGuard::acquire();
-        let st = iface_mut().release_channel(retained_channel);
-        #[cfg(not(nv_rs_edu_guest))]
-        if st == NvStatus::OK {
-            unpin_channel_or_defer(retained_channel);
-        }
-        st.0
+        iface_mut().release_channel(retained_channel).0
     }
 }
 
@@ -4238,7 +4040,8 @@ fn pma_bulk_free_preserves_split_capacity_under_memory_pressure() {
     const PAGE: u64 = 64 << 10;
     let mut registry = new_iface_registry();
     let uuid = [1; 16];
-    registry.add_probed_gpu(UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 16 * GIB)).unwrap();
+    let desc = nv_rs_core::uvm::interface_dispatch::UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 16 * GIB);
+    registry.add_probed_gpu(desc).unwrap();
     registry.set_gpu_pma_base(&uuid, 8 * GIB);
     let (session, _) = registry.session_create().unwrap();
     let device = registry.device_create(session, &uuid).unwrap();

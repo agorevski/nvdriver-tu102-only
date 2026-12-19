@@ -70,7 +70,8 @@ fn escape_call(
     (result, top)
 }
 
-fn v100(minor: u32) -> Gpu {
+/// A Quadro RTX 8000 (TU102, PCI 10de:1e30, 256 MiB BAR1) at `0000:b3:00.0`.
+fn tu102(minor: u32) -> Gpu {
     Gpu {
         card: CardInfo {
             valid: 0,
@@ -80,21 +81,21 @@ fn v100(minor: u32) -> Gpu {
                 slot: 0,
                 function: 0,
                 vendor_id: 0x10de,
-                device_id: 0x1db5,
+                device_id: 0x1e30,
             },
             gpu_id: 0xb300,
             interrupt_line: 0xd3,
             reg_address: 0xa900_0000,
             reg_size: 0x100_0000,
             fb_address: 0x3870_0000_0000,
-            fb_size: 0x4_0000_0000,
+            fb_size: 0x1000_0000,
             minor_number: minor,
             dev_name: [0; 10],
         },
         extra: 0,
         excluded: false,
         attached: None,
-        facts: Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1)),
+        facts: Some(GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0x129e_10de, 0xa1)),
         opens: 0,
     }
 }
@@ -179,7 +180,7 @@ fn legacy_device_capability_tables_match_the_inline_controls() {
     use super::{channel::NoEngine, ctrl_ext3};
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let owner = root(&mut node, &who);
@@ -238,7 +239,7 @@ fn fifo_caps_follow_stocks_per_chip_kernel_fifo_flags() {
         (0x1400_00a1, 0x1db5_10de, [0x06, 0x20]),
     ] {
         let mut node = Box::new(Node::new());
-        let mut gpu = v100(0);
+        let mut gpu = tu102(0);
         gpu.facts = Some(GpuFacts::new(boot0, device, 0, 0xa1));
         node.gpus.add(gpu).unwrap();
         node.gpu_open(0).unwrap();
@@ -522,59 +523,6 @@ fn va_replies(boot0: u32, device_id: u16) -> VaReplies {
     }
 }
 
-/// A channel group names an address space of another GPU of the same client: the GV100
-/// device is refused the GM107 device's space with INVALID_STATE, so the channel never
-/// takes the GM107 space's 40-bit limit (#1185). A space of its own GPU passes the lookup.
-#[test]
-fn channel_group_refuses_a_space_of_another_gpu() {
-    let mut node = Box::new(Node::new());
-    let (gm107_gpu, gv100_gpu) = (
-        gsp_gpu(0, 0xb300, 0x1380, 0x1170_00a2),
-        gsp_gpu(1, 0xb400, 0x1db5, 0x1400_00a1),
-    );
-    node.gpus.add(gm107_gpu).unwrap();
-    node.gpus.add(gv100_gpu).unwrap();
-    node.gpu_open(0).unwrap();
-    node.gpu_open(1).unwrap();
-    let who = caller(0, false, 3);
-    let client = root(&mut node, &who);
-    let device_on = |node: &mut Node, device_id: u32| {
-        let mut params = [0u8; 56];
-        params[0..4].copy_from_slice(&device_id.to_le_bytes());
-        params[4..8].copy_from_slice(&client.to_le_bytes());
-        let (status, device) = alloc_for_client(node, &who, client, client, CLASS_DEVICE, &params);
-        assert_eq!(status, 0, "device {device_id}");
-        device
-    };
-    let gm107 = device_on(&mut node, 0);
-    let gv100 = device_on(&mut node, 1);
-    let space_on = |node: &mut Node, device: u32| {
-        let mut params = [0u8; super::vaspace::PARAMS_BYTES];
-        params[40..48].copy_from_slice(&0x10_0000u64.to_le_bytes());
-        let (status, space) = alloc_for_client(
-            node,
-            &who,
-            client,
-            device,
-            super::vaspace::CLASS_VASPACE,
-            &params,
-        );
-        assert_eq!(status, 0, "space");
-        space
-    };
-    let gm107_space = space_on(&mut node, gm107);
-    let gv100_space = space_on(&mut node, gv100);
-    let group_with = |node: &mut Node, space: u32| {
-        let mut params = [0u8; 20];
-        params[8..12].copy_from_slice(&space.to_le_bytes());
-        alloc_for_client(node, &who, client, gv100, 0xa06c, &params).0
-    };
-    assert_eq!(group_with(&mut node, gm107_space), status::INVALID_STATE.0);
-    // Its own space passes the lookup and the group stops at the next step: this test GPU
-    // has no FIFO engine (`Engine::present` in `channel.rs`), NOT_SUPPORTED.
-    assert_eq!(group_with(&mut node, gv100_space), status::NOT_SUPPORTED.0);
-}
-
 /// 0x801806 geometry of a 49-bit space with 64 KiB and with 128 KiB big pages.
 const V2_BIG_64K: BigPageCaps = (
     0x1_0000,
@@ -630,7 +578,7 @@ fn va_spaces_of_other_families_keep_the_49_bit_replies() {
 #[test]
 fn device_default_va_caps_with_pte_retry() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -696,7 +644,7 @@ fn device_default_va_caps_with_pte_retry() {
 #[test]
 fn device_node_open_attaches_and_last_close_frees_devices() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
     let block = device_block(client);
@@ -1011,7 +959,7 @@ fn original_gpu_object_record() {
             }
             "cache" => node.cache.mode = number(fields[1]) as u32,
             "gpu" => {
-                let mut gpu = v100(0);
+                let mut gpu = tu102(0);
                 gpu.facts = None;
                 let pci = &mut gpu.card.pci_info;
                 pci.domain = number(fields[1]) as u32;
@@ -1172,7 +1120,7 @@ fn original_gpu_object_record() {
 #[test]
 fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     // Kernel caller: this test covers the handlers. Some controls are PRIVILEGED or
     // kernel-only (BUS_SET_KBIF_PCIE_GEN, NVLINK_SET_*); the user policy has its own tests.
@@ -1249,7 +1197,7 @@ fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     // 5. CMD_GPU_GET_ID (0x20800142, _nv057815rm): 4-byte GPU ID.
     let mut gpu_id = std::vec![0xffu8; 4];
     assert_eq!(ctrl(&mut node, CMD_GPU_GET_ID, &mut gpu_id), 0);
-    assert_eq!(word(&gpu_id, 0), v100(0).card.gpu_id);
+    assert_eq!(word(&gpu_id, 0), tu102(0).card.gpu_id);
 
     // 6. CMD_GPU_GET_SUBDEVICE_MASK (0x20800118, _nv057841rm): single subdevice -> 1.
     let mut mask = std::vec![0u8; 4];
@@ -1675,7 +1623,7 @@ fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     assert_eq!(b1[0], 0);
     b1[0] = 0xff;
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_BYTE_353, &mut b1), 0);
-    assert_eq!(b1[0], 1);
+    assert_eq!(b1[0], 0);
     let mut f337 = std::vec![0xffu8; 4];
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_FLAG_337, &mut f337), 0);
     assert_eq!(word(&f337, 0), 0);
@@ -2373,7 +2321,7 @@ fn pci_info_v2_reply(
     size: usize,
 ) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = (device >> 16) as u16;
     let mut facts = GpuFacts::new(0x1320_00a1, device, subsystem, revision);
     facts.pci_class = class;
@@ -2448,7 +2396,7 @@ fn pci_info_v2_class_words_follow_probe_class() {
 /// arm gates on the PCI device id alone.
 fn fb_1357_reply(boot0: u32, device_id: u16) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa1);
     g.facts = Some(facts);
@@ -2500,7 +2448,7 @@ fn fb_1357_captured_boards_answer_ok_zeros() {
 /// a fresh subdevice of the GPU described by `facts` and returns `(status, reply)`.
 fn ecc_status_reply(boot0: u32, device_id: u16, set: impl FnOnce(&mut GpuFacts)) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let mut facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa1);
     set(&mut facts);
@@ -2619,7 +2567,7 @@ fn nvml_client_escapes_and_rm_controls() {
     use crate::rmapi::system;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     let gpu_id = gpu.card.gpu_id;
     let facts = gpu.facts.as_mut().unwrap();
     facts.bars = Some(PciBars {
@@ -3355,10 +3303,10 @@ fn perf_sli_gpu_boost_sync_matches_stock_across_chips() {
     assert_eq!(p[9], 1);
     assert_eq!(&p[10..], &[0xaau8; 6]);
 
-    // End-to-end subdevice dispatch on GV100 returns 1 in both controls.
+    // End-to-end subdevice dispatch on TU102 (GSP-RM) returns 0 in both controls.
     // 0x20800a80 has flags 0xc0 (internal/kernel-only), so use KERNEL_MODESET_OWNER.
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let mut who = caller(0, false, 1);
     who.owner = crate::rmapi::server::KERNEL_MODESET_OWNER;
@@ -3388,11 +3336,11 @@ fn perf_sli_gpu_boost_sync_matches_stock_across_chips() {
     };
     let mut b1 = [0xaa];
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_BYTE_353, &mut b1), 0);
-    assert_eq!(b1[0], 1);
+    assert_eq!(b1[0], 0);
     let mut b16 = [0xaau8; 16];
     assert_eq!(ctrl(&mut node, CMD_INTERNAL_PERF_GET_8F1F0, &mut b16), 0);
     assert_eq!(&b16[..9], &[0u8; 9]);
-    assert_eq!(b16[9], 1);
+    assert_eq!(b16[9], 0);
     assert_eq!(&b16[10..], &[0xaau8; 6]);
 }
 
@@ -3660,7 +3608,7 @@ fn dma_get_caps_follows_the_chip_index() {
     );
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -3863,7 +3811,7 @@ fn pcie_power_control_mask_is_the_no_key_reply() {
 
     // The Device control path gives the same reply on every chip nvdriver runs natively.
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     // 0x00800106 has flags 0x40 in control_table.rs (kernel-only under _nv054096rm, enforced in #1512).
     let mut who = caller(0, false, 1);
@@ -4504,7 +4452,7 @@ fn status_code_escape_tracks_adapter_state() {
     // EINVAL with the block untouched (the oracle's `nv_get_adapter_state` -> 0x1f); a
     // hit reports NV_ERR_INVALID_STATE until the device node opens and NV_OK after it.
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     let call = Call {
         caller: caller(0, false, 0),
         escape: escape::STATUS_CODE,
@@ -4675,7 +4623,7 @@ fn wave6_live_fbpa_ecc_controls_and_truthful_telemetry() {
 #[test]
 fn wave7_all_remaining_rm_escapes_and_unknown_alloc_memory_class() {
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
 
     // Create a root client on the control node (hRoot=0, hParent=0, hNew=0, hClass=0x41).
@@ -4887,7 +4835,7 @@ fn vulkan_rm_escapes_controls_and_usermode_bar0_parity() {
     // fixed-capacity Node tables off the default test-thread stack.
     let setup = |boot0: u32| -> (Box<Node>, u32, u32, u32) {
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         let mut facts = GpuFacts::new(boot0, 0x25a2_10de, 0x10de_25a2, 0xa1);
         facts.video = Some(memory::VideoRegion {
             base: 0x0100_0000,
@@ -5358,164 +5306,6 @@ fn vulkan_rm_escapes_controls_and_usermode_bar0_parity() {
     // 8. NV_ESC_RM_MAP_MEMORY_DMA through a ContextDma with nonzero offset maps `eff_offset`.
     struct RecordVramMap(Vec<(u64, u64, u64, u8)>);
     impl crate::rmapi::channel::Engine for RecordVramMap {
-        fn present(&self, _: u32) -> bool {
-            false
-        }
-        fn kernel_ids(&mut self, _: u32) -> crate::rmapi::channel::KernelIds {
-            crate::rmapi::channel::KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: 0,
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            None
-        }
-        fn ramfc_policy(&mut self, _: u32) -> crate::rmapi::channel::RamfcPolicy {
-            crate::rmapi::channel::RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; crate::rmapi::channel::RUNQUEUES], nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<crate::rmapi::channel::Instance, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: crate::rmapi::channel::Instance) {}
-        fn instance_begin(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: crate::rmapi::channel::Phase,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_end(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: crate::rmapi::channel::Phase,
-        ) {
-        }
-        fn instance_flush(&mut self, _: u32, _: crate::rmapi::channel::Instance) {}
-        fn instance_write64(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u64,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_zero(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_write(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: &[(u32, u32)],
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [crate::rmapi::channel::ContextBuffer; crate::rmapi::channel::CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
         fn map_default_vram(
             &mut self,
             _: u32,
@@ -5891,9 +5681,9 @@ fn controls_take_580_sizes_and_sec2_booter_load_sequence() {
     assert_eq!(node.escape_target_gpu_id(0x2a, &ctrl_root, &[]), None);
 
     // NV_ESC_RM_ALLOC (0x2b) for NV01_DEVICE_0 (0x80) resolves per instance.
-    let mut g0 = v100(0);
+    let mut g0 = tu102(0);
     g0.card.gpu_id = gv100_id;
-    let mut g1 = v100(1);
+    let mut g1 = tu102(1);
     g1.card.gpu_id = gb203_id;
     g1.card.pci_info.bus = 1;
     node.gpus.add(g0).unwrap();
@@ -5941,7 +5731,7 @@ fn vram_clamp_single_source_agrees_across_fb_info_v2_and_vid_heap_info() {
     assert_eq!(clamped, 40u64 << 30);
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     let gpu_id = gpu.card.gpu_id;
     let f = gpu.facts.as_mut().unwrap();
     f.bars = Some(PciBars {
@@ -6279,7 +6069,7 @@ fn failsafe_unknown_temperature_and_gp100_default_clocks_match_issue_141() {
 #[test]
 fn oem_board_info_ctrl_returns_live_inforom_obd_when_present() {
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
     let who = caller(1, true, 1);
 
@@ -6497,7 +6287,7 @@ fn populate_inforom_from_prom_feeds_oem_board_info_control() {
     }
 
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
     let mut prom = PromIo(&rom);
     let mut scratch = InfoRomScanScratch::new();
@@ -6579,7 +6369,7 @@ fn populate_inforom_from_prom_feeds_oem_board_info_control() {
 
 /// A GTX 1660 SUPER (TU116, PMC_BOOT_0 0x168000a1), run by GSP-RM on the split-RM path.
 fn tu116(minor: u32) -> Gpu {
-    let mut gpu = v100(minor);
+    let mut gpu = tu102(minor);
     gpu.card.pci_info.device_id = 0x21c4;
     gpu.facts = Some(GpuFacts::new(0x1680_00a1, 0x21c4_10de, 0x21c4_10de, 0xa1));
     gpu
@@ -6643,7 +6433,7 @@ fn turing_gsp_objects_get_placeholders_and_other_gpus_keep_their_constructors() 
 #[test]
 fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let user = caller(41, false, 1);
     let cl = root(&mut node, &user);
@@ -6773,7 +6563,7 @@ fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
 fn gr_tpc_mask_takes_physical_gpc_id_when_a_gpc_is_fused() {
     let check = |fs: GrFloorsweeping, gr: &[(u32, u32)], fermi: &[(u32, u32)]| {
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         g.facts.as_mut().unwrap().gr_fs = Some(fs);
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -7437,7 +7227,7 @@ fn semsurf_32bit_max_submitted_stride() {
     }
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let mut os = BufOs {
         next_tok: 0,
@@ -7835,7 +7625,7 @@ fn check_semsurf_busy_retry(monitored: bool) {
     }
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     if monitored {
         gpu.facts = Some(GpuFacts::new(0x1720_00a1, 0x2204_10de, 0x2204_10de, 0xa1));
     }
@@ -8541,12 +8331,12 @@ fn map_memory_dma_dynamic_unaligned_and_turing_ctxdma_flags() {
 }
 
 #[test]
-fn gv100_get_pids_and_get_pid_info_report_processes_and_vram() {
+fn tu102_get_pids_and_get_pid_info_report_processes_and_vram() {
     use crate::rmapi::pid_info as pi;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
-    let mut facts = GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1);
+    let mut gpu = tu102(0);
+    let mut facts = gpu.facts.unwrap();
     facts.video = Some(crate::rmapi::memory::VideoRegion {
         base: 0,
         last: (32u64 << 30) - 1,
@@ -8692,7 +8482,7 @@ fn deprecated_v1_nvdec_get_caps_and_perf_get_level_info_match_580_178_04() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.facts = Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();
@@ -9264,7 +9054,7 @@ fn subdevice_control_with(
     mut params: Vec<u8>,
 ) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     g.facts = Some(GpuFacts::new(
         boot0,
@@ -9599,7 +9389,7 @@ fn fb_geometry_rejects_unposted_bad_pri_reads() {
 #[test]
 fn uvm_space_on_gpu_refuses_a_space_of_another_gpu() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -9640,7 +9430,7 @@ fn uvm_space_on_gpu_refuses_a_space_of_another_gpu() {
 #[test]
 fn uvm_space_on_gpu_refuses_zero_even_for_a_space_with_gpu_id_zero() {
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.card.gpu_id = 0;
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();
@@ -9667,7 +9457,7 @@ fn uvm_space_on_gpu_refuses_zero_even_for_a_space_with_gpu_id_zero() {
 fn shared_dir_node(gpus: u32, gsp: bool) -> Box<Node> {
     let mut node = Box::new(Node::new());
     for minor in 0..gpus {
-        let mut g = v100(minor);
+        let mut g = tu102(minor);
         g.card.gpu_id += minor * 0x100;
         g.card.pci_info.bus += minor as u8;
         if gsp {
@@ -9856,7 +9646,7 @@ fn map_memory_dma_fixed_va_on_two_gpus_keeps_working() {
 #[test]
 fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let owner = Caller {
         pid: 77,
@@ -9871,7 +9661,7 @@ fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
         &device_block(client),
     );
     assert_eq!(res, 0);
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     // The bridge has no control file: owner u64::MAX, the calling process's tgid.
     let bridge = |pid: u32, admin: bool| Caller {
         owner: u64::MAX,
@@ -9919,9 +9709,9 @@ fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
 fn uvm_bridge_recheck_refuses_a_reused_client_handle() {
     use crate::uvm::interface_dispatch::BridgeOwner;
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     let bridge = |pid: u32, admin: bool| Caller {
         owner: u64::MAX,
         pid,
@@ -10044,9 +9834,9 @@ fn uvm_bridge_recheck_refuses_a_reused_client_handle() {
 fn uvm_bridge_teardown_check_survives_a_revoked_share() {
     use crate::uvm::interface_dispatch::BridgeOwner;
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     let user_a = Caller {
         pid: 77,
         ..caller(31, false, 1)
@@ -10141,7 +9931,7 @@ fn uvm_bridge_teardown_check_survives_a_revoked_share() {
 #[test]
 fn maxwell_boost_only_vbios_clock_fills_the_missing_fields() {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = 0x1391;
     let mut facts = GpuFacts::new(0x1170_00a1, 0x1391_10de, 0, 0xa2);
     facts.vbios_clocks = Some(super::nvml_ctrl::VbiosP0Clocks {
@@ -10207,7 +9997,7 @@ fn maxwell_boost_only_vbios_clock_fills_the_missing_fields() {
 #[test]
 fn userspace_and_non_linux_controls_match_stock_580_not_supported() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, true, 1);
     let client = root(&mut node, &who);
@@ -10288,7 +10078,7 @@ impl Gp100Subdevice {
 
     fn with_gpu_id(boot0: u32, pci: u32, gpu_id: u32) -> Self {
         let mut node = Box::new(Node::new());
-        let mut gpu = v100(0);
+        let mut gpu = tu102(0);
         gpu.card.gpu_id = gpu_id;
         gpu.card.pci_info.device_id = (pci >> 16) as u16;
         gpu.facts = Some(GpuFacts::new(boot0, pci, 0x118f_10de, 0xa1));
@@ -10367,10 +10157,7 @@ fn p106_090_thermal_thresholds_match_stock_and_gv100_is_unchanged() {
 mod pr10_tests {
     extern crate alloc;
     use super::*;
-    use crate::rmapi::channel::{
-        ContextBuffer, Engine, Instance, KernelIds, NoEngine, PageDir, Phase, RamfcPolicy,
-        RunlistOwner, CONTEXT_BUFFERS, RUNQUEUES,
-    };
+    use crate::rmapi::channel::{Engine, NoEngine, PageDir};
     use crate::rmapi::ctrl_ext10;
     use crate::rmapi::memory::{self, Backing, MappingContext, OsMemory, OsToken, VideoRegion};
     use alloc::vec;
@@ -10595,7 +10382,6 @@ mod pr10_tests {
         reject_compressible_scrub: bool,
         fail_all_scrub: bool,
         space_active: bool,
-        allow_channel_alloc: bool,
         defer_dma_commit: bool,
         retired_space_ids: Vec<u64>,
         confirmed_retired_spaces: Vec<(u32, u64, u64)>,
@@ -10606,8 +10392,6 @@ mod pr10_tests {
         bar1_can_retire: bool,
         disp_bind_status: Option<nv_rs_abi::NvStatus>,
         disp_bind_calls: Vec<(u32, u32, u32, u32)>,
-        /// Values stored at the instance block's address limit (0x208).
-        address_limits: Vec<u64>,
     }
 
     impl TestEngine {
@@ -10620,186 +10404,12 @@ mod pr10_tests {
     }
 
     impl Engine for TestEngine {
-        fn present(&self, _: u32) -> bool {
-            self.space_active
-        }
-        fn kernel_ids(&mut self, _: u32) -> KernelIds {
-            KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: if self.allow_channel_alloc { 0x1000 } else { 0 },
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            self.allow_channel_alloc.then_some(0)
-        }
-        fn default_page_dir(&mut self, _: u32) -> Option<u64> {
-            self.allow_channel_alloc.then_some(0x7_fdf6_4000)
-        }
-        fn ramfc_policy(&mut self, _: u32) -> RamfcPolicy {
-            RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; RUNQUEUES], nv_rs_abi::NvStatus> {
-            if self.allow_channel_alloc {
-                Ok([0x204_1000, 0x204_9000])
-            } else {
-                Err(status::NOT_SUPPORTED)
-            }
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(&mut self, _: u32, _: u32) -> Result<Instance, nv_rs_abi::NvStatus> {
-            if self.allow_channel_alloc {
-                Ok(Instance {
-                    address: 0x7_fdb9_6000,
-                    aperture: crate::mmu::ramin::Aperture::Video,
-                })
-            } else {
-                Err(status::NOT_SUPPORTED)
-            }
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: Instance) {}
-        fn instance_begin(&mut self, _: u32, _: Instance, _: Phase) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_end(&mut self, _: u32, _: Instance, _: Phase) {}
-        fn instance_flush(&mut self, _: u32, _: Instance) {}
-        fn instance_write64(
-            &mut self,
-            _: u32,
-            _: Instance,
-            offset: u32,
-            value: u64,
-        ) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                if offset == crate::rmapi::channel_image::RAMIN_ADR_LIMIT_LO {
-                    self.address_limits.push(value);
-                }
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_zero(&mut self, _: u32, _: Instance, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_write(&mut self, _: u32, _: Instance, _: &[(u32, u32)]) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [ContextBuffer; CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
         fn scrub_video_memory_for_kind(
             &mut self,
             gpu: u32,
             offset: u64,
             bytes: u64,
             pte_kind: u8,
-            _: &dyn RunlistOwner,
         ) -> nv_rs_abi::NvStatus {
             self.scrub_kinds.push((gpu, offset, bytes, pte_kind));
             if self.fail_all_scrub {
@@ -11011,7 +10621,7 @@ mod pr10_tests {
     }
 
     fn ga106(minor: u32, gpu_id: u32) -> Gpu {
-        let mut g = v100(minor);
+        let mut g = tu102(minor);
         g.card.gpu_id = gpu_id;
         g.card.pci_info.bus = minor as u8;
         let mut facts = GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0x129e_10de, 0xa1);
@@ -11777,139 +11387,7 @@ mod pr10_tests {
     }
 
     impl Engine for DefaultContractEngine {
-        fn present(&self, _: u32) -> bool {
-            false
-        }
-        fn kernel_ids(&mut self, _: u32) -> KernelIds {
-            KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: 0,
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            None
-        }
-        fn ramfc_policy(&mut self, _: u32) -> RamfcPolicy {
-            RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; RUNQUEUES], nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(&mut self, _: u32, _: u32) -> Result<Instance, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: Instance) {}
-        fn instance_begin(&mut self, _: u32, _: Instance, _: Phase) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_end(&mut self, _: u32, _: Instance, _: Phase) {}
-        fn instance_flush(&mut self, _: u32, _: Instance) {}
-        fn instance_write64(&mut self, _: u32, _: Instance, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_zero(&mut self, _: u32, _: Instance, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_write(&mut self, _: u32, _: Instance, _: &[(u32, u32)]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [ContextBuffer; CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn scrub_video_memory(
-            &mut self,
-            gpu: u32,
-            offset: u64,
-            bytes: u64,
-            _: &dyn RunlistOwner,
-        ) -> nv_rs_abi::NvStatus {
+        fn scrub_video_memory(&mut self, gpu: u32, offset: u64, bytes: u64) -> nv_rs_abi::NvStatus {
             self.scrub_calls.push((gpu, offset, bytes));
             status::OK
         }
@@ -11930,27 +11408,20 @@ mod pr10_tests {
 
     #[test]
     fn engine_trait_defaults_fail_closed_and_allow_ga10x_generic_sysmem() {
-        struct DummyRunlists;
-        impl RunlistOwner for DummyRunlists {
-            fn submit_runlist(&self, _: &mut dyn Engine, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-                status::OK
-            }
-        }
         let mut eng = DefaultContractEngine::default();
-        let rl = DummyRunlists;
 
         // T2: default scrub_video_memory_for_kind fails closed on compressible kinds 0x08..=0x0e,
         // while forwarding non-compressible kinds (0x00, 0x06, 0x0f).
         for kind in 0x08u8..=0x0e {
             assert_eq!(
-                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind, &rl),
+                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind),
                 status::NOT_SUPPORTED
             );
         }
         assert!(eng.scrub_calls.is_empty());
         for kind in [0x00u8, 0x06, 0x0f] {
             assert_eq!(
-                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind, &rl),
+                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind),
                 status::OK
             );
         }
@@ -12035,9 +11506,8 @@ mod pr10_tests {
             status::NOT_SUPPORTED
         );
 
-        // T6: address_space_active default is conservative `true` even when present() == false;
-        // NoEngine explicitly returns `false`.
-        assert!(!eng.present(1));
+        // T6: address_space_active default is conservative `true`; NoEngine explicitly
+        // returns `false`.
         assert!(eng.address_space_active(1));
         assert!(!NoEngine.address_space_active(1));
 
@@ -13338,80 +12808,6 @@ mod pr10_tests {
             ),
             status::OBJECT_NOT_FOUND.0
         );
-
-        // Mode-1 with a valid native channel on the named device reaches the fail-closed
-        // NOT_SUPPORTED branch (rather than returning OBJECT_NOT_FOUND or immediate TIMEOUT).
-        let mut v_node = Box::new(Node::new());
-        let mut vg = v100(0);
-        vg.facts.as_mut().unwrap().video = Some(VideoRegion {
-            base: 0x1000_0000,
-            last: 0x1_0fff_ffff,
-        });
-        v_node.gpus.add(vg).unwrap();
-        v_node.gpu_open(0).unwrap();
-        let mut v_os = TestOs::default();
-        let mut v_eng = TestEngine::active();
-        v_eng.allow_channel_alloc = true;
-        let v_cl = root(&mut v_node, &who);
-        let mut v_dev_p = device_block(v_cl);
-        v_dev_p[48] = 0; // default VA space
-        let (st, v_dev) = alloc(&mut v_node, &who, v_cl, CLASS_DEVICE, &v_dev_p);
-        assert_eq!(st, 0);
-        let mut userd_p = [0u8; memory::PARAMS];
-        userd_p[0..4].copy_from_slice(&1u32.to_le_bytes());
-        userd_p[24..28].copy_from_slice(&0x0002_0000u32.to_le_bytes()); // contiguous VRAM
-        userd_p[64..72].copy_from_slice(&0x1_0000u64.to_le_bytes());
-        assert_eq!(
-            alloc_with(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                v_cl,
-                v_dev,
-                0x4001,
-                memory::CLASS_VIDEO,
-                &mut userd_p,
-            ),
-            0
-        );
-        let mut ch_p = [0u8; crate::rmapi::channel::CHANNEL_PARAMS];
-        ch_p[4..8].copy_from_slice(&0x4001u32.to_le_bytes()); // hObjectBuffer
-        ch_p[8..16].copy_from_slice(&0x2_0040_0000u64.to_le_bytes()); // gpFifoOffset
-        ch_p[16..20].copy_from_slice(&0x400u32.to_le_bytes()); // gpFifoEntries
-        ch_p[32..36].copy_from_slice(&0x4001u32.to_le_bytes()); // hUserdMemory[0]
-        assert_eq!(
-            alloc_with(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                v_cl,
-                v_dev,
-                0x5001,
-                crate::rmapi::channel::CLASS_CHANNEL,
-                &mut ch_p,
-            ),
-            0
-        );
-        assert!(v_node.classes.channels.channel(v_cl, 0x5001).is_some());
-        let mut idle_valid_m1 = [0u8; 0x38];
-        idle_valid_m1[0..4].copy_from_slice(&v_cl.to_le_bytes());
-        idle_valid_m1[4..8].copy_from_slice(&v_dev.to_le_bytes());
-        idle_valid_m1[8..12].copy_from_slice(&0x5001u32.to_le_bytes());
-        idle_valid_m1[40..44].copy_from_slice(&(1u32 << 4).to_le_bytes()); // mode 1
-        assert_eq!(
-            run_escape(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                escape::RM_IDLE_CHANNELS,
-                &mut idle_valid_m1,
-                &mut [],
-            ),
-            status::NOT_SUPPORTED.0
-        );
     }
 
     #[test]
@@ -13982,7 +13378,7 @@ mod pr10_tests {
         //    (BANK_SWIZZLE_ALIGNMENT): both return NOT_SUPPORTED without a provider while still
         //    populating later indices in the same batch, and both return OK + alignment when set.
         let mut v100_node = Box::new(Node::new());
-        let mut v100_gpu = v100(0);
+        let mut v100_gpu = tu102(0);
         v100_gpu.facts.as_mut().unwrap().bars = Some(PciBars {
             bar0: 0xa900_0000,
             bar0_size: 0x100_0000,
@@ -17689,7 +17085,7 @@ mod pr10_tests {
 
         let gpu_id = 0x0000_0400;
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         g.card.gpu_id = gpu_id;
         let mut facts = GpuFacts::new(0x1400_00a1, 0x1dba_10de, 0x10de_121a, 0xa1);
         facts.vram_total_bytes = VRAM_SIZE;
@@ -17711,7 +17107,6 @@ mod pr10_tests {
 
         let mut os = DynBar1Os::new();
         let mut eng = TestEngine::active();
-        eng.allow_channel_alloc = true;
         let user = caller(10, false, 1);
         let kernel = Caller {
             owner: KERNEL_MODESET_OWNER,
@@ -17967,55 +17362,6 @@ mod pr10_tests {
         assert_eq!(os.unmap_events[0], ("kernel_unmap_io", kva));
         assert_eq!(os.unmap_events[1].0, "unmap_video_cookie");
         assert_ne!(os.unmap_events[1].1, 0);
-
-        // 4b. Channel USERD mapping + channel free (while user client stays open):
-        //     verify freeing the channel releases its BAR1 USERD cookie without disturbing
-        //     unrelated live mappings (`0x102`, `0x103`).
-        alloc_vram(&mut node, &mut os, &mut eng, 0x105, 0x1_0000); // 64 KiB USERD backing
-        let mut ch_p = [0u8; crate::rmapi::channel::CHANNEL_PARAMS];
-        ch_p[4..8].copy_from_slice(&0x105u32.to_le_bytes()); // hObjectBuffer
-        ch_p[8..16].copy_from_slice(&0x2_0040_0000u64.to_le_bytes()); // gpFifoOffset
-        ch_p[16..20].copy_from_slice(&0x400u32.to_le_bytes()); // gpFifoEntries
-        ch_p[0x20..0x24].copy_from_slice(&0x105u32.to_le_bytes()); // hUserdMemory[0]
-        assert_eq!(
-            alloc_with(&mut node, &mut os, &mut eng, user, cl, 0x10, 0x301, 0xc36f, &mut ch_p),
-            0
-        );
-        let cookies_before_ch = os.active_cookies.len();
-        let ch_userd_va =
-            map_user(&mut node, &mut os, &mut eng, 0x301, 0x1000).expect("map channel USERD");
-        assert_ne!(ch_userd_va, 0);
-        assert_eq!(os.active_cookies.len(), cookies_before_ch + 1);
-        let ch_cookie = *os.active_cookies.last().unwrap();
-        let live_other_cookie = os.active_cookies[0];
-        os.unmap_events.clear();
-        let mut ch_free = [0u8; 16];
-        ch_free[0..4].copy_from_slice(&cl.to_le_bytes());
-        ch_free[4..8].copy_from_slice(&0x10u32.to_le_bytes());
-        ch_free[8..12].copy_from_slice(&0x301u32.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                user,
-                0x29,
-                &mut ch_free,
-                &mut []
-            ),
-            0
-        );
-        assert!(
-            os.unmap_events
-                .iter()
-                .any(|&(ev, c)| ev == "unmap_video_cookie" && c == ch_cookie),
-            "channel free must release the channel's dynamic BAR1 USERD cookie"
-        );
-        assert!(!os.active_cookies.contains(&ch_cookie));
-        assert!(
-            os.active_cookies.contains(&live_other_cookie),
-            "freeing the channel must not release unrelated live mappings"
-        );
 
         // 5. Close both clients without explicit unmaps and confirm every cookie is released.
         node.close_full(&mut os, &mut eng, user.owner);
@@ -18322,10 +17668,10 @@ mod pr10_tests {
     }
 
     #[test]
-    fn gv100_dynamic_bar1_quarantined_pin_retains_vram_through_rm_free_alloc_and_stats() {
+    fn tu102_dynamic_bar1_quarantined_pin_retains_vram_through_rm_free_alloc_and_stats() {
         const VRAM_REGION: u64 = 0x0100_0000; // 16 MiB
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         let gpu_id = g.card.gpu_id;
         {
             let f = g.facts.as_mut().unwrap();
@@ -18858,7 +18204,7 @@ mod pr10_tests {
     #[test]
     fn smc_session_dup_returns_invalid_argument_when_class_table_full() {
         let mut node = Box::new(Node::new());
-        node.gpus.add(v100(0)).unwrap();
+        node.gpus.add(tu102(0)).unwrap();
         node.gpu_open(0).unwrap();
         let user = Caller {
             pid: 1000,
@@ -19475,201 +18821,9 @@ mod pr10_tests {
     }
 
     #[test]
-    fn pre_gsp_nvenc_resource_lock_unlock_and_destruct_reclaim() {
-        let mut node = Box::new(Node::new());
-        let g = v100(0);
-        let gpu_id = g.card.gpu_id;
-        node.gpus.add(g).unwrap();
-        node.gpu_open(0).unwrap();
-        let who1 = caller(1, true, 1);
-        let cl1 = root(&mut node, &who1);
-        let (st, dev1) = alloc(&mut node, &who1, cl1, CLASS_DEVICE, &device_block(cl1));
-        assert_eq!(st, 0);
-        let (st, sub1) = alloc(&mut node, &who1, dev1, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let who2 = caller(2, true, 1);
-        let cl2 = root(&mut node, &who2);
-        let (st, dev2) =
-            alloc_for_client(&mut node, &who2, cl2, cl2, CLASS_DEVICE, &device_block(cl2));
-        assert_eq!(st, 0);
-        let (st, sub2) = alloc_for_client(&mut node, &who2, cl2, dev2, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let mut os = TestOs::default();
-        let mut eng = NoEngine;
-        let run_lock = |node: &mut Node,
-                        os: &mut TestOs,
-                        eng: &mut NoEngine,
-                        who: Caller,
-                        cl: u32,
-                        sub: u32,
-                        cmd: u32,
-                        kind: u32|
-         -> u32 {
-            let mut req = [0u8; 32];
-            req[0..4].copy_from_slice(&cl.to_le_bytes());
-            req[4..8].copy_from_slice(&sub.to_le_bytes());
-            req[8..12].copy_from_slice(&cmd.to_le_bytes());
-            req[16..24].copy_from_slice(&0x7ffe_2000u64.to_le_bytes());
-            req[24..28].copy_from_slice(&4u32.to_le_bytes());
-            let mut params = kind.to_le_bytes();
-            run_escape(
-                node,
-                os,
-                eng,
-                who,
-                escape::RM_CONTROL,
-                &mut req,
-                &mut params,
-            )
-        };
-
-        // Default (`unlock_nvenc_sessions = true`): >8 concurrent kind=0 NVENC locks succeed.
-        for _ in 0..16 {
-            assert_eq!(
-                run_lock(
-                    &mut node,
-                    &mut os,
-                    &mut eng,
-                    who1,
-                    cl1,
-                    sub1,
-                    CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                    0,
-                ),
-                0
-            );
-        }
-        // Destroying client 1 reclaims all 16 held kind=0 locks automatically.
-        let mut free_req = [0u8; 16];
-        free_req[0..4].copy_from_slice(&cl1.to_le_bytes());
-        free_req[4..8].copy_from_slice(&cl1.to_le_bytes());
-        free_req[8..12].copy_from_slice(&cl1.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who1,
-                escape::RM_FREE,
-                &mut free_req,
-                &mut [],
-            ),
-            0
-        );
-        assert_eq!(
-            node.gpus
-                .facts(gpu_id)
-                .map(|g| g.props.resource_locks)
-                .unwrap_or([99; 3]),
-            [0, 0, 0]
-        );
-
-        // With `unlock_nvenc_sessions = false`, stock 8-session cap applies and a non-holder
-        // cannot steal locks via spurious release.
-        node.gpus
-            .facts_mut(gpu_id)
-            .unwrap()
-            .props
-            .unlock_nvenc_sessions = false;
-        let cl3 = root(&mut node, &who1);
-        let (st, dev3) =
-            alloc_for_client(&mut node, &who1, cl3, cl3, CLASS_DEVICE, &device_block(cl3));
-        assert_eq!(st, 0);
-        let (st, sub3) = alloc_for_client(&mut node, &who1, cl3, dev3, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-        for _ in 0..8 {
-            assert_eq!(
-                run_lock(
-                    &mut node,
-                    &mut os,
-                    &mut eng,
-                    who1,
-                    cl3,
-                    sub3,
-                    CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                    0,
-                ),
-                0
-            );
-        }
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0x69
-        );
-        // Non-holding client 2 calling release must not decrement client 3's held locks.
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_RELEASE_RESOURCE_LOCK,
-                0,
-            ),
-            0
-        );
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0x69
-        );
-        // Destroying subdevice 3 reclaims all 8 locks so client 2 can acquire again.
-        let mut free_sub3 = [0u8; 16];
-        free_sub3[0..4].copy_from_slice(&cl3.to_le_bytes());
-        free_sub3[4..8].copy_from_slice(&dev3.to_le_bytes());
-        free_sub3[8..12].copy_from_slice(&sub3.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who1,
-                escape::RM_FREE,
-                &mut free_sub3,
-                &mut [],
-            ),
-            0
-        );
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0
-        );
-    }
-
-    #[test]
     fn dup_subdevice_does_not_reclaim_source_resource_locks() {
         let mut node = Box::new(Node::new());
-        let g = v100(0);
+        let g = tu102(0);
         let gpu_id = g.card.gpu_id;
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -19784,7 +18938,7 @@ mod pr10_tests {
     #[test]
     fn current_pstate_reports_p8_for_525mhz_idle_and_p0_for_555mhz_boot() {
         let mut node = Box::new(Node::new());
-        let g = v100(0);
+        let g = tu102(0);
         let gpu_id = g.card.gpu_id;
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -20029,7 +19183,7 @@ fn maxwell_vp_clocks(
     vps: &[u32],
 ) -> Vec<(u32, u32)> {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let mut facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa2);
     facts.vbios_clocks = Some(clocks);
@@ -20263,7 +19417,7 @@ fn node_answers_dma_get_caps_0x19() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     // AD106 PMC_BOOT_0 (arch 0x19, impl 6), device id 0x28a0
     gpu.facts = Some(GpuFacts::new(0x1960_00a1, 0x28a0_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
@@ -20325,7 +19479,7 @@ fn host_side_control_resolves_a_classes_only_device_and_subdevice() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.facts = Some(GpuFacts::new(0x1960_00a1, 0x28a0_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();

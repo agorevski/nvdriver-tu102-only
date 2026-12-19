@@ -275,7 +275,9 @@ impl OsMemory for Recorder {
     fn unmap_video(&mut self, _: u32, _: u64) {}
 }
 
-fn v100() -> Gpu {
+/// A GPU at `0000:b3:00.0` with PMC_BOOT_0 `boot0` and PCI device `device_id` (subsystem
+/// `subsystem` of vendor 10de).
+fn gpu(boot0: u32, device_id: u16, subsystem: u32) -> Gpu {
     Gpu {
         card: CardInfo {
             valid: 0,
@@ -285,7 +287,7 @@ fn v100() -> Gpu {
                 slot: 0,
                 function: 0,
                 vendor_id: 0x10de,
-                device_id: 0x1db5,
+                device_id,
             },
             gpu_id: 0xb300,
             interrupt_line: 0xd3,
@@ -299,9 +301,25 @@ fn v100() -> Gpu {
         extra: 0,
         excluded: false,
         attached: None,
-        facts: Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1)),
+        facts: Some(GpuFacts::new(
+            boot0,
+            u32::from(device_id) << 16 | 0x10de,
+            subsystem,
+            0xa1,
+        )),
         opens: 0,
     }
+}
+
+/// The GPU the original's memory record was taken on: the oracle builds a GV100 GPU object
+/// (`tools/check_rmapi_memory_binary.py`), so the replay must present the same chip.
+fn oracle_gpu() -> Gpu {
+    gpu(0x1400_00a1, 0x1db5, 0x1249_10de)
+}
+
+/// A Quadro RTX 8000 (TU102, PCI 10de:1e30).
+fn tu102() -> Gpu {
+    gpu(0x1620_00a1, 0x1e30, 0x129e_10de)
 }
 
 fn run(
@@ -377,7 +395,7 @@ fn original_memory_record() {
                 os = Recorder::default();
                 registered.clear();
                 started = false;
-                node.gpus.add(v100()).unwrap();
+                node.gpus.add(oracle_gpu()).unwrap();
                 node.gpu_open(0).unwrap();
                 // The RM's internal client: consume its handle index.
                 let kernel = Caller {
@@ -603,7 +621,7 @@ fn kernel_client_allocates_and_kernel_maps_system_memory() {
     }
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100()).unwrap();
+    node.gpus.add(tu102()).unwrap();
     node.gpu_open(0).unwrap();
     let mut os = Recorder::default();
     let who = Caller {
@@ -786,7 +804,7 @@ fn rusd_buffer_is_kept_apart_from_0xde_objects() {
     use super::rusd;
     let mut node = Box::new(Node::new());
     let mut os = Recorder::default();
-    node.gpus.add(v100()).unwrap();
+    node.gpus.add(tu102()).unwrap();
     node.gpu_open(0).unwrap();
     let who = Caller {
         owner: 0x1000,

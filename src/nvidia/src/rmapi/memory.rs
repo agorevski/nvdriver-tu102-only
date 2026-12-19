@@ -6811,75 +6811,6 @@ impl<A: RmAlloc> Table<A> {
             }
         }
     }
-    /// Forgets the video memory range at `offset` that no object holds any more (the
-    /// frames a channel kept for its USERD after their object was freed).
-    pub fn drop_video_orphan(&mut self, gpu: u32, offset: u64) {
-        let mut released = None;
-        for i in 0..self.objects.len() {
-            if let Some(object) = self.objects[i] {
-                if object.gpu == gpu && object.handle == 0 {
-                    if let Backing::Video {
-                        offset: base,
-                        scatter_id,
-                        ..
-                    } = object.backing
-                    {
-                        if base == offset {
-                            if let Some(removed) = self.objects.clear_slot(i) {
-                                self.obj_index.remove(removed.client, removed.handle, i);
-                                if let Some((k0, k1)) =
-                                    backing_index_key(removed.gpu, removed.backing)
-                                {
-                                    self.backing_index.remove(k0, k1, i);
-                                    self.backing_objects_live =
-                                        self.backing_objects_live.saturating_sub(1);
-                                }
-                                self.video_cache_on_remove(removed.gpu, removed.backing);
-                                if scatter_id != 0 {
-                                    released = Some(removed.backing);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // A dma-buf export may still pin the chain; its unpin releases it then.
-        if let Some(backing) = released {
-            if !self.has_backing_ref(gpu, backing) {
-                self.release_video_scatter(backing);
-            }
-        }
-    }
-    /// Returns whether an orphaned (`handle == 0`) system-memory allocation for `pages` is
-    /// still retained in the table.
-    pub fn has_system_orphan(&self, pages: OsToken) -> bool {
-        pages != 0
-            && self.objects.iter().flatten().any(|object| {
-                object.handle == 0
-                    && matches!(object.backing, Backing::System { pages: p, .. } if p == pages)
-            })
-    }
-    /// Removes and returns the orphaned (`handle == 0`) system-memory allocation for `pages`
-    /// so the caller can release its OS pages once the last channel exits.
-    pub fn take_system_orphan(&mut self, pages: OsToken) -> Option<Object> {
-        if pages == 0 {
-            return None;
-        }
-        let slot = self.objects.iter().position(|slot| {
-            slot.is_some_and(|object| {
-                object.handle == 0
-                    && matches!(object.backing, Backing::System { pages: p, .. } if p == pages)
-            })
-        })?;
-        let obj = self.objects.clear_slot(slot)?;
-        self.obj_index.remove(obj.client, obj.handle, slot);
-        if let Some((k0, k1)) = backing_index_key(obj.gpu, obj.backing) {
-            self.backing_index.remove(k0, k1, slot);
-            self.backing_objects_live = self.backing_objects_live.saturating_sub(1);
-        }
-        Some(obj)
-    }
     fn sum_extents_bytes(extents: &[Extent]) -> u64 {
         let mut total = 0u64;
         for &ext in extents {
@@ -7370,20 +7301,6 @@ pub fn cpu_map_window(phys: u64, length: u64) -> Option<Backing> {
         pte_kind: 0,
         scatter_id: 0,
     })
-}
-
-/// Bytes a CPU map of a client-USERD channel can cover from the slot at `slot`, so that
-/// the page-rounded BAR1 window stays inside the USERD memory object `[base, base + size)`:
-/// at most 0x1000, never past the last whole page of the object. 0: no map.
-pub fn userd_map_bytes(slot: u64, base: u64, size: u64) -> u64 {
-    let Some(end) = base.checked_add(size) else {
-        return 0;
-    };
-    let page_end = end & !(PAGE_4K - 1);
-    if slot < base || slot & !(PAGE_4K - 1) < base || slot >= page_end {
-        return 0;
-    }
-    (page_end - slot).min(PAGE_4K)
 }
 
 /// `NV_PROTECT_*` of the user mapping from the access field of the flags.
@@ -8594,67 +8511,6 @@ mod tests {
         // The release of the file: the chain and its frames are free.
         table.release_cpu_map_pins(0x55);
         assert!(!table.has_backing_ref(5, backing));
-        assert_eq!(table.scatter_segment_count(), 0);
-        assert_eq!(table.video_allocated_bytes(5), Ok(0x0040_0000));
-    }
-
-    #[test]
-    fn video_orphan_drop_keeps_an_export_pinned_scatter_chain() {
-        let region = VideoRegion {
-            base: 0,
-            last: 0x00ff_ffff,
-        };
-        let mut table: Table = Table::new();
-        table
-            .insert(Object {
-                client: 1,
-                handle: 1,
-                gpu: 5,
-                size: 0x0040_0000,
-                backing: Backing::Video {
-                    offset: 0x0040_0000,
-                    bytes: 0x0040_0000,
-                    page: PAGE_2M,
-                    pte_kind: 0,
-                    scatter_id: 0,
-                },
-                p2p: 0,
-                device_read_only: false,
-                duped: false,
-            })
-            .unwrap();
-        let mut blk = make_video_block(0x00a0_0000, 3, 0, 0);
-        let granted = table.video_alloc(5, &mut blk, &region).unwrap();
-        assert_ne!(granted.scatter_id, 0);
-        let backing = Backing::Video {
-            offset: granted.offset,
-            bytes: granted.size,
-            page: granted.page,
-            pte_kind: granted.pte_kind,
-            scatter_id: granted.scatter_id,
-        };
-        table
-            .insert(Object {
-                client: 1,
-                handle: 0,
-                gpu: 5,
-                size: granted.size,
-                backing,
-                p2p: 0,
-                device_read_only: false,
-                duped: false,
-            })
-            .unwrap();
-        assert!(table.pin_export(5, backing));
-
-        table.drop_video_orphan(5, granted.offset);
-        assert!(table.has_backing_ref(5, backing));
-        assert_eq!(table.scatter_segment_count(), 2);
-        assert_eq!(table.video_allocated_bytes(5), Ok(0x00e0_0000));
-
-        table.unpin_export(5, backing);
-        assert!(!table.has_backing_ref(5, backing));
-        table.release_video_scatter(backing);
         assert_eq!(table.scatter_segment_count(), 0);
         assert_eq!(table.video_allocated_bytes(5), Ok(0x0040_0000));
     }
@@ -10048,24 +9904,14 @@ mod tests {
         assert_eq!(table.export_pins_live, 0);
         assert!(!table.has_backing_ref(1, vid_a));
 
-        // System & UserPages refs drop cleanly on remove and orphan teardown.
+        // System & UserPages refs drop cleanly on remove.
         assert!(table.has_backing_ref(1, sys_a));
         assert!(table.remove(10, 3).is_some());
-        assert!(!table.has_backing_ref(1, sys_a));
-        table.insert(mk(0, 0, sys_a, false)).unwrap();
-        assert!(table.has_backing_ref(1, sys_a));
-        assert!(table.take_system_orphan(0xdead_beef).is_some());
         assert!(!table.has_backing_ref(1, sys_a));
 
         assert!(table.has_backing_ref(1, usr_a));
         assert!(table.remove(10, 4).is_some());
         assert!(!table.has_backing_ref(1, usr_a));
-
-        // Video orphan teardown updates backing_index cleanly.
-        table.insert(mk(0, 0, vid_a, false)).unwrap();
-        assert!(table.has_backing_ref(1, vid_a));
-        table.drop_video_orphan(1, 0x2000_0000);
-        assert!(!table.has_backing_ref(1, vid_a));
 
         // Mapping index: O(1) empty skip, single-mapping drop, and FIFO order for multi-mapping.
         let mut seen = std::vec::Vec::new();

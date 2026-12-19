@@ -4,7 +4,7 @@
 //! `/usr/src/nvidia-srv-580.178.04/nvidia/nv_uvm_interface.c` across all supported NVIDIA
 //! architectures (Maxwell through Blackwell).
 
-use super::device::ARCH_VOLTA;
+use super::device::ARCH_TURING;
 use crate::gpu::chip_arch::ArchFamily;
 use crate::gpu::multi_gpu::PeerLink;
 use crate::rmapi::{memory::heapsort_by_key, status};
@@ -89,31 +89,19 @@ const fn copy_gpu_name(src: &[u8]) -> [u8; UVM_GPU_NAME_LENGTH] {
 }
 
 impl UvmGpuDescriptor {
-    /// Helper for Tesla V100-SXM2-32GB (GV100).
-    pub const fn tesla_v100_32gb(uuid: [u8; 16]) -> Self {
-        Self::tesla_v100(uuid, 0x1db5 << 16, 32 * 1024 * 1024 * 1024)
+    /// Helper for the Quadro RTX 8000 (TU102, PCI 10de:1e30, 48 GiB).
+    pub const fn quadro_rtx_8000(uuid: [u8; 16]) -> Self {
+        Self::tu102(uuid, 0x1e30 << 16, 48 * 1024 * 1024 * 1024)
     }
 
-    /// Helper for any GV100 Tesla V100 SKU (16 GiB or 32 GiB, SXM2/PCIe/SXM3).
-    pub const fn tesla_v100(uuid: [u8; 16], pci_device_id: u32, fb_size_bytes: u64) -> Self {
-        // Keep every branch 20 bytes (NUL-padded) so LLVM constant-folds the copy length
-        // and never emits memcpy/memset calls in the kernel staticlib.
-        let src: &[u8; 20] = match pci_device_id >> 16 {
-            0x1d81 => b"NVIDIA TITAN V\0\0\0\0\0\0",
-            0x1db1 => b"Tesla V100-SXM2-16GB",
-            0x1db4 => b"Tesla V100-PCIE-16GB",
-            0x1db5 => b"Tesla V100-SXM2-32GB",
-            0x1db6 => b"Tesla V100-PCIE-32GB",
-            0x1db8 => b"Tesla V100-SXM3-32GB",
-            0x1dba => b"Quadro GV100\0\0\0\0\0\0\0\0",
-            _ if fb_size_bytes <= 16 * 1024 * 1024 * 1024 => b"Tesla V100-SXM2-16GB",
-            _ => b"Tesla V100-SXM2-32GB",
-        };
-        let name = copy_gpu_name(src);
+    /// Helper for a TU102 board with `fb_size_bytes` of VRAM (0: the RTX 8000's 48 GiB).
+    pub const fn tu102(uuid: [u8; 16], pci_device_id: u32, fb_size_bytes: u64) -> Self {
+        let _ = pci_device_id;
+        let name = copy_gpu_name(b"Quadro RTX 8000");
         let fb_size = if fb_size_bytes > 0 {
             fb_size_bytes
         } else {
-            32 * 1024 * 1024 * 1024
+            48 * 1024 * 1024 * 1024
         };
         let reserved_fb_bytes = if fb_size / 8 < 256 * 1024 * 1024 {
             fb_size / 8
@@ -124,12 +112,12 @@ impl UvmGpuDescriptor {
             uuid,
             name,
             family: ArchFamily::Turing,
-            gpu_arch: ARCH_VOLTA,
-            gpu_implementation: 0x0,
+            gpu_arch: ARCH_TURING,
+            gpu_implementation: 0x2,
             gpc_count: 6,
             max_gpc_count: 6,
-            tpc_count: 40,
-            max_tpc_per_gpc_count: 7,
+            tpc_count: 36,
+            max_tpc_per_gpc_count: 6,
             fb_size_bytes: fb_size,
             reserved_fb_bytes,
             ecc_enabled: true,
@@ -3447,7 +3435,7 @@ mod tests {
     fn duped_memory_rechecks_user_handles_and_returns_its_pin() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x31; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let dev = reg.device_create(session, &uuid).unwrap();
@@ -3496,7 +3484,7 @@ mod tests {
     fn destroying_devices_and_sessions_returns_only_their_live_pins() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x32; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let (other, _) = reg.session_create().unwrap();
@@ -3744,7 +3732,7 @@ mod tests {
     fn pending_unpins_fit_every_live_slot_between_successful_trylocks() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x33; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let dev = reg.device_create(session, &uuid).unwrap();
@@ -3831,7 +3819,7 @@ mod tests {
     fn query_copy_engines_caps_into_matches_by_value_and_zeroes_tail() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x42u8; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (sess, _) = reg.session_create().unwrap();
         let dev = reg.device_create(sess, &uuid).unwrap();
@@ -3856,23 +3844,23 @@ mod tests {
     }
 
     #[test]
-    fn tesla_v100_16gb_and_32gb_descriptors_and_per_gpu_pma_base() {
+    fn tu102_descriptors_and_per_gpu_pma_base() {
         let uuid16 = [0x16u8; 16];
         let uuid32 = [0x32u8; 16];
-        let d16 = UvmGpuDescriptor::tesla_v100(uuid16, 0x1db1 << 16, 16 * 1024 * 1024 * 1024);
-        let d32 = UvmGpuDescriptor::tesla_v100(uuid32, 0x1db5 << 16, 32 * 1024 * 1024 * 1024);
+        let d16 = UvmGpuDescriptor::tu102(uuid16, 0x1e30 << 16, 16 * 1024 * 1024 * 1024);
+        let d32 = UvmGpuDescriptor::tu102(uuid32, 0x1e30 << 16, 32 * 1024 * 1024 * 1024);
         assert_eq!(d16.fb_size_bytes, 16 * 1024 * 1024 * 1024);
-        assert!(d16.name.starts_with(b"Tesla V100-SXM2-16GB\0"));
+        assert!(d16.name.starts_with(b"Quadro RTX 8000\0"));
         assert_eq!(d32.fb_size_bytes, 32 * 1024 * 1024 * 1024);
-        assert!(d32.name.starts_with(b"Tesla V100-SXM2-32GB\0"));
+        assert_eq!((d32.gpu_arch, d32.gpu_implementation), (0x160, 2));
 
-        // Sub-1 GiB clamped VRAM limits must be preserved (never expanded to 32 GiB), while
-        // fb_size_bytes == 0 retains the 32 GiB unknown-size fallback.
-        let d_small = UvmGpuDescriptor::tesla_v100(uuid16, 0x1db1 << 16, 512 * 1024 * 1024);
+        // Sub-1 GiB clamped VRAM limits must be preserved (never expanded to 48 GiB), while
+        // fb_size_bytes == 0 takes the RTX 8000's 48 GiB.
+        let d_small = UvmGpuDescriptor::tu102(uuid16, 0x1e30 << 16, 512 * 1024 * 1024);
         assert_eq!(d_small.fb_size_bytes, 512 * 1024 * 1024);
         assert_eq!(d_small.reserved_fb_bytes, 64 * 1024 * 1024);
-        let d_unknown = UvmGpuDescriptor::tesla_v100(uuid32, 0x1db5 << 16, 0);
-        assert_eq!(d_unknown.fb_size_bytes, 32 * 1024 * 1024 * 1024);
+        let d_unknown = UvmGpuDescriptor::tu102(uuid32, 0x1e30 << 16, 0);
+        assert_eq!(d_unknown.fb_size_bytes, 48 * 1024 * 1024 * 1024);
         assert_eq!(d_unknown.reserved_fb_bytes, 256 * 1024 * 1024);
 
         let mut reg = UvmInterfaceRegistry::new(false, false);
@@ -3907,7 +3895,7 @@ mod tests {
         // a 1 GiB card: internal pool floor at 512 MiB, PMA window [256 MiB, 512 MiB)
         let (base, limit) = (0x1000_0000u64, 0x2000_0000u64);
         let mut reg = UvmInterfaceRegistry::new(false, false);
-        let desc = UvmGpuDescriptor::tesla_v100([0x66; 16], 0x1db1, 1 << 30);
+        let desc = UvmGpuDescriptor::tu102([0x66; 16], 0x1e30, 1 << 30);
         reg.add_probed_gpu(desc).unwrap();
         reg.set_gpu_pma_window(&[0x66; 16], base, limit);
         let (sess, _) = reg.session_create().unwrap();
@@ -3930,9 +3918,9 @@ mod tests {
 
     #[test]
     fn pma_alloc_pages_refuses_every_frame_with_no_window() {
-        // register_live_gv100 with the window off: (0, 0). No frame may come from the RM heap.
+        // A GPU registered with the window off: (0, 0). No frame may come from the RM heap.
         let mut reg = UvmInterfaceRegistry::new(false, false);
-        let desc = UvmGpuDescriptor::tesla_v100([0x67; 16], 0x1db1, 32 << 30);
+        let desc = UvmGpuDescriptor::tu102([0x67; 16], 0x1e30, 32 << 30);
         reg.add_probed_gpu(desc).unwrap();
         reg.set_gpu_pma_window(&[0x67; 16], 0, 0);
         let (sess, _) = reg.session_create().unwrap();
@@ -3950,7 +3938,7 @@ mod tests {
     fn internal_gpu_va_stays_inside_pde0_window() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let window_size = UVM_HW_PDE0_WINDOW_END - UVM_HW_PDE0_WINDOW_BASE;
-        let desc = UvmGpuDescriptor::tesla_v100_32gb([0x55; 16]);
+        let desc = UvmGpuDescriptor::quadro_rtx_8000([0x55; 16]);
         reg.add_probed_gpu(desc).unwrap();
         let (session, _) = reg.session_create().unwrap();
         let device = reg.device_create(session, &[0x55; 16]).unwrap();
@@ -3999,7 +3987,7 @@ mod tests {
     #[test]
     fn va_and_pma_allocators_reject_overflow_and_vram_overrun() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb([0x55; 16]);
+        let mut desc = UvmGpuDescriptor::quadro_rtx_8000([0x55; 16]);
         desc.fb_size_bytes = 0x0400_0000; // 64 MiB
         reg.add_probed_gpu(desc).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4033,7 +4021,7 @@ mod tests {
     fn bridge_accessors_recheck_the_stored_owner() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid0 = [0x11u8; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid0))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid0))
             .unwrap();
         reg.register_gpu(&uuid0).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4112,7 +4100,7 @@ mod tests {
 
     fn pma_registry(fb_size_bytes: u64, uuid: [u8; 16]) -> (UvmInterfaceRegistry, u64) {
         let mut reg = UvmInterfaceRegistry::new(false, false);
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb(uuid);
+        let mut desc = UvmGpuDescriptor::quadro_rtx_8000(uuid);
         desc.fb_size_bytes = fb_size_bytes;
         reg.add_probed_gpu(desc).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4152,7 +4140,7 @@ mod tests {
     #[test]
     fn contiguous_fb_alloc_supports_over_4gib_and_tracks_true_phys_offset_with_pending_frees() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb([0x61; 16]);
+        let mut desc = UvmGpuDescriptor::quadro_rtx_8000([0x61; 16]);
         desc.gpu_id = 1;
         reg.add_probed_gpu(desc).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4202,7 +4190,7 @@ mod tests {
     fn dup_allocation_rejects_owned_sysmem_without_creating_slot() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x62; 16];
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb(uuid);
+        let mut desc = UvmGpuDescriptor::quadro_rtx_8000(uuid);
         desc.gpu_id = 2;
         reg.add_probed_gpu(desc).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4254,9 +4242,9 @@ mod tests {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid_a = [0x71; 16];
         let uuid_b = [0x72; 16];
-        let mut desc_a = UvmGpuDescriptor::tesla_v100_32gb(uuid_a);
+        let mut desc_a = UvmGpuDescriptor::quadro_rtx_8000(uuid_a);
         desc_a.gpu_id = 10;
-        let mut desc_b = UvmGpuDescriptor::tesla_v100_32gb(uuid_b);
+        let mut desc_b = UvmGpuDescriptor::quadro_rtx_8000(uuid_b);
         desc_b.gpu_id = 11;
         reg.add_probed_gpu(desc_a).unwrap();
         reg.add_probed_gpu(desc_b).unwrap();
@@ -4326,7 +4314,7 @@ mod tests {
     fn hardware_va_bitmap_fills_all_alloc_slots_and_skips_occupied_and_pending_runs() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x73; 16];
-        let mut desc = UvmGpuDescriptor::tesla_v100_32gb(uuid);
+        let mut desc = UvmGpuDescriptor::quadro_rtx_8000(uuid);
         desc.gpu_id = 12;
         reg.add_probed_gpu(desc).unwrap();
         let (sess, _) = reg.session_create().unwrap();
@@ -4385,7 +4373,7 @@ mod tests {
     fn sysmem_reclaim_bounds_hardware_retries_and_resumes_after_the_budget() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x66; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let device = reg.device_create(session, &uuid).unwrap();
@@ -4448,7 +4436,7 @@ mod tests {
         const BASE: u64 = 0x100_0000;
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x83; 16];
-        let desc = UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 32 << 20);
+        let desc = UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 32 << 20);
         let gpu_index = reg.add_probed_gpu(desc).unwrap();
         let (session, _) = reg.session_create().unwrap();
         let device = reg.device_create(session, &uuid).unwrap();
@@ -4479,7 +4467,7 @@ mod tests {
         const PAGES: usize = 1024;
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x85; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid))
+        reg.add_probed_gpu(UvmGpuDescriptor::quadro_rtx_8000(uuid))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let device = reg.device_create(session, &uuid).unwrap();
@@ -4507,7 +4495,7 @@ mod tests {
         const PAGES: usize = 1024;
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x86; 16];
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 16 * GIB))
+        reg.add_probed_gpu(UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 16 * GIB))
             .unwrap();
         reg.set_gpu_pma_base(&uuid, 8 * GIB);
         let (session, _) = reg.session_create().unwrap();
@@ -4549,7 +4537,7 @@ mod tests {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x87; 16];
         let size = BASE + 2 * MAX_UVM_ALLOCS as u64 * PAGE;
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, size))
+        reg.add_probed_gpu(UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, size))
             .unwrap();
         let (session, _) = reg.session_create().unwrap();
         let device = reg.device_create(session, &uuid).unwrap();
@@ -4594,7 +4582,7 @@ mod tests {
         const GIB: u64 = 1u64 << 30;
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x81; 16];
-        let mut desc = UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 16 * GIB);
+        let mut desc = UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 16 * GIB);
         desc.gpu_id = 13;
         reg.add_probed_gpu(desc).unwrap();
         reg.set_gpu_pma_base(&uuid, 8 * GIB);
@@ -4659,7 +4647,7 @@ mod tests {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x84; 16];
         reg.set_pma_base(7 * GIB);
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 16 * GIB))
+        reg.add_probed_gpu(UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 16 * GIB))
             .unwrap();
         reg.set_gpu_pma_base(&uuid, 8 * GIB);
         let (session, _) = reg.session_create().unwrap();

@@ -17,7 +17,6 @@ pub mod alloc_registry;
 pub mod build_versions;
 pub mod cache;
 pub mod channel;
-pub mod channel_image;
 pub mod client;
 pub mod control_access;
 mod control_lookup;
@@ -73,7 +72,7 @@ mod bios_info_v2_tests;
 #[rustfmt::skip]
 mod bios_info_v2_vectors;
 #[cfg(test)]
-mod channel_oracle_tests;
+mod attach_tests;
 #[cfg(test)]
 mod channel_tests;
 #[cfg(test)]
@@ -84,8 +83,6 @@ mod gpu_tests;
 mod memory_tests;
 #[cfg(test)]
 mod oracle_tests;
-#[cfg(test)]
-mod replay_tests;
 #[cfg(test)]
 mod scrub_glue_tests;
 #[cfg(test)]

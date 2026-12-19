@@ -8,7 +8,6 @@
 //! inside the escape block; the block is copied back in both cases.
 use crate::gpu_nice::GpuNiceTable;
 use crate::inventory;
-use crate::mmu::ramin::Aperture;
 use crate::resources;
 use crate::rmapi::cache::{self, ControlCache, SYSTEM_INSTANCE};
 use crate::rmapi::channel::{self, Engine, NoEngine};
@@ -1279,7 +1278,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
     /// `rm_create_mmap_context` `_nv054155rm`. The reply holds the address and the flags.
     fn map_memory(&mut self, os: &mut dyn OsMemory, caller: &Caller, top: &mut [u8]) -> NvStatus {
         let (client, device, handle) = (word(top, 0), word(top, 4), word(top, 8));
-        let (mut offset, mut length) = (quad(top, 16), quad(top, 24));
+        let (offset, length) = (quad(top, 16), quad(top, 24));
         let is_kernel = caller.is_kernel();
         let descriptor = if is_kernel { 0 } else { word(top, 48) as i32 };
         let sent = word(top, 44);
@@ -1306,68 +1305,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 Some(object) => object,
                 None => return status::INVALID_STATE,
             },
-            // Maxwell (`0xb06f`) / Pascal (`0xc06f`) pre-Volta CUDA maps the channel handle
-            // directly via NV_ESC_RM_MAP_MEMORY to get its BAR1 USERD doorbell page.
-            Kind::Channel => {
-                let Some(channel) = self.classes.channels.channel(client, handle) else {
-                    return status::NOT_SUPPORTED;
-                };
-                if channel.gpu != parent.gpu_id {
-                    return status::INVALID_OBJECT_PARENT;
-                }
-                if channel.userd_aperture != Aperture::Video
-                    || (!channel.internal_userd && channel.userd == 0)
-                    || self
-                        .gpus
-                        .facts(channel.gpu)
-                        .is_some_and(|gpu| matches!(gpu.arch(), [0x130, 0 | 4, _]))
-                {
-                    // Only the driver-owned Pascal pool has an established BAR1 route.
-                    return status::NOT_SUPPORTED;
-                }
-                let size = if channel.internal_userd {
-                    crate::fifo::USERD_BYTES as u64
-                } else {
-                    // Bound the map to the client's USERD memory object. A freed
-                    // object has no extent to bound it to.
-                    let bytes = match self.classes.memory.find(client, channel.userd_memory) {
-                        Some(memory::Object {
-                            gpu,
-                            size,
-                            backing:
-                                Backing::Video {
-                                    offset: base,
-                                    scatter_id: 0,
-                                    ..
-                                },
-                            ..
-                        }) if channel.userd_memory != 0 && gpu == channel.gpu => {
-                            memory::userd_map_bytes(channel.userd & !0x1ff, base, size)
-                        }
-                        _ => 0,
-                    };
-                    if bytes == 0 {
-                        return status::NOT_SUPPORTED;
-                    }
-                    bytes
-                };
-                memory::Object {
-                    client,
-                    handle,
-                    gpu: channel.gpu,
-                    size,
-                    backing: Backing::Video {
-                        offset: channel.userd & !0x1ff,
-                        bytes: size,
-                        page: 0x1000,
-                        pte_kind: 0,
-                        scatter_id: 0,
-                    },
-                    p2p: 0,
-                    device_read_only: false,
-                    duped: false,
-                }
-            }
             Kind::Device | Kind::Subdevice => return status::INVALID_OBJECT_PARENT,
             // A class without a CPU mapping.
             _ => return status::NOT_SUPPORTED,
@@ -1388,10 +1325,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             Ok(flags) => flags,
             Err(status) => return status,
         };
-        if target.kind == Kind::Channel && (flags & (1 << 17)) != 0 {
-            offset = 0;
-            length = object.size;
-        }
         let is_user_shared_data = self
             .server
             .object(client, handle)
@@ -1576,13 +1509,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     }
                 };
                 crate::le::idx::put_u64(top, 32, address);
-                if target.kind == Kind::Channel {
-                    set_word(top, 44, flags);
-                } else {
-                    // A BAR1 mapping is reflected and write-combined (observed on the original:
-                    // the workload's request 0xc0000 comes back as 0x010d0000).
-                    set_word(top, 44, flags & !(7 << 23) & !(3 << 15) | 2 << 23 | 2 << 15);
-                }
+                // A BAR1 mapping is reflected and write-combined (observed on the original:
+                // the workload's request 0xc0000 comes back as 0x010d0000).
+                set_word(top, 44, flags & !(7 << 23) & !(3 << 15) | 2 << 23 | 2 << 15);
                 let mapping = memory::Mapping {
                     client,
                     memory: handle,
@@ -4034,8 +3963,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         if self.server.client_owner(client) != Some(caller.owner) {
             return status::INVALID_CLIENT;
         }
-        let device = word(top, 4);
-        let channel = word(top, 8);
         let num_channels = word(top, 12);
         let flags = word(top, 40);
         match (flags >> 4) & 0xf {
@@ -4047,19 +3974,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 }
             }
             1 => {
-                let Some(dev_entry) = self.classes.find(client, device) else {
-                    return status::OBJECT_NOT_FOUND;
-                };
-                let Some(ch) = self.classes.channels.channel(client, channel) else {
-                    return status::OBJECT_NOT_FOUND;
-                };
-                if ch.gpu != dev_entry.gpu_id {
-                    return status::INVALID_OBJECT_PARENT;
-                }
-                // Single-channel idle wait with the caller timeout (`top + 0x2c`) is not yet wired
-                // into `Engine`; fail closed instead of returning an immediate `TIMEOUT` after a
-                // no-op `channel_idle`.
-                status::NOT_SUPPORTED
+                // The channel lookup finds nothing: every channel lives in GSP-RM.
+                status::OBJECT_NOT_FOUND
             }
             _ => status::INVALID_FLAGS,
         }
@@ -4570,17 +4486,9 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 };
                 let client_h = word(top, 0);
                 let obj_h = word(top, 8);
-                let rm_group = bound
-                    .classes
-                    .channels
-                    .channel(client_h, obj_h)
-                    .map_or(0, |ch| ch.rm_group);
                 let freed = self.server.free(caller, client_h, obj_h, &mut bound);
                 if freed.status == status::OK {
                     self.gpu_nice.remove_object(client_h, obj_h);
-                    if rm_group != 0 {
-                        self.gpu_nice.remove_tsg(client_h, rm_group);
-                    }
                     if !freed.client {
                         let server = &self.server;
                         self.gpu_nice
@@ -4998,13 +4906,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     }
                     let holds = match query {
                         pi::PidQuery::Subdevice => entry.kind == Kind::Subdevice,
-                        pi::PidQuery::ChannelObject(class) => {
-                            entry.kind == Kind::EngineObject
-                                && self
-                                    .server
-                                    .object(entry.client, entry.handle)
-                                    .is_some_and(|obj| obj.class == class)
-                        }
+                        // Engine objects live in GSP-RM; the node holds none of its own.
+                        pi::PidQuery::ChannelObject(_) => false,
                         pi::PidQuery::MpsCompute => {
                             entry.kind == Kind::Subdevice
                                 && self
@@ -6350,16 +6253,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 self.server.record_client_gpu(client, mem.gpu);
             }
         }
-        if let Some(ch) = self.classes.channels.channel(client, handle) {
-            if ch.gpu != 0 {
-                self.server.record_client_gpu(client, ch.gpu);
-            }
-        }
-        if let Some(grp) = self.classes.channels.group(client, handle) {
-            if grp.gpu != 0 {
-                self.server.record_client_gpu(client, grp.gpu);
-            }
-        }
     }
 
     /// Returns `true` when `client` has bound objects, memory backings, DMA mappings, or prior
@@ -6623,12 +6516,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         let server = &self.server;
         self.classes
             .remove_gpu_except(gpu_id, |c| should_skip_client(c, server.client_owner(c)));
-        self.classes.channels.recover_retired_channels_with_memory(
-            engine,
-            &mut self.classes.memory,
-            os,
-            gpu_id,
-        );
         let mut bound = Bound {
             classes: &mut self.classes,
             gpus: &mut self.gpus,

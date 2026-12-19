@@ -10743,9 +10743,6 @@ pub unsafe extern "C" fn nv_rs_gpu_events_retry(
     let mut remaining = MAX_MM_OPS_PER_DRAIN;
     let still_waiting = if !node.is_null() {
         let node = unsafe { &mut *(node as *mut Node) };
-        node.classes
-            .channels
-            .retry_xid_notifications(&mut crate::rmapi_node::memory_os::KernelOs);
         let (_, waiting) = unsafe {
             crate::rmapi_node::with_rmapi_engine_locked(|engine| {
                 poll_semsurf_waiters_and_queue(node, engine, None, &mut remaining)
@@ -12487,7 +12484,9 @@ mod tests {
 
     #[test]
     fn dispatch_scheduling_enodev_respects_publication() {
-        use nv_rs_core::rmapi::channel::{NoEngine, CMD_SET_TIMESLICE, ENGINE_GR0};
+        use nv_rs_core::rmapi::channel::{NoEngine, CMD_SET_TIMESLICE};
+        // NV2080_ENGINE_TYPE_GR0.
+        const ENGINE_GR0: u32 = 1;
         use nv_rs_core::rmapi::gpu::CMD_GR_SET_CTXSW_PREEMPTION_MODE;
 
         let gpu = 1;
