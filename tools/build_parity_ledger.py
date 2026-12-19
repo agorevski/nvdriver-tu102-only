@@ -1404,8 +1404,6 @@ def audit_firmware_commands() -> list[dict]:
     """Enumerate microcontroller/firmware command protocols (PMU, FECS/GPCCS, SEC2/ACR, FWSEC, FSP, Devinit, Video)."""
     specs = [
         ("fw:pmu_hbm_clock", "src/nvidia/src/gpu/hbm_clock.rs", "pub struct HbmCoeff", "GV100/GP100 HBM2 PLL COEFF clock programming", "cargo test gpu::hbm_clock"),
-        ("fw:fecs_mailbox_protocol", "src/nvidia/src/gpu/fecs_mailbox.rs", "pub fn ", "FECS/GPCCS mailbox & ctxsw method protocol", "cargo test --test fecs_mailbox"),
-        ("fw:gr_netlist_load", "src/nvidia/src/gpu/gr_netlist.rs", "pub fn ", "GR FECS/GPCCS netlist bundle parsing & load", "cargo test --test gr_netlist"),
         ("fw:fwsec_v2_v3_frts_sb", "src/nvidia/src/gpu/ga10x_gsp.rs", "pub fn find_fwsec_for_family", "Turing/Ampere/Ada FWSEC V2/V3 FRTS & SB boot", "cargo test gpu::ga10x_gsp"),
         ("fw:fsp_cot_fmc_boot", "src/nvidia/src/gpu/gsp_boot.rs", "pub fn ", "Hopper/Blackwell FSP COT/FMC & RISC-V boot", "cargo test gpu::gsp_boot"),
         ("fw:vbios_devinit", "src/nvidia/src/gpu/vbios_devinit.rs", "pub fn ", "Pre-GSP cold-POST VBIOS BIT/Devinit interpreter", "cargo test gpu::vbios_devinit"),
