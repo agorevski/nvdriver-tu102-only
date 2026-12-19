@@ -9,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = [
     ("check_host_time_bindings", "tools/check_host_time_bindings.py"),
-    ("inspect_native_gr_selection", "tools/inspect_native_gr_selection.py"),
     ("timer_alarm_oracle", "tools/timer-alarm-oracle.py"),
     ("timer_state_load_oracle", "tools/timer-state-load-oracle.py"),
     ("gpu_hal_stub_bodies", "tools/gpu_hal_stub_bodies.py"),
@@ -25,7 +24,7 @@ def _load(name: str, rel: str):
 
 
 class TestTimerHostTimeGrAndHalStubOracles(unittest.TestCase):
-    def test_all_five_import_cleanly_and_have_no_asserts(self):
+    def test_all_four_import_cleanly_and_have_no_asserts(self):
         for name, rel in SCRIPTS:
             mod = _load(name, rel)
             self.assertTrue(callable(mod.main), f"{rel} missing main()")
@@ -69,27 +68,20 @@ class TestTimerHostTimeGrAndHalStubOracles(unittest.TestCase):
         self.assertEqual(links, checked_in["relocation_bindings"])
         self.assertEqual(len(relocated_code), 2)
 
-        # 2. GR HAL selection relocator
-        gr_mod = _load("gr_live", "tools/inspect_native_gr_selection.py")
-        start, spans, text, ro, names = gr_mod.load_relocated_gr_hal(rm_obj)
-        self.assertEqual(len(spans), 6)
-        self.assertGreater(start, 0)
-        self.assertGreater(len(names), 1000)
-
-        # 3. Timer alarm relocator
+        # 2. Timer alarm relocator
         ta_mod = _load("ta_live", "tools/timer-alarm-oracle.py")
         t_digest, defined, t_funcs, t_hooks, t_text = ta_mod.load_relocated_timer_alarm(rm_obj)
         self.assertEqual(t_digest, ta_mod.DIGEST)
         self.assertEqual(len(t_funcs), 6)
         self.assertGreater(len(t_hooks), 4)
 
-        # 4. Timer StateLoad relocator
+        # 3. Timer StateLoad relocator
         ts_mod = _load("ts_live", "tools/timer-state-load-oracle.py")
         syms, external, ts_text, ts_ro = ts_mod.load_relocated_timer_state_load(rm_obj)
         self.assertIn("_nv059665rm", syms)
         self.assertIn("nv_start_nano_timer", external)
 
-        # 5. HAL stub bodies loader
+        # 4. HAL stub bodies loader
         hs_mod = _load("hs_live", "tools/gpu_hal_stub_bodies.py")
         hs_syms, hs_text, hs_reloc = hs_mod.load_text_and_relocations(rm_obj)
         self.assertGreater(len(hs_syms), 10000)

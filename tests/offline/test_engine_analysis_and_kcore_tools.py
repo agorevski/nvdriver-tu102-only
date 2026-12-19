@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for gpu_engine_hal_bindings_correction, gpu_engine_call_tree,
-gpu_firmware_trace_map, gpu_firmware_probe_prefixes, and gpu_perf_kcore_bytes.
+gpu_firmware_probe_prefixes, and gpu_perf_kcore_bytes.
 """
 import contextlib
 import importlib.util
@@ -68,11 +68,10 @@ def _load(name: str, rel: str):
 
 
 class EngineAnalysisAndKcoreToolsTest(unittest.TestCase):
-    def test_all_five_tools_are_import_safe(self):
+    def test_all_four_tools_are_import_safe(self):
         for rel in (
             "tools/gpu_engine_hal_bindings_correction.py",
             "tools/gpu_engine_call_tree.py",
-            "tools/gpu_firmware_trace_map.py",
             "tools/gpu_firmware_probe_prefixes.py",
             "tools/gpu_perf_kcore_bytes.py",
         ):

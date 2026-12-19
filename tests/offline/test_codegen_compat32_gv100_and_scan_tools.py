@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for check_native_codegen, build_compat32_probe,
-gpu_generate_gv100, and gpu_scan_packed_firmware.
+and gpu_generate_gv100.
 """
 import importlib.util
 import os
@@ -21,12 +21,11 @@ def _load(name: str, rel: str):
 
 
 class CodegenCompat32Gv100AndScanToolsTest(unittest.TestCase):
-    def test_all_four_tools_are_import_safe(self):
+    def test_all_three_tools_are_import_safe(self):
         for rel in (
             "tools/check_native_codegen.py",
             "tools/build_compat32_probe.py",
             "tools/gpu_generate_gv100.py",
-            "tools/gpu_scan_packed_firmware.py",
         ):
             mod = _load(Path(rel).stem, rel)
             self.assertTrue(callable(mod.main))
@@ -59,10 +58,9 @@ class CodegenCompat32Gv100AndScanToolsTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "Explicit original or replacement control node"):
                 mod.main(["--node", "/dev/null", "--out", str(out)])
 
-    def test_gv100_and_firmware_scan_reject_bad_sha256_under_O(self):
+    def test_gv100_rejects_bad_sha256_under_O(self):
         for rel, argv in (
             ("tools/gpu_generate_gv100.py", ["--check"]),
-            ("tools/gpu_scan_packed_firmware.py", ["--dry-run"]),
         ):
             mod = _load(Path(rel).stem, rel)
             with tempfile.TemporaryDirectory() as tmp:

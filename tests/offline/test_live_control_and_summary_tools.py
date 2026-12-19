@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for live_control_test, run_live_control,
-summarize_original_dispatch, summarize_original_live_init, and
-reconcile_native_fifo_live_bootstrap hardening.
+summarize_original_dispatch, and summarize_original_live_init hardening.
 """
 import importlib.util
 import io
@@ -283,18 +282,6 @@ class LiveControlAndSummaryToolsTest(unittest.TestCase):
                 (root / "overflow-aware-init-calls.txt").write_text("", encoding="utf-8")
                 with self.assertRaisesRegex(SystemExit, "missing boolean messages_truncated"):
                     mod.main([str(root)])
-
-    def test_reconcile_fifo_bootstrap_is_importable_and_honors_env(self):
-        mod = _load("reconcile_fifo", "tools/reconcile_native_fifo_live_bootstrap.py")
-        with tempfile.TemporaryDirectory() as tmp:
-            fake_obj = Path(tmp) / "nv-kernel.o_binary"
-            fake_obj.write_bytes(b"")
-            with mock.patch.dict(os.environ, {
-                "NV_RS_ANALYSIS_ROOT": tmp,
-                "NV_RS_RM_OBJECT": str(fake_obj),
-            }):
-                self.assertEqual(mod._resolve_analysis_root(), Path(tmp))
-                self.assertEqual(mod._resolve_rm_object(Path(tmp)), fake_obj)
 
 
 if __name__ == "__main__":
