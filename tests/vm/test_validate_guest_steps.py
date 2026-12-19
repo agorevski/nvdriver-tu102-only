@@ -23,7 +23,6 @@ bash() { return 0; }
 python3() {
     case "$*" in
         tests/offline/test_dev_health_module_state.py) [ "$FAILED_STEP" != early_validation ] ;;
-        tests/offline/test_generation_integration.py) return 0 ;;
         tools/vm/run_guest.py) [ "$FAILED_STEP" != guest ] ;;
         tools/build_compat32_probe.py*) [ "$FAILED_STEP" != compat32_build ] ;;
         *) return 0 ;;

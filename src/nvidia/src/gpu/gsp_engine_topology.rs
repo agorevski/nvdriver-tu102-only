@@ -1,8 +1,7 @@
 //! Borrow the live owner's engine observations; never infer a runlist from
-//! architecture identity. Keep the existing class-list and UVM projections
-//! distinct from the stricter work-submit path.
+//! architecture identity. Keep the existing UVM projection distinct from the
+//! stricter work-submit path.
 use super::chip_arch::BootId;
-use super::class_list_gmc::Engines;
 use super::ga10x_gsp::nv2080_to_rm_engine_type;
 
 /// A provider defines the exact translation for its engine namespace.
@@ -99,21 +98,6 @@ impl<'a, M: EngineMapping> EngineTopology<'a, M> {
     }
 }
 
-impl Engines for EngineTopology<'_> {
-    fn in_fifo(&self, engine_type: u32) -> bool {
-        // Existing GMC class database projection indexes the reported FIFO
-        // slots directly. Do not silently replace it with the RM translation.
-        self.valid
-            .get(engine_type as usize)
-            .copied()
-            .unwrap_or(false)
-    }
-
-    fn in_caps(&self, engine_type: u32) -> bool {
-        self.reported_capability(engine_type).unwrap_or(false)
-    }
-}
-
 /// Reusable submission interface, independent of the reported runlist.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DoorbellPolicy {
@@ -160,9 +144,8 @@ mod tests {
                         0
                     }
                 );
-                assert_eq!(t.in_fifo(client), client < 64 && valid[client as usize]);
                 assert_eq!(
-                    t.in_caps(client),
+                    t.reported_capability(client).unwrap_or(false),
                     client < 96 && caps[(client / 32) as usize] >> (client % 32) & 1 != 0
                 );
                 for policy in [DoorbellPolicy::Legacy, DoorbellPolicy::Runlist] {

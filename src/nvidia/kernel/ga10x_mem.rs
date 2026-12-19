@@ -113,16 +113,9 @@ pub(crate) struct Ga10xMem {
     pub vram_limit_bytes: u64,
     pub int_floor: u64,
     pub int_top: u64,
-    /// The user register access map GSP-RM reports, which the stock CPU-RM's reserved heap includes
-    /// (`Ga10xGpu::user_register_access_map`); 0 before the query or when GSP-RM reports none.
-    pub access_map: u64,
-    pub pma_extra_context: u64,
     /// The GPU's display is not fused off, so the stock CPU-RM has a KernelDisplay and its reserved memory holds
     /// display instance memory (`fb_heap_gmc::cpu_rm_reserved`).
     pub has_display: bool,
-    /// Turing on the 580 GSP-RM path: the stock CPU-RM's total memory is not the client heap extent but its
-    /// `memmgrCalcReservedFbSpaceHal_GM107` reservation off the GSP-RM heap (`fb_heap_gmc::turing_total_from_usable`).
-    pub turing_580_total: bool,
     map: *mut u64,
     pub int_used: u64,
     pub int_peak: u64,
@@ -182,19 +175,10 @@ impl PtWindow {
 }
 
 impl Ga10xMem {
-    /// The stock CPU-RM's `HEAP_SIZE` (CUDA's total memory); 0 when no modeled region table is available.
-    /// On the 580 Turing path the region table is not decoded: derive the total from the static-info heap
-    /// range and the Turing reserved heap (`fb_heap_gmc::turing_total_from_usable`).
+    /// The stock CPU-RM's `HEAP_SIZE` (CUDA's total memory): the static-info heap range less the Turing CPU-RM
+    /// reserved memory and reserved heap (`fb_heap_gmc::turing_total_from_usable`); 0 for an empty heap range.
     pub fn pma_total(&self) -> u64 {
-        let reserved = nv_rs_core::gpu::fb_heap_gmc::cpu_rm_reserved(self.has_display, false);
-        let pma = self
-            .info
-            .pma
-            .total(self.access_map, reserved, self.pma_extra_context);
-        if pma != 0 {
-            return pma;
-        }
-        if self.turing_580_total && self.info.heap_limit >= self.info.heap_base {
+        if self.info.heap_limit >= self.info.heap_base {
             let usable = self.info.heap_limit - self.info.heap_base + 1;
             return nv_rs_core::gpu::fb_heap_gmc::turing_total_from_usable(
                 usable,

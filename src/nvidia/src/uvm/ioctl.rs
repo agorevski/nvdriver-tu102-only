@@ -297,7 +297,6 @@ pub const ROUTES: [Route; 45] = [
 /// The other commands of stock 580.178.04 `uvm_ioctl.h` (MPS, GPU UUID table, UVM_TOOLS, and legacy
 /// region/session/test ioctls), with their header sizes. `uvm_ioctl` in `uvm.c` routes none of them on
 /// `/dev/nvidia-uvm`; only [`TOOLS_NODE_COMMANDS`] are dispatched under the 580 interface (see [`route_580`]).
-/// The table stays complete because `tools/diff_uvm_ioctls.py` reads it as the 580 header inventory.
 pub const EXT_ROUTES: [Route; 28] = [
     route(0x01, "UVM_RESERVE_VA", 0x18, 0x10, true, false),
     route(0x02, "UVM_RELEASE_VA", 0x18, 0x10, true, false),
