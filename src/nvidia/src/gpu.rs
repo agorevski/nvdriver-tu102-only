@@ -63,7 +63,6 @@ pub mod fb_heap_gmc;
 pub mod fsp;
 pub mod ga10x_gsp;
 pub mod gddr5x_timings;
-pub mod gm107_p0_boost;
 pub mod gp100_inforom;
 pub mod gr_global_buffers;
 pub mod gr_golden;

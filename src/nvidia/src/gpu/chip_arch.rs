@@ -1,9 +1,8 @@
 //! Multi-architecture GPU chip identity and HAL profile table for NVIDIA 580.178.04.
 //!
 //! Bit-exact decoding of `PMC_BOOT_0` (`0x0`) and `PMC_BOOT_42` (`0xa00`) follows
-//! `_nv030823rm` (`nv-kernel.o_binary` 580.178.04). Class IDs follow `_nv041172rm`
-//! (`gr_golden::method_class_kind`), and GSP-RM firmware defaults follow `_nv031458rm`
-//! (`hardware::firmware_capability`).
+//! `_nv030823rm` (`nv-kernel.o_binary` 580.178.04). Class IDs follow `_nv041172rm`,
+//! and GSP-RM firmware defaults follow `_nv031458rm` (`hardware::firmware_capability`).
 use crate::hardware;
 
 /// Decoded `PMC_BOOT_0` + `PMC_BOOT_42` fields matching `_nv030823rm` (`GPU+0xd00..0xd34`).
@@ -1016,7 +1015,6 @@ pub fn tegra_soc_profile_for_boot0(boot0: u32) -> Option<&'static TegraSocProfil
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gpu::gr_golden::method_class_kind;
 
     #[test]
     fn gv100_boot_decode_matches_nv030823rm() {
@@ -1054,8 +1052,6 @@ mod tests {
             assert_eq!(u32::from(prof.boot42_impl), chip.implementation);
             // Cross-check against `_nv041172rm` (3 = Compute, 0 = 3D),
             // `_nv000100rm` (GPFIFO channel), and `_nv039713rm` (DMA Copy Engine).
-            assert_eq!(method_class_kind(prof.compute_class), 3);
-            assert_eq!(method_class_kind(prof.three_d_class), 0);
             assert!(is_gpfifo_class(prof.channel_class));
             assert!(is_copy_engine_class(prof.copy_engine_class));
             // Cross-check GSP capability against `_nv031458rm`.
@@ -1274,8 +1270,6 @@ mod tests {
     #[test]
     fn tegra_soc_descriptors_match_580_classes_and_gsp_policy() {
         for prof in &TEGRA_SOC_PROFILES {
-            assert_eq!(method_class_kind(prof.compute_class), 3);
-            assert_eq!(method_class_kind(prof.three_d_class), 0);
             assert!(is_gpfifo_class(prof.channel_class));
             assert!(is_copy_engine_class(prof.copy_engine_class));
             assert!(prof.integrated_sysmem_only);

@@ -4996,7 +4996,7 @@ mod tests {
     #[test]
     fn gv100_copy_engine_caps_follow_the_installed_ce_map() {
         use crate::gpu::nvlink_gv100::{
-            GV100_PCE2LCE_TOPOLOGY_TABLE, GV100_TOPO_BRINGUP_IDX, GV100_TOPO_DEFAULT_NVLINK_IDX,
+            GV100_PCE2LCE_TOPOLOGY_TABLE, GV100_TOPO_DEFAULT_NVLINK_IDX, GV100_TOPO_PCIE_IDX,
         };
         use crate::rmapi::providers::kernel_ce::CeMapping;
         let mut reg = UvmInterfaceRegistry::new(false, false);
@@ -5025,7 +5025,7 @@ mod tests {
         const BASE: u16 = ce_cap_bits::SUPPORTED | ce_cap_bits::SYSMEM | ce_cap_bits::P2P;
 
         // Record 0, [f,2,3,0,1,f,f,f,f], no links: LCE 0..3 on PCE 3, 4, 1, 2.
-        let (st, caps) = query(Some(&facts(GV100_TOPO_BRINGUP_IDX, 0)));
+        let (st, caps) = query(Some(&facts(GV100_TOPO_PCIE_IDX, 0)));
         assert_eq!(st, NvStatus::OK);
         let expected = [
             (BASE | ce_cap_bits::GRCE, 1 << 3),
@@ -5053,30 +5053,30 @@ mod tests {
         assert_eq!(caps.copy_engine_caps[40].flags, 0);
 
         // A map the RM could not confirm: refused, as the RM controls refuse it.
-        let mut invalid = facts(GV100_TOPO_BRINGUP_IDX, 0);
+        let mut invalid = facts(GV100_TOPO_PCIE_IDX, 0);
         invalid.ce = CeState::Invalidated;
         assert_eq!(query(Some(&invalid)).0, status::INVALID_STATE);
 
         // A load whose PCE-LCE words could not be read: no default map exists for GV100, so
         // the RM's CE_GET_ALL_CAPS answers NOT_SUPPORTED, and so does this. The family table
         // would offer LCE 4..8 that the installed map may not back.
-        let mut unread = facts(GV100_TOPO_BRINGUP_IDX, 0);
+        let mut unread = facts(GV100_TOPO_PCIE_IDX, 0);
         unread.ce = CeState::Unknown;
         assert_eq!(query(Some(&unread)).0, NV_ERR_NOT_SUPPORTED);
 
         // No map read yet, no facts, or another chip: the family reply as before.
         let family = reg.query_copy_engines_caps(dev).unwrap();
-        let mut not_loaded = facts(GV100_TOPO_BRINGUP_IDX, 0);
+        let mut not_loaded = facts(GV100_TOPO_PCIE_IDX, 0);
         not_loaded.ce = CeState::NotLoaded;
         assert_eq!(query(Some(&not_loaded)), (NvStatus::OK, family));
         assert_eq!(query(None), (NvStatus::OK, family));
-        let mut pascal = facts(GV100_TOPO_BRINGUP_IDX, 0);
+        let mut pascal = facts(GV100_TOPO_PCIE_IDX, 0);
         pascal.boot0 = 0x1300_00a1;
         assert_eq!(query(Some(&pascal)), (NvStatus::OK, family));
 
         // An unknown device handle is refused before the facts are looked at.
         let mut out = UvmGpuCopyEnginesCaps::default();
-        let f = facts(GV100_TOPO_BRINGUP_IDX, 0);
+        let f = facts(GV100_TOPO_PCIE_IDX, 0);
         assert_eq!(
             reg.query_copy_engines_caps_with_rm_into(0x9999, Some(&f), &mut out),
             NV_ERR_INVALID_OBJECT_HANDLE
