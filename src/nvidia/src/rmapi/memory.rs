@@ -2853,6 +2853,14 @@ fn sparse_ext_key(gpu: u32, ext: Extent) -> (u32, u32) {
 
 pub const ATTR2_PROTECTION_DEVICE_READ_ONLY: u32 = 1 << 23;
 
+/// `NVOS32_ATTR2_P2P_GPU_CACHEABLE` (bits 5:4) is YES (1). The memory constructor sets the
+/// descriptor's GPU P2P cache attribute (memdesc +0x78) to CACHED for YES and to UNCACHED for
+/// DEFAULT, NO and the invalid value 3 (`analysis/closed-driver-580/rmapi-memory-constructor-spec.md`
+/// 1.3).
+pub const fn p2p_gpu_cacheable(attr2: u32) -> bool {
+    attr2 >> 4 & 3 == 1
+}
+
 /// One memory object (the resource server holds its handle).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Object {
@@ -2866,6 +2874,9 @@ pub struct Object {
     pub p2p: u32,
     /// True when allocated with `NVOS32_ATTR2_PROTECTION_DEVICE_READ_ONLY`.
     pub device_read_only: bool,
+    /// The descriptor's GPU P2P cache attribute is CACHED: `NVOS32_ATTR2_P2P_GPU_CACHEABLE` was
+    /// YES ([`p2p_gpu_cacheable`]). Peer mappings with the default caching type read it.
+    pub p2p_gpu_cacheable: bool,
     /// True when created via `NV_ESC_RM_DUP_OBJECT`; freeing does not release backing storage.
     pub duped: bool,
 }
@@ -7612,6 +7623,7 @@ mod tests {
             backing: shared,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         let mut table: Table = Table::new();
@@ -7668,6 +7680,7 @@ mod tests {
                 backing: backing_a,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7681,6 +7694,7 @@ mod tests {
                 backing: backing_a,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
             })
             .unwrap();
@@ -7694,6 +7708,7 @@ mod tests {
                 backing: backing_b,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7706,6 +7721,7 @@ mod tests {
                 backing: backing_a,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7729,6 +7745,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7747,6 +7764,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
             })
             .unwrap();
@@ -7795,6 +7813,7 @@ mod tests {
                 backing: mid,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7807,6 +7826,7 @@ mod tests {
                 backing: mid,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
             })
             .unwrap();
@@ -7831,6 +7851,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -7855,6 +7876,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8010,6 +8032,7 @@ mod tests {
                 backing: mid,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8022,6 +8045,7 @@ mod tests {
                 backing: mid,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
             })
             .unwrap();
@@ -8045,6 +8069,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8089,6 +8114,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8137,6 +8163,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         table.insert(scatter_obj).unwrap();
@@ -8255,6 +8282,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8287,6 +8315,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         assert_eq!(
@@ -8362,6 +8391,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8385,6 +8415,7 @@ mod tests {
             backing,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         table.insert(obj).unwrap();
@@ -8394,6 +8425,7 @@ mod tests {
                 client: 2,
                 handle: 3,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
                 ..obj
             })
@@ -8464,6 +8496,7 @@ mod tests {
                 backing: blocker,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8486,6 +8519,7 @@ mod tests {
                 backing,
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8574,6 +8608,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8592,6 +8627,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: true,
             })
             .unwrap();
@@ -8631,6 +8667,7 @@ mod tests {
             backing,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped,
         };
         let mut table: Table = Table::new();
@@ -8833,6 +8870,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -8855,6 +8893,7 @@ mod tests {
             gpu,
             size: bytes,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
             p2p: 0,
             backing: Backing::Video {
@@ -8980,6 +9019,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         }
     }
@@ -9087,6 +9127,7 @@ mod tests {
             gpu: 0,
             size,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
             p2p: 0,
             backing: Backing::Virtual {
@@ -9440,6 +9481,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -9489,6 +9531,7 @@ mod tests {
             backing,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         let video = Backing::Video {
@@ -9629,6 +9672,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         table.insert(system).unwrap();
@@ -9680,6 +9724,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         }
     }
@@ -9719,6 +9764,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         let mut table: Table = Table::new();
@@ -9767,6 +9813,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -9879,6 +9926,7 @@ mod tests {
             backing,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped,
         };
         table.insert(mk(10, 1, vid_a, false)).unwrap();
@@ -10024,6 +10072,7 @@ mod tests {
                     p2p: 0,
                     duped: false,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                 })
                 .unwrap();
         }
@@ -10046,6 +10095,7 @@ mod tests {
             p2p: 0,
             duped: false,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
         };
         table.insert(scatter_obj).unwrap();
 
@@ -10168,6 +10218,7 @@ mod tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: false,
                 },
                 VirtRootStamp::resolved(1, false, 0x1_0000_0000, 10),
@@ -10230,6 +10281,7 @@ mod tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -10346,6 +10398,7 @@ mod tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: false,
                 },
                 VirtRootStamp::resolved(1, false, 0x2_0000_0000, 20),
@@ -10382,6 +10435,7 @@ mod tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: true,
                 },
                 VirtRootStamp::resolved(1, false, 0x1_0000_0000, 10),

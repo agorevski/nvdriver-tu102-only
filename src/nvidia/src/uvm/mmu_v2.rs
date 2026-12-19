@@ -346,6 +346,19 @@ pub const fn make_sparse_pte() -> u64 {
     PTE_VOL_TRUE
 }
 
+/// PTE kind of an external mapping: `GENERIC_16BX2` for a format request (`formatType` 1),
+/// otherwise the memory object's own kind. A peer aperture uses the same kind: stock
+/// `nvGpuOpsBuildExternalAllocPtes` (`_nv046777rm`, 580.178.04) writes the memory manager's
+/// mapping kind (`[rbp+0xa0]` from MemoryManager HAL +0x140) whatever the aperture is.
+#[inline]
+pub const fn external_pte_kind(format_type: u32, memory_kind: u8) -> u64 {
+    if format_type == 1 {
+        PTE_KIND_GENERIC_16BX2
+    } else {
+        memory_kind as u64
+    }
+}
+
 /// Computes the effective PTE protection for a peer VRAM mapping (`uvm_volta_mmu.c:178-251`):
 /// - NVLink 2.0 peers (`has_nvlink == true`): preserve `ReadWriteAtomic` (`ATOMIC_DISABLE=0`),
 ///   matching `NV0000_CTRL_SYSTEM_GET_P2P_CAPS_V2` (`ATOMICS` bit).
@@ -445,8 +458,8 @@ mod tests {
             .split_once("#[unsafe(no_mangle)]")
             .unwrap()
             .0;
-        assert!(map.contains("backing.gpu_cacheable"));
-        assert!(ptes.contains("backing.gpu_cacheable"));
+        assert!(map.contains("backing.default_cached(is_peer_vram)"));
+        assert!(ptes.contains("backing.default_cached(is_peer_vram)"));
     }
 
     #[test]

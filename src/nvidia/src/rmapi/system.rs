@@ -862,6 +862,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         })
         .expect("insert gen1 modeset vram");
@@ -897,6 +898,7 @@ mod tests {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         })
         .expect("insert gen2 modeset vram");

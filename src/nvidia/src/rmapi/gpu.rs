@@ -6140,6 +6140,7 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
             backing,
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         };
         memory::release(&tmp, os);
@@ -9422,6 +9423,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             },
         )
@@ -9528,6 +9530,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 },
                 p2p: 0,
                 device_read_only: get(params, 28) & memory::ATTR2_PROTECTION_DEVICE_READ_ONLY != 0,
+                p2p_gpu_cacheable: memory::p2p_gpu_cacheable(get(params, 28)),
                 duped: false,
             },
         );
@@ -9624,6 +9627,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 },
                 p2p: 0,
                 device_read_only: get(params, 28) & memory::ATTR2_PROTECTION_DEVICE_READ_ONLY != 0,
+                p2p_gpu_cacheable: false,
                 duped: false,
             },
         );
@@ -9818,6 +9822,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                         },
                         p2p: 0,
                         device_read_only: false,
+                        p2p_gpu_cacheable: false,
                         duped: false,
                     },
                     target_stamp,
@@ -9857,6 +9862,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             },
             target_stamp,
@@ -9912,6 +9918,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 },
                 p2p: 0,
                 device_read_only: attr2 & memory::ATTR2_PROTECTION_DEVICE_READ_ONLY != 0,
+                p2p_gpu_cacheable: false,
                 duped: false,
             },
         );
@@ -10788,6 +10795,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                             },
                             p2p: 0,
                             device_read_only: false,
+                            p2p_gpu_cacheable: false,
                             duped: false,
                         },
                     )
@@ -10985,6 +10993,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                                     backing: shared_backing,
                                     p2p: 0,
                                     device_read_only: false,
+                                    p2p_gpu_cacheable: false,
                                     duped: false,
                                 },
                             );
@@ -11330,6 +11339,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                         },
                         p2p: 0,
                         device_read_only: false,
+                        p2p_gpu_cacheable: false,
                         duped: false,
                     });
                 }
@@ -13497,6 +13507,7 @@ mod waiter_tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .unwrap();
@@ -13609,6 +13620,7 @@ mod waiter_tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: false,
                 },
                 memory::VirtRootStamp::resolved(gpu_id, true, 0, split_sid),
@@ -13631,6 +13643,7 @@ mod waiter_tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: true,
                 },
                 memory::VirtRootStamp::resolved(gpu_id, true, 0, split_sid),
@@ -13774,6 +13787,7 @@ mod waiter_tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: false,
                 },
                 memory::VirtRootStamp::resolved(gpu_id, false, pdb1.address, sid1),
@@ -13877,6 +13891,7 @@ mod waiter_tests {
                     },
                     p2p: 0,
                     device_read_only: false,
+                    p2p_gpu_cacheable: false,
                     duped: false,
                 },
                 memory::VirtRootStamp::resolved(gpu_id, false, pdb1.address, 0),

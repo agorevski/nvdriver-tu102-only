@@ -12,7 +12,7 @@ It is one orchestrator over three helpers in `tools/llama_turing_2gpu/`:
 | file | role |
 |---|---|
 | `kv_harness.cpp` | libllama harness: exact-length prompt, timed prefill/decode, JSON-lines events |
-| `peer_bench.cu` | CUDA peer access, peer vs staged copy bandwidth, latency |
+| `peer_bench.cu` | CUDA peer access, peer vs staged copy bandwidth, latency; with peer access, SM-driven peer loads/stores (`peer_kernel`: pointer-chase ns/load, SM read/write GB/s, flag ping-pong round trip, cross-device event wait) |
 | `profiling.py` | CPU sampler (pidstat/mpstat/perf stat), strace, nsys, opt-in driver ftrace, driver counters |
 
 ## Prerequisites

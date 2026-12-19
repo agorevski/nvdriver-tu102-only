@@ -393,6 +393,7 @@ fn insert_frame(table: &mut memory::Table, client: u32, duped: bool) {
             backing: frame_backing(),
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped,
         })
         .unwrap();
@@ -954,6 +955,7 @@ fn rev7_scattered_two_frames(table: &mut memory::Table) -> memory::Video {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         })
         .unwrap();
@@ -1250,6 +1252,7 @@ fn rev10_heap_zero_skips_live_allocations() {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         })
         .unwrap();

@@ -7927,6 +7927,8 @@ fn map_memory_dma_dynamic_unaligned_and_turing_ctxdma_flags() {
     vid_p[0..4].copy_from_slice(&0x474c_0000u32.to_le_bytes());
     // attr: FORMAT_BLOCK_LINEAR (bit 17 = 0x2_0000) | LOCATION_VIDMEM (0)
     vid_p[24..28].copy_from_slice(&0x0002_0000u32.to_le_bytes());
+    // attr2: P2P_GPU_CACHEABLE YES (bits 5:4 = 1)
+    vid_p[28..32].copy_from_slice(&0x0000_0010u32.to_le_bytes());
     vid_p[64..72].copy_from_slice(&0x0001_0000u64.to_le_bytes());
     top[4..8].copy_from_slice(&0x101u32.to_le_bytes());
     top[8..12].copy_from_slice(&0x103u32.to_le_bytes());
@@ -7948,6 +7950,12 @@ fn map_memory_dma_dynamic_unaligned_and_turing_ctxdma_flags() {
         node.classes.memory.find(client, 0x103).map(|m| m.backing),
         Some(Backing::Video { pte_kind: 0x06, .. })
     ));
+    // The GPU P2P cache attribute a peer mapping defaults to.
+    assert!(node
+        .classes
+        .memory
+        .find(client, 0x103)
+        .is_some_and(|m| m.p2p_gpu_cacheable));
 
     // NV01_CONTEXT_DMA (0x0002) stores ctxdma_flags, offset, and limit on Entry.
     let mut ctx_p = [0u8; 32];
@@ -9561,6 +9569,7 @@ fn dynamic_dma_va_skips_another_clients_virtual_object_on_the_shared_gpu() {
             },
             p2p: 0,
             device_read_only: false,
+            p2p_gpu_cacheable: false,
             duped: false,
         })
         .unwrap();
@@ -16531,6 +16540,7 @@ mod pr10_tests {
                 },
                 p2p: 0,
                 device_read_only: false,
+                p2p_gpu_cacheable: false,
                 duped: false,
             })
             .is_ok());

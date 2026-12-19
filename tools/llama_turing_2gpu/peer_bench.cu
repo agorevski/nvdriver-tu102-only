@@ -97,6 +97,7 @@ std::string g_devices = "[]";
 std::string g_can_access = "{}";
 std::string g_attrs = "{}";
 std::string g_concurrent = "null";
+std::vector<std::string> g_peer_kernel;
 bool g_peer_enabled = false;
 Options g_opt;
 
@@ -125,6 +126,7 @@ void emit(bool aborted, int code) {
     arr("results", g_results);
     arr("latency", g_latency);
     o << ",\"concurrent_compute\":" << g_concurrent;
+    arr("peer_kernel", g_peer_kernel);
     std::vector<std::string> errs;
     for (auto& e : g_errors) errs.push_back(jstr(e));
     arr("errors", errs);
@@ -202,6 +204,80 @@ __global__ void busy_kernel(float* out, int loops) {
     }
     out[blockIdx.x * blockDim.x + threadIdx.x] = a + b;
 }
+
+
+// ---------------------------------------------------------------- SM-driven peer access
+// These exercise the peer PTEs themselves (aperture, VOL, page size, TLB) rather than the
+// copy engine: direct peer loads and stores from SM code, as tensor-parallel kernels do.
+
+__device__ __forceinline__ unsigned long long gtimer_ns() {
+    unsigned long long t;
+    asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t));
+    return t;
+}
+
+// Single-thread dependent-load chain through `buf` (L1 bypassed with ld.cg). out[0] = elapsed
+// ns, out[1] = the final index (keeps the chain live).
+__global__ void chase_kernel(const uint32_t* buf, uint32_t start, int hops, unsigned long long* out) {
+    uint32_t i = start;
+    for (int w = 0; w < 64; ++w) i = __ldcg(buf + i);  // warm the TLB / L2 for the first hops
+    i = start;
+    unsigned long long t0 = gtimer_ns();
+    for (int h = 0; h < hops; ++h) i = __ldcg(buf + i);
+    unsigned long long t1 = gtimer_ns();
+    out[0] = t1 - t0;
+    out[1] = i;
+}
+
+// Cyclic chain with `stride` bytes between consecutive hops over `span` bytes.
+__global__ void build_chain(uint32_t* buf, size_t span, size_t stride) {
+    size_t n = span / stride, step = stride / 4;
+    for (size_t k = blockIdx.x * size_t(blockDim.x) + threadIdx.x; k < n; k += size_t(gridDim.x) * blockDim.x)
+        buf[k * step] = uint32_t(((k + 1) % n) * step);
+}
+
+__global__ void read_kernel(const uint4* p, size_t n, unsigned long long* sink) {
+    uint32_t acc = 0;
+    for (size_t i = blockIdx.x * size_t(blockDim.x) + threadIdx.x; i < n; i += size_t(gridDim.x) * blockDim.x) {
+        uint4 v = __ldcg(p + i);
+        acc ^= v.x ^ v.y ^ v.z ^ v.w;
+    }
+    if (acc == 0x9e3779b9u) atomicAdd(sink, 1ull);
+}
+
+__global__ void write_kernel(uint4* p, size_t n, uint32_t seed) {
+    for (size_t i = blockIdx.x * size_t(blockDim.x) + threadIdx.x; i < n; i += size_t(gridDim.x) * blockDim.x)
+        p[i] = make_uint4(seed, uint32_t(i), seed ^ uint32_t(i), ~seed);
+}
+
+// One side of a flag ping-pong: the initiator stores round r into the peer's flag and waits for
+// the echo in its own flag; the responder waits for r and echoes it. A deadline (globaltimer)
+// bounds every wait, so a lost store ends the kernel with out[1] = the failed round.
+__global__ void pingpong_kernel(volatile uint32_t* mine, volatile uint32_t* theirs, int rounds, bool initiator,
+                                unsigned long long budget_ns, unsigned long long* out) {
+    unsigned long long t0 = gtimer_ns(), deadline = t0 + budget_ns;
+    out[1] = 0;
+    for (int r = 1; r <= rounds; ++r) {
+        if (initiator) {
+            *theirs = uint32_t(r);
+            __threadfence_system();
+        }
+        while (*mine != uint32_t(r)) {
+            if (gtimer_ns() > deadline) {
+                out[1] = uint64_t(r);
+                out[0] = gtimer_ns() - t0;
+                return;
+            }
+        }
+        if (!initiator) {
+            *theirs = uint32_t(r);
+            __threadfence_system();
+        }
+    }
+    out[0] = gtimer_ns() - t0;
+}
+
+__global__ void tiny_kernel(uint32_t* p) { p[0] += 1; }
 
 // ---------------------------------------------------------------- context
 struct Ctx {
@@ -523,6 +599,163 @@ void concurrent_compute(Ctx& c, const char* mode) {
     CK(cudaFree(out));
 }
 
+
+// ---------------------------------------------------------------- SM-driven peer access runs
+// Device 0 reads/writes device 1's memory through its peer mapping (peer access enabled),
+// compared with the same kernel on device 0's own memory.
+
+// Pointer-chase latency, ns per dependent load, for `span` bytes walked with `stride`.
+void sm_chase(Ctx& c, const char* where, size_t span, size_t stride, int hops) {
+    int owner = strcmp(where, "peer") == 0 ? 1 : 0;
+    uint32_t* buf = (uint32_t*)c.b[owner];
+    unsigned long long* d_out = nullptr;
+    unsigned long long h_out[2] = {0, 0};
+    if (span > c.bytes || stride < 4 || span < stride) return;
+    if (!CK(cudaSetDevice(owner))) return;
+    build_chain<<<256, 256, 0, c.s[owner]>>>(buf, span, stride);
+    if (!CK(cudaGetLastError())) return;
+    wait_stream(c.s[owner], "chain build");
+    if (!CK(cudaSetDevice(0)) || !CK(cudaMalloc(&d_out, sizeof h_out))) return;
+    std::vector<double> ns;
+    int reps = g_opt.quick ? 3 : 7;
+    for (int r = 0; r < reps; ++r) {
+        chase_kernel<<<1, 1, 0, c.s[0]>>>(buf, 0, hops, d_out);
+        if (!CK(cudaGetLastError()) || !CK(cudaMemcpyAsync(h_out, d_out, sizeof h_out, cudaMemcpyDeviceToHost, c.s[0])))
+            break;
+        wait_stream(c.s[0], "pointer chase");
+        ns.push_back(double(h_out[0]) / hops);
+    }
+    CK(cudaFree(d_out));
+    Stats st = stats(ns);
+    std::ostringstream o;
+    o << "{\"test\":\"chase\",\"memory\":" << jstr(where) << ",\"span_bytes\":" << span
+      << ",\"stride_bytes\":" << stride << ",\"hops\":" << hops << ",\"reps\":" << ns.size()
+      << ",\"median_ns_per_load\":" << jnum(st.median) << ",\"min_ns_per_load\":" << jnum(st.min) << "}";
+    g_peer_kernel.push_back(o.str());
+    fprintf(stderr, "peer_bench: chase %-5s span %10zu stride %8zu  %8.1f ns/load\n", where, span, stride, st.median);
+}
+
+// SM load/store bandwidth on `bytes` of local or peer memory, GB/s by events on device 0.
+void sm_bandwidth(Ctx& c, const char* where, const char* op, size_t bytes) {
+    int owner = strcmp(where, "peer") == 0 ? 1 : 0;
+    void* buf = c.b[owner];
+    size_t n = bytes / sizeof(uint4);
+    unsigned long long* sink = nullptr;
+    if (!CK(cudaSetDevice(0)) || !CK(cudaMalloc(&sink, sizeof *sink))) return;
+    auto launch = [&]() {
+        if (!strcmp(op, "read")) read_kernel<<<72 * 8, 256, 0, c.s[0]>>>((const uint4*)buf, n, sink);
+        else write_kernel<<<72 * 8, 256, 0, c.s[0]>>>((uint4*)buf, n, 0x5eedu);
+        return CK(cudaGetLastError());
+    };
+    std::vector<double> ms;
+    if (launch()) {
+        wait_stream(c.s[0], "sm bw warmup");
+        int reps = g_opt.quick ? 3 : 10;
+        for (int r = 0; r < reps; ++r) {
+            float t = 0;
+            if (!CK(cudaEventRecord(c.e0[0], c.s[0])) || !launch() || !CK(cudaEventRecord(c.e1[0], c.s[0]))) break;
+            wait_stream(c.s[0], "sm bw");
+            if (!CK(cudaEventElapsedTime(&t, c.e0[0], c.e1[0]))) break;
+            ms.push_back(t);
+        }
+    }
+    CK(cudaFree(sink));
+    Stats st = stats(ms);
+    std::ostringstream o;
+    o << "{\"test\":\"sm_bandwidth\",\"memory\":" << jstr(where) << ",\"op\":" << jstr(op) << ",\"bytes\":" << bytes
+      << ",\"reps\":" << ms.size() << ",\"median_ms\":" << jnum(st.median)
+      << ",\"gbps\":" << jnum(bytes / (st.median * 1e6)) << "}";
+    g_peer_kernel.push_back(o.str());
+    fprintf(stderr, "peer_bench: sm %-5s %-5s %11zu B  %8.3f GB/s\n", where, op, bytes, bytes / (st.median * 1e6));
+}
+
+// Flag ping-pong between one thread on each GPU through peer stores: round-trip ns.
+void sm_pingpong(Ctx& c, int rounds) {
+    uint32_t* flag[2] = {(uint32_t*)c.b[0], (uint32_t*)c.b[1]};
+    unsigned long long* d_out[2] = {nullptr, nullptr};
+    unsigned long long h_out[2][2] = {{0, 0}, {0, 0}};
+    unsigned long long budget = (unsigned long long)(std::min(g_opt.wait_timeout_s, 10.0) * 0.5e9);
+    bool ok = true;
+    for (int d = 0; d < 2 && ok; ++d)
+        ok = CK(cudaSetDevice(d)) && CK(cudaMalloc(&d_out[d], sizeof h_out[d])) &&
+             CK(cudaMemsetAsync(flag[d], 0, 64, c.s[d]));
+    for (int d = 0; d < 2 && ok; ++d) wait_stream(c.s[d], "pingpong setup");
+    if (ok) {
+        // Responder first, so it is waiting when the initiator's first store lands.
+        ok = CK(cudaSetDevice(1));
+        if (ok) pingpong_kernel<<<1, 1, 0, c.s[1]>>>(flag[1], flag[0], rounds, false, budget, d_out[1]);
+        ok = ok && CK(cudaGetLastError()) && CK(cudaSetDevice(0));
+        if (ok) pingpong_kernel<<<1, 1, 0, c.s[0]>>>(flag[0], flag[1], rounds, true, budget, d_out[0]);
+        ok = ok && CK(cudaGetLastError());
+        for (int d = 0; d < 2 && ok; ++d) {
+            ok = CK(cudaSetDevice(d)) &&
+                 CK(cudaMemcpyAsync(h_out[d], d_out[d], sizeof h_out[d], cudaMemcpyDeviceToHost, c.s[d]));
+            if (ok) wait_stream(c.s[d], "pingpong");
+        }
+    }
+    for (int d = 0; d < 2; ++d)
+        if (d_out[d] && CK(cudaSetDevice(d))) CK(cudaFree(d_out[d]));
+    bool completed = ok && h_out[0][1] == 0 && h_out[1][1] == 0;
+    if (ok && !completed)
+        g_errors.push_back("pingpong: a flag store was not seen before the deadline (round " +
+                           std::to_string(std::max(h_out[0][1], h_out[1][1])) + ")");
+    std::ostringstream o;
+    o << "{\"test\":\"pingpong\",\"rounds\":" << rounds << ",\"completed\":" << jbool(completed)
+      << ",\"round_trip_ns\":" << (completed ? jnum(double(h_out[0][0]) / rounds) : std::string("null")) << "}";
+    g_peer_kernel.push_back(o.str());
+    if (completed) fprintf(stderr, "peer_bench: pingpong %d rounds  %8.1f ns round trip\n", rounds,
+                           double(h_out[0][0]) / rounds);
+}
+
+// Cross-device stream dependency: tiny kernel on device 0, event, device 1 waits on it and runs
+// a tiny kernel; host wall time until device 1's event completes (llama.cpp's per-boundary sync).
+void xdev_event_latency(Ctx& c, int iters) {
+    uint32_t* scratch[2] = {(uint32_t*)c.b[0] + 1024, (uint32_t*)c.b[1] + 1024};
+    cudaEvent_t ev = nullptr;
+    std::vector<double> same_us, cross_us;
+    if (!CK(cudaSetDevice(0)) || !CK(cudaEventCreateWithFlags(&ev, cudaEventDisableTiming))) return;
+    for (int mode = 0; mode < 2; ++mode) {
+        int second = mode == 0 ? 0 : 1;
+        for (int i = 0; i < iters + 10; ++i) {
+            double t0 = now_s();
+            if (!CK(cudaSetDevice(0))) break;
+            tiny_kernel<<<1, 1, 0, c.s[0]>>>(scratch[0]);
+            if (!CK(cudaGetLastError()) || !CK(cudaEventRecord(ev, c.s[0])) || !CK(cudaSetDevice(second))) break;
+            cudaStream_t s2 = mode == 0 ? c.s[0] : c.s[1];
+            if (mode == 1 && !CK(cudaStreamWaitEvent(s2, ev, 0))) break;
+            tiny_kernel<<<1, 1, 0, s2>>>(scratch[second]);
+            if (!CK(cudaGetLastError())) break;
+            wait_stream(s2, "xdev event");
+            if (i >= 10) (mode == 0 ? same_us : cross_us).push_back((now_s() - t0) * 1e6);
+        }
+    }
+    CK(cudaSetDevice(0));
+    CK(cudaEventDestroy(ev));
+    Stats ss = stats(same_us), sc = stats(cross_us);
+    std::ostringstream o;
+    o << "{\"test\":\"xdev_event\",\"iters\":" << iters << ",\"same_device_wall_median_us\":" << jnum(ss.median)
+      << ",\"cross_device_wall_median_us\":" << jnum(sc.median) << ",\"cross_device_wall_p95_us\":" << jnum(sc.p95)
+      << "}";
+    g_peer_kernel.push_back(o.str());
+    fprintf(stderr, "peer_bench: kernel->kernel wall: same device %.2f us, across devices %.2f us\n", ss.median,
+            sc.median);
+}
+
+void peer_kernel_suite(Ctx& c) {
+    // Working sets: 16 KiB (fits L2; shows whether peer loads are cached locally, VOL), 32 MiB
+    // at 64 KiB stride (one load per big page; peer TLB reach), and 2 MiB stride (huge pages).
+    struct C {
+        size_t span, stride;
+    } chases[] = {{size_t(16) << 10, 128}, {size_t(32) << 20, size_t(64) << 10}, {size_t(256) << 20, size_t(2) << 20}};
+    for (auto& ch : chases)
+        for (const char* where : {"local", "peer"}) sm_chase(c, where, ch.span, ch.stride, g_opt.quick ? 2000 : 20000);
+    size_t bytes = std::min<size_t>(c.bytes, size_t(256) << 20) & ~size_t(15);
+    for (const char* op : {"read", "write"})
+        for (const char* where : {"local", "peer"}) sm_bandwidth(c, where, op, bytes);
+    sm_pingpong(c, g_opt.quick ? 1000 : 10000);
+    xdev_event_latency(c, g_opt.lat_iters);
+}
+
 std::vector<size_t> lat_sizes() {
     std::vector<size_t> v;
     for (size_t s = 4; s <= 65536; s <<= 2) v.push_back(s);
@@ -680,6 +913,7 @@ int main(int argc, char** argv) {
                 for (size_t s : lat_sizes())
                     for (int src = 0; src < 2; ++src) latency(c, src, s, "peer", opt.lat_iters);
                 concurrent_compute(c, "peer");
+                peer_kernel_suite(c);
             }
         } else {
             g_notes.push_back("cudaDeviceCanAccessPeer reports no peer access; peer mode skipped");
