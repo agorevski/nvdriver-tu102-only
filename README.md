@@ -19,8 +19,9 @@ Verified on two Quadro RTX 8000s passed through to one QEMU/KVM guest (VFIO), NV
 | llama.cpp, Qwen4-35B-A3B UD-Q4_K_M split across both cards | Ran; 64 generated token IDs matched stock NVIDIA 580.196.07 on one prompt |
 | Module unload, host devices left on VFIO | Clean |
 | NVLink 2.2 (opt-in `tu102_nvlink=1`), host with four cards / two bridged pairs | Both pairs trained to NV2 (2 links each); CUDA peer copies 47.05 GB/s one-way, 93.4 GB/s bidirectional, matching stock 580.196.07 in the same VFIO guest. llama.cpp two-GPU tensor split runs over NVLink ([results](docs/LLAMA_TURING_2GPU_RESULTS.md)) |
+| Upstream port (nvdriver/nvdriver through `16895dc2`), host, four cards | Managed memory after `cudaMemPrefetchAsync(CPU)` no longer faults the GPU (Xid 31 before); live `gpc_clk_max_mhz` holds the SM clock at the set ceiling under load and releases it; `hwmon` `temp2` hotspot reported; `NVreg_RegistryDwords` forwarded to GSP-RM; NVLink and llama.cpp numbers unchanged |
 
-**Not verified:** display output, graphics, `nvidia-smi` beyond topology and NVLink status, NVLink on any host but `algore-8000`. The throughput numbers in the field report come from one invocation per driver and do not establish a speedup.
+**Not verified:** display output, graphics, `nvidia-smi` beyond topology and NVLink status, NVLink on any host but `algore-8000`, PCIe Relaxed Ordering, live `gpc_clk_offset_mhz` / `mem_clk_offset_mhz` writes and the `NVreg_DeviceFile*` options on this card. Known open issue: a CPU read of a managed page that a later GPU kernel wrote atomically can segfault (the installed upstream build behaves the same). The throughput numbers in the field report come from one invocation per driver and do not establish a speedup.
 
 ---
 
@@ -73,6 +74,14 @@ LOAD_DESKTOP_KMS=0 MODPROBE_ARGS="runtime_engines=1 pci_target=* driver_version=
 options nvidia_rs pci_target=* runtime_engines=1 driver_version=580.196.07
 ```
 
+Optional parameters (all off by default):
+
+- `tu102_nvlink=1`: NVLink 2.2 bring-up for bridged pairs.
+- `gpc_clk_offset_mhz`, `mem_clk_offset_mhz`, `gpc_clk_max_mhz` and the per-BDF maps `gpc_clk_offset_map`, `mem_clk_offset_map`, `gpc_clk_max_map` (`0000:67:00.0=-100,...`): VBIOS-clamped GSP-RM clock offsets and a GPC frequency ceiling, writable at runtime under `/sys/module/nvidia_rs/parameters/`.
+- `NVreg_RegistryDwords` / `NVreg_RegistryDwordsPerDevice`: registry DWORDs forwarded to GSP-RM (`disable_ecc=1` wins over a user `RMEnableEcc`).
+- `NVreg_EnablePCIERelaxedOrderingMode=1|2`: PCIe Relaxed Ordering (not tested on this card).
+- `NVreg_DeviceFileUID` / `NVreg_DeviceFileGID` / `NVreg_DeviceFileMode`: device-node ownership and mode.
+
 ### Safe Live Testing in a Disposable VFIO VM
 
 ```sh
@@ -81,6 +90,17 @@ sudo python3 tools/vm/run_vfio_guest.py --bdf <bdf> --driver stock   # stock NVI
 ```
 
 A driver bug then costs a VM restart instead of a host reboot. Read the safety rules in [AGENTS.md](AGENTS.md) §2 before any hardware work.
+
+---
+
+## Provenance
+
+This tree was cut from [`nvdriver/nvdriver`](https://github.com/nvdriver/nvdriver) at **`09d1606a`** (#1874, 2026-12-18), by way of the pre-rebase `tu102-nvlink` branch of [`agorevski/nvdriver`](https://github.com/agorevski/nvdriver) (`874ee0c3`), and stripped to TU102. Since then:
+
+- **`agorevski/nvdriver` fork commits:** ported through **`f92349ca`**. `605b6267`, `67f264bf` and `431d0ea1` were already in the initial check-in; `cec13b1a`, `2b06aff8`, `7f21d8cb`, `afc9712f` and `f92349ca` were ported.
+- **`nvdriver/nvdriver` upstream:** reviewed through **`16895dc2`** (#2018, 2026-12-19). Ported: `880a52be`, `cf32ce4b` (#2003), `d63f4999` (#1912), the `NVreg_RegistryDwords` forwarding series (`5cc51e9d`..`7f0f1a49`), the PCIe Relaxed Ordering series (`d3fd27c3`..`18dedf61`), the `hwmon` hotspot/VRAM series (`64f6b262`..`faaea0db`), the live clock-offset series (`c8dbafa3`, `831e437e`..`6e1e575e`) and `aa4ab868` (#1969). Not ported because they apply to other hardware or releases: the laptop NVPCF/TGP series (`7eaa5df0`..`9aca7060`), the 12V-2x6/PMGR pin-guard series (`497bb9d3`..`f2e8a48b`), #1988, #1980, #1976, #1975, #1952 and #1978; the DRM ioctl decoder (`abdb46f0`) and docs-only `4f2fd11b`, `16895dc2` were left out.
+
+The next upstream review starts at `git log 16895dc2..upstream/master`.
 
 ---
 

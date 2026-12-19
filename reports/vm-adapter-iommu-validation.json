@@ -67,8 +67,8 @@
   "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and the Rust GPU lifetime, OS-service and RM API node paths under a synthetic TU102 identity in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
   "inputs": {
     "target/vm/edu-vmlinuz": "83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd",
-    "target/vm/initramfs.cpio.gz": "d12c2ec655de18ef92f0df4291a2f65896e5279e77306085c11360cebf78ed3a",
-    "target/vm-module/nv_rs_edu_test.ko": "d67edeb29b03a214f450bc49da2c15e710735cabe2137b67d91e7ee6bac39710"
+    "target/vm/initramfs.cpio.gz": "3141c19f426bd8f5114c09ee2b8de8b0cca1c8711cbcc7c591544ecd551fdc15",
+    "target/vm-module/nv_rs_edu_test.ko": "20db91bffdfaab1b124f8afddae2f33bfcb3ed01855735d8e8bd5d31d2b1b34b"
   },
   "specification": "https://www.qemu.org/docs/master/specs/edu.html"
 }

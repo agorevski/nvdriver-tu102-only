@@ -87,11 +87,11 @@
       120
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_objects::SysPool>::alloc",
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv::{closure#0}",
       104
     ]
   ],
-  "object_sha256": "cd22d09d056b780821b8c0425d90560e6fb406a64e6c072e17b482560c4dbeac",
+  "object_sha256": "55ad3f1cf775e93377566c44f4c9a738d7c87c527e986a942320987fe9cb28ad",
   "undefined_symbols": [
     "                 U __x86_indirect_thunk_r11",
     "                 U __x86_return_thunk",
@@ -149,11 +149,13 @@
     "                 U nv_rs_ga10x_route_trace",
     "                 U nv_rs_ga10x_text",
     "                 U nv_rs_ga10x_xid",
-    "                 U nv_rs_gpc_clk_offset_mhz",
     "                 U nv_rs_gpu_module_get",
     "                 U nv_rs_gpu_module_put",
     "                 U nv_rs_gpu_registry_lock",
     "                 U nv_rs_gpu_registry_unlock",
+    "                 U nv_rs_gsp_clk_any_override_configured",
+    "                 U nv_rs_gsp_clk_override_schedule_retry",
+    "                 U nv_rs_gsp_clk_override_snapshot",
     "                 U nv_rs_gsp_radix3_abandon_pci",
     "                 U nv_rs_gsp_radix3_alloc",
     "                 U nv_rs_gsp_radix3_free",
@@ -170,7 +172,6 @@
     "                 U nv_rs_is_runtime_kthread",
     "                 U nv_rs_kcb_lock_acquire",
     "                 U nv_rs_kcb_lock_release",
-    "                 U nv_rs_mem_clk_offset_mhz",
     "                 U nv_rs_open_trace_enabled",
     "                 U nv_rs_os_busy_us",
     "                 U nv_rs_os_capable_admin",
@@ -203,6 +204,8 @@
     "                 U nv_rs_pci_power_put",
     "                 U nv_rs_pci_read32",
     "                 U nv_rs_pci_read32_irq",
+    "                 U nv_rs_pci_relaxed_ordering_active",
+    "                 U nv_rs_pci_relaxed_ordering_mode",
     "                 U nv_rs_pci_store_u32_release_for_gen",
     "                 U nv_rs_pci_suspend_dma_gen",
     "                 U nv_rs_pci_upstream_get_target_gen",
@@ -214,6 +217,7 @@
     "                 U nv_rs_provenance_aux",
     "                 U nv_rs_provenance_begin",
     "                 U nv_rs_provenance_staged",
+    "                 U nv_rs_registry_msi_options",
     "                 U nv_rs_rm_api_lock",
     "                 U nv_rs_rm_api_trylock",
     "                 U nv_rs_rm_api_unlock",
@@ -333,7 +337,8 @@
     "                 U nv_rs_version_lock",
     "                 U nv_rs_version_unlock",
     "                 U nv_rs_vram_limit_mb",
-    "                 U nv_rs_vram_limit_mb_map_copy"
+    "                 U nv_rs_vram_limit_mb_map_copy",
+    "                 U strlen"
   ],
   "scope": "Compile-only retained production GA10x/TU102 kernel copy-engine channel build/release/release-idle/CE selection with utils.mk production flags and no guest memcpy/memset threshold overrides. Conservative per-function frame accounting is not a complete call-chain stack proof. This object must never be loaded or executed.",
   "required_entrypoints": [

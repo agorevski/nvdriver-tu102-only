@@ -18,6 +18,16 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - Code: `nvlink_gsp.rs` `update_ce_mappings` / `encode_pce_lce_mappings` / `TU102_CE_AUTO_CONFIG`, called from `update_current_config` (topology pass and peer setup); `setup_peer` now ignores the current-config status, as stock does. Tests: 3 fake-GSP tests in `nvlink_gsp_tests.rs`.
 - Not modelled: the GPU-manager cached topology (only matters when no table entry matches) and the stubbed-mask class-DB update on the CPU side. Kernel wiring needed: drop cached `0x20802a02` (stock) and the cached CE caps replies when `0x20802a0d` is issued; not run on hardware.
 
+## Upstream nvdriver/nvdriver port through 16895dc2 (2026-12-19 UTC)
+
+- Base of this tree: upstream `09d1606a` (#1874). Reviewed the 105 upstream commits after it; provenance and the ported / skipped lists are in README "Provenance".
+- Ported (one commit per series): `880a52be`; `cf32ce4b` NVreg_DeviceFile*; `d63f4999` #1912 eager sysmem PTEs (no fault servicing on TU102 here, so the predicate is constant false); NVreg_RegistryDwords forwarding (580 SET_REGISTRY only, local `PciAddress`); PCIe Relaxed Ordering (no GMCAPI); hwmon hotspot/VRAM; live clock offsets / `gpc_clk_max_mhz` / per-BDF maps (one net diff; signed parser in `bdf_override`; `nv_rs_gpu_module_init_commit` restored); 0.4.0 release bump (`dkms.conf`).
+- Gates: `validate_all.sh --offline` 58 PASS, 0 FAIL after `cargo fmt`; largest stack 952.
+- **Host `[hardware]`** (all four GPUs on srcversion `7E299C5CA41D93B2899A814`, `tu102_nvlink=1`): both pairs NV2; `peer_bench` 47.05 / 93.4 GB/s; one user DWORD forwarded to GSP-RM per card; `temp2` hotspot ~15 °C above edge, `temp3` ENODATA; `gpc_clk_max_mhz=1200` held 1200 MHz under load, cleared back to ~1750 MHz, idle 300 MHz P8; llama one-round run `20261219T192652Z-ab2396e6` within 2% of the previous run.
+- **#1912 `[hardware]`:** a managed-memory probe (GPU write, prefetch to CPU, later GPU kernel) fails on the pre-series module `773C76E0…` with Xid 31 / illegal address (`cudaDeviceSynchronize` 700) and passes on this tree.
+- **Open:** in one probe sequence (CPU writes managed `out`; kernel; prefetch another range to CPU; CPU reads it; kernel atomics into `out`), the CPU read of `out` afterwards segfaults (page not present). The installed upstream build `E8B1FC0C…` does the same, so it predates this port; not root-caused.
+- Host state at end: this tree's stack loaded on all four GPUs; `/lib/modules` still has the installed `E8B1FC0C…` build, which a reboot restores. Taint 12288, no D-state threads.
+
 ## NVLink port from agorevski/nvdriver, verified on this tree (2026-12-19 UTC)
 
 - Ported the fork's commits ahead of nvdriver/nvdriver: cec13b1a (NVLink bring-up, BAR1 above-heap fix), 2b06aff8 (PCE-LCE mapping, 0x12b layout), 7f21d8cb (install `TU102_NVLINK`), afc9712f (bench presets), f92349ca (results). 605b6267, 67f264bf and 431d0ea1 were already in the initial check-in.
