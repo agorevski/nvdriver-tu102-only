@@ -11,17 +11,13 @@ Each release keeps its full version number:
 
 ```text
 /usr/lib/firmware/nvdriver/580.178.04/gsp_tu10x.bin
-/usr/lib/firmware/nvdriver/580.178.04/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/580.196.07/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.70.06/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.73.04/gsp_ga10x.bin
-/usr/lib/firmware/nvdriver/620.85.02/gsp_ga10x.bin
+/usr/lib/firmware/nvdriver/580.196.07/gsp_tu10x.bin
 ```
 
-For an existing request such as `nvidia/580.178.04/gsp_ga10x.bin`, the Linux
+For an existing request such as `nvidia/580.178.04/gsp_tu10x.bin`, the Linux
 adapter first tries that stock name with the original `request_firmware` API,
 including its configured userspace helper. Only `-ENOENT` tries the retained
-`nvdriver/580.178.04/gsp_ga10x.bin` name with `request_firmware_direct`.
+`nvdriver/580.178.04/gsp_tu10x.bin` name with `request_firmware_direct`.
 Stock firmware therefore takes precedence whether it comes from the firmware
 search path or the helper. Other errors are returned to the caller. A configured
 helper can delay the retained lookup; its complete request must finish first.
@@ -32,20 +28,18 @@ The existing GPU family and runtime select the image and supported release:
 
 | Selection | Image policy |
 | --- | --- |
-| Turing TU10x/TU11x and GA100 | `gsp_tu10x.bin` |
-| GA10x, Ada, Hopper and Blackwell GSP image families | `gsp_ga10x.bin` |
-| Unified R580 runtime | Configured 580.196.07 is preferred when matching Booters are supported; default 580.178.04. Auto mode may try the other R580 release on ENOENT. |
-| Separate R620 runtime | Existing ABI-specific candidate order, with 620.70.06, 620.73.04 and 620.85.02 and the configured release hint |
+| Turing TU102 | `gsp_tu10x.bin` |
+| R580 runtime | Configured 580.196.07 is used with its compiled-in TU102 Booters; default 580.178.04. Auto mode may try the other R580 release on ENOENT. |
 
-The existing parser checks the image version and per-chip signature sections.
+The existing parser checks the image version and the Turing signature section.
 Hardware bring-up support remains specific to each GPU and runtime.
 The configured driver version is stored separately from userspace-negotiated
 version overrides, so negotiation does not change the selected release.
 See [the image policy](../src/nvidia/src/gpu/gsp_image.rs) and
 [the version store](../src/nvidia/src/rmapi/client.rs).
 
-Booter, bootloader, scrubber and FMC images retain their existing paths and
-release-specific loading rules. Private lookup applies to the two versioned
+The TU10x bootloader and the TU102 Booters of both releases are compiled into
+the module. Private lookup applies to the two versioned
 GSP-RM image names. A private 580.178.04 Booter therefore cannot shadow a
 580.196.07 companion request.
 
@@ -62,7 +56,7 @@ into a package root:
 
 ```sh
 python3 tools/install_gsp_firmware.py \
-    --destdir package-root extracted-580.178.04 extracted-620.70.06
+    --destdir package-root extracted-580.178.04 extracted-580.196.07
 ```
 
 The installer verifies every selected image and license against the archive

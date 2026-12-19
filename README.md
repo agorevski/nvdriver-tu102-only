@@ -10,7 +10,7 @@ The Rust core is linked into a thin Linux C shim; the kernel does not need `CONF
 
 ## Status
 
-Verified on two Quadro RTX 8000s passed through to one QEMU/KVM guest (VFIO), NVIDIA userspace 580.196.07, module options `driver_version=580.196.07 gsp_abi=580`. Details, the exact binary tested and the limits of each result are in the [field report](docs/FIELD_REPORT-rtx-8000-tu102-vfio.md).
+Verified on two Quadro RTX 8000s passed through to one QEMU/KVM guest (VFIO), NVIDIA userspace 580.196.07, module options `driver_version=580.196.07`. Details, the exact binary tested and the limits of each result are in the [field report](docs/FIELD_REPORT-rtx-8000-tu102-vfio.md).
 
 | Check | Result |
 | --- | --- |
@@ -27,7 +27,7 @@ Verified on two Quadro RTX 8000s passed through to one QEMU/KVM guest (VFIO), NV
 
 | GPU | Chip | PCI ID | Firmware path | Driver version |
 | --- | --- | --- | --- | --- |
-| Quadro RTX 8000 | TU102 (Turing) | `10de:1e30` | GSP-RM, `src/nvidia/kernel/ga10x_gsp.rs` (`ga10x_gsp=1`, `ga10x_events=1`) | 580.196.07 userspace and GSP firmware, `gsp_abi=580` |
+| Quadro RTX 8000 | TU102 (Turing) | `10de:1e30` | GSP-RM, `src/nvidia/kernel/ga10x_gsp.rs` (`ga10x_gsp=1`, `ga10x_events=1`) | 580.196.07 userspace and GSP firmware |
 
 No other GPU is supported by this repository.
 
@@ -62,14 +62,14 @@ make modeset-bridge && python3 tools/check_modeset_symbol_conformance.py
 The tested options are:
 
 ```sh
-LOAD_DESKTOP_KMS=0 MODPROBE_ARGS="runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580" \
+LOAD_DESKTOP_KMS=0 MODPROBE_ARGS="runtime_engines=1 pci_target=* driver_version=580.196.07" \
   ./install.sh --boot-only
 ```
 
 `MODPROBE_ARGS` replaces the default options and is saved to `/etc/modprobe.d/nvdriver.conf`, so keep `runtime_engines=1 pci_target=*` in it. `./install.sh --verify <bdf>` checks the loaded driver; `./uninstall.sh` removes what the installer wrote. Or set the options directly:
 
 ```text
-options nvidia_rs pci_target=* runtime_engines=1 driver_version=580.196.07 gsp_abi=580
+options nvidia_rs pci_target=* runtime_engines=1 driver_version=580.196.07
 ```
 
 ### Safe Live Testing in a Disposable VFIO VM

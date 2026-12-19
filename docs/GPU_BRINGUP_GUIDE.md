@@ -51,7 +51,7 @@ unload. The render nodes matter because a compositor or a compute process can ho
   # Example (Volta GV100; use --family gm20x|gp100|gp10x|all for Maxwell/Pascal):
   sudo python3 tools/extract_gv100_firmware.py --family gv100 --out /lib/firmware/nvidia-rs/580.178.04/gv100.fw
   ```
-- **GSP-RM (Turing / Ampere / Hopper / Ada / Blackwell):** Stage the matching `580.178.04` `gsp_*.bin` under `/lib/firmware/nvidia/580.178.04/` (and extract RISC-V boot ucode if needed via `python3 tools/extract_gsp_boot_ucode.py --help`), then boot with `gsp_abi=580`.
+- **GSP-RM (Turing TU102):** Stage the matching `gsp_tu10x.bin` under `/lib/firmware/nvidia/580.178.04/` (or `580.196.07/` with `driver_version=580.196.07`). The TU10x bootloader and TU102 Booters are compiled into the module.
 
 ---
 
@@ -117,7 +117,7 @@ sudo python3 tools/vm/run_vfio_guest.py \
 # for Ampere/Ada/Blackwell, compile and pass a cubin targeting your GPU's compute capability, e.g. sm_86/sm_89)
 sudo python3 tools/vm/run_vfio_guest.py \
   --bdf 0000:01:00.0 \
-  --modparams 'gsp_abi=580' \
+  --modparams 'driver_version=580.178.04' \
   --cmd 'timeout 15 nvidia-smi && timeout 15 /repo/target/hardware-hello/cuda-parity-suite /repo/target/hardware-hello/native_hello.sm70.cubin "$GPU_BDF"'
 ```
 

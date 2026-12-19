@@ -2181,7 +2181,7 @@ pub(crate) mod tests {
             let len = store.copy_configured(&mut out);
             out[..len].to_vec()
         };
-        // auto, gsp_abi=620 default, nothing negotiated: switches, configured untouched.
+        // auto, a non-580 default, nothing negotiated: switches, configured untouched.
         let store = VersionStore::new();
         store.set_auto_mode(true);
         store.set_configured(b"620.73.04");

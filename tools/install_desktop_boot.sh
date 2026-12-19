@@ -144,9 +144,8 @@ else
 fi
 
 # What a Stage 1 boot needs besides the release files, checked before any entry is withdrawn (1b) so that the earlier
-# desktop entry stays offered while the operator fixes it: the chip's cold-boot ucodes, and the target kernel's image
-# and initramfs, which the entries name (Debian/Ubuntu: initrd.img-KVER; the generic path also takes initramfs-KVER.img).
-nv_rs_boot_ucode_ok "${KVER}" "${PCI_BDF}" "${NV_RS_RELEASE}" "${REPO_ROOT}" "withdrawing the desktop entries" || exit 1
+# desktop entry stays offered while the operator fixes it: the target kernel's image and initramfs, which the entries
+# name (Debian/Ubuntu: initrd.img-KVER; the generic path also takes initramfs-KVER.img).
 # the kernel image the entries name (linux ${BOOT_PREFIX}/vmlinuz-KVER)
 if [ ! -f "/boot/vmlinuz-${KVER}" ]; then
     echo "error: no kernel image /boot/vmlinuz-${KVER}, which the entries boot" >&2
