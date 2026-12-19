@@ -1,51 +1,18 @@
-//! Clean-room `#![no_std]` NVIDIA 580.178.04 NvDisplay v3/v4/v5 (`0xc37d`–`0xcc7d`,
-//! `0xc37e`–`0xcc7e`, `0xc37b`–`0xcc7b`, `0xc37a`–`0xcc7a`) hardware display channel
-//! pushbuffer & PIO method encoder.
+//! Clean-room `#![no_std]` NVIDIA 580.178.04 Turing NvDisplay (`0xc57d`, `0xc57e`, `0xc57b`, `0xc57a`)
+//! hardware display channel pushbuffer & PIO method encoder.
 //!
 //! Every method offset, pushbuffer opcode, bitfield mask, head stride, storage
 //! layout encoding, and pixel format code is derived directly via REA of
 //! `nv-modeset-kernel.o_binary` (580.178.04):
 //! - Pushbuffer framing: `nvEvoSetSubdeviceMask`, `nvEvoUpdateC3`, `nvEvoMakeRoom`
-//! - Core channel (`0xc37d..0xcc7d`): `EvoORSetControlC3Helper`, `EvoORSetControlC6`,
-//!   `EvoInitWindowMapping3`, `EvoInitWindowMappingC3`, `EvoSetRasterParams3`,
-//!   `EvoSetRasterParams9`, `EvoSetViewportInOut3`, `EvoSetViewportPointInC3`,
-//!   `EvoHeadSetDisplayIdC3`, `EvoHeadSetControlORC3`, `EvoSetOutputScalerC3`/`C9`,
-//!   `EvoSetCoreNotifierSurfaceAddressAndControlC3`/`C9`, `EvoSetCursorImageC3`/`C9`,
-//!   `nvEvoGetHeadSetControlCursorValueC3`
-//! - Window channel (`0xc37e..0xcc7e`): `EvoFlipC3Common`, `EvoFlipC5Common`,
-//!   `nvEvoFlipC6`, `EvoSetISOSurfaceAddressC3`/`C9`, `nvHwFormatFromKmsFormatC5`,
-//!   `UpdateWindowC3`
-//! - WindowImm (`0xc37b..0xcc7b`): `nvEvoSetImmPointOutC3`, `UpdateWindowIMM`
-//! - CursorImm PIO (`0xc37a..0xcc7a`): `MoveCursorC3`, `WaitForFreeSpace`
-
-use crate::gpu::chip_arch::ArchFamily;
-
-// ============================================================================
-// Architecture generation predicates
-// ============================================================================
-
-/// Returns true for Blackwell+ NvDisplay v5 (`C9`/`CA`/`CB`/`CC`) where head
-/// method stride is `0x800` and ISO/cursor/notifier surfaces use 64-bit
-/// physical/GPU address pairs instead of `CTX_DMA + (offset >> 8)`. False on Turing.
-pub const fn is_blackwell_disp(family: ArchFamily) -> bool {
-    match family {
-        ArchFamily::Turing => false,
-    }
-}
-
-/// Returns true for Turing+ NvDisplay (`C5` and newer).
-pub const fn is_c5_plus(family: ArchFamily) -> bool {
-    match family {
-        ArchFamily::Turing => true,
-    }
-}
-
-/// Returns true for Ampere+ NvDisplay (`C6` and newer). False on Turing.
-pub const fn is_c6_plus(family: ArchFamily) -> bool {
-    match family {
-        ArchFamily::Turing => false,
-    }
-}
+//! - Core channel: `EvoORSetControlC3Helper`, `EvoInitWindowMapping3`, `EvoInitWindowMappingC3`,
+//!   `EvoSetRasterParams3`, `EvoSetViewportInOut3`, `EvoSetViewportPointInC3`, `EvoHeadSetDisplayIdC3`,
+//!   `EvoHeadSetControlORC3`, `EvoSetOutputScalerC3`, `EvoSetCoreNotifierSurfaceAddressAndControlC3`,
+//!   `EvoSetCursorImageC3`, `nvEvoGetHeadSetControlCursorValueC3`
+//! - Window channel: `EvoFlipC3Common`, `EvoFlipC5Common`, `EvoSetISOSurfaceAddressC3`,
+//!   `nvHwFormatFromKmsFormatC5`, `UpdateWindowC3`
+//! - WindowImm: `nvEvoSetImmPointOutC3`, `UpdateWindowIMM`
+//! - CursorImm PIO: `MoveCursorC3`, `WaitForFreeSpace`
 
 // ============================================================================
 // Exact NvDisplay DMA pushbuffer framing
@@ -224,7 +191,7 @@ impl<'a> PushBuf<'a> {
 }
 
 // ============================================================================
-// Core Channel (`0xc37d..0xcc7d`) method constants & packing helpers
+// Core Channel (`0xc57d`) method constants & packing helpers
 // ============================================================================
 
 /// Core channel commit / latch method (`NVC37D_UPDATE`).
@@ -239,10 +206,6 @@ pub const CORE_SET_CONTROL: u32 = 0x0210;
 pub const CORE_SET_INTERLOCK_FLAGS: u32 = 0x0218;
 /// Core channel window interlock flags (`NVC37D_SET_WINDOW_INTERLOCK_FLAGS`).
 pub const CORE_SET_WINDOW_INTERLOCK_FLAGS: u32 = 0x021c;
-/// Blackwell C9+ Core channel notifier 64-bit address upper 32 bits (`NVC97D_SET_NOTIFIER_SURFACE_ADDRESS_HI`).
-pub const CORE_SET_NOTIFIER_ADDR_HI: u32 = 0x0260;
-/// Blackwell C9+ Core channel notifier 64-bit address lower 32 bits + flags (`NVC97D_SET_NOTIFIER_SURFACE_ADDRESS_LO`).
-pub const CORE_SET_NOTIFIER_ADDR_LO: u32 = 0x0264;
 
 /// Core channel `SOR_SET_CONTROL` base byte offset (`0x0300 + sor * 0x20`).
 pub const SOR_SET_CONTROL_BASE: u32 = 0x0300;
@@ -300,24 +263,15 @@ pub const fn win_usage_bounds_off(win: u32) -> u32 {
 
 /// Core channel head bank base (`0x2000`).
 pub const HEAD_BASE: u32 = 0x2000;
-/// Head method bank stride on Volta–Ada/Hopper (`C3`–`C7`): `0x400`.
-pub const HEAD_STRIDE_LEGACY: u32 = 0x0400;
-/// Head method bank stride on Blackwell+ (`C9`+): `0x800`.
-pub const HEAD_STRIDE_BLACKWELL: u32 = 0x0800;
+/// Head method bank stride (`C5`): `0x400`.
+pub const HEAD_STRIDE: u32 = 0x0400;
 
-/// Computes the per-head method bank base byte offset:
-/// `0x2000 + head * (if is_blackwell { 0x800 } else { 0x400 })`.
-pub const fn head_base(is_blackwell: bool, head: u32) -> u32 {
-    HEAD_BASE
-        + head
-            * (if is_blackwell {
-                HEAD_STRIDE_BLACKWELL
-            } else {
-                HEAD_STRIDE_LEGACY
-            })
+/// Computes the per-head method bank base byte offset: `0x2000 + head * 0x400`.
+pub const fn head_base(head: u32) -> u32 {
+    HEAD_BASE + head * HEAD_STRIDE
 }
 
-// Per-head relative method byte offsets (added to `head_base(is_blackwell, head)`).
+// Per-head relative method byte offsets (added to `head_base(head)`).
 pub const HEAD_SET_CONTROL_OR: u32 = 0x004;
 pub const HEAD_SET_CONTROL: u32 = 0x008;
 pub const HEAD_SET_PIXEL_CLOCK_FREQ: u32 = 0x00c;
@@ -338,21 +292,13 @@ pub const HEAD_SET_CTX_DMA_CURSOR_0: u32 = 0x088;
 pub const HEAD_SET_OFFSET_CURSOR_0: u32 = 0x090;
 pub const HEAD_SET_STORAGE_CURSOR: u32 = 0x098;
 pub const HEAD_SET_CONTROL_CURSOR: u32 = 0x09c;
-/// Blackwell C9+ upper 4 bits (`[34:31]`) of pixel clock frequency in Hz (`EvoSetRasterParams9`).
-pub const HEAD_SET_PIXEL_CLOCK_FREQ_HI: u32 = 0x0c0;
-/// Blackwell C9+ upper 4 bits (`[34:31]`) of max pixel clock frequency in Hz (`EvoSetRasterParams9`).
-pub const HEAD_SET_PIXEL_CLOCK_FREQ_MAX_HI: u32 = 0x0c4;
-/// Blackwell C9+ cursor 64-bit address upper 32 bits (`EvoSetCursorImageC9`).
-pub const HEAD_SET_CURSOR_SURFACE_ADDR_HI: u32 = 0x170;
-/// Blackwell C9+ cursor 64-bit address lower 32 bits + flags (`EvoSetCursorImageC9`).
-pub const HEAD_SET_CURSOR_SURFACE_ADDR_LO: u32 = 0x178;
-/// Turing+ (`C57D`–`CC7D`) per-head Display Stream Compression control (`EvoSetDscParamsC5`/`C9`).
+/// Turing (`C57D`) per-head Display Stream Compression control (`EvoSetDscParamsC5`).
 pub const HEAD_SET_DSC_CONTROL: u32 = 0x2d4;
-/// Turing+ (`C57D`–`CC7D`) per-head DSC PPS packet control (`EvoSetDscParamsC5`/`C9`).
+/// Turing (`C57D`) per-head DSC PPS packet control (`EvoSetDscParamsC5`).
 pub const HEAD_SET_DSC_PPS_CONTROL: u32 = 0x2d8;
-/// Turing+ (`C57D`–`CC7D`) per-head DSC PPS SDP header (`0x007f_1000` for DP 1.4a).
+/// Turing (`C57D`) per-head DSC PPS SDP header (`0x007f_1000` for DP 1.4a).
 pub const HEAD_SET_DSC_PPS_HEAD: u32 = 0x2dc;
-/// Turing+ (`C57D`–`CC7D`) per-head DSC PPS payload base (`32` consecutive LE dwords `0x2e0..=0x35c`).
+/// Turing (`C57D`) per-head DSC PPS payload base (`32` consecutive LE dwords `0x2e0..=0x35c`).
 pub const HEAD_SET_DSC_PPS_DATA0: u32 = 0x2e0;
 /// Maximum encoded byte length of [`CoreEncoder::set_head_dsc_enable`] (`35` `push_one` = `280` B).
 pub const MAX_HEAD_DSC_ENABLE_BYTES: u32 = 35 * 2 * 4;
@@ -363,18 +309,6 @@ pub const OUTPUT_SCALER_TAPS_2: u32 = 0x0000_0011;
 pub const OUTPUT_SCALER_TAPS_5: u32 = 0x0000_0044;
 /// Default `HEAD_SET_CONTROL_OR` value: 8 bpc (`depth = 4 << 4 = 0x40`), RGB (`0`), `OWNER = 1`.
 pub const HEAD_CONTROL_OR_8BPC_RGB: u32 = 0x0000_0041;
-
-/// Blackwell C9+ 64-bit surface address LO flag bits (`EvoSetISOSurfaceAddressC9` /
-/// `EvoSetCoreNotifierSurfaceAddressAndControlC9` / `EvoSetCursorImageC9`):
-/// `((addr as u32) & !0xf) | (if bl { 2 } else { 0 }) | (aperture & 0xc) | 1`.
-pub const C9_ADDR_LO_VALID: u32 = 0x1;
-pub const C9_ADDR_LO_BLOCKLINEAR: u32 = 0x2;
-/// Blackwell C9+ video memory aperture (`bits [3:2] = 0b01`, combined with VALID = `0x5`).
-pub const C9_ADDR_LO_APERTURE_VIDMEM: u32 = 0x4;
-/// Blackwell C9+ coherent system memory aperture (`bits [3:2] = 0b11`, combined with VALID = `0xd`).
-pub const C9_ADDR_LO_APERTURE_SYSMEM_COH: u32 = 0xc;
-/// Blackwell C9+ non-coherent system memory aperture (`bits [3:2] = 0b00`, combined with VALID = `0x1`).
-pub const C9_ADDR_LO_APERTURE_SYSMEM_NONCOH: u32 = 0x0;
 
 /// Packs a 15-bit `(x, y)` pair used by raster & viewport methods:
 /// `((y & 0x7fff) << 16) | (x & 0x7fff)`.
@@ -391,24 +325,6 @@ pub const fn pack_xy16(x: u16, y: u16) -> u32 {
 /// Packs a signed 16-bit `(x, y)` coordinate pair matching `nvEvoSetImmPointOutC3` and `MoveCursorC3`.
 pub const fn pack_point_i16(x: i16, y: i16) -> u32 {
     (((y as u16) as u32) << 16) | ((x as u16) as u32)
-}
-
-/// Packs a Blackwell C9+ 64-bit surface address `(hi, lo)` pair matching
-/// `EvoSetISOSurfaceAddressC9`:
-/// - `addr == 0` -> `(0, 0)` (surface disabled)
-/// - `addr != 0` -> `((addr >> 32) as u32, ((addr as u32) & !0xf) | (bl ? 2 : 0) | (aperture & 0xc) | 1)`
-pub const fn pack_c9_surface_addr(addr: u64, block_linear: bool, aperture: u32) -> (u32, u32) {
-    if addr == 0 {
-        return (0, 0);
-    }
-    let hi = (addr >> 32) as u32;
-    let bl_bit = if block_linear {
-        C9_ADDR_LO_BLOCKLINEAR
-    } else {
-        0
-    };
-    let lo = ((addr as u32) & !0xf) | bl_bit | (aperture & 0xc) | C9_ADDR_LO_VALID;
-    (hi, lo)
 }
 
 /// Packs `HEAD_SET_CONTROL_CURSOR` matching `nvEvoGetHeadSetControlCursorValueC3`:
@@ -428,13 +344,9 @@ pub const fn pack_cursor_control(enable: bool, size_px: u16) -> Option<u32> {
     Some(0x8000_00cf | (size_code << 8))
 }
 
-/// Splits a 64-bit pixel clock in Hz into `(lo_31bit, hi_4bit)` matching `EvoSetRasterParams9`:
-/// - `lo = (freq_hz as u32) & 0x7fff_ffff` (`HEAD_SET_PIXEL_CLOCK_FREQ`)
-/// - `hi = ((freq_hz >> 31) as u32) & 0xf` (`HEAD_SET_PIXEL_CLOCK_FREQ_HI`)
-pub const fn split_pclk_hz(freq_hz: u64) -> (u32, u32) {
-    let lo = (freq_hz as u32) & 0x7fff_ffff;
-    let hi = ((freq_hz >> 31) as u32) & 0xf;
-    (lo, hi)
+/// The 31-bit `HEAD_SET_PIXEL_CLOCK_FREQ` field of a pixel clock in Hz: `(freq_hz as u32) & 0x7fff_ffff`.
+pub const fn pclk_freq_field(freq_hz: u64) -> u32 {
+    (freq_hz as u32) & 0x7fff_ffff
 }
 
 /// Complete single-head modeset descriptor for [`encode_core_modeset`].
@@ -494,7 +406,7 @@ pub struct CoreHeadModeset {
     pub update_flags: u32,
 }
 
-/// Low-level NvDisplay Core Channel (`0xc37d..0xcc7d`) method encoder.
+/// Low-level NvDisplay Core Channel (`0xc57d`) method encoder.
 pub struct CoreEncoder;
 
 impl CoreEncoder {
@@ -533,24 +445,10 @@ impl CoreEncoder {
         pb.push_one(win_usage_bounds_off(window), usage_bounds)
     }
 
-    /// Encodes Core notifier surface address + control:
-    /// - Volta–Ada (`C3`–`C7`): `CORE_SET_CTX_DMA_NOTIFIER` (`0x0208`) + `CORE_SET_NOTIFIER_CTRL` (`0x020c`)
-    /// - Blackwell (`C9`+): `CORE_SET_NOTIFIER_ADDR_HI/LO` (`0x0260`/`0x0264`) + `CORE_SET_NOTIFIER_CTRL` (`0x020c`)
-    pub fn set_notifier(
-        pb: &mut PushBuf<'_>,
-        family: ArchFamily,
-        ctx_dma: u32,
-        addr: u64,
-        aperture: u32,
-        ctrl: u32,
-    ) -> Result<(), PushBufError> {
-        if is_blackwell_disp(family) {
-            let (hi, lo) = pack_c9_surface_addr(addr, false, aperture);
-            pb.push_one(CORE_SET_NOTIFIER_ADDR_HI, hi)?;
-            pb.push_one(CORE_SET_NOTIFIER_ADDR_LO, lo)?;
-        } else {
-            pb.push_one(CORE_SET_CTX_DMA_NOTIFIER, ctx_dma)?;
-        }
+    /// Encodes Core notifier surface + control: `CORE_SET_CTX_DMA_NOTIFIER` (`0x0208`) +
+    /// `CORE_SET_NOTIFIER_CTRL` (`0x020c`).
+    pub fn set_notifier(pb: &mut PushBuf<'_>, ctx_dma: u32, ctrl: u32) -> Result<(), PushBufError> {
+        pb.push_one(CORE_SET_CTX_DMA_NOTIFIER, ctx_dma)?;
         pb.push_one(CORE_SET_NOTIFIER_CTRL, ctrl)
     }
 
@@ -580,131 +478,95 @@ impl CoreEncoder {
     /// Encodes `HEAD_SET_CONTROL_OR` (`head_base + 0x004`).
     pub fn set_head_control_or(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         val: u32,
     ) -> Result<(), PushBufError> {
-        let base = head_base(is_blackwell_disp(family), head);
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_CONTROL_OR, val)
     }
 
     /// Encodes `HEAD_SET_CONTROL` (`head_base + 0x008`).
-    pub fn set_head_control(
-        pb: &mut PushBuf<'_>,
-        family: ArchFamily,
-        head: u32,
-        val: u32,
-    ) -> Result<(), PushBufError> {
-        let base = head_base(is_blackwell_disp(family), head);
+    pub fn set_head_control(pb: &mut PushBuf<'_>, head: u32, val: u32) -> Result<(), PushBufError> {
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_CONTROL, val)
     }
 
     /// Encodes `HEAD_SET_DISPLAY_ID_0` (`head_base + 0x020`).
     pub fn set_head_display_id(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         display_id: u32,
     ) -> Result<(), PushBufError> {
-        let base = head_base(is_blackwell_disp(family), head);
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_DISPLAY_ID_0, display_id)
     }
 
     /// Encodes `HEAD_SET_OUTPUT_SCALER` (`head_base + 0x014`).
     pub fn set_head_output_scaler(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         scaler: u32,
     ) -> Result<(), PushBufError> {
-        let base = head_base(is_blackwell_disp(family), head);
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_OUTPUT_SCALER, scaler)
     }
 
-    /// Encodes `HEAD_SET_PIXEL_CLOCK_FREQ` (`+0x00c`), `PIXEL_CLOCK_CFG` (`+0x01c`),
-    /// `PIXEL_CLOCK_FREQ_MAX` (`+0x028`), and on Blackwell C9+ also
-    /// `PIXEL_CLOCK_FREQ_HI` (`+0x0c0`) and `PIXEL_CLOCK_FREQ_MAX_HI` (`+0x0c4`).
+    /// Encodes `HEAD_SET_PIXEL_CLOCK_FREQ` (`+0x00c`), `PIXEL_CLOCK_CFG` (`+0x01c`) and
+    /// `PIXEL_CLOCK_FREQ_MAX` (`+0x028`).
     pub fn set_head_pixel_clock(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         pclk_hz: u64,
         pclk_max_hz: u64,
         cfg: u32,
     ) -> Result<(), PushBufError> {
-        let is_bw = is_blackwell_disp(family);
-        let base = head_base(is_bw, head);
-        let (freq_lo, freq_hi) = split_pclk_hz(pclk_hz);
-        let (max_lo, max_hi) = split_pclk_hz(pclk_max_hz);
-        pb.push_one(base + HEAD_SET_PIXEL_CLOCK_FREQ, freq_lo)?;
-        if is_bw {
-            pb.push_one(base + HEAD_SET_PIXEL_CLOCK_FREQ_HI, freq_hi)?;
-        }
+        let base = head_base(head);
+        pb.push_one(base + HEAD_SET_PIXEL_CLOCK_FREQ, pclk_freq_field(pclk_hz))?;
         pb.push_one(base + HEAD_SET_PIXEL_CLOCK_CFG, cfg)?;
-        pb.push_one(base + HEAD_SET_PIXEL_CLOCK_FREQ_MAX, max_lo)?;
-        if is_bw {
-            pb.push_one(base + HEAD_SET_PIXEL_CLOCK_FREQ_MAX_HI, max_hi)?;
-        }
-        Ok(())
+        pb.push_one(
+            base + HEAD_SET_PIXEL_CLOCK_FREQ_MAX,
+            pclk_freq_field(pclk_max_hz),
+        )
     }
 
-    /// Encodes a head's cursor surface + storage + control methods:
-    /// - Volta–Ada (`C3`–`C7`): `STORAGE_CURSOR`, `CTX_DMA_CURSOR_0`, `OFFSET_CURSOR_0` (`addr >> 8`), `CONTROL_CURSOR`
-    /// - Blackwell (`C9`+): `STORAGE_CURSOR`, `CURSOR_SURFACE_ADDR_HI/LO` (`+0x170`/`+0x178`), `CONTROL_CURSOR`
-    #[allow(clippy::too_many_arguments)]
+    /// Encodes a head's cursor surface + storage + control methods: `STORAGE_CURSOR`,
+    /// `CTX_DMA_CURSOR_0`, `OFFSET_CURSOR_0` (`addr >> 8`), `CONTROL_CURSOR`.
     pub fn set_head_cursor_image(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         ctx_dma: u32,
         addr: u64,
-        aperture: u32,
         size_px: u16,
         enable: bool,
     ) -> Result<(), PushBufError> {
         let ctrl = pack_cursor_control(enable, size_px).ok_or(PushBufError::InvalidCursorSize)?;
-        let is_bw = is_blackwell_disp(family);
-        let base = head_base(is_bw, head);
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_STORAGE_CURSOR, 0)?;
-        if is_bw {
-            let (hi, lo) = if enable {
-                pack_c9_surface_addr(addr, false, aperture)
-            } else {
-                (0, 0)
-            };
-            pb.push_one(base + HEAD_SET_CURSOR_SURFACE_ADDR_HI, hi)?;
-            pb.push_one(base + HEAD_SET_CURSOR_SURFACE_ADDR_LO, lo)?;
-        } else {
-            pb.push_one(
-                base + HEAD_SET_CTX_DMA_CURSOR_0,
-                if enable { ctx_dma } else { 0 },
-            )?;
-            pb.push_one(
-                base + HEAD_SET_OFFSET_CURSOR_0,
-                if enable { (addr >> 8) as u32 } else { 0 },
-            )?;
-        }
+        pb.push_one(
+            base + HEAD_SET_CTX_DMA_CURSOR_0,
+            if enable { ctx_dma } else { 0 },
+        )?;
+        pb.push_one(
+            base + HEAD_SET_OFFSET_CURSOR_0,
+            if enable { (addr >> 8) as u32 } else { 0 },
+        )?;
         pb.push_one(base + HEAD_SET_CONTROL_CURSOR, ctrl)
     }
 
-    /// Encodes Turing+ (`C57D`–`CC7D`) Core channel per-head DSC enable methods matching
-    /// `EvoSetDscParamsC5` (`nvkms-evo3.c:7312-7398`) and `EvoSetDscParamsC9` (`nvkms-evo4.c:1450-1535`):
+    /// Encodes Turing (`C57D`) Core channel per-head DSC enable methods matching
+    /// `EvoSetDscParamsC5` (`nvkms-evo3.c:7312-7398`):
     /// `HEAD_SET_DSC_CONTROL`, `HEAD_SET_DSC_PPS_CONTROL`, 32 × `HEAD_SET_DSC_PPS_DATA0 + i*4`,
-    /// and `HEAD_SET_DSC_PPS_HEAD`. No-op on pre-Turing (`C37D`) where DSC methods do not exist.
+    /// and `HEAD_SET_DSC_PPS_HEAD`.
     #[allow(clippy::too_many_arguments)]
     pub fn set_head_dsc_enable(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         head: u32,
         dsc_ctrl_val: u32,
         pps_ctrl_val: u32,
         pps_head_val: u32,
         pps_dwords: &[u32; 32],
     ) -> Result<(), PushBufError> {
-        if !is_c5_plus(family) {
-            return Ok(());
-        }
-        let base = head_base(is_blackwell_disp(family), head);
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_DSC_CONTROL, dsc_ctrl_val)?;
         pb.push_one(base + HEAD_SET_DSC_PPS_CONTROL, pps_ctrl_val)?;
         let mut i = 0usize;
@@ -718,18 +580,10 @@ impl CoreEncoder {
         pb.push_one(base + HEAD_SET_DSC_PPS_HEAD, pps_head_val)
     }
 
-    /// Encodes Turing+ (`C57D`–`CC7D`) Core channel per-head DSC disable methods matching
-    /// `EvoSetDscParamsC5`/`C9` (`HEAD_SET_DSC_CONTROL = 0`, `HEAD_SET_DSC_PPS_CONTROL = 0`).
-    /// No-op on pre-Turing (`C37D`).
-    pub fn set_head_dsc_disable(
-        pb: &mut PushBuf<'_>,
-        family: ArchFamily,
-        head: u32,
-    ) -> Result<(), PushBufError> {
-        if !is_c5_plus(family) {
-            return Ok(());
-        }
-        let base = head_base(is_blackwell_disp(family), head);
+    /// Encodes Turing (`C57D`) Core channel per-head DSC disable methods matching
+    /// `EvoSetDscParamsC5` (`HEAD_SET_DSC_CONTROL = 0`, `HEAD_SET_DSC_PPS_CONTROL = 0`).
+    pub fn set_head_dsc_disable(pb: &mut PushBuf<'_>, head: u32) -> Result<(), PushBufError> {
+        let base = head_base(head);
         pb.push_one(base + HEAD_SET_DSC_CONTROL, 0)?;
         pb.push_one(base + HEAD_SET_DSC_PPS_CONTROL, 0)
     }
@@ -738,19 +592,16 @@ impl CoreEncoder {
 /// High-level Core channel modeset encoder.
 ///
 /// Emits SOR assignment, optional primary window ownership + usage bounds,
-/// head Display ID, head control/OR, full raster timings, pixel clock (with
-/// Blackwell C9+ HI methods), output scaler, input/output viewports, optional
+/// head Display ID, head control/OR, full raster timings, pixel clock, output scaler, input/output viewports, optional
 /// interlock flags, and `CORE_UPDATE` (`0x0200`).
 pub fn encode_core_modeset(
     pb: &mut PushBuf<'_>,
-    family: ArchFamily,
     mode: &CoreHeadModeset,
 ) -> Result<(), PushBufError> {
     if mode.interlaced {
         return Err(PushBufError::UnsupportedInterlaced);
     }
-    let is_bw = is_blackwell_disp(family);
-    let base = head_base(is_bw, mode.head);
+    let base = head_base(mode.head);
     let owner_mask = if mode.head < 8 {
         1u8 << (mode.head as u8)
     } else {
@@ -795,9 +646,9 @@ pub fn encode_core_modeset(
     )?;
     pb.push_one(base + HEAD_SET_RASTER_VERT_BLANK2, 0)?;
 
-    // 5. Pixel clock (kHz -> Hz, split 31-bit lo + 4-bit hi on Blackwell C9+)
+    // 5. Pixel clock (kHz -> Hz, 31-bit field)
     let pclk_hz = (mode.pclk_khz as u64).saturating_mul(1000);
-    CoreEncoder::set_head_pixel_clock(pb, family, mode.head, pclk_hz, pclk_hz, 0)?;
+    CoreEncoder::set_head_pixel_clock(pb, mode.head, pclk_hz, pclk_hz, 0)?;
 
     // 6. Output scaler & Viewports (`EvoSetOutputScaler*`, `EvoSetViewport*`)
     pb.push_one(base + HEAD_SET_OUTPUT_SCALER, mode.output_scaler)?;
@@ -829,7 +680,7 @@ pub fn encode_core_modeset(
 }
 
 // ============================================================================
-// Window Channel (`0xc37e..0xcc7e`) method constants, formats & flip encoder
+// Window Channel (`0xc57e`) method constants, formats & flip encoder
 // ============================================================================
 
 /// Window channel commit / latch method (`NVC37E_UPDATE`).
@@ -850,7 +701,7 @@ pub const WIN_SET_OFFSET_ISO_0: u32 = 0x0260;
 pub const WIN_SET_CROPPED_SIZE_IN: u32 = 0x0298;
 /// Window scaled output size (`NVC37E_SET_SIZE_OUT`: `((h & 0x7fff) << 16) | (w & 0x7fff)`).
 pub const WIN_SET_SIZE_OUT: u32 = 0x02a4;
-/// Window flip/present control (`NVC37E_SET_PRESENT_CONTROL` / `NVC67E`/`NVC97E`).
+/// Window flip/present control (`NVC37E_SET_PRESENT_CONTROL`).
 pub const WIN_SET_CONTROL: u32 = 0x0308;
 /// `NVC37E_SET_PRESENT_CONTROL_MIN_PRESENT_INTERVAL` (`bits [3:0]`).
 pub const WIN_PRESENT_CTRL_MIN_INTERVAL_MASK: u32 = 0x0f;
@@ -861,7 +712,7 @@ pub const WIN_PRESENT_CTRL_BEGIN_MODE_NON_TEARING: u32 = 0x0;
 /// `NVC37E_SET_PRESENT_CONTROL_BEGIN_MODE_IMMEDIATE` (`0x1`, tearing flip).
 pub const WIN_PRESENT_CTRL_BEGIN_MODE_IMMEDIATE: u32 = 0x1;
 
-/// Encodes `NVC37E_SET_PRESENT_CONTROL` (`0x0308`, identical across `C37E`–`CA7E`):
+/// Encodes `NVC37E_SET_PRESENT_CONTROL` (`0x0308`):
 /// - `tearing == true`: `BEGIN_MODE_IMMEDIATE` (`1 << 4`) with `MIN_PRESENT_INTERVAL = 0`
 /// - `tearing == false`: `BEGIN_MODE_NON_TEARING` (`0 << 4`) with `MIN_PRESENT_INTERVAL = min_present_interval & 0xf`
 pub const fn pack_win_present_control(tearing: bool, min_present_interval: u8) -> u32 {
@@ -872,10 +723,6 @@ pub const fn pack_win_present_control(tearing: bool, min_present_interval: u8) -
             | ((min_present_interval as u32) & WIN_PRESENT_CTRL_MIN_INTERVAL_MASK)
     }
 }
-/// Blackwell C9+ plane 0 ISO 64-bit address upper 32 bits (`NVC97E_SET_SURFACE_ADDRESS_HI_ISO(0)`).
-pub const WIN_SET_SURFACE_ADDR_HI_ISO_0: u32 = 0x0658;
-/// Blackwell C9+ plane 0 ISO 64-bit address lower 32 bits + flags (`NVC97E_SET_SURFACE_ADDRESS_LO_ISO(0)`).
-pub const WIN_SET_SURFACE_ADDR_LO_ISO_0: u32 = 0x0670;
 
 /// Bit 18 (`0x4_0000`) of `WIN_SET_PARAMS`: `CLAMP_BEFORE_BLEND_ENABLE` (bit 19 is `SWAP_UV`).
 pub const WIN_PARAMS_CLAMP_LIMITED_RANGE: u32 = 0x0004_0000;
@@ -902,17 +749,17 @@ pub const DRM_FORMAT_RGB565: u32 = drm_fourcc(b'R', b'G', b'1', b'6');
 /// - `XBGR8888` -> `0xf9`
 /// - `ABGR8888` -> `0xd5`
 /// - `ABGR2101010` -> `0xd1`
-/// - `XBGR2101010` -> `0xd1` on Turing+ (`is_c5_plus == true`), `0x22` on Volta (`C3`)
+/// - `XBGR2101010` -> `0xd1` (`C5`)
 /// - `ABGR16161616F` -> `0xca`
 /// - `RGB565` -> `0xe8`
-pub const fn drm_fourcc_to_nvdisp_format(fourcc: u32, is_c5_plus: bool) -> Option<u8> {
+pub const fn drm_fourcc_to_nvdisp_format(fourcc: u32) -> Option<u8> {
     match fourcc {
         DRM_FORMAT_XRGB8888 => Some(0xe6),
         DRM_FORMAT_ARGB8888 => Some(0xcf),
         DRM_FORMAT_XBGR8888 => Some(0xf9),
         DRM_FORMAT_ABGR8888 => Some(0xd5),
         DRM_FORMAT_ABGR2101010 => Some(0xd1),
-        DRM_FORMAT_XBGR2101010 => Some(if is_c5_plus { 0xd1 } else { 0x22 }),
+        DRM_FORMAT_XBGR2101010 => Some(0xd1),
         DRM_FORMAT_ABGR16161616F => Some(0xca),
         DRM_FORMAT_RGB565 => Some(0xe8),
         _ => None,
@@ -921,16 +768,10 @@ pub const fn drm_fourcc_to_nvdisp_format(fourcc: u32, is_c5_plus: bool) -> Optio
 
 /// Encodes `WIN_SET_STORAGE` (`0x0228`) matching `EvoFlipC3Common+0x3e1..0x409`:
 /// - Block-linear: `log2_gobs_per_block_y & 0xf`
-/// - Pitch: `0x10` on Volta/Turing (`C3`/`C5`), `0x00` on Ampere+ (`C6`+)
-pub const fn pack_win_storage(
-    family: ArchFamily,
-    block_linear: bool,
-    log2_gobs_per_block_y: u8,
-) -> u32 {
+/// - Pitch: `0x10` (`C5`)
+pub const fn pack_win_storage(block_linear: bool, log2_gobs_per_block_y: u8) -> u32 {
     if block_linear {
         (log2_gobs_per_block_y as u32) & 0xf
-    } else if is_c6_plus(family) {
-        0x00
     } else {
         0x10
     }
@@ -967,13 +808,10 @@ pub struct WindowFlip {
     pub log2_gobs_per_block_y: u8,
     /// Pitch in bytes (for linear) or width in blocks (for block-linear).
     pub pitch_bytes_or_blocks: u32,
-    /// ISO context DMA handle (used on Volta–Ada/Hopper `C3`–`C7`).
+    /// ISO context DMA handle.
     pub ctx_dma_iso: u32,
-    /// Surface byte offset (shifted `>> 8` on `C3`–`C7`) or 64-bit physical/GPU
-    /// base address (on Blackwell `C9`+).
+    /// Surface byte offset (shifted `>> 8`).
     pub surface_addr: u64,
-    /// Blackwell C9+ memory aperture (`C9_ADDR_LO_APERTURE_*`).
-    pub aperture: u32,
     /// Sets bit 18 (`0x4_0000`, `CLAMP_BEFORE_BLEND_ENABLE`) in `WIN_SET_PARAMS` when true.
     pub clamp_limited_range: bool,
     /// Payload written to `WIN_SET_CONTROL` (`0x0308`).
@@ -982,7 +820,7 @@ pub struct WindowFlip {
     pub update_flags: u32,
 }
 
-/// Low-level NvDisplay Window Channel (`0xc37e..0xcc7e`) method encoder.
+/// Low-level NvDisplay Window Channel (`0xc57e`) method encoder.
 pub struct WindowEncoder;
 
 impl WindowEncoder {
@@ -1013,13 +851,12 @@ impl WindowEncoder {
     /// Encodes `WIN_SET_STORAGE` (`0x0228`).
     pub fn set_storage(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         block_linear: bool,
         log2_gobs_per_block_y: u8,
     ) -> Result<(), PushBufError> {
         pb.push_one(
             WIN_SET_STORAGE,
-            pack_win_storage(family, block_linear, log2_gobs_per_block_y),
+            pack_win_storage(block_linear, log2_gobs_per_block_y),
         )
     }
 
@@ -1048,25 +885,15 @@ impl WindowEncoder {
         )
     }
 
-    /// Encodes plane 0 ISO surface address:
-    /// - Volta–Ada (`C3`–`C7`): `WIN_SET_CTX_DMA_ISO_0` (`0x0240`) + `WIN_SET_OFFSET_ISO_0` (`0x0260`, `addr >> 8`)
-    /// - Blackwell (`C9`+): `WIN_SET_SURFACE_ADDR_HI_ISO_0` (`0x0658`) + `WIN_SET_SURFACE_ADDR_LO_ISO_0` (`0x0670`)
+    /// Encodes plane 0 ISO surface address: `WIN_SET_CTX_DMA_ISO_0` (`0x0240`) +
+    /// `WIN_SET_OFFSET_ISO_0` (`0x0260`, `addr >> 8`).
     pub fn set_iso_surface_addr_0(
         pb: &mut PushBuf<'_>,
-        family: ArchFamily,
         ctx_dma: u32,
         addr: u64,
-        block_linear: bool,
-        aperture: u32,
     ) -> Result<(), PushBufError> {
-        if is_blackwell_disp(family) {
-            let (hi, lo) = pack_c9_surface_addr(addr, block_linear, aperture);
-            pb.push_one(WIN_SET_SURFACE_ADDR_HI_ISO_0, hi)?;
-            pb.push_one(WIN_SET_SURFACE_ADDR_LO_ISO_0, lo)
-        } else {
-            pb.push_one(WIN_SET_CTX_DMA_ISO_0, ctx_dma)?;
-            pb.push_one(WIN_SET_OFFSET_ISO_0, (addr >> 8) as u32)
-        }
+        pb.push_one(WIN_SET_CTX_DMA_ISO_0, ctx_dma)?;
+        pb.push_one(WIN_SET_OFFSET_ISO_0, (addr >> 8) as u32)
     }
 
     /// Encodes `WIN_UPDATE` (`0x0200`).
@@ -1077,39 +904,27 @@ impl WindowEncoder {
 
 /// High-level Window channel page-flip encoder.
 ///
-/// Validates and translates `flip.drm_fourcc` for `family`, then emits
+/// Validates and translates `flip.drm_fourcc`, then emits
 /// `WIN_SET_CONTROL`, `WIN_SET_SIZE`, `WIN_SET_CROPPED_SIZE_IN`, `WIN_SET_SIZE_OUT`,
-/// `WIN_SET_STORAGE`, `WIN_SET_PARAMS`, `WIN_SET_PLANAR_STORAGE_0`, the
-/// architecture-appropriate ISO surface address methods (`C3`–`C7` vs Blackwell `C9`+),
-/// and `WIN_UPDATE` (`0x0200`).
-pub fn encode_window_flip(
-    pb: &mut PushBuf<'_>,
-    family: ArchFamily,
-    flip: &WindowFlip,
-) -> Result<(), PushBufError> {
-    let hw_format = drm_fourcc_to_nvdisp_format(flip.drm_fourcc, is_c5_plus(family))
-        .ok_or(PushBufError::UnsupportedFormat)?;
+/// `WIN_SET_STORAGE`, `WIN_SET_PARAMS`, `WIN_SET_PLANAR_STORAGE_0`, the ISO surface
+/// address methods, and `WIN_UPDATE` (`0x0200`).
+pub fn encode_window_flip(pb: &mut PushBuf<'_>, flip: &WindowFlip) -> Result<(), PushBufError> {
+    let hw_format =
+        drm_fourcc_to_nvdisp_format(flip.drm_fourcc).ok_or(PushBufError::UnsupportedFormat)?;
 
     WindowEncoder::set_control(pb, flip.control)?;
     WindowEncoder::set_size(pb, flip.width, flip.height)?;
     WindowEncoder::set_cropped_size_in(pb, flip.cropped_w, flip.cropped_h)?;
     WindowEncoder::set_size_out(pb, flip.out_w, flip.out_h)?;
-    WindowEncoder::set_storage(pb, family, flip.block_linear, flip.log2_gobs_per_block_y)?;
+    WindowEncoder::set_storage(pb, flip.block_linear, flip.log2_gobs_per_block_y)?;
     WindowEncoder::set_params(pb, hw_format, flip.clamp_limited_range)?;
     WindowEncoder::set_planar_storage_0(pb, flip.block_linear, flip.pitch_bytes_or_blocks)?;
-    WindowEncoder::set_iso_surface_addr_0(
-        pb,
-        family,
-        flip.ctx_dma_iso,
-        flip.surface_addr,
-        flip.block_linear,
-        flip.aperture,
-    )?;
+    WindowEncoder::set_iso_surface_addr_0(pb, flip.ctx_dma_iso, flip.surface_addr)?;
     WindowEncoder::update(pb, flip.update_flags)
 }
 
 // ============================================================================
-// WindowImm (`0xc37b..0xcc7b`) DMA pushbuffer helpers
+// WindowImm (`0xc57b`) DMA pushbuffer helpers
 // ============================================================================
 
 /// WindowImm DMA channel commit method (`NVC37B_UPDATE`, `UpdateWindowIMM`).
@@ -1117,7 +932,7 @@ pub const WIN_IMM_UPDATE: u32 = 0x0200;
 /// WindowImm DMA channel output point (`NVC37B_SET_POINT_OUT`, `nvEvoSetImmPointOutC3`).
 pub const WIN_IMM_SET_POINT_OUT: u32 = 0x0208;
 
-/// Encodes a WindowImm (`0xc37b..0xcc7b`) immediate position update + commit into `pb`,
+/// Encodes a WindowImm (`0xc57b`) immediate position update + commit into `pb`,
 /// matching `nvEvoSetImmPointOutC3` (`0x40208`) and `UpdateWindowIMM` (`0x40200`).
 pub fn encode_window_imm_point_out(
     pb: &mut PushBuf<'_>,
@@ -1130,7 +945,7 @@ pub fn encode_window_imm_point_out(
 }
 
 // ============================================================================
-// CursorImm (`0xc37a..0xcc7a`) PIO BAR0 register helpers
+// CursorImm (`0xc57a`) PIO BAR0 register helpers
 // ============================================================================
 
 /// CursorImm PIO `FREE` register offset within the channel's 4 KiB BAR0 user area
@@ -1235,53 +1050,25 @@ mod tests {
     }
 
     #[test]
-    fn drm_fourcc_table_matches_c3_vs_c5_plus() {
+    fn drm_fourcc_table_matches_c5() {
+        assert_eq!(drm_fourcc_to_nvdisp_format(DRM_FORMAT_XRGB8888), Some(0xe6));
+        assert_eq!(drm_fourcc_to_nvdisp_format(DRM_FORMAT_ARGB8888), Some(0xcf));
+        assert_eq!(drm_fourcc_to_nvdisp_format(DRM_FORMAT_XBGR8888), Some(0xf9));
+        assert_eq!(drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR8888), Some(0xd5));
         assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XRGB8888, false),
-            Some(0xe6)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XRGB8888, true),
-            Some(0xe6)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ARGB8888, false),
-            Some(0xcf)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XBGR8888, true),
-            Some(0xf9)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR8888, true),
-            Some(0xd5)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR2101010, false),
+            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR2101010),
             Some(0xd1)
         );
         assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR2101010, true),
-            Some(0xd1)
-        );
-        // Key C3 vs C5+ divergence: XBGR2101010 is 0x22 on Volta C3, 0xd1 on Turing+ C5+!
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XBGR2101010, false),
-            Some(0x22)
-        );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XBGR2101010, true),
+            drm_fourcc_to_nvdisp_format(DRM_FORMAT_XBGR2101010),
             Some(0xd1)
         );
         assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR16161616F, true),
+            drm_fourcc_to_nvdisp_format(DRM_FORMAT_ABGR16161616F),
             Some(0xca)
         );
-        assert_eq!(
-            drm_fourcc_to_nvdisp_format(DRM_FORMAT_RGB565, true),
-            Some(0xe8)
-        );
-        assert_eq!(drm_fourcc_to_nvdisp_format(0xdead_beef, true), None);
+        assert_eq!(drm_fourcc_to_nvdisp_format(DRM_FORMAT_RGB565), Some(0xe8));
+        assert_eq!(drm_fourcc_to_nvdisp_format(0xdead_beef), None);
     }
 
     #[test]

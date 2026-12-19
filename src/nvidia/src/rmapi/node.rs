@@ -4884,11 +4884,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                                             ch.class,
                                             0xc370
                                                 | 0xc570
-                                                | 0xc670
-                                                | 0xc770
-                                                | 0xc970
-                                                | 0xca70
-                                                | 0xcb70
                                         )
                                 });
                             if is_disp_ch {

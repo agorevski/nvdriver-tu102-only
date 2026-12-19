@@ -6618,29 +6618,12 @@ fn is_disp_channel_class(class: u32) -> bool {
         class,
         0xc37d
             | 0xc57d
-            | 0xc67d
-            | 0xc77d
-            | 0xc97d
-            | 0xca7d
-            | 0xcb7d
             | 0xc37e
             | 0xc57e
-            | 0xc67e
-            | 0xc97e
-            | 0xca7e
-            | 0xcb7e
             | 0xc37b
             | 0xc57b
-            | 0xc67b
-            | 0xc97b
-            | 0xca7b
-            | 0xcb7b
             | 0xc37a
             | 0xc57a
-            | 0xc67a
-            | 0xc97a
-            | 0xca7a
-            | 0xcb7a
     )
 }
 
@@ -6650,23 +6633,10 @@ fn is_disp_dma_channel_class(class: u32) -> bool {
         class,
         0xc37d
             | 0xc57d
-            | 0xc67d
-            | 0xc77d
-            | 0xc97d
-            | 0xca7d
-            | 0xcb7d
             | 0xc37e
             | 0xc57e
-            | 0xc67e
-            | 0xc97e
-            | 0xca7e
-            | 0xcb7e
             | 0xc37b
             | 0xc57b
-            | 0xc67b
-            | 0xc97b
-            | 0xca7b
-            | 0xcb7b
     )
 }
 
@@ -7776,7 +7746,7 @@ fn disp_channel_num(node: &Node, client: u32, h_channel: u32) -> Option<u32> {
         .map_or(0, |e| e.instance);
     if matches!(
         cls,
-        0xc370 | 0xc570 | 0xc670 | 0xc770 | 0xc970 | 0xca70 | 0xcb70
+        0xc370 | 0xc570
     ) {
         return Some(0x7f);
     }
@@ -11005,15 +10975,15 @@ unsafe fn gpu_events(
                             .map_or(0, |en| en.instance);
                         let is_win = matches!(
                             m_src.class,
-                            0xc37e | 0xc57e | 0xc67e | 0xc97e | 0xca7e | 0xcb7e
+                            0xc37e | 0xc57e
                         );
                         let is_core = matches!(
                             m_src.class,
-                            0xc37d | 0xc57d | 0xc67d | 0xc77d | 0xc97d | 0xca7d | 0xcb7d
+                            0xc37d | 0xc57d
                         );
                         let is_disp_obj = matches!(
                             m_src.class,
-                            0xc370 | 0xc570 | 0xc670 | 0xc770 | 0xc970 | 0xca70 | 0xcb70
+                            0xc370 | 0xc570
                         );
                         let win_hit =
                             is_win && src_inst < 32 && (awaken_win & (1 << src_inst)) != 0;
@@ -12159,10 +12129,9 @@ pub(crate) fn modeset_gsp_alloc_ctxdma(
         return ST_INVALID_STATE;
     }
     // `NV01_CONTEXT_DMA` (`0x0002`) is 100% host-side in 580.x open-RM (`ctxdmaConstruct_IMPL`);
-    // never forward `0x0002` to 580 GSP-RM (which rejects it on Ada/Blackwell/Ampere firmware).
-    // Recording host-side regardless of `g.disp_instmem_pa` ensures `set_disp_channel_pushbuf`
-    // (`0x2080_0a58`) always resolves `hObjectBuffer` on Blackwell CA (`0xca7d`/`0xca7e`) even
-    // when display instance memory hash binding is unused.
+    // never forward `0x0002` to 580 GSP-RM. Recording host-side regardless of `g.disp_instmem_pa`
+    // ensures `set_disp_channel_pushbuf` (`0x2080_0a58`) always resolves `hObjectBuffer` even when
+    // display instance memory hash binding is unused.
     let _ = (g, h_subdevice);
     if !has_modeset_ctx_capacity(gpu_id, h_client, h_ctxdma) {
         return nv_rs_core::rmapi::status::INSUFFICIENT_RESOURCES.0;

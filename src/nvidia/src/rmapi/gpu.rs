@@ -11185,43 +11185,16 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 && !matches!(
                     object.class,
                     0xc371
-                        | 0xc671
-                        | 0xc771
-                        | 0xc971
-                        | 0xca71
-                        | 0xcb71
                         | 0xc373
                         | 0xc573
-                        | 0xc673
-                        | 0xc773
-                        | 0xc973
-                        | 0xca73
-                        | 0xcb73
                         | 0xc37d
                         | 0xc57d
-                        | 0xc67d
-                        | 0xc77d
-                        | 0xc97d
-                        | 0xca7d
-                        | 0xcb7d
                         | 0xc37e
                         | 0xc57e
-                        | 0xc67e
-                        | 0xc97e
-                        | 0xca7e
-                        | 0xcb7e
                         | 0xc37b
                         | 0xc57b
-                        | 0xc67b
-                        | 0xc97b
-                        | 0xca7b
-                        | 0xcb7b
                         | 0xc37a
                         | 0xc57a
-                        | 0xc67a
-                        | 0xc97a
-                        | 0xca7a
-                        | 0xcb7a
                 );
         if is_gsp_only_class || is_disp_obj_class {
             if let Some(d) = self.classes.ancestor_device(object.client, object.parent) {
@@ -11446,13 +11419,13 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             // NvDisplay `DispSfUser` (`*71`, `kdispGetDisplaySfUserBaseAndSize_v03_00`: BAR0 0x6f0000, 4 KiB)
             // and `DispCapabilities` (`*73`, `kdispGetDisplayCapsBaseAndSize_v03_00`: BAR0 0x640000, 4 KiB).
-            0xc371 | 0xc671 | 0xc771 | 0xc971 | 0xca71 | 0xcb71 => {
+            0xc371 => {
                 if !self.ancestor_allows_display_class(object) {
                     return status::NOT_SUPPORTED;
                 }
                 self.register_window(object, 0x6f_0000, 0x1000, false, false, false)
             }
-            0xc373 | 0xc573 | 0xc673 | 0xc773 | 0xc973 | 0xca73 | 0xcb73 => {
+            0xc373 | 0xc573 => {
                 if !self.ancestor_allows_display_class(object) {
                     return status::NOT_SUPPORTED;
                 }
@@ -11460,9 +11433,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             // NvDisplay Core / Window / WindowImm / CursorImm channels: register BAR0 user-area
             // window (`_nv040100rm`) so kernel/userspace `NvRmMapMemory` maps PUT/GET registers.
-            0xc37d | 0xc57d | 0xc67d | 0xc77d | 0xc97d | 0xca7d | 0xcb7d | 0xc37e | 0xc57e
-            | 0xc67e | 0xc97e | 0xca7e | 0xcb7e | 0xc37b | 0xc57b | 0xc67b | 0xc97b | 0xca7b
-            | 0xcb7b | 0xc37a | 0xc57a | 0xc67a | 0xc97a | 0xca7a | 0xcb7a => {
+            0xc37d | 0xc57d | 0xc37e | 0xc57e | 0xc37b | 0xc57b | 0xc37a | 0xc57a => {
                 let Some(d) = self.classes.ancestor_device(object.client, object.parent) else {
                     return status::NOT_SUPPORTED;
                 };

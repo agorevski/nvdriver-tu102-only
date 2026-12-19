@@ -1561,7 +1561,7 @@ static void kms_init_rm_display_session(struct nv_rs_kms_device *dev)
 	if (st != 0)
 		goto done;
 
-	/* Arch NvDisplay object (e.g. 0xc570/0xc670/0xc770/0xc970/0xca70/0xcb70; 0-byte params). */
+	/* Arch NvDisplay object (0xc570 on TU102; 0-byte params). */
 	if (dev->caps.disp_class != 0) {
 		(void)disp_params;
 		(void)kms_rm_alloc(h_client, NV_KMS_H_DEVICE, NV_KMS_H_NVDISPLAY,
