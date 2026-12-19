@@ -29,6 +29,7 @@ use nv_rs_core::gpu::gsp_sequencer::Command;
 use nv_rs_core::gpu::gsp_xid;
 
 unsafe extern "C" {
+    fn nv_rs_registry_msi_options(global: *mut *const u8, per_device: *mut *const u8) -> u32;
     fn nv_rs_pci_read32_irq(pci: *mut c_void, offset: u64, value: *mut u32) -> i32;
     fn nv_rs_pci_write32_irq(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_pci_write32_unless_suspend_revoked(pci: *mut c_void, offset: u64, value: u32) -> i32;
@@ -78,6 +79,26 @@ unsafe extern "C" {
     fn nv_rs_disable_ecc() -> bool;
     fn nv_rs_rmapi_engine_events_later();
     fn nv_rs_rmapi_lock_is_contended() -> bool;
+}
+
+/// The read-only module parameters `NVreg_RegistryDwords` and `NVreg_RegistryDwordsPerDevice`,
+/// borrowed for the lifetime of the loaded module (empty when unset).
+fn module_registry_dwords() -> (&'static [u8], &'static [u8]) {
+    let mut global = core::ptr::null();
+    let mut per_device = core::ptr::null();
+    // SAFETY: `nv_rs_registry_msi_options` reads read-only module parameters and writes pointers
+    // to static NUL-terminated strings (or NULL) valid while the module is loaded.
+    unsafe { nv_rs_registry_msi_options(&mut global, &mut per_device) };
+    let borrow = |p: *const u8| -> &'static [u8] {
+        if p.is_null() {
+            &[]
+        } else {
+            // SAFETY: a non-null pointer from `nv_rs_registry_msi_options` is a NUL-terminated
+            // module parameter string valid for the lifetime of the loaded module.
+            unsafe { core::ffi::CStr::from_ptr(p.cast()).to_bytes() }
+        }
+    };
+    (borrow(global), borrow(per_device))
 }
 
 /// Thin `RegisterIo` adapter over the PCI IRQ-safe MMIO helpers for core `gsp_boot` routines.
@@ -346,7 +367,13 @@ impl<T> Heap<T> {
     }
 
     pub fn get(&mut self) -> &mut T {
+        // SAFETY: `self.0` is an exclusively owned, non-null, properly aligned `T` allocation.
         unsafe { self.0.as_mut() }
+    }
+
+    pub fn as_ref(&self) -> &T {
+        // SAFETY: `self.0` is an owned, non-null, properly aligned `T` allocation live for `&self`.
+        unsafe { self.0.as_ref() }
     }
 
     pub fn into_raw(self) -> *mut T {
@@ -2448,9 +2475,60 @@ impl Ga10xGsp {
                 0,
             );
         }
-        let mut r = Bytes::zeroed(512)?;
-        let n = fw::write_registry_with_options(r.get(), &reg_opts).map_err(fw_errno)?;
+        let table = self.build_merged_registry(&info, &reg_opts)?;
+        let mut r = Bytes::zeroed(table.as_ref().packed_size())?;
+        let n = fw::write_registry_from_table(r.get(), table.as_ref()).map_err(fw_errno)?;
         self.send(function::SET_REGISTRY, &r.get()[..n])
+    }
+
+    /// The 580 `SET_REGISTRY` table: the automatic boot DWORDs, then this GPU's entries from
+    /// `NVreg_RegistryDwords` / `NVreg_RegistryDwordsPerDevice`; `disable_ecc=1` stays
+    /// authoritative over a user `RMEnableEcc`.
+    #[inline(never)]
+    fn build_merged_registry(
+        &self,
+        info: &PciInfo,
+        boot_opts: &fw::BootRegistryOptions,
+    ) -> Result<Heap<nv_rs_core::gpu::registry_options::MergedDwordTable>, i32> {
+        use nv_rs_core::gpu::registry_options::{MergedDwordTable, PciAddress};
+
+        // SAFETY: `MergedDwordTable` consists solely of integer primitives and byte arrays,
+        // so the all-zero bit pattern is a valid empty table.
+        let mut table = unsafe { Heap::<MergedDwordTable>::zeroed() }.ok_or(ENOMEM)?;
+        fw::populate_boot_registry(table.get(), boot_opts);
+        let (global, per_device) = module_registry_dwords();
+        if !global.is_empty() || !per_device.is_empty() {
+            let device = PciAddress {
+                domain: info.domain,
+                bus: ((info.dev_id >> 8) & 0xff) as u8,
+                slot: ((info.dev_id >> 3) & 0x1f) as u8,
+                function: (info.dev_id & 0x7) as u8,
+            };
+            table.get().apply_user_options(global, per_device, device);
+            if boot_opts.disable_ecc {
+                if let Some(requested) = table.get().enforce_builtin(b"RMEnableEcc\0", 0) {
+                    self.note(
+                        b"GSP registry (580): disable_ecc=1 overrides user RMEnableEcc (requested)\0",
+                        u64::from(requested),
+                        0,
+                        0,
+                        0,
+                    );
+                }
+            }
+            let user_count = table.as_ref().user_entries();
+            let skipped = table.as_ref().skipped();
+            if user_count > 0 || skipped > 0 {
+                self.note(
+                    b"GSP registry (580): user DWORDs merged (forwarded, skipped, total, packed_bytes)\0",
+                    user_count as u64,
+                    skipped as u64,
+                    table.as_ref().len() as u64,
+                    table.as_ref().packed_size() as u64,
+                );
+            }
+        }
+        Ok(table)
     }
 
     /// Allocates and programs a persistent 4 KiB coherent DMA page into `NV_PFB_NISO_FLUSH_SYSMEM_ADDR`

@@ -51,6 +51,7 @@ pub mod nvlink_gsp;
 mod nvlink_gsp_tests;
 pub mod pcie_bif;
 pub mod rc_watchdog;
+pub mod registry_options;
 pub mod rm_ctrl_cache;
 pub mod rom;
 pub mod rom_bit;
