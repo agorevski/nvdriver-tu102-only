@@ -22,7 +22,7 @@ The plan pins its baseline commit and hashes of canonical hardware fixtures and 
 
 ## Implement the deltas
 
-Use chip_interface_delta, driver_profile.py and the source-backed profile/engine extractors to compare known interfaces. Once the plan passes, produce a reviewable Rust contract scaffold:
+Use the source-backed class and engine extractors (`tools/gmc_class_db.py`, `tools/generate_class_db_580.py`) to compare known interfaces. Once the plan passes, produce a reviewable Rust contract scaffold:
 
 ```sh
 python3 tools/generation_integration.py render generation-plan.json > contracts.rs

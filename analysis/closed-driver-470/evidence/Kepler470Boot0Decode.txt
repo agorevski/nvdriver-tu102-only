@@ -1,1 +1,0 @@
-=== functions with the legacy boot0 architecture decode shape === (GhidraScript)  
