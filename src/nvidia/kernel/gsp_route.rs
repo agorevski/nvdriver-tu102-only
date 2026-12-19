@@ -301,6 +301,7 @@ pub(crate) fn take_pre_unmapped_dma(
 const RMCTRL_PRIVILEGED: u32 = 0x4;
 const RMCTRL_NON_PRIVILEGED: u32 = 0x8;
 const RMCTRL_INTERNAL: u32 = 0x80;
+const RMCTRL_ROUTE_TO_PHYSICAL: u32 = 0x40;
 
 /// Synthetic owner token used by kernel-mode RMAPI callers (`nvidia_rs_modeset.ko`).
 pub(crate) use nv_rs_core::rmapi::server::KERNEL_MODESET_OWNER;
@@ -1790,19 +1791,34 @@ fn gsp_vf_voltage_control(cmd: u32) -> bool {
     )
 }
 
+/// The THERMAL/FAN controls (`0x2080_85xx` GET, `0x2080_c5xx` SET: thermal policies, channels,
+/// devices, event temperatures, fan coolers/policies) that the 580.178.04 export table flags
+/// `RMCTRL_FLAGS_ROUTE_TO_PHYSICAL`. Every exported member of both ranges carries that flag, so
+/// on a GSP client stock `rmresControl_Prologue_IMPL` sends them to GSP-RM and returns GSP-RM's
+/// status without running a CPU-RM handler.
+#[inline]
+fn gsp_thermal_fan_control(cmd: u32) -> bool {
+    (cmd & 0xffff_bf00) == 0x2080_8500
+        && nv_rs_core::rmapi::server::control_info(cmd)
+            .is_some_and(|m| m.flags & RMCTRL_ROUTE_TO_PHYSICAL != 0)
+}
+
 /// A GSP-RM `NV_ERR_NOT_SUPPORTED` that is final (no CPU-RM fallback): the hardware PMGR
 /// power policy/monitor controls (except `0x2080_a613`, which can use CPU-RM's recorded
 /// live-power responder), the clock-domain VF offset controls, the V/F-point & voltage
-/// controls, and the clock-lock controls. The pre-GSP answers are GV100-only defaults
-/// (300 W; `INVALID_STATE`; a local NOT_SUPPORTED for `0x2080_e0af`; a local OK for the
-/// 12-byte `0x2080_206f`) and must not replace GSP-RM's status or copyback.
+/// controls, the clock-lock controls, and the THERMAL/FAN controls. The pre-GSP answers are
+/// GV100-only defaults (300 W; `INVALID_STATE`; a local NOT_SUPPORTED for `0x2080_e0af`; a
+/// local OK for the 12-byte `0x2080_206f`; GV100's 87 C slowdown / 90 C shutdown / 83 C max
+/// operating temperatures and a zero-filled fan cooler table) and must not replace GSP-RM's
+/// status or copyback.
 #[inline]
 fn gsp_not_supported_is_final(class: u32, cmd: u32) -> bool {
     ((0x2080_a610..=0x2080_a61f).contains(&cmd) && cmd != 0x2080_a613)
         || (class == 0x2080
             && (gsp_clock_offset_control(cmd)
                 || gsp_clock_lock_control(cmd)
-                || gsp_vf_voltage_control(cmd)))
+                || gsp_vf_voltage_control(cmd)
+                || gsp_thermal_fan_control(cmd)))
 }
 
 /// NVIDIA's kernel-side checks for a control before it goes to GSP-RM. `Err(status)` to answer with.
@@ -17447,6 +17463,32 @@ mod tests {
         assert!(gsp_not_supported_is_final(0x2080, 0x2080_a610));
         assert!(gsp_not_supported_is_final(0x2080, 0x2080_a61f));
         assert!(!gsp_not_supported_is_final(0x2080, 0x2080_a613));
+    }
+
+    #[test]
+    fn thermal_fan_controls_keep_gsp_not_supported() {
+        // Event temperatures, thermal policy info/control, channel status, fan cooler
+        // info/status/control and the SET forms NVML sends (fan speed, thermal policy).
+        for cmd in [
+            0x2080_8546u32,
+            0x2080_852a,
+            0x2080_852c,
+            0x2080_853b,
+            0x2080_852e,
+            0x2080_852f,
+            0x2080_8530,
+            0x2080_c52d,
+            0x2080_c531,
+            0x2080_c535,
+        ] {
+            assert!(gsp_not_supported_is_final(0x2080, cmd), "{cmd:#x}");
+            assert!(!gsp_not_supported_is_final(0x0080, cmd), "{cmd:#x}");
+        }
+        // THERMAL_SYSTEM_EXECUTE_V2 has no ROUTE_TO_PHYSICAL flag; commands the 580 table
+        // does not export in the range are not covered either.
+        assert!(!gsp_not_supported_is_final(0x2080, 0x2080_0513));
+        assert!(!gsp_not_supported_is_final(0x2080, 0x2080_8531));
+        assert!(!gsp_not_supported_is_final(0x2080, 0x2080_8600));
     }
 
     #[test]
