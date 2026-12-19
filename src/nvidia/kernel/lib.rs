@@ -75,10 +75,6 @@ mod modeset_ffi;
 #[allow(dead_code)]
 mod nano_timer;
 #[allow(dead_code)]
-mod native_channel;
-#[allow(dead_code)]
-mod native_program;
-#[allow(dead_code)]
 mod page_tables;
 #[allow(dead_code)]
 mod pci;

@@ -3028,12 +3028,7 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
     ) -> Result<NvStatus, Unavailable> {
         // UVM_UNREGISTER_CHANNEL_PARAMS: 580 { gpuUuid, hClient +0x10, hChannel +0x14 }, 615 { hClient, hChannel }
         // (the UUID was never read); the handler is the same in both (uvm_unregister_channel)
-        let at =
-            if crate::rmapi::abi::current() == crate::rmapi::abi::Abi::Gmc || self.r615_uvm_free {
-                0
-            } else {
-                0x10
-            };
+        let at = if self.r615_uvm_free { 0 } else { 0x10 };
         let (client, object) = (get32(block, at), get32(block, at + 4));
         let Some(index) = self.channels.iter().position(|channel| {
             channel
@@ -4219,12 +4214,8 @@ impl<const R: usize, const C: usize> VaSpace<R, C> {
         command: u32,
         block: &mut [u8],
     ) -> Result<NvStatus, Unavailable> {
-        let r615 = crate::rmapi::abi::current() == crate::rmapi::abi::Abi::Gmc;
         Ok(match command {
-            // 615.71.09: the session/counter/event-queue commands (new layouts) and the residency and dma-buf
-            // commands are not ported; their blocks are routed at the 615 sizes and answered NOT_SUPPORTED
-            0x0a | 0x0c..=0x11 | 0x51..=0x55 if r615 => status::NOT_SUPPORTED,
-            ioctl::UVM_FREE if r615 || self.r615_uvm_free => self.free_615(backend, block)?,
+            ioctl::UVM_FREE if self.r615_uvm_free => self.free_615(backend, block)?,
             ioctl::UVM_PAGEABLE_MEM_ACCESS => {
                 // uvm_va_space_pageable_mem_access_supported (620.73.04 uvm.c:1007: pageable.access_enabled).
                 block[0] = u8::from(self.pageable_access(environment));

@@ -150,7 +150,7 @@ pub(crate) struct Ga10xMem {
     /// RTX 3090's answers.
     pub ce_class_db: bool,
     /// SEC2 is an exposed engine: the static 580 class database of the board has a SEC2 class (AD106M [O]), set
-    /// in `class_list_580_boot`. False on Turing, GB20x and the 615/GMC path (no evidence there).
+    /// in `class_list_580_boot`. False on Turing and GB20x.
     pub sec2_class: bool,
     /// Turing: `NV2080_CTRL_CE_UPDATE_CLASS_DB_PARAMS.stubbedCeMask` (bit i: COPYi has no physical engine), with
     /// the copy engines GSP-RM gave no runlist added.

@@ -17,6 +17,9 @@ pub const ENOENT: i32 = -2;
 pub const ENOMEM: i32 = -12;
 
 const NO_SLOT: u8 = u8::MAX;
+/// `NVreg_ImexChannelCount`'s default (`nv-reg.h`), what `os_imex_channel_count` returns unless the parameter is
+/// changed.
+const IMEX_CHANNEL_COUNT_DEFAULT: u32 = 0x800;
 
 pub const ESC_CARD_INFO: u32 = 0xc8;
 pub const ESC_CHECK_VERSION_STR: u32 = 0xd2;
@@ -635,13 +638,12 @@ impl SystemView for GpuTable {
         // The serving path never assigns `imex_channels` (it stays at the
         // hardwired 0 from `GpuTable::new`), which made the 580-path
         // GET_FEATURES reply report IMEX unavailable. Source the count from
-        // the active profile's `NVreg_ImexChannelCount` default instead --
-        // the same source `imex_channel_count_gmc()` reads on the Gmc path.
-        // A nonzero stored value (test fixtures) still wins.
+        // the `NVreg_ImexChannelCount` default instead. A nonzero stored
+        // value (test fixtures) still wins.
         if self.imex_channels != 0 {
             self.imex_channels
         } else {
-            crate::profile::current().defaults.imex_channel_count
+            IMEX_CHANNEL_COUNT_DEFAULT
         }
     }
     fn cpu_info(&self) -> Option<HostCpuInfo> {

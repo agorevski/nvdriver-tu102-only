@@ -32,12 +32,6 @@ mod gpu;
 #[path = "../../src/nvidia/kernel/instance.rs"]
 #[allow(dead_code)]
 mod instance;
-#[path = "../../src/nvidia/kernel/native_channel.rs"]
-#[allow(dead_code)]
-mod native_channel;
-#[path = "../../src/nvidia/kernel/native_program.rs"]
-#[allow(dead_code)]
-mod native_program;
 #[path = "../../src/nvidia/kernel/page_tables.rs"]
 #[allow(dead_code)]
 mod page_tables;
@@ -259,7 +253,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         rm_devices_test::check(&lease);
         fifo_test::check(&lease, pci);
         fifo_methods_test::check(&lease, pci);
-        fifo_methods_test::check_native(&lease, pci);
+        fifo_methods_test::check_fifo_init_and_reset(&lease, pci);
         // Actual owning GPU operation guard + C MMIO bridge at selected1580.
         fixture_rom_source(1, 0);
         let mut source = nv_rs_core::gpu::rom_source::State::default();

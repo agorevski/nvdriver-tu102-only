@@ -2,8 +2,6 @@ use super::*;
 extern crate std;
 
 use crate::gpu::ga10x_gsp as fw;
-use crate::gpu::gsp_gmc::rm_layout::{ChannelAlloc, CHANNEL_ALLOC_580};
-use crate::profile::{v620_85_02, DriverProfile};
 use std::vec;
 use std::vec::Vec;
 
@@ -13,27 +11,6 @@ fn rd(b: &[u8], off: usize) -> u32 {
 
 fn rd64(b: &[u8], off: usize) -> u64 {
     u64::from_le_bytes(b[off..off + 8].try_into().unwrap())
-}
-
-fn layout_of(profile: &DriverProfile) -> ChannelAlloc {
-    let c = &profile.layout.rm.channel_alloc;
-    ChannelAlloc {
-        bytes: c.bytes as usize,
-        user_end: c.user_end as usize,
-        h_userd_memory: c.h_userd_memory as usize,
-        userd_offset: c.userd_offset as usize,
-        engine_type: c.engine_type as usize,
-        cid: c.cid as usize,
-        sub_device_id: c.sub_device_id as usize,
-        instance_mem: c.instance_mem as usize,
-        userd_mem: c.userd_mem as usize,
-        ramfc_mem: c.ramfc_mem as usize,
-        mthdbuf_mem: c.mthdbuf_mem as usize,
-        h_phys_channel_group: c.h_phys_channel_group as usize,
-        internal_flags: c.internal_flags as usize,
-        error_notifier_mem: c.error_notifier_mem as usize,
-        process_id: c.process_id as usize,
-    }
 }
 
 /// Scrubber-like 8-RPC spec (`CeUtils`, `ce_utils.c:248-404`): uncached channel buffer,
@@ -329,26 +306,19 @@ fn rpc_order_with_and_without_extra() {
     assert_eq!(uvm_order[6], Rpc::Extra);
     assert_eq!(uvm_order[7], Rpc::Copy);
     assert_eq!(uvm_order[8], Rpc::Schedule);
-}
-
-#[test]
-fn channel_params_r580_vs_gmcapi_field_offsets_and_internal_flags() {
     let l580 = CHANNEL_ALLOC_580;
-    let l620 = layout_of(&v620_85_02::PROFILE);
     assert_eq!(l580.bytes, 0x170);
-    assert_eq!(l620.bytes, 0x178);
 
     let mut p580 = vec![0u8; l580.bytes];
-    let mut p620 = vec![0u8; l620.bytes];
     channel_params(&mut p580, &l580, CE, &MEM_580, &UVM_SPEC).unwrap();
-    channel_params(&mut p620, &l620, CE, &MEM_GMC, &UVM_SPEC).unwrap();
 
     let expected_flags = OS04_FLAGS_PRIVILEGED_CHANNEL
         | OS04_FLAGS_USERD_INDEX_PAGE_FIXED
         | ((MEM_GMC.chid % 8) << OS04_FLAGS_USERD_INDEX_VALUE_SHIFT)
         | ((MEM_GMC.chid / 8) << OS04_FLAGS_USERD_INDEX_PAGE_VALUE_SHIFT);
 
-    for (label, p, l, has_tsg_bits) in [("580", &p580, &l580, false), ("620", &p620, &l620, true)] {
+    {
+        let (label, p, l, has_tsg_bits) = ("580", &p580, &l580, false);
         assert_eq!(rd(p, 0x00), UVM_SPEC.handles.error_notifier, "{label}");
         assert_eq!(rd(p, 0x04), 0, "{label} hObjectBuffer cleared");
         assert_eq!(
@@ -417,11 +387,9 @@ fn channel_params_r580_vs_gmcapi_field_offsets_and_internal_flags() {
 }
 
 #[test]
-fn uvm_owned_sets_only_its_internal_flag_on_both_abis() {
-    for (layout, mem) in [
-        (CHANNEL_ALLOC_580, MEM_580),
-        (layout_of(&v620_85_02::PROFILE), MEM_GMC),
-    ] {
+fn uvm_owned_sets_only_its_internal_flag() {
+    {
+        let (layout, mem) = (CHANNEL_ALLOC_580, MEM_580);
         let plain = Spec {
             uvm_owned: false,
             ..UVM_SPEC
@@ -453,7 +421,7 @@ fn userd_sysmem_encoding_and_40bit_reachability() {
     assert!(!userd_sysmem_reachable(1u64 << 40));
     assert!(!userd_sysmem_reachable(!0xfffu64));
 
-    let l = layout_of(&v620_85_02::PROFILE);
+    let l = CHANNEL_ALLOC_580;
     let m_sys = ChannelMemory {
         userd: 0x0000_0001_2345_6000,
         userd_sysmem: true,
@@ -469,7 +437,7 @@ fn userd_sysmem_encoding_and_40bit_reachability() {
 
 #[test]
 fn channel_params_rejects_bad_chid_tsg_ce_and_truncated_buffer() {
-    let l = layout_of(&v620_85_02::PROFILE);
+    let l = CHANNEL_ALLOC_580;
     let mut p = vec![0u8; l.bytes];
 
     // ChID >= 4096

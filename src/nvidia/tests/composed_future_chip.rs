@@ -2,23 +2,19 @@
 //! profile/class list and lifecycle planner. Synthetic only; no hardware I/O.
 use core::num::NonZeroU64;
 use nv_rs_abi::NvStatus;
-use nv_rs_core::{
-    gpu::{
-        bringup::ExecutedStatus,
-        capability_contract::{
-            Activation, Capability, ComponentId, ComponentKind, Contract, InterfaceVersion,
-            Qualification, Requirement,
-        },
-        chip_arch::BootId,
-        class_list_gmc::{chip_db, class_list, Eng, Engines, ReportedEngine},
-        component_manifest::{Candidate, DeviceScope, Error, Firmware, Manifest, Policy},
-        engine_set::{
-            Binding, Bodies, Callback, Class, Construction, Dispatcher, EngineSet, List, Order,
-            Slot,
-        },
-        gv100::load::access::PciAddress,
+use nv_rs_core::gpu::{
+    bringup::ExecutedStatus,
+    capability_contract::{
+        Activation, Capability, ComponentId, ComponentKind, Contract, InterfaceVersion,
+        Qualification, Requirement,
     },
-    profile::ChipClasses,
+    chip_arch::BootId,
+    class_list_gmc::{chip_db, class_list, ChipClasses, Eng, Engines, ReportedEngine},
+    component_manifest::{Candidate, DeviceScope, Error, Firmware, Manifest, Policy},
+    engine_set::{
+        Binding, Bodies, Callback, Class, Construction, Dispatcher, EngineSet, List, Order, Slot,
+    },
+    gv100::load::access::PciAddress,
 };
 const MEM: u32 = 0x00ff_fffe;
 const EXT: u32 = 0x00ff_ffff;

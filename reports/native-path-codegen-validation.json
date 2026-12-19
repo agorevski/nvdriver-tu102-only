@@ -31,10 +31,6 @@
       408
     ],
     [
-      "nv_rs_codegen_audit::native_program::constants",
-      408
-    ],
-    [
       "<nv_rs_core::mmu::engine_cache::EngineCache<22>>::discover::<nv_rs_codegen_audit::gpu::LockedGpuRegisters>",
       376
     ],
@@ -47,15 +43,11 @@
       344
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv_gmc",
-      344
-    ],
-    [
       "nv_rs_codegen_audit::wpr_shadow::audit::gather",
       344
     ],
     [
-      "nv_rs_codegen_audit::ga10x_kchan::build_inner",
+      "nv_rs_codegen_audit::adapter_start::submit_pmu_sync::<dyn nv_rs_codegen_audit::pci::PmuStartupOwner<Context = usize>>",
       328
     ],
     [
@@ -63,19 +55,7 @@
       328
     ],
     [
-      "nv_rs_codegen_audit::adapter_start::submit_pmu_sync::<dyn nv_rs_codegen_audit::pci::PmuStartupOwner<Context = usize>>",
-      328
-    ],
-    [
       "nv_rs_codegen_audit::ga10x_kchan::channel",
-      312
-    ],
-    [
-      "<nv_rs_codegen_audit::device_software::Stored>::construct",
-      312
-    ],
-    [
-      "nv_rs_codegen_audit::native_program::qmd",
       312
     ],
     [
@@ -87,12 +67,36 @@
       296
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::send_gmc_until",
-      296
+      "<nv_rs_codegen_audit::device_software::Stored>::construct",
+      280
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
+      280
+    ],
+    [
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
+      264
+    ],
+    [
+      "nv_rs_core::gpu::firmware_unpack::unpack",
+      232
     ]
   ],
-  "object_sha256": "e604969be2976dea90eb9b2637fe00d285bfa1dbf4425fe13f2d034637a4fce2",
+  "object_sha256": "d139c87e8456dd88c648c887441eaa4266e25ba4127a7ecd2f70d1cce1e06b48",
   "undefined_symbols": [
+    "                 U NV_RS_AUDIT_CONSTANTS",
+    "                 U NV_RS_AUDIT_NATIVE_POPULATE",
+    "                 U NV_RS_AUDIT_PUSHBUFFER",
+    "                 U NV_RS_AUDIT_QMD",
     "                 U __x86_indirect_thunk_r11",
     "                 U __x86_return_thunk",
     "                 U nv_rs_acpi_invalidate_gpu",
@@ -479,7 +483,6 @@
     "NV_RS_AUDIT_SMALL_VM_PREPARE",
     "NV_RS_AUDIT_SMALL_VM_FREEZE",
     "NV_RS_AUDIT_SMALL_VM_CLOSE",
-    "NV_RS_AUDIT_NATIVE_POPULATE",
     "NV_RS_AUDIT_VRAM_PREPARE",
     "NV_RS_AUDIT_VRAM_CLOSE",
     "NV_RS_AUDIT_VRAM_CREATE",
@@ -548,9 +551,6 @@
     "NV_RS_AUDIT_FAULT_PREPARE_DEFAULT",
     "NV_RS_AUDIT_FAULT_CLOSE",
     "NV_RS_AUDIT_FAULT_RETIRE",
-    "NV_RS_AUDIT_QMD",
-    "NV_RS_AUDIT_CONSTANTS",
-    "NV_RS_AUDIT_PUSHBUFFER",
     "NV_RS_AUDIT_GA10X_KCHAN_BUILD",
     "NV_RS_AUDIT_GA10X_KCHAN_RELEASE",
     "NV_RS_AUDIT_GA10X_KCHAN_RELEASE_IDLE",

@@ -723,9 +723,6 @@ unsafe fn try_handle_disp_alloc(nvos21: *mut u8) -> Option<u32> {
     }
 }
 
-/// Bitmask for `NvRsKmsGpuCaps::rm_abi_flags`: active RM interface is GMCAPI/R620+.
-pub const NV_RS_KMS_ABI_FLAG_GMC: u32 = 1 << 0;
-
 /// Per-GPU display & memory-layout capabilities exposed to standalone
 /// `nvidia_rs_modeset.ko` and `nvidia_rs_drm.ko` (matching 580.178.04 DRM/KAPI).
 #[repr(C)]
@@ -833,11 +830,7 @@ pub unsafe extern "C" fn nv_rs_modeset_query_gpu_caps(
             window_channel_class: prof.window_channel_class,
             window_imm_channel_class: prof.window_imm_channel_class,
             cursor_channel_class: prof.cursor_channel_class,
-            rm_abi_flags: if nv_rs_core::rmapi::abi::current() == nv_rs_core::rmapi::abi::Abi::Gmc {
-                NV_RS_KMS_ABI_FLAG_GMC
-            } else {
-                0
-            },
+            rm_abi_flags: 0,
             bar0_phys: bar0,
             bar0_size,
             bar1_phys: bar1,

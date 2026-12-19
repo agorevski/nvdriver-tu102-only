@@ -67,9 +67,7 @@ check:
 	cd $(ROOT) && $(CARGO) clippy --workspace --all-targets -- -D warnings
 	cd $(ROOT) && $(CARGO) test --workspace --lib
 	cd $(ROOT) && python3 tools/generate_hardware.py --check
-	cd $(ROOT) && python3 tools/driver_profile.py generate --check
 	cd $(ROOT) && CARGO="$(CARGO)" NV_RS_VERIFY_GENERATION=1 python3 tests/offline/test_generation_integration.py
-	cd $(ROOT) && python3 tools/gen_uvm_nr_queue_vectors.py --check
 	cd $(ROOT) && python3 tools/gen_uvm_push_vectors.py --check
 	cd $(ROOT) && python3 tools/gen_uvm_prefetch_vectors.py --check
 	cd $(ROOT) && python3 tools/generate_class_db_580.py --check
@@ -134,7 +132,6 @@ check-maintainer:
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_kernel_mc_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_init_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_mc_init_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_native_shader.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_nbsi_prefix_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_acpi_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_acpi_history_oracle.py --check
@@ -185,7 +182,6 @@ check-maintainer:
 .PHONY: test-host-adapters test-vm-adapters
 test-host-adapters:
 	cd $(ROOT) && sh tools/test_file_cleanup.sh
-	cd $(ROOT) && sh tools/test_native_compute.sh
 	cd $(ROOT) && src/nvidia/kernel/run-host-fixtures.sh
 	cd $(ROOT) && tools/test_dma_bridge.sh
 	cd $(ROOT) && tools/test_system_memory_bridge.sh

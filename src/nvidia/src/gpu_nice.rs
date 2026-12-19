@@ -6552,19 +6552,8 @@ mod tests {
             CMD_TSG_SET_INTERLEAVE_LEVEL,
             CMD_CHANNEL_SET_INTERLEAVE_LEVEL,
         ] {
-            crate::profile::set_thread_override(Some(None));
             assert!(interleave_table_requires_nice(cmd), "580 {cmd:#x}");
-
-            crate::profile::set_thread_override(Some(Some(&crate::profile::v615_71_09::PROFILE)));
-            assert!(interleave_table_requires_nice(cmd), "615 {cmd:#x}");
-
-            crate::profile::set_thread_override(Some(Some(&crate::profile::v620_85_02::PROFILE)));
-            assert!(!interleave_table_requires_nice(cmd), "620 {cmd:#x}");
-
-            crate::profile::set_thread_override(Some(Some(&crate::profile::v621_73_03::PROFILE)));
-            assert!(!interleave_table_requires_nice(cmd), "621 {cmd:#x}");
         }
-        crate::profile::set_thread_override(None);
     }
 
     #[test]

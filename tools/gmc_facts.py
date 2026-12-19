@@ -12,7 +12,6 @@ handshake, `GSP_ARGUMENTS_CACHED`, `GspLoadExecHsBinaryParams` and the RM blocks
   4. checks the invariants: the values the GMCAPI code in nvdriver keeps as constants because the procedure is
      written against them (`INVARIANTS`; a change there needs code, not only a new profile).
 
-`tools/driver_profile.py` turns the result into a profile (`src/nvidia/src/profile/v<release>.rs`).
 
 Usage:
     python3 tools/gmc_facts.py --root DIR [--emit]   # invariants check, or all facts and profile values as JSON

@@ -321,10 +321,6 @@ pub fn decode<'a>(
     Ok(())
 }
 
-#[cfg(test)]
-#[path = "nvkv_tests.rs"]
-mod tests;
-
 // ============================================================================
 // NVIDIA 620.73.04 GMCAPI header, NVKV codec, SystemInfo, and StaticConfig
 // ============================================================================

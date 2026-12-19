@@ -198,7 +198,7 @@ pub fn nested_plan(command: u32, bytes: &[u8]) -> Result<(u64, usize), i32> {
                 args.class
             };
             // the active interface's size, as the server's alloc checks it
-            match nv_rs_core::rmapi::abi::parameter_size(class, args.params != 0) {
+            match nv_rs_core::resources::parameter_size(class, args.params != 0) {
                 Ok(length) => (args.params, length as usize),
                 Err(_) => return Ok((0, 0)),
             }

@@ -3149,9 +3149,7 @@ impl DisplayEngineState {
                 Some(NV_OK)
             }
             ctrl::NV0073_CTRL_CMD_SYSTEM_GET_ACTIVE => {
-                let min_len =
-                    crate::rmapi::abi::system_get_active_param_size(crate::rmapi::abi::current())
-                        as usize;
+                let min_len = crate::rmapi::abi::SYSTEM_GET_ACTIVE_PARAM_SIZE as usize;
                 if params.len() < min_len {
                     return Some(NV_ERR_INVALID_ARGUMENT);
                 }
@@ -5418,8 +5416,7 @@ mod tests {
         );
         assert_eq!(u32::from_le_bytes(p[12..16].try_into().unwrap()), 0x04);
 
-        // R620 20-byte struct: under R580 clears trailing `staleSorIndex`; under GMC rejects 16 B
-        // and serves 20 B cleanly.
+        // R620 20-byte struct: under R580 clears trailing `staleSorIndex`.
         let mut p20 = [0xffu8; 20];
         assert_eq!(
             routed.handle_nv0073_ctrl(ctrl::NV0073_CTRL_CMD_SYSTEM_GET_ACTIVE, &mut p20, &mut irqs),
@@ -5427,28 +5424,6 @@ mod tests {
         );
         assert_eq!(u32::from_le_bytes(p20[12..16].try_into().unwrap()), 0x04);
         assert_eq!(u32::from_le_bytes(p20[16..20].try_into().unwrap()), 0);
-
-        crate::rmapi::abi::set_thread_override(Some(crate::rmapi::abi::Abi::Gmc));
-        let mut p16_gmc = [0u8; 16];
-        let mut p20_gmc = [0xffu8; 20];
-        let r16 = routed.handle_nv0073_ctrl(
-            ctrl::NV0073_CTRL_CMD_SYSTEM_GET_ACTIVE,
-            &mut p16_gmc,
-            &mut irqs,
-        );
-        let r20 = routed.handle_nv0073_ctrl(
-            ctrl::NV0073_CTRL_CMD_SYSTEM_GET_ACTIVE,
-            &mut p20_gmc,
-            &mut irqs,
-        );
-        crate::rmapi::abi::set_thread_override(None);
-        assert_eq!(r16, Some(NV_ERR_INVALID_ARGUMENT));
-        assert_eq!(r20, Some(NV_OK));
-        assert_eq!(
-            u32::from_le_bytes(p20_gmc[12..16].try_into().unwrap()),
-            0x04
-        );
-        assert_eq!(u32::from_le_bytes(p20_gmc[16..20].try_into().unwrap()), 0);
     }
 
     #[test]

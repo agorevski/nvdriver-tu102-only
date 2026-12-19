@@ -43,31 +43,6 @@ fn actual_coherent_small_vm_retains_all_backing_until_quiescence() {
         let mut bytes = [0; 256];
         owner.read_buffer(Role::Code, 0, &mut bytes).unwrap();
         assert_eq!(bytes, [0x77; 256]);
-        // Exercise production payload composition through the actual C DMA
-        // adapter, rather than testing disconnected descriptor arrays only.
-        let payload = core::num::NonZeroU32::new(0x123456).unwrap();
-        assert!(matches!(
-            native_program::populate(&mut owner, 0x5678, payload, 8),
-            Err(native_program::Error::Packet(_))
-        ));
-        owner.read_buffer(Role::Code, 0, &mut bytes).unwrap();
-        assert_eq!(bytes, [0x77; 256]);
-        let info = native_program::populate(&mut owner, 0x5678, payload, 0).unwrap();
-        assert_eq!(info.pushbuffer_bytes, 48);
-        assert_eq!(info.initial_gp_put, 1);
-        owner.read_buffer(Role::Code, 0, &mut bytes).unwrap();
-        assert_eq!(&bytes, nv_rs_core::compute::gv100::CODE);
-        let mut args = [0; 16];
-        owner
-            .read_buffer(Role::Constants, 0x160, &mut args)
-            .unwrap();
-        assert_eq!(u64::from_le_bytes(args[..8].try_into().unwrap()), 0x102000);
-        assert_eq!(u32::from_le_bytes(args[8..12].try_into().unwrap()), 0x5678);
-        assert_eq!(u32::from_le_bytes(args[12..].try_into().unwrap()), 64);
-        let mut entry = [0; 8];
-        owner.read_buffer(Role::Gpfifo, 0, &mut entry).unwrap();
-        // Fixed-address oracle independent of the Rust GPFIFO encoder.
-        assert_eq!(u64::from_le_bytes(entry), 0x3100_0010_5000);
         owner.read_buffer(Role::Output, 0, &mut bytes).unwrap();
         assert_eq!(bytes, [0xaa; 256]);
         for role in [
@@ -115,10 +90,6 @@ fn actual_coherent_small_vm_retains_all_backing_until_quiescence() {
             }])
             .unwrap();
         owner.freeze().unwrap();
-        assert_eq!(
-            native_program::populate(&mut owner, 0x5678, payload, 0),
-            Err(native_program::Error::Memory(Error::State))
-        );
         assert_eq!(owner.close(), Err(Error::State));
         assert_eq!(owner.write_buffer(Role::Output, 0, &[0]), Err(Error::State));
         assert_eq!(owner.completion_word(1), Ok(0));
@@ -150,10 +121,6 @@ fn actual_coherent_small_vm_retains_all_backing_until_quiescence() {
         }
         assert_eq!(owner.close(), Err(Error::State)); // Completion never proves quiescence.
         owner.thaw_after_gpu_quiescence().unwrap(); // Never installed in any GPU.
-        assert_eq!(
-            native_program::populate(&mut owner, 0x5678, payload, 0),
-            Err(native_program::Error::Memory(Error::State))
-        ); // A stale completion must not satisfy a new program.
         fixture_fail_context_closes(1);
         assert!(owner.close().is_err());
         assert_eq!(fixture_module_pins(), 1);

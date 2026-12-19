@@ -46,7 +46,18 @@
 //! With these the stock parts are reproduced exactly: PTEs 0x3256000 for stock's usable size, circular buffer,
 //! USERD, runlists, contexts, access map and UVM sum to 0x5e50000 after rounding, the stock reserved heap [O].
 
-use crate::gpu::gsp_gmc::FbRegion;
+/// One `NV2080_CTRL_CMD_FB_GET_FB_REGION_FB_REGION_INFO`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FbRegion {
+    pub base: u64,
+    pub limit: u64,
+    pub reserved: u64,
+    pub performance: u32,
+    pub tag: u32,
+    pub support_compressed: bool,
+    pub support_iso: bool,
+    pub protected: bool,
+}
 
 const MIB: u64 = 1 << 20;
 /// `memmgrGetMaxContextSize_GB202` adds 50 MiB on the default GSP client.

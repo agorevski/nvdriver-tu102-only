@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Offline tests for check_native_shader, check_system_memory_abi,
+"""Offline tests for check_system_memory_abi,
 check_ramin_oracle, check_root_migration_oracle, and generate_abi.
 """
-import contextlib
 import importlib.util
-import io
 import os
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -27,66 +23,6 @@ def _load(name: str, rel: str):
 
 
 class NativeShaderAndAbiToolsTest(unittest.TestCase):
-    def test_native_shader_fallback_elf_parser_detects_tampered_embedded_binary(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            checkpoint = Path("reports/checkpoints/native-hello-baseline-2da2fe783377")
-            for rel in (
-                checkpoint / "reports/native-hello-original-580/validation.json",
-                checkpoint / "target/hardware-hello/native_hello.sm70.cubin",
-                Path("tests/hardware/native_hello.cu"),
-                Path("src/nvidia/src/compute/native_hello_sm70.bin"),
-            ):
-                dst = root / rel
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / rel, dst)
-
-            child_code = f"""
-import importlib.util, io, sys, contextlib
-from pathlib import Path
-from unittest import mock
-
-# Block pyelftools so _FallbackELFFile is guaranteed to execute even when pyelftools is installed.
-sys.modules["elftools"] = None
-sys.modules["elftools.elf"] = None
-sys.modules["elftools.elf.elffile"] = None
-
-spec = importlib.util.spec_from_file_location("check_native_shader", {str(ROOT / "tools/check_native_shader.py")!r})
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
-
-fallback_calls = 0
-orig_cls = mod._FallbackELFFile
-class CountingFallback(orig_cls):
-    def __init__(self, stream):
-        global fallback_calls
-        fallback_calls += 1
-        super().__init__(stream)
-mod._FallbackELFFile = CountingFallback
-
-root = Path({str(root)!r})
-checkpoint = root / {str(checkpoint)!r}
-with mock.patch.object(mod, "ROOT", root), \\
-     mock.patch.object(mod, "BASELINE", checkpoint), \\
-     contextlib.redirect_stdout(io.StringIO()):
-    mod.main()
-    if fallback_calls < 1:
-        raise SystemExit("expected _FallbackELFFile to be invoked when pyelftools is blocked")
-    emb = root / "src/nvidia/src/compute/native_hello_sm70.bin"
-    data = bytearray(emb.read_bytes())
-    data[0] ^= 0xFF
-    emb.write_bytes(bytes(data))
-    try:
-        mod.main()
-    except SystemExit as exc:
-        if "differs from baseline cubin" not in str(exc):
-            raise SystemExit(f"unexpected SystemExit: {{exc}}")
-    else:
-        raise SystemExit("expected SystemExit on tampered embedded binary under -O")
-"""
-            proc = subprocess.run([sys.executable, "-O", "-c", child_code], capture_output=True, text=True)
-            self.assertEqual(proc.returncode, 0, proc.stderr)
-
     def test_system_memory_abi_portable_discovery(self):
         mod = _load("check_system_memory_abi", "tools/check_system_memory_abi.py")
         with tempfile.TemporaryDirectory() as tmp:

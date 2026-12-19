@@ -224,8 +224,8 @@ impl VersionStore {
             let s2 = self.seq.load(Ordering::Relaxed);
             if s1 == s2 {
                 if len == 0 {
-                    // nothing configured: the version of the interface presented (580.178.04 / 615.71.09)
-                    let version = abi::identity(abi::current()).driver_version;
+                    // nothing configured: the version of the interface presented (580.178.04)
+                    let version = abi::IDENTITY_580.driver_version;
                     let mut j = 0usize;
                     while j < version.len() {
                         out[j] = core::hint::black_box(version[j]);
@@ -876,32 +876,14 @@ fn get(params: &[u8], offset: usize) -> u32 {
     crate::le::u32(params, offset)
 }
 
-/// `NVreg_ImexChannelCount`'s default of the active GMCAPI release (`nv-reg.h`; 2048 in 615.71.09), what
-/// `os_imex_channel_count` returns in the stock open-kernel driver unless the parameter is changed.
-pub fn imex_channel_count_gmc() -> u32 {
-    crate::profile::current().defaults.imex_channel_count
-}
-
 /// 0x1f0 `NV0000_CTRL_CMD_SYSTEM_GET_FEATURES` (4 bytes). Bit 0 is always set by the closed 580
 /// handler; bit 3 needs IMEX channels; bit 4 the test-only-code property.
-///
-/// Under 615 the open-kernel `cliresCtrlCmdSystemGetFeatures_IMPL` (client_resource.c) starts from 0
-/// (no SLI bit) and sets bit 3 when `osImexChannelIsSupported()` (always true in the open kernel
-/// interface, os-interface.c) and `osImexChannelCount()` (= `NVreg_ImexChannelCount`, default 2048)
-/// is not 0; the stock reply on the RTX 4090 is 8 [O]. nvidia_rs has no `ImexChannelCount` parameter,
-/// so the default applies.
 pub fn features<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus {
     if params.len() < 4 {
         return status::INVALID_PARAM_STRUCT;
     }
-    let r615 = crate::rmapi::abi::current() == crate::rmapi::abi::Abi::Gmc;
-    let imex = if r615 {
-        imex_channel_count_gmc()
-    } else {
-        system.imex_channel_count()
-    };
-    let mut mask = if r615 { 0 } else { 1 };
-    if imex != 0 {
+    let mut mask = 1;
+    if system.imex_channel_count() != 0 {
         mask |= 8;
     }
     if system.test_only_code() {
@@ -1382,7 +1364,7 @@ pub fn build_version_v2_with_version(
     }
     let mut ver = [0u8; 64];
     let ver_len = store.copy_effective(&mut ver, negotiated);
-    let id = abi::identity(abi::current());
+    let id = &abi::IDENTITY_580;
     put_string(params, 0, &ver[..ver_len]);
     put_string(params, 256, id.version);
     put_string(params, 512, id.branch);
@@ -1470,7 +1452,7 @@ pub fn build_version_with_version(
     }
     writes.driver_version[ver_len] = 0;
     writes.driver_version_len = ver_len;
-    let id = abi::identity(abi::current());
+    let id = &abi::IDENTITY_580;
     let texts = [id.driver_version_z, id.version_z, id.title_z];
     let required = id.title_z.len().max(id.version_z.len()).max(ver_len + 1);
     let mut addresses = [0u64; 3];
@@ -1681,16 +1663,6 @@ pub(crate) mod tests {
         let mut mask = [0u8; 4];
         assert_eq!(features(&ONE, &mut mask), status::OK);
         assert_eq!(mask, [1, 0, 0, 0]);
-    }
-    #[test]
-    fn features_of_the_615_open_kernel_rm() {
-        // stock 615.71.09 on the RTX 4090 answers 8: no SLI bit, IMEX channels at the default count [O]
-        crate::rmapi::abi::set_thread_override(Some(crate::rmapi::abi::Abi::Gmc));
-        let mut mask = [0xa5u8; 4];
-        let st = features(&ONE, &mut mask);
-        crate::rmapi::abi::set_thread_override(None);
-        assert_eq!(st, status::OK);
-        assert_eq!(mask, [8, 0, 0, 0]);
     }
     #[test]
     fn id_flags_of_the_captured_v100() {

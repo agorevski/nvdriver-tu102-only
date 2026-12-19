@@ -868,7 +868,7 @@ pub const fn is_evict_mode(mode: u32) -> bool {
 /// fail safe to the lower mode, with a klog line and a counter).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LazyFallback {
-    /// `uvm_r620_faults` in effect is not 3 (the parameter, or its own prerequisites, `r620_faults::service_mode`):
+    /// `uvm_r620_faults` in effect is not 3 (the parameter, or its own prerequisites):
     /// nothing would service a GPU's fault on a block that has no backing yet.
     FaultsMode(u32),
 }

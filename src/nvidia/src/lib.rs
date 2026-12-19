@@ -22,7 +22,6 @@ mod note;
 
 pub mod backend_generation;
 pub mod channels;
-pub mod compute;
 pub mod controls;
 pub mod events;
 pub mod fifo;
@@ -54,5 +53,3 @@ pub mod system_memory;
 
 pub mod uvm;
 pub mod vgpu_mediator;
-
-pub mod profile;

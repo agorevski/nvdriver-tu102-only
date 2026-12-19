@@ -471,7 +471,6 @@ struct Ga10xGsp {
     fwsec_sb: Hs,
     frts: Hs,
     vbios: *mut u8,
-    gmc: bool,
 }
 
 impl Ga10xGsp {
@@ -480,15 +479,11 @@ impl Ga10xGsp {
             pci: 7usize as *mut c_void, release, fw_family: family, dma: LinuxDma,
             booter_load: old_hs(release, 0), booter_unload: old_hs(release, 1),
             fwsec_sb: unsafe { core::mem::zeroed() }, frts: unsafe { core::mem::zeroed() },
-            vbios: ptr::null_mut(), gmc: false,
+            vbios: ptr::null_mut(),
         }
     }
 
     fn error(&self, _what: &[u8], _a: u64, _b: u64, _c: u64, _d: u64) {}
-    // The GMCAPI (615.71.09) loader is outside this fixture; `gmc` stays false here.
-    fn gsprm_load_gmc(&mut self) -> Result<(), i32> {
-        panic!("GMC GSP-RM load is outside this firmware-request fixture")
-    }
 
     fn tu_falcons(&self) -> bool { fw::uses_tu_falcons(self.fw_family) }
 
@@ -558,14 +553,12 @@ const P196: &str = "nvidia/580.196.07/gsp_ga10x.bin";
 mod attach {
     use core::cell::Cell;
     use super::{c_void, fw, nv_rs_core, DmaError, Family as GspFirmwareChipFamily, Heap,
-                EINVAL, EIO, EOPNOTSUPP, GSP_PAGE};
+                EINVAL, EIO, GSP_PAGE};
 
     const EACCES: i32 = -13;
     const EBUSY: i32 = -16;
     const ENOMEM: i32 = -12;
 
-    thread_local! { static GMC: Cell<bool> = const { Cell::new(false) }; }
-    fn gmc_active() -> bool { GMC.with(Cell::get) }
 
     #[derive(Default)]
     struct Device {
@@ -631,7 +624,7 @@ mod attach {
     pub(crate) struct Ga10xGsp {
         pci: *mut c_void, regs: Regs, dma: LinuxDma, dma_open: bool, bus_master: BootBusMaster,
         fw_family: GspFirmwareChipFamily, sysmem_flush: FlushPage, sysmem_flush_programmed: bool,
-        gmc: bool, launch_reached: bool, suspend_gen: u64,
+        suspend_gen: u64,
     }
     impl Ga10xGsp {
         fn begin_provenance(&mut self) {}
@@ -654,21 +647,7 @@ mod attach {
     struct FiniStatus { dma_closed: bool, pending_hbm_baseline: u32 }
     @ALLOC_STATE@
     @BOOT_FAILURE@
-    @GMC_FAMILY_CHECK@
     @BOOT_ENTRY@
-
-    #[test]
-    fn gmc_profile_refuses_a_non_ad10x_gpu_before_dma_and_bus_master() {
-        GMC.with(|g| g.set(true));
-        let mut dev = Device::default();
-        let failure = boot(alloc_state().unwrap(), (&raw mut dev).cast(), 0).err().unwrap();
-        GMC.with(|g| g.set(false));
-        assert_eq!(failure.error, EOPNOTSUPP);
-        assert_eq!(dev.dma_opens, 0);
-        assert!(dev.bus_master.is_empty());
-        assert!(dev.flush_writes.is_empty());
-        assert!(!failure.dma_leaked && !failure.launch_reached && failure.retained.is_none());
-    }
 
     #[test]
     fn ga100_inherited_wpr2_refuses_attach_before_shared_dma() {
@@ -678,7 +657,7 @@ mod attach {
         assert!(dev.bus_master.is_empty());
         assert!(dev.flush_writes.is_empty());
         assert_eq!(failure.error, EBUSY);
-        assert!(!failure.dma_leaked && !failure.launch_reached && failure.retained.is_none());
+        assert!(!failure.dma_leaked && failure.retained.is_none());
         assert_eq!(failure.pending_hbm, 0);
 
         dev.wpr2_hi = 0xf;
@@ -693,7 +672,6 @@ mod attach {
         let mut dev = Device { bus_master_status: EACCES, ..Device::default() };
         let failure = boot(alloc_state().unwrap(), (&raw mut dev).cast(), 0).err().unwrap();
         assert_eq!(failure.error, EACCES);
-        assert!(!failure.launch_reached);
         assert_eq!(dev.bus_master, [true]);
         assert!(dev.flush_writes.is_empty());
     }
@@ -1012,7 +990,6 @@ def make_harness(source: str, image: str, core: str, pci: str, le: str, firmware
         "@ALLOC_STATE@": extract_item(source, r"^pub\(crate\) fn alloc_state\("),
         "@BOOT_FAILURE@": extract_item(source, r"^pub\(crate\) struct BootFailure\b"),
         "@BOOT_ENTRY@": extract_item(source, r"^pub\(crate\) fn boot\("),
-        "@GMC_FAMILY_CHECK@": extract_item(source, r"^fn gmc_family_check\("),
         "@PCI_STATUS@": extract_item(pci, r"^fn status\("),
         "@BOOT_BUS_MASTER_IMPL@": extract_item(pci, r"^impl BootBusMaster\b"),
         "@NEW_INTO@": extract_item(source, r"^[ \t]*fn new_into\("),

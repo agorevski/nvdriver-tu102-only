@@ -296,9 +296,8 @@ pub const ROUTES: [Route; 45] = [
 
 /// The other commands of stock 580.178.04 `uvm_ioctl.h` (MPS, GPU UUID table, UVM_TOOLS, and legacy
 /// region/session/test ioctls), with their header sizes. `uvm_ioctl` in `uvm.c` routes none of them on
-/// `/dev/nvidia-uvm`; only [`TOOLS_NODE_COMMANDS`] are dispatched under the 580 interface (see [`route_in`]).
-/// The table stays complete because `tools/driver_profile.py` and `tools/diff_uvm_ioctls.py` read it as
-/// the 580 header inventory.
+/// `/dev/nvidia-uvm`; only [`TOOLS_NODE_COMMANDS`] are dispatched under the 580 interface (see [`route_580`]).
+/// The table stays complete because `tools/diff_uvm_ioctls.py` reads it as the 580 header inventory.
 pub const EXT_ROUTES: [Route; 28] = [
     route(0x01, "UVM_RESERVE_VA", 0x18, 0x10, true, false),
     route(0x02, "UVM_RELEASE_VA", 0x18, 0x10, true, false),
@@ -388,25 +387,6 @@ pub fn route_580(command: u32) -> Option<&'static Route> {
     })
 }
 
-/// The route of `command` under the active RM API (see `rmapi::abi`).
-pub fn route_in(abi: crate::rmapi::abi::Abi, command: u32) -> Option<&'static Route> {
-    match abi {
-        crate::rmapi::abi::Abi::R580 => route_580(command),
-        // a GMCAPI release: the profile's routes (blocks that changed, new commands), its removed commands
-        // unknown, everything else as 580.178.04 (`tools/driver_profile.py`, from the release's `uvm_ioctl.h`)
-        crate::rmapi::abi::Abi::Gmc => {
-            let uvm = &crate::profile::current().uvm;
-            if uvm.removed.contains(&command) {
-                return None;
-            }
-            uvm.routes
-                .iter()
-                .find(|route| route.command == command)
-                .or_else(|| route_of(command))
-        }
-    }
-}
-
 /// R615+/R620+ `UVM_UNREGISTER_CHANNEL_PARAMS` (`{ hClient: u32, hChannel: u32, rmStatus: u32 }`, 12 bytes, `gpuUuid` removed).
 pub const UVM_UNREGISTER_CHANNEL_ROUTE_615: Route =
     route(0x1c, "UVM_UNREGISTER_CHANNEL", 0x0c, 0x08, true, false);
@@ -414,22 +394,21 @@ pub const UVM_UNREGISTER_CHANNEL_ROUTE_615: Route =
 /// R615+/R620+ `UVM_FREE_PARAMS` (`{ base: u64, rmStatus: u32 }`, 16 bytes, `length` removed).
 pub const UVM_FREE_ROUTE_615: Route = route(0x22, "UVM_FREE", 0x10, 0x08, true, false);
 
-/// [`route_in`] for the interface the driver presents.
+/// The route of `command` for the interface the driver presents.
 pub fn route_active(command: u32) -> Option<&'static Route> {
-    route_in(crate::rmapi::abi::current(), command)
+    route_580(command)
 }
 
 /// [`route_active`] with per-file R615+/R620+ layout selection latched at open (#849).
 pub fn route_for_file(r615_uvm_free: bool, command: u32) -> Option<&'static Route> {
-    let abi = crate::rmapi::abi::current();
-    if abi == crate::rmapi::abi::Abi::R580 && r615_uvm_free {
+    if r615_uvm_free {
         match command {
             UVM_FREE => return Some(&UVM_FREE_ROUTE_615),
             UVM_UNREGISTER_CHANNEL => return Some(&UVM_UNREGISTER_CHANNEL_ROUTE_615),
             _ => {}
         }
     }
-    route_in(abi, command)
+    route_580(command)
 }
 
 /// Linux error numbers the module returns from the system call itself.
@@ -565,9 +544,6 @@ mod tests {
             ROUTES.len() + TOOLS_NODE_COMMANDS.len() + legacy.len(),
             ROUTES.len() + EXT_ROUTES.len()
         );
-        assert_eq!(
-            route_in(crate::rmapi::abi::Abi::R580, UVM_IS_8_SUPPORTED),
-            None
-        );
+        assert_eq!(route_580(UVM_IS_8_SUPPORTED), None);
     }
 }
