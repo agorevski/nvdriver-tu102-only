@@ -49,15 +49,6 @@ class TestSecurityInvariants(unittest.TestCase):
         self.assertIn("const MAX_MIRRORS_PER_OWNER: usize", route)
         self.assertIn("owned >= MAX_MIRRORS_PER_OWNER", route)
 
-    def test_pillar3_pmgr_i2c_single_lock_ownership(self):
-        pmu = (ROOT / "src/nvidia/kernel/pmu_bringup.rs").read_text(encoding="utf-8")
-        self.assertIn("static PMGR_I2C_LOCK:", pmu)
-        self.assertIn("fn with_pmgr_i2c_lock<R>", pmu)
-        for fn_name in ("fn runtime_ina3221_init", "fn runtime_ina3221_poll"):
-            idx = pmu.index(fn_name)
-            snippet = pmu[idx : idx + 220]
-            self.assertIn("with_pmgr_i2c_lock", snippet, f"{fn_name} must hold PMGR_I2C_LOCK")
-
 
 if __name__ == "__main__":
     unittest.main()

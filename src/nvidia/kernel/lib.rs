@@ -1,8 +1,6 @@
 //! Copied-buffer FFI for the isolated nvidia-rsctl control device.
 #![cfg_attr(not(feature = "host"), no_std)]
-mod acr_bringup;
 mod adapter_start;
-mod bar1_bringup;
 mod bar1_dynamic_hw;
 mod bar2_io;
 #[allow(dead_code)]
@@ -15,8 +13,6 @@ mod clock_store;
 mod codegen_audit;
 #[allow(dead_code)]
 mod device_software;
-#[cfg(not(nv_rs_edu_guest))]
-mod devinit_bringup;
 #[allow(dead_code)]
 mod dma;
 #[allow(dead_code)]
@@ -29,7 +25,6 @@ mod fault_ring;
 mod fault_thread;
 #[allow(dead_code)]
 mod fifo;
-mod fifo_bringup;
 #[allow(dead_code)]
 mod fifo_ids;
 #[allow(dead_code)]
@@ -66,7 +61,6 @@ mod ga10x_scrub;
 mod gpu;
 #[allow(dead_code)]
 mod gpu_registry;
-mod gr_bringup;
 mod gsp_bringup;
 #[cfg(not(nv_rs_edu_guest))]
 mod gsp_route;
@@ -91,14 +85,12 @@ mod nano_timer;
 mod native_channel;
 #[allow(dead_code)]
 mod native_program;
-mod nvdec_bringup;
 #[allow(dead_code)]
 mod page_tables;
 #[allow(dead_code)]
 mod pci;
 #[allow(dead_code)]
 mod pf_software;
-mod pmu_bringup;
 mod protocol;
 #[allow(dead_code)]
 mod registry;

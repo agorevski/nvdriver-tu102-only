@@ -450,8 +450,9 @@ impl<S: PmaStorage> PmaRanges<S> {
         let capacity = self.storage.free_batch().len();
         for batch in pages.chunks(capacity) {
             let ordered = &mut self.storage.free_batch_mut()[..batch.len()];
+            // Element-wise through `black_box` so the copy never becomes a `memcpy` call.
             for (dst, &src) in ordered.iter_mut().zip(batch) {
-                *dst = src;
+                *dst = core::hint::black_box(src);
             }
             if !ordered.is_sorted() {
                 heapsort_by_key(ordered, |&page| page);

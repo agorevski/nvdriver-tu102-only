@@ -1,12 +1,8 @@
 //! Guest-only actual Linux DMA + Rust MMU construction test. No GPU root install.
 #![no_std]
 #![allow(dead_code)]
-#[path = "../../src/nvidia/kernel/acr_bringup.rs"]
-mod acr_bringup;
 #[path = "../../src/nvidia/kernel/adapter_start.rs"]
 mod adapter_start;
-#[path = "../../src/nvidia/kernel/bar1_bringup.rs"]
-mod bar1_bringup;
 #[path = "../../src/nvidia/kernel/bar2_io.rs"]
 mod bar2_io;
 #[path = "../../src/nvidia/kernel/clock.rs"]
@@ -15,8 +11,6 @@ mod clock;
 mod device_software;
 #[path = "../../src/nvidia/kernel/dma.rs"]
 mod dma;
-#[path = "../../src/nvidia/kernel/fifo_bringup.rs"]
-mod fifo_bringup;
 #[path = "../../src/nvidia/kernel/firmware_pack.rs"]
 mod firmware_pack;
 #[path = "../../src/nvidia/kernel/gpu.rs"]
@@ -25,8 +19,6 @@ mod gpu;
 mod gpu_registry;
 #[path = "gpu_registry.rs"]
 mod gpu_registry_test;
-#[path = "../../src/nvidia/kernel/gr_bringup.rs"]
-mod gr_bringup;
 #[path = "../../src/nvidia/kernel/gsp_bringup.rs"]
 mod gsp_bringup;
 #[path = "../../src/nvidia/kernel/hypervisor.rs"]
@@ -43,16 +35,12 @@ mod nano_timer;
 mod nano_timer_test;
 #[path = "../../src/nvidia/kernel/native_program.rs"]
 mod native_program;
-#[path = "../../src/nvidia/kernel/nvdec_bringup.rs"]
-mod nvdec_bringup;
 #[path = "../../src/nvidia/kernel/page_tables.rs"]
 mod page_tables;
 #[path = "../../src/nvidia/kernel/pci.rs"]
 mod pci;
 #[path = "../../src/nvidia/kernel/pf_software.rs"]
 mod pf_software;
-#[path = "../../src/nvidia/kernel/pmu_bringup.rs"]
-mod pmu_bringup;
 #[path = "../../src/nvidia/kernel/protocol.rs"]
 mod protocol;
 #[path = "../../src/nvidia/kernel/registry.rs"]
