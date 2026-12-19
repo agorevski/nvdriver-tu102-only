@@ -66,7 +66,6 @@ int nv_rs_rmapi_node_gpu_reader_by_bdf(u32 domain, u8 bus, u8 slot,
                                        int (*read32)(void *cookie, u64 offset, u32 *value),
                                        void (*release)(void *cookie), void *cookie);
 int nv_rs_rmapi_node_gpu_runtime(struct pci_dev *pdev, struct nv_rs_gpu_owner *owner);
-void nv_rs_rmapi_node_gpu_remove_by_bdf(u32 domain, u8 bus, u8 slot);
 void nv_rs_rmapi_node_gpu_remove(struct pci_dev *pdev);
 void nv_rs_rmapi_unmap_pci_dma(struct nv_rs_pci *pci);
 #ifndef NV_RS_PCI_TEST_EDU

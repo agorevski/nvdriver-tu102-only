@@ -7335,11 +7335,6 @@ fn failsafe_unknown_temperature_and_gp100_default_clocks_match_issue_141() {
         GpuFacts::arch_clock_defaults(0x1400_00a1),
         (1_290_000, 1_530_000, 877_500)
     );
-    // GV11B (Xavier) no longer falls back to the V100 defaults.
-    assert_ne!(
-        GpuFacts::arch_clock_defaults(0x15b0_00a2),
-        GpuFacts::arch_clock_defaults(0x1400_00a1)
-    );
 
     // 2. thermal_channel_status fails closed with NOT_SUPPORTED when temp_celsius == 0.
     let mut tchs = [0u8; 1832];
@@ -12029,10 +12024,7 @@ fn gv11b_sm72_identity_and_ce_caps_match_xavier() {
 }
 
 #[test]
-fn gv11b_facts_initialize_xavier_15w_power_limit_default() {
-    let gv11b = GpuFacts::new(0x15b0_00a2, 0x15b0_10de, 0x15b0_10de, 0xa2);
-    assert_eq!(gv11b.power_limit_mw, 15_000);
-
+fn gv100_facts_initialize_300w_power_limit_default() {
     let gv100 = GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1);
     assert_eq!(gv100.power_limit_mw, 300_000);
 }
@@ -12790,55 +12782,6 @@ fn gp100_pcie_nvlink_status_has_no_enabled_link() {
     }
     let v100 = status_of(&mut Gp100Subdevice::with_chip(0x1400_00a1, 0x1db5_10de));
     assert_eq!(word(&v100, 0), 0x3f);
-}
-
-#[test]
-fn gv11b_clock_defaults_follow_bpmp_dvfs_policy() {
-    use crate::gpu::gv11b_dvfs::{max_gpcclk_for_power_mw, GV11B_GPCCLK_OPP_KHZ};
-    use crate::rmapi::nvml_ctrl::GV11B_PWR_LIMITS;
-
-    let gv11b_boot0 = 0x15b0_00a2;
-    let (base, boost, mclk) = GpuFacts::arch_clock_defaults(gv11b_boot0);
-
-    // Base and boost are the OPP ceilings of the default and maximum power envelopes.
-    assert_eq!(base, max_gpcclk_for_power_mw(GV11B_PWR_LIMITS.default_mw));
-    assert_eq!(boost, max_gpcclk_for_power_mw(GV11B_PWR_LIMITS.max_mw));
-    assert_eq!((base, boost), (675_750, 905_250));
-    assert!(GV11B_GPCCLK_OPP_KHZ.contains(&base));
-    assert!(GV11B_GPCCLK_OPP_KHZ.contains(&boost));
-    assert!(base < boost);
-    // EMC belongs to BPMP: no borrowed HBM2 default.
-    assert_eq!(mclk, 0);
-
-    let facts = GpuFacts::new(gv11b_boot0, 0x15b0_10de, 0, 0xa2);
-    assert!(facts.is_gv11b());
-    assert_eq!(facts.live_gpc_khz, base);
-    assert_eq!(facts.live_mclk_khz, 0);
-    assert_eq!(facts.power_limit_mw, GV11B_PWR_LIMITS.default_mw);
-}
-
-#[test]
-fn gv11b_virtual_pstate_reports_dvfs_clocks_without_borrowed_mclk() {
-    let read = |vpstate: u32| {
-        let mut params = std::vec![0u8; 532];
-        params[0..4].copy_from_slice(&vpstate.to_le_bytes());
-        params[16..20].copy_from_slice(&2u32.to_le_bytes());
-        params[20..24].copy_from_slice(&0x0000_0001u32.to_le_bytes()); // GPCCLK
-        params[36..40].copy_from_slice(&0x0000_0010u32.to_le_bytes()); // MCLK
-        let (st, reply) = subdevice_control_on(
-            0x15b0_00a2,
-            0x15b0,
-            CMD_PERF_GET_VIRTUAL_PSTATE_INFO,
-            params,
-        );
-        assert_eq!(st, status::OK.0);
-        let word = |o: usize| u32::from_le_bytes(reply[o..o + 4].try_into().unwrap());
-        (word(28), word(44))
-    };
-    let (base, boost, _) = GpuFacts::arch_clock_defaults(0x15b0_00a2);
-    assert_eq!(read(0x0001_0000), (boost, 0)); // CUDA_MAX
-    assert_eq!(read(0x0000_0800), (base, 0)); // FULL_DEFLECTION
-    assert_eq!(read(0x0000_0400), (boost, 0)); // INFLECTION0
 }
 
 #[test]

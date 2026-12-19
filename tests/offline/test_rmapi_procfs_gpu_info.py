@@ -60,10 +60,7 @@ static bool pci_is_pcie(struct pci_dev *pdev) { return pdev->pcie; }
 
 struct nv_rs_rmapi_gpu_node {
     bool live;
-    bool is_platform;
     struct pci_dev *pdev;
-    u16 device_id;
-    u32 irq;
     u8 dma_bits;
     u32 gpu_id;
     int minor_index;
