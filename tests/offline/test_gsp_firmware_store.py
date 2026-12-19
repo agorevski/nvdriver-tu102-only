@@ -202,8 +202,7 @@ class FirmwareStoreTests(unittest.TestCase):
         self.assertEqual(self.request(name), (0, 0, 1, 5, 115))
 
     def test_companion_and_other_names_keep_existing_lookup(self):
-        for name in ("nvidia/ad102/gsp/booter_load-580.bin", "nvidia-rs/gv100.bin",
-                     "nvidia/580.178.04/other.bin"):
+        for name in ("nvidia/tu102/gsp/booter_load-580.bin", "nvidia/580.178.04/other.bin"):
             with self.subTest(name=name):
                 self.write(name, b"original")
                 if name.startswith("nvidia/"):
@@ -872,9 +871,11 @@ class FirmwareStoreTests(unittest.TestCase):
 
     def test_initramfs_includes_installed_and_compressed_images(self):
         expected = {"/unrelated"}
-        for relative in ("580.178.04/gsp_ga10x.bin", "580.196.07/gsp_tu10x.bin.xz",
-                         "620.73.04/gsp_ga10x.bin.zst"):
+        for relative in ("580.178.04/gsp_tu10x.bin", "580.196.07/gsp_tu10x.bin.xz",
+                         "620.73.04/gsp_tu10x.bin.zst"):
             expected.add(str(self.write("nvdriver/" + relative, b"image")))
+        # Only the TU102 image goes into the initramfs.
+        self.write("nvdriver/580.178.04/gsp_ga10x.bin", b"not TU102")
         self.write("nvdriver/manifest.json", b"metadata")
         self.write("nvdriver/580.178.04/unrelated.bin", b"not GSP")
         self.write("nvdriver/not-a-release/gsp_ga10x.bin", b"not a release")
@@ -890,9 +891,9 @@ class FirmwareStoreTests(unittest.TestCase):
             ("usr/lib/firmware/nvdriver", 0o1775),
             ("usr/lib/firmware/nvdriver/580.178.04", 0o1777),
             ("usr/lib/firmware", 0o777),
-            ("usr/lib/firmware/nvdriver/580.178.04/gsp_ga10x.bin", 0o666),
+            ("usr/lib/firmware/nvdriver/580.178.04/gsp_tu10x.bin", 0o666),
             ("usr/lib/firmware/nvdriver/580.178.04", "symlink"),
-            ("usr/lib/firmware/nvdriver/580.178.04/gsp_ga10x.bin", "symlink"),
+            ("usr/lib/firmware/nvdriver/580.178.04/gsp_tu10x.bin", "symlink"),
             (str(STORE_LOCK), 0o644),
             (str(STORE_LOCK), "symlink"),
             (str(STORE_LOCK), "missing"),
@@ -920,7 +921,7 @@ class FirmwareStoreTests(unittest.TestCase):
     def test_initramfs_rejects_real_foreign_file_owner(self):
         source = self.archive("580.178.04")
         installer.install_archives([source], self.dest)
-        path = self.firmware / "nvdriver/580.178.04/gsp_ga10x.bin"
+        path = self.firmware / "nvdriver/580.178.04/gsp_tu10x.bin"
         os.chown(path, 1, -1)
         try:
             result = self.initramfs_result()
@@ -941,7 +942,7 @@ read -r signal || exit
 first_fd=$_nvdriver_firmware_lock_fd
 source "$1" || exit
 [[ $_nvdriver_firmware_lock_fd == "$first_fd" ]] || exit 2
-(source "$1" && [[ ${#FILES[@]} == 3 ]]) || exit
+(source "$1" && [[ ${#FILES[@]} == 2 ]]) || exit
 for file in "${FILES[@]:1}"; do
     cp -- "$file" "$2/${file##*/}" || exit
 done
@@ -954,7 +955,7 @@ read -r signal
                                    stderr=subprocess.PIPE, text=True)
         lock_fd = os.open(self.dest / STORE_LOCK, os.O_RDONLY | os.O_NOFOLLOW)
         try:
-            for expected in ("ready 3\n", "copied\n"):
+            for expected in ("ready 2\n", "copied\n"):
                 ready, _, _ = select.select([process.stdout], [], [], 10)
                 self.assertTrue(ready, "initramfs reader did not reach " + expected.strip())
                 self.assertEqual(process.stdout.readline(), expected)
@@ -966,9 +967,9 @@ read -r signal
             _, errors = process.communicate(timeout=10)
             self.assertEqual(process.returncode, 0, errors)
             installer.fcntl.flock(lock_fd, installer.fcntl.LOCK_EX | installer.fcntl.LOCK_NB)
-            for image in installer.GSP_IMAGES:
-                self.assertEqual((copied / image).read_bytes(),
-                                 (source / "files/firmware" / image).read_bytes())
+            self.assertEqual([path.name for path in copied.iterdir()], ["gsp_tu10x.bin"])
+            self.assertEqual((copied / "gsp_tu10x.bin").read_bytes(),
+                             (source / "files/firmware/gsp_tu10x.bin").read_bytes())
         finally:
             if process.poll() is None:
                 process.kill()
@@ -1013,7 +1014,7 @@ read -r signal
                 self.assertNotEqual(self.initramfs_result().returncode, 0)
                 installer.install_archives([first], self.dest)
                 self.assertFalse(marker.exists())
-                self.assertEqual(len(self.initramfs_files()), 5)
+                self.assertEqual(len(self.initramfs_files()), 3)
 
     def test_runtime_reads_complete_image_after_interrupted_set_publication(self):
         version = "580.178.04"
@@ -1110,7 +1111,7 @@ read -r signal
                     if earlier_marker:
                         self.assertEqual(first.stat().st_ino, first_inode)
                     elif failure != "unsafe":
-                        self.assertEqual(len(self.initramfs_files()), 5)
+                        self.assertEqual(len(self.initramfs_files()), 3)
 
     def test_unsafe_publication_marker_rejected_before_replacement(self):
         source = self.archive("580.178.04")
