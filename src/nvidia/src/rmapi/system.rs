@@ -604,6 +604,12 @@ impl SystemView for GpuTable {
     fn nvlink_peer_id(&self, local_gpu: u32, remote_gpu: u32) -> Option<u32> {
         crate::rmapi::gpu::gsp_nvlink_peer_ids(self, local_gpu, remote_gpu).map(|(p, _)| p)
     }
+    /// Every GPU this driver supports (Turing, the only `ArchFamily`) runs GSP-RM.
+    fn is_gsp_rm(&self, gpu_id: u32) -> bool {
+        self.facts(gpu_id).is_some_and(|f| {
+            crate::gpu::chip_arch::ArchFamily::from_boot0_arch(f.arch()[0]).is_some()
+        })
+    }
 }
 
 impl CardInventory for GpuTable {

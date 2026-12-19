@@ -9,6 +9,15 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - **Not tested on silicon:** display, graphics, peer access/NVLink, four-way CUDA.
 - **Hardware work** runs only in disposable VFIO guests (`tools/vm/run_vfio_guest.py`), under the safety rules in `AGENTS.md` §2.
 
+## TU102 NVLink: CE PCE→LCE remap after UPDATE_CURRENT_CONFIG (2026-12-19 UTC, offline only)
+
+- REA `[A]`/`[E]` on stock 580.178.04 `nv-kernel.o_binary` (objdump with relocations, Unicorn of the KernelCE HAL binder `_nv005904rm`, chip `0x25`, GSP client):
+  - `knvlinkUpdateCurrentConfig` (`_nv042101rm`): after `0x20800a78` succeeds it runs `_nv039840rm` for each shim-head KernelCE (`+0x24c`; one on TU102, shimInstance 0). A failed `0x20800a78` skips it. Callers `_nv042078rm` (peer setup) and `_nv042082rm` (KN StateLoad) ignore the status.
+  - `_nv039840rm`: `0x20802a06` CE_UPDATE_CLASS_DB (4 B, slot `+0x130` = `_nv039841rm`; failure → return) → auto-config (`+0x178` = `_nv039740rm`, on by default, regkey `RmCeEnableAutoConfig`) → drop CPU cache of `0x20802a02` (`_nv054207rm`) → `0x20802a0d` (0x9c B: pceLceMap[32], grceConfig[4] `+0x80`, expose `+0x90`, bUpdate `+0x94` = 1, shim `+0x98`; failure → return) → `0x20802a06` again.
+  - `_nv039740rm`: topology = popcount of each attached GPU's `peerLinkMasks`, TU102 has 4 PCEs and 2 GRCEs; matched by `_nv039709rm` in the 3-entry table at `.data+0x11cc0`; GRCE = `0x40000000|lce`, or 0 for 0xf. 2 links → PCE 3,4,4,2, GRCE `0x40000003`,`0x40000002`, expose `0x1f`.
+- Code: `nvlink_gsp.rs` `update_ce_mappings` / `encode_pce_lce_mappings` / `TU102_CE_AUTO_CONFIG`, called from `update_current_config` (topology pass and peer setup); `setup_peer` now ignores the current-config status, as stock does. Tests: 3 fake-GSP tests in `nvlink_gsp_tests.rs`.
+- Not modelled: the GPU-manager cached topology (only matters when no table entry matches) and the stubbed-mask class-DB update on the CPU side. Kernel wiring needed: drop cached `0x20802a02` (stock) and the cached CE caps replies when `0x20802a0d` is issued; not run on hardware.
+
 ## TU102 NVLink on hardware, pair 0000:67:00.0 + 0000:68:00.0 (2026-12-19 UTC): trained, stock-speed P2P
 
 - Pre-flight (AGENTS.md §2): taint 12288 unchanged, no D-state nvidia threads, no process holding `/dev/nvidia*`.
@@ -45,6 +54,13 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - **Final review fixes (re-verified on pair B):** the static BAR1 window is published as a verified extent only when it was probed (`verified_static`, 0 for the heap-above-BAR1 layout); PD0/PD1 leak rather than free when dynamic tables could not be restored; CE caps shaping reads `Ga10xGpu::nvlink_trained` instead of the RM node (no aliasing `&mut Node`); `EnginePool::p2p_mailbox_setup` returns before the RM-node fallback for GPUs it does not own; `delay_us` stops sleeping once the issuer is dead or over budget; failed pairs are remembered per pair (`Slot::tried`), so on the four-card host a GPU that first meets a GPU of the other pair can still pair with its partner; a lost or ended GPU clears its peers' links and CE caps (`mark_suspend_teardown_skipped` included). Final runs: `tu102_nvlink=1` NV2, stress digests as stock, `peer_bench` 48.4 / 96.2 GB/s; `tu102_nvlink=0` CUDA works, `PIX`, no PCIe P2P inside the guest (VM limitation).
 - **Gates on the final tree:** `cargo test -p nv-rs-core` 3381 passed; clippy clean; `make modules` gate passed (largest stack 1016); `validate_all --offline` 71 PASS, only `test_kernel_unit` fails on the pre-existing `rmapi_engine::tests::deactivate_rejects_failed_preempt_write_pri_error_readbacks_and_failed_gr_read` (fails on master too).
 - **Host state at end:** pair B rebound to host `nvidia_rs` by hand (companions to `snd_hda_intel`, `xhci_hcd`, `nvidia-gpu`); all four GPUs on `nvidia_rs`; taint 12288; no D-state threads. The host still runs the installed #1858-based module, not this branch.
+
+### Follow-up (2026-12-19): the three open items
+
+- **CE SHARED:** `0x20802a0d` PCE->LCE mapping update after every `UPDATE_CURRENT_CONFIG` (`nvlink_gsp.rs`); CE replies (`0x20802a02/09/0a`) dropped after every pair attempt. Hardware: `CE_GET_ALL_CAPS` = stock `e3 e3 e6 ea f0`; `peer_bench` 47.05 / 93.4 GB/s = stock.
+- **0x12b:** GV100 native layout `i*gpuCount+j` (`_nv000117rm`). Turing: stock forwards `0x12b` to GSP-RM (GPU+0x543e clear for TU/GA chips, RPC 104), so the GSP-RM branch reproduces the recorded stock TU102 reply `[O]` (pair B, 6 calls, both id orders); `SystemView::is_gsp_rm`.
+- **Untested configs:** pair A (19/1a) trains and matches pair B. Guest suspend/resume: driver suspend/resume and GSP-RM re-boot complete, the pair retrains at the next open; post-resume CUDA blocked by the VFIO guest's virtio-9p (`p9_client_rpc` in `stat()`, sysrq-t), not by the driver. Bare metal: not run (user declined replacing the host driver).
+- Host restored: all four GPUs and companions back on host drivers, taint 12288.
 
 ## TU102 NVLink 2.2 bring-up: offline codecs and sequencer (2026-12-18 UTC)
 

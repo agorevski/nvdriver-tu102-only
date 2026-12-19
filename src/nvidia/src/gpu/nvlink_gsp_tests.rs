@@ -1436,3 +1436,131 @@ fn training_needs_both_ends_in_safe() {
         "no training step was sent"
     );
 }
+
+/// The `CE_UPDATE_PCE_LCE_MAPPINGS_V2` block stock sends a TU102 bridged to one peer over two
+/// links (`.data+0x11cc0` entry 2 through `_nv039740rm` and `_nv039840rm`).
+fn two_link_pce_lce_block() -> [u8; seq::PCE_LCE_MAPPINGS_BYTES] {
+    let mut want = [0u8; seq::PCE_LCE_MAPPINGS_BYTES];
+    for i in 0..32 {
+        le::idx::put_u32(&mut want, 4 * i, 0xf);
+    }
+    for (i, lce) in [3u32, 4, 4, 2].into_iter().enumerate() {
+        le::idx::put_u32(&mut want, 4 * i, lce);
+    }
+    le::idx::put_u32(&mut want, 0x80, 0x4000_0003);
+    le::idx::put_u32(&mut want, 0x84, 0x4000_0002);
+    le::idx::put_u32(&mut want, 0x88, 0xf);
+    le::idx::put_u32(&mut want, 0x8c, 0xf);
+    le::idx::put_u32(&mut want, 0x90, 0x1f);
+    want[0x94] = 1;
+    want
+}
+
+/// Clocks of `UPDATE_CURRENT_CONFIG` and the CE remap that follows it (class DB, PCE-LCE update,
+/// class DB), each at or after `from`.
+fn ce_remap_after(f: &FakeGsp, from: u32) -> [u32; 4] {
+    let cfg = f.ctl_at(cmd::UPDATE_CURRENT_CONFIG, from);
+    let db0 = f.ctl_at(cmd::CE_UPDATE_CLASS_DB, cfg);
+    let map = f.ctl_at(cmd::CE_UPDATE_PCE_LCE_MAPPINGS, db0);
+    let db1 = f.ctl_at(cmd::CE_UPDATE_CLASS_DB, map);
+    [cfg, db0, map, db1]
+}
+
+fn map_bridged_pair(fa: &mut FakeGsp, fb: &mut FakeGsp) -> Result<(u32, u32), NvStatus> {
+    let mut la = links([0xa0, 0xa1], 0x11);
+    let mut lb = links([0xb0, 0xb1], 0x22);
+    let mut a = GpuEnd {
+        inst: 0,
+        pci: pci(0x1a),
+        gsp: fa,
+        links: &mut la,
+    };
+    let mut b = GpuEnd {
+        inst: 1,
+        pci: pci(0x1b),
+        gsp: fb,
+        links: &mut lb,
+    };
+    assert_eq!(
+        seq::bring_up_pair(&mut a, &mut b, NvlinkVersion::V2_2),
+        NvStatus::OK
+    );
+    seq::p2p_map_pair(&mut a, &mut b)
+}
+
+#[test]
+fn two_link_pair_remaps_ces_after_each_current_config() {
+    // `knvlinkUpdateCurrentConfig` (`_nv042101rm`) runs `_nv039840rm` for the shim-head CE after
+    // UPDATE_CURRENT_CONFIG: CE_UPDATE_CLASS_DB, CE_UPDATE_PCE_LCE_MAPPINGS_V2, CE_UPDATE_CLASS_DB.
+    // It runs from the topology pass (A, then B) and from each GPU's peer setup, between
+    // PRE_SETUP and POST_SETUP.
+    let (mut fa, mut fb) = bridged_fakes();
+    assert_eq!(map_bridged_pair(&mut fa, &mut fb), Ok((0, 0)));
+    let want = two_link_pce_lce_block();
+    for f in [&fa, &fb] {
+        let maps: Vec<&Issued> = f.issued(cmd::CE_UPDATE_PCE_LCE_MAPPINGS, 0xff).collect();
+        assert_eq!(maps.len(), 2, "topology pass and peer setup");
+        for m in &maps {
+            assert_eq!(m.bytes[..], want[..], "2-link entry");
+        }
+        assert_eq!(f.count(cmd::CE_UPDATE_CLASS_DB, 0xff), 4);
+        let topo = ce_remap_after(f, 0);
+        assert!(topo.windows(2).all(|w| w[0] < w[1]), "remap order {topo:?}");
+        let pre = f.ctl_at(cmd::PRE_SETUP_NVLINK_PEER, 0);
+        let setup = ce_remap_after(f, pre);
+        let post = f.ctl_at(cmd::POST_SETUP_NVLINK_PEER, 0);
+        assert!(
+            pre < setup[0] && setup.windows(2).all(|w| w[0] < w[1]) && setup[3] < post,
+            "peer setup order {pre} {setup:?} {post}"
+        );
+    }
+    let a_topo = ce_remap_after(&fa, 0);
+    let b_topo = ce_remap_after(&fb, 0);
+    assert!(a_topo[3] < b_topo[0], "A's topology remap before B's");
+    let b_pre = fb.ctl_at(cmd::PRE_SETUP_NVLINK_PEER, 0);
+    let a_post = fa.ctl_at(cmd::POST_SETUP_NVLINK_PEER, 0);
+    assert!(a_post < b_pre, "A's peer setup before B's");
+}
+
+#[test]
+fn ce_remap_failures_stop_where_stock_stops_and_keep_the_mapping() {
+    // `_nv039840rm`: a failed first CE_UPDATE_CLASS_DB sends no map; a failed map skips the second
+    // CE_UPDATE_CLASS_DB. `_nv042101rm` skips the remap when UPDATE_CURRENT_CONFIG fails. Callers
+    // ignore the status, so the pair still maps.
+    let cases = [
+        (cmd::CE_UPDATE_CLASS_DB, 0, 2),
+        (cmd::CE_UPDATE_PCE_LCE_MAPPINGS, 2, 2),
+        (cmd::UPDATE_CURRENT_CONFIG, 0, 0),
+    ];
+    for (fail, maps, dbs) in cases {
+        let (mut fa, mut fb) = bridged_fakes();
+        fa.fail_cmd = Some((fail, u32::MAX));
+        assert_eq!(map_bridged_pair(&mut fa, &mut fb), Ok((0, 0)), "{fail:#x}");
+        assert_eq!(
+            fa.count(cmd::CE_UPDATE_PCE_LCE_MAPPINGS, 0xff),
+            maps,
+            "{fail:#x}: maps sent"
+        );
+        assert_eq!(
+            fa.count(cmd::CE_UPDATE_CLASS_DB, 0xff),
+            dbs,
+            "{fail:#x}: class DB syncs"
+        );
+        assert_eq!(fa.count(cmd::POST_SETUP_NVLINK_PEER, 0xff), 1);
+        assert_eq!(fb.count(cmd::CE_UPDATE_PCE_LCE_MAPPINGS, 0xff), 2);
+    }
+}
+
+#[test]
+fn ce_auto_config_picks_the_tu102_entry_for_the_link_count() {
+    // `_nv039709rm` matches sysmem links, max links per peer, symmetric, switch and peer count;
+    // no match falls back to entry 0.
+    let pick = |mask: u64| {
+        let e = seq::tu102_ce_auto_config(&seq::CeTopology::single_peer(mask));
+        (e.pce_lce, e.grce_lce)
+    };
+    assert_eq!(pick(0), ([0xf, 4, 2, 3], [4, 3]));
+    assert_eq!(pick(0b10), ([0xf, 4, 2, 3], [3, 4]));
+    assert_eq!(pick(0b11), ([3, 4, 4, 2], [3, 2]));
+    assert_eq!(pick(0b111), pick(0), "no entry: entry 0");
+}

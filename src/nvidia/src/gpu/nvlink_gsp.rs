@@ -51,6 +51,14 @@ pub mod cmd {
     pub const SYNC_LINK_MASKS: u32 = 0x2080_3039;
     pub const ENABLE_LINKS: u32 = 0x2080_303a;
     pub const PROCESS_INIT_DISABLED: u32 = 0x2080_303b;
+    /// `NV2080_CTRL_CMD_CE_UPDATE_CLASS_DB` (`stubbedCeMask` u32 out), sent by
+    /// `kceUpdateClassDB` (`_nv039841rm`) around the PCE-LCE update.
+    pub const CE_UPDATE_CLASS_DB: u32 = 0x2080_2a06;
+    /// `NV2080_CTRL_CMD_CE_UPDATE_PCE_LCE_MAPPINGS_V2`, sent by `_nv039840rm`.
+    pub const CE_UPDATE_PCE_LCE_MAPPINGS: u32 = 0x2080_2a0d;
+    /// `NV2080_CTRL_CMD_CE_GET_CE_PCE_MASK`: stock drops its CPU-side cached reply of this control
+    /// (`_nv054207rm(gpuInstance, 0x20802a02)`) right before it sends the PCE-LCE update.
+    pub const CE_GET_CE_PCE_MASK: u32 = 0x2080_2a02;
 }
 
 /// Most NVLink links one GPU can have (Blackwell's 18 is the largest).
@@ -1174,8 +1182,8 @@ fn issue_checked(g: &mut GpuEnd<'_>, cmd: u32, p: &mut [u8]) -> Result<(), NvSta
 
 /// Programs the NVLink peer mapping for a trained pair, in stock order
 /// (`kbusCreateP2PMappingForNvlink_GP100` and `knvlinkSetupPeerMapping_GP100`): `USE_NVLINK_PEER`
-/// on each GPU for its own peer ID, then per GPU pre-setup, current config and post-setup.
-/// Returns the peer ID of each side. A pair with no connecting link is `NOT_SUPPORTED`.
+/// on each GPU for its own peer ID, then per GPU pre-setup, current config (with the CE remap)
+/// and post-setup. Returns the peer ID of each side. A pair with no connecting link is `NOT_SUPPORTED`.
 pub fn p2p_map_pair(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>) -> Result<(u32, u32), NvStatus> {
     let ma = peer_link_mask(a.links, &b.pci);
     let mb = peer_link_mask(b.links, &a.pci);
@@ -1195,11 +1203,14 @@ fn enable_peer(g: &mut GpuEnd<'_>, id: u32) -> Result<(), NvStatus> {
     issue_checked(g, cmd::ENABLE_NVLINK_PEER, &mut p)
 }
 
+/// `knvlinkSetupPeerMapping_GP100` (`_nv042078rm`) for one GPU: pre-setup, current config, then
+/// post-setup. Stock ignores the status of `knvlinkUpdateCurrentConfig` here, so a failed
+/// `UPDATE_CURRENT_CONFIG` or CE remap does not stop the mapping.
 fn setup_peer(g: &mut GpuEnd<'_>, id: u32, mask: u64) -> Result<(), NvStatus> {
     let mut pre = [0u8; 0x18];
     ok(encode_pre_setup_peer(&mut pre, id, mask))?;
     issue_checked(g, cmd::PRE_SETUP_NVLINK_PEER, &mut pre)?;
-    ok(update_current_config(g.gsp, g.links))?;
+    let _ = update_current_config(g.gsp, g.links, mask);
     let mut post = [0u8; 4];
     ok(encode_post_setup_peer(&mut post, id))?;
     issue_checked(g, cmd::POST_SETUP_NVLINK_PEER, &mut post)
@@ -1208,8 +1219,14 @@ fn setup_peer(g: &mut GpuEnd<'_>, id: u32, mask: u64) -> Result<(), NvStatus> {
 /// `knvlinkUpdateCurrentConfig` (`_nv042101rm`): `FilterBridgeLinks_TU102` re-sends
 /// `SYNC_LINK_MASKS_AND_VBIOS_INFO` with the connected and bridged masks taken from the
 /// rx-detected links and bridge-sensable = discovered (its status is ignored, as in stock), then
-/// `UPDATE_CURRENT_CONFIG`, whose status is returned.
-fn update_current_config(gsp: &mut dyn GspNvlinkIssuer, links: &mut [LinkCtl]) -> NvStatus {
+/// `UPDATE_CURRENT_CONFIG`. A failed `UPDATE_CURRENT_CONFIG` returns its status and skips the CE
+/// remap; otherwise the shim-head copy engine's PCE-LCE update ([`update_ce_mappings`]) runs for
+/// a GPU whose links to its one peer are `peer_link_mask`, and its status is returned.
+fn update_current_config(
+    gsp: &mut dyn GspNvlinkIssuer,
+    links: &mut [LinkCtl],
+    peer_link_mask: u64,
+) -> NvStatus {
     let discovered = links.iter().fold(0u64, |m, l| {
         if l.discovered && l.link_id < 64 {
             m | (1u64 << l.link_id)
@@ -1220,7 +1237,185 @@ fn update_current_config(gsp: &mut dyn GspNvlinkIssuer, links: &mut [LinkCtl]) -
     let _ = sync_masks(gsp, links, bridge_sync_input(links, discovered));
     let mut cfg = [0u8; 1];
     encode_update_current_config(&mut cfg);
-    gsp.issue(cmd::UPDATE_CURRENT_CONFIG, &mut cfg)
+    let st = gsp.issue(cmd::UPDATE_CURRENT_CONFIG, &mut cfg);
+    if st != NvStatus::OK {
+        return st;
+    }
+    update_ce_mappings(gsp, CeTopology::single_peer(peer_link_mask))
+}
+
+/// `NV2080_CTRL_CE_UPDATE_PCE_LCE_MAPPINGS_V2_PARAMS` size: `pceLceMap[32]`, `grceConfig[4]` at
+/// `+0x80`, `exposeCeMask` at `+0x90`, `bUpdateNvlinkPceLce` at `+0x94`, `shimInstance` at `+0x98`.
+pub const PCE_LCE_MAPPINGS_BYTES: usize = 0x9c;
+/// `NV2080_CTRL_CE_UPDATE_CLASS_DB_PARAMS` size (`stubbedCeMask`).
+pub const CE_CLASS_DB_BYTES: usize = 4;
+/// TU102 PCE and GRCE counts (`kceGetPce`/`GrceCount` HAL slots `+0x1a8` = `_nv039761rm` and
+/// `+0x1a0` = `_nv039720rm`).
+pub const TU102_PCES: usize = 4;
+pub const TU102_GRCES: usize = 2;
+const PCE_LCE_SLOTS: usize = 32;
+const GRCE_SLOTS: usize = 4;
+/// The "no LCE" value of a PCE or GRCE slot.
+const NO_LCE: u32 = 0xf;
+/// `grceConfig` bit 30: the GRCE shares the LCE in bits 3:0 (`_nv039740rm`).
+const GRCE_SHARED: u32 = 1 << 30;
+
+/// The NVLink topology one GPU's CE auto-config matches (`NVLINK_TOPOLOGY_PARAMS` as
+/// `_nv039740rm` fills it): links to system memory, the most links to one peer, the peer count,
+/// whether every peer has that many links, and whether the GPU sits behind an NVSwitch.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CeTopology {
+    pub sysmem_links: u32,
+    pub max_links_per_peer: u32,
+    pub num_peers: u32,
+    pub symmetric: bool,
+    pub switch: bool,
+}
+
+impl CeTopology {
+    /// A TU102 whose only NVLink peer is reached over `peer_link_mask`. Stock counts every attached
+    /// GPU with a nonzero `popcount(peerLinkMasks[inst])` (`_nv041988rm`); a pair has at most
+    /// one. `bSymmetric` starts true and the first peer keeps it. TU102 has no NVLink to system
+    /// memory or to an NVSwitch, so those stay 0.
+    pub fn single_peer(peer_link_mask: u64) -> Self {
+        let links = peer_link_mask.count_ones();
+        Self {
+            sysmem_links: 0,
+            max_links_per_peer: links,
+            num_peers: u32::from(links != 0),
+            symmetric: true,
+            switch: false,
+        }
+    }
+}
+
+/// One entry of the TU102 CE auto-config table (`.data+0x11cc0`, stride `0xd4`, used by
+/// `_nv039740rm`): topology, the first [`TU102_PCES`] PCE-to-LCE values, the first
+/// [`TU102_GRCES`] GRCE shared LCEs (`0xf` = not shared) and `exposeCeMask`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Tu102CeAutoConfig {
+    pub topo: CeTopology,
+    pub pce_lce: [u32; TU102_PCES],
+    pub grce_lce: [u32; TU102_GRCES],
+    pub expose_ce_mask: u32,
+}
+
+const fn tu102_entry(
+    max_links_per_peer: u32,
+    num_peers: u32,
+    pce_lce: [u32; TU102_PCES],
+    grce_lce: [u32; TU102_GRCES],
+) -> Tu102CeAutoConfig {
+    Tu102CeAutoConfig {
+        topo: CeTopology {
+            sysmem_links: 0,
+            max_links_per_peer,
+            num_peers,
+            symmetric: true,
+            switch: false,
+        },
+        pce_lce,
+        grce_lce,
+        expose_ce_mask: 0x1f,
+    }
+}
+
+/// The three TU102 entries, read from the stock 580.178.04 `.data+0x11cc0` (no relocations in
+/// the range): no NVLink, one peer over one link, one peer over two links.
+pub const TU102_CE_AUTO_CONFIG: [Tu102CeAutoConfig; 3] = [
+    tu102_entry(0, 0, [0xf, 4, 2, 3], [4, 3]),
+    tu102_entry(1, 1, [0xf, 4, 2, 3], [3, 4]),
+    tu102_entry(2, 1, [3, 4, 4, 2], [3, 2]),
+];
+
+impl Tu102CeAutoConfig {
+    /// The table match of `_nv039709rm`: sysmem links, max links per peer, symmetric and switch
+    /// equal, and the peer count equal unless the GPU is behind a switch.
+    fn matches(&self, t: &CeTopology) -> bool {
+        let e = &self.topo;
+        e.sysmem_links == t.sysmem_links
+            && e.max_links_per_peer == t.max_links_per_peer
+            && e.symmetric == t.symmetric
+            && e.switch == t.switch
+            && (e.num_peers == t.num_peers || t.switch)
+    }
+}
+
+/// The TU102 table entry for `topo` (`_nv039740rm` through `kceGetAutoConfigTableEntry`,
+/// `_nv039743rm`): the first matching entry, else entry 0.
+///
+/// Stock also matches the topology cached per GPU in the GPU manager (`_nv031451rm`) and keeps
+/// the cached entry when it exposes a CE the current one does not. Every TU102 entry exposes
+/// `0x1f`, so that only changes the answer when the current topology matches no entry, which a
+/// TU102 pair (at most two links to one peer) never produces. The cache is not modelled.
+pub fn tu102_ce_auto_config(topo: &CeTopology) -> &'static Tu102CeAutoConfig {
+    TU102_CE_AUTO_CONFIG
+        .iter()
+        .find(|e| e.matches(topo))
+        .unwrap_or(&TU102_CE_AUTO_CONFIG[0])
+}
+
+/// Encodes `CE_UPDATE_PCE_LCE_MAPPINGS_V2` as `_nv039840rm` builds it for an auto-config entry:
+/// every PCE and GRCE slot starts at `0xf`; the TU102 PCEs take the entry's LCEs; each TU102 GRCE
+/// is `SHARED | lce`, or 0 when the entry has no shared LCE; then `exposeCeMask`,
+/// `bUpdateNvlinkPceLce = 1` and `shimInstance` (0 on TU102: `_nv039836rm`, which sets it, is not
+/// bound for TU102, so the constructor's 0 stays).
+pub fn encode_pce_lce_mappings(p: &mut [u8], cfg: &Tu102CeAutoConfig, shim: u32) -> NvStatus {
+    let st = sized_zeroed(p, PCE_LCE_MAPPINGS_BYTES);
+    if st != NvStatus::OK {
+        return st;
+    }
+    for i in 0..PCE_LCE_SLOTS {
+        let lce = cfg.pce_lce.get(i).copied().unwrap_or(NO_LCE);
+        le::idx::put_u32(p, 4 * i, lce);
+    }
+    for i in 0..GRCE_SLOTS {
+        let v = match cfg.grce_lce.get(i) {
+            Some(&NO_LCE) => 0,
+            Some(&lce) => GRCE_SHARED | (lce & 0xf),
+            None => NO_LCE,
+        };
+        le::idx::put_u32(p, 0x80 + 4 * i, v);
+    }
+    le::idx::put_u32(p, 0x90, cfg.expose_ce_mask);
+    p[0x94] = 1;
+    le::idx::put_u32(p, 0x98, shim);
+    NvStatus::OK
+}
+
+/// `kceUpdateClassDB` on a GSP client (`_nv039841rm`): `CE_UPDATE_CLASS_DB`, whose
+/// `stubbedCeMask` stock applies to its own class database (CPU-side, not modelled here).
+fn update_ce_class_db(gsp: &mut dyn GspNvlinkIssuer) -> NvStatus {
+    let mut p = [0u8; CE_CLASS_DB_BYTES];
+    gsp.issue(cmd::CE_UPDATE_CLASS_DB, &mut p)
+}
+
+/// `kceTopLevelPceLceMappingsUpdate` (`_nv039840rm`) for the TU102 shim-head copy engine, with
+/// auto-config on (the `RmCeEnableAutoConfig` default):
+///
+/// 1. `CE_UPDATE_CLASS_DB`; a failure returns its status and sends nothing else.
+/// 2. The auto-config entry for `topo` ([`tu102_ce_auto_config`]).
+/// 3. (Stock drops its cached `CE_GET_CE_PCE_MASK` reply here; the issuer's cache is the
+///    caller's.)
+/// 4. `CE_UPDATE_PCE_LCE_MAPPINGS_V2`; a failure returns its status and skips step 5.
+/// 5. `CE_UPDATE_CLASS_DB` again, whose status is returned.
+pub fn update_ce_mappings(gsp: &mut dyn GspNvlinkIssuer, topo: CeTopology) -> NvStatus {
+    let st = update_ce_class_db(gsp);
+    if st != NvStatus::OK {
+        return st;
+    }
+    let cfg = tu102_ce_auto_config(&topo);
+    // 0x9c bytes: through the issuer's storage, as a zeroed stack block this size lowers to memset.
+    let st = gsp.issue_block(
+        cmd::CE_UPDATE_PCE_LCE_MAPPINGS,
+        PCE_LCE_MAPPINGS_BYTES,
+        &mut |p: &mut [u8]| encode_pce_lce_mappings(p, cfg, 0),
+        &mut |_p: &[u8]| {},
+    );
+    if st != NvStatus::OK {
+        return st;
+    }
+    update_ce_class_db(gsp)
 }
 
 /// One trained connection: (GPU index in device order, link index) of end 0 and end 1. Bytes,
@@ -1783,8 +1978,8 @@ pub fn run_pair_pass(
 ///    was not reported yet, `UPDATE_PEER_LINK_MASK` and `ENABLE_LINKS_POST_TOPOLOGY(BIT(R))` on
 ///    GPU 1. A peer mask equal to the last one sent and a link GSP already reports initialized
 ///    are not sent again.
-/// 3. `knvlinkUpdateCurrentConfig` on GPU 0, then on GPU 1 when a peer link was activated
-///    (statuses ignored, as stock does).
+/// 3. `knvlinkUpdateCurrentConfig` (with its CE remap, [`update_ce_mappings`]) on GPU 0, then on
+///    GPU 1 when a peer link was activated (statuses ignored, as stock does).
 ///
 /// Any failed control in steps 1 and 2 returns its status.
 fn activate_connections(ends: &mut [View<'_>; 2]) -> NvStatus {
@@ -1841,10 +2036,10 @@ fn activate_connections(ends: &mut [View<'_>; 2]) -> NvStatus {
     }
     if changed {
         let v = &mut ends[0];
-        let _ = update_current_config(&mut *v.gsp, v.links);
+        let _ = update_current_config(&mut *v.gsp, v.links, peer_masks[0]);
         if peer_activated {
             let v = &mut ends[1];
-            let _ = update_current_config(&mut *v.gsp, v.links);
+            let _ = update_current_config(&mut *v.gsp, v.links, peer_masks[1]);
         }
     }
     NvStatus::OK

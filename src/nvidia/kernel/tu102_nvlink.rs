@@ -441,6 +441,8 @@ fn try_pair(p: Pair) -> bool {
             }
         }
     };
+    forget_ce_topology(p.a_id);
+    forget_ce_topology(p.b_id);
     let (table_a, mask_a) = seq::published_links(st, &la, p.b_id, &p.b.pci);
     let (table_b, mask_b) = seq::published_links(st, &lb, p.a_id, &p.a.pci);
     if st != NvStatus::OK || mask_a == 0 || mask_b == 0 {
@@ -525,18 +527,27 @@ fn publish_pair(
     false
 }
 
-/// CE controls whose answer changes once NVLink is configured (`UPDATE_CURRENT_CONFIG` remaps the
-/// PCEs): `CE_GET_CE_PCE_MASK` and `CE_GET_ALL_CAPS` (NVLINK_P2P, SHARED). Cached replies taken
-/// before the pair trained are dropped so the next query asks GSP-RM again.
-const CE_TOPOLOGY_CONTROLS: [u32; 2] = [0x2080_2a09, 0x2080_2a0a];
+/// CE controls whose answer changes when the pass remaps the PCEs (`CE_UPDATE_PCE_LCE_MAPPINGS`,
+/// `0x20802a0d`) or trains links: `0x20802a02` (the reply stock itself drops before every mapping
+/// update, `_nv054207rm`), `0x20802a09` and `CE_GET_ALL_CAPS` `0x20802a0a` (NVLINK_P2P, SHARED).
+/// Cached replies from before are dropped so the next query asks GSP-RM again.
+const CE_TOPOLOGY_CONTROLS: [u32; 3] = [0x2080_2a02, 0x2080_2a09, 0x2080_2a0a];
 
 /// Records whether `gpu_id` has trained links (`Ga10xGpu::nvlink_trained`, read by the CE caps
 /// shaping) and drops the CE replies cached under the previous state.
 fn set_trained(gpu_id: u32, trained: bool) {
+    if let Some(g) = ga10x::get(gpu_id) {
+        g.nvlink_trained = trained;
+    }
+    forget_ce_topology(gpu_id);
+}
+
+/// Drops `gpu_id`'s cached CE topology replies (`CE_TOPOLOGY_CONTROLS`). Runs after every pair
+/// attempt, trained or not: the sequence may already have sent a PCE-LCE mapping update.
+fn forget_ce_topology(gpu_id: u32) {
     let Some(g) = ga10x::get(gpu_id) else {
         return;
     };
-    g.nvlink_trained = trained;
     for cmd in CE_TOPOLOGY_CONTROLS {
         g.rm_ctrl_cache.invalidate_whole(cmd);
         g.rm_ctrl_cache.invalidate_keyed(cmd);

@@ -753,6 +753,11 @@ pub trait SystemView {
     fn nvlink_peer_id(&self, _local_gpu: u32, _remote_gpu: u32) -> Option<u32> {
         None
     }
+    /// Whether `gpu_id` runs GSP-RM (`GpuFacts::is_gsp_rm`), which selects the GSP-client
+    /// branch of `NV0000_CTRL_CMD_SYSTEM_GET_P2P_CAPS_V2`.
+    fn is_gsp_rm(&self, _gpu_id: u32) -> bool {
+        false
+    }
     /// System properties +0x6c, +0x6d and +0x6e, which select the fabric status of 0x136.
     fn fabric(&self) -> [bool; 3] {
         [false; 3]
@@ -945,7 +950,12 @@ pub fn attach_ids<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus {
     status::OK
 }
 
-/// 0x127 `NV0000_CTRL_CMD_P2P_GET_CAPS_V2` (`_nv019707rm` [A][O], 176 bytes).
+/// p2pOptimalRead/WriteCEs of a trained TU102 NVLink pair: LCE 4 only.
+const TU102_NVLINK_P2P_CES: u32 = 1 << 4;
+
+/// 0x127 `NV0000_CTRL_CMD_P2P_GET_CAPS_V2` (`_nv019707rm` [A][O], 176 bytes). GPUs on GSP-RM
+/// follow the native branch except for a pair with reciprocal trained NVLink (below); an
+/// untrained GSP-RM pair or a single GSP-RM GPU is unverified against stock.
 pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus {
     if params.len() < 176 {
         return status::INVALID_PARAM_STRUCT;
@@ -966,6 +976,7 @@ pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus
     };
     put(params, 0x88, 0);
     put(params, 0x8c, 0);
+    let mut gsp_nvlink_pair = false;
     if gpu_count == 1 {
         // Observed on stock Tesla V100 (`0000:1a:00.0`): caps=0x67, status[2,3,7,8]=5.
         put(params, 0x84, 0x67);
@@ -991,7 +1002,20 @@ pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus
                 }
             }
         }
-        if all_nvlink {
+        let gsp_rm = (0..raw_count).all(|i| system.is_gsp_rm(get(params, 4 * i)));
+        if all_nvlink && gsp_rm {
+            // GSP-RM GPUs with reciprocal trained NVLink. Observed [O] on stock 580.196.07,
+            // TU102 Quadro RTX 8000 NV2 pair, both id orders, before and after P2P object
+            // creation: caps 0x1b, read/write CEs 0x10 and status[4..9] = 5. The CE mask is the
+            // NVLink LCE only: the TU102 2-link PCE->LCE map is 3, 4, 4, 2 and LCE 4 is the
+            // NVLink copy engine (GV100's 0x30 is LCE 4 + LCE 5).
+            gsp_nvlink_pair = true;
+            put(params, 0x84, 0x1b);
+            put(params, 0x88, TU102_NVLINK_P2P_CES);
+            put(params, 0x8c, TU102_NVLINK_P2P_CES);
+            const GSP_NVLINK_STATUS: [u8; 9] = [0, 0, 0, 0, 5, 5, 5, 5, 5];
+            crate::le::idx::copy(&mut params[0x90..0x99], &GSP_NVLINK_STATUS);
+        } else if all_nvlink {
             // Active GV100 NVLink 2.0 P2P: READ (0x01) | WRITE (0x02) | NVLINK (0x08) | ATOMICS (0x10).
             put(params, 0x84, 0x1b);
             // Optimal 2-PCE NVLink P2P LCEs on GV100 (`LCE 4` = PCE 2+3, `LCE 5` = PCE 4+5).
@@ -1002,17 +1026,7 @@ pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus
                 params[0x90 + i] = core::hint::black_box(b);
             }
         } else if all_p2p_allowed {
-            // Exact `_nv000117rm` PCIe BAR1 P2P path (`p2p_type == 1`):
-            // READ (0x1) | WRITE (0x2) | PCI (0x4) | BAR1 (0x40) = 0x47; no LOOPBACK (0x20).
-            // Opt-in `force_p2p=0x211` also sets ATOMICS_SUPPORTED (0x10 -> 0x57).
-            let atomics = (system.force_p2p() & FORCE_P2P_ATOMICS_BIT) != 0;
-            let peer_caps = 0x47
-                | if atomics {
-                    P2P_CAPS_ATOMICS_SUPPORTED
-                } else {
-                    0
-                };
-            put(params, 0x84, peer_caps);
+            put(params, 0x84, pcie_peer_caps(system));
             const PEER_STATUS: [u8; 12] = [0, 0, 5, 5, 0, 5, 0, 5, 5, 0, 0, 0];
             for (i, &b) in PEER_STATUS.iter().enumerate() {
                 params[0x90 + i] = core::hint::black_box(b);
@@ -1026,35 +1040,67 @@ pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus
             crate::le::idx::copy(&mut params[0x90..0x9c], &NO_P2P_STATUS);
         }
     }
-    // 0x12b (`NV0000_CTRL_CMD_SYSTEM_GET_P2P_CAPS_V2`, 8348 bytes): fill busPeerIds (+0x9c)
-    // and busEgmPeerIds (+0x109c) with BUS_INVALID_PEER (0xffffffff), except valid peer pairs.
-    if params.len() >= 8348 {
-        for off in (0x9c..8348).step_by(4) {
-            put(params, off, INVALID_ID);
+    // 0x12b on GSP-RM GPUs (`_nv019706rm` -> `_nv000118rm` layout, observed [O] for the
+    // trained NVLink pair above): the first `gpuCount^2` busPeerIds are BUS_INVALID_PEER and
+    // stay so (GSP reports no peer ids), the first `gpuCount^2` busEgmPeerIds are 0, and
+    // entries past `gpuCount^2` keep what the caller sent.
+    if gsp_nvlink_pair && params.len() >= 8348 {
+        for entry in 0..gpu_count * gpu_count {
+            put(params, 0x9c + 4 * entry, INVALID_ID);
+            put(params, 0x109c + 4 * entry, 0);
         }
-        if gpu_count > 1 {
-            for a in 0..raw_count {
-                let id_a = get(params, 4 * a);
-                for b in 0..raw_count {
-                    let id_b = get(params, 4 * b);
-                    if id_a == id_b {
-                        continue;
-                    }
-                    let peer = if system.has_reciprocal_nvlink(id_a, id_b) {
-                        Some(system.nvlink_peer_id(id_a, id_b).unwrap_or(0))
-                    } else if system.pcie_p2p_allowed(id_a, id_b) {
-                        Some(0)
-                    } else {
-                        None
-                    };
-                    if let Some(peer) = peer {
-                        put(params, 0x9c + 4 * (a * MAX_GPUS + b), peer);
-                    }
+        return status::OK;
+    }
+    // 0x12b (`_nv019706rm` -> `_nv000117rm`, 8348 bytes): busPeerIds (+0x9c) and
+    // busEgmPeerIds (+0x109c) are dense `gpuCount x gpuCount` arrays indexed `i * gpuCount + j`
+    // over the request's gpuIds (the duplicated pair already collapsed to one GPU). Every pair,
+    // self included, is written unless either GPU is a SoC display (GPU+0x921); entries past
+    // `gpuCount^2` keep what the caller sent.
+    if params.len() >= 8348 {
+        let soc_display =
+            |id: u32| find_attached(system, id).is_some_and(|gpu| gpu.flags.soc_display);
+        for i in 0..gpu_count {
+            let id_i = get(params, 4 * i);
+            if soc_display(id_i) {
+                continue;
+            }
+            for j in 0..gpu_count {
+                let id_j = get(params, 4 * j);
+                if soc_display(id_j) {
+                    continue;
                 }
+                let entry = 4 * (i * gpu_count + j);
+                put(params, 0x9c + entry, bus_peer_id(system, id_i, id_j));
+                // KernelBus+0x220 on GV100 is `_nv039411rm`, which returns 0.
+                put(params, 0x109c + entry, 0);
             }
         }
     }
     status::OK
+}
+
+/// PCIe BAR1 P2P caps of `_nv000117rm` (`p2p_type == 1`): READ (0x1) | WRITE (0x2) |
+/// PCI (0x4) | BAR1 (0x40) = 0x47, no LOOPBACK (0x20). Opt-in `force_p2p=0x211` also sets
+/// ATOMICS_SUPPORTED (0x10 -> 0x57).
+fn pcie_peer_caps<S: SystemView + ?Sized>(system: &S) -> u32 {
+    if (system.force_p2p() & FORCE_P2P_ATOMICS_BIT) != 0 {
+        0x47 | P2P_CAPS_ATOMICS_SUPPORTED
+    } else {
+        0x47
+    }
+}
+
+/// KernelBus+0x228 (`_nv039444rm` on GV100, falling back to `_nv039443rm`): the lowest peer
+/// number `local` has assigned to `remote`, or BUS_INVALID_PEER. A GPU has no peer number for
+/// itself.
+fn bus_peer_id<S: SystemView + ?Sized>(system: &S, local: u32, remote: u32) -> u32 {
+    if system.has_reciprocal_nvlink(local, remote) {
+        system.nvlink_peer_id(local, remote).unwrap_or(0)
+    } else if local != remote && system.pcie_p2p_allowed(local, remote) {
+        0
+    } else {
+        INVALID_ID
+    }
 }
 
 /// 0x201 `NV0000_CTRL_CMD_GPU_GET_ATTACHED_IDS` (128 bytes).
@@ -1246,8 +1292,13 @@ pub fn boost_group_info(params: &mut [u8]) -> NvStatus {
 
 /// 0x13a `NV0000_CTRL_CMD_SYSTEM_GET_P2P_CAPS_MATRIX` (`_nv019705rm`, 1352 bytes):
 /// `grpACount` (+0), `grpBCount` (+4), `gpuIdGrpA[8]` (+8), `gpuIdGrpB[8]` (+40),
-/// `p2pCaps[8][8]` (+72), `p2pOptimalReadCEs[8][8]` (+328), `p2pOptimalWriteCEs[8][8]` (+584),
-/// `p2pCapsStatus[8][8]` (+840). Self-entries report loopback caps (`0x67` on GV100).
+/// `p2pCaps[8][8]` (+72), `a2bOptimalReadCes[8][8]` (+328), `a2bOptimalWriteCes[8][8]` (+584),
+/// `b2aOptimalReadCes[8][8]` (+840), `b2aOptimalWriteCes[8][8]` (+1096), all indexed
+/// `[a][b]`. Each cell is `_nv000117rm({A, B})` for caps and the a2b CEs, then
+/// `_nv000117rm({B, A})` for the b2a CEs; one GPU when the ids match. With `grpBCount == 0`
+/// group A is paired with itself: cells `b <= a` are computed and mirrored into `[b][a]`, and
+/// the diagonal's b2a CEs are not written. Cells outside the counts keep what the caller sent.
+/// Self-entries report loopback caps (`0x67` on GV100).
 pub fn p2p_caps_matrix(system: &dyn SystemView, params: &mut [u8]) -> NvStatus {
     if params.len() < 1352 {
         return status::INVALID_PARAM_STRUCT;
@@ -1262,8 +1313,8 @@ pub fn p2p_caps_matrix(system: &dyn SystemView, params: &mut [u8]) -> NvStatus {
             .filter_map(|i| system.attached(i))
             .any(|g| g.gpu_id == id)
     };
-    // Validate all requested GPU IDs before clearing or mutating the output arrays so
-    // an invalid group leaves the caller's parameter block untouched.
+    // Validate all requested GPU IDs before mutating the output arrays so an invalid group
+    // leaves the caller's parameter block untouched.
     for a in 0..count_a {
         if !is_attached(get(params, 8 + 4 * a)) {
             return status::INVALID_ARGUMENT;
@@ -1274,52 +1325,74 @@ pub fn p2p_caps_matrix(system: &dyn SystemView, params: &mut [u8]) -> NvStatus {
             return status::INVALID_ARGUMENT;
         }
     }
-    for byte in &mut params[72..1352] {
-        *byte = core::hint::black_box(0);
+    let symmetric = count_b == 0;
+    // GSP-RM GPUs: a TU102 NV2 pair answers exactly what this driver answered before the
+    // native b2a layout was derived [O] (all five arrays cleared, b2a CEs left 0), so they keep
+    // that reply. Only the GV100 (native `_nv019705rm`) layout below is derived from the binary.
+    let ids_a = (0..count_a).map(|a| get(params, 8 + 4 * a));
+    let ids_b = (0..count_b).map(|b| get(params, 40 + 4 * b));
+    let gsp_rm = ids_a.chain(ids_b).all(|id| system.is_gsp_rm(id));
+    if gsp_rm {
+        crate::le::idx::zero(&mut params[72..1352]);
     }
-    let effective_b = if count_b == 0 { count_a } else { count_b };
     for a in 0..count_a {
         let id_a = get(params, 8 + 4 * a);
-        for b in 0..effective_b {
-            let id_b = if count_b == 0 {
+        let cells = if symmetric { a + 1 } else { count_b };
+        for b in 0..cells {
+            let id_b = if symmetric {
                 get(params, 8 + 4 * b)
             } else {
                 get(params, 40 + 4 * b)
             };
-            let idx = a * 8 + b;
-            if id_a == id_b {
-                put(params, 72 + 4 * idx, 0x67);
+            let idx = 4 * (a * 8 + b);
+            let caps = if id_a == id_b {
+                0x67
+            } else if system.has_reciprocal_nvlink(id_a, id_b) {
+                // Active GV100 NVLink 2.0 peer: READ | WRITE | NVLINK | ATOMICS (0x1b).
+                0x1b
+            } else if system.pcie_p2p_allowed(id_a, id_b) {
+                pcie_peer_caps(system)
             } else {
-                let nvl_mask = if system.has_reciprocal_nvlink(id_a, id_b) {
-                    system.nvlink_link_mask(id_a, id_b)
-                } else {
-                    0
-                };
-                if nvl_mask != 0 {
-                    // Active GV100 NVLink 2.0 peer: READ | WRITE | NVLINK | ATOMICS (0x1b).
-                    // Dual-V100 NV6 (6 links to 1 peer, #165): LCE 4 has 5 PCEs (`0x10`).
-                    // Multi-peer SXM2 mesh (2 links/peer): LCE 4 + LCE 5 (`0x30`).
-                    let ce_mask = if nvl_mask.count_ones() >= 6 {
-                        0x10
-                    } else {
-                        0x30
-                    };
-                    put(params, 72 + 4 * idx, 0x1b);
-                    put(params, 328 + 4 * idx, ce_mask); // p2pOptimalReadCEs
-                    put(params, 584 + 4 * idx, ce_mask); // p2pOptimalWriteCEs
-                } else if system.pcie_p2p_allowed(id_a, id_b) {
-                    let peer_caps = 0x47
-                        | if (system.force_p2p() & FORCE_P2P_ATOMICS_BIT) != 0 {
-                            P2P_CAPS_ATOMICS_SUPPORTED
-                        } else {
-                            0
-                        };
-                    put(params, 72 + 4 * idx, peer_caps);
+                0
+            };
+            let a2b = nvlink_optimal_ces(system, id_a, id_b);
+            put(params, 72 + idx, caps);
+            put(params, 328 + idx, a2b);
+            put(params, 584 + idx, a2b);
+            if symmetric && a == b {
+                continue;
+            }
+            let b2a = nvlink_optimal_ces(system, id_b, id_a);
+            if !gsp_rm {
+                put(params, 840 + idx, b2a);
+                put(params, 1096 + idx, b2a);
+            }
+            if symmetric {
+                let mirror = 4 * (b * 8 + a);
+                put(params, 72 + mirror, caps);
+                put(params, 328 + mirror, b2a);
+                put(params, 584 + mirror, b2a);
+                if !gsp_rm {
+                    put(params, 840 + mirror, a2b);
+                    put(params, 1096 + mirror, a2b);
                 }
             }
         }
     }
     status::OK
+}
+
+/// The optimal read/write CE mask `_nv000117rm` reports from `local` to `remote`: none
+/// without reciprocal NVLink. Dual-V100 NV6 (6 links to 1 peer, #165): LCE 4 has 5 PCEs
+/// (`0x10`). Multi-peer SXM2 mesh (2 links/peer): LCE 4 + LCE 5 (`0x30`).
+fn nvlink_optimal_ces(system: &dyn SystemView, local: u32, remote: u32) -> u32 {
+    if !system.has_reciprocal_nvlink(local, remote) {
+        0
+    } else if system.nvlink_link_mask(local, remote).count_ones() >= 6 {
+        0x10
+    } else {
+        0x30
+    }
 }
 
 /// 0x0b02 `_nv019613rm` -> `_nv031290rm` (`NV0000_CTRL_CMD_GPU_GET_ACCOUNTING_STATE`,
@@ -1917,7 +1990,8 @@ pub(crate) mod tests {
 
     #[test]
     fn p2p_caps_v2_reports_the_host_known_nvlink_peer_id() {
-        // A TU102 pair trained on link 1 only: each side's peer ID is 1, not the default 0.
+        // A non-GSP-RM pair with reciprocal NVLink and a host-known peer ID of 1 on each side:
+        // the native branch reports that ID instead of the default 0.
         struct TrainedLink1;
         impl SystemView for TrainedLink1 {
             fn probed(&self, _: usize) -> Option<ProbedGpu> {
@@ -1949,15 +2023,275 @@ pub(crate) mod tests {
                 (local_gpu != remote_gpu).then_some(1)
             }
         }
-        let mut buf = [0u8; 8348];
+        let mut buf = [0xa5u8; 8348];
         put(&mut buf, 0, 0x0100);
         put(&mut buf, 4, 0x0200);
         put(&mut buf, 0x80, 2);
         assert_eq!(p2p_get_caps_v2(&TrainedLink1, &mut buf), status::OK);
         assert_eq!(get(&buf, 0x84), 0x1b);
-        assert_eq!(get(&buf, 0x9c + 4), 1);
-        assert_eq!(get(&buf, 0x9c + 4 * MAX_GPUS), 1);
-        assert_eq!(get(&buf, 0x9c), INVALID_ID);
+        // busPeerIds[i * 2 + j]: A->B is entry 1, B->A entry 2, self entries 0 and 3.
+        assert_eq!(peer_ids(&buf, 0x9c), [INVALID_ID, 1, 1, INVALID_ID]);
+        assert_eq!(peer_ids(&buf, 0x109c), [0; 4]);
+        assert_eq!(get(&buf, 0x9c + 4 * 4), 0xa5a5_a5a5);
+        assert_eq!(get(&buf, 0x109c + 4 * 4), 0xa5a5_a5a5);
+    }
+
+    fn peer_ids<const N: usize>(buf: &[u8], base: usize) -> [u32; N] {
+        core::array::from_fn(|k| get(buf, base + 4 * k))
+    }
+
+    /// Attached GPUs `ids`; `0x0100` and `0x0200` share NVLink, on which `0x0100` uses peer
+    /// id 1 and `0x0200` peer id 3. PCIe P2P is allowed (`force_p2p` default).
+    struct NvlinkPairPlusPcie {
+        ids: &'static [u32],
+    }
+    impl SystemView for NvlinkPairPlusPcie {
+        fn probed(&self, _: usize) -> Option<ProbedGpu> {
+            None
+        }
+        fn attached(&self, index: usize) -> Option<AttachedGpu> {
+            self.ids.get(index).map(|&gpu_id| AttachedGpu {
+                gpu_id,
+                gpu_instance: index as u32,
+                device_instance: index as u32,
+                subdevice_instance: 0,
+                board_id: 0,
+                numa_id: INVALID_ID,
+                sli_status: 0,
+                flags: IdFlags::default(),
+            })
+        }
+        fn imex_channel_count(&self) -> u32 {
+            0
+        }
+        fn nvlink_link_mask(&self, local_gpu: u32, remote_gpu: u32) -> u8 {
+            let pair = [local_gpu, remote_gpu];
+            if pair == [0x0100, 0x0200] || pair == [0x0200, 0x0100] {
+                0x2
+            } else {
+                0
+            }
+        }
+        fn nvlink_peer_id(&self, local_gpu: u32, _remote_gpu: u32) -> Option<u32> {
+            Some(if local_gpu == 0x0100 { 1 } else { 3 })
+        }
+    }
+
+    fn caps_v2_request(ids: &[u32]) -> [u8; 8348] {
+        let mut buf = [0xa5u8; 8348];
+        for (i, &id) in ids.iter().enumerate() {
+            put(&mut buf, 4 * i, id);
+        }
+        put(&mut buf, 0x80, ids.len() as u32);
+        buf
+    }
+
+    #[test]
+    fn p2p_caps_v2_peer_ids_are_dense_over_the_requested_gpus() {
+        const IDS: &[u32] = &[0x0100, 0x0200, 0x0300];
+        let system = NvlinkPairPlusPcie { ids: IDS };
+        let mut buf = caps_v2_request(IDS);
+        assert_eq!(p2p_get_caps_v2(&system, &mut buf), status::OK);
+        // Row i is GPU i's view of GPU j, at i * 3 + j.
+        assert_eq!(
+            peer_ids(&buf, 0x9c),
+            [INVALID_ID, 1, 0, 3, INVALID_ID, 0, 0, 0, INVALID_ID]
+        );
+        assert_eq!(peer_ids(&buf, 0x109c), [0; 9]);
+        assert_eq!(get(&buf, 0x9c + 4 * 9), 0xa5a5_a5a5);
+        assert_eq!(get(&buf, 0x109c + 4 * 9), 0xa5a5_a5a5);
+
+        // The request order, not the attach order, picks the rows.
+        let mut buf = caps_v2_request(&[0x0200, 0x0100]);
+        assert_eq!(p2p_get_caps_v2(&system, &mut buf), status::OK);
+        assert_eq!(peer_ids(&buf, 0x9c), [INVALID_ID, 3, 1, INVALID_ID]);
+    }
+
+    #[test]
+    fn p2p_caps_v2_single_gpu_and_duplicated_pair_write_one_self_entry() {
+        let system = NvlinkPairPlusPcie { ids: &[0x0100] };
+        for request in [&[0x0100][..], &[0x0100, 0x0100][..]] {
+            let mut buf = caps_v2_request(request);
+            assert_eq!(p2p_get_caps_v2(&system, &mut buf), status::OK);
+            assert_eq!(get(&buf, 0x84), 0x67);
+            assert_eq!(get(&buf, 0x9c), INVALID_ID);
+            assert_eq!(get(&buf, 0x109c), 0);
+            assert_eq!(get(&buf, 0x9c + 4), 0xa5a5_a5a5);
+            assert_eq!(get(&buf, 0x109c + 4), 0xa5a5_a5a5);
+        }
+    }
+
+    #[test]
+    fn p2p_caps_v2_out_of_range_counts_write_nothing() {
+        let system = NvlinkPairPlusPcie { ids: &[0x0100] };
+        for count in [0, MAX_GPUS as u32 + 1] {
+            let mut buf = caps_v2_request(&[0x0100]);
+            put(&mut buf, 0x80, count);
+            let before = buf;
+            assert_eq!(p2p_get_caps_v2(&system, &mut buf), status::INVALID_ARGUMENT);
+            assert!(buf == before);
+        }
+    }
+
+    #[test]
+    fn p2p_caps_v2_gsp_rm_trained_nvlink_pair_matches_stock_tu102() {
+        // Two GSP-RM TU102s trained over 2 NVLinks; the host knows peer IDs, which the GSP
+        // branch does not report.
+        struct Tu102Nv2;
+        impl SystemView for Tu102Nv2 {
+            fn probed(&self, _: usize) -> Option<ProbedGpu> {
+                None
+            }
+            fn attached(&self, index: usize) -> Option<AttachedGpu> {
+                NvlinkPairPlusPcie {
+                    ids: &[0x0300, 0x0400],
+                }
+                .attached(index)
+            }
+            fn imex_channel_count(&self) -> u32 {
+                0
+            }
+            fn nvlink_link_mask(&self, local_gpu: u32, remote_gpu: u32) -> u8 {
+                if local_gpu != remote_gpu {
+                    0x3
+                } else {
+                    0
+                }
+            }
+            fn nvlink_peer_id(&self, _local_gpu: u32, _remote_gpu: u32) -> Option<u32> {
+                Some(1)
+            }
+            fn is_gsp_rm(&self, _gpu_id: u32) -> bool {
+                true
+            }
+        }
+        // Recorded stock 580.196.07 reply [O] (caller input zero), both id orders.
+        for ids in [[0x0300, 0x0400], [0x0400, 0x0300]] {
+            let mut buf = [0u8; 8348];
+            put(&mut buf, 0, ids[0]);
+            put(&mut buf, 4, ids[1]);
+            put(&mut buf, 0x80, 2);
+            assert_eq!(p2p_get_caps_v2(&Tu102Nv2, &mut buf), status::OK);
+            assert_eq!([get(&buf, 0x80), get(&buf, 0x84)], [2, 0x1b]);
+            assert_eq!([get(&buf, 0x88), get(&buf, 0x8c)], [0x10, 0x10]);
+            assert_eq!(&buf[0x90..0x99], &[0, 0, 0, 0, 5, 5, 5, 5, 5]);
+            assert_eq!(peer_ids(&buf, 0x9c), [INVALID_ID; 4]);
+            assert_eq!([get(&buf, 0x9c + 4 * 32), get(&buf, 0x9c + 4 * 33)], [0, 0]);
+            assert_eq!(peer_ids(&buf, 0x109c), [0; 4]);
+            assert!(buf[0x9c + 16..0x109c].iter().all(|&b| b == 0));
+            assert!(buf[0x109c + 16..].iter().all(|&b| b == 0));
+        }
+        // Entries past gpuCount^2 keep the caller's bytes.
+        let mut buf = caps_v2_request(&[0x0300, 0x0400]);
+        assert_eq!(p2p_get_caps_v2(&Tu102Nv2, &mut buf), status::OK);
+        assert_eq!(get(&buf, 0x9c + 16), 0xa5a5_a5a5);
+        assert_eq!(get(&buf, 0x109c + 16), 0xa5a5_a5a5);
+
+        // 0x13a: the reply stock matched [O]: everything cleared, caps and a2b CEs only.
+        let mut mat = [0xa5u8; 1352];
+        put(&mut mat, 0, 2);
+        put(&mut mat, 4, 0);
+        put(&mut mat, 8, 0x0300);
+        put(&mut mat, 12, 0x0400);
+        assert_eq!(p2p_caps_matrix(&Tu102Nv2, &mut mat), status::OK);
+        let mut want = [0u8; 1352];
+        crate::le::idx::copy(&mut want[..72], &mat[..72]);
+        for (a, b, caps, ces) in [
+            (0, 0, 0x67, 0),
+            (0, 1, 0x1b, 0x30),
+            (1, 0, 0x1b, 0x30),
+            (1, 1, 0x67, 0),
+        ] {
+            put(&mut want, 72 + 4 * (a * 8 + b), caps);
+            put(&mut want, 328 + 4 * (a * 8 + b), ces);
+            put(&mut want, 584 + 4 * (a * 8 + b), ces);
+        }
+        assert!(mat == want);
+    }
+
+    #[test]
+    fn p2p_caps_matrix_fills_b2a_ces_and_mirrors_a_symmetric_group() {
+        // One NVLink peer over 6 links (LCE 4 only, 0x10) from 0x0100 and 2 links back (0x30).
+        struct Nv6OneWay;
+        impl SystemView for Nv6OneWay {
+            fn probed(&self, _: usize) -> Option<ProbedGpu> {
+                None
+            }
+            fn attached(&self, index: usize) -> Option<AttachedGpu> {
+                NvlinkPairPlusPcie {
+                    ids: &[0x0100, 0x0200],
+                }
+                .attached(index)
+            }
+            fn imex_channel_count(&self) -> u32 {
+                0
+            }
+            fn nvlink_link_mask(&self, local_gpu: u32, remote_gpu: u32) -> u8 {
+                match (local_gpu, remote_gpu) {
+                    (0x0100, 0x0200) => 0x3f,
+                    (0x0200, 0x0100) => 0x3,
+                    _ => 0,
+                }
+            }
+        }
+        let cell = |m: &[u8], array: usize, a: usize, b: usize| get(m, array + 4 * (a * 8 + b));
+        let (caps, a2b_r, a2b_w, b2a_r, b2a_w) = (72, 328, 584, 840, 1096);
+
+        let mut mat = [0xa5u8; 1352];
+        put(&mut mat, 0, 2);
+        put(&mut mat, 4, 0);
+        put(&mut mat, 8, 0x0100);
+        put(&mut mat, 12, 0x0200);
+        assert_eq!(p2p_caps_matrix(&Nv6OneWay, &mut mat), status::OK);
+        for array in [caps, a2b_r, a2b_w, b2a_r, b2a_w] {
+            assert_eq!(cell(&mat, array, 0, 2), 0xa5a5_a5a5);
+            assert_eq!(cell(&mat, array, 2, 0), 0xa5a5_a5a5);
+        }
+        assert_eq!(cell(&mat, caps, 1, 0), 0x1b);
+        assert_eq!(cell(&mat, caps, 0, 1), 0x1b);
+        // [1][0] is computed (B = 0x0100 -> A = 0x0200 is the 6-link direction) and mirrored.
+        assert_eq!(
+            [cell(&mat, a2b_r, 1, 0), cell(&mat, a2b_w, 1, 0)],
+            [0x30; 2]
+        );
+        assert_eq!(
+            [cell(&mat, b2a_r, 1, 0), cell(&mat, b2a_w, 1, 0)],
+            [0x10; 2]
+        );
+        assert_eq!(
+            [cell(&mat, a2b_r, 0, 1), cell(&mat, a2b_w, 0, 1)],
+            [0x10; 2]
+        );
+        assert_eq!(
+            [cell(&mat, b2a_r, 0, 1), cell(&mat, b2a_w, 0, 1)],
+            [0x30; 2]
+        );
+        // The diagonal: loopback caps and a2b CEs, b2a left as sent.
+        for d in 0..2 {
+            assert_eq!(cell(&mat, caps, d, d), 0x67);
+            assert_eq!([cell(&mat, a2b_r, d, d), cell(&mat, a2b_w, d, d)], [0; 2]);
+            assert_eq!(
+                [cell(&mat, b2a_r, d, d), cell(&mat, b2a_w, d, d)],
+                [0xa5a5_a5a5; 2]
+            );
+        }
+
+        // Explicit group B: every requested cell is computed, the diagonal's b2a included.
+        let mut mat = [0xa5u8; 1352];
+        put(&mut mat, 0, 1);
+        put(&mut mat, 4, 2);
+        put(&mut mat, 8, 0x0100);
+        put(&mut mat, 40, 0x0100);
+        put(&mut mat, 44, 0x0200);
+        assert_eq!(p2p_caps_matrix(&Nv6OneWay, &mut mat), status::OK);
+        assert_eq!(cell(&mat, caps, 0, 0), 0x67);
+        assert_eq!([cell(&mat, b2a_r, 0, 0), cell(&mat, b2a_w, 0, 0)], [0; 2]);
+        assert_eq!(cell(&mat, caps, 0, 1), 0x1b);
+        assert_eq!(
+            [cell(&mat, a2b_r, 0, 1), cell(&mat, b2a_r, 0, 1)],
+            [0x10, 0x30]
+        );
+        assert_eq!(cell(&mat, caps, 1, 0), 0xa5a5_a5a5);
     }
 
     #[test]
