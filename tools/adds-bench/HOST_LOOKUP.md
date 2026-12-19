@@ -19,9 +19,6 @@ prerequisite. Keep #841 and #1001 independent and their merge order unchanged.
 - `src/nvidia/kernel/gsp_route.rs`: `poll_semsurf_waiters_and_queue`
   coordinates memory mapper progress, callback-ring credits, OS-event
   delivery and deferred/IRQ paths under the RM API lock.
-- `src/nvidia/src/gpu/sync_timeline.rs`: existing monotonic fence/timeline
-  abstraction. Preserve this layer and its contract; do not impose its
-  monotonic values on raw RM semaphore SET_VALUE operations.
 
 ## Prior art and limits
 

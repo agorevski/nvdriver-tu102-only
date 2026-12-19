@@ -111,9 +111,6 @@ check-maintainer:
 	cd $(ROOT) && python3 tools/generate_rmapi_class_db.py --check
 	cd $(ROOT) && NV_RS_RMAPI_ORACLE=$(ROOT)/target/rmapi/original-rmapi.txt $(CARGO) test -p nv-rs-core --lib rmapi::oracle_tests -- --include-ignored
 	cd $(ROOT) && NV_RS_RMAPI_GPU_ORACLE=$(ROOT)/target/rmapi/original-rmapi-gpu.txt $(CARGO) test -p nv-rs-core --lib rmapi::gpu_tests -- --include-ignored
-	cd $(ROOT) && python3 tools/extract_rmapi_memory_workload.py --check
-	cd $(ROOT) && $(REA_PYTHON) tools/check_rmapi_memory_binary.py
-	cd $(ROOT) && NV_RS_RMAPI_MEMORY_ORACLE=$(ROOT)/target/rmapi/original-rmapi-memory.txt $(CARGO) test -p nv-rs-core --lib rmapi::memory_tests -- --include-ignored
 	cd $(ROOT) && $(REA_PYTHON) tools/check_uvm_gpu_ops2_binary.py --check
 	cd $(ROOT) && NV_RS_UVM_GPU_OPS2_ORACLE=$(ROOT)/target/uvm/original-gpu-ops2.txt $(CARGO) test -p nv-rs-core --lib uvm::gpu_ops2_tests -- --include-ignored
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for gpu_engine_hal_bindings_correction, gpu_engine_call_tree,
-gpu_firmware_probe_prefixes, and gpu_perf_kcore_bytes.
-"""
+"""Offline tests for gpu_firmware_probe_prefixes and gpu_perf_kcore_bytes."""
 import contextlib
 import importlib.util
 import io
@@ -68,28 +66,13 @@ def _load(name: str, rel: str):
 
 
 class EngineAnalysisAndKcoreToolsTest(unittest.TestCase):
-    def test_all_four_tools_are_import_safe(self):
+    def test_tools_are_import_safe(self):
         for rel in (
-            "tools/gpu_engine_hal_bindings_correction.py",
-            "tools/gpu_engine_call_tree.py",
             "tools/gpu_firmware_probe_prefixes.py",
             "tools/gpu_perf_kcore_bytes.py",
         ):
             mod = _load(Path(rel).stem, rel)
             self.assertTrue(callable(mod.main))
-
-    def test_hal_bindings_correction_check_passes_under_O(self):
-        mod = _load("gpu_engine_hal_bindings_correction", "tools/gpu_engine_hal_bindings_correction.py")
-        with contextlib.redirect_stdout(io.StringIO()):
-            mod.main(["--check"])
-
-    def test_call_tree_depth_and_export_dir_validation(self):
-        mod = _load("gpu_engine_call_tree", "tools/gpu_engine_call_tree.py")
-        with self.assertRaisesRegex(SystemExit, "--depth must be >= 0"):
-            mod.main(["--depth", "-1"])
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(SystemExit, "decompiled export map not found"):
-                mod.find_export_dir(Path(tmp))
 
     def test_kcore_bytes_missing_nvidia_module_line_fails_cleanly(self):
         mod = _load("gpu_perf_kcore_bytes", "tools/gpu_perf_kcore_bytes.py")

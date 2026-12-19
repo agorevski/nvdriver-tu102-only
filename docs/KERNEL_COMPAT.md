@@ -47,7 +47,7 @@ Where stock NVIDIA `580.178.04` avoids `#if LINUX_VERSION_CODE` guards altogethe
 | `mm->mmap` / `vma->vm_next` → `VMA_ITERATOR` / `for_each_vma` | **6.1** (`maple_tree` VMA iterator) | `nvidia/rmapi_node.c` (`nv_rs_rmapi_detect_caller_lib_version`) |
 | `set_pages_array_wc` + `pat_enabled` (`<asm/set_memory.h>`, `<asm/memtype.h>`) | x86 declarations + `Module.symvers` exports (5.6+ `<asm/memtype.h>`) | `nvidia/rmapi_node.c`, `tests/vm/edu_adapter_test.c` (via `NV_RS_HAVE_PAT_WC_POOL` from `kernel-open/compat_probes.mk`) |
 
-- Host-fixture builds (`NV_RS_*_HOST_FIXTURE`) do not pull `<linux/version.h>`. `tests/irq-mock/irq_mock.h` and `tests/rom-fw-mock/rom_fw_mock.h` define `LINUX_VERSION_CODE 0` and `KERNEL_VERSION(a,b,c)` so the guards preprocess cleanly on the host-fixture side.
+- Host-fixture builds (`NV_RS_*_HOST_FIXTURE`) do not pull `<linux/version.h>`. `tests/irq-mock/irq_mock.h` defines `LINUX_VERSION_CODE 0` and `KERNEL_VERSION(a,b,c)` so the guards preprocess cleanly on the host-fixture side.
 
 ## ENDBR / IBT (`CONFIG_X86_KERNEL_IBT=y` + `CONFIG_OBJTOOL_WERROR=y`)
 

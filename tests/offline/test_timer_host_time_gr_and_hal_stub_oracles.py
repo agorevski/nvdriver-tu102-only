@@ -9,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = [
     ("timer_state_load_oracle", "tools/timer-state-load-oracle.py"),
-    ("gpu_hal_stub_bodies", "tools/gpu_hal_stub_bodies.py"),
 ]
 
 
