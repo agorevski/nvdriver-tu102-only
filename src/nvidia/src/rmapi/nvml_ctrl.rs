@@ -275,39 +275,6 @@ pub fn chip_sku_from_bit_i(info: &[u8]) -> Option<[u8; 4]> {
     Some([sku[0], sku[1], sku[2], 0])
 }
 
-/// Reads the chip SKU ([`chip_sku_from_bit_i`]) through the PROM window: the first BIT `'i'`
-/// token with data version 2 and at least 0x33 data bytes.
-#[inline(never)]
-pub fn read_prom_chip_sku(mut rd32: impl FnMut(u64) -> u32) -> Option<[u8; 4]> {
-    const TOKEN_INFO: u8 = 0x69;
-    const SKU_END: u32 = 0x33;
-    let (bit_off, hdr_sz, tok_sz, tok_cnt) = prom_bit_header(&mut rd32)?;
-    let mut i = 0u32;
-    while i < tok_cnt {
-        let p = bit_off + hdr_sz + i * tok_sz;
-        i += 1;
-        if prom_u8(&mut rd32, p) != TOKEN_INFO || prom_u8(&mut rd32, p + 1) != 2 {
-            continue;
-        }
-        let size = u32::from(prom_u16(&mut rd32, p + 2));
-        let dptr = prom_bit_token_pointer(&mut rd32, p, tok_sz);
-        if size < SKU_END {
-            continue;
-        }
-        if dptr == 0 || dptr > PROM_BYTES - SKU_END {
-            return None;
-        }
-        let mut info = [0u8; SKU_END as usize];
-        let mut j = 0x30u32;
-        while j < SKU_END {
-            info[j as usize] = prom_u8(&mut rd32, dptr + j);
-            j += 1;
-        }
-        return chip_sku_from_bit_i(&info);
-    }
-    None
-}
-
 /// Finds the BIT header when its 8-bit checksum
 /// (`sum(bytes[0..hdr_sz]) == 0 mod 256`) passes, skipping unusable candidates.
 fn prom_bit_header_checked(rd32: &mut impl FnMut(u64) -> u32) -> Option<(u32, u32, u32, u32)> {
@@ -1307,18 +1274,12 @@ pub fn gpu_oem_board_info(params: &mut [u8]) -> NvStatus {
 /// GPU part number, 16 bytes): `"1DB5-896-A1"`.
 #[inline(never)]
 pub fn gpu_part_number(device_id: u16, params: &mut [u8]) -> NvStatus {
-    gpu_part_number_with_sku(device_id, *b"896\0", params)
-}
-
-/// 0x208001a4 with the chip SKU given (`chipSku`, NUL-terminated), revision A1.
-#[inline(never)]
-pub fn gpu_part_number_with_sku(device_id: u16, chip_sku: [u8; 4], params: &mut [u8]) -> NvStatus {
     if params.len() < 16 {
         return status::INVALID_PARAM_STRUCT;
     }
     zero_slice(params);
     put(params, 0x00, u32::from(device_id));
-    params[0x04..0x08].copy_from_slice(&chip_sku);
+    params[0x04..0x08].copy_from_slice(b"896\0");
     put(params, 0x08, 0x0000_000a); // major rev A
     put(params, 0x0c, 0x0000_0001); // minor rev 1
     status::OK
@@ -1884,26 +1845,6 @@ pub fn thermal_channel_info(params: &mut [u8]) -> NvStatus {
     status::OK
 }
 
-/// 0x2080853a on GP100 (Tesla P100): the GPU_AVG and GPU_MAX channels of the GV100 answer
-/// without its memory channel. Stock 580.178.04 shows "Memory Current Temp" N/A on a Tesla
-/// P100, whose VBIOS thermal channel table names no memory channel (header byte 7 = 0xff)
-/// [O]. This driver has no memory temperature source on GP100 either: the channel status
-/// copies the GPU temperature into every channel, so a memory channel would show the GPU
-/// temperature as "Memory Current Temp".
-#[inline(never)]
-pub fn thermal_channel_info_gp100(params: &mut [u8]) -> NvStatus {
-    let rc = thermal_channel_info(params);
-    if rc != status::OK {
-        return rc;
-    }
-    put(params, 0x004, 0x0000_0003); // channels 0, 1
-    put(params, 0x024, 0xffff_0100); // priChIdx: GPU_AVG=0, GPU_MAX=1, BOARD/MEMORY=0xff
-    for offset in (0x500..0x528).step_by(4) {
-        put(params, offset, 0);
-    }
-    status::OK
-}
-
 /// 0x20808542 `_nv058650rm` (`NV2080_CTRL_CMD_THERMAL_GENERIC_CTRL` / event stats, 504 bytes).
 #[inline(never)]
 pub fn thermal_event_stats(params: &mut [u8]) -> NvStatus {
@@ -2287,7 +2228,6 @@ pub fn pmgr_pwr_policy_limit_arb_input_set(limit_mw_slot: &mut u32, params: &mut
 /// Wire size of `0x2080e0af` (`_nv058436rm`, `NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`):
 /// 8-byte header (`numLimits`, `flags`) + 256 × 316-byte (`0x13c`) limit entries.
 pub const PERF_LIMITS_SET_STATUS_V2_SIZE: usize = 80_904;
-const PERF_LIMITS_SET_STATUS_V2_MAX_LIMITS: u32 = 0xff;
 pub const PERF_LIMIT_ENTRY_STRIDE: usize = 0x13c;
 /// `NV2080_CTRL_PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX` (`nvidia-smi -lgc` / `-rgc`, 580.178.04).
 pub const PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX: u32 = 0x76;
@@ -2302,98 +2242,6 @@ pub const PERF_LIMIT_INPUT_TYPE_VPSTATE_IDX: u32 = 5;
 pub const PERF_LIMIT_INPUT_TYPE_FREQ_TUPLE: u32 = 6;
 /// `NV2080_CTRL_CLK_DOMAIN_GPC2CLK` bitmask used in `input.data.freq.clkDomain`.
 pub const CLK_DOMAIN_GPC2CLK: u32 = 0x1;
-
-/// `0x2080e0af` `_nv058436rm` (`NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`, 80,904 bytes):
-/// parses `numLimits` (`0..=255`) and `0x13c`-byte limit records derived from 580.178.04
-/// `nv-kernel.o_binary` (`0x86f220..0x86f731`) and live `nvidia-smi -lgc` / `-rgc` captures.
-///
-/// Updates `locked` atomically only if every recognized entry in the batch validates and the
-/// resulting `(min_khz, max_khz)` pair is ordered (`min <= max`). Unrecognized `limitId`
-/// entries are skipped without error, matching `_nv058436rm` (`0x86f2d4 -> 0x86f448`).
-#[inline(never)]
-pub fn perf_limits_set_status_v2(
-    locked: &mut crate::gpu::gv100_p0_boost::LockedGpcRange,
-    params: &mut [u8],
-) -> NvStatus {
-    if params.len() < PERF_LIMITS_SET_STATUS_V2_SIZE {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    let num_limits = get(params, 0);
-    if num_limits > PERF_LIMITS_SET_STATUS_V2_MAX_LIMITS {
-        return status::INVALID_ARGUMENT;
-    }
-    if num_limits == 0 {
-        return status::OK;
-    }
-    let mut next = *locked;
-    let mut i = 0usize;
-    while i < num_limits as usize {
-        let off = 8 + i * PERF_LIMIT_ENTRY_STRIDE;
-        let limit_id = get(params, off);
-        let input_type = get(params, off + 4);
-        let is_min = match limit_id {
-            PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MIN => true,
-            PERF_LIMIT_CLIENT_LOCKED_CLOCKS_MAX => false,
-            _ => {
-                // `_nv058436rm` skips unrecognized limit IDs (`_nv014896rm != 0 -> 0x86f448`).
-                i += 1;
-                continue;
-            }
-        };
-        match input_type {
-            PERF_LIMIT_INPUT_TYPE_DISABLED => {
-                if is_min {
-                    next.min_khz = None;
-                } else {
-                    next.max_khz = None;
-                }
-            }
-            PERF_LIMIT_INPUT_TYPE_FREQ => {
-                let freq_khz = get(params, off + 0x0c);
-                let clk_domain = get(params, off + 0x10);
-                if clk_domain != CLK_DOMAIN_GPC2CLK {
-                    return status::INVALID_ARGUMENT;
-                }
-                if is_min {
-                    next.min_khz = Some(freq_khz);
-                } else {
-                    next.max_khz = Some(freq_khz);
-                }
-            }
-            PERF_LIMIT_INPUT_TYPE_PSTATE => {
-                // `_nv058436rm` rejects `point > 4` at `0x86f4fc -> 0x86f658`.
-                if get(params, off + 0x10) > 4 {
-                    return status::INVALID_ARGUMENT;
-                }
-                return status::NOT_SUPPORTED;
-            }
-            PERF_LIMIT_INPUT_TYPE_VPSTATE
-            | PERF_LIMIT_INPUT_TYPE_VOLTAGE
-            | PERF_LIMIT_INPUT_TYPE_VPSTATE_IDX
-            | PERF_LIMIT_INPUT_TYPE_FREQ_TUPLE => {
-                return status::NOT_SUPPORTED;
-            }
-            _ => return status::INVALID_ARGUMENT,
-        }
-        i += 1;
-    }
-    if let Some(max_khz) = next.max_khz {
-        // Active P0 operation cannot drop below `MIN_SAFE_GPC_NDIV` (555 MHz); reject ceilings
-        // that cannot be enforced under load rather than acknowledging an unenforceable ceiling.
-        if max_khz
-            < crate::gpu::gv100_p0_boost::ndiv_to_khz(crate::gpu::gv100_p0_boost::MIN_SAFE_GPC_NDIV)
-        {
-            return status::INVALID_ARGUMENT;
-        }
-    }
-    if let (Some(min_khz), Some(max_khz)) = (next.min_khz, next.max_khz) {
-        if min_khz > max_khz {
-            return status::INVALID_ARGUMENT;
-        }
-    }
-    *locked = next;
-    status::OK
-}
 
 #[inline(never)]
 fn resolved_limit_mw(limit_mw: u32, default_mw: u32) -> u32 {
@@ -3022,205 +2870,9 @@ pub fn perf_pstates20_boost(params: &mut [u8]) -> NvStatus {
     status::OK
 }
 
-/// GP100 (Tesla P100 PCIe 16 GB, 10de:15f8): the clock tables behind nvidia-smi's
-/// Applications, Default Applications, Max and Max Customer Boost Clocks, as stock 580.178.04
-/// answers them on two such boards (the same on both and on every call) [O]. NVML finds a
-/// clock domain's entry in `0x2080a0a7` / `0x2080a0a8` and its slot in the vpstates
-/// (`0x2080a0a4` / `0x2080a0a6`) by the domain's position in `0x20809019`, and scales the
-/// value by the public domain's percentage (`0x20809064`: GPC2CLK and SYS2CLK at 50 %). The
-/// domains are the legacy `NV2080_CTRL_CLK_DOMAIN_*` bits (nvgpu `include/nvgpu/pmu/clk/clk.h`).
-/// Stock's answers are recorded up to 16 KiB; past that they are taken as zero.
-///
-/// `0x20809019` (10800 bytes): stock's words. Ten domains (mask 0x39f050 at 0x0c, ALL 0x2df030
-/// and PROGRAMMABLE 0x29f000 at 0x10 / 0x14), one 0x150-byte entry each from 0x30, the domain
-/// at entry + 4: GPC2CLK, XBAR2CLK, LTC2CLK, MCLK, SYS2CLK, HUB2CLK, NVDCLK, PWRCLK, DISPCLK,
-/// PCIEGENCLK.
-#[rustfmt::skip]
-const GP100_CLK_DOMAINS_WORDS: [(usize, u32); 71] = [
-    (0x000, 0xff), (0x004, 0x3ff), (0x008, 0x131), (0x00c, 0x39_f050), (0x010, 0x2d_f030),
-    (0x014, 0x29_f000), (0x018, 0x101), (0x01c, 0x9), (0x024, 0x3e8), (0x028, 0xffff_0000),
-    (0x030, 0x1_0505), (0x034, 0x1000), (0x038, 0x3f), (0x03c, 0x1), (0x048, 0x3),
-    (0x04c, 0x404), (0x060, 0x101), (0x068, 0x16),
-    (0x180, 0x1_0606), (0x184, 0x4000), (0x18c, 0xffff_ffff), (0x190, 0xff00), (0x198, 0x3),
-    (0x19c, 0x909), (0x1b0, 0x202),
-    (0x2d0, 0x1_0606), (0x2d4, 0x2000), (0x2dc, 0xffff_ffff), (0x2e0, 0xff00), (0x2e8, 0x3),
-    (0x2ec, 0xa0a), (0x300, 0x303),
-    (0x420, 0x303), (0x424, 0x10), (0x42c, 0x4), (0x430, 0x2cb_0100),
-    (0x570, 0x1_0606), (0x574, 0x8000), (0x57c, 0xffff_ffff), (0x580, 0xff00), (0x588, 0x3),
-    (0x58c, 0xb0b), (0x5a0, 0x505),
-    (0x6c0, 0x606), (0x6c4, 0x1_0000), (0x6cc, 0xffff_ffff), (0x6d0, 0xff00), (0x6d8, 0x3),
-    (0x6dc, 0x805), (0x6f0, 0xff06), (0x6f4, 0x800),
-    (0x810, 0x303), (0x814, 0x10_0000), (0x81c, 0xffff_ffff), (0x820, 0x258_ff00),
-    (0x960, 0x303), (0x964, 0x8_0000), (0x96c, 0xffff_ffff), (0x970, 0x21c_ff00),
-    (0xab0, 0x505), (0xab4, 0x40), (0xabc, 0xffff_ffff), (0xac0, 0xff00), (0xac8, 0x3),
-    (0xacc, 0x300), (0xae0, 0xff07), (0xae8, 0x20),
-    (0xc00, 0x303), (0xc04, 0x20_0000), (0xc0c, 0xffff_ffff), (0xc10, 0x3_ff00),
-];
-
-/// `0x20809019` on GP100.
-#[inline(never)]
-pub fn clk_domains_info_gp100(params: &mut [u8]) -> NvStatus {
-    if params.len() < 10800 {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    zero_slice(params);
-    apply_words(params, &GP100_CLK_DOMAINS_WORDS);
-    status::OK
-}
-
-/// The P0 clocks of `0x2080a0a7` / `0x2080a0a8` on GP100, one entry per `0x20809019` domain in
-/// its order: flags (3 fixed, 5 or 6 a range), min, max, nominal (kHz), and the second maximum
-/// of the status answer. GPC2CLK's and SYS2CLK's maximum 2657000 at 50 % is the Max Clocks
-/// graphics / SM / video 1328 MHz, MCLK's 715000 the memory 715 MHz. PCIEGENCLK's "clock" is
-/// the link generation.
-#[rustfmt::skip]
-const GP100_P0_CLOCKS: [(u32, [u32; 3], u32); 10] = [
-    (5, [810_000, 2_657_000, 810_000], 2_657_000),     // GPC2CLK
-    (6, [1_544_000, 2_657_000, 1_544_000], 2_607_000), // XBAR2CLK
-    (6, [1_544_000, 2_657_000, 1_544_000], 2_556_000), // LTC2CLK
-    (3, [715_000; 3], 715_000),                        // MCLK
-    (6, [1_670_000, 2_657_000, 1_670_000], 2_379_000), // SYS2CLK
-    (6, [810_000, 1_296_000, 810_000], 1_296_000),     // HUB2CLK
-    (3, [600_000; 3], 600_000),                        // NVDCLK
-    (3, [540_000; 3], 540_000),                        // PWRCLK
-    (5, [648_000, 1_080_000, 810_000], 1_080_000),     // DISPCLK
-    (3, [3; 3], 3),                                    // PCIEGENCLK
-];
-
-/// `0x2080a0a7` on GP100 (14988 bytes): the header GV100's answer has too (one P-state, P0),
-/// then per domain from 0x59c (stride 0x1c) flags and min, max, nominal, each twice.
-#[inline(never)]
-pub fn perf_pstates_info_gp100(params: &mut [u8]) -> NvStatus {
-    if params.len() < 14988 {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    zero_slice(params);
-    const HEADER: [(usize, u32); 8] = [
-        (0x000, 0x4),
-        (0x004, 0x8),
-        (0x008, 0x30),
-        (0x588, 0x3),
-        (0x58c, 0x1),
-        (0x590, 0x480),
-        (0x594, 0x3_ff00),
-        (0x598, 0xffff_0000),
-    ];
-    apply_words(params, &HEADER);
-    for (index, &(flags, khz, _)) in GP100_P0_CLOCKS.iter().enumerate() {
-        let entry = 0x59c + index * 0x1c;
-        put(params, entry, flags);
-        for (k, &value) in khz.iter().enumerate() {
-            put(params, entry + 4 + 8 * k, value);
-            put(params, entry + 8 + 8 * k, value);
-        }
-    }
-    status::OK
-}
-
-/// `0x2080a0a8` on GP100 (19724 bytes): as `perf_pstates_info_gp100` from 0x74c, the second
-/// of each pair 0 for a fixed clock and the status maximum for a range's maximum.
-#[inline(never)]
-pub fn perf_pstates_status_gp100(params: &mut [u8]) -> NvStatus {
-    if params.len() < 19724 {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    zero_slice(params);
-    apply_words(
-        params,
-        &[(0x000, 0x4), (0x004, 0x8), (0x008, 0x30), (0x744, 0x303)],
-    );
-    for (index, &(flags, khz, status_max)) in GP100_P0_CLOCKS.iter().enumerate() {
-        let entry = 0x74c + index * 0x1c;
-        let range = flags != 3;
-        let seconds = [khz[0], status_max, khz[2]];
-        put(params, entry, flags);
-        for (k, (&first, &second)) in khz.iter().zip(&seconds).enumerate() {
-            put(params, entry + 4 + 8 * k, first);
-            put(params, entry + 8 + 8 * k, if range { second } else { 0 });
-        }
-    }
-    status::OK
-}
-
-/// The seven vpstates of `0x2080a0a4` / `0x2080a0a6` on GP100: per vpstate, per slot (the
-/// first six `0x20809019` domains: GPC2CLK, XBAR2CLK, LTC2CLK, MCLK, SYS2CLK, HUB2CLK), the
-/// four u16 values of the info answer (MHz; the control carries the first two). Vpstate 0 is
-/// the (default) applications clock, 2379 / 715 shown as 1189 / 715 MHz; vpstates 2 and 3
-/// (the boost entries of the info header) 2657, shown as 1328 MHz.
-#[rustfmt::skip]
-const GP100_VPSTATES: [[[u16; 4]; 6]; 7] = {
-    const Z: [u16; 4] = [0; 4];
-    const B: [u16; 4] = [1544, 1088, 1544, 1544];
-    const S: [u16; 4] = [1670, 1215, 1670, 1670];
-    [
-        [[2379; 4], Z, Z, [715; 4], Z, Z],
-        [[2379; 4], Z, Z, Z, Z, Z],
-        [[2657; 4], Z, Z, Z, Z, Z],
-        [[2657; 4], Z, Z, Z, Z, Z],
-        [Z, [810; 4], [810; 4], [715; 4], [810; 4], [810; 4]],
-        [Z, B, B, [715; 4], S, [1080; 4]],
-        [Z, B, B, [715; 4], S, [1296; 4]],
-    ]
-};
-
 fn put16(buf: &mut [u8], offset: usize, value: u16) {
     buf[offset] = value as u8;
     buf[offset + 1] = (value >> 8) as u8;
-}
-
-/// `0x2080a0a4` on GP100 (67396 bytes): version 3, mask 0x7f, stock's header words (counts and
-/// the vpstate index of each named vpstate, 0xff none), then from 0x4c (stride 0x108) per
-/// vpstate 0x0303 and from byte 6 eight bytes per slot.
-#[inline(never)]
-pub fn perf_vpstates_info_gp100(params: &mut [u8]) -> NvStatus {
-    if params.len() < 67396 {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    zero_slice(params);
-    #[rustfmt::skip]
-    const HEADER: [(usize, u32); 11] = [
-        (0x00, 0x3), (0x04, 0x7f), (0x24, 0x30), (0x28, 0xa), (0x2c, 0xffff_ffff),
-        (0x30, 0xffff_ffff), (0x34, 0xffff_ffff), (0x38, 0x0604_ffff), (0x3c, 0x0302_0001),
-        (0x40, 0xffff_ffff), (0x44, 0xffff_ffff),
-    ];
-    apply_words(params, &HEADER);
-    for (index, slots) in GP100_VPSTATES.iter().enumerate() {
-        let entry = 0x4c + index * 0x108;
-        put16(params, entry, 0x0303);
-        for (slot, values) in slots.iter().enumerate() {
-            for (k, &mhz) in values.iter().enumerate() {
-                put16(params, entry + 6 + 8 * slot + 2 * k, mhz);
-            }
-        }
-    }
-    status::OK
-}
-
-/// `0x2080a0a6` on GP100 (34720 bytes): version 3 (0xff with the input's default flag at
-/// 0x24 set, the flag kept), mask 0x7f, then from 0x28 (stride 0x88) per vpstate 0x0303 and
-/// from byte 6 the first two values of each slot. Nothing sets an applications clock here, so
-/// both answers carry the default.
-#[inline(never)]
-pub fn perf_vpstates_control_gp100(params: &mut [u8]) -> NvStatus {
-    if params.len() < 34720 {
-        return status::INVALID_PARAM_STRUCT;
-    }
-    let default_flag = get(params, 0x24);
-    zero_slice(params);
-    put(params, 0x00, if default_flag == 1 { 0xff } else { 0x3 });
-    put(params, 0x04, 0x7f);
-    if default_flag == 1 {
-        put(params, 0x24, 1);
-    }
-    for (index, slots) in GP100_VPSTATES.iter().enumerate() {
-        let entry = 0x28 + index * 0x88;
-        put16(params, entry, 0x0303);
-        for (slot, values) in slots.iter().enumerate() {
-            put16(params, entry + 6 + 4 * slot, values[0]);
-            put16(params, entry + 8 + 4 * slot, values[1]);
-        }
-    }
-    status::OK
 }
 
 /// Extracts live GPU temperature in degrees C from a successful

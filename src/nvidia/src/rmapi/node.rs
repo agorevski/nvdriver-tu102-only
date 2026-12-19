@@ -18,8 +18,6 @@ use crate::rmapi::escape::{self, Route};
 use crate::rmapi::event;
 use crate::rmapi::gpu::{Bound, CeState, DmaMapRecord, GpuClasses, Kind};
 use crate::rmapi::memory::{self, Backing, MappingContext, NoOs, OsDescPin, OsMemory};
-use crate::rmapi::providers::class_db::{self, DisplayFuse};
-use crate::rmapi::providers::kernel_ce::{self, CeMapping};
 use crate::rmapi::rusd;
 use crate::rmapi::server::{self, Alloc, Caller, Control, ControlPlan, NoObjects, Server};
 use crate::rmapi::slab::{DefaultAlloc, RmAlloc, Slab};
@@ -41,75 +39,6 @@ pub const EOPNOTSUPP: i32 = -95;
 /// `0x00fe0101` `NV00FE_CTRL_CMD_SUBMIT_OPERATIONS` is 229,392 bytes); the bound only limits
 /// commands that have none, where the original would allocate what the caller asked for.
 pub const MAX_PARAMS: usize = 0x4_0000;
-
-/// BAR0 registers the kernel adapter reads, read-only, at the first open of a GV100's
-/// device node, in this order: the two words of the original's attach-time display fuse
-/// query (`class_db::REGISTERS`), the PCE-LCE words of the copy-engine class update
-/// (`kernel_ce::REGISTERS`), the nine GV100 GPC/TPC floorsweeping registers
-/// (`0x22430`, `0x22434`, `0x21c1c`, `0x21c38..=0x21c4c`), the FBPA ECC control register
-/// (`0x9a050c`), the six GV100 NVLink DLPL `NV_PNVL_LINK_STATE` registers
-/// (`0xa10000 + 0x8000 * i`, `i = 0..6`), and the thermal sensor `NV_THERM_I2CS_SENSOR_00`
-/// (`0x20400`), the 11 pre-GSP FB/L2/bus-width geometry registers
-/// (`FbGeometry::REGISTERS`), and the optional Maxwell/Pascal VGX branding fuse (BAR0 0x21510).
-/// The adapter reads them through [`ControlNode::gpu_attach_register`], which puts the
-/// chip's temperature sensor in place of `0x20400` ([`ATTACH_TEMPERATURE`]).
-pub const ATTACH_REGISTERS: [u32; 42] = [
-    class_db::REGISTERS[0],
-    class_db::REGISTERS[1],
-    kernel_ce::REGISTERS[0],
-    kernel_ce::REGISTERS[1],
-    kernel_ce::REGISTERS[2],
-    kernel_ce::REGISTERS[3],
-    kernel_ce::REGISTERS[4],
-    kernel_ce::REGISTERS[5],
-    kernel_ce::REGISTERS[6],
-    kernel_ce::REGISTERS[7],
-    kernel_ce::REGISTERS[8],
-    kernel_ce::REGISTERS[9],
-    kernel_ce::REGISTERS[10],
-    0x22430,
-    0x22434,
-    0x21c1c,
-    0x21c38,
-    0x21c3c,
-    0x21c40,
-    0x21c44,
-    0x21c48,
-    0x21c4c,
-    0x9a_050c,
-    0xa1_0000,
-    0xa1_8000,
-    0xa2_0000,
-    0xa2_8000,
-    0xa3_0000,
-    0xa3_8000,
-    0x2_0400,
-    super::gpu::FbGeometry::REGISTERS[0],
-    super::gpu::FbGeometry::REGISTERS[1],
-    super::gpu::FbGeometry::REGISTERS[2],
-    super::gpu::FbGeometry::REGISTERS[3],
-    super::gpu::FbGeometry::REGISTERS[4],
-    super::gpu::FbGeometry::REGISTERS[5],
-    super::gpu::FbGeometry::REGISTERS[6],
-    super::gpu::FbGeometry::REGISTERS[7],
-    super::gpu::FbGeometry::REGISTERS[8],
-    super::gpu::FbGeometry::REGISTERS[9],
-    super::gpu::FbGeometry::REGISTERS[10],
-    0x2_1510, // fuse id 0xff000021 (`bIsVgx`) on Maxwell/Pascal
-];
-
-/// The temperature sensor's index in [`ATTACH_REGISTERS`]. Each chip reads one register
-/// there, the sensor stock reads for it (`thermal_power::temperature_register`).
-pub const ATTACH_TEMPERATURE: usize = 29;
-/// Optional VGX branding fuse read; ignored on non-Maxwell/Pascal GPUs.
-pub const ATTACH_VGX_FUSE: usize = 41;
-
-/// Whether a failed read of attach register `index` leaves the snapshot publishable with the
-/// word passed on as all ones. This applies to temperature and the VGX fuse; other failed reads
-/// publish nothing.
-pub const fn attach_register_optional(index: usize) -> bool {
-    index == ATTACH_TEMPERATURE || index == ATTACH_VGX_FUSE
-}
 
 /// One ioctl: who issued it, the escape number and the kind of node it arrived on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2089,7 +2018,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         let turing_plus = self
             .gpus
             .facts_mut(gpu)
-            .is_some_and(|f| !f.is_gv100() && f.arch()[0] >= 0x160);
+            .is_some_and(|f| f.arch()[0] >= 0x160);
         // Checked before the VA reservation and the engine call: an empty backing (a compute
         // object's MMIO page) only ever maps as its own SMSKED_MESSAGE kind.
         if let Backing::Video { pte_kind, .. } = backing
@@ -6532,102 +6461,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             }
         }
         Ok(())
-    }
-
-    /// Whether the GPU's attach-time registers (`class_db::REGISTERS`) are still to be
-    /// read: any pre-GSP GPU (Maxwell, Pascal, Volta) whose display fuse has not been read yet
-    /// or cached a PCIe bus-loss / PRI fault word.
-    pub fn gpu_needs_attach_registers(&mut self, minor: u32) -> bool {
-        self.gpus
-            .gpu_id_of_minor(minor)
-            .and_then(|gpu_id| self.gpus.facts_mut(gpu_id))
-            .is_some_and(|facts| {
-                facts.is_pre_gsp()
-                    && facts
-                        .display_fuse
-                        .is_none_or(|fuse| crate::gpu::bar0_poll::is_pri_fault_word(fuse.fuse))
-            })
-    }
-
-    /// The values the adapter read from [`ATTACH_REGISTERS`], in that order.
-    pub fn gpu_attach_registers(
-        &mut self,
-        minor: u32,
-        values: &[u32; ATTACH_REGISTERS.len()],
-    ) -> Result<(), i32> {
-        let facts = self
-            .gpus
-            .gpu_id_of_minor(minor)
-            .and_then(|gpu_id| self.gpus.facts_mut(gpu_id))
-            .ok_or(system::ENOENT)?;
-        facts.display_fuse = Some(DisplayFuse {
-            jtag: values[0],
-            fuse: values[1],
-        });
-        let mut words = [0u32; kernel_ce::REGISTERS.len()];
-        words.copy_from_slice(&values[2..2 + kernel_ce::REGISTERS.len()]);
-        let mut fs_words = [0u32; 9];
-        fs_words.copy_from_slice(&values[13..22]);
-        facts.gr_fs = Some(crate::rmapi::gpu::GrFloorsweeping::from_registers(
-            &fs_words,
-        ));
-        facts.ecc_enabled = (values[22] >> 20) != 0xbad && (values[22] & 1) != 0;
-        let mut active_nvlink_mask = 0u32;
-        for (link, &val) in values[23..29].iter().enumerate() {
-            if (val >> 20) != 0xbad && (val & 0xff) == 3 {
-                active_nvlink_mask |= 1u32 << link;
-            }
-        }
-        facts.active_nvlink_mask = active_nvlink_mask;
-        let arch = facts.arch();
-        let mapping = if facts.pci_device_id == 0x15f8_10de
-            && arch[..2] == [0x130, 0]
-            && active_nvlink_mask == 0
-            && CeMapping::gp100_topology_unreadable(&words)
-        {
-            // PCIe P100 on stock 580.178.04 reports async CE0/CE1 and dedicated GRCE2.
-            // Publish one mapping for the CE caps and engine/class enumeration.
-            Some(CeMapping::from_present_mask(0x07, 0))
-        } else {
-            CeMapping::from_registers_for_arch(arch, &words)
-        };
-        facts.ce = match mapping {
-            Some(mapping) => CeState::Loaded(mapping),
-            None => CeState::Unknown,
-        };
-        // ATTACH_REGISTERS[29] is NV_THERM_I2CS_SENSOR_00 (0x20400): integer °C in bits [8:0].
-        // No reading is unknown (0), never a stale or low value.
-        facts.temp_celsius = crate::gpu::thermal_power::die_temperature_celsius(None, |_| {
-            values[ATTACH_TEMPERATURE]
-        })
-        .unwrap_or(0);
-        // ATTACH_REGISTERS[30..41] are FbGeometry::REGISTERS.
-        let mut fb_words = [0u32; super::gpu::FbGeometry::REGISTERS.len()];
-        fb_words.copy_from_slice(&values[30..30 + super::gpu::FbGeometry::REGISTERS.len()]);
-        if let Some(geo) = super::gpu::FbGeometry::from_registers(facts.boot0, &fb_words) {
-            facts.fb_geo = Some(geo);
-            facts.props.l2_cache.total_l2_bytes = geo.l2_cache_bytes;
-        }
-        facts.gpu_initialized = true;
-        Ok(())
-    }
-
-    /// The BAR0 offset the adapter reads for attach register `index` of the GPU behind
-    /// `minor`: [`ATTACH_REGISTERS`]`[index]`, except at [`ATTACH_TEMPERATURE`], where it is
-    /// the temperature sensor of the chip. `None` for an unknown GPU or index.
-    pub fn gpu_attach_register(&self, minor: u32, index: usize) -> Option<u32> {
-        self.gpus
-            .gpu_id_of_minor(minor)
-            .and_then(|gpu_id| self.gpus.facts(gpu_id))?;
-        let register = *ATTACH_REGISTERS.get(index)?;
-        if index == ATTACH_VGX_FUSE {
-            return None;
-        }
-        Some(if index == ATTACH_TEMPERATURE {
-            crate::gpu::thermal_power::temperature_register(None)
-        } else {
-            register
-        })
     }
 
     /// A file of the device node was released. With the last one the GPU is detached and

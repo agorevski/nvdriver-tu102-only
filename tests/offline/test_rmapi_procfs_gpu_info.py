@@ -79,15 +79,6 @@ static u8 mock_uuid[16] = {
     0x6b, 0xba, 0x01, 0xfd, 0x90, 0x85, 0xa3, 0x63,
 };
 
-static int nv_rs_rmapi_gpu_vbios_version(void *state, u32 gpu_id, u32 *rev, u32 *oem)
-{
-    (void)state;
-    (void)gpu_id;
-    (void)rev;
-    (void)oem;
-    return 0;
-}
-
 static int nv_rs_rmapi_gpu_uuid(void *state, u32 gpu_id, u8 *out_uuid)
 {
     (void)state;

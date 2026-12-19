@@ -117,7 +117,6 @@ extern int nv_rs_rmapi_gpu_add(void *node, const struct nv_rs_rmapi_gpu *gpu);
 extern int nv_rs_rmapi_gpu_remove(void *node, u32 domain, u8 bus, u8 slot);
 extern int nv_rs_rmapi_gpu_minor(void *node, u32 domain, u8 bus, u8 slot);
 extern int nv_rs_rmapi_gpu_uuid(void *node, u32 gpu_id, u8 *out_uuid);
-extern int nv_rs_rmapi_gpu_vbios_version(void *node, u32 gpu_id, u32 *out_revision, u32 *out_oem);
 extern const char *nv_rs_device_name(u16 device, u16 subvendor, u16 subdevice, size_t *out_len);
 extern int nv_rs_rmapi_prepare(void *node, u64 owner, bool admin, bool control_node,
                                u32 gpu_access, u32 escape, u8 *top, size_t top_length,
@@ -136,10 +135,6 @@ extern int nv_rs_rmapi_execute(void *node, u64 owner, u64 file_owner, bool admin
 extern size_t nv_rs_rmapi_reserve_build_version(void);
 extern void nv_rs_rmapi_finish_build_version(size_t reservation, u32 major);
 extern int nv_rs_rmapi_gpu_open(void *node, u32 minor);
-extern u32 nv_rs_rmapi_attach_register_count(void);
-extern u32 nv_rs_rmapi_attach_register(void *node, u32 minor, u32 index, bool *optional);
-extern bool nv_rs_rmapi_gpu_needs_registers(void *node, u32 minor);
-extern int nv_rs_rmapi_gpu_attach_registers(void *node, u32 minor, const u32 *values, u32 count);
 struct nv_rs_rmapi_cpu_info {
     u32 cpu_type;
     u32 capabilities;
@@ -764,7 +759,6 @@ struct nv_rs_rmapi_gpu_node {
 #endif
 };
 static DECLARE_WAIT_QUEUE_HEAD(nv_rs_rmapi_owner_wq);
-#define NV_RS_RMAPI_ATTACH_REGISTERS 48
 /* Indexed by the minor number the Rust table gave the GPU; guarded by nv_rs_rmapi_lock. */
 static struct nv_rs_rmapi_gpu_node nv_rs_rmapi_gpu_nodes[NV_RS_RMAPI_MAX_GPUS];
 static DEFINE_SPINLOCK(nv_rs_rmapi_gpu_dev_lock);
@@ -1401,11 +1395,7 @@ static int nv_rs_proc_gpu_info_show(struct seq_file *m, void *v)
     bool is_pcie = true;
     bool have_pdev = false;
     bool have_uuid = false;
-    bool have_vbios = false;
     u8 uuid[16] = { 0 };
-    u32 vbios_revision = 0, vbios_oem = 0;
-    /* stock rm_get_vbios_version: "??.??.??.??.??" unless BIOS_GET_INFO_V2 answers NV_OK */
-    char vbios[15] = "??.??.??.??.??";
     const char *model;
     size_t model_len = 0;
 
@@ -1429,9 +1419,6 @@ static int nv_rs_proc_gpu_info_show(struct seq_file *m, void *v)
     if (have_pdev && nv_rs_rmapi_state) {
         nv_rs_rmapi_lock_acquire();
         if (nv_rs_rmapi_state &&
-            nv_rs_rmapi_gpu_vbios_version(nv_rs_rmapi_state, gpu_id, &vbios_revision, &vbios_oem) == 1)
-            have_vbios = true;
-        if (nv_rs_rmapi_state &&
             nv_rs_rmapi_gpu_uuid(nv_rs_rmapi_state, gpu_id, uuid) == 1)
             have_uuid = true;
         mutex_unlock(&nv_rs_rmapi_lock);
@@ -1451,11 +1438,9 @@ static int nv_rs_proc_gpu_info_show(struct seq_file *m, void *v)
     } else {
         seq_puts(m, "GPU UUID: \t GPU-????????-????-????-????-????????????\n");
     }
-    if (have_vbios)
-        snprintf(vbios, sizeof(vbios), "%02x.%02x.%02x.%02x.%02x", vbios_revision >> 24,
-                 (vbios_revision >> 16) & 0xff, (vbios_revision >> 8) & 0xff, vbios_revision & 0xff,
-                 vbios_oem);
-    seq_printf(m, "Video BIOS: \t %s\n", vbios);
+    /* stock rm_get_vbios_version: "??.??.??.??.??" unless BIOS_GET_INFO_V2 answers NV_OK;
+     * this node does not query the VBIOS version. */
+    seq_puts(m, "Video BIOS: \t ??.??.??.??.??\n");
     seq_printf(m, "Bus Type: \t %s\n", is_pcie ? "PCIe" : "PCI");
     seq_printf(m, "DMA Size: \t %u bits\n", (unsigned int)hweight64(dma_mask));
     seq_printf(m, "DMA Mask: \t 0x%llx\n", (unsigned long long)dma_mask);
@@ -9598,38 +9583,6 @@ static int nv_rs_rmapi_open(struct inode *inode, struct file *file)
     return nonseekable_open(inode, file);
 }
 
-/* The registers the original's attach and copy-engine load read for the controls this node
- * answers (the Rust side lists them: the fuse and Jtag status words and the eleven PCE-LCE
- * mapping words of the copy engines). Read once per GPU, at the first
- * open of its device node, through the reader the PCI driver registered. Nothing is
- * written. A failed or missing read leaves the dependent control unavailable. Caller
- * holds nv_rs_rmapi_lock, which also keeps the GPU from being removed meanwhile. */
-static void nv_rs_rmapi_read_attach_registers(struct nv_rs_rmapi_gpu_node *node, int gpu)
-{
-    u32 values[NV_RS_RMAPI_ATTACH_REGISTERS];
-    u32 count = nv_rs_rmapi_attach_register_count(), index;
-    if (!node->read32 || count > NV_RS_RMAPI_ATTACH_REGISTERS ||
-        !nv_rs_rmapi_gpu_needs_registers(nv_rs_rmapi_state, gpu))
-        return;
-    for (index = 0; index < count; index++) {
-        bool optional = false;
-        u32 offset = nv_rs_rmapi_attach_register(nv_rs_rmapi_state, gpu, index, &optional);
-        if (offset == U32_MAX) {
-            /* This attach fact does not apply to this GPU (e.g. the Maxwell/Pascal
-             * VGX fuse on a GV100/GSP GPU). Publish no reading for the slot. */
-            values[index] = U32_MAX;
-            continue;
-        }
-        if (node->read32(node->cookie, offset, &values[index])) {
-            if (!optional)
-                return;
-            /* The temperature: no reading; the other words still publish. */
-            values[index] = U32_MAX;
-        }
-    }
-    nv_rs_rmapi_gpu_attach_registers(nv_rs_rmapi_state, gpu, values, count);
-}
-
 /* Device node. The open succeeds without engine initialization and attaches the GPU: it is
  * then listed as attached and device objects can be made on it, but only the controls that
  * need no engine state answer (see the implementation notes). The original runs the whole
@@ -9671,8 +9624,6 @@ static int nv_rs_rmapi_gpu_open_index(int gpu, struct inode *inode, struct file 
     nv_rs_rmapi_lock_acquire();
     result = node->live ? nv_rs_rmapi_gpu_open(nv_rs_rmapi_state, gpu) : -ENODEV;
     context->generation = node->generation;
-    if (!result)
-        nv_rs_rmapi_read_attach_registers(node, gpu);
     mutex_unlock(&nv_rs_rmapi_lock);
     if (result) {
         kfree(context);
@@ -12426,8 +12377,6 @@ int nv_rs_rmapi_kernel_open_gpu(u32 gpu_id)
     nv_rs_rmapi_lock_acquire();
     node = &nv_rs_rmapi_gpu_nodes[minor];
     result = node->live ? nv_rs_rmapi_gpu_open(nv_rs_rmapi_state, (u32)minor) : -ENODEV;
-    if (!result)
-        nv_rs_rmapi_read_attach_registers(node, (u32)minor);
     mutex_unlock(&nv_rs_rmapi_lock);
     return result;
 }

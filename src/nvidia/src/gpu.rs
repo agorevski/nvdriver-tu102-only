@@ -72,7 +72,6 @@ pub mod gsp_split_turing;
 pub mod gsp_ucode;
 pub mod gsp_xid;
 pub mod gv100_ce_scrub;
-pub mod gv100_p0_boost;
 pub mod hdcp;
 pub mod host_time;
 pub mod hwmon_telemetry;
