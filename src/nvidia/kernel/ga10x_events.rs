@@ -13,9 +13,12 @@
 //! to MSI and then INTx. The GR0 / CE non-stall vectors come from GSP-RM's kernel interrupt table.
 //!
 //! The top halves only read and clear interrupt registers; the posting runs in the IRQ thread, where it tries the
-//! RM API node's lock (rmapi_node.c `nv_rs_rmapi_engine_events`) and never waits for it. When the node stays busy
-//! past the thread's tries, a deferred work item (rmapi_node.c `nv_rs_rmapi_engine_events_later`) posts what is
-//! still pending once the lock is free ([`retry`]), so delivery never waits for another interrupt.
+//! RM API node's lock (rmapi_node.c `nv_rs_rmapi_engine_events`) and never waits for it. A try that finds the lock
+//! held leaves the slots pending and has the lock's next release queue a deferred work item that posts them
+//! ([`retry`], rmapi_node.c `nv_rs_rmapi_engine_events_on_unlock`), so a busy node delays them only until it frees.
+//! When the node stays busy past the thread's tries, the same work item (rmapi_node.c
+//! `nv_rs_rmapi_engine_events_later`) posts what is still pending once the lock is free, so delivery never waits for
+//! another interrupt.
 #[cfg_attr(any(test, feature = "host"), allow(unused_imports))]
 use core::ffi::{c_ulong, c_void};
 use core::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, Ordering};
@@ -47,6 +50,7 @@ unsafe extern "C" {
     fn nv_rs_pci_write32_irq(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_rmapi_engine_events(gpu: u32, mask: u32) -> i32;
     fn nv_rs_rmapi_engine_events_later();
+    fn nv_rs_rmapi_engine_events_on_unlock();
     fn nv_rs_ga10x_events_enabled() -> bool;
     #[cfg(not(any(test, feature = "host")))]
     fn nv_rs_kcb_lock_acquire() -> c_ulong;
@@ -146,9 +150,67 @@ fn wr(pci: *mut c_void, a: u32, v: u32) {
 
 /// Posts the event slots in `pending` of GPU `gpu` from the IRQ thread: the RM API node's lock is only tried, about
 /// every 50-100 us while `on`, for up to about 200 ms; slots not posted stay pending, and the deferred retry
-/// ([`retry`]) is scheduled for them. `on_before_sleep` runs before each sleep between tries.
+/// ([`retry`]) is scheduled for them. Each failed try also asks the lock's next release to queue that retry at once
+/// (rmapi_node.c `nv_rs_rmapi_engine_events_on_unlock`), so the slots are usually posted as soon as the holder lets
+/// go rather than at the next try. `on_before_sleep` runs before each sleep between tries.
 fn post_with_hook(
     gpu: u32,
+    pending: &AtomicU32,
+    on: &AtomicBool,
+    posts: &AtomicU64,
+    busy: &AtomicU64,
+    on_before_sleep: impl FnMut(),
+) {
+    post_pending(&mut IrqThreadPost { gpu }, pending, on, posts, busy, on_before_sleep);
+}
+
+/// What [`post_pending`] does at each step, split out so host tests can model the lock holder.
+trait PostOps {
+    /// Posts `slots` if the RM API node's lock is free (it is only tried); false while it is held.
+    fn try_post(&mut self, slots: u32) -> bool;
+    /// The lock was held and the slots are back in `pending`: the lock's next release queues the deferred retry.
+    fn post_on_unlock(&mut self);
+    /// Waits before the next try.
+    fn pause(&mut self);
+    /// Out of tries: the deferred retry posts what is still pending.
+    fn defer(&mut self);
+}
+
+struct IrqThreadPost {
+    gpu: u32,
+}
+
+impl PostOps for IrqThreadPost {
+    fn try_post(&mut self, slots: u32) -> bool {
+        let gpu = self.gpu;
+        // Pump lock-decoupled `0x00da` SemaphoreSurface waiters immediately BEFORE trying
+        // `nv_rs_rmapi_lock` so GPU-signaled fences fire in <20 us even during RM lock storms.
+        crate::gsp_route::pump_fast_semsurf_waiters(gpu);
+        // SAFETY: a C function taking two integers; it only tries `nv_rs_rmapi_lock` and returns -EBUSY when held.
+        unsafe { nv_rs_rmapi_engine_events(gpu, slots) >= 0 }
+    }
+
+    fn post_on_unlock(&mut self) {
+        // SAFETY: a C function without arguments; it sets an atomic flag and may queue a delayed work item, both
+        // allowed in the IRQ thread.
+        unsafe { nv_rs_rmapi_engine_events_on_unlock() };
+    }
+
+    fn pause(&mut self) {
+        ga10x_gsp::sleep_us(75);
+    }
+
+    fn defer(&mut self) {
+        // SAFETY: a C function without arguments that only schedules a delayed work item.
+        unsafe { nv_rs_rmapi_engine_events_later() };
+    }
+}
+
+/// The loop of [`post_with_hook`]. Slots a failed try took from `pending` are put back before
+/// [`PostOps::post_on_unlock`], so the retry that release queues finds them; whichever side (this loop or that retry)
+/// swaps them out of `pending` first posts them, and the other finds nothing, so each slot is posted once.
+fn post_pending(
+    ops: &mut impl PostOps,
     pending: &AtomicU32,
     on: &AtomicBool,
     posts: &AtomicU64,
@@ -161,15 +223,12 @@ fn post_with_hook(
         if p == 0 {
             return;
         }
-        // Pump lock-decoupled `0x00da` SemaphoreSurface waiters immediately BEFORE trying
-        // `nv_rs_rmapi_lock` so GPU-signaled fences fire in <20 us even during RM lock storms.
-        crate::gsp_route::pump_fast_semsurf_waiters(gpu);
-        let n = unsafe { nv_rs_rmapi_engine_events(gpu, p) };
-        if n >= 0 {
+        if ops.try_post(p) {
             posts.fetch_add(1, Ordering::Relaxed);
             continue;
         }
         pending.fetch_or(p, Ordering::AcqRel);
+        ops.post_on_unlock();
         busy.fetch_add(1, Ordering::Relaxed);
         tries += 1;
         if !on.load(Ordering::Acquire) {
@@ -179,10 +238,10 @@ fn post_with_hook(
         // are never starved behind `-EBUSY` RM-lock retries.
         on_before_sleep();
         if tries > 2000 {
-            unsafe { nv_rs_rmapi_engine_events_later() };
+            ops.defer();
             return;
         }
-        ga10x_gsp::sleep_us(75);
+        ops.pause();
     }
 }
 
@@ -1774,5 +1833,136 @@ mod tests {
             order.borrow().as_slice(),
             &["modeset", "post_try_ebusy", "modeset", "post_ok", "modeset"]
         );
+    }
+
+    /// Models the RM API node's lock for [`post_pending`]: `busy` failed tries, then free. `release` runs where the
+    /// holder's release queues the deferred retry ([`PostOps::post_on_unlock`]) and `irq` where a new interrupt lands
+    /// (during the thread's sleep).
+    struct Model<'a, R: FnMut(&AtomicU32, &mut std::vec::Vec<u32>), I: FnMut(&AtomicU32)> {
+        pending: &'a AtomicU32,
+        busy: u32,
+        posted: std::vec::Vec<u32>,
+        log: std::vec::Vec<&'static str>,
+        release: R,
+        irq: I,
+    }
+
+    impl<R: FnMut(&AtomicU32, &mut std::vec::Vec<u32>), I: FnMut(&AtomicU32)> PostOps for Model<'_, R, I> {
+        fn try_post(&mut self, slots: u32) -> bool {
+            if self.busy > 0 {
+                self.busy -= 1;
+                self.log.push("busy");
+                return false;
+            }
+            self.posted.push(slots);
+            self.log.push("post");
+            true
+        }
+        fn post_on_unlock(&mut self) {
+            self.log.push("on_unlock");
+            (self.release)(self.pending, &mut self.posted);
+        }
+        fn pause(&mut self) {
+            self.log.push("pause");
+            (self.irq)(self.pending);
+        }
+        fn defer(&mut self) {
+            self.log.push("defer");
+        }
+    }
+
+    fn run(model: &mut Model<'_, impl FnMut(&AtomicU32, &mut std::vec::Vec<u32>), impl FnMut(&AtomicU32)>) {
+        let on = AtomicBool::new(true);
+        let (posts, busy) = (AtomicU64::new(0), AtomicU64::new(0));
+        let pending = model.pending;
+        post_pending(model, pending, &on, &posts, &busy, || {});
+    }
+
+    #[test]
+    fn busy_post_is_left_pending_for_the_unlock_retry_and_posted_once() {
+        let pending = AtomicU32::new(0b101);
+        let mut seen = 0;
+        let mut model = Model {
+            pending: &pending,
+            busy: 1,
+            posted: std::vec::Vec::new(),
+            log: std::vec::Vec::new(),
+            // The holder's release queues the retry, which drains under the lock before the thread wakes.
+            release: |p: &AtomicU32, posted: &mut std::vec::Vec<u32>| {
+                seen = p.load(Ordering::Acquire);
+                posted.push(p.swap(0, Ordering::AcqRel));
+            },
+            irq: |_: &AtomicU32| {},
+        };
+        run(&mut model);
+        assert_eq!(model.posted, [0b101]);
+        assert_eq!(model.log, ["busy", "on_unlock", "pause"]);
+        drop(model);
+        assert_eq!(seen, 0b101, "the slots must be back in pending before the release can queue the retry");
+        assert_eq!(pending.load(Ordering::Acquire), 0);
+    }
+
+    #[test]
+    fn interrupt_during_the_unlock_drain_is_posted_by_the_thread() {
+        let pending = AtomicU32::new(0b1);
+        let mut model = Model {
+            pending: &pending,
+            busy: 1,
+            posted: std::vec::Vec::new(),
+            log: std::vec::Vec::new(),
+            // A new slot lands while the retry drains: the retry posts what it swapped, the new slot stays pending.
+            release: |p: &AtomicU32, posted: &mut std::vec::Vec<u32>| {
+                let taken = p.swap(0, Ordering::AcqRel);
+                p.fetch_or(0b10, Ordering::AcqRel);
+                posted.push(taken);
+            },
+            irq: |p: &AtomicU32| {
+                p.fetch_or(0b100, Ordering::AcqRel);
+            },
+        };
+        run(&mut model);
+        assert_eq!(model.posted, [0b1, 0b110]);
+        assert_eq!(model.log, ["busy", "on_unlock", "pause", "post"]);
+        drop(model);
+        assert_eq!(pending.load(Ordering::Acquire), 0);
+    }
+
+    #[test]
+    fn unlock_retry_that_cannot_post_leaves_the_thread_to_retry() {
+        let pending = AtomicU32::new(0b11);
+        let mut model = Model {
+            pending: &pending,
+            busy: 2,
+            posted: std::vec::Vec::new(),
+            log: std::vec::Vec::new(),
+            // Another holder took the lock first: the retry does not run and the slots stay pending.
+            release: |_: &AtomicU32, _: &mut std::vec::Vec<u32>| {},
+            irq: |_: &AtomicU32| {},
+        };
+        run(&mut model);
+        assert_eq!(model.posted, [0b11]);
+        assert_eq!(
+            model.log,
+            ["busy", "on_unlock", "pause", "busy", "on_unlock", "pause", "post"]
+        );
+    }
+
+    #[test]
+    fn thread_defers_after_its_tries_with_the_slots_still_pending() {
+        let pending = AtomicU32::new(0b1);
+        let mut model = Model {
+            pending: &pending,
+            busy: u32::MAX,
+            posted: std::vec::Vec::new(),
+            log: std::vec::Vec::new(),
+            release: |_: &AtomicU32, _: &mut std::vec::Vec<u32>| {},
+            irq: |_: &AtomicU32| {},
+        };
+        run(&mut model);
+        assert!(model.posted.is_empty());
+        assert_eq!(model.log.iter().filter(|&&s| s == "on_unlock").count(), 2001);
+        assert_eq!(model.log.last(), Some(&"defer"));
+        drop(model);
+        assert_eq!(pending.load(Ordering::Acquire), 0b1);
     }
 }

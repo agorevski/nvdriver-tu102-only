@@ -94,6 +94,7 @@ step desktop_gl_probe_gate python3 tests/offline/test_verify_desktop_gl_probe.py
 step desktop_acceptance_script python3 tests/offline/test_verify_desktop_acceptance.py
 for t in dma_bridge file_cleanup gpu_registry pci_bridge system_memory_bridge thread_state_bridge; do step test_$t sh tools/test_$t.sh; done
 step test_kernel_unit sh tools/test_kernel_unit.sh
+step rmapi_events_unlock_kick python3 tests/offline/test_rmapi_events_unlock_kick.py
 step test_kernel_make_flags python3 tests/offline/test_kernel_make_flags.py
 step test_kernel_module_gate python3 tests/kernel-module-gate/test_gate_cases.py
 step test_symbol_conformance python3 tests/kernel-module-gate/test_symbol_conformance.py

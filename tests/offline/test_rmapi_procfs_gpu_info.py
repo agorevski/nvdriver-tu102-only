@@ -72,6 +72,7 @@ static int nv_rs_rmapi_gpu_dev_lock;
 static int nv_rs_rmapi_lock;
 static void *nv_rs_rmapi_state = (void *)1;
 static void nv_rs_rmapi_lock_acquire(void) {}
+#define nv_rs_rmapi_lock_release() mutex_unlock(&nv_rs_rmapi_lock)
 
 static bool mock_have_uuid;
 static u8 mock_uuid[16] = {
