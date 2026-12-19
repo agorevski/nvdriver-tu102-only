@@ -1,0 +1,98 @@
+{
+  "config": null,
+  "model": "/home/algore/models/qwen4-35b-a3b-gguf/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+  "harness": "/home/algore/GIT/agorevski/nvdriver/target/llama_turing_2gpu/bin/llama_kv_harness",
+  "peer_bench": "/home/algore/GIT/agorevski/nvdriver/target/llama_turing_2gpu/bin/peer_bench",
+  "llama_cpp_dir": "/home/algore/GIT/llama.cpp-latest",
+  "physical_gpus": [
+    2,
+    3
+  ],
+  "configs": [
+    "layer",
+    "row",
+    "tensor"
+  ],
+  "workloads": [
+    "prefill",
+    "decode",
+    "e2e"
+  ],
+  "tensor_split": "auto",
+  "prompt_tokens": 32768,
+  "gen_tokens": 512,
+  "ctx_size": 33280,
+  "batch_size": 4096,
+  "ubatch_size": 2048,
+  "n_gpu_layers": 999,
+  "flash_attn": "on",
+  "threads": null,
+  "seed": 42,
+  "warmup": 1,
+  "reps": 5,
+  "output_dir": "/home/algore/GIT/agorevski/nvdriver/artifacts/llama_turing_2gpu",
+  "run_id": null,
+  "profile": false,
+  "profile_all": false,
+  "profile_warmup": 1,
+  "driver_ftrace": false,
+  "driver_ftrace_symbols": null,
+  "nsys": true,
+  "dmon": true,
+  "skip_peer": false,
+  "llama_bench": false,
+  "llama_bench_bin": null,
+  "telemetry_interval_ms": 1000,
+  "profile_telemetry_interval_ms": 100,
+  "compute_apps_interval": 2.0,
+  "preflight_only": false,
+  "timeout_per_process": 1800,
+  "allow_competing": false,
+  "model_hash": true,
+  "report_only": null,
+  "lock_file": "/tmp/llama_turing_2gpu.gpu.lock",
+  "lock_timeout": 3600,
+  "nvidia_smi": "nvidia-smi",
+  "telemetry_fields": [
+    "timestamp",
+    "index",
+    "pci.bus_id",
+    "utilization.gpu",
+    "utilization.memory",
+    "memory.used",
+    "memory.total",
+    "clocks.sm",
+    "clocks.mem",
+    "power.draw",
+    "temperature.gpu",
+    "clocks_event_reasons.active",
+    "pcie.link.gen.current",
+    "pcie.link.width.current",
+    "pstate"
+  ],
+  "tensor_split_resolved": "48402,48399",
+  "run_dir": "/home/algore/GIT/agorevski/nvdriver/artifacts/llama_turing_2gpu/20261219T161026Z-750b78e4",
+  "tensor_split_auto": {
+    "source": "nvidia-smi memory.free (MiB) of the physical GPUs, in CUDA order",
+    "free_mib": [
+      48402.0,
+      48399.0
+    ]
+  },
+  "gpu_mapping": {
+    "physical_gpu_indices": [
+      2,
+      3
+    ],
+    "cuda_visible_devices": [
+      0,
+      1
+    ],
+    "cuda_visible_devices_env": "2,3",
+    "cuda_device_order": "PCI_BUS_ID",
+    "pci_bus_ids": [
+      "0000:67:00.0",
+      "0000:68:00.0"
+    ]
+  }
+}

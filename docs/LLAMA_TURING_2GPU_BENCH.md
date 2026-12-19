@@ -5,6 +5,7 @@
 32,768-token prompt and 512 generated tokens. It compares llama.cpp split modes (`layer`, `row`,
 `tensor`), records the environment, validates every run against exact token counts, profiles the
 best configuration, measures GPU-to-GPU bandwidth and writes a report.
+Recorded results and a PCIe-vs-NVLink comparison: [LLAMA_TURING_2GPU_RESULTS.md](LLAMA_TURING_2GPU_RESULTS.md).
 
 It is one orchestrator over three helpers in `tools/llama_turing_2gpu/`:
 
