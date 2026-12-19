@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return False
 
-    code_hook = uc.hook_add(unicorn.UC_HOOK_CODE, original_code)
+    uc.hook_add(unicorn.UC_HOOK_CODE, original_code)
     uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, write)
     uc.hook_add(unicorn.UC_HOOK_MEM_INVALID, invalid)
 
@@ -597,83 +597,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(len(prefix_rows), "complete original normalPCI register-access prefixes")
 
-    call("_nv006032rm", [ifaces_addr, arch_addr + 0x38])
-    selected_reset = int.from_bytes(uc.mem_read(ifaces_addr + 0x78, 8), "little")
-    require(
-        selected_reset == TEXT + defined["_nv052252rm"]["st_value"],
-        "unexpected selected PMU reset handler",
-    )
-    hooks[TEXT + defined["_nv053912rm"]["st_value"]] = "reset_mmio_write"
-    hooks[TEXT + defined["_nv053907rm"]["st_value"]] = "reset_mmio_read"
-
-    def reset_code(emu, address, size, user):
-        name = hooks.get(address)
-        if name == "reset_mmio_write":
-            offset = emu.reg_read(x86.UC_X86_REG_RCX)
-            value = emu.reg_read(x86.UC_X86_REG_R8) & 0xFFFFFFFF
-            require(offset == 0x10A3C0, f"unexpected reset write offset {offset:#x}")
-            state["mmio"].append((1, offset, value))
-            ret()
-            return
-        if name == "reset_mmio_read":
-            offset = emu.reg_read(x86.UC_X86_REG_RCX)
-            require(offset == 0x10A3C0, f"unexpected reset read offset {offset:#x}")
-            state["mmio"].append((2, offset, state["read_pattern"]))
-            ret(state["read_pattern"])
-            return
-        original_code(emu, address, size, user)
-
-    uc.hook_del(code_hook)
-    uc.hook_add(unicorn.UC_HOOK_CODE, reset_code)
-
-    reset_rows = []
-    for argument in (0, 1, 2, 255):
-        for rp in (0, 0xFFFFFFFF, 0x12345678, 0x80000001):
-            state["read_pattern"] = rp
-            state["mmio"] = []
-            call("_nv052252rm", [GPU, 0, argument])
-            require(uc.reg_read(x86.UC_X86_REG_RAX) == 0, "PMU reset returned non-zero")
-            require(
-                state["mmio"] == [(1, 0x10A3C0, int(argument != 0))] + [(2, 0x10A3C0, rp)] * 10,
-                "unexpected PMU reset MMIO trace",
-            )
-            h = 14695981039346656037
-            for event in state["mmio"]:
-                for byte in struct.pack("<III", *event):
-                    h = ((h ^ byte) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
-            reset_rows.append([argument, rp, h])
-
-    code_text = (
-        "// Original006032 chipHAL23 selection and052252 instructions.\n"
-        "#[rustfmt::skip]\n"
-        "const RESET_VECTORS:&[(u8,u32,u64)]=&[\n"
-        + "".join("(" + ",".join(map(str, row)) + "),\n" for row in reset_rows)
-        + "];\n"
-    )
-    write_or_check_text(
-        ROOT / "src/nvidia/src/gpu/pmu_reset_original.rs",
-        code_text,
-        opt.check,
-        "Original selected PMU reset vectors",
-    )
-    write_or_check_json(
-        ROOT / "reports/gpu-pmu-reset-binary.json",
-        {
-            "artifact_sha256": digest,
-            "actual_selected_setter": "006032",
-            "chip_hal": 35,
-            "method_offset": 0x78,
-            "selected_body": "052252",
-            "actual_reset_executions": len(reset_rows),
-            "scripted_leaves": ["checked register read", "checked register write"],
-            "register": 0x10A3C0,
-            "physical_gpu_access": False,
-            "cases": reset_rows,
-        },
-        opt.check,
-        "PMU reset binary report",
-    )
-    print(len(reset_rows), "actual selected PMU reset transcripts")
     return 0
 
 

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for portable toolchain and artifact resolution in
-test_gpu_firmware_unpack.py, test_timer_timeout_vgx.py, and
-timer-timeout-provenance-report.py.
+test_timer_timeout_vgx.py and timer-timeout-provenance-report.py.
 """
 import importlib.util
 import os
@@ -21,20 +20,7 @@ def _load(name: str, rel: str):
     return mod
 
 
-class FirmwareUnpackAndVgxPortabilityTest(unittest.TestCase):
-    def test_firmware_unpack_resolves_recorded_home_geodd_paths_into_repo(self):
-        mod = _load("test_gpu_firmware_unpack", "tools/test_gpu_firmware_unpack.py")
-        with tempfile.TemporaryDirectory() as tmp:
-            missing_recorded = str(
-                Path(tmp) / "missing-checkout" / "analysis/acr-580/11430c8-24.packed"
-            )
-            resolved = mod._resolve_repo_artifact(missing_recorded)
-            self.assertTrue(resolved.is_file())
-            self.assertEqual(resolved, ROOT / "analysis/acr-580/11430c8-24.packed")
-
-            with self.assertRaises(FileNotFoundError):
-                mod._resolve_repo_artifact(str(Path(tmp) / "missing.bin"))
-
+class VgxPortabilityTest(unittest.TestCase):
     def test_vgx_resolves_kernel_src_and_rustc_from_env(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

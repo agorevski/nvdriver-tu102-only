@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Offline tests for check_native_codegen, build_compat32_probe,
-gpu_generate_gv100, gpu_generate_lsf_entry_vectors, and gpu_scan_packed_firmware.
+gpu_generate_gv100, and gpu_scan_packed_firmware.
 """
-import contextlib
 import importlib.util
-import io
 import os
 from pathlib import Path
 import tempfile
@@ -23,12 +21,11 @@ def _load(name: str, rel: str):
 
 
 class CodegenCompat32Gv100AndScanToolsTest(unittest.TestCase):
-    def test_all_five_tools_are_import_safe(self):
+    def test_all_four_tools_are_import_safe(self):
         for rel in (
             "tools/check_native_codegen.py",
             "tools/build_compat32_probe.py",
             "tools/gpu_generate_gv100.py",
-            "tools/gpu_generate_lsf_entry_vectors.py",
             "tools/gpu_scan_packed_firmware.py",
         ):
             mod = _load(Path(rel).stem, rel)
@@ -75,11 +72,6 @@ class CodegenCompat32Gv100AndScanToolsTest(unittest.TestCase):
                     self.assertEqual(mod.find_rm_object(), fake)
                     with self.assertRaisesRegex(SystemExit, "sha256 mismatch"):
                         mod.main(argv)
-
-    def test_lsf_entry_vectors_check_runs_under_O(self):
-        mod = _load("gpu_generate_lsf_entry_vectors", "tools/gpu_generate_lsf_entry_vectors.py")
-        with contextlib.redirect_stdout(io.StringIO()):
-            mod.main(["--check"])
 
 
 if __name__ == "__main__":

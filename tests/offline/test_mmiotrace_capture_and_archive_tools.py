@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Offline tests for capture_original_mmiotrace,
-map_trace_segments, and prepare_kernel_archive hardening.
+"""Offline tests for capture_original_mmiotrace and prepare_kernel_archive hardening.
 """
 import importlib.util
-import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,18 +54,6 @@ class CaptureOriginalMmiotraceTest(unittest.TestCase):
         self.assertEqual(self.mod._parse_workload_verified_words('{"verified_words": 64}'), 64)
         self.assertIsNone(self.mod._parse_workload_verified_words("cuInit failed"))
         self.assertIsNone(self.mod._parse_workload_verified_words("[1, 2, 3]"))
-
-
-class MapSegmentsTest(unittest.TestCase):
-    def test_map_trace_segments_honors_env_override(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            fake_root = Path(tmp) / "analysis"
-            with mock.patch.dict(os.environ, {"NV_RS_ANALYSIS_ROOT": str(fake_root)}):
-                mod = _load_module("map_trace_env", "tools/map_trace_segments.py")
-                self.assertEqual(
-                    mod.SYMBOLS,
-                    fake_root / "decompiled/kernel-rm-all/original-symbol-export-map.jsonl",
-                )
 
 
 class PrepareKernelArchiveHardeningTest(unittest.TestCase):

@@ -1416,20 +1416,12 @@ def audit_uvm_620() -> list[dict]:
 def audit_firmware_commands() -> list[dict]:
     """Enumerate microcontroller/firmware command protocols (PMU, FECS/GPCCS, SEC2/ACR, FWSEC, FSP, Devinit, Video)."""
     specs = [
-        ("fw:pmu_fbq_transport", "src/nvidia/src/gpu/pmu_fbq.rs", "pub struct Transport", "PMU FBQ queue init/send/receive RPC transport", "cargo test gpu::pmu_fbq"),
-        ("fw:pmu_dmem_transport", "src/nvidia/src/gpu/pmu_dmem.rs", "pub fn write_command", "PMU DMEM command queue transport", "cargo test gpu::pmu_dmem"),
-        ("fw:pmu_events_dispatch", "src/nvidia/src/gpu/pmu_events.rs", "pub fn handler(", "PMU unit event/reply dispatcher", "cargo test gpu::pmu_events"),
-        ("fw:pmu_acr_region_request", "src/nvidia/src/gpu/pmu_fbq.rs", "pub fn region_request", "PMU ACR function 0 WPR region request", "cargo test gpu::pmu_fbq"),
-        ("fw:pmu_acr_bootstrap_request", "src/nvidia/src/gpu/pmu_fbq.rs", "pub fn bootstrap_request", "PMU ACR function 2 falcon bootstrap request", "cargo test gpu::pmu_fbq"),
         ("fw:pmu_hbm_clock", "src/nvidia/src/gpu/hbm_clock.rs", "pub struct HbmCoeff", "GV100/GP100 HBM2 PLL COEFF clock programming", "cargo test gpu::hbm_clock"),
         ("fw:fecs_mailbox_protocol", "src/nvidia/src/gpu/fecs_mailbox.rs", "pub fn ", "FECS/GPCCS mailbox & ctxsw method protocol", "cargo test --test fecs_mailbox"),
         ("fw:gr_netlist_load", "src/nvidia/src/gpu/gr_netlist.rs", "pub fn ", "GR FECS/GPCCS netlist bundle parsing & load", "cargo test --test gr_netlist"),
-        ("fw:acr_load_bar2_direct", "src/nvidia/src/gpu/acr_load.rs", "pub fn ", "SEC2/PMU ACR HS-binary direct BAR2 load & WPR setup", "cargo test gpu::acr_load"),
-        ("fw:acr_unload", "src/nvidia/src/gpu/acr_unload.rs", "pub fn ", "ACR WPR teardown & falcon reset", "cargo test gpu::acr_unload"),
         ("fw:fwsec_v2_v3_frts_sb", "src/nvidia/src/gpu/ga10x_gsp.rs", "pub fn find_fwsec_for_family", "Turing/Ampere/Ada FWSEC V2/V3 FRTS & SB boot", "cargo test gpu::ga10x_gsp"),
         ("fw:fsp_cot_fmc_boot", "src/nvidia/src/gpu/gsp_boot.rs", "pub fn ", "Hopper/Blackwell FSP COT/FMC & RISC-V boot", "cargo test gpu::gsp_boot"),
         ("fw:vbios_devinit", "src/nvidia/src/gpu/vbios_devinit.rs", "pub fn ", "Pre-GSP cold-POST VBIOS BIT/Devinit interpreter", "cargo test gpu::vbios_devinit"),
-        ("fw:video_falcon", "src/nvidia/src/gpu/video_falcon.rs", "pub fn ", "NVDEC/NVENC falcon bootstrap & command framing", "cargo test gpu::video_falcon"),
     ]
     entries = []
     for op_id, rel, needle, desc, verif in specs:
@@ -1455,19 +1447,6 @@ def audit_firmware_commands() -> list[dict]:
                 "note": desc,
             }
         )
-    acr_load_rs = (ROOT / "src" / "nvidia" / "src" / "gpu" / "acr_load.rs").read_text()
-    has_ce_acr = "fn copy_region_ce(" in acr_load_rs and "TRANSFER_FLAGS_USE_CE" in acr_load_rs
-    entries.append(
-        {
-            "id": "fw:acr_load_copy_engine",
-            "domain": "firmware_commands",
-            "status": "PORTED" if has_ce_acr else "MISSING",
-            "stock_evidence": "target/stock-580-kmods/nvidia/nv-kernel.o_binary (_nv016753rm CE shadow-copy branch -> _nv044027rm flags=0x40)",
-            "rust_location": "src/nvidia/src/gpu/acr_load.rs::gather" if has_ce_acr else None,
-            "verification": "cargo test gpu::acr_load_tests::gather_copy_engine_branch_matches_nv016753rm" if has_ce_acr else None,
-            "note": "Copy-engine-assisted ACR shadow-copy branch (_nv016753rm OBJACR+0x385 -> TRANSFER_FLAGS_USE_CE 0x40)",
-        }
-    )
     return entries
 
 

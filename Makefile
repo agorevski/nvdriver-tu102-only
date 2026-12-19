@@ -190,7 +190,6 @@ check-maintainer:
 
 .PHONY: test-host-adapters test-vm-adapters
 test-host-adapters:
-	cd $(ROOT) && CARGO="$(CARGO)" $(REA_PYTHON) tools/test_gpu_firmware_unpack.py
 	cd $(ROOT) && bash tools/test_gpu_firmware_owner.sh
 	cd $(ROOT) && bash tools/test_lsf_image_owner.sh
 	cd $(ROOT) && sh tools/test_file_cleanup.sh
