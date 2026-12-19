@@ -43,7 +43,7 @@ python3 tools/vm/run_guest.py [--iommu]           # QEMU guest tests (after tool
 
 Kernel tree selection: `KERNEL_UNAME`, `KERNEL_SOURCES`/`SYSSRC`, `KERNEL_OUTPUT`/`SYSOUT`. `utils.mk` turns on `LLVM=1` for clang-built kernels and the IBT flags (`-Z cf-protection=branch`, `RUSTC_BOOTSTRAP=1`) when the kernel has `CONFIG_X86_KERNEL_IBT=y`; override with `NV_RS_KERNEL_IBT=0/1`. When a `kernel-open` build breaks on a removed kernel symbol, read `docs/KERNEL_COMPAT.md` before adding a version guard: the preferred fix mirrors what stock 580 does without a guard.
 
-Live testing on the Quadro RTX 8000 goes through a disposable VFIO VM (`sudo python3 tools/vm/run_vfio_guest.py --bdf <bdf> --driver rust`), never by rebinding a card back to stock `nvidia.ko`. The supported setup and module options (`runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580`) are in `docs/INSTALL_UBUNTU_RTX8000.md`.
+Live testing on the Quadro RTX 8000 goes through a disposable VFIO VM (`sudo python3 tools/vm/run_vfio_guest.py --bdf <bdf> --driver rust`), never by rebinding a card back to stock `nvidia.ko`. The supported setup and module options (`runtime_engines=1 pci_target=* driver_version=580.196.07`) are in `docs/INSTALL_UBUNTU_RTX8000.md`.
 
 ## Architecture
 
@@ -60,7 +60,7 @@ kernel-open/nvidia              C                           PCI/chardev/DMA/IRQ/
 - **Cargo is for host tests only.** The workspace has two members (`src/common/abi`, `src/nvidia`); `nv_rs_kernel` is not a cargo crate and is compiled for the host only by the `tools/test_*.sh` fixtures and the VM guest build.
 - **C shim rule of thumb:** each `kernel-open/nvidia/*_adapter.c` owns one kernel facility (PCI, DMA, IRQ, timers, threads, registry, ROM) and has a matching Rust module in `src/nvidia/kernel/` and a mock under `tests/<name>-mock/` that compiles the same C with `NV_RS_*_HOST_FIXTURE`. Buffer ownership and user copies stay in C; Rust receives kernel-copied bytes and sized/aligned state allocations.
 - **Device nodes:** `rmapi_node.c` (RM API, the `/dev/nvidia*` ioctl surface) and `uvm_node.c` (integrated UVM) route into `kernel/rmapi_node.rs`, `rmapi_engine.rs` and `uvm_node.rs`, which dispatch into `nv_rs_core::rmapi` and `nv_rs_core::uvm`. `diagnostic.c` is the isolated `/dev/nvidia-rsctl` control node used by the live gate step. Module parameters are declared in the shim file that owns the feature (mostly `gpu_owner.c` and `rmapi_node.c`).
-- **Chip path:** `src/nvidia/src/gpu/chip_arch.rs` maps `PMC_BOOT` to an `ArchFamily` and MMU format (TU102: Turing, MMU format v2). TU102 boots GSP-RM through the shared Turing-and-later split-RM path in `kernel/ga10x*.rs` (`ga10x_gsp=1`, `ga10x_events=1`, ABI chosen by `gsp_abi=580`); `kernel/gsp_bringup.rs` hands the card to that path.
+- **Chip path:** `src/nvidia/src/gpu/chip_arch.rs` maps `PMC_BOOT` to an `ArchFamily` and MMU format (TU102: Turing, MMU format v2). TU102 boots GSP-RM through the shared Turing-and-later split-RM path in `kernel/ga10x*.rs` (`ga10x_gsp=1`, `ga10x_events=1`, GSP-RM ABI 580); `kernel/gsp_bringup.rs` hands the card to that path.
 - **Sibling modules** (`kernel-open/nvidia-modeset`, `nvidia-drm`, `nvidia-peermem`) are built by the same Kbuild; `uvm_bridge` and `modeset_bridge` are separate builds that export stock-CRC symbols so unmodified `nvidia-uvm.ko` / `nvidia-modeset.ko` load against `nvidia_rs.ko`.
 
 ### Kernel-object constraints

@@ -2,7 +2,7 @@
 
 These rules apply to every agent and subagent working in this directory. Put them in every subagent brief that could touch hardware, the original driver, or driver logic.
 
-This repository supports one GPU: the **Quadro RTX 8000** (TU102, Turing, PCI `10de:1e30`). It boots NVIDIA's GSP-RM 580 firmware through the shared Turing-and-later GSP path in `src/nvidia/kernel/ga10x_gsp.rs`, with the module options `runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580` (setup: `docs/INSTALL_UBUNTU_RTX8000.md`; silicon results: `docs/FIELD_REPORT-rtx-8000-tu102-vfio.md`).
+This repository supports one GPU: the **Quadro RTX 8000** (TU102, Turing, PCI `10de:1e30`). It boots NVIDIA's GSP-RM 580 firmware through the shared Turing-and-later GSP path in `src/nvidia/kernel/ga10x_gsp.rs`, with the module options `runtime_engines=1 pci_target=* driver_version=580.196.07` (setup: `docs/INSTALL_UBUNTU_RTX8000.md`; silicon results: `docs/FIELD_REPORT-rtx-8000-tu102-vfio.md`).
 
 ## Docs pointer map
 

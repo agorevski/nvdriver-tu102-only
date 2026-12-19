@@ -255,5 +255,3 @@ individual images retained after an interrupted multi-file publication; the
 initramfs reader rejects that incomplete set.
 The Bash checks use the process's real effective UID; the real foreign-file-owner
 case requires root and is skipped for non-root test runs.
-The focused CI workflow also stages published 580.178.04 and 620.70.06
-archives and compares installed bytes with the extracted originals.

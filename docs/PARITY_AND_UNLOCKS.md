@@ -8,7 +8,7 @@ For the high-level overview and quick start, see [README.md](../README.md). For 
 
 ## GPU Architecture Support Matrix
 
-This tree targets one card: the Quadro RTX 8000 (TU102, `10de:1e30`) booting GSP-RM 580 (`ga10x_gsp=1`, `gsp_abi=580`); see [FIELD_REPORT-rtx-8000-tu102-vfio.md](FIELD_REPORT-rtx-8000-tu102-vfio.md). The rows for other architectures were removed with their code.
+This tree targets one card: the Quadro RTX 8000 (TU102, `10de:1e30`) booting GSP-RM 580 (`ga10x_gsp=1`); see [FIELD_REPORT-rtx-8000-tu102-vfio.md](FIELD_REPORT-rtx-8000-tu102-vfio.md). The rows for other architectures were removed with their code.
 
 | Architecture Family | `PMC_BOOT_42` Arch | Representative GPUs (580.178.04) | Boot Path | MMU Format | Original NVIDIA Driver | `nvidia_rs.ko` Status |
 |---|---|---|---|---|---|---|

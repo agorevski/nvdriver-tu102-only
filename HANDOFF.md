@@ -4,7 +4,7 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 
 ## Current status (2026-12-18 UTC)
 
-- **Scope:** the repository was cut down to the Quadro RTX 8000 only. The card boots NVIDIA GSP-RM 580 through `src/nvidia/kernel/ga10x_gsp.rs` with `runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580` (`ga10x_gsp=1`, `ga10x_events=1`). Setup: `docs/INSTALL_UBUNTU_RTX8000.md`.
+- **Scope:** the repository was cut down to the Quadro RTX 8000 only. The card boots NVIDIA GSP-RM 580 through `src/nvidia/kernel/ga10x_gsp.rs` with `runtime_engines=1 pci_target=* driver_version=580.196.07` (`ga10x_gsp=1`, `ga10x_events=1`). Setup: `docs/INSTALL_UBUNTU_RTX8000.md`.
 - **On silicon** (replacement hardware execution in one VFIO guest with two cards; stock reference marked [T] in the report): native `sm_75` CUDA, byte-checked transfers and llama.cpp inference passed with the dynamic BAR1 mapping; 64 generated token IDs matched stock 580.196.07 on one prompt. That was binary `ea91b9d7…`, not a retest of later builds. Details: `docs/FIELD_REPORT-rtx-8000-tu102-vfio.md`.
 - **Not tested on silicon:** display, graphics, peer access/NVLink, four-way CUDA.
 - **Hardware work** runs only in disposable VFIO guests (`tools/vm/run_vfio_guest.py`), under the safety rules in `AGENTS.md` §2.

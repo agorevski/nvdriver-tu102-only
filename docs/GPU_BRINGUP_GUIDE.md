@@ -41,11 +41,10 @@ unload. The render nodes matter because a compositor or a compute process can ho
 |---|---|---|
 | **`580.178.04`** | **Primary parity baseline** | Default target for GSP-RM on TU102, `nvidia-uvm` bridge, and `nvidia-modeset` bridge. |
 | **Other `580.x` (e.g. `580.196.07`)** | Supported via `driver_version=<ver>` | Pass `driver_version=580.196.07` so userspace `libcuda.so` / `libnvidia-ml.so` version checks match. Bridge CRCs require matching stock `.ko` modules on the host. |
-| **`620.73.04` / `620.70.06`** | GSP / `STOCK_ABI` support | `Makefile` auto-detects `STOCK_ABI` from `modinfo -F version nvidia`; see [docs/KERNEL_COMPAT.md](KERNEL_COMPAT.md). |
 
 ### Extracting Firmware Blobs
 
-- **GSP-RM (TU102):** Stage the matching `gsp_tu10x.bin` under `/lib/firmware/nvidia/580.178.04/` (or `580.196.07/` with `driver_version=580.196.07`, or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)), then boot with `gsp_abi=580`. The TU10x bootloader and TU102 Booters are compiled into the module.
+- **GSP-RM (TU102):** Stage the matching `gsp_tu10x.bin` under `/lib/firmware/nvidia/580.178.04/` (or `580.196.07/` with `driver_version=580.196.07`, or the retained store, see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)). The module speaks the GSP-RM 580 ABI. The TU10x bootloader and TU102 Booters are compiled into the module.
 
 ---
 
