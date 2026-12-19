@@ -98,7 +98,6 @@ pub mod mc_load;
 pub mod mem_scrub;
 pub mod mig_fabric;
 pub mod multi_gpu;
-pub mod nvkv;
 pub mod nvlink;
 pub mod nvlink_c2c;
 pub mod nvlink_gsp;

@@ -122,26 +122,13 @@ python3 -m unittest discover -s tests/offline
 SHELLCHECK_OPTS='-e SC2012' actionlint               # same shellcheck option as CI
 ```
 
-CI also runs the `ruff` error subset below (the `lint` job in `.github/workflows/build.yml` is the authority for the exclusion list; the 14 `tools/` files in it already fail on master and are a baseline):
+CI also runs the `ruff` error subset below (the `lint` job in `.github/workflows/build.yml` is the authority for the exclusion list; the `tools/` file in it already fails on master and is a baseline):
 
 ```sh
 ruff check --select E9,F63,F7,F82 \
   --extend-exclude reports \
   --extend-exclude analysis \
-  --extend-exclude tools/check_gpu_acr_construct_binary.py \
-  --extend-exclude tools/check_gpu_acr_load_binary.py \
-  --extend-exclude tools/check_gpu_acr_unload_binary.py \
-  --extend-exclude tools/check_gpu_bar1_setup_binary.py \
-  --extend-exclude tools/check_gpu_falcon_ls_start_binary.py \
-  --extend-exclude tools/check_gpu_falcon_vaspace_binary.py \
-  --extend-exclude tools/check_gpu_pmu_fbq_binary.py \
-  --extend-exclude tools/check_gpu_pmu_level_binary.py \
-  --extend-exclude tools/check_gpu_pmu_ls_start_binary.py \
-  --extend-exclude tools/check_gpu_pmu_service_binary.py \
-  --extend-exclude tools/check_gpu_pmu_unbind_binary.py \
-  --extend-exclude tools/hbm_gate.py \
-  --extend-exclude tools/perf_bench.py \
-  --extend-exclude tools/pmu_original_environment.py
+  --extend-exclude tools/perf_bench.py
 ```
 
 **Do not run `tools/validate_all.sh` on a shared or personal machine.** It has a live step (`sudo -n python3 tools/run_live_control.py`) that runs `insmod` on `nvidia_rs.ko` and opens `/dev/nvidia-rsctl`; `--offline` or `NV_RS_SKIP_LIVE=1` skips it. Run it live only on a dedicated test machine, as described in [Local Validation Gate](#local-validation-gate).

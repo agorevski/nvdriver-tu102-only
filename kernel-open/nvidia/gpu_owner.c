@@ -616,17 +616,6 @@ void nv_rs_runtime_wait_stop(struct nv_rs_pci *pci)
     }
 }
 
-void nv_rs_runtime_hshub_get_args(struct nv_rs_pci *pci, u32 *out_cfg4)
-{
-    struct nv_rs_gpu_owner *owner = find_runtime_owner(pci);
-    if (!owner || !out_cfg4)
-        return;
-    out_cfg4[0] = owner->runtime_hshub_cfg[0];
-    out_cfg4[1] = owner->runtime_hshub_cfg[1];
-    out_cfg4[2] = owner->runtime_hshub_cfg[2];
-    out_cfg4[3] = owner->runtime_hshub_cfg[3];
-}
-
 void nv_rs_runtime_hshub_complete(struct nv_rs_pci *pci, int rc)
 {
     struct nv_rs_gpu_owner *owner = find_runtime_owner(pci);

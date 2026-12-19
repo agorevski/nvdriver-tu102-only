@@ -257,7 +257,6 @@ mod tests {
             Ok(())
         }
     }
-    include!("gp106_pf_tests.rs");
     #[test]
     fn actual_full_original_constructor_metadata_identity_lists_allocations_match() {
         let profile = Profile::from_normal_pci(&PciSelection {

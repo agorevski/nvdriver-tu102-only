@@ -115,7 +115,7 @@ counts whether the first copy is old code or was added in the same commit.
     - `le::get` (`Option`, `None` when the value does not fit);
     - `le::set` (stores nothing when the value does not fit).
   - Byte copies, fills and compares that never become `memcpy`/`memset`/`memcmp` calls: `le::idx::{copy, zero, eq}`.
-  - `kernel/bar2_io.rs` (BAR2 words and byte copies).
+  - `kernel/bar2_io.rs` (BAR2 words).
   - `mmu::bar2_setup::{status, entry_offset}`.
   - `Notes::registers`.
   - `KernelVec<T, H>` / `AutoKernelVec<T, H>` over a `Heap`.
