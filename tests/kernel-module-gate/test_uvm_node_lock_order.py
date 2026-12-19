@@ -16,8 +16,7 @@ NODE_MUTEX = re.compile(
     r"\b(?:mutex_lock_interruptible\s*\(\s*&nv_rs_rmapi_lock\s*\)"
     r"|nv_rs_rmapi_lock_acquire_interruptible\s*\(\s*\))"
 )
-NODE_UNLOCK = re.compile(r"\bmutex_unlock\s*\(\s*&nv_rs_rmapi_lock\s*\)")
-NODE_UNLOCK = re.compile(r"\bmutex_unlock\s*\(\s*&nv_rs_rmapi_lock\s*\)\s*;")
+NODE_UNLOCK = re.compile(r"\bnv_rs_rmapi_lock_release\s*\(\s*\)\s*;")
 UNPIN_TOKEN = r"\bnv_rs_rmapi_os_unlock_user_pages\s*\(\s*pp\s*\.\s*token\s*\)\s*;"
 SIGNATURE = re.compile(
     r'\bpub\s+unsafe\s+extern\s+"C"\s+fn\s+nv_rs_uvm_iface_(\w+)\s*'
@@ -388,14 +387,14 @@ class TestNodeLockOrder(unittest.TestCase):
     def test_release_holds_node_mutex(self):
         body = c_body(self.rmapi, "nv_rs_rmapi_release")
         events = re.findall(
-            r"\b(?:(mutex_lock|mutex_unlock)\s*\(\s*&nv_rs_rmapi_lock\s*\)"
-            r"|nv_rs_rmapi_lock_(acquire)\s*\(\s*\))"
+            r"\b(?:(mutex_lock)\s*\(\s*&nv_rs_rmapi_lock\s*\)"
+            r"|nv_rs_rmapi_lock_(acquire|release)\s*\(\s*\))"
             r"|\bnv_rs_rmapi_(close|gpu_release)\s*\(",
             body,
         )
         self.assertEqual(
-            [("mutex_lock" if acq else lock) or call for lock, acq, call in events],
-            ["mutex_lock", "close", "gpu_release", "mutex_unlock"],
+            [lock or acq or call for lock, acq, call in events],
+            ["acquire", "close", "gpu_release", "release"],
         )
 
     def test_a_guard_before_rm_read(self):

@@ -141,6 +141,7 @@ void nv_rs_os_sleep_us(u32) {}
 u32 nv_rs_os_tgid(void) { return (u32)getpid(); }
 int nv_rs_rmapi_engine_events(u32, u32) { return 0; }
 void nv_rs_rmapi_engine_events_later(void) {}
+void nv_rs_rmapi_engine_events_on_unlock(void) {}
 bool nv_rs_rmapi_lock_is_contended(void) { return false; }
 
 struct nv_rs_fast_nonstall_entry {

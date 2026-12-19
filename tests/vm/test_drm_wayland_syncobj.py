@@ -2028,7 +2028,7 @@ int main(void) {
         post_body = post_body[: post_body.index("\n// ---- GA10x ----")]
         self.assertLess(
             post_body.index("crate::gsp_route::pump_fast_semsurf_waiters(gpu);"),
-            post_body.index("nv_rs_rmapi_engine_events(gpu, p)"),
+            post_body.index("nv_rs_rmapi_engine_events(gpu, slots)"),
             "pump_fast_semsurf_waiters must execute BEFORE nv_rs_rmapi_engine_events",
         )
 
