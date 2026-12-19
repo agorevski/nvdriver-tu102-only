@@ -61,7 +61,7 @@ pub(crate) struct KernelCeChannel {
     pub inst: u64,
     /// Internal channel group TSG id (0 = GSP-RM auto-assigned).
     pub tsg: u32,
-    /// Work-submit token (`(gb20x << 30) | (runlist << 16) | chid`) written into the notifier.
+    /// Work-submit token (`(runlist << 16) | chid`) written into the notifier.
     pub token: u32,
     /// VA space root PA (`PD3` on MMU v2, `PD4` on MMU v3).
     pub vas_root: u64,
@@ -660,8 +660,7 @@ fn token(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
         let s = ch(g, cfg);
         (s.runlist, s.chid, s.notifier)
     };
-    let (token, at, rec) =
-        kchan::work_submit_token(runlist, chid, objs::ptimer(g), false);
+    let (token, at, rec) = kchan::work_submit_token(runlist, chid, objs::ptimer(g));
     let addr = notifier + at;
     let err = |e: i32| Fail::errno(Step::Token, e);
     g.sys.write(addr, &rec[..14]).map_err(err)?;
