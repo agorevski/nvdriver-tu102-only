@@ -6740,11 +6740,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             jtag: values[0],
             fuse: values[1],
         });
-        let vgx_fuse = values[ATTACH_VGX_FUSE];
-        facts.is_vgx = facts.maxwell_pascal_chip().is_some()
-            && !matches!(facts.pci_device_id, 0x15f0_10de | 0x15c1_10de)
-            && !crate::gpu::bar0_poll::is_pri_fault_word(vgx_fuse)
-            && vgx_fuse & 1 != 0;
         let mut words = [0u32; kernel_ce::REGISTERS.len()];
         words.copy_from_slice(&values[2..2 + kernel_ce::REGISTERS.len()]);
         let mut fs_words = [0u32; 9];
@@ -6777,10 +6772,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             None => CeState::Unknown,
         };
         // ATTACH_REGISTERS[29] is NV_THERM_I2CS_SENSOR_00 (0x20400): integer °C in bits [8:0].
-        // `gpu_attach_register` reads the chip's die sensor there instead when it is modelled
-        // (`DieSensor`). No reading is unknown (0), never a stale or low value.
-        let sensor = crate::gpu::thermal_power::DieSensor::for_pmc_boot0(facts.boot0);
-        facts.temp_celsius = crate::gpu::thermal_power::die_temperature_celsius(sensor, |_| {
+        // No reading is unknown (0), never a stale or low value.
+        facts.temp_celsius = crate::gpu::thermal_power::die_temperature_celsius(None, |_| {
             values[ATTACH_TEMPERATURE]
         })
         .unwrap_or(0);
@@ -6799,18 +6792,15 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
     /// `minor`: [`ATTACH_REGISTERS`]`[index]`, except at [`ATTACH_TEMPERATURE`], where it is
     /// the temperature sensor of the chip. `None` for an unknown GPU or index.
     pub fn gpu_attach_register(&self, minor: u32, index: usize) -> Option<u32> {
-        let facts = self
-            .gpus
+        self.gpus
             .gpu_id_of_minor(minor)
             .and_then(|gpu_id| self.gpus.facts(gpu_id))?;
         let register = *ATTACH_REGISTERS.get(index)?;
-        if index == ATTACH_VGX_FUSE && facts.maxwell_pascal_chip().is_none() {
+        if index == ATTACH_VGX_FUSE {
             return None;
         }
         Some(if index == ATTACH_TEMPERATURE {
-            crate::gpu::thermal_power::temperature_register(
-                crate::gpu::thermal_power::DieSensor::for_pmc_boot0(facts.boot0),
-            )
+            crate::gpu::thermal_power::temperature_register(None)
         } else {
             register
         })

@@ -1,7 +1,6 @@
 //! Raw PROM acquisition subset of original `_nv059933rm`.
 //! The GR/PMU reader also validates the descriptor chain for an extended final image.
 use super::{
-    legacy_hal::chip,
     registers::RegisterIo,
     rom_descriptors::{self, Descriptors, Walk},
     RuntimeVariant,
@@ -11,13 +10,6 @@ use nv_rs_abi::NvStatus;
 pub const PROM_BASE: u32 = 0x0030_0000;
 /// GV100 read bound: the VBIOS +0x158 value `_nv059975rm` (stock's initial image buffer size).
 pub const GV100_MAX_BYTES: usize = 0x0008_0000;
-/// GM107..GP108 read bound: the VBIOS +0x158 value `_nv059974rm` (stock's initial image buffer size).
-///
-/// Stock does not bound its PROM copy by this value: `_nv059933rm` grows the buffer to the end of
-/// the last image found by the descriptor walk (on a Tesla P40 stock copied 0x45000 bytes). Here it
-/// is only a conservative read bound until a per-chip read aperture is established; a read past it
-/// is refused, never answered with other data.
-pub const MAXWELL_PASCAL_MAX_BYTES: usize = 0x0004_0000;
 
 /// Hard BAR0 NV_PROM_DATA limit, distinct from the stock initial capture size.
 /// Only capture_gv100_vbios can request more than GV100_MAX_BYTES.
@@ -92,11 +84,6 @@ impl PromSelection {
         }
         let max_bytes = if architecture == 0x14 && implementation == 0 {
             GV100_MAX_BYTES
-        } else if let (Ok(arch), Ok(imp)) =
-            (u8::try_from(architecture), u8::try_from(implementation))
-            && chip::profile_for_arch_impl(arch, imp).is_some()
-        {
-            MAXWELL_PASCAL_MAX_BYTES
         } else {
             return Err(NvStatus::NOT_SUPPORTED);
         };
@@ -245,19 +232,11 @@ mod tests {
         shadow_fn: &'static str,
     }
     include!("rom_selection_vectors.rs");
-    /// Boot tuple of a chip HAL index (GV100 0x23 from `gpu_arch`, others from `legacy_hal`).
-    fn boot_tuple(hal: u32) -> (u32, u32) {
-        if hal == 0x23 {
-            return (0x14, 0);
-        }
-        let profile = chip::profile_for_hal_index(hal).unwrap();
-        (profile.arch.into(), profile.impl_id.into())
-    }
     #[test]
-    fn selection_matches_original_hal_bindings_for_every_pre_gsp_chip() {
+    fn selection_matches_original_gv100_hal_binding() {
         assert_eq!(PROM_SELECTION_CASES.len(), 12);
-        for case in PROM_SELECTION_CASES {
-            let (architecture, implementation) = boot_tuple(case.hal);
+        for case in PROM_SELECTION_CASES.iter().filter(|case| case.hal == 0x23) {
+            let (architecture, implementation) = (0x14, 0);
             let source =
                 PromSelection::select(architecture, implementation, RuntimeVariant::PfMonolithic)
                     .unwrap();

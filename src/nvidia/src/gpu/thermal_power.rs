@@ -127,14 +127,6 @@ impl DieSensor {
         }
     }
 
-    /// The sensor of a Maxwell or Pascal chip, by its chip index in the legacy chip profiles.
-    /// `None` for every other chip: those keep [`I2CS_SENSOR`] (GV100 is not in the profiles;
-    /// its own control tick already reads `0x20460`).
-    pub fn for_pmc_boot0(boot0: u32) -> Option<Self> {
-        crate::gpu::legacy_hal::chip::profile_for_pmc_boot(boot0, 0)
-            .and_then(|profile| Self::for_chip_index(profile.hal_index))
-    }
-
     /// The register stock reads for sensor 0.
     pub const fn register(self) -> u32 {
         match self {
@@ -836,39 +828,6 @@ mod tests {
             let expected = if is_pri_error(raw) { None } else { stock };
             assert_eq!(die.decode(raw), expected, "{reader} {raw:#x}");
         }
-    }
-
-    #[test]
-    fn die_temperature_reads_one_register_of_the_chip() {
-        const GM107: u32 = 0x1170_00a2;
-        const GP104: u32 = 0x1340_00a1;
-        const GV100: u32 = 0x1400_00a1;
-        let read = |boot0: u32, word: u32| {
-            let mut seen = 0;
-            let celsius = die_temperature_celsius(DieSensor::for_pmc_boot0(boot0), |reg| {
-                seen = reg;
-                word
-            });
-            (seen, celsius)
-        };
-        // [O] stock-clock.HCQg1REx (GTX 750 Ti): the lowest and highest 0x200f8 words,
-        // 27.94 and 31.03 C.
-        assert_eq!(read(GM107, 0x2000_1bf0), (0x2_00f8, Some(27)));
-        assert_eq!(read(GM107, 0x2000_1f08), (0x2_00f8, Some(31)));
-        assert_eq!(read(GP104, 0x2000_1f08), (0x2_0460, Some(31)));
-        // Chips outside the Maxwell/Pascal profiles keep the integer 0x20400 sensor.
-        assert_eq!(read(GV100, 0x1f), (I2CS_SENSOR, Some(31)));
-        // No reading: bits 30:29 clear, a PRI error, all ones, or outside 1..=125 degrees.
-        assert_eq!(read(GM107, 0x0000_1f08).1, None);
-        assert_eq!(read(GM107, 0xbadf_1100).1, None);
-        assert_eq!(read(GP104, 0xbadf_5040).1, None);
-        assert_eq!(read(GM107, u32::MAX).1, None);
-        assert_eq!(read(GM107, 0x2000_0000 | (126 << 8)).1, None);
-        assert_eq!(read(GM107, 0x2000_0000 | (125 << 8)).1, Some(125));
-        assert_eq!(read(GM107, 0x2000_0000 | (1 << 8)).1, Some(1));
-        assert_eq!(read(GM107, 0x2000_0000 | 0xf8).1, None);
-        assert_eq!(read(GV100, 0).1, None);
-        assert_eq!(read(GV100, 0xbadf_5040).1, None);
     }
 
     #[test]

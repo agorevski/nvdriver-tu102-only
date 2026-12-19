@@ -85,29 +85,3 @@ const ORIGINAL_BOOT_ROWS:&[(u32,u32,u32,u8,u32,u32,u64)]=&[
 (8960,4294967295,9120,0,86,0,0),
 (8960,4294967295,9120,165,86,2779096485,11936128518282651045),
 ];
-
-/// REA-verified Maxwell/Pascal HAL profile rows:
-/// (hal_index, arch, impl_id, mmu_ver, sparse, acr_bundle_offset, pmu_pri_reset, rl_bytes, max_channels)
-#[rustfmt::skip]
-#[allow(clippy::type_complexity)]
-const ORIGINAL_MAXWELL_PASCAL_PROFILES: &[(u32, u8, u8, u8, bool, u32, bool, u8, u32)] = &[
-    (0x18, 0x11, 0x07, 1, false, 0x0000_0000, false, 8, 0x0800), // GM107
-    (0x19, 0x11, 0x08, 1, false, 0x0000_0000, false, 8, 0x0800), // GM108
-    (0x1a, 0x12, 0x00, 1, true,  0x0114_32b8, false, 8, 0x1000), // GM200
-    (0x1b, 0x12, 0x04, 1, true,  0x0114_32b8, false, 8, 0x1000), // GM204
-    (0x1c, 0x12, 0x06, 1, true,  0x0114_32b8, false, 8, 0x1000), // GM206
-    (0x1d, 0x13, 0x00, 2, true,  0x0114_3290, false, 8, 0x1000), // GP100
-    (0x1e, 0x13, 0x02, 2, true,  0x0114_3150, true,  8, 0x1000), // GP102
-    (0x1f, 0x13, 0x04, 2, true,  0x0114_3150, true,  8, 0x1000), // GP104
-    (0x20, 0x13, 0x06, 2, true,  0x0114_3150, true,  8, 0x1000), // GP106
-    (0x21, 0x13, 0x07, 2, true,  0x0114_3150, true,  8, 0x1000), // GP107
-    (0x22, 0x13, 0x08, 2, true,  0x0114_3150, true,  8, 0x1000), // GP108
-];
-
-/// Golden MMU v1 / v2 bit vectors matching `_nv040765rm`, `_nv040780rm`,
-/// `_nv040768rm`, `_nv040766rm`, `_nv040781rm` and `dev_mmu.h`.
-const ORIGINAL_MMU_V1_PDE_VECTOR: u64 = 0x09ab_cd0e_0123_4505;
-const ORIGINAL_MMU_V1_PTE_VECTOR: u64 = 0x9234_5fe9_6055_aa13;
-const ORIGINAL_MMU_V2_PDE_SINGLE_VECTOR: u64 = 0x0000_0123_4567_890c;
-const ORIGINAL_MMU_V2_PDE_MULTI_VECTOR: [u64; 2] = [0x0000_0000_1234_567a, 0x0000_0234_5678_9a06];
-const ORIGINAL_MMU_V2_PTE_VECTOR: u64 = 0xdb23_4564_0abc_deab;

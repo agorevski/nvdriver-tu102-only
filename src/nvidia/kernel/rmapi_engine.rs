@@ -17995,7 +17995,6 @@ mod tests {
 
     /// `map_rm_default_sysmem` routes through `map_rm_default_sysmem_with_flags`: the two
     /// refuse the same engine states with the same status.
-
     #[test]
     fn map_rm_default_sysmem_routes_through_the_flags_helper() {
         const PAGE: u64 = 0x1000;
