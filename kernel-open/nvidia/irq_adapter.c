@@ -260,10 +260,6 @@ done:
     mutex_unlock(&owner->transition);
     return error;
 }
-int nv_rs_irq_quiesce(struct nv_rs_irq *owner)
-{
-    return irq_quiesce(owner, true);
-}
 static int irq_close(struct nv_rs_irq *owner, bool hardware_live)
 {
     int error;

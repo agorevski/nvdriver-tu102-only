@@ -277,11 +277,6 @@ int main(void)
     CHECK(nv_rs_pci_bar_index(&p, 1) == 2);
     CHECK(nv_rs_pci_bar_index(&p, 2) == 4);
     CHECK(!nv_rs_pci_open(&p, &lease));
-    {
-        u64 bar1_bytes = 0;
-        CHECK(!nv_rs_pci_bar1_bytes(lease, &bar1_bytes));
-        CHECK(bar1_bytes == (128ULL << 30));
-    }
     /* The BAR1 mapping uses resource 2, not the empty resource 1. */
     CHECK(!nv_rs_pci_bar1_map(lease, 0, 2ULL << 20) && last_iomap_bar == 2);
     nv_rs_pci_bar1_unmap(lease);

@@ -33,7 +33,7 @@
   "unattributable_duplicate_names": 2,
   "elf_machine": "Advanced Micro Devices X86-64",
   "object_sha256": "0d4ee903740a342a87810c9b00b57ca359d5373f22a4037bbabe1416698ba63f",
-  "module_sha256": "4d84003facbe2bcd8113bd80bb5ee4ddd1e0ef4ae250b53f3dcd87de21df7475",
+  "module_sha256": "05e9fd4905b754f9afece17651176901c4e18cbf366c9e4f1be4a3358ad0347d",
   "undefined_kernel_symbols": [
     "                 U BUG_func",
     "                 U __SCT__cond_resched",

@@ -28,7 +28,6 @@ void fixture_fail_context_closes(unsigned count){fixture_close_failures=count;}
 void fixture_pci_remove(void *value){((struct nv_rs_pci*)value)->removed=true;}
 static bool fixture_dma_pending;
 void fixture_set_dma_pending(bool pending){fixture_dma_pending=pending;}
-void nv_rs_pci_retain_devinit_dma(struct nv_rs_pci *pci){assert(!pci->removed);}
 int nv_rs_pci_drain_removed_dma(struct nv_rs_pci *pci)
 {
     return pci->removed && !fixture_dma_pending ? 0 : -EBUSY;

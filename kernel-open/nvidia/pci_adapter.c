@@ -127,7 +127,6 @@ struct nv_rs_pci {
     struct nv_rs_pci *next_retained;
     bool retained_dma;
     bool dma_module_pin;
-    bool devinit_dma_retained;
     bool removed_dma_drained;
     unsigned int dma_bits;
     unsigned int dma_users;
@@ -185,8 +184,7 @@ static void nv_rs_pci_release(struct kref *ref)
             }
         }
         mutex_unlock(&retained_lock);
-        dev_info(&p->pdev->dev, "%s DMA cleanup complete; BAR0 released\n",
-                 p->devinit_dma_retained ? "Devinit" : "Retained");
+        dev_info(&p->pdev->dev, "Retained DMA cleanup complete; BAR0 released\n");
     }
     pci_dev_put(p->pdev);
     kfree(p);
@@ -947,30 +945,6 @@ int nv_rs_pci_quiesce_retained_dma(struct nv_rs_pci *p)
     return nv_rs_pci_quiesce_dma_context(p, true);
 }
 
-void nv_rs_pci_retain_removed_dma(struct nv_rs_pci *p)
-{
-    kref_get(&p->refs);
-    mutex_lock(&p->access);
-    nv_rs_pci_track_retained_dma_locked(p);
-    mutex_unlock(&p->access);
-}
-
-void nv_rs_pci_retain_devinit_dma(struct nv_rs_pci *p)
-{
-    mutex_lock(&p->access);
-    if (!p->devinit_dma_retained) {
-        /* Devinit can inherit Bus Master. The first-open lease pins the module
-         * until its PCI lease takes over responsibility for retained DMA. */
-        if (!p->dma_module_pin) {
-            __module_get(THIS_MODULE);
-            p->dma_module_pin = true;
-        }
-        p->devinit_dma_retained = true;
-        nv_rs_pci_track_retained_dma_locked(p);
-        dev_warn(&p->pdev->dev, "Devinit DMA retained; unbind to drain before module unload\n");
-    }
-    mutex_unlock(&p->access);
-}
 int nv_rs_pci_drain_removed_dma(struct nv_rs_pci *p)
 {
     int error = -EBUSY;
@@ -1055,23 +1029,9 @@ static int nv_rs_pci_access(struct nv_rs_pci *p, u64 offset, u32 *value, bool wr
     mutex_unlock(&p->access);
     return error;
 }
-/* Direct bring-up only: the BAR1 aperture (resource 1, or 2 after a 64-bit BAR0).
- * `bytes` reports its PCI size. `map` maps `bytes` of it from `offset`,
- * uncached like the BAR2 window; accesses are relative to that window. The
- * mapping is dropped by unmap or with the lease. */
-int nv_rs_pci_bar1_bytes(struct nv_rs_pci *p, u64 *bytes)
-{
-    if (!p || !bytes) return -EINVAL;
-#ifdef NV_RS_PCI_TEST_EDU
-    return -ENODEV;
-#else
-    if (nv_rs_pci_is_removed(p)) return -ENODEV;
-    if (!(pci_resource_flags(p->pdev, nv_rs_pci_bar_index(p->pdev, 1)) & IORESOURCE_MEM) || !pci_resource_start(p->pdev, nv_rs_pci_bar_index(p->pdev, 1)))
-        return -ENXIO;
-    *bytes = pci_resource_len(p->pdev, nv_rs_pci_bar_index(p->pdev, 1));
-    return 0;
-#endif
-}
+/* The BAR1 aperture (resource 1, or 2 after a 64-bit BAR0). `map` maps `bytes`
+ * of it from `offset`, uncached like the BAR2 window; accesses are relative to
+ * that window. The mapping is dropped by unmap or with the lease. */
 int nv_rs_pci_bar1_map(struct nv_rs_pci *p, u64 offset, u64 bytes)
 {
     int error = 0;
