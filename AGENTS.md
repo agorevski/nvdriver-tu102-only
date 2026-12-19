@@ -2,30 +2,34 @@
 
 These rules apply to every agent and subagent working in this directory. Put them in every subagent brief that could touch hardware, the original driver, or driver logic.
 
+This repository supports one GPU: the **Quadro RTX 8000** (TU102, Turing, PCI `10de:1e30`). It boots NVIDIA's GSP-RM 580 firmware through the shared Turing-and-later GSP path in `src/nvidia/kernel/ga10x_gsp.rs`, with the module options `runtime_engines=1 pci_target=* driver_version=580.196.07 gsp_abi=580` (setup: `docs/INSTALL_UBUNTU_RTX8000.md`; silicon results: `docs/FIELD_REPORT-rtx-8000-tu102-vfio.md`).
+
 ## Docs pointer map
 
 - `docs/KERNEL_COMPAT.md` — kernel-version compat guards (read when a `kernel-open` build breaks on a removed kernel symbol or before adding a version guard).
-- `docs/PARITY_AND_UNLOCKS.md` — parity/unlock status vs stock 580.178.04 (read before claiming any parity).
+- `docs/PARITY_AND_UNLOCKS.md` — parity/unlock status vs stock 580 (read before claiming any parity).
 - `docs/RUNTIME_KTHREAD_STATES.md` — what a parked `nvidia_rs_rtN` looks like in `ps` per tree, and how not to mistake it for a wedge (read before writing any watchdog that inspects process states).
+- `docs/INSTALL_UBUNTU_RTX8000.md` — host, VFIO guest, firmware and module-option setup for the RTX 8000.
+- `docs/FIELD_REPORT-rtx-8000-tu102-vfio.md` — what has run on the RTX 8000 and which binary it was.
 
 ---
 
-## 1. Exact-logic parity with the original 580.178.04 driver (7-step REA-first loop)
+## 1. Exact-logic parity with the original 580 driver on TU102 (7-step REA-first loop)
 
-We are building a clean-room Rust driver that matches the **exact behavior** of NVIDIA 580.178.04 on GV100 (Tesla V100) and Maxwell–Blackwell — not approximations, guesses, or placeholder stubs.
+We are building a clean-room Rust driver that matches the **exact behavior** of the NVIDIA 580 kernel driver (kernel side reverse-engineered from 580.178.04; userspace and GSP-RM firmware 580.196.07) on the Quadro RTX 8000 (TU102) running GSP-RM — not approximations, guesses, or placeholder stubs.
 
 ### Mandatory 7-step development loop (never "guess -> try -> watch it break -> patch symptom")
 
 1. **REA to map the architecture first:** Understand the subsystem's full call graph, object ownership, state machines, and lock hierarchy before writing any code.
-2. **REA the exact algorithm step-by-step for each function:** Decompile/disassemble the original 580.178.04 function and its callees completely (struct layouts, field offsets, bitmasks, error ordering, hardware register sequences).
-3. **Implement the full algorithm faithfully and verify offline first:** Match the derived algorithm exactly and verify bit-for-bit against Unicorn binary oracles (`tools/mock_gv100_diff.py`), unit/oracle tests, and QEMU guest tests before touching real hardware.
-4. **Record canonical actions on the real card + real stock driver:** Capture baseline ioctl/RM/UVM transcripts and output digests for common workloads (open/close, alloc/free, H2D/D2H/D2D, kernel launch, streams/graphs/VMM, cuBLAS/cuBLASLt/cuFFT/cuRAND, multi-process).
-5. **Replay those exact recorded actions against `nvidia_rs.ko`:** Run side-by-side (`tools/dual_gpu_parity.py --no-rebind` or disposable VFIO QEMU/KVM VMs via `tools/vm/run_vfio_guest.py`).
+2. **REA the exact algorithm step-by-step for each function:** Decompile/disassemble the original 580 function and its callees completely (struct layouts, field offsets, bitmasks, error ordering, GSP-RM RPC/message layouts, hardware register sequences).
+3. **Implement the full algorithm faithfully and verify offline first:** Match the derived algorithm exactly and verify it against unit/oracle tests, the recorded `*_vectors.rs` oracles, and QEMU guest tests (`tools/vm/run_guest.py`) before touching real hardware.
+4. **Record canonical actions on the real card + real stock driver:** Capture baseline ioctl/RM/UVM transcripts and output digests for common workloads (open/close, alloc/free, H2D/D2H/D2D, kernel launch, streams/graphs/VMM, cuBLAS/cuBLASLt/cuFFT/cuRAND, multi-process) on a TU102 under stock NVIDIA 580.196.07.
+5. **Replay those exact recorded actions against `nvidia_rs.ko`:** Run them in a disposable VFIO QEMU/KVM guest (`sudo python3 tools/vm/run_vfio_guest.py --bdf <bdf> --driver rust`, and `--driver stock` for the reference).
 6. **For every failed or diverging scenario, REA what the original driver does differently:** Fix the root algorithm/architecture, never a one-off symptom.
-7. **Keep all 8 V100s productive via VFIO VMs & `--no-rebind`:** All 8 Tesla V100s on `geodd03` sit in isolated single-device IOMMU groups (`40, 41, 76, 77, 129, 130, 165, 166` with `intel_iommu=on iommu=pt`), allowing parallel disposable QEMU/KVM VFIO VMs (`sudo python3 tools/vm/run_vfio_guest.py --bdf <bdf>`) so a kernel bug or hang costs a ~10-second VM restart instead of a bare-metal host reboot. Never rebind a GPU back to stock `nvidia.ko` after `nvidia_rs.ko` or `vfio-pci` has touched it unless explicitly required and verified clean.
+7. **Do hardware work in VFIO guests:** Pass the RTX 8000 (with its companion functions) through to a disposable QEMU/KVM guest, so a kernel bug or hang costs a VM restart instead of a bare-metal host reboot. Never rebind a GPU back to stock `nvidia.ko` on the host after `nvidia_rs.ko` or `vfio-pci` has touched it unless explicitly required and verified clean.
 
 1. **Plan with REA before implementing.**
-   - Before writing or changing any RM control, RM class constructor/destructor, UVM ioctl, MMU/page-table format, FIFO/runlist/CCSR sequence, FECS/GPCCS/PMU/SEC2/ACR protocol, or GR context sequence, inspect the corresponding function(s) in the closed driver (`nv-kernel.o_binary`, `nvidia-uvm.ko`, `libcuda.so.580.178.04`) using the **REA MCP tools**.
+   - Before writing or changing any RM control, RM class constructor/destructor, UVM ioctl, MMU/page-table format, FIFO/runlist/channel sequence, GSP-RM boot/RPC/message-queue protocol, or BAR1/BAR2 mapping sequence, inspect the corresponding function(s) in the closed driver (`nv-kernel.o_binary`, `nvidia-uvm.ko`, `libcuda.so`) using the **REA MCP tools**.
    - Do **not** guess struct layouts, field offsets, bitfields, status codes, error ordering, or hardware register sequences.
 
 2. **Use the full REA toolset — not only Ghidra pseudocode.**
@@ -34,47 +38,39 @@ We are building a clean-room Rust driver that matches the **exact behavior** of 
      - `procedure_assembly` / `inspect_with_objdump` / `read_bytes` when calling conventions, exact immediates, bitmasks, shifts, or struct offsets matter.
      - `procedure_callees`, `procedure_callers`, `resolve_native_call_targets`, `xrefs`, `get_call_graph`, and `trace_call_path` to follow HAL/vtable dispatches and verify every side effect.
      - `trace_native_values` to track register/struct field values through functions.
-     - `inspect_kernel_module`, `inspect_native_exports`, `inspect_binary_layout`, `search_bytes`, `search_strings` for module interfaces, tables, and firmware/netlist data.
+     - `inspect_kernel_module`, `inspect_native_exports`, `inspect_binary_layout`, `search_bytes`, `search_strings` for module interfaces, tables, and firmware data.
      - `compare_functions` / `correlate_static_and_runtime` / `capture_process_scenario` (userspace only — never kprobes/mmiotrace on the loaded original driver) to cross-check static analysis with observed userspace behavior.
    - Treat the shared Ghidra project as **read-only**: never call `close_binary`, `reset_investigation`, or annotation-mutating tools.
 
 3. **Verify exact logic after implementing.**
-   - Cross-check every implemented handler, bit encoding, error status, and register write sequence directly against the REA decompile/disassembly of the original driver and, where available, against the original-instruction oracles (`oracle_tests`, `channel_oracle_tests`, `tools/check_*`).
+   - Cross-check every implemented handler, bit encoding, error status, and register write sequence directly against the REA decompile/disassembly of the original driver and, where available, against the recorded oracle vectors and `tools/check_*` checks.
    - Whenever a live hardware probe (`runtime_engines=1`) diverges or returns a non-zero RM/UVM status, immediately inspect the failing handler and its caller in REA before patching.
    - Keep evidence categories strictly separate in notes and reports (`[T]`/`[O]` observed original behavior, `[A]`/`[D]`/`[E]` static/emulated analysis, guest QEMU tests, replacement hardware execution).
 
 4. **Validation gate.**
-   - Always pass 36/36 `tools/validate_all.sh` (including `check_kernel_module.py`: 0 GOT relocations, 0 `memcpy`/`memset`/`memmove`, stack <= 1,024 bytes, no SIMD, and `tests/kernel-module-gate/test_gate_cases.py`: while IBT is enforced, every data relocation that resolves to code must resolve to an instruction boundary and a target's entity is identified from the ELF tables rather than from a printed name (including the header-0 escape fields for extended section numbering, and a raw reserved `st_shndx` read as a special value rather than a section reference), so a printed form belonging to two entities, a shared truncation or a duplicate full name, is refused as unattributable, and the export set counts only defined symbol-table entries so a name that is only referenced is not an export, and the gate test sets `NV_RS_KERNEL_IBT=1` rather than reading the host's kernel config so a refusal expectation holds on a non-IBT host; a green check with IBT not enforced means the rule was skipped, not that the targets resolved) on a quiet tree before any hardware run.
+   - Always pass every step of `tools/validate_all.sh` (including `check_kernel_module.py`: 0 GOT relocations, 0 `memcpy`/`memset`/`memmove`, stack <= 1,024 bytes, no SIMD, and `tests/kernel-module-gate/test_gate_cases.py`: while IBT is enforced, every data relocation that resolves to code must resolve to an instruction boundary and a target's entity is identified from the ELF tables rather than from a printed name (including the header-0 escape fields for extended section numbering, and a raw reserved `st_shndx` read as a special value rather than a section reference), so a printed form belonging to two entities, a shared truncation or a duplicate full name, is refused as unattributable, and the export set counts only defined symbol-table entries so a name that is only referenced is not an export, and the gate test sets `NV_RS_KERNEL_IBT=1` rather than reading the host's kernel config so a refusal expectation holds on a non-IBT host; a green check with IBT not enforced means the rule was skipped, not that the targets resolved) on a quiet tree before any hardware run.
 
 5. **`unsafe` carries a reason.** Every `unsafe` block you add or change gets a `// SAFETY:` comment saying why it is sound (the invariant that holds at that point), directly above it.
 
 ---
 
-## 2. Machine safety rules (geodd03)
+## 2. Machine safety rules
 
-This machine (geodd03, eight Tesla V100s) is in a data center. A hang that needs a hard power cycle costs about four hours of human response time. These rules come from two incidents on 2026-11-18 and 2026-11-19 (details in `HANDOFF.md` and `reports/incident-2026-11-19-reboot-hang.md`).
-
-### What went wrong
-
-1. A PCI bus reset of one GPU (`echo 1 > /sys/bus/pci/devices/<bdf>/reset`) left the card un-posted. The original `nvidia` driver then failed its next first open and crashed in its own cleanup path, inside its kernel thread `nv_open_q`.
-2. That thread died holding the driver's locks. Every later open of any `/dev/nvidia*` node, on all eight GPUs, blocked forever in uninterruptible sleep (state `D`).
-3. A normal `sudo reboot` was then issued. systemd (PID 1) stopped responding seconds later, while it was stopping the login session that contained the stuck processes. It never stopped another unit, so the reboot never happened. sshd and cron kept running for 50 minutes, but new logins timed out. Only a power cycle recovered the machine.
-
-The exact kernel wait PID 1 was stuck in is not known; nothing recorded its stack. A normal reboot did work the day before, when a user process (not the driver's kernel thread) had crashed. Do not rely on that.
+Hardware hosts may be remote. A hang that needs a hard power cycle can cost hours of human response time. These rules come from earlier incidents in which a GPU reset left a card un-posted, the original `nvidia` driver crashed in its own kernel thread (`nv_open_q`) while holding its locks, every later open of `/dev/nvidia*` blocked forever in uninterruptible sleep (state `D`), and a normal `reboot` then hung systemd until the machine was power-cycled.
 
 ### Never do these
 
-- Never reset a GPU through sysfs (`.../reset`, `.../remove` + rescan) or with `setpci` bridge resets. The original driver cannot recover from it on this board.
+- Never reset a GPU through sysfs (`.../reset`, `.../remove` + rescan) or with `setpci` bridge resets. The original driver may not recover from it.
 - Never trace the original driver with `mmiotrace` across a workload. It oopses on page-crossing copies. Any mmiotrace needs the user's explicit confirmation.
 - Never run `reboot`, `shutdown`, `systemctl reboot` or `poweroff` yourself. Rebooting is the user's decision. If you believe a reboot is needed, say so and give them the procedure below.
-- Never run a hardware experiment whose failure mode is "the original driver cannot initialize this GPU afterwards" without first telling the user that the cost of failure is a reboot that may hang, and getting a yes for that specific experiment. The standing approval for bring-up levels on `0000:b3:00.0` does not cover this.
+- Never run a hardware experiment whose failure mode is "the original driver cannot initialize this GPU afterwards" without first telling the user that the cost of failure is a reboot that may hang, and getting a yes for that specific experiment.
 
 ### Before any action that touches a GPU or the original driver
 
 1. Check the driver is healthy: `cat /proc/sys/kernel/tainted` shows no new oops bit, and `ps -eLo stat,comm | grep -E '^D.*(nv_open_q|nvidia)'` prints nothing.
-2. If either check fails, stop all GPU work. Do not run `nvidia-smi`, CUDA programs, `tools/post_reboot.sh`, `tools/gpu_binding.py` or anything else that opens `/dev/nvidia*`: each one becomes another unkillable process. Report to the user.
+2. If either check fails, stop all GPU work. Do not run `nvidia-smi`, CUDA programs, `tools/gpu_binding.py` or anything else that opens `/dev/nvidia*`: each one becomes another unkillable process. Report to the user.
 3. Give every command that opens `/dev/nvidia*` its own short `timeout`, run it in the foreground, and check the result before the next step. A command that times out is a stop signal, not something to retry.
-4. Bring-up levels: validate first (`tools/validate_all.sh`), run only through `BRINGUP=<n> sh tools/post_reboot.sh --first-open`, one GPU (`0000:b3:00.0`), baseline before and after. If a baseline fails, stop and report.
+4. Validate first (`tools/validate_all.sh`), and prefer a disposable VFIO guest (`tools/vm/run_vfio_guest.py`) over loading `nvidia_rs.ko` on the host.
 
 ### If the original driver has oopsed or its opens hang
 
@@ -89,18 +85,8 @@ Tell the user plainly, and give them this. Do not run it yourself.
   It asks the kernel to sync and remount filesystems read-only, then restarts immediately through `/proc/sysrq-trigger`, without going through systemd or the driver's shutdown hooks.
 - Before rebooting, if there is time, save evidence for root-causing: `sudo sh tools/emergency_reboot.sh --capture` writes all task stacks and PID 1's stack to `reports/`.
 - Keep one root shell open in a separate SSH session for the whole duration of any hardware experiment, so the emergency path stays reachable.
-- After the machine is back: `sh tools/post_reboot.sh` (health check only), then continue.
-
-### Machine hardening in place (configured 2026-11-19 with the user's approval)
-
-These make a failure cheaper. They do not make the rules above optional.
-
-- **Kernel oops now restarts the machine.** `/etc/sysctl.d/90-panic-on-oops.conf` sets `kernel.panic_on_oops=1` and `kernel.panic=30`. An oops in any driver, including `nvidia_rs` during the live smoke or a bring-up run, panics the kernel and the machine restarts by itself about 30 seconds later. Every session and agent on the machine is lost when that happens, so write results to disk as you go and keep `HANDOFF.md` current before each hardware run.
-- **Hardware watchdog.** `ipmi_watchdog` is loaded at boot and systemd pets it (`/etc/systemd/system.conf.d/10-watchdog.conf`, `RuntimeWatchdogSec=10min`). If PID 1 hangs again, the BMC hard-resets the machine within 10 minutes. Check it with `sudo ipmitool mc watchdog get` ("Started/Running", action "Hard Reset").
-- **Crash dumps.** `kdump-tools` is installed with `crashkernel=512M-:512M`; it is active only from the first boot after 2026-11-19 (`kdump-config show` says "ready to kdump"). Dumps land in `/var/crash`. Read the dump's `dmesg` before repeating whatever caused it.
-- **BMC access.** `ipmitool` is installed. `sudo ipmitool chassis power reset` works from the machine itself even when systemd is hung. Power control from another host needs the BMC's network address and credentials, which only the user has.
-
-Do not change, disarm or work around any of these. If one of them fires, the first job of the next session is to find out why (`/var/crash`, `journalctl -b -1`, `sudo ipmitool sel elist`) and record it in `HANDOFF.md` before any further hardware work.
+- If the host sets `kernel.panic_on_oops=1`, an oops in any driver, including `nvidia_rs`, restarts the machine and every session on it is lost: write results to disk as you go and keep `HANDOFF.md` current before each hardware run.
+- Do not change, disarm or work around any panic, watchdog or crash-dump configuration on a hardware host. If one of them fires, the first job of the next session is to find out why (`/var/crash`, `journalctl -b -1`) and record it in `HANDOFF.md` before any further hardware work.
 
 ---
 
