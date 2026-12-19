@@ -10999,11 +10999,6 @@ mod tests {
     extern "C" fn nv_rs_bringup_note(_pci: *mut c_void, _code: u32, _value: u32) {}
 
     #[unsafe(no_mangle)]
-    extern "C" fn nv_rs_v100_internal_vram_mb() -> u32 {
-        nv_rs_core::mmu::vram::GV100_INTERNAL_RESERVE_MB_DEFAULT
-    }
-
-    #[unsafe(no_mangle)]
     extern "C" fn nv_rs_gv100_irq_diag_log(
         _gpu_id: u32,
         _kind: u32,

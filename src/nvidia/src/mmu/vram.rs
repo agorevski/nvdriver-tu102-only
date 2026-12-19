@@ -169,12 +169,12 @@ pub const fn effective_vram_limit_bytes(physical_fb_bytes: u64, limit_mb: u32) -
 /// Default size of the GV100 top-of-VRAM region (internal allocator window plus the top 48 MiB
 /// placement/PMU/WPR guard), in MiB.
 pub const GV100_INTERNAL_RESERVE_MB_DEFAULT: u32 = 512;
-/// Lower bound for `v100_internal_vram_mb`: 48 MiB top guard + 16 MiB PT reserve + bring-up/runtime headroom.
+/// Lower bound for the internal VRAM reserve: 48 MiB top guard + 16 MiB PT reserve + bring-up/runtime headroom.
 pub const GV100_INTERNAL_RESERVE_MB_MIN: u32 = 192;
-/// Upper bound for `v100_internal_vram_mb`.
+/// Upper bound for the internal VRAM reserve.
 pub const GV100_INTERNAL_RESERVE_MB_MAX: u32 = 1024;
 
-/// Maps the `v100_internal_vram_mb` module parameter to the effective reserve in MiB:
+/// Maps a requested internal VRAM reserve to the effective reserve in MiB:
 /// `0` selects the default, anything else is clamped to `[MIN, MAX]` and rounded up to an
 /// even MiB so the user heap ends on a 2 MiB boundary whenever `vram_usable` is 2 MiB-aligned
 /// (BAR1 identity map uses 2 MiB pages).
@@ -206,7 +206,7 @@ pub const fn gv100_vram_window(vram_usable: u64) -> (u64, u64, u64) {
     gv100_vram_window_with_reserve(vram_usable, GV100_INTERNAL_RESERVE_MB_DEFAULT)
 }
 
-/// Same as [`gv100_vram_window`] with a configurable reserve (`v100_internal_vram_mb`, passed
+/// Same as [`gv100_vram_window`] with a configurable reserve (passed
 /// through [`clamp_gv100_internal_reserve_mb`]). Sub-1 GiB ceilings ignore the parameter. The
 /// reserve is additionally capped at `vram_usable / 2` (aligned down to 2 MiB) so `floor > 0`
 /// and `floor < cursor`.
