@@ -87,7 +87,6 @@ pub mod intr_init;
 pub mod kchan;
 pub mod kernel_mc;
 pub mod l2_cache;
-pub mod legacy_hal;
 pub mod lpwr_pg;
 pub mod mc_init;
 pub mod mc_load;
@@ -584,7 +583,4 @@ mod tests {
 
 pub mod bringup;
 
-pub mod register_aperture;
 pub mod registers;
-
-pub mod gpu_arch;

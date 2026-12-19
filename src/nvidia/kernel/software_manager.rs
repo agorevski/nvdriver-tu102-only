@@ -2,9 +2,7 @@
 //! initialization provider. Real C process mutex serializes all access.
 //! Lock order: GPU operation -> manager. A callback must not acquire a GPU
 //! operation lock, enter this manager recursively, or retain a borrowed field.
-use crate::{
-    pf_software::ArchitectureRegistry, system_os::SystemOs, system_platform::SystemPlatform,
-};
+use crate::{system_os::SystemOs, system_platform::SystemPlatform};
 use core::{
     cell::UnsafeCell,
     ffi::c_void,
@@ -19,11 +17,9 @@ use nv_rs_core::{
 };
 const SYS_OS: u64 = 0x1_0000_0000;
 const PLATFORM: u64 = 0x1_0010_0000;
-const ARCHITECTURES: u64 = 0x1_0100_0000; //32*0x1000 entries, including HAL+0x100
 const DEVICE_START: u64 = 0x2_0000_0000;
 pub const DEVICE_BLOCK: u64 = 0x40000;
 const INSTANCES: u8 = 1;
-const ARCH: u8 = 2;
 const OS: u8 = 4;
 const PFM: u8 = 8;
 unsafe extern "C" {
@@ -76,7 +72,6 @@ static COUNTERS: Counters = Counters::new();
 /// a driver/module ownership cycle. Children own immutable reference tokens.
 pub struct Manager {
     pub(crate) instances: Instances,
-    pub(crate) architectures: ArchitectureRegistry<32>,
     pub(crate) system_os: SystemOs,
     pub(crate) platform: SystemPlatform,
     pub(crate) hypervisor_type: HypervisorType,
@@ -166,11 +161,6 @@ pub fn initialize(hypervisor_type: HypervisorType) -> Result<(), i32> {
                 });
             (*raw).fields |= INSTANCES;
         }
-        if (*raw).fields & ARCH == 0 {
-            ptr::addr_of_mut!((*manager).architectures)
-                .write(ArchitectureRegistry::new(nonzero(ARCHITECTURES)));
-            (*raw).fields |= ARCH;
-        }
         if (*raw).fields & OS == 0 {
             ptr::addr_of_mut!((*manager).system_os).write(SystemOs::construct(nonzero(SYS_OS))?);
             (*raw).fields |= OS;
@@ -216,11 +206,6 @@ pub fn shutdown() -> Result<(), i32> {
         {
             return Err(-16);
         }
-        // Reject before any teardown mutation: a constructor may retain an
-        // architecture credential even before it commits a live GPU instance.
-        if (*raw).fields & ARCH != 0 && (*manager).architectures.has_external_references()? {
-            return Err(-16);
-        }
         (*raw).phase = Phase::Closing;
         if (*raw).fields & PFM != 0 {
             (*manager).platform.close()?;
@@ -231,11 +216,6 @@ pub fn shutdown() -> Result<(), i32> {
             (*manager).system_os.close()?;
             ptr::drop_in_place(ptr::addr_of_mut!((*manager).system_os));
             (*raw).fields &= !OS;
-        }
-        if (*raw).fields & ARCH != 0 {
-            (*manager).architectures.close()?;
-            ptr::drop_in_place(ptr::addr_of_mut!((*manager).architectures));
-            (*raw).fields &= !ARCH;
         }
         if (*raw).fields & INSTANCES != 0 {
             ptr::drop_in_place(ptr::addr_of_mut!((*manager).instances));
@@ -276,7 +256,6 @@ mod boundary_tests {
             .store(u64::MAX & !(DEVICE_BLOCK - 1), Ordering::Relaxed);
         assert_eq!(counters.reserve_device_range(), Err(-75));
         assert_eq!(counters.reserve_device_range(), Err(-75));
-        assert!(ARCHITECTURES + 32 * 0x1000 < DEVICE_START);
-        assert!(SYS_OS + 0x200 < PLATFORM && PLATFORM + 0x384 < ARCHITECTURES);
+        assert!(SYS_OS + 0x200 < PLATFORM && PLATFORM + 0x384 < DEVICE_START);
     }
 }

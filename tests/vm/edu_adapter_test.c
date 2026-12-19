@@ -66,8 +66,6 @@ extern int vm_thread_state(void);
 extern int vm_rom_cpu_test(void);
 extern int vm_nano_timer(void *);
 extern int vm_os_event(void *);
-extern int vm_device_software(void *, struct nv_rs_pci *);
-extern int vm_first_open_cpu_state(void *);
 int vm_pci_power_usage(struct nv_rs_pci *pci)
 {
 #ifdef CONFIG_PM
@@ -93,7 +91,7 @@ extern int vm_host_irq_services(void);
 extern void vm_gpu_fail_closes(unsigned int);
 struct test_device {struct nv_rs_pci *pci;struct completion interrupt;bool producer_enabled;bool irq_thread_context_valid;};
 extern int vm_native_memory(void *,struct nv_rs_pci *);
-static unsigned int native_memory_checks,os_event_checks,device_software_checks;
+static unsigned int native_memory_checks,os_event_checks;
 static unsigned int checks;
 static unsigned int gpu_cleanup_retries;
 static unsigned int gpu_register_checks;
@@ -176,7 +174,6 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  gpu_registry_cleanup_retries=nv_rs_gpu_owner_retries()-probe_retry_before;
  nano_result=vm_nano_timer(lease);CHECK(nano_result==23);nano_timer_checks=nano_result;
  os_event_checks=vm_os_event(lease);CHECK(os_event_checks==32);
- CHECK(vm_first_open_cpu_state(lease)==0);
  CHECK(!nv_rs_gpu_owner_register_open(owner));
  snprintf(node,sizeof(node),"/dev/nvidia-rs-%s",dev_name(nv_rs_pci_device(pci)));
  error=vm_pci_power_usage(pci);
@@ -186,12 +183,10 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  CHECK(!pdev->msi_enabled && !pdev->msix_enabled && pdev->irq==irq_before &&
        irq_has_action(irq_before)==line_action);
  CHECK(vm_pci_power_usage(pci)==error);
- CHECK(vm_first_open_cpu_state(lease)==1);
  CHECK(open_fixture_node(node)==-EOPNOTSUPP);
  CHECK(!pdev->msi_enabled && !pdev->msix_enabled && pdev->irq==irq_before &&
        irq_has_action(irq_before)==line_action);
  CHECK(vm_pci_power_usage(pci)==error);
- device_software_checks=vm_device_software(lease,pci);CHECK(device_software_checks==16);
  CHECK(vm_nano_size()>0 && vm_nano_size()<1024);
  nano=kzalloc(vm_nano_size(),GFP_KERNEL);CHECK(nano!=NULL);
  CHECK(!vm_nano_hold(lease,nano));
@@ -336,7 +331,7 @@ static int probe(struct pci_dev*pdev,const struct pci_device_id*id)
  CHECK(!vm_fault_words_removed(&fault_words));
  CHECK(host_irq_checks>=8);
  nv_rs_pci_mark_removed(t.pci);nv_rs_pci_put(t.pci);passed=true;
- pr_info("NV_RS_VM_PASS {\"checks\":%u,\"rust_backing_checks\":%d,\"gpu_cleanup_retries\":%u,\"gpu_register_checks\":%u,\"gpu_operation_checks\":%u,\"dma_poll_reads\":%u,\"host_os_checks\":%u,\"host_irq_checks\":%u,\"thread_state_checks\":%u,\"nano_timer_checks\":%u,\"os_event_checks\":%u,\"device_software_checks\":%u,\"gpu_registry_checks\":%u,\"native_memory_checks\":%u,\"gpu_registry_cleanup_retries\":%u,\"rom_cpu_checks\":%u,\"fault_word_checks\":%u,\"rom_fw_checks\":%u,\"rom_fw_uc_pages\":%u,\"rom_fw_cached_pages\":%u,\"rom_fw_wb_pages\":%u,\"rom_fw_wb_retries\":%u,\"rom_fw_dma_bytes\":%llu,\"rom_fw_removed\":%u,\"dma_roundtrip_bytes\":64,\"irq_mode\":%u,\"iommu_dma_domain\":%s,\"gpu_parity\":false}\n",checks,rust_checks,gpu_cleanup_retries,gpu_register_checks,gpu_operation_checks,dma_poll_reads,host_os_checks,host_irq_checks,thread_state_checks,nano_timer_checks,os_event_checks,device_software_checks,gpu_registry_checks,native_memory_checks,gpu_registry_cleanup_retries,rom_cpu_checks,fault_words.checks,fw.checks,fw.uc_pages,fw.cached_pages,fw.wb_pages,fw.wb_retries,(unsigned long long)fw.dma_bytes,fw.removed,mode,translated?"true":"false");return 0;
+ pr_info("NV_RS_VM_PASS {\"checks\":%u,\"rust_backing_checks\":%d,\"gpu_cleanup_retries\":%u,\"gpu_register_checks\":%u,\"gpu_operation_checks\":%u,\"dma_poll_reads\":%u,\"host_os_checks\":%u,\"host_irq_checks\":%u,\"thread_state_checks\":%u,\"nano_timer_checks\":%u,\"os_event_checks\":%u,\"gpu_registry_checks\":%u,\"native_memory_checks\":%u,\"gpu_registry_cleanup_retries\":%u,\"rom_cpu_checks\":%u,\"fault_word_checks\":%u,\"rom_fw_checks\":%u,\"rom_fw_uc_pages\":%u,\"rom_fw_cached_pages\":%u,\"rom_fw_wb_pages\":%u,\"rom_fw_wb_retries\":%u,\"rom_fw_dma_bytes\":%llu,\"rom_fw_removed\":%u,\"dma_roundtrip_bytes\":64,\"irq_mode\":%u,\"iommu_dma_domain\":%s,\"gpu_parity\":false}\n",checks,rust_checks,gpu_cleanup_retries,gpu_register_checks,gpu_operation_checks,dma_poll_reads,host_os_checks,host_irq_checks,thread_state_checks,nano_timer_checks,os_event_checks,gpu_registry_checks,native_memory_checks,gpu_registry_cleanup_retries,rom_cpu_checks,fault_words.checks,fw.checks,fw.uc_pages,fw.cached_pages,fw.wb_pages,fw.wb_retries,(unsigned long long)fw.dma_bytes,fw.removed,mode,translated?"true":"false");return 0;
 }
 static void remove_device(struct pci_dev*p){(void)p;}
 static const struct pci_device_id ids[]={{PCI_DEVICE(0x1234,0x11e8)},{0}};

@@ -12,7 +12,6 @@ class TestHostFixturesAndArchCodegenScripts(unittest.TestCase):
     def test_shell_syntax(self):
         for rel in (
             "src/nvidia/kernel/run-host-fixtures.sh",
-            "tools/test_gpu_arch_codegen.sh",
         ):
             proc = subprocess.run(["sh", "-n", str(ROOT / rel)], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, f"{rel}: {proc.stderr}")
@@ -35,8 +34,7 @@ class TestHostFixturesAndArchCodegenScripts(unittest.TestCase):
             }
             for rel in (
                 "src/nvidia/kernel/run-host-fixtures.sh",
-                "tools/test_gpu_arch_codegen.sh",
-            ):
+                ):
                 proc = subprocess.run(
                     [sh_bin, str(ROOT / rel)],
                     env=env,

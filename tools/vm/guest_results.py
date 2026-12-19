@@ -25,8 +25,8 @@ def validate_guest_results(results, serial, iommu):
     for index, result in enumerate(results):
         # Fixed probe, transfer, cold-policy and GPU/event lifetime assertions.
         # Variable DMA polling reads are counted separately.
-        if not _exact_int(result, "checks", 144):
-            errors.append(f"result {index}: expected 144 distinct assertions")
+        if not _exact_int(result, "checks", 141):
+            errors.append(f"result {index}: expected 141 distinct assertions")
         for field, minimum in (("rust_backing_checks", 35),
                                ("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
                                ("gpu_operation_checks", 22),
@@ -40,8 +40,6 @@ def validate_guest_results(results, serial, iommu):
                 errors.append(f"result {index}: missing/incomplete {field}")
         if type(result.get("fault_word_checks")) is not int or result["fault_word_checks"] != 45:
             errors.append(f"result {index}: missing/incomplete fault_word_checks")
-        if type(result.get("device_software_checks")) is not int or result["device_software_checks"] != 16:
-            errors.append(f"result {index}: missing/incomplete device_software_checks")
         if type(result.get("os_event_checks")) is not int or result["os_event_checks"] != 32:
             errors.append(f"result {index}: missing/incomplete os_event_checks")
         if type(result.get("nano_timer_checks")) is not int or result["nano_timer_checks"] != 29:

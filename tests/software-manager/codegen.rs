@@ -1,9 +1,5 @@
 #![no_std]
 #![allow(dead_code)]
-#[path = "../../src/nvidia/kernel/pf_software.rs"]
-mod pf_software;
-#[path = "../../src/nvidia/kernel/registry.rs"]
-mod registry;
 #[path = "../../src/nvidia/kernel/software_manager.rs"]
 mod software_manager;
 #[path = "../../src/nvidia/kernel/system_os.rs"]

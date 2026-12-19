@@ -93,7 +93,7 @@ step desktop_smoke_args python3 tests/vm/test_desktop_smoke_args.py
 step desktop_crc python3 tests/vm/test_desktop_crc.py
 step desktop_gl_probe_gate python3 tests/offline/test_verify_desktop_gl_probe.py
 step desktop_acceptance_script python3 tests/offline/test_verify_desktop_acceptance.py
-for t in device_software software_manager timeout_runtime pf_software dma_bridge clock_store file_cleanup gpu_arch_codegen gpu_registry pci_bridge registry_bridge rom_capture_bridge system_memory_bridge thread_state_bridge; do step test_$t sh tools/test_$t.sh; done
+for t in software_manager dma_bridge clock_store file_cleanup gpu_registry pci_bridge rom_capture_bridge system_memory_bridge thread_state_bridge; do step test_$t sh tools/test_$t.sh; done
 step test_kernel_unit sh tools/test_kernel_unit.sh
 step test_kernel_make_flags python3 tests/offline/test_kernel_make_flags.py
 step test_kernel_module_gate python3 tests/kernel-module-gate/test_gate_cases.py

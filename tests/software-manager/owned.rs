@@ -1,8 +1,4 @@
 #![allow(dead_code)]
-#[path = "../../src/nvidia/kernel/pf_software.rs"]
-mod pf_software;
-#[path = "../../src/nvidia/kernel/registry.rs"]
-mod registry;
 #[path = "../../src/nvidia/kernel/software_manager.rs"]
 mod software_manager;
 #[path = "../../src/nvidia/kernel/system_os.rs"]
@@ -193,49 +189,4 @@ fn real_sleepable_mutex_serializes_callbacks_and_rejects_recursive_or_atomic_acc
     assert_eq!(completed.load(Ordering::Acquire), 64);
     manager::shutdown().unwrap();
     assert_eq!(unsafe { fixture_live() }, 0);
-}
-fn architecture_key() -> nv_rs_core::gpu::gpu_arch::Key {
-    nv_rs_core::gpu::gpu_arch::Key {
-        architecture: 0x14,
-        implementation: 0,
-        hidrev: 0,
-        tegra_type: 0,
-    }
-}
-#[test]
-fn actual_architecture_cache_refs_and_failed_last_free_remain_owned_until_drain() {
-    let _serial = TEST_LOCK.lock().unwrap();
-    clean();
-    manager::initialize(HypervisorType::Unknown).unwrap();
-    let external = manager::with(|m| m.architectures.get_or_create(architecture_key())).unwrap();
-    assert_eq!(external.logical_base().unwrap().get(), 0x1_0100_0000);
-    assert_eq!(manager::shutdown(), Err(-16));
-    // Preflight did not mutate ready state or drop cache ownership.
-    manager::with(|m| {
-        assert!(m.architectures.has_external_references()?);
-        Ok(())
-    })
-    .unwrap();
-    drop(external);
-    manager::shutdown().unwrap();
-    assert_eq!(unsafe { fixture_live() }, 0);
-    for nth in 1..=4 {
-        manager::initialize(HypervisorType::Unknown).unwrap();
-        manager::with(|m| {
-            drop(m.architectures.get_or_create(architecture_key())?);
-            Ok(())
-        })
-        .unwrap();
-        assert_eq!(unsafe { fixture_live() }, 4);
-        unsafe {
-            fixture_set_free_fail(nth);
-        }
-        assert_eq!(manager::shutdown(), Err(-11));
-        assert!(unsafe { fixture_live() } > 0);
-        unsafe {
-            fixture_set_free_fail(0);
-        }
-        manager::shutdown().unwrap();
-        assert_eq!(unsafe { fixture_live() }, 0);
-    }
 }
