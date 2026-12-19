@@ -10360,7 +10360,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 gpu: device.gpu_id,
                 admin: scope.caller.admin,
                 owner: channel::IsolationId(owner),
-                userd_owner: channel::UserdFileOwner(scope.caller.owner),
                 params,
                 internal: scope.internal,
             },
@@ -11770,9 +11769,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 self.classes
                     .memory
                     .drop_mappings(object.client, object.handle, |mapping| {
-                        if mapping.userd_cookie != 0 {
-                            os.unmap_pascal_userd(mapping.userd_cookie);
-                        } else if mapping.video || mapping.kernel_io || mapping.bar1_cookie != 0 {
+                        if mapping.video || mapping.kernel_io || mapping.bar1_cookie != 0 {
                             memory::release_video_mapping(os, channel_gpu, mapping);
                         }
                     });

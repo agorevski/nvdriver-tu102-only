@@ -207,29 +207,6 @@ int nv_rs_irq_prepare(struct nv_rs_pci *pci, unsigned int allowed,
     return nv_rs_irq_prepare_internal(pci, allowed, max_vectors, ops, context, out);
 }
 
-int nv_rs_irq_bind(struct nv_rs_irq *owner, const struct nv_rs_irq_ops *ops, void *context)
-{
-    int error;
-
-    if (!owner || !valid_callbacks(ops, context))
-        return -EINVAL;
-    mutex_lock(&owner->transition);
-    if (owner->context)
-        error = -EBUSY;
-    else if (nv_rs_pci_is_removed(owner->pci))
-        error = -ENODEV;
-    else {
-        error = ops->mask(context);
-        if (!error) {
-            owner->ops = *ops;
-            owner->context = context;
-        }
-    }
-    mutex_unlock(&owner->transition);
-    return error;
-}
-
-
 int nv_rs_irq_arm(struct nv_rs_irq *owner)
 {
     unsigned int i;

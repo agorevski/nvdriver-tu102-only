@@ -3,8 +3,6 @@
 #![allow(dead_code)]
 #[path = "../../src/nvidia/kernel/adapter_start.rs"]
 mod adapter_start;
-#[path = "../../src/nvidia/kernel/bar2_io.rs"]
-mod bar2_io;
 #[path = "../../src/nvidia/kernel/clock.rs"]
 mod clock;
 #[path = "../../src/nvidia/kernel/dma.rs"]

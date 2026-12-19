@@ -1383,27 +1383,6 @@ static int nv_rs_pci_access(struct nv_rs_pci *p, u64 offset, u32 *value, bool wr
     mutex_unlock(&p->access);
     return error;
 }
-static int nv_rs_pci_bar2_access(struct nv_rs_pci *p, u64 offset, u32 *value, bool write)
-{
-    int error = 0;
-    if (!p || !value || (offset & 3)) return -EINVAL;
-    mutex_lock(&p->access);
-    if (nv_rs_pci_is_removed(p)) error = -ENODEV;
-    else if (!p->bar2) error = -ENXIO;
-    else if (p->bar2_length < 4 || offset > p->bar2_length - 4) error = -ERANGE;
-    else if (write) writel(*value, p->bar2 + offset);
-    else *value = readl(p->bar2 + offset);
-    mutex_unlock(&p->access);
-    return error;
-}
-int nv_rs_pci_bar2_read32(struct nv_rs_pci *p, u64 offset, u32 *value)
-{
-    return nv_rs_pci_bar2_access(p, offset, value, false);
-}
-int nv_rs_pci_bar2_write32(struct nv_rs_pci *p, u64 offset, u32 value)
-{
-    return nv_rs_pci_bar2_access(p, offset, &value, true);
-}
 /* Direct bring-up only: the BAR1 aperture (resource 1, or 2 after a 64-bit BAR0).
  * `bytes` reports its PCI size. `map` maps `bytes` of it from `offset`,
  * uncached like the BAR2 window; accesses are relative to that window. The

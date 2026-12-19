@@ -291,12 +291,7 @@ pub struct KernelOs;
 fn bar1_window_offset(gpu: u32, offset: u64, length: u64) -> Result<u64, NvStatus> {
     #[cfg(not(nv_rs_edu_guest))]
     {
-        if super::bar1_identity_unmapped(gpu) {
-            // A failed runtime BAR1 setup has no framebuffer identity mapping.
-            return Err(status::NOT_SUPPORTED);
-        }
-        let bar1_base = super::bar1_identity_base(gpu);
-        let id_bytes = super::bar1_identity_bytes(gpu);
+        let id_bytes = crate::ga10x::bar1_mapped_end(gpu);
         // `mmu::bar1_setup` maps aperture `base + v` to VRAM `v` for `v < identity_bytes`:
         // the identity window starts at `base` (the instance-block/mailbox area below it
         // is reserved) and ends at `base + identity_bytes` (on 256 MiB BAR1 boards, the
@@ -307,7 +302,7 @@ fn bar1_window_offset(gpu: u32, offset: u64, length: u64) -> Result<u64, NvStatu
         let bar1_offset = nv_rs_core::mmu::bar1_setup::bar1_identity_offset_checked(
             offset,
             length,
-            bar1_base,
+            0,
             id_bytes,
         )
         .ok_or(status::INVALID_ADDRESS)?;
@@ -340,15 +335,8 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
     let mut address = 0u64;
     let mut owner = 0u64;
     #[cfg(not(nv_rs_edu_guest))]
-    if super::bar1_identity_unmapped(gpu) {
-        // A failed runtime BAR1 setup has no framebuffer identity mapping.
-        return Err(status::NOT_SUPPORTED);
-    }
-    #[cfg(not(nv_rs_edu_guest))]
-    let bar1_base = super::bar1_identity_base(gpu);
-    #[cfg(not(nv_rs_edu_guest))]
     {
-        let id_bytes = super::bar1_identity_bytes(gpu);
+        let id_bytes = crate::ga10x::bar1_mapped_end(gpu);
         for ext in extents {
             if ext.last < ext.base {
                 return Err(status::INVALID_ARGUMENT);
@@ -357,18 +345,16 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
                 .checked_add(1)
                 .ok_or(status::INVALID_ARGUMENT)?;
             nv_rs_core::mmu::bar1_setup::bar1_identity_offset_checked(
-                ext.base, seg_len, bar1_base, id_bytes,
+                ext.base, seg_len, 0, id_bytes,
             )
             .ok_or(status::INVALID_ADDRESS)?;
         }
     }
-    #[cfg(nv_rs_edu_guest)]
-    let bar1_base = 0u64;
     // SAFETY: `extents` is a valid slice for the call duration; node mutex is held.
     match unsafe {
         nv_rs_rmapi_os_map_video_scatter(
             gpu,
-            bar1_base,
+            0,
             extents.as_ptr(),
             extents.len(),
             descriptor,
@@ -2164,36 +2150,6 @@ pub unsafe extern "C" fn nv_rs_uvm_dma_find(
             true
         }
         None => false,
-    }
-}
-
-/// Bounded, read-only prefix check under the C UVM DMA-ledger mutex.
-/// A negative return is a known mismatch; a short prefix requires the
-/// original mapping path. No mapping is installed or pinned here.
-/// # Safety
-/// Caller holds the UVM DMA-ledger mutex and keeps `cpu_pages` valid for
-/// `count` pointers, with the managed-range lifetime locked.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn nv_rs_uvm_dma_cached_prefix(
-    cpu_pages: *const *mut c_void,
-    gpu_id: u32,
-    first_dma: u64,
-    count: u32,
-) -> i32 {
-    if cpu_pages.is_null() || count == 0 || count > 32 {
-        return -1;
-    }
-    let ledger = unsafe { &*ptr::addr_of!(UVM_CPU_DMA_LEDGER) };
-    let slots = unsafe { &*ptr::addr_of!(UVM_CPU_DMA_SLOTS) };
-    match ledger.cached_contiguous_prefix(
-        slots.as_slice(),
-        gpu_id,
-        first_dma,
-        count as usize,
-        |i| unsafe { ptr::read(cpu_pages.add(i)) as usize },
-    ) {
-        Ok(n) => n as i32,
-        Err(_) => -1,
     }
 }
 

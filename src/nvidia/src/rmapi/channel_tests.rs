@@ -61,10 +61,7 @@ pub(super) struct RecordingEngine {
     pub runlist_prefix: usize,
     pub timeslice: Option<(u8, u8)>,
     pub dummy: Option<u64>,
-    pascal_pool: Option<u64>,
     ce2_runlist: Option<u32>,
-    unavailable_userd_block: Option<u32>,
-    pinned_userd_block_owner: Option<(u32, u64)>,
     instances: u64,
     /// Method buffers the core handed back for reuse.
     pub reused: Vec<u64>,
@@ -93,11 +90,8 @@ impl Default for RecordingEngine {
             runlist_prefix: 0,
             timeslice: None,
             dummy: None,
-            pascal_pool: None,
             ce2_runlist: None,
-            unavailable_userd_block: None,
             reused: Vec::new(),
-            pinned_userd_block_owner: None,
             instances: 0,
         }
     }
@@ -257,29 +251,6 @@ impl Engine for RecordingEngine {
         *word = *word & !clear | set;
         self.result("modify")
     }
-    fn userd_block_available(&self, _: u32, block: u32, owner: u64) -> bool {
-        if self.unavailable_userd_block == Some(block) {
-            return false;
-        }
-        if let Some((pinned_block, pinned_owner)) = self.pinned_userd_block_owner
-            && pinned_block == block
-            && pinned_owner != owner
-        {
-            return false;
-        }
-        true
-    }
-
-    fn pascal_userd_slot(&self, _: u32, id: u32) -> Result<Option<(u64, u64)>, NvStatus> {
-        Ok(self
-            .pascal_pool
-            .map(|base| (base, base + u64::from(id) * 0x200)))
-    }
-
-    fn clear_pascal_userd_block(&mut self, _: u32, address: u64) -> NvStatus {
-        self.log.push(format!("userd-scrub {address:x}"));
-        self.result("userd-scrub")
-    }
 
     fn userd_clear(&mut self, _: u32, address: u64, bytes: u32) -> NvStatus {
         self.log.push(format!("userd-clear {address:x} {bytes:x}"));
@@ -417,7 +388,6 @@ pub(super) struct TestOs {
     /// Where the doorbell page is in BAR1; `None`: only in BAR0.
     pub bar1_doorbell: Option<u64>,
     pub freed: Vec<OsToken>,
-    userd_calls: Vec<String>,
     /// `lock_user_pages` and `register_user_pages` succeed (class 0x71 objects).
     pub user_pages: bool,
     /// `(BAR1 offset, length)` of each user video map.
@@ -512,24 +482,6 @@ impl OsMemory for TestOs {
             self.video_maps.push((ext.base, ext.last - ext.base + 1));
         }
         Ok((0xd000_0000 + extents[0].base, 0, self.file_owner))
-    }
-    fn map_pascal_userd(
-        &mut self,
-        gpu: u32,
-        address: u64,
-        length: u64,
-        fd: i32,
-        owner: u64,
-        block: u32,
-    ) -> Result<(u64, u64), NvStatus> {
-        self.userd_calls.push(format!(
-            "map {gpu:x} {address:x} {length:x} {fd} {owner:x} {block}"
-        ));
-        Ok((0xbe20_0000 + (address & 0xfff), 1))
-    }
-
-    fn unmap_pascal_userd(&mut self, cookie: u64) {
-        self.userd_calls.push(format!("revoke {cookie}"));
     }
 
     fn unmap_video(&mut self, _: u32, _: u64) {}
@@ -1402,7 +1354,6 @@ fn image_has_the_words_of_the_traced_kernel_channel() {
                 gpu: GPU,
                 admin: false,
                 owner: channel::IsolationId(1),
-                userd_owner: channel::UserdFileOwner(1),
                 params: &mut params,
                 internal: &generated,
             },
@@ -2290,7 +2241,6 @@ fn work_submit_token_writes_the_notifier() {
                 gpu: GPU,
                 admin: false,
                 owner: channel::IsolationId(1),
-                userd_owner: channel::UserdFileOwner(1),
                 params: &mut params,
                 internal: &generated,
             },
@@ -3577,14 +3527,6 @@ fn ga10x_dma_map_call_sites_use_the_read_only_decision() {
     assert!(fn_body(route, "exec_mm_op").contains("exec_mm_map("));
     let mem = include_str!("../../kernel/ga10x_mem.rs");
     assert!(fn_body(mem, "map4k_range_sysmem_flags_tracked").contains("flags |= 1 << 6;"));
-    let engine = include_str!("../../kernel/rmapi_engine.rs");
-    let native = fn_body(engine, "map_rm_default_sysmem");
-    assert!(native.contains("page_count, read_only, true, false,"));
-    let with_flags = fn_body(engine, "map_rm_default_sysmem_with_flags");
-    assert!(flat(with_flags)
-        .contains("start_page, page_count, 0, read_only, volatile, restore_sparse, )"));
-    let in_pdb = fn_body(engine, "map_sysmem_in_pdb_full");
-    assert!(flat(in_pdb).contains("APERTURE_SYSMEM_COHERENT, pte_kind, read_only, volatile, )"));
 }
 
 /// NVOS32 FREE (3, FREE_HANDLE_PROVIDED) and HW_FREE (20) name the handle to free; stock
@@ -4808,106 +4750,6 @@ fn pascal_group_refuses_the_sixty_fourth_channel_before_touching_the_engine() {
 }
 
 #[test]
-fn pascal_userd_map_requires_owned_backing_and_revokes_the_mapping_cookie() {
-    for boot0 in [0x1300_00a1, 0x1340_00a1] {
-        let mut world = World::bare();
-        let mut facts = GpuFacts::new(boot0, 0x15f8_10de, 0x0000_10de, 0xa1);
-        facts.video = v100().facts.unwrap().video;
-        world.node.gpus.set_facts(GPU, facts).unwrap();
-        let client = world.client;
-        let who = world.who;
-        world.populate(client);
-        world.compute_group(TSG, SHARE);
-        let mut params = ChannelParams::workload(0, NOTIFIER, SHARE);
-        params.userd = 0;
-        params.userd_offset = 0;
-        let allocate = |world: &mut World| {
-            world
-                .alloc(TSG, CH0, channel::CLASS_CHANNEL_PASCAL, &params.bytes())
-                .0
-        };
-
-        let mut map = [0u8; 0x38];
-        put(&mut map, 0, client);
-        put(&mut map, 4, DEVICE);
-        put(&mut map, 8, CH0);
-        put(&mut map, 24, 0x200);
-        put(&mut map, 48, 17);
-        let map_userd = |world: &mut World, map: &[u8]| {
-            let (rc, reply, _) = world.call(&who, escape::RM_MAP_MEMORY, true, map, &[], &mut []);
-            assert_eq!(rc, 0);
-            word(&reply, 40)
-        };
-
-        world.engine.unavailable_userd_block = Some(0);
-        assert_eq!(allocate(&mut world), 0);
-        assert_eq!(map_userd(&mut world, &map), status::NOT_SUPPORTED.0);
-        assert!(world.os.userd_calls.is_empty());
-        assert_eq!(world.free(CH0), 0);
-
-        world.engine.pascal_pool = Some(0x3_fce0_0000);
-        assert_eq!(allocate(&mut world), 0);
-        let channel = world.node.classes.channels.channel(client, CH0).unwrap();
-        assert_eq!(channel.id, channel::CHID_BLOCK);
-        assert_eq!(channel.userd, 0x3_fce0_1000);
-        assert!(world
-            .engine
-            .log
-            .iter()
-            .any(|entry| entry == "userd-scrub 3fce01000"));
-        put(&mut map, 16, 1);
-        assert_ne!(map_userd(&mut world, &map), 0);
-        assert!(world.os.userd_calls.is_empty());
-        put(&mut map, 16, 0);
-        let mut foreign = who;
-        foreign.owner += 1;
-        let (rc, reply, _) = world.call(&foreign, escape::RM_MAP_MEMORY, true, &map, &[], &mut []);
-        assert_eq!((rc, word(&reply, 40)), (0, status::INVALID_CLIENT.0));
-        assert!(world.os.userd_calls.is_empty());
-        assert_eq!(map_userd(&mut world, &map), 0);
-        assert_eq!(
-            world.os.userd_calls,
-            [format!("map {GPU:x} 3fce01000 200 17 1000 1")]
-        );
-
-        let mut unmap = [0u8; 0x20];
-        put(&mut unmap, 0, client);
-        put(&mut unmap, 4, DEVICE);
-        put(&mut unmap, 8, CH0);
-        put(&mut unmap, 16, 0xbe20_0000);
-        let (rc, reply, _) = world.call(&who, escape::RM_UNMAP_MEMORY, true, &unmap, &[], &mut []);
-        assert_eq!((rc, word(&reply, 24)), (0, 0));
-        assert_eq!(world.os.userd_calls.last().unwrap(), "revoke 1");
-
-        // Eight distinct channel handles on a single page and GPU fd. The OS
-        // returns one page cookie with a different address for each slot.
-        for slot in 0..channel::CHID_BLOCK {
-            let handle = CH0 + slot;
-            if slot != 0 {
-                assert_eq!(
-                    world
-                        .alloc(TSG, handle, channel::CLASS_CHANNEL_PASCAL, &params.bytes())
-                        .0,
-                    0
-                );
-            }
-            put(&mut map, 8, handle);
-            assert_eq!(map_userd(&mut world, &map), 0);
-        }
-        let release_start = world.os.userd_calls.len();
-        // One explicit unmap, including the slot's nonzero page displacement.
-        put(&mut unmap, 8, CH0 + 1);
-        put(&mut unmap, 16, 0xbe20_0200);
-        let (rc, reply, _) = world.call(&who, escape::RM_UNMAP_MEMORY, true, &unmap, &[], &mut []);
-        assert_eq!((rc, word(&reply, 24)), (0, 0));
-        for slot in 0..channel::CHID_BLOCK {
-            assert_eq!(world.free(CH0 + slot), 0);
-        }
-        assert_eq!(&world.os.userd_calls[release_start..], ["revoke 1"; 8]);
-    }
-}
-
-#[test]
 fn gp102_channel_zero_maps_userd_with_default_flags() {
     let mut world = World::bare();
     let mut facts = GpuFacts::new(0x1320_00a1, 0x1b06_10de, 0x0000_10de, 0xa1);
@@ -4928,7 +4770,7 @@ fn gp102_channel_zero_maps_userd_with_default_flags() {
         0
     );
     let ch0 = world.node.classes.channels.channel(client, CH0).unwrap();
-    assert_eq!((ch0.id, ch0.userd, ch0.pascal_bar1_userd), (0, 0, false));
+    assert_eq!((ch0.id, ch0.userd), (0, 0));
 
     let mut info = [0u8; 12];
     put(&mut info, 0, CH0);
@@ -5947,44 +5789,4 @@ fn compute_objects_offer_an_empty_mmio_page_for_dma_mapping() {
     assert!(!channel::is_compute_mmio_class(0xc997));
     assert!(!channel::is_compute_mmio_class(0xc197));
     assert!(!channel::is_compute_mmio_class(0xa0c0));
-}
-
-#[test]
-fn pascal_userd_block_availability_uses_caller_file_owner() {
-    let mut world = World::bare();
-    // Create the client with a nonzero PID distinct from the RM control file owner so the
-    // server records `isolation_of(client) == Some(pid)` while `caller.owner` stays `0x1000`.
-    world.who.pid = 42;
-    let file_owner = world.who.owner;
-    assert_ne!(u64::from(world.who.pid), file_owner);
-    let client = world.root(file_owner);
-    world.client = client;
-    world.populate(client);
-    world.compute_group(TSG, SHARE);
-    // Pin block 0 to the caller's RM control file owner (distinct from the isolation/PID key).
-    // Before #833, allocate_channel_id passed the isolation id (PID 42) to userd_block_available,
-    // which mismatched `file_owner` (0x1000) and forced every channel into a fresh block of 8.
-    world.engine.pinned_userd_block_owner = Some((0, file_owner));
-    assert_eq!(
-        world
-            .channel(TSG, CH0, &ChannelParams::workload(0, 0, SHARE))
-            .0,
-        0
-    );
-    assert_eq!(
-        world
-            .channel(TSG, CH1, &ChannelParams::workload(0, 0, SHARE))
-            .0,
-        0
-    );
-    let ids: Vec<u32> = world
-        .node
-        .classes
-        .channels
-        .channels
-        .iter()
-        .flatten()
-        .map(|c| c.id)
-        .collect();
-    assert_eq!(ids, vec![0, 1]);
 }

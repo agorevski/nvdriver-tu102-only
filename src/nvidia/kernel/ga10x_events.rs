@@ -1,4 +1,4 @@
-//! RM events from the engines' non-stall interrupts, for GA10x GPUs and for nvdriver's GV100.
+//! RM events from the engines' non-stall interrupts, for GA10x GPUs.
 //!
 //! libcuda waits for GPU work on RM events: an OS-event file it registered for a subdevice notifier (GR0, a copy
 //! engine) gets a dataless event when the engine's non-stall interrupt fires (NVIDIA: `kgraphicsServiceNotification
@@ -12,12 +12,6 @@
 //! `unix_intr.c:586-596`) to release the XVE MSI latch. The handler uses up to eight MSI-X vectors, falling back
 //! to MSI and then INTx. The GR0 / CE non-stall vectors come from GSP-RM's kernel interrupt table.
 //!
-//! GV100: the engines' non-stall interrupts are the PMC non-stall tree (`NV_PMC_INTR(1)` 0x104, enables set 0x164 /
-//! clear 0x184), one bit per engine as `NV_PTOP_DEVICE_INFO` gives it (nouveau `gk104_top_parse`). Sources: GR
-//! 0x400120 bit 1, each copy engine's `CE_INTR_STATUS` 0x104410 + 0x80 i bit 1 (write 1 to clear). The MSI re-arms by
-//! `NV_XVE` 0x88704 = 0 (nouveau `gp100_pci_msi_rearm`). The callbacks wrap nvdriver's own (`LIVE_IRQ_OPS`) on the
-//! GPU's one MSI when `live_pci_irq` is on, or run alone on its cold IRQ owner when it is off.
-//!
 //! The top halves only read and clear interrupt registers; the posting runs in the IRQ thread, where it tries the
 //! RM API node's lock (rmapi_node.c `nv_rs_rmapi_engine_events`) and never waits for it. When the node stays busy
 //! past the thread's tries, a deferred work item (rmapi_node.c `nv_rs_rmapi_engine_events_later`) posts what is
@@ -28,7 +22,7 @@ use core::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, Ordering};
 
 use crate::ga10x::Ga10xGpu;
 use crate::ga10x_gsp::{self, EINVAL, ENODEV};
-use crate::irq::{IrqCallbacks, HANDLED, INTX, MSI, MSIX, NONE, WAKE_THREAD};
+use crate::irq::{IrqCallbacks, INTX, MSI, MSIX, NONE};
 use nv_rs_core::gpu::chip_arch::{
     execute_ga10x_top, BootId, Ga10xTopBus, Ga10xTopConfig, GspSingleMsiPolicy, Leaf0Masks,
     PDISP_FE_INTR_RETRIGGER_LOW,
@@ -45,7 +39,6 @@ unsafe extern "C" {
         ctx: *mut c_void,
         out: *mut *mut c_void,
     ) -> i32;
-    fn nv_rs_irq_bind(irq: *mut c_void, ops: *const IrqCallbacks, ctx: *mut c_void) -> i32;
     fn nv_rs_irq_arm(irq: *mut c_void) -> i32;
     fn nv_rs_irq_close(irq: *mut c_void) -> i32;
     fn nv_rs_irq_close_lost(irq: *mut c_void) -> i32;
@@ -151,13 +144,9 @@ fn wr(pci: *mut c_void, a: u32, v: u32) {
     unsafe { nv_rs_pci_write32_irq(pci, u64::from(a), v) };
 }
 
-/// Posts the event slots in `pending` of nvdriver's GPU `gpu` from the IRQ thread: the RM API node's lock is only
-/// tried, about every 50-100 us while `on`, for up to about 200 ms (the thread also runs nvdriver's own stall service
-/// on a V100); slots not posted stay pending, and the deferred retry ([`retry`]) is scheduled for them.
-fn post(gpu: u32, pending: &AtomicU32, on: &AtomicBool, posts: &AtomicU64, busy: &AtomicU64) {
-    post_with_hook(gpu, pending, on, posts, busy, || {});
-}
-
+/// Posts the event slots in `pending` of GPU `gpu` from the IRQ thread: the RM API node's lock is only tried, about
+/// every 50-100 us while `on`, for up to about 200 ms; slots not posted stay pending, and the deferred retry
+/// ([`retry`]) is scheduled for them. `on_before_sleep` runs before each sleep between tries.
 fn post_with_hook(
     gpu: u32,
     pending: &AtomicU32,
@@ -422,7 +411,7 @@ impl Events {
 ///
 /// Reused both per-GPU inside [`Events`] (for GSP hardware event callbacks) and in the
 /// GPU-independent [`SEMSURF_KCB`] queue (for host-side `0x00da` semaphore surface waiters across
-/// all GPU generations, including GV100, and immune to per-GPU teardown drops).
+/// all GPUs, and immune to per-GPU teardown drops).
 pub(crate) struct KcbQueue<const N: usize> {
     ring: [core::cell::UnsafeCell<PendingKernelCb>; N],
     head: AtomicU32,
@@ -1351,7 +1340,7 @@ pub(crate) fn set_vblank_intr(g: &mut Ga10xGpu, head: u32, enable: bool) {
 }
 
 /// The deferred retry (rmapi_node.c's work item, under the RM API node's lock): every slot still pending on a GA10x
-/// GPU or a V100 whose events are on is posted through `post_now(gpu, slots)`. Returns the number of GA10x GPUs
+/// GPU whose events are on is posted through `post_now(gpu, slots)`. Returns the number of GA10x GPUs
 /// with snapshotted modeset IRQ work written into `modeset_out` for dispatch after `nv_rs_rmapi_lock` is released.
 pub(crate) fn retry(
     mut post_now: impl FnMut(u32, u32),
@@ -1448,17 +1437,6 @@ pub(crate) fn retry(
         }
         if p != 0 {
             post_now(gpu, p);
-        }
-    }
-    for cell in GV100.0.iter() {
-        let e = unsafe { &*cell.get() };
-        if e.pci.load(Ordering::Acquire).is_null() || !e.on.load(Ordering::Acquire) {
-            continue;
-        }
-        let p = e.pending.swap(0, Ordering::AcqRel);
-        if p != 0 {
-            post_now(e.gpu.load(Ordering::Acquire), p);
-            e.posts.fetch_add(1, Ordering::Relaxed);
         }
     }
     modeset_n
@@ -1797,429 +1775,6 @@ pub(crate) fn slot_of_notifier(index: u32) -> Option<u32> {
         0x99 => Some(SLOT_OFA0 as u32),                         // OFA0
         0x73 => Some(SLOT_SEC2 as u32),                         // SEC2
         _ => None,
-    }
-}
-
-// ---- GV100 ----
-
-const MAX_GV100: usize = 8;
-
-/// One V100's events. Valid all-zero.
-struct Gv100 {
-    pci: AtomicPtr<c_void>,
-    owner: *mut c_void,
-    /// nvdriver's own callbacks and their context (`live_pci_irq` on); `inner_ctx` null = ours alone.
-    inner: Option<IrqCallbacks>,
-    inner_ctx: *mut c_void,
-    inner_woke: AtomicBool,
-    gpu: AtomicU32,
-    mask: AtomicU32,
-    gr_bit: u32,
-    ce_bit: [u32; 9],
-    pending: AtomicU32,
-    on: AtomicBool,
-    stuck: AtomicU32,
-    irqs: AtomicU64,
-    posts: AtomicU64,
-    busy: AtomicU64,
-}
-
-struct Gv100Table([core::cell::UnsafeCell<Gv100>; MAX_GV100]);
-unsafe impl Sync for Gv100Table {}
-
-#[allow(clippy::declare_interior_mutable_const)]
-const GV100_EMPTY: core::cell::UnsafeCell<Gv100> = core::cell::UnsafeCell::new(Gv100 {
-    pci: AtomicPtr::new(core::ptr::null_mut()),
-    owner: core::ptr::null_mut(),
-    inner: None,
-    inner_ctx: core::ptr::null_mut(),
-    inner_woke: AtomicBool::new(false),
-    gpu: AtomicU32::new(0),
-    mask: AtomicU32::new(0),
-    gr_bit: u32::MAX,
-    ce_bit: [u32::MAX; 9],
-    pending: AtomicU32::new(0),
-    on: AtomicBool::new(false),
-    stuck: AtomicU32::new(0),
-    irqs: AtomicU64::new(0),
-    posts: AtomicU64::new(0),
-    busy: AtomicU64::new(0),
-});
-static GV100: Gv100Table = Gv100Table([GV100_EMPTY; MAX_GV100]);
-
-const PMC_INTR_NONSTALL: u32 = 0x104;
-const PMC_INTR_EN_SET_NONSTALL: u32 = 0x164;
-const PMC_INTR_EN_CLEAR_NONSTALL: u32 = 0x184;
-
-impl Gv100 {
-    /// `NV_PTOP_DEVICE_INFO`: the PMC non-stall bits of GR and the copy engines (LCE).
-    fn ptop(&mut self) {
-        let pci = self.pci.load(Ordering::Relaxed);
-        self.gr_bit = u32::MAX;
-        self.ce_bit = [u32::MAX; 9];
-        let (mut kind, mut inst, mut intr) = (u32::MAX, 0u32, u32::MAX);
-        for i in 0..64 {
-            let d = rd(pci, 0x2_2700 + 4 * i);
-            match d & 3 {
-                0 => continue,
-                1 => inst = (d >> 26) & 0xf,
-                2 => {
-                    if d & 8 != 0 {
-                        intr = (d >> 15) & 0x1f;
-                    }
-                }
-                _ => kind = (d >> 2) & 0x1fff_ffff,
-            }
-            if d & 0x8000_0000 != 0 {
-                continue; // chained: the record goes on
-            }
-            if kind == 0 && intr < 32 {
-                self.gr_bit = intr;
-            } else if kind == 0x13 && inst < 9 && intr < 32 {
-                self.ce_bit[inst as usize] = intr;
-            }
-            kind = u32::MAX;
-            inst = 0;
-            intr = u32::MAX;
-        }
-        let mut m = if self.gr_bit < 32 {
-            1 << self.gr_bit
-        } else {
-            0
-        };
-        for &b in self.ce_bit.iter() {
-            if b < 32 {
-                m |= 1 << b;
-            }
-        }
-        self.mask
-            .store(m & !self.stuck.load(Ordering::Relaxed), Ordering::Release);
-    }
-
-    /// Hard IRQ: clears our sources, posts nothing; `got` slots into `pending`. A pending bit whose source we cannot
-    /// find would send the MSI again at once: that engine's events stay off.
-    fn top(&self) -> bool {
-        let pci = self.pci.load(Ordering::Relaxed);
-        self.irqs.fetch_add(1, Ordering::Relaxed);
-        let raw = rd(pci, PMC_INTR_NONSTALL);
-        let mask = self.mask.load(Ordering::Acquire);
-        let p = raw & mask;
-        if p == 0 || raw == u32::MAX {
-            return false;
-        }
-        let (mut got, mut stuck) = (0u32, 0u32);
-        if self.gr_bit < 32 && p & (1 << self.gr_bit) != 0 {
-            let s = rd(pci, 0x40_0120);
-            // Acknowledge every pending W1C bit in `NV_PGRAPH_INTR_NONSTALL` (`NOTIFY` bit 0,
-            // `SEMAPHORE` bit 1, etc.) so a non-semaphore GR non-stall interrupt does not leave
-            // a residual bit that permanently quarantines `gr_bit`.
-            if s != 0 && s != u32::MAX {
-                wr(pci, 0x40_0120, s);
-                got |= 1;
-            } else {
-                stuck |= 1 << self.gr_bit;
-            }
-        }
-        for (i, &b) in self.ce_bit.iter().enumerate() {
-            if b >= 32 || p & (1 << b) == 0 {
-                continue;
-            }
-            let r = 0x10_4410 + 0x80 * i as u32;
-            let s = rd(pci, r);
-            if s != u32::MAX && s & 2 != 0 {
-                wr(pci, r, 2);
-                got |= 1 << (1 + i);
-            } else {
-                stuck |= 1 << b;
-            }
-        }
-        if stuck != 0 {
-            wr(pci, PMC_INTR_EN_CLEAR_NONSTALL, stuck);
-            self.mask.fetch_and(!stuck, Ordering::AcqRel);
-            self.stuck.fetch_or(stuck, Ordering::AcqRel);
-        }
-        if got != 0 {
-            let rem = fast_post_nonstall(self.gpu.load(Ordering::Acquire), got);
-            if rem != got {
-                self.posts.fetch_add(1, Ordering::Relaxed);
-            }
-            if rem != 0 {
-                self.pending.fetch_or(rem, Ordering::AcqRel);
-            }
-        }
-        true
-    }
-
-    fn mask_hw(&self) {
-        self.on.store(false, Ordering::Release);
-        let pci = self.pci.load(Ordering::Relaxed);
-        wr(
-            pci,
-            PMC_INTR_EN_CLEAR_NONSTALL,
-            self.mask.load(Ordering::Relaxed) | self.stuck.load(Ordering::Relaxed),
-        );
-    }
-
-    fn unmask_hw(&self) -> i32 {
-        let m = self.mask.load(Ordering::Acquire);
-        if m == 0 {
-            return ENODEV;
-        }
-        self.on.store(true, Ordering::Release);
-        let pci = self.pci.load(Ordering::Relaxed);
-        wr(pci, MSI_REARM, 0);
-        wr(pci, PMC_INTR_EN_SET_NONSTALL, m);
-        0
-    }
-
-    /// Enabled stall interrupts still pending (`NV_PMC_INTR(0)` & `NV_PMC_INTR_EN(0)`); 0 when the GPU is gone.
-    fn stall_left(&self) -> u32 {
-        let pci = self.pci.load(Ordering::Relaxed);
-        let raw = rd(pci, 0x100);
-        let en = rd(pci, 0x140);
-        if raw == u32::MAX || en == u32::MAX {
-            0
-        } else {
-            raw & en
-        }
-    }
-}
-
-unsafe extern "C" fn gv100_top(ctx: *mut c_void, _vector: u32) -> u32 {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        if !e.top() {
-            return NONE;
-        }
-        wr(e.pci.load(Ordering::Relaxed), MSI_REARM, 0);
-        if e.pending.load(Ordering::Acquire) != 0 {
-            WAKE_THREAD
-        } else {
-            HANDLED
-        }
-    }
-}
-
-unsafe extern "C" fn gv100_thread(ctx: *mut c_void, _vector: u32) {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        if e.on.load(Ordering::Acquire) {
-            post(
-                e.gpu.load(Ordering::Acquire),
-                &e.pending,
-                &e.on,
-                &e.posts,
-                &e.busy,
-            );
-        }
-    }
-}
-
-unsafe extern "C" fn gv100_mask(ctx: *mut c_void) -> i32 {
-    unsafe {
-        (*ctx.cast::<Gv100>()).mask_hw();
-        0
-    }
-}
-
-unsafe extern "C" fn gv100_unmask(ctx: *mut c_void) -> i32 {
-    unsafe { (*ctx.cast::<Gv100>()).unmask_hw() }
-}
-
-static GV100_OPS: IrqCallbacks = IrqCallbacks {
-    mask: gv100_mask,
-    unmask: gv100_unmask,
-    top: gv100_top,
-    thread: gv100_thread,
-};
-
-// nvdriver's callbacks and ours on the one MSI. nvdriver's top half goes first: it masks its pending stall bits
-// before ours re-arms the MSI. The GPU sends no MSI until the last one is re-armed (0x88704 = 0), and an MSI for a
-// stall interrupt nvdriver's top half leaves alone ended with no re-arm (every later RM event of the GPU then
-// waited for libcuda's poll). So the MSI is re-armed after nvdriver's thread, and at the end of each top half that
-// does not wake it; an enabled stall interrupt still pending there gets a second look from nvdriver's top half and
-// is masked if nvdriver leaves it again (it would send the MSI again at once; nvdriver's storm breaker masks such
-// bits too, and its next unmask enables them again).
-
-unsafe extern "C" fn chain_mask(ctx: *mut c_void) -> i32 {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        let r = match e.inner {
-            Some(inner) => (inner.mask)(e.inner_ctx),
-            None => 0,
-        };
-        e.mask_hw();
-        r
-    }
-}
-
-unsafe extern "C" fn chain_unmask(ctx: *mut c_void) -> i32 {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        let r = match e.inner {
-            Some(inner) => (inner.unmask)(e.inner_ctx),
-            None => 0,
-        };
-        if e.mask.load(Ordering::Acquire) != 0 {
-            // Even when the inner stall servicer refuses unmask (e.g. PGRAPH is
-            // quarantined by the storm breaker), restore and keep the shared Linux IRQ
-            // line armed so healthy GV100 non-stall RM completion events keep firing.
-            return e.unmask_hw();
-        }
-        r
-    }
-}
-
-unsafe extern "C" fn chain_top(ctx: *mut c_void, vector: u32) -> u32 {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        let Some(inner) = e.inner else {
-            return gv100_top(ctx, vector);
-        };
-        let mut a = (inner.top)(e.inner_ctx, vector);
-        let ours = e.top();
-        if a != WAKE_THREAD && e.stall_left() != 0 {
-            a = (inner.top)(e.inner_ctx, vector);
-        }
-        let pending = e.pending.load(Ordering::Acquire) != 0;
-        if a == WAKE_THREAD {
-            e.inner_woke.store(true, Ordering::Release);
-            return WAKE_THREAD; // re-armed after the thread
-        }
-        let pci = e.pci.load(Ordering::Relaxed);
-        let left = e.stall_left();
-        if left != 0 {
-            wr(pci, 0x180, left);
-        }
-        wr(pci, MSI_REARM, 0);
-        if pending {
-            WAKE_THREAD
-        } else if a == HANDLED || ours || left != 0 {
-            HANDLED
-        } else {
-            NONE
-        }
-    }
-}
-
-unsafe extern "C" fn chain_thread(ctx: *mut c_void, vector: u32) {
-    unsafe {
-        let e = &*ctx.cast::<Gv100>();
-        if e.inner_woke.swap(false, Ordering::AcqRel) {
-            if let Some(inner) = e.inner {
-                (inner.thread)(e.inner_ctx, vector);
-            }
-            wr(e.pci.load(Ordering::Relaxed), MSI_REARM, 0);
-        }
-        if e.on.load(Ordering::Acquire) {
-            post(
-                e.gpu.load(Ordering::Acquire),
-                &e.pending,
-                &e.on,
-                &e.posts,
-                &e.busy,
-            );
-        }
-    }
-}
-
-static CHAIN_OPS: IrqCallbacks = IrqCallbacks {
-    mask: chain_mask,
-    unmask: chain_unmask,
-    top: chain_top,
-    thread: chain_thread,
-};
-
-/// The V100 at `pci`'s entry (made when new), its non-stall bits read again.
-#[inline(never)]
-fn gv100_entry(pci: *mut c_void, gpu: u32) -> Option<&'static mut Gv100> {
-    for cell in GV100.0.iter() {
-        let e = unsafe { &mut *cell.get() };
-        if e.pci.load(Ordering::Acquire) == pci {
-            e.gpu.store(gpu, Ordering::Release);
-            e.ptop();
-            return Some(e);
-        }
-    }
-    for cell in GV100.0.iter() {
-        let e = unsafe { &mut *cell.get() };
-        if e.pci
-            .compare_exchange(
-                core::ptr::null_mut(),
-                pci,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            )
-            .is_ok()
-        {
-            e.gpu.store(gpu, Ordering::Release);
-            e.ptop();
-            return Some(e);
-        }
-    }
-    None
-}
-
-/// `LiveEngine::arm_pgraph_irq` with `live_pci_irq` on, in place of its `nv_rs_irq_bind(owner, inner, inner_ctx)`:
-/// binds our callbacks around nvdriver's. Returns what `nv_rs_irq_bind` returns; the caller arms. Without events
-/// nvdriver's callbacks are bound alone.
-#[inline(never)]
-pub(crate) unsafe fn gv100_chain(
-    owner: *mut c_void,
-    pci: *mut c_void,
-    gpu: u32,
-    inner: &'static IrqCallbacks,
-    inner_ctx: *mut c_void,
-) -> i32 {
-    unsafe {
-        if !nv_rs_ga10x_events_enabled() || pci.is_null() || owner.is_null() {
-            return nv_rs_irq_bind(owner, inner, inner_ctx);
-        }
-        let Some(e) = gv100_entry(pci, gpu) else {
-            return nv_rs_irq_bind(owner, inner, inner_ctx);
-        };
-        e.owner = owner;
-        e.inner = Some(*inner);
-        e.inner_ctx = inner_ctx;
-        let rc = nv_rs_irq_bind(owner, &CHAIN_OPS, (e as *mut Gv100).cast());
-        ga10x_gsp::note(
-            pci,
-            b"gv100 events: with nvdriver's interrupt service (rc, GPU, non-stall mask)\0",
-            rc as u64,
-            u64::from(gpu),
-            u64::from(e.mask.load(Ordering::Relaxed)),
-            0,
-        );
-        rc
-    }
-}
-
-/// `LiveEngine::arm_pgraph_irq` with `live_pci_irq` off: our callbacks alone on the GPU's cold IRQ owner, armed.
-#[inline(never)]
-pub(crate) unsafe fn gv100_alone(owner: *mut c_void, pci: *mut c_void, gpu: u32) -> i32 {
-    unsafe {
-        if !nv_rs_ga10x_events_enabled() || pci.is_null() || owner.is_null() {
-            return EINVAL;
-        }
-        let Some(e) = gv100_entry(pci, gpu) else {
-            return EINVAL;
-        };
-        e.owner = owner;
-        e.inner = None;
-        e.inner_ctx = core::ptr::null_mut();
-        let mut rc = nv_rs_irq_bind(owner, &GV100_OPS, (e as *mut Gv100).cast());
-        if rc == 0 || rc == -16 {
-            rc = nv_rs_irq_arm(owner);
-        }
-        ga10x_gsp::note(
-            pci,
-            b"gv100 events: alone (rc, GPU, non-stall mask)\0",
-            rc as u64,
-            u64::from(gpu),
-            u64::from(e.mask.load(Ordering::Relaxed)),
-            0,
-        );
-        rc
     }
 }
 

@@ -43,8 +43,6 @@ bool nv_rs_preserve_tu106_bar1(void);
 /* Owned immutable CPU bytes, 1..64 MiB, process context only. Output is
  * unchanged on every error; success computes SHA-256, not physical acceptance. */
 int nv_rs_boot_input_sha256(const void *buffer, size_t bytes, u8 out[32]);
-/* Opt-in storm-guarded PGRAPH-only PCI IRQ arming (`live_pci_irq=1`). */
-bool nv_rs_live_pci_irq(void);
 bool nv_rs_unlock_ada_tensor(void);
 void nv_rs_ada_tensor_unlock_log(u32 gpu_id, u8 status, u32 plm, u32 ss0, u32 ss1);
 bool nv_rs_unlock_nvenc_sessions(void);
@@ -62,7 +60,6 @@ u32 nv_rs_vram_limit_mb(void);
 bool nv_rs_nvlink_enabled(void);
 bool nv_rs_tu102_nvlink_enabled(void);
 void nv_rs_ada_tensor_unlock_log(u32 gpu_id, u8 status, u32 plm, u32 ss0, u32 ss1);
-void nv_rs_nvlink_hshub_log(u32 gpu_id, u32 peer_id, u32 link_mask, u32 cfg0, u32 cfg1, u32 cfg2);
 int nv_rs_gpu_owner_runtime_start(struct nv_rs_gpu_owner *owner);
 int nv_rs_gpu_owner_runtime_stop(struct nv_rs_gpu_owner *owner);
 bool nv_rs_gpu_owner_runtime_stop_bounded(struct nv_rs_gpu_owner *owner, unsigned int timeout_ms);
@@ -72,11 +69,6 @@ int nv_rs_runtime_park(struct nv_rs_pci *pci);
 int nv_rs_runtime_park_wait(struct nv_rs_pci *pci);
 int nv_rs_runtime_publish_ready(struct nv_rs_pci *pci);
 void nv_rs_runtime_wait_stop(struct nv_rs_pci *pci);
-void nv_rs_runtime_gr_reset_complete(struct nv_rs_pci *pci, int rc);
-int nv_rs_runtime_request_gr_reset(struct nv_rs_pci *pci);
-bool nv_rs_runtime_gr_reset_in_flight(struct nv_rs_pci *pci);
-void nv_rs_runtime_hshub_complete(struct nv_rs_pci *pci, int rc);
-int nv_rs_runtime_request_hshub_update(struct nv_rs_pci *pci, u32 cfg0, u32 cfg1, u32 cfg2, u32 cfg6);
 u32 nv_rs_pci_gpu_id(struct nv_rs_pci *pci);
 bool nv_rs_pci_bdf(struct nv_rs_pci *pci, u16 *domain, u8 *bus, u8 *dev, u8 *func);
 u32 nv_rs_vram_limit_mb(void);

@@ -876,7 +876,7 @@ def _pri_helper_guards_bus_loss(clean_file: str) -> bool:
 #
 # Checked-read loops: a `for _ in 0..N` loop that is not an inherited loop, calls
 # `pci_read32_checked` and has one of MMIO_POLL_HINTS. `pci_read32_checked`
-# (rmapi_engine.rs) returns Err for a removed device, an out-of-range offset or an unaligned
+# (the removed native engine's reader) returned Err for a removed device, an out-of-range offset or an unaligned
 # offset (kernel-open/nvidia/pci_adapter.c nv_rs_pci_access: -ENODEV / -ERANGE / -EINVAL).
 # A read from a GPU that has fallen off the bus still returns Ok(0xffff_ffff), so `?`
 # propagates Err but does not reject Ok(u32::MAX). These loops are certified only by the two

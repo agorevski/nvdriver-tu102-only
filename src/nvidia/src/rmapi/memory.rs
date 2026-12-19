@@ -2336,19 +2336,6 @@ pub trait OsMemory {
         self.map_video_scatter(gpu, extents, descriptor)
             .map(|addr| (addr, 0, 0))
     }
-    /// Hardware: the end of such a mapping.
-    fn map_pascal_userd(
-        &mut self,
-        _gpu: u32,
-        _address: u64,
-        _length: u64,
-        _descriptor: i32,
-        _owner: u64,
-        _block: u32,
-    ) -> Result<(u64, u64), NvStatus> {
-        Err(status::NOT_SUPPORTED)
-    }
-    fn unmap_pascal_userd(&mut self, _cookie: u64) {}
     fn unmap_video(&mut self, gpu: u32, address: u64);
     /// Dynamic-BAR1-aware variant of [`Self::unmap_video`] receiving the immutable `bar1_cookie`
     /// so `NV_ESC_RM_UPDATE_DEVICE_MAPPING_INFO` (`0x5e`) rewriting `address` never loses teardown state.
@@ -2934,8 +2921,6 @@ pub struct Mapping {
     /// True when the mapping is a kernel `ioremap` of a video/register aperture with no
     /// object-table entry to look up at unmap (channel USERD through `kernel_map_video`).
     pub kernel_io: bool,
-    /// GPU file's unique USERD VMA key; zero for other mappings.
-    pub userd_cookie: u64,
     /// Immutable dynamic BAR1 VA reservation cookie (`0` for static-identity or non-video mappings).
     /// Stored separately from `address` so `NV_ESC_RM_UPDATE_DEVICE_MAPPING_INFO` (`0x5e`) never
     /// corrupts BAR1 teardown.
@@ -2956,10 +2941,6 @@ impl Mapping {
 /// Releases one video/BAR1 CPU mapping in strict hardware teardown order: unmap any kernel
 /// `ioremap_wc` virtual mapping BEFORE releasing dynamic BAR1 PTEs and VA space.
 pub fn release_video_mapping(os: &mut dyn OsMemory, gpu: u32, mapping: &Mapping) {
-    if mapping.userd_cookie != 0 {
-        os.unmap_pascal_userd(mapping.userd_cookie);
-        return;
-    }
     let target_gpu = if gpu != 0 { gpu } else { mapping.gpu };
     if mapping.has_kernel_io() {
         os.kernel_unmap_io(mapping.address);
@@ -10132,7 +10113,6 @@ mod tests {
             kernel: false,
             phys_only: false,
             kernel_io: false,
-            userd_cookie: 0,
             bar1_cookie,
             runtime_bar1: bar1_cookie != 0,
         };
@@ -10152,7 +10132,6 @@ mod tests {
                 kernel: true,
                 phys_only: false,
                 kernel_io: true,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: true,
             })
@@ -10167,7 +10146,6 @@ mod tests {
                 kernel: true,
                 phys_only: true,
                 kernel_io: false,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: true,
             })

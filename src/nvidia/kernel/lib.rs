@@ -2,7 +2,6 @@
 #![cfg_attr(not(feature = "host"), no_std)]
 mod adapter_start;
 mod bar1_dynamic_hw;
-mod bar2_io;
 #[allow(dead_code)]
 mod bar2_tables;
 #[allow(dead_code)]

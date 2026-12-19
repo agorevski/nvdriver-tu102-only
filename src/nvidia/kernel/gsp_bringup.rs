@@ -50,8 +50,7 @@ impl Drop for NodeLockGuard {
 fn retry_dma_leases(gpu_id: u32) -> bool {
     #[cfg(not(nv_rs_edu_guest))]
     {
-        let drained = crate::ga10x::retry_retained_dma(gpu_id);
-        crate::rmapi_node::retire_removed_pci_engine(gpu_id) && drained
+        crate::ga10x::retry_retained_dma(gpu_id)
     }
     #[cfg(nv_rs_edu_guest)]
     {

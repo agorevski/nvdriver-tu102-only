@@ -21153,7 +21153,6 @@ mod pr10_tests {
                 kernel: true,
                 phys_only: false,
                 kernel_io: true,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: false,
             })
@@ -21169,7 +21168,6 @@ mod pr10_tests {
                 kernel: true,
                 phys_only: false,
                 kernel_io: true,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: true,
             })
@@ -21185,7 +21183,6 @@ mod pr10_tests {
                 kernel: true,
                 phys_only: true,
                 kernel_io: false,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: true,
             })
@@ -21201,7 +21198,6 @@ mod pr10_tests {
                 kernel: true,
                 phys_only: false,
                 kernel_io: true,
-                userd_cookie: 0,
                 bar1_cookie: 99,
                 runtime_bar1: true,
             })

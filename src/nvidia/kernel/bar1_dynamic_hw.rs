@@ -1,7 +1,6 @@
 //! Shared MMU v2 dynamic BAR1 hardware page-table manager (`580.178.04` parity).
 //!
-//! Used by both classic Volta (`LiveEngine` on 256 MiB BAR1 Quadro GV100 / TITAN V) and
-//! non-ReBAR MMU v2 GSP-RM GPUs (`Ga10xGpu` on 256 MiB BAR1 TU106 / GA10x / AD10x).
+//! Used by non-ReBAR MMU v2 GSP-RM GPUs (`Ga10xGpu` on 256 MiB BAR1 TU106 / GA10x / AD10x).
 //!
 //! Hardware specifics (PRAMIN vs BAR1 WC page-table access, VRAM page allocator, and
 //! per-chip BAR1 TLB invalidation) are supplied through [`DynBar1Io`], keeping a single
@@ -80,6 +79,7 @@ pub(crate) struct DynamicBar1Hw {
 }
 
 impl DynamicBar1Hw {
+    #[cfg(test)]
     pub(crate) const fn new() -> Self {
         Self {
             pde3: 0,
@@ -885,18 +885,6 @@ impl DynamicBar1Hw {
         if let Some(err) = first_err {
             return Err(err);
         }
-        Ok(())
-    }
-
-    /// Restores every `PDE0` slot / `PDE1` entry touched by dynamic BAR1 back to `SPARSE (8)`
-    /// and clears host state once hardware restore + TLB invalidation succeed.
-    ///
-    /// Refuses while any caller still holds a live cookie or any quarantined unmap remains
-    /// unretired (preserving GV100 retained-recovery retry semantics).
-    #[inline(never)]
-    pub(crate) fn restore(&mut self, io: &impl DynBar1Io) -> Result<(), NvStatus> {
-        self.restore_hw_tables(io)?;
-        self.clear_and_free();
         Ok(())
     }
 
