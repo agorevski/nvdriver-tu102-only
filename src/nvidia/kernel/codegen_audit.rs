@@ -524,22 +524,6 @@ pub static NV_RS_AUDIT_SHARED_BAR2_REMOVE: unsafe fn(
 ) -> Result<(), nv_rs_abi::NvStatus> = <Bar2Reference as crate::fifo_methods::Bar2Mapper>::remove;
 
 #[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_FIRMWARE_UNPACK: fn(
-    nv_rs_core::gpu::firmware_unpack::Header,
-    nv_rs_core::gpu::firmware_unpack::Role,
-    &[u8],
-    nv_rs_core::gpu::firmware_unpack::Limits,
-    core::num::NonZeroUsize,
-) -> Result<
-    crate::firmware::Firmware,
-    crate::firmware::CreationFailure,
-> = crate::firmware::Firmware::unpack;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_FIRMWARE_CLOSE: fn(
-    &mut crate::firmware::Firmware,
-) -> Result<(), crate::firmware::Error> = crate::firmware::Firmware::close;
-
-#[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_NATIVE_POPULATE: fn(
     &mut SmallVm,
     u32,

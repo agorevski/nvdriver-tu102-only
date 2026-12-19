@@ -37,8 +37,6 @@ mod fifo_methods;
 mod fifo_ramfc;
 #[allow(dead_code)]
 mod fifo_reset;
-#[allow(dead_code)]
-mod firmware;
 mod firmware_pack;
 #[cfg(not(nv_rs_edu_guest))]
 mod ga10x;
@@ -73,8 +71,6 @@ mod instance;
 #[allow(dead_code)]
 mod irq;
 mod kernel_vec;
-#[allow(dead_code)]
-mod lsf_image;
 #[allow(dead_code)]
 mod mmu_init;
 #[allow(dead_code)]

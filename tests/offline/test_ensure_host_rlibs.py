@@ -831,14 +831,6 @@ class EnsureHostRlibsTests(unittest.TestCase):
                 ["sh", "-n", str(ROOT / rel)], capture_output=True, text=True
             )
             self.assertEqual(proc.returncode, 0, f"{rel}: {proc.stderr}")
-        for rel in (
-            "tools/test_gpu_firmware_owner.sh",
-            "tools/test_lsf_image_owner.sh",
-        ):
-            proc = subprocess.run(
-                ["bash", "-n", str(ROOT / rel)], capture_output=True, text=True
-            )
-            self.assertEqual(proc.returncode, 0, f"{rel}: {proc.stderr}")
 
 
 if __name__ == "__main__":
