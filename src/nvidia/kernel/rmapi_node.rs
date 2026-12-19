@@ -2872,32 +2872,18 @@ pub(crate) unsafe fn service_replayable_faults(
 /// engine faults, and writes Xid `xid_code` into record 0 of every TSG channel's
 use core::sync::atomic::{AtomicU32, Ordering};
 
-/// Per-GPU monotonic instability counters incremented on genuine memory-subsystem instability
-/// events (FBPA DRAM ECC SBE/DBE, ECC poison Xids, or CE scrub timeout) so GV100's adaptive
-/// HBM2 auto-backoff steps down only the affected GPU and logs the exact trigger reason (#160, #260).
+/// Per-GPU `NV_PFIFO_SCHED_DISABLE` (`0x2630`) bits handed off by a retiring engine
+/// for later restoration.
 struct HbmInstabilitySlot {
     gpu_id: AtomicU32,
-    epoch: AtomicU32,
-    reason_mask: AtomicU32,
-    /// Bits HBM reclocking itself added to `NV_PFIFO_SCHED_DISABLE` (`0x2630`) and is
-    /// responsible for clearing once the HBM clock is verified.
     sched_pause_mask: AtomicU32,
-    /// Full mask of runlists that must remain disabled while HBM holds an active pause
-    /// or `clock_unknown` is true (including bits originally disabled by RC/CE so RC
-    /// cannot re-enable a runlist before the HBM clock is verified).
-    sched_guard_mask: AtomicU32,
-    clock_unknown: core::sync::atomic::AtomicBool,
 }
 
 impl HbmInstabilitySlot {
     const fn empty() -> Self {
         Self {
             gpu_id: AtomicU32::new(0),
-            epoch: AtomicU32::new(0),
-            reason_mask: AtomicU32::new(0),
             sched_pause_mask: AtomicU32::new(0),
-            sched_guard_mask: AtomicU32::new(0),
-            clock_unknown: core::sync::atomic::AtomicBool::new(false),
         }
     }
 }
@@ -2955,37 +2941,14 @@ fn reset_hbm_instability_slot(gpu_id: u32) {
     let _guard = lock_hbm_slots();
     for slot in &HBM_INSTABILITY_EPOCHS {
         if slot.gpu_id.load(Ordering::Acquire) == gpu_id {
-            // Preserve the slot whenever teardown left the HBM clock unverified or
-            // PFIFO scheduler bits unrestored: without a verified restore or hardware
-            // reset between removal and re-probe, the next probe must inherit these
-            // guards and resurvey/restore before permitting workloads or reclocking.
-            if slot.clock_unknown.load(Ordering::Acquire)
-                || slot.sched_pause_mask.load(Ordering::Acquire) != 0
-                || slot.sched_guard_mask.load(Ordering::Acquire) != 0
-            {
-                slot.epoch.store(0, Ordering::Relaxed);
-                slot.reason_mask.store(0, Ordering::Relaxed);
+            // Preserve the slot whenever teardown left PFIFO scheduler bits unrestored:
+            // the next probe of the same GPU must inherit them.
+            if slot.sched_pause_mask.load(Ordering::Acquire) != 0 {
                 return;
             }
-            slot.epoch.store(0, Ordering::Relaxed);
-            slot.reason_mask.store(0, Ordering::Relaxed);
-            slot.sched_pause_mask.store(0, Ordering::Relaxed);
-            slot.sched_guard_mask.store(0, Ordering::Relaxed);
-            slot.clock_unknown.store(false, Ordering::Relaxed);
             slot.gpu_id.store(0, Ordering::Release);
             return;
         }
-    }
-}
-
-#[inline]
-pub(crate) fn signal_hbm_instability(
-    gpu_id: u32,
-    reason: nv_rs_core::gpu::hbm_clock::HbmBackoffReason,
-) {
-    if let Some(slot) = hbm_instability_slot(gpu_id, true) {
-        slot.reason_mask.fetch_or(reason.bit(), Ordering::AcqRel);
-        slot.epoch.fetch_add(1, Ordering::Release);
     }
 }
 
@@ -3011,18 +2974,6 @@ pub(crate) fn or_hbm_sched_pause_mask(gpu_id: u32, bits: u32) -> bool {
     } else {
         false
     }
-}
-
-/// Union of bits HBM itself added (`sched_pause_mask`) and the full runlist guard held
-/// while an HBM pause or unknown-clock condition is active (`sched_guard_mask`).
-#[inline]
-pub(crate) fn hbm_sched_held_mask(gpu_id: u32) -> u32 {
-    hbm_instability_slot(gpu_id, false)
-        .map(|slot| {
-            slot.sched_pause_mask.load(Ordering::Acquire)
-                | slot.sched_guard_mask.load(Ordering::Acquire)
-        })
-        .unwrap_or(0)
 }
 
 /// Per-GPU enforced power limit in mW (`#136`: updated when `nvidia-smi -pl` executes `0x2080e61e`).
@@ -3306,15 +3257,6 @@ unsafe fn rc_recover_fault_inner(
                     gpu.props.last_mmu_fault_info = 0x8012_0080;
                 }
                 let mut os = KernelOs;
-                // Signal adaptive HBM2 stability backoff only on genuine FB/DRAM ECC Xids
-                // (48/63/64/94/95) — never on deferred PGRAPH SM SRAM ECC faults or generic
-                // RM/UVM/MMU page faults like Xid 31 (#260).
-                if !deferred && nv_rs_core::gpu::hbm_clock::is_hbm_ecc_xid(xid_code) {
-                    signal_hbm_instability(
-                        gpu_id,
-                        nv_rs_core::gpu::hbm_clock::HbmBackoffReason::EccPoisonXid,
-                    );
-                }
                 // Classify ECC poison faults (Xid 94 contained vs Xid 95 uncontained) via EccPoisonController.
                 if xid_code == 94 || xid_code == 95 {
                     static mut POISON_CTRL: nv_rs_core::gpu::ecc_poison::EccPoisonController =
@@ -4310,11 +4252,10 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_remove(
     }
 }
 
-/// Reclaims a removed GPU's retained HBM instability/PFIFO-pause slot ONLY AFTER
-/// `nv_rs_gpu_owner_runtime_stop` has completed cleanly AND teardown verified both
-/// the HBM clock and PFIFO scheduler restoration (`clock_unknown == false` and
-/// `sched_pause_mask == 0 && sched_guard_mask == 0`). If either remains unverified,
-/// the slot is preserved for the next probe of the same GPU.
+/// Reclaims a removed GPU's retained PFIFO-pause slot ONLY AFTER
+/// `nv_rs_gpu_owner_runtime_stop` has completed cleanly AND teardown verified PFIFO
+/// scheduler restoration (`sched_pause_mask == 0`). Otherwise the slot is preserved for
+/// the next probe of the same GPU.
 ///
 /// # Safety
 /// Caller holds `nv_rs_rmapi_lock` and `node` is either null or the live RMAPI node.
@@ -6242,8 +6183,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_close(node: *mut Node, owner: u64) -> i32 {
                 &mut *ptr::addr_of_mut!(LIVE_ENGINES),
                 owner,
             ) as i32;
-            // the RUSD objects of the closed clients drop out of what GSP-RM polls
-            crate::gsp_route::rusd_reconcile(&mut *node);
             drop(fast_sync_guard);
             #[cfg(not(feature = "host"))]
             crate::uvm_interface_ffi::notify_backing_retirement();
@@ -6748,7 +6687,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_release(node: *mut Node, minor: u32) ->
             // nvdriver's device trees of a GA10x GPU went: their GSP-RM mirrors go too
             if freed > 0 {
                 crate::gsp_route::sync_gpu(&mut *node, gpu_id);
-                crate::gsp_route::rusd_reconcile(&mut *node);
             }
             freed > 0
         } else {
@@ -6973,22 +6911,6 @@ pub unsafe extern "C" fn nv_rs_gpu_nice_has_tracked(node: *mut Node) -> bool {
         }
         let tbl = &(&*node).gpu_nice;
         tbl.active_tsg_count() > 0 || tbl.active_pid_count() > 0
-    }
-}
-
-/// Copies what GSP-RM 580 wrote into the mapped 620-layout RUSD shadows (`gsp_route::rusd_refresh`); returns the
-/// delay in ms before the next call, 0 when no shadow is mapped.
-///
-/// # Safety
-/// `node` was initialized; caller holds `nv_rs_rmapi_lock`.
-#[cfg(not(nv_rs_edu_guest))]
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn nv_rs_rusd_refresh(node: *mut Node) -> u32 {
-    unsafe {
-        if !valid(node) {
-            return 0;
-        }
-        crate::gsp_route::rusd_refresh(&mut *node)
     }
 }
 

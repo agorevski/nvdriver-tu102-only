@@ -13,10 +13,8 @@ pub mod nvdisp_pushbuf;
 
 /// BAR0 register offsets used by attach-time display fuse probing (`class_db::DisplayFuse`).
 pub const REG_PDISP_FUSE_1373A0: u32 = 0x0013_73a0;
-/// `NV_FUSE_STATUS_OPT_DISPLAY` on Maxwell–Turing (`_nv030374rm`, `0x21c04`).
+/// `NV_FUSE_STATUS_OPT_DISPLAY` on Turing (`_nv030374rm`, `0x21c04`).
 pub const REG_FUSE_STATUS_OPT_DISPLAY: u32 = 0x0002_1c04;
-/// `NV_FUSE_STATUS_OPT_DISPLAY` on Ampere/Ada/Hopper/Blackwell (`_nv030373rm`, `0x820c04`).
-pub const REG_FUSE_STATUS_OPT_DISPLAY_GA100: u32 = 0x0082_0c04;
 
 /// Per-architecture display engine class IDs and topology limits recovered
 /// from the 580.178.04 and 470.256.02 oracles.
@@ -26,30 +24,26 @@ pub const REG_FUSE_STATUS_OPT_DISPLAY_GA100: u32 = 0x0082_0c04;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DisplayProfile {
     pub family: ArchFamily,
-    /// Primary `OBJDISP` RM class (e.g. `0xc370` = `NVC370_DISPLAY` on Volta).
+    /// Primary `OBJDISP` RM class (`0xc570` = `NVC570_DISPLAY`).
     pub disp_class: u32,
-    /// `DispSfUser` RM class (`0x9471`/`0x9571` EVO, `0xc371`..`0xcb71` NvDisplay).
+    /// `DispSfUser` RM class.
     pub sf_user_class: u32,
-    /// `DispCapabilities` RM class (`0xc373`..`0xcb73` on NvDisplay, `0` on EVO).
+    /// `DispCapabilities` RM class.
     pub capabilities_class: u32,
-    /// Core display channel class (`0xc37d` = `NVC37D_CORE_CHANNEL_DMA` on Volta).
+    /// Core display channel class (`0xc57d`).
     pub core_channel_class: u32,
-    /// Window / base channel class (`0x917c`/`0x927c` EVO Base, `0xc37e`..`0xcb7e` NvDisplay Window).
+    /// Window channel class (`0xc57e`).
     pub window_channel_class: u32,
-    /// WindowImm / OverlayImm channel class (`0x917b` EVO, `0xc37b`..`0xcb7b` NvDisplay).
+    /// WindowImm channel class (`0xc57b`).
     pub window_imm_channel_class: u32,
-    /// Cursor immediate channel class (`0x917a` EVO, `0xc37a`..`0xcb7a` NvDisplay).
+    /// Cursor immediate channel class (`0xc57a`).
     pub cursor_channel_class: u32,
-    /// EVO Overlay channel class (`0x917e` on Maxwell/Pascal, `0` on NvDisplay).
-    pub overlay_channel_class: u32,
     /// Maximum hardware heads supported by this display architecture.
     pub max_heads: u8,
     /// Maximum Serial Output Resources (SORs).
     pub max_sors: u8,
-    /// Maximum composition windows (`0` on pre-NVDisplay Maxwell/Pascal).
+    /// Maximum composition windows.
     pub max_windows: u8,
-    /// True for NVDisplay 3.0+ (Volta through Blackwell).
-    pub is_nvdisplay: bool,
 }
 
 impl DisplayProfile {
@@ -64,11 +58,9 @@ impl DisplayProfile {
             window_channel_class: 0xc57e,
             window_imm_channel_class: 0xc57b,
             cursor_channel_class: 0xc57a,
-            overlay_channel_class: 0,
             max_heads: 4,
             max_sors: 4,
             max_windows: 8,
-            is_nvdisplay: true,
         }
     }
 
@@ -77,16 +69,8 @@ impl DisplayProfile {
         Self::for_family(family)
     }
 
-    /// Returns the BAR0 offset of `NV_FUSE_STATUS_OPT_DISPLAY` for `family`:
-    /// `0x21c04` on Maxwell–Turing (`_nv030374rm`) and `0x820c04` on Ampere+ (`_nv030373rm`).
-    pub const fn opt_display_fuse_reg(family: ArchFamily) -> u32 {
-        match family {
-            ArchFamily::Turing => REG_FUSE_STATUS_OPT_DISPLAY,
-        }
-    }
-
     /// Evaluates whether the display engine is fused-enabled from `NV_FUSE_STATUS_OPT_DISPLAY`
-    /// (`0x21c04` pre-Ampere `_nv030374rm` / `0x820c04` Ampere+ `_nv030373rm`: `~val & 1`).
+    /// (`0x21c04`, `_nv030374rm`: `~val & 1`).
     pub const fn is_fused_enabled(opt_display: u32) -> bool {
         (opt_display & 1) == 0
     }
@@ -124,43 +108,13 @@ impl DisplayProfile {
         }
     }
 
-    /// Returns true if `rm_class` has a complete local display-allocation path.
-    ///
-    /// The Kepler `0x9170`/`0x9171` and `0x9270`/`0x9271` object classes are
-    /// metadata only.  They stay out of this classifier until Kepler admission,
-    /// display qualification, and the complete local allocation path exist; a
-    /// class table by itself is not runtime support.
+    /// Returns true if `rm_class` is a display object or channel class of TU102: `NV04_DISPLAY_COMMON`,
+    /// `NVC372_DISPLAY_SW`, the NvDisplay classes the class database lists (`0xc370`/`0xc371`/`0xc373`) and the
+    /// Turing ones (`0xc570`/`0xc573`), and the display channel classes.
     pub const fn is_display_rm_class(rm_class: u32) -> bool {
         if matches!(
             rm_class,
-            0x0073
-                | 0xc372
-                | 0x9470
-                | 0x9471
-                | 0x9570
-                | 0x9571
-                | 0x9770
-                | 0x9870
-                | 0xc370
-                | 0xc371
-                | 0xc373
-                | 0xc570
-                | 0xc573
-                | 0xc670
-                | 0xc671
-                | 0xc673
-                | 0xc770
-                | 0xc771
-                | 0xc773
-                | 0xc970
-                | 0xc971
-                | 0xc973
-                | 0xca70
-                | 0xca71
-                | 0xca73
-                | 0xcb70
-                | 0xcb71
-                | 0xcb73
+            0x0073 | 0xc372 | 0xc370 | 0xc371 | 0xc373 | 0xc570 | 0xc573
         ) {
             return true;
         }
@@ -168,14 +122,14 @@ impl DisplayProfile {
     }
 
     /// Returns true if `rm_class` is supported by this GPU's display profile
-    /// (`NV04_DISPLAY_COMMON`, `NVC372_DISPLAY_SW` on NvDisplay, or one of this profile's
+    /// (`NV04_DISPLAY_COMMON`, `NVC372_DISPLAY_SW`, or one of this profile's
     /// display/channel classes).
     pub const fn supports_rm_class(&self, rm_class: u32) -> bool {
         if rm_class == 0 {
             return false;
         }
         rm_class == 0x0073
-            || (self.is_nvdisplay && rm_class == 0xc372)
+            || rm_class == 0xc372
             || rm_class == self.disp_class
             || rm_class == self.sf_user_class
             || rm_class == self.capabilities_class
@@ -183,7 +137,6 @@ impl DisplayProfile {
             || rm_class == self.window_channel_class
             || rm_class == self.window_imm_channel_class
             || rm_class == self.cursor_channel_class
-            || rm_class == self.overlay_channel_class
     }
 
     const fn low_bits_mask(count: u8) -> u32 {

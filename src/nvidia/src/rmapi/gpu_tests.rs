@@ -7481,7 +7481,7 @@ fn gsp_rm_desktop_classes_and_bar0_windows_allocate_cleanly() {
     use super::memory::Backing;
 
     // 1. Ampere GA102 (boot0 = 0x1720_00a1): 3D (0xc797), 2D (0x902d), I2M (0xa140),
-    //    Display (0x0073, 0xc670, 0xc67d, 0xc67e), DispSfUser (0xc671 -> BAR0 0x6f0000),
+    //    Display (0x0073, 0xc570, 0xc57d, 0xc57e), DispSfUser (0xc371 -> BAR0 0x6f0000),
     //    SemaphoreSurface (0x00da), MemoryExport (0x00e0), Hopper usermode (0xc661 -> BAR0 0x010000).
     {
         let mut node = Box::new(Node::new());
@@ -7507,17 +7507,17 @@ fn gsp_rm_desktop_classes_and_bar0_windows_allocate_cleanly() {
         assert_eq!(alloc(&mut node, &who, channel, 0x902d, &[0; 16]).0, 0);
         assert_eq!(alloc(&mut node, &who, channel, 0xa140, &[0; 16]).0, 0);
 
-        // Display common, NvDisplay (0xc670), Core (0xc67d), and Window (0xc67e) channels.
+        // Display common, NvDisplay (0xc570), Core (0xc57d), and Window (0xc57e) channels.
         assert_eq!(alloc(&mut node, &who, device, 0x0073, &[]).0, 0);
-        let (st, disp) = alloc(&mut node, &who, device, 0xc670, &[]);
+        let (st, disp) = alloc(&mut node, &who, device, 0xc570, &[]);
         assert_eq!(st, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc67d, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc67e, &[0; 40]).0, 0);
+        assert_eq!(alloc(&mut node, &who, disp, 0xc57d, &[0; 40]).0, 0);
+        assert_eq!(alloc(&mut node, &who, disp, 0xc57e, &[0; 40]).0, 0);
 
-        // DispSfUser (0xc671) maps BAR0 0x6f0000 (4 KiB, `kdispGetDisplaySfUserBaseAndSize_v03_00`).
-        let (st, sf_user) = alloc(&mut node, &who, subdevice, 0xc671, &[]);
+        // DispSfUser (0xc371) maps BAR0 0x6f0000 (4 KiB, `kdispGetDisplaySfUserBaseAndSize_v03_00`).
+        let (st, sf_user) = alloc(&mut node, &who, subdevice, 0xc371, &[]);
         assert_eq!(st, 0);
-        let sf_mem = node.classes.memory.find(client, sf_user).expect("0xc671");
+        let sf_mem = node.classes.memory.find(client, sf_user).expect("0xc371");
         assert_eq!(
             sf_mem.backing,
             Backing::Register {
@@ -7557,149 +7557,6 @@ fn gsp_rm_desktop_classes_and_bar0_windows_allocate_cleanly() {
                 compat_window: false,
             }
         );
-    }
-
-    // 2. Ada AD102 (boot0 = 0x1920_00a1): 3D (0xc997), Display (0x0073, 0xc770, 0xc77d, 0xc67e, 0xc67b, 0xc67a),
-    //    DispSfUser (0xc771 -> BAR0 0x6f0000), DispCapabilities (0xc773 -> BAR0 0x640000).
-    {
-        let mut node = Box::new(Node::new());
-        node.gpus
-            .add(gsp_gpu(0, 0x0200, 0x2684, 0x1920_00a1))
-            .unwrap();
-        node.gpu_open(0).unwrap();
-        let who = caller(0, true, 1);
-        let client = root(&mut node, &who);
-        let block = device_block(client);
-        let (st, device) = alloc(&mut node, &who, client, CLASS_DEVICE, &block);
-        assert_eq!(st, 0);
-        let (st, subdevice) = alloc(&mut node, &who, device, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let (st, channel) = alloc(&mut node, &who, device, 0xc86f, &[0; 368]);
-        assert_eq!(st, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0xc997, &[0; 16]).0, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0x902d, &[0; 16]).0, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0xa140, &[0; 16]).0, 0);
-
-        assert_eq!(alloc(&mut node, &who, device, 0x0073, &[]).0, 0);
-        let (st, disp) = alloc(&mut node, &who, device, 0xc770, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc77d, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc67e, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc67b, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xc67a, &[0; 16]).0, 0);
-
-        let (st, sf_user) = alloc(&mut node, &who, subdevice, 0xc771, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            node.classes.memory.find(client, sf_user).unwrap().backing,
-            Backing::Register {
-                offset: 0x6f_0000,
-                bytes: 0x1000,
-                write_only: false,
-                bar1: false,
-                compat_window: false,
-            }
-        );
-        let (st, disp_caps) = alloc(&mut node, &who, disp, 0xc773, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            node.classes.memory.find(client, disp_caps).unwrap().backing,
-            Backing::Register {
-                offset: 0x64_0000,
-                bytes: 0x1000,
-                write_only: false,
-                bar1: false,
-                compat_window: false,
-            }
-        );
-    }
-
-    // 3. Blackwell GB202 (boot0 = 0x1b20_00a1): GPFIFO (0xca6f), 3D (0xce97),
-    //    Disp (0xca70), Core/Win/WinImm/Cur (0xca7d/0xca7e/0xca7b/0xca7a),
-    //    DispSfUser (0xca71 -> BAR0 0x6f0000), DispCapabilities (0xca73 -> BAR0 0x640000),
-    //    Blackwell usermode (0xc761 -> BAR0 0xbb0000), SemaphoreSurface (0x00da), MemoryExport (0x00e0).
-    {
-        let mut node = Box::new(Node::new());
-        node.gpus
-            .add(gsp_gpu(0, 0x0300, 0x2b85, 0x1b20_00a1))
-            .unwrap();
-        node.gpu_open(0).unwrap();
-        let who = caller(0, true, 1);
-        let client = root(&mut node, &who);
-        let block = device_block(client);
-        let (st, device) = alloc(&mut node, &who, client, CLASS_DEVICE, &block);
-        assert_eq!(st, 0);
-        let (st, subdevice) = alloc(&mut node, &who, device, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let (st, channel) = alloc(&mut node, &who, device, 0xca6f, &[0; 368]);
-        assert_eq!(st, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0xce97, &[0; 16]).0, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0x902d, &[0; 16]).0, 0);
-        assert_eq!(alloc(&mut node, &who, channel, 0xa140, &[0; 16]).0, 0);
-
-        assert_eq!(alloc(&mut node, &who, device, 0x0073, &[]).0, 0);
-        let (st, disp) = alloc(&mut node, &who, device, 0xca70, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xca7d, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xca7e, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xca7b, &[0; 40]).0, 0);
-        assert_eq!(alloc(&mut node, &who, disp, 0xca7a, &[0; 16]).0, 0);
-
-        // Blackwell CA DispSfUser (0xca71) maps BAR0 0x6f0000 (4 KiB).
-        let (st, sf_user) = alloc(&mut node, &who, subdevice, 0xca71, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            node.classes.memory.find(client, sf_user).unwrap().backing,
-            Backing::Register {
-                offset: 0x6f_0000,
-                bytes: 0x1000,
-                write_only: false,
-                bar1: false,
-                compat_window: false,
-            }
-        );
-        // Blackwell CA DispCapabilities (0xca73) maps BAR0 0x640000 (4 KiB).
-        let (st, disp_caps) = alloc(&mut node, &who, disp, 0xca73, &[]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            node.classes.memory.find(client, disp_caps).unwrap().backing,
-            Backing::Register {
-                offset: 0x64_0000,
-                bytes: 0x1000,
-                write_only: false,
-                bar1: false,
-                compat_window: false,
-            }
-        );
-
-        // Blackwell usermode (0xc761) maps BAR0 0xbb0000 (64 KiB, write_only) on GSP-RM.
-        let (st, um_bw) = alloc(&mut node, &who, subdevice, 0xc761, &[0; 2]);
-        assert_eq!(st, 0);
-        assert_eq!(
-            node.classes.memory.find(client, um_bw).unwrap().backing,
-            Backing::Register {
-                offset: 0xbb_0000,
-                bytes: 0x1_0000,
-                write_only: true,
-                bar1: false,
-                compat_window: false,
-            }
-        );
-
-        assert_eq!(
-            alloc(
-                &mut node,
-                &who,
-                subdevice,
-                CLASS_SEMAPHORE_SURFACE,
-                &[0; 16]
-            )
-            .0,
-            0
-        );
-        assert_eq!(alloc(&mut node, &who, client, 0x00e0, &[0; 244]).0, 0);
     }
 }
 

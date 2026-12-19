@@ -2675,9 +2675,6 @@ pub struct StaticInfo {
     /// The client heap: the largest region that is not protected, less its reserved part.
     pub heap_base: u64,
     pub heap_limit: u64,
-    /// What the heap size the stock CPU-RM reports depends on in this region table
-    /// (`fb_heap_gmc::PmaRegions::total`).
-    pub pma: crate::gpu::fb_heap_gmc::PmaRegions,
     /// `BRANDING_IS_TESLA` of the static config (`bIsTesla`, `gpuIsTeslaBranded`); false when not decoded.
     pub is_tesla: bool,
     /// `BRANDING_IS_MOBILE` of the static config (`bIsMobile`, `PDB_PROP_GPU_IS_MOBILE`).
@@ -2791,13 +2788,16 @@ pub fn parse_static_info(b: &[u8]) -> Result<StaticInfo> {
     s.uuid = decode_gid_uuid(glen, data);
     let regions = (rd32(b, FB_REGIONS)? as usize).min(16);
     let mut best = 0u64;
+    // the non-reserved regions' sizes and their sum must fit in 64 bits: a table that does not is refused
+    let mut usable = 0u64;
     for i in 0..regions {
         let e = FB_REGIONS + 8 + i * FB_REGION_BYTES;
         let (base, limit, reserved) = (rd64(b, e)?, rd64(b, e + 8)?, rd64(b, e + 16)?);
         let protected = rd8(b, e + 0x1e)? != 0;
-        s.pma
-            .add_region(base, limit, reserved, protected)
-            .ok_or(Error::BadLayout)?;
+        if reserved == 0 && limit > base {
+            let size = (limit - base).checked_add(1).ok_or(Error::BadLayout)?;
+            usable = usable.checked_add(size).ok_or(Error::BadLayout)?;
+        }
         if protected || limit <= base {
             continue;
         }

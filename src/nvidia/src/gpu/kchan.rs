@@ -834,17 +834,16 @@ pub fn nv_notification(
     n
 }
 
-/// Computes the channel's work-submit token (`kfifoGenerateWorkSubmitTokenHal_GA100` /
-/// `GB202`: `(gb20x << 30) | ((runlist & 0x7f) << 16) | (chid & 0xfff)`) and the notifier record
+/// Computes the channel's work-submit token (`kfifoGenerateWorkSubmitTokenHal_GA100`:
+/// `((runlist & 0x7f) << 16) | (chid & 0xfff)`) and the notifier record
 /// for slot `NOTIFICATION_WORK_SUBMIT_TOKEN` (`kchannelNotifyWorkSubmitToken`,
 /// `kernel_channel.c:4300-4315`). Returns `(token, notifier_byte_offset, record)`.
 pub fn work_submit_token(
     runlist: u32,
     chid: u32,
     time: u64,
-    gb20x: bool,
 ) -> (u32, u64, [u8; NV_NOTIFICATION_BYTES]) {
-    let token = (u32::from(gb20x) << 30) | ((runlist & 0x7f) << 16) | (chid & 0xfff);
+    let token = ((runlist & 0x7f) << 16) | (chid & 0xfff);
     let at = NOTIFICATION_WORK_SUBMIT_TOKEN * NV_NOTIFICATION_BYTES as u64;
     let rec = nv_notification(time, token, 0, WORK_SUBMIT_TOKEN_STATUS);
     (token, at, rec)

@@ -29,7 +29,6 @@ pub mod interface_dispatch;
 pub mod ioctl;
 pub mod lock_order;
 pub mod managed;
-pub mod mmu_v1;
 pub mod mmu_v2;
 pub mod objects;
 pub mod pde0_split;

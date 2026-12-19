@@ -68,7 +68,6 @@ step fmt cargo fmt --all -- --check
 step clippy cargo clippy --workspace --all-targets -- -D warnings
 step test cargo test --workspace
 step dev_health_module_state python3 tests/offline/test_dev_health_module_state.py
-step generation_integration env NV_RS_VERIFY_GENERATION=1 python3 tests/offline/test_generation_integration.py
 step test_uninstall_unbind_order python3 tests/offline/test_uninstall_unbind_order.py
 step board_reference python3 tests/offline/test_board_reference.py
 step hda_audio_probe python3 tests/offline/test_hda_audio_probe.py

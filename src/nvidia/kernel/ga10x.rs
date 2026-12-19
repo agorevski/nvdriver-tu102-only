@@ -233,7 +233,7 @@ pub(crate) struct Ga10xGpu {
     /// Boot-discovered thermal limits (`0x2080_8546`: slowdown `0x0d`, shutdown `0x16`).
     pub hwmon_temp_max_c: u32,
     pub hwmon_temp_crit_c: u32,
-    /// GSP-RM 615 accepted the RUSD buffer (`NV2080_CTRL_CMD_INTERNAL_INIT_USER_SHARED_DATA`, `gsp_route::rusd_link`):
+    /// GSP-RM accepted the RUSD buffer (`NV2080_CTRL_CMD_INTERNAL_INIT_USER_SHARED_DATA`, `gsp_route::rusd_link`):
     /// unlinked again before GSP-RM unloads.
     pub rusd_linked: bool,
     /// Client subdevices holding overflow NVENC resource locks (`0x2080_8163`) beyond GSP-RM's consumer cap.
@@ -554,12 +554,6 @@ impl Ga10xGpu {
             self.boot_id(), [self.gr_size[0], self.gr_size[9], self.gr_size[0x10]],
             self.gr_max_subctx, self.gr_per_subctx_header,
         ).bytes
-    }
-
-    /// GB20x: preserve the existing generic memory-kind policy.
-    pub fn gmk_only_kinds(&self) -> bool {
-        use nv_rs_core::gpu::gsp_resource_profile::MemoryKinds;
-        MemoryKinds::for_existing_boot(self.boot_id()) == MemoryKinds::GenericOnly
     }
 
     /// Returns `(gpfifo_channel_class, ce_copy_class)` for internal CE scrubbing across all
@@ -954,48 +948,6 @@ impl Ga10xGpu {
                     0,
                 );
                 Err(EREMOTEIO)
-            }
-        }
-    }
-
-    /// `gpuConstructUserRegisterAccessMap_IMPL` (gpu_register_access_map.c:217, 615.71.09): the size GSP-RM reports
-    /// with `NV2080_CTRL_CMD_INTERNAL_GPU_GET_USER_REGISTER_ACCESS_MAP` (0x20800a41, 20492 B, `userRegisterAccessMapSize`
-    /// at 0), rounded up to 4 bytes. The stock CPU-RM reserves it in its heap (`memmgrCalcReservedFbSpaceHal_GM107`),
-    /// so it is part of the heap size it reports. Stock fails the GPU's construction when the control fails
-    /// (gpu.c:2187, `NV_ASSERT_OK_OR_RETURN(gpuConstructUserRegisterAccessMap(pGpu))`); so does this: the error is
-    /// returned to `boot_rm`, whose caller tears the GPU down. Zero is kept only for a successful zero-size reply.
-    #[inline(never)]
-    fn user_register_access_map(&mut self, info: &fw::StaticInfo) -> Result<u64, i32> {
-        const CMD: u32 = 0x2080_0a41;
-        // R580 has two 4 KiB arrays.
-        let len = 8204;
-        match self
-            .scratch_control_status(info.client, info.subdevice, CMD, len, |_| {})
-            .map(|b| fw::rd32(b, 0).map(|n| u64::from(n).next_multiple_of(4)))
-        {
-            Ok(Ok(size)) => {
-                ga10x_gsp::note(
-                    self.pci,
-                    b"user register access map (bytes)\0",
-                    size,
-                    0,
-                    0,
-                    0,
-                );
-                Ok(size)
-            }
-            Ok(Err(_)) => Err(EIO),
-            Err(e) => {
-                let transport = matches!(e, SubdevCtrlErr::Transport);
-                ga10x_gsp::error(
-                    self.pci,
-                    b"user register access map: control failed (transport)\0",
-                    u64::from(transport),
-                    0,
-                    0,
-                    0,
-                );
-                Err(if transport { EIO } else { EREMOTEIO })
             }
         }
     }
@@ -1562,8 +1514,7 @@ impl Ga10xGpu {
             return Err(EIO);
         }
         let b = unsafe { core::slice::from_raw_parts(self.scratch, SCRATCH_BYTES) };
-        let mut s = fw::parse_static_info(&b[..fw::static_info::BYTES]).map_err(|_| EIO)?;
-        s.pma = Default::default();
+        let s = fw::parse_static_info(&b[..fw::static_info::BYTES]).map_err(|_| EIO)?;
         ga10x_gsp::note(
             self.pci,
             b"static info: FB length, heap base, limit, BAR1 root\0",
@@ -1779,13 +1730,6 @@ impl Ga10xGpu {
         }
         // GSP boot succeeded and the existing owner has obtained these facts.
         unsafe { (*self.gsp).observe_startup(&pci, &info) };
-        let has_pma = info.pma != Default::default();
-        let r580_pma = has_pma;
-        let r580_access_map = if r580_pma {
-            self.user_register_access_map(&info)?
-        } else {
-            0
-        };
         self.query_gr_buffer_info(&info)?;
         let (gr_global_bytes, gr_global_max_align) =
             fw::gr_global_vram_footprint(&self.gr_size, &self.gr_align);
@@ -1801,19 +1745,8 @@ impl Ga10xGpu {
         };
         self.mem
             .init(self.pci, info, pci.bar[1], pci.bar_len[1], &pool)?;
-        // The 580 GSP-RM path does not decode a region table (`pma` all zero); Turing's stock CPU-RM total memory
-        // still follows from its heap range and `turing_total_from_usable`.
-        self.mem.turing_580_total = self.mem.info.pma == Default::default();
-        if self.mem.turing_580_total {
-            self.mem.cap_client_to_stock_total();
-        }
-        if r580_pma {
-            self.mem.access_map = r580_access_map;
-            self.mem.pma_extra_context =
-                nv_rs_core::gpu::fb_heap_gmc::GB20X_CLIENT_CONTEXT_RESERVE;
-        } else if has_pma {
-            self.mem.access_map = self.user_register_access_map(&info)?;
-        }
+        // Turing's stock CPU-RM total memory follows from its heap range and `turing_total_from_usable`.
+        self.mem.cap_client_to_stock_total();
         // Turing: GSP-RM's stubbed mask decides its copy engines, as on stock
         self.mem.ce_class_db = true;
         ga10x_gsp::note(
@@ -1906,17 +1839,18 @@ impl Ga10xGpu {
             ga10x_gsp::error(self.pci, b"events off (error)\0", e as u64, 0, 0, 0);
         }
         // the best-effort steps above swallow RPC errors; a transport any of them stopped must not be published
-        nv_rs_core::gpu::class_list_gmc::boot_transport_check(self.transport_running()).map_err(|_| {
-            ga10x_gsp::error(
-                self.pci,
-                b"GSP-RM transport stopped during bring-up: GPU not published\0",
-                0,
-                0,
-                0,
-                0,
-            );
-            ENODEV
-        })
+        if self.transport_running() {
+            return Ok(());
+        }
+        ga10x_gsp::error(
+            self.pci,
+            b"GSP-RM transport stopped during bring-up: GPU not published\0",
+            0,
+            0,
+            0,
+            0,
+        );
+        Err(ENODEV)
     }
 
     /// Best-effort discovery of PMGR channel mask, TGP policy index, and thermal slowdown/shutdown

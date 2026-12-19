@@ -19,8 +19,6 @@ Schema 1: `candidate_commit` is the full 40-character candidate commit. `archite
 
 The matrix rejects a first-open diagnostic that returned ENOTSUP even if the diagnostic itself passed, missing runtime-engine activation or failed first-open restoration/cleanup, failed parity, missing/mismatched artifacts, reused parity-report digests (even under different filenames), mixed revisions or host/firmware attestations, repeated architectures, and regressions found by the existing comparator. Any individually adverse pair beyond the comparator tolerance also blocks promotion until resolved; a favourable median cannot conceal an adverse run. A passing matrix is only an internally consistent caller-attested bundle, not independent proof, a complete capability matrix, or permission to use hardware. Maintainers still inspect the real source-to-module lineage, raw workload evidence and untested features.
 
-For the proposed component interfaces and synthetic integration example, see [hardware onboarding](COMPOSABLE_HARDWARE_ONBOARDING.md).
-
 ## External tester handoff
 
 After authorized isolated testing, a tester can assemble one row from the

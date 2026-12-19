@@ -6001,7 +6001,7 @@ pub struct GpuClasses<const N: usize, A: RmAlloc = DefaultAlloc> {
     pub channels: channel::Table<A>,
     /// OS event records and registered events (`rmapi::event`).
     pub events: event::Table<A>,
-    /// RM User Shared Data buffers of GPUs run by GSP-RM 615 and the `0xde` objects mapping them (`rmapi::rusd`).
+    /// RM User Shared Data buffers of GPUs run by GSP-RM (`rmapi::rusd`).
     pub rusd: rusd::Table<A>,
     /// Handles in the order the server destroyed them (the oracle comparison reads it).
     #[cfg(test)]
@@ -9817,55 +9817,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         result
     }
 
-    /// `0xde` on a GPU with an RUSD buffer (`gpushareddataConstruct_IMPL`): a system-memory object of
-    /// `sizeof(NV00DE_SHARED_DATA)` bytes on the GPU's one buffer, which it never releases. `None` for a GPU without
-    /// a buffer. The allocation's `polledDataMask` is the kernel side's to send (`rusd::Table::alloc_poll`). A shadow
-    /// buffer (GSP-RM 580) holds the 620 layout, which no 580 caller reads: `None` for it too.
-    fn shared_data(&mut self, object: &ObjectRef) -> Option<NvStatus> {
-        let device = self.device_above(object)?;
-        let buffer = self.classes.rusd.buffer(device.gpu_id)?;
-        if buffer.shadow {
-            return None;
-        }
-        if !self.classes.memory.has_room() {
-            return Some(status::INSUFFICIENT_RESOURCES);
-        }
-        let st = self
-            .classes
-            .rusd
-            .add_object(device.gpu_id, object.client, object.handle);
-        if st != status::OK {
-            return Some(st);
-        }
-        let st = self.memory_entry(
-            object,
-            memory::Object {
-                client: object.client,
-                handle: object.handle,
-                gpu: device.gpu_id,
-                size: rusd::object_bytes(buffer.shadow),
-                backing: Backing::System {
-                    pages: buffer.pages,
-                    contiguous: true,
-                    cache: 0, // NV_MEMORY_CACHED
-                    gpu_cacheable: false,
-                    kernel_mapped: false,
-                    shared: false,
-                    pte_kind: 0,
-                },
-                p2p: 0,
-                device_read_only: false,
-                duped: false,
-            },
-        );
-        if st != status::OK {
-            self.classes
-                .rusd
-                .remove_object(object.client, object.handle);
-        }
-        Some(st)
-    }
-
     /// 0x50a0 (`memory::virtual_memory`): a range of an RM-managed address space.
     fn virtual_memory(&mut self, object: &ObjectRef, params: &mut [u8]) -> NvStatus {
         let Some(device) = self.device_above(object) else {
@@ -11234,43 +11185,16 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 && !matches!(
                     object.class,
                     0xc371
-                        | 0xc671
-                        | 0xc771
-                        | 0xc971
-                        | 0xca71
-                        | 0xcb71
                         | 0xc373
                         | 0xc573
-                        | 0xc673
-                        | 0xc773
-                        | 0xc973
-                        | 0xca73
-                        | 0xcb73
                         | 0xc37d
                         | 0xc57d
-                        | 0xc67d
-                        | 0xc77d
-                        | 0xc97d
-                        | 0xca7d
-                        | 0xcb7d
                         | 0xc37e
                         | 0xc57e
-                        | 0xc67e
-                        | 0xc97e
-                        | 0xca7e
-                        | 0xcb7e
                         | 0xc37b
                         | 0xc57b
-                        | 0xc67b
-                        | 0xc97b
-                        | 0xca7b
-                        | 0xcb7b
                         | 0xc37a
                         | 0xc57a
-                        | 0xc67a
-                        | 0xc97a
-                        | 0xca7a
-                        | 0xcb7a
                 );
         if is_gsp_only_class || is_disp_obj_class {
             if let Some(d) = self.classes.ancestor_device(object.client, object.parent) {
@@ -11495,13 +11419,13 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             // NvDisplay `DispSfUser` (`*71`, `kdispGetDisplaySfUserBaseAndSize_v03_00`: BAR0 0x6f0000, 4 KiB)
             // and `DispCapabilities` (`*73`, `kdispGetDisplayCapsBaseAndSize_v03_00`: BAR0 0x640000, 4 KiB).
-            0xc371 | 0xc671 | 0xc771 | 0xc971 | 0xca71 | 0xcb71 => {
+            0xc371 => {
                 if !self.ancestor_allows_display_class(object) {
                     return status::NOT_SUPPORTED;
                 }
                 self.register_window(object, 0x6f_0000, 0x1000, false, false, false)
             }
-            0xc373 | 0xc573 | 0xc673 | 0xc773 | 0xc973 | 0xca73 | 0xcb73 => {
+            0xc373 | 0xc573 => {
                 if !self.ancestor_allows_display_class(object) {
                     return status::NOT_SUPPORTED;
                 }
@@ -11509,9 +11433,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             // NvDisplay Core / Window / WindowImm / CursorImm channels: register BAR0 user-area
             // window (`_nv040100rm`) so kernel/userspace `NvRmMapMemory` maps PUT/GET registers.
-            0xc37d | 0xc57d | 0xc67d | 0xc77d | 0xc97d | 0xca7d | 0xcb7d | 0xc37e | 0xc57e
-            | 0xc67e | 0xc97e | 0xca7e | 0xcb7e | 0xc37b | 0xc57b | 0xc67b | 0xc97b | 0xca7b
-            | 0xcb7b | 0xc37a | 0xc57a | 0xc67a | 0xc97a | 0xca7a | 0xcb7a => {
+            0xc37d | 0xc57d | 0xc37e | 0xc57e | 0xc37b | 0xc57b | 0xc37a | 0xc57a => {
                 let Some(d) = self.classes.ancestor_device(object.client, object.parent) else {
                     return status::NOT_SUPPORTED;
                 };
@@ -11569,11 +11491,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             0x00e0 => self.child(object, Kind::BinaryApi),
             // `RM_USER_SHARED_DATA` (`0xde`): 16 KiB shared-data sysmem buffer.
             memory::CLASS_USER_SHARED_DATA => {
-                // a GPU run by GSP-RM 615 maps its one RUSD buffer, whose poll requests the kernel side sends
-                // (`rmapi::rusd`); every other GPU keeps the path below
-                if let Some(st) = self.shared_data(object) {
-                    return st;
-                }
                 let initial_mask = if params.len() >= 8 {
                     u64::from_le_bytes([
                         params[0], params[1], params[2], params[3], params[4], params[5],
@@ -11972,7 +11889,9 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             self.drain_pending_unmap_cleanups();
         }
-        if object.class == rusd::CLASS && self.classes.user_shared_data_polls_live > 0 {
+        if object.class == memory::CLASS_USER_SHARED_DATA
+            && self.classes.user_shared_data_polls_live > 0
+        {
             if let Some((gpu_id, prev_mask)) =
                 self.remove_user_shared_data_poll(object.client, object.handle)
             {
@@ -12109,11 +12028,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     keep_sparse_orphan = Some((space_pdb, space_id));
                 }
             }
-        }
-        if object.class == rusd::CLASS {
-            self.classes
-                .rusd
-                .remove_object(object.client, object.handle);
         }
         if let Some(memory) = self.classes.memory.remove(object.client, object.handle) {
             if let Some((orphan_pdb, orphan_sid)) = keep_sparse_orphan {

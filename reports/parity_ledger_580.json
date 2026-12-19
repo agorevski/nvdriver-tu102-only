@@ -112,7 +112,7 @@
       "INTENTIONALLY_EXCLUDED": 0
     },
     "firmware_commands": {
-      "PORTED": 3,
+      "PORTED": 2,
       "PARTIAL": 0,
       "MISSING": 0,
       "INTENTIONALLY_EXCLUDED": 0
@@ -137,7 +137,7 @@
     }
   },
   "totals": {
-    "PORTED": 3022,
+    "PORTED": 3021,
     "PARTIAL": 0,
     "MISSING": 0,
     "INTENTIONALLY_EXCLUDED": 0
@@ -48851,22 +48851,6 @@
       "port_status": "ported",
       "rust_impl": "src/nvidia/src/nvkms/mod.rs + kernel-open/nvidia-modeset/nvidia_rs_modeset.c",
       "oracle_test": "cargo test nvkms::tests::test_fbcon_disabled_userspace"
-    },
-    {
-      "id": "fw:pmu_hbm_clock",
-      "domain": "firmware_commands",
-      "status": "PORTED",
-      "stock_evidence": "target/stock-580-kmods/nvidia/nv-kernel.o_binary (GV100/GP100 HBM2 PLL COEFF clock programming)",
-      "rust_location": "src/nvidia/src/gpu/hbm_clock.rs",
-      "verification": "cargo test gpu::hbm_clock",
-      "note": "GV100/GP100 HBM2 PLL COEFF clock programming",
-      "op_id": "fw:pmu_hbm_clock",
-      "name": "pmu_hbm_clock",
-      "subsystem": "firmware_commands",
-      "binary_handler": "target/stock-580-kmods/nvidia/nv-kernel.o_binary (GV100/GP100 HBM2 PLL COEFF clock programming)",
-      "port_status": "ported",
-      "rust_impl": "src/nvidia/src/gpu/hbm_clock.rs",
-      "oracle_test": "cargo test gpu::hbm_clock"
     },
     {
       "id": "fw:fwsec_v2_frts_sb",

@@ -72,7 +72,6 @@ impl GpuFamily {
     }
 
     /// Descending HBM2/HBM2e NDIV ladder (highest unlock -> stock baseline).
-    /// Matches `hbm_clock::{HBM_BACKOFF_LADDER, GP100_BACKOFF_LADDER, GA100_BACKOFF_LADDER}`.
     pub const fn hbm_ladder(self) -> &'static [u16] {
         match self {
             Self::Gv100 => &[82, 78, 74, 70, 67, 65],
@@ -256,7 +255,7 @@ impl DiscoveredGpu {
 
 /// Parses a PCI BDF selector into `(domain_opt, bus, dev, func)`.
 /// `domain_opt` is `Some(dom)` for explicit `dddd:bb:dd.f` and `None` for domainless `bb:dd.f`
-/// (which matches any PCI domain in `hbm_clock::parse_bdf_clock_override_bytes`).
+/// (which matches any PCI domain in `bdf_override::parse_bdf_override_bytes`).
 pub fn parse_bdf_parts(raw: &str) -> Option<(Option<u16>, u8, u8, u8)> {
     let s = raw.trim().to_ascii_lowercase();
     let parts: Vec<&str> = s.split(':').collect();

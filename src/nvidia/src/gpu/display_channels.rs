@@ -1,6 +1,7 @@
 //! Display channel catalog, user-area/pushbuffer offsets, capability registers,
 //! `NV0073` RM control layouts, IRQ callback dispatch, and `nvidia-drm` DMA-BUF/PRIME/GEM
-//! metadata structures for NVIDIA 580.178.04 (Maxwell EVO through Blackwell NvDisplay).
+//! metadata structures for NVIDIA 580.178.04 (TU102 NvDisplay, plus the legacy EVO channel classes NVKMS
+//! still allocates on it).
 //!
 //! Every constant, struct layout, status code, bitmask, and register formula is derived
 //! directly via REA of `nv-kernel.o_binary` (580.178.04) and `nvidia-drm-ioctl.h`.
@@ -32,10 +33,8 @@ pub const NV_ERR_GENERIC: u32 = 0xffff;
 
 /// `NV04_DISPLAY_COMMON` (`DispCommon`) RM class ID (all architectures).
 pub const NV04_DISPLAY_COMMON: u32 = 0x0073;
-/// `NVC372_DISPLAY_SW` software display class (Volta–Blackwell).
+/// `NVC372_DISPLAY_SW` software display class.
 pub const NVC372_DISPLAY_SW: u32 = 0xc372;
-/// `NVC77F_ANY_CHANNEL` / RG-line channel class (Ampere–Blackwell).
-pub const NVC77F_ANY_CHANNEL: u32 = 0xc77f;
 
 /// `NV_PDISP_FE_*` and `NV_PDISP_IHUB_*` BAR0 register offsets verified from
 /// `nv-kernel.o_binary` (`_nv025114rm`, `_nv024198rm`, `_nv024303rm`, `_nv023736rm`,
@@ -85,16 +84,12 @@ pub mod regs {
     pub const NV_PDISP_IHUB_COMMON_CAPD: u32 = 0x0062_500c;
     pub const NV_PDISP_IHUB_COMMON_CAPE: u32 = 0x0062_5010;
 
-    /// User-area base addresses (`_nv040102rm`, `_nv040104rm`, `_nv040106rm`, `_nv040108rm`, `_nv040109rm`).
-    pub const NV_UDISP_EVO_BASE: u32 = 0x0064_0000;
+    /// User-area base addresses (`_nv040102rm`, `_nv040104rm`, `_nv040106rm`, `_nv040109rm`).
     pub const NV_UDISP_NVDISP_CORE_BASE: u32 = 0x0068_0000;
     pub const NV_UDISP_NVDISP_CORE_SIZE: u32 = 0x0001_0000;
     pub const NV_UDISP_NVDISP_NONCORE_BASE: u32 = 0x0068_f000;
-    /// EVO (`v02_*` Maxwell/Pascal) `DispSfUser` BAR0 base (`_nv040108rm`, `0x690000`).
-    pub const NV_UDISP_EVO_SFUSER_BASE: u32 = 0x0069_0000;
-    /// NvDisplay (`v03_00+` Volta–Blackwell, incl. Ada `0xc771`) `DispSfUser` BAR0 base (`_nv040109rm`, `0x6f0000`).
+    /// NvDisplay (`v03_00+`) `DispSfUser` BAR0 base (`_nv040109rm`, `0x6f0000`).
     pub const NV_UDISP_NVDISP_SFUSER_BASE: u32 = 0x006f_0000;
-    pub const NV_UDISP_BLACKWELL_SFUSER_BASE: u32 = 0x006f_0000;
     pub const NV_UDISP_CHANNEL_STRIDE: u32 = 0x0000_1000;
 }
 
@@ -113,21 +108,18 @@ pub enum DispChannelClass {
 }
 
 impl DispChannelClass {
-    /// Maps an RM display channel class ID (`0x917a..0xcc7e`, `0xc77f`) to `DispChannelClass`
-    /// with exact parity to `_nv040104rm` in `nv-kernel.o_binary` (580.178.04).
+    /// Maps an RM display channel class ID to `DispChannelClass` as `_nv040104rm` in `nv-kernel.o_binary`
+    /// (580.178.04) does, for the classes TU102 serves: the shared EVO classes (`0x917a`, `0x917b`, `0x927c`,
+    /// `0x917e`), the NvDisplay classes of the class database (`0xc37x`) and Turing's (`0xc57x`).
     pub const fn from_rm_class(rm_class: u32) -> Result<Self, u32> {
         match rm_class {
-            0x917a | 0xc37a | 0xc57a | 0xc67a | 0xc97a | 0xca7a | 0xcb7a | 0xcc7a => {
-                Ok(Self::CursorImm)
-            }
+            0x917a | 0xc37a | 0xc57a => Ok(Self::CursorImm),
             0x917b => Ok(Self::OverlayImm),
             0x927c => Ok(Self::Base),
-            0x947d | 0x957d | 0x977d | 0x987d | 0xc37d | 0xc57d | 0xc67d | 0xc77d | 0xc97d
-            | 0xca7d | 0xcb7d | 0xcc7d => Ok(Self::Core),
+            0xc37d | 0xc57d => Ok(Self::Core),
             0x917e => Ok(Self::Overlay),
-            0xc37b | 0xc57b | 0xc67b | 0xc97b | 0xca7b | 0xcb7b | 0xcc7b => Ok(Self::WindowImm),
-            0xc37e | 0xc57e | 0xc67e | 0xc97e | 0xca7e | 0xcb7e | 0xcc7e => Ok(Self::Window),
-            0xc77f => Ok(Self::Any),
+            0xc37b | 0xc57b => Ok(Self::WindowImm),
+            0xc37e | 0xc57e => Ok(Self::Window),
             _ => Err(NV_ERR_INVALID_ARGUMENT),
         }
     }
@@ -144,20 +136,7 @@ impl DispChannelClass {
     }
 }
 
-/// Computes the EVO v02_01 (Maxwell1) channel number, matching `_nv040092rm` bit-for-bit.
-/// Returns `Err(NV_ERR_GENERIC)` (`0xffff`) on invalid class/instance.
-pub const fn evo_v0201_channel_num(class: DispChannelClass, instance: u32) -> Result<u32, u32> {
-    match class {
-        DispChannelClass::Core => Ok(0),
-        DispChannelClass::Base if instance < 4 => Ok(instance + 1),
-        DispChannelClass::Overlay if instance < 4 => Ok(instance + 5),
-        DispChannelClass::OverlayImm if instance < 4 => Ok(instance + 9),
-        DispChannelClass::CursorImm if instance < 4 => Ok(instance + 13),
-        _ => Err(NV_ERR_GENERIC),
-    }
-}
-
-/// Computes the EVO v02_05 (Maxwell2 / Pascal) channel number, matching `_nv040093rm` bit-for-bit.
+/// Computes the EVO v02_05 channel number of the legacy EVO channel classes, matching `_nv040093rm` bit-for-bit.
 /// Returns `Err(NV_ERR_INVALID_ARGUMENT)` (`0x1f`) on invalid class/instance.
 pub const fn evo_v0205_channel_num(class: DispChannelClass, instance: u32) -> Result<u32, u32> {
     match class {
@@ -170,7 +149,7 @@ pub const fn evo_v0205_channel_num(class: DispChannelClass, instance: u32) -> Re
     }
 }
 
-/// Computes the NvDisplay v03_00+ (Volta–Blackwell) channel number, matching `_nv040094rm` bit-for-bit.
+/// Computes the NvDisplay v03_00+ channel number, matching `_nv040094rm` bit-for-bit.
 pub const fn nvdisp_v0300_channel_num(
     class: DispChannelClass,
     instance: u32,
@@ -1737,23 +1716,8 @@ pub const fn disp_channel_mem_size(rm_class: u32) -> u32 {
     } else if matches!(
         rm_class,
         // DispSfUser and DispCapabilities NvDisplay classes: NVKMS maps one page of
-        // each to read the capability/ARM bits (`_nv003154kms+0x330` maps 0xc373/0xc673).
-        0x9471
-            | 0x9571
-            | 0xc371
-            | 0xc671
-            | 0xc771
-            | 0xc971
-            | 0xca71
-            | 0xcb71
-            | 0x9473
-            | 0x9573
-            | 0xc373
-            | 0xc673
-            | 0xc773
-            | 0xc973
-            | 0xca73
-            | 0xcb73
+        // each to read the capability/ARM bits (`_nv003154kms+0x330`).
+        0xc371 | 0xc373
     ) {
         0x1000
     } else {
@@ -1765,12 +1729,9 @@ pub const fn disp_channel_mem_size(rm_class: u32) -> u32 {
 pub const DISP_CAPS_PAGE_SIZE: u32 = 0x1000;
 
 /// True for the NvDisplay capability classes whose mapped page carries the
-/// capability register image (`NVC373_*` / `NVC673_*` offsets).
+/// capability register image (`NVC373_*` offsets).
 pub const fn disp_is_caps_class(rm_class: u32) -> bool {
-    matches!(
-        rm_class,
-        0xc373 | 0xc573 | 0xc673 | 0xc773 | 0xc973 | 0xca73 | 0xcb73
-    )
+    matches!(rm_class, 0xc373 | 0xc573)
 }
 
 /// Populates the capability page NVKMS maps at `nvEvoGetCapabilities3()`.
@@ -1801,9 +1762,8 @@ pub fn init_display_caps_page(rm_class: u32, window_mask: u32, page: &mut [u8]) 
         if window_mask != 0 { window_mask } else { 0xff },
     );
 
-    // Ampere and newer expose HDMI FRL through SOR_CAP bit 28.
-    let hdmi_frl = matches!(rm_class, 0xc673 | 0xc773 | 0xc973 | 0xca73 | 0xcb73);
-    let sor_cap = (1u32 << 8) | if hdmi_frl { 1u32 << 28 } else { 0 };
+    // SOR_CAP: single-link TMDS (no HDMI FRL bit before Ampere).
+    let sor_cap = 1u32 << 8;
     // SOR_CLK_CAP: DP_MAX 54 (540 MHz), TMDS_MAX 60 (600 MHz), LVDS off.
     let sor_clk = 0x36 | (0x3c << 16);
 
@@ -2338,10 +2298,7 @@ impl DisplayEngineState {
                 let n = evo_v0205_channel_num(cls, instance)?;
                 (n, evo_user_area(n))
             }
-        } else if matches!(
-            rm_class,
-            0x9471 | 0x9571 | 0xc371 | 0xc671 | 0xc771 | 0xc971 | 0xca71 | 0xcb71
-        ) {
+        } else if rm_class == 0xc371 {
             (0, disp_sf_user_area(self.family))
         } else {
             (0, DispUserArea { offset: 0, size: 0 })
@@ -3739,9 +3696,7 @@ mod tests {
 
     #[test]
     fn disp_channel_class_mapping_matches_nv040104rm() {
-        for c in [
-            0x917a, 0xc37a, 0xc57a, 0xc67a, 0xc97a, 0xca7a, 0xcb7a, 0xcc7a,
-        ] {
+        for c in [0x917a, 0xc37a, 0xc57a] {
             assert_eq!(
                 DispChannelClass::from_rm_class(c),
                 Ok(DispChannelClass::CursorImm)
@@ -3760,42 +3715,34 @@ mod tests {
             DispChannelClass::from_rm_class(0x917e),
             Ok(DispChannelClass::Overlay)
         );
-        for c in [
-            0x947d, 0x957d, 0x977d, 0x987d, 0xc37d, 0xc57d, 0xc67d, 0xc77d, 0xc97d, 0xca7d, 0xcb7d,
-            0xcc7d,
-        ] {
+        for c in [0xc37d, 0xc57d] {
             assert_eq!(
                 DispChannelClass::from_rm_class(c),
                 Ok(DispChannelClass::Core)
             );
             assert!(DispChannelClass::from_rm_class(c).unwrap().is_dma());
         }
-        for c in [0xc37b, 0xc57b, 0xc67b, 0xc97b, 0xca7b, 0xcb7b, 0xcc7b] {
+        for c in [0xc37b, 0xc57b] {
             assert_eq!(
                 DispChannelClass::from_rm_class(c),
                 Ok(DispChannelClass::WindowImm)
             );
             assert!(DispChannelClass::from_rm_class(c).unwrap().is_dma());
         }
-        for c in [0xc37e, 0xc57e, 0xc67e, 0xc97e, 0xca7e, 0xcb7e, 0xcc7e] {
+        for c in [0xc37e, 0xc57e] {
             assert_eq!(
                 DispChannelClass::from_rm_class(c),
                 Ok(DispChannelClass::Window)
             );
             assert!(DispChannelClass::from_rm_class(c).unwrap().is_dma());
         }
-        assert_eq!(
-            DispChannelClass::from_rm_class(0xc77f),
-            Ok(DispChannelClass::Any)
-        );
-        assert_eq!(
-            DispChannelClass::from_rm_class(0xc870),
-            Err(NV_ERR_INVALID_ARGUMENT)
-        );
-        assert_eq!(
-            DispChannelClass::from_rm_class(0xdead),
-            Err(NV_ERR_INVALID_ARGUMENT)
-        );
+        // other generations' channel classes are not TU102's
+        for c in [0xc67d, 0xc77f, 0xc97e, 0x987d, 0xc870, 0xdead] {
+            assert_eq!(
+                DispChannelClass::from_rm_class(c),
+                Err(NV_ERR_INVALID_ARGUMENT)
+            );
+        }
     }
 
     #[test]
@@ -4053,12 +4000,11 @@ mod tests {
     fn only_display_channel_classes_carry_a_cpu_mapping() {
         // `_nv000750kms` maps a channel handle; DispCommon / display-sw classes have
         // no push buffer and therefore no CPU-mappable region.
-        assert_eq!(disp_channel_mem_size(0xc67d), DISP_CHANNEL_MEM_SIZE);
+        assert_eq!(disp_channel_mem_size(0xc57d), DISP_CHANNEL_MEM_SIZE);
         assert_eq!(disp_channel_mem_size(0x917a), DISP_CHANNEL_MEM_SIZE);
-        assert_eq!(disp_channel_mem_size(0xc77f), DISP_CHANNEL_MEM_SIZE);
         assert_eq!(disp_channel_mem_size(NV04_DISPLAY_COMMON), 0);
         assert_eq!(disp_channel_mem_size(NVC372_DISPLAY_SW), 0);
-        assert_eq!(disp_channel_mem_size(0xc670), 0);
+        assert_eq!(disp_channel_mem_size(0xc570), 0);
     }
 
     #[test]
@@ -4066,9 +4012,9 @@ mod tests {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
         // The live sequence at `_nv000750kms+0xf9`: allocate the core channel
-        // (0xc67d on Turing) and then map that same handle for 0x1000 bytes.
+        // (0xc57d on Turing) and then map that same handle for 0x1000 bytes.
         assert_eq!(
-            disp.alloc_object(0x1000e, 0xc67d, 0, 0)
+            disp.alloc_object(0x1000e, 0xc57d, 0, 0)
                 .map(|s| s.channel_num),
             Ok(0)
         );
@@ -4157,12 +4103,12 @@ mod tests {
         );
     }
 
-    /// Live core-channel bring-up: `0xc67d`, `0x1000`-byte page, PUT/GET at
+    /// Live core-channel bring-up: `0xc57d`, `0x1000`-byte page, PUT/GET at
     /// `+0x00`/`+0x04`, methods from `+0x08`.
     fn turing_core_channel() -> DisplayEngineState {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
-        disp.alloc_object(0x2001, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object(0x2001, 0xc57d, 0, 0).unwrap();
         disp.attach_channel_memory(
             0x2001,
             0xffff_8880_0000_1000,
@@ -4230,7 +4176,7 @@ mod tests {
     #[test]
     fn engine_progress_needs_a_live_backed_channel() {
         let mut disp = DisplayEngineState::new_headless();
-        disp.alloc_object(0x3001, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object(0x3001, 0xc57d, 0, 0).unwrap();
         // Allocated but not mapped yet: NVKMS has no page to poll.
         assert_eq!(disp.engine_progress(0x3001, 0x40), None);
         assert!(!disp.any_backed_channel());
@@ -4247,7 +4193,7 @@ mod tests {
     #[test]
     fn engine_all_idle_covers_every_backed_channel() {
         let mut disp = turing_core_channel();
-        disp.alloc_object(0x2002, 0xc67e, 0, 0).unwrap();
+        disp.alloc_object(0x2002, 0xc57e, 0, 0).unwrap();
         disp.attach_channel_memory(
             0x2002,
             0xffff_8880_0000_2000,
@@ -4370,9 +4316,9 @@ mod tests {
     fn recycled_channel_handle_has_a_new_allocation_generation() {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
-        let first = disp.alloc_object_for(7, 0x2001, 0xc67d, 0, 0).unwrap();
+        let first = disp.alloc_object_for(7, 0x2001, 0xc57d, 0, 0).unwrap();
         disp.detach_object_for(7, 0x2001).unwrap();
-        let second = disp.alloc_object_for(7, 0x2001, 0xc67d, 0, 0).unwrap();
+        let second = disp.alloc_object_for(7, 0x2001, 0xc57d, 0, 0).unwrap();
         assert_ne!(first.alloc_seq, 0);
         assert_ne!(first.alloc_seq, second.alloc_seq);
     }
@@ -4382,7 +4328,7 @@ mod tests {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
         for (client, handle) in [(1u32, 0x10u32), (1, 0x11), (2, 0x10)] {
-            disp.alloc_object_for(client, handle, 0xc67d, 0, 0).unwrap();
+            disp.alloc_object_for(client, handle, 0xc57d, 0, 0).unwrap();
         }
         disp.attach_channel_memory_for(1, 0x10, 0x1000, 0x2000, DISP_CHANNEL_MEM_SIZE, 7)
             .unwrap();
@@ -4399,7 +4345,7 @@ mod tests {
     fn gpu_teardown_needs_an_assigned_owner_and_skips_internal_slots() {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
-        disp.alloc_object_for(7, 0x2001, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object_for(7, 0x2001, 0xc57d, 0, 0).unwrap();
         disp.attach_channel_memory_for(7, 0x2001, 0x1000, 0x2000, DISP_CHANNEL_MEM_SIZE, 7)
             .unwrap();
 
@@ -4416,7 +4362,7 @@ mod tests {
 
         // Internal (handle-only) slots stay outside every GPU drain even if a
         // caller forces the ownership fields.
-        disp.alloc_object(0x2002, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object(0x2002, 0xc57d, 0, 0).unwrap();
         let internal = (0..MAX_DISP_CHANNEL_SLOTS)
             .find(|&i| disp.channels[i].active && disp.channels[i].h_object == 0x2002)
             .expect("internal slot");
@@ -4430,7 +4376,7 @@ mod tests {
     fn gpu_assignment_refuses_a_silent_owner_change() {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
-        disp.alloc_object_for(7, 0x2001, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object_for(7, 0x2001, 0xc57d, 0, 0).unwrap();
         disp.attach_channel_memory_for(7, 0x2001, 0x1000, 0x2000, DISP_CHANNEL_MEM_SIZE, 7)
             .unwrap();
 
@@ -4452,7 +4398,7 @@ mod tests {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
         for client in [1u32, 2] {
-            disp.alloc_object_for(client, 0x2001, 0xc67d, 0, 0).unwrap();
+            disp.alloc_object_for(client, 0x2001, 0xc57d, 0, 0).unwrap();
             disp.attach_channel_memory_for(
                 client,
                 0x2001,
@@ -4480,27 +4426,26 @@ mod tests {
     #[test]
     fn display_caps_page_initializes_sor_and_head_limits() {
         let mut page = [0u8; super::DISP_CAPS_PAGE_SIZE as usize];
-        assert!(super::init_display_caps_page(0xc673, 0xff, &mut page));
+        assert!(super::init_display_caps_page(0xc573, 0xff, &mut page));
         let rd = |o: usize| u32::from_le_bytes([page[o], page[o + 1], page[o + 2], page[o + 3]]);
         assert_eq!(rd(0x000) & 0x0f, 0x01); // head 0
         assert_eq!(rd(0x000) & 0xf00, 0x100); // SOR 0
         assert_eq!(rd(0x004) & 0xff, 0xff); // windows 0..7
                                             // The capability page advertises exactly the allocator mask.
         let mut narrow = [0u8; super::DISP_CAPS_PAGE_SIZE as usize];
-        assert!(super::init_display_caps_page(0xc673, 0x01, &mut narrow));
+        assert!(super::init_display_caps_page(0xc573, 0x01, &mut narrow));
         assert_eq!(
             u32::from_le_bytes([narrow[4], narrow[5], narrow[6], narrow[7]]),
             0x01
         );
         let mut fallback = [0u8; super::DISP_CAPS_PAGE_SIZE as usize];
-        assert!(super::init_display_caps_page(0xc673, 0, &mut fallback));
+        assert!(super::init_display_caps_page(0xc573, 0, &mut fallback));
         assert_eq!(
             u32::from_le_bytes([fallback[4], fallback[5], fallback[6], fallback[7]]),
             0xff
         );
         assert_eq!(rd(0x5e8), 0x85); // head pclk max 1.33 GHz
         assert_eq!(rd(0x144) & (1 << 8), 1 << 8); // single-link TMDS
-        assert_eq!(rd(0x144) & (1 << 28), 1 << 28); // HDMI FRL on Ampere
         assert_eq!((rd(0x608) >> 16) & 0xff, 0x3c); // 600 MHz TMDS
         assert_eq!(rd(0x608) & 0xff, 0x36); // 540 MHz DP
         let mut turing = [0u8; super::DISP_CAPS_PAGE_SIZE as usize];
@@ -4511,7 +4456,7 @@ mod tests {
             0
         );
         let mut channel = [0u8; super::DISP_CAPS_PAGE_SIZE as usize];
-        assert!(!super::init_display_caps_page(0xc67d, 0xff, &mut channel));
+        assert!(!super::init_display_caps_page(0xc57d, 0xff, &mut channel));
     }
 
     #[test]
@@ -4526,7 +4471,7 @@ mod tests {
             super::DISP_CAPS_PAGE_SIZE
         );
         assert_eq!(
-            super::disp_channel_mem_size(0xc67d),
+            super::disp_channel_mem_size(0xc57d),
             super::DISP_CHANNEL_MEM_SIZE
         );
     }
@@ -4594,7 +4539,7 @@ mod tests {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
         for client in [1u32, 2] {
-            disp.alloc_object_for(client, 0x2001, 0xc67d, 0, 0).unwrap();
+            disp.alloc_object_for(client, 0x2001, 0xc57d, 0, 0).unwrap();
             disp.attach_channel_memory_for(
                 client,
                 0x2001,
@@ -4618,7 +4563,7 @@ mod tests {
     fn free_object_refuses_backed_slots() {
         let mut disp = DisplayEngineState::new_headless();
         disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
-        disp.alloc_object(0x2001, 0xc67d, 0, 0).unwrap();
+        disp.alloc_object(0x2001, 0xc57d, 0, 0).unwrap();
         disp.attach_channel_memory(
             0x2001,
             0xffff_8880_0000_1000,

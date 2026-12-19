@@ -31,7 +31,7 @@ use crate::ga10x_gsp::{self, EINVAL, ENODEV};
 use crate::irq::{IrqCallbacks, HANDLED, INTX, MSI, MSIX, NONE, WAKE_THREAD};
 use nv_rs_core::gpu::chip_arch::{
     execute_ga10x_top, BootId, Ga10xTopBus, Ga10xTopConfig, GspSingleMsiPolicy, Leaf0Masks,
-    PDISP_FE_INTR_RETRIGGER_LOW,
+    PDISP_HEAD_TIMING_EN_BASE,
 };
 use nv_rs_core::gpu::display::display_channels::DispIrqEventKind;
 use nv_rs_core::gpu::ga10x_gsp as fw;
@@ -260,13 +260,11 @@ const INTR: u32 = 0xb8_0000;
 /// Single-MSI EOI/rearm register on Maxwell–Ada (`ogkm-580.178.04` `kernel_bif_gm107.c:136-151`,
 /// `g_kernel_bif_nvoc.c:261-271, 597-599`, `unix_intr.c:586-596`).
 const MSI_REARM: u32 = 0x0008_8704;
-/// `NV_PGSP_FALCON_IRQSCLR` (`0x110004`), `IRQSTAT` (`0x110008`), `INTR_RETRIGGER` (`0x1103e8`).
-/// `INTR_RETRIGGER` is GA100+ only (`ogkm-580.178.04` `g_kernel_falcon_nvoc.c:645-649`,
-/// `kernel_falcon_ga100.c:37-45`; no-op stub `kflcnIntrRetrigger_b3696a` on `TU102..TU117`).
+/// `NV_PGSP_FALCON_IRQSCLR` (`0x110004`), `IRQSTAT` (`0x110008`). TU102 has no GSP `INTR_RETRIGGER`
+/// (`ogkm-580.178.04` `g_kernel_falcon_nvoc.c:645-649`: no-op stub `kflcnIntrRetrigger_b3696a` on `TU102..TU117`).
 const GSP_IRQSCLR: u32 = 0x11_0004;
 const GSP_IRQSTAT: u32 = 0x11_0008;
-const GSP_INTR_RETRIGGER: u32 = 0x11_03e8;
-/// NVDisplay v04_01..v05_04 low-latency interrupt registers (verified in `ogkm-620.85.02`
+/// NVDisplay low-latency interrupt registers (verified in `ogkm-620.85.02`
 /// `v03_00`/`v04_01`/`v05_01`/`v05_02` `dev_disp.h` and `kern_disp*.c`/`kernel_head*.c`):
 /// - `0x611800 + 4*head`: `NV_PDISP_FE_EVT_STAT_HEAD_TIMING(head)` (W1C clear; `kheadResetPendingLastData_v03_00`,
 ///   `kheadResetRgLineIntrMask_v03_00`, `kheadHandleRgSemIntr_v04_01`).
@@ -277,12 +275,8 @@ const GSP_INTR_RETRIGGER: u32 = 0x11_03e8;
 /// - `0x611c00 + 4*head`: `NV_PDISP_FE_RM_INTR_STAT_HEAD_TIMING(head)` (read-only masked status;
 ///   bit 1 = `LAST_DATA` VBLANK, bit 2 = `RG_VBLANK`, bits 5..6 = `RG_LINE_A/B`, bits 16..21 = `RG_SEM[0..5]`).
 /// - `0x611c30`: `NV_PDISP_FE_RM_INTR_STAT_CTRL_DISP` (bit 8 = `AWAKEN`, bit 9 = `WIN_SEM`).
-/// - `0x611d80 + 4*head`: `NV_PDISP_FE_RM_INTR_EN_HEAD_TIMING(head)` (`v04_00..v05_01`,
+/// - `0x611d80 + 4*head`: `NV_PDISP_FE_RM_INTR_EN_HEAD_TIMING(head)` (`v04_00`,
 ///   `kheadWriteVblankIntrEnable_KERNEL_v04_00`).
-/// - `0x611ef0 + 4*head`: `NV_PDISP_FE_RM_INTR_EN1_HEAD_TIMING(head)` (`v05_02+` Blackwell,
-///   `kheadWriteVblankIntrEnable_KERNEL_v05_02`).
-/// - `0x611f34`: `NV_PDISP_FE_INTR_RETRIGGER(1)` (`v05_01+` Blackwell `DISP_INTERRUPT_VECTOR_LOW_LATENCY`,
-///   `kdispIntrRetrigger_v05_01`, `kern_disp.c:1309, 1882`).
 const PDISP_HEAD_TIMING_EVT_STAT_BASE: u32 = 0x61_1800;
 const PDISP_EVT_STAT_AWAKEN_WIN: u32 = 0x61_1858;
 const PDISP_EVT_STAT_AWAKEN_OTHER: u32 = 0x61_185c;
@@ -923,9 +917,6 @@ impl Ga10xTopBus for EventsTopBus<'_> {
             if ack != 0 {
                 self.e.unhandled_gsp.store(0, Ordering::Relaxed);
                 wr(self.e.pci, GSP_IRQSCLR, ack);
-                if self.e.msi_policy.should_retrigger_gsp(ack) {
-                    wr(self.e.pci, GSP_INTR_RETRIGGER, 1);
-                }
             } else if self.e.unhandled_gsp.fetch_add(1, Ordering::Relaxed) >= 7 {
                 self.e.mask_slot(SLOT_GSP);
             }
@@ -1005,19 +996,11 @@ impl Ga10xTopBus for EventsTopBus<'_> {
         if vblank_heads != 0 {
             self.e.vblank_pending.fetch_or(vblank_heads, Ordering::AcqRel);
         }
-        let mut masked_storm = false;
         if handled_disp {
             self.e.unhandled_disp.store(0, Ordering::Relaxed);
         } else if self.e.unhandled_disp.fetch_add(1, Ordering::Relaxed) >= 7 {
             // Unacknowledged display vector: mask its leaf bit so it cannot storm.
             self.e.mask_slot(SLOT_DISP);
-            masked_storm = true;
-        }
-        if !masked_storm && self.e.msi_policy.should_retrigger_disp() {
-            // Blackwell NVDisplay v05_01+ requires pulsing `NV_PDISP_FE_INTR_RETRIGGER(1)`
-            // (`DISP_INTERRUPT_VECTOR_LOW_LATENCY`, `kern_disp_0501.c:420-431`, `kern_disp.c:1309, 1882`)
-            // after servicing `DISP_LOW` so subsequent VBLANK/AWAKEN/WIN_SEM edges fire.
-            wr(self.e.pci, PDISP_FE_INTR_RETRIGGER_LOW, 1);
         }
         (vblank_heads != 0, disp_rm_events)
     }
@@ -1087,9 +1070,6 @@ unsafe extern "C" fn ga10x_unmask(ctx: *mut c_void) -> i32 {
             wr(e.pci, INTR + 0x1200 + 4 * leaf, en); // LEAF_EN_SET
         }
         wr(e.pci, INTR + 0x1608, e.top); // TOP_EN_SET
-        if e.msi_policy.should_retrigger_disp() && e.vec[SLOT_DISP] != u32::MAX {
-            wr(e.pci, PDISP_FE_INTR_RETRIGGER_LOW, 1);
-        }
         if e.msi_policy.should_rearm_msi_on_unmask() {
             wr(e.pci, MSI_REARM, 0);
         }
@@ -1316,15 +1296,14 @@ pub(crate) fn stop(g: &mut Ga10xGpu, hardware_live: bool) {
     }
 }
 
-/// Enables or disables hardware head VBLANK timing interrupts for `head` (0..4) on a GA10x+ GPU:
-/// `NV_PDISP_FE_RM_INTR_EN_HEAD_TIMING(head)` (`0x611d80 + 4*head`, `v04_00..v05_01`) or
-/// `NV_PDISP_FE_RM_INTR_EN1_HEAD_TIMING(head)` (`0x611ef0 + 4*head`, `v05_02+` Blackwell).
+/// Enables or disables hardware head VBLANK timing interrupts for `head` (0..4):
+/// `NV_PDISP_FE_RM_INTR_EN_HEAD_TIMING(head)` (`0x611d80 + 4*head`, `v04_00`).
 #[inline(never)]
 pub(crate) fn set_vblank_intr(g: &mut Ga10xGpu, head: u32, enable: bool) {
     if head >= MAX_DISP_HEADS || g.ev.pci.is_null() {
         return;
     }
-    let en_reg = g.ev.msi_policy.vblank_intr_en_reg(head);
+    let en_reg = PDISP_HEAD_TIMING_EN_BASE + 4 * head;
     let cur = rd(g.ev.pci, en_reg);
     if cur == u32::MAX {
         return;
@@ -1341,9 +1320,6 @@ pub(crate) fn set_vblank_intr(g: &mut Ga10xGpu, head: u32, enable: bool) {
         g.ev.unhandled_disp.store(0, Ordering::Relaxed);
         if g.ev.armed.load(Ordering::Acquire) {
             g.ev.unmask_slot(SLOT_DISP);
-            if g.ev.msi_policy.should_retrigger_disp() && g.ev.vec[SLOT_DISP] != u32::MAX {
-                wr(g.ev.pci, PDISP_FE_INTR_RETRIGGER_LOW, 1);
-            }
         }
     } else {
         wr(g.ev.pci, en_reg, cur & !PDISP_HEAD_TIMING_VBLANK_BIT);

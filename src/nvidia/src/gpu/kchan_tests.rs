@@ -549,9 +549,9 @@ fn ce_is_grce_and_select_first_async_ce() {
 }
 
 #[test]
-fn work_submit_token_ga100_and_gb20x_and_notification_layout() {
+fn work_submit_token_and_notification_layout() {
     let time = 0x1122_3344_5566_7788u64;
-    let (tok, at, rec) = work_submit_token(0x15, 0x007, time, false);
+    let (tok, at, rec) = work_submit_token(0x15, 0x007, time);
     assert_eq!(tok, (0x15 << 16) | 0x007);
     assert_eq!(at, 0x10);
     // notifyFillNvNotification: nanoseconds[0] = TimeHi, nanoseconds[1] = TimeLo
@@ -563,10 +563,6 @@ fn work_submit_token_ga100_and_gb20x_and_notification_layout() {
         u16::from_le_bytes([rec[14], rec[15]]),
         WORK_SUBMIT_TOKEN_STATUS
     );
-
-    let (tok_gb, _, rec_gb) = work_submit_token(0x15, 0x007, time, true);
-    assert_eq!(tok_gb, (1 << 30) | (0x15 << 16) | 0x007);
-    assert_eq!(rd(&rec_gb, 8), tok_gb);
 }
 
 #[test]

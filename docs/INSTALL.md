@@ -138,7 +138,7 @@ mokutil --sb-state
 What `./install.sh` does automatically:
 1. Builds `nvidia_rs.ko` (plus `nvidia_rs_drm.ko`, `nvidia_rs_modeset.ko`, `nvidia_rs_peermem.ko`, and the optional UVM/modeset compatibility bridges) and runs the static kernel-hygiene audit (`tools/check_kernel_module.py`).
 2. Signs the modules if Secure Boot is enabled.
-3. Extracts pre-GSP firmware packs (`gv100.fw`, `gp100.fw`, `gp10x.fw`, `gm20x.fw`) from your installed 580.178.04 `nv-kernel.o_binary` (checking both `/usr/src/nvidia-srv-580.178.04/` and `/usr/src/nvidia-580.178.04/`) and copies GSP firmware blobs (`gsp_*.bin`) to `/lib/firmware/nvidia/`.
+3. Copies GSP firmware blobs (`gsp_*.bin`) to `/lib/firmware/nvidia/`.
 4. Installs the kernel modules into `/lib/modules/$(uname -r)/updates/nvdriver`, writes `/etc/modprobe.d/nvdriver.conf` with the module options, configures udev rules + `nvdriver-devnodes.service` (Docker/Podman CDI-compatible bind mounts), and loads `nvidia_rs`.
    The boot binder is armed when `nvidia_rs` is expected to load at boot: with `AUTOLOAD=1`, or with `CONFIGURE_MODPROBE=0` (module loading managed outside the installer). Trial mode leaves it installed but disabled, and a rerun with `BIND_DEV_NODES=0` disables a unit an earlier run enabled, because nothing would create the control node at boot and the unit would wait 60 s before failing.
    Standalone installs default to `AUTOLOAD=1` and `pci_target=*`: nvdriver loads at boot and attempts to claim all supported NVIDIA GPUs. The installer blocks stock `nvidia*` and `nouveau` in this mode. If an NVIDIA GPU drives your display, make sure you have recovery access before rebooting; a failed handoff can leave the display blank. For a one-boot trial with stock as the fallback, use `AUTOLOAD=0`.
@@ -250,8 +250,8 @@ in {
 }
 ```
 
-- **Flake-based NixOS (pure evaluation):** declare `nvdriver-src` (`flake = false;`) — and, for pre-GSP GPUs, `nvdriver-fw` (`url = "path:/path/to/nvdriver/target/firmware/nvidia-rs"; flake = false;`) — as flake inputs and pass them via `specialArgs`. Alternatively, if you substitute absolute host paths directly in `src` / `nvdriver-fw`, pass `--impure` when rebuilding (`sudo nixos-rebuild switch --impure`).
-- **Channel / non-flake `/etc/nixos/configuration.nix`:** absolute host paths (`/path/to/nvdriver` and `/path/to/nvdriver/target/firmware/nvidia-rs`) evaluate directly without `--impure` (replace `rust-overlay.overlays.default` with `import /path/to/rust-overlay` if not using a flake).
+- **Flake-based NixOS (pure evaluation):** declare `nvdriver-src` (`flake = false;`) as a flake input and pass it via `specialArgs`. Alternatively, if you substitute an absolute host path directly in `src`, pass `--impure` when rebuilding (`sudo nixos-rebuild switch --impure`).
+- **Channel / non-flake `/etc/nixos/configuration.nix`:** an absolute host path (`/path/to/nvdriver`) evaluates directly without `--impure` (replace `rust-overlay.overlays.default` with `import /path/to/rust-overlay` if not using a flake).
 
 ---
 
@@ -380,12 +380,6 @@ Some custom kernels (such as CachyOS or custom Gentoo kernels) disable `CONFIG_M
 
 Ensure the matching `580.x` `gsp_tu10x.bin` is installed under `/lib/firmware/nvidia/<version>/` (from the NVIDIA
 driver package) or `/usr/lib/firmware/nvdriver/<version>/` (see [GSP_FIRMWARE.md](GSP_FIRMWARE.md)).
-
-### GP104 recovery after a Devinit DMA timeout
-
-If a Tesla P4 or GTX 1070 logs `Devinit DMA retained`, close its clients and unbind it from `nvidia_rs`. The driver keeps the DMA buffers and pins the module, so an unload attempt reports that the module is in use. Cleanup checks for disabled bus mastering and drained PCIe transactions while the function is unbound.
-
-Binding the function to `nvidia_rs` retries the drain during PCI probe. The probe returns `EAGAIN` while the old owner finishes cleanup. Once the kernel logs `Devinit DMA cleanup complete; BAR0 released`, bind again. If the device remains connected and the drain keeps failing, arrange a maintenance power cycle. The driver can also release the buffers when PCI reports a physical disconnect.
 
 ### Testing Safely Without Risking Your Host Desktop (VFIO VM)
 

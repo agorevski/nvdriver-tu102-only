@@ -12,7 +12,7 @@ pub const MODPROBE_DIR: &str = "/etc/modprobe.d";
 /// Kernel `module_param_string(..., 256)` max payload length (excluding NUL).
 pub const MAX_MAP_BYTES: usize = 255;
 
-/// A PCI BDF selector matching the kernel's `hbm_clock::parse_bdf_entry_bytes` semantics.
+/// A PCI BDF selector matching the kernel's `bdf_override::parse_bdf_entry_bytes` semantics.
 ///
 /// `domain = Some(d)` matches only PCI domain `d` (`dddd:bb:dd.f`);
 /// `domain = None` is a domainless wildcard (`bb:dd.f`) that matches any PCI domain.
@@ -95,7 +95,7 @@ impl BdfClockMap {
     }
 
     /// Parses a kernel `*_ndiv_map` string like `"0000:81:00.0=82, 82:00.0 = 65"` in order,
-    /// splitting on commas only (matching `hbm_clock::parse_bdf_clock_override_bytes`) and
+    /// splitting on commas only (matching `bdf_override::parse_bdf_override_bytes`) and
     /// preserving explicit-domain vs domainless wildcard selectors.
     pub fn parse(raw: &str) -> Self {
         let mut entries = Vec::new();
@@ -122,7 +122,7 @@ impl BdfClockMap {
                 has_malformed_tokens = true;
                 continue;
             };
-            // Match kernel `hbm_clock::parse_dec_u32`: accept ASCII decimal digits only (reject `+82`).
+            // Match kernel `bdf_override::parse_dec_u32`: accept ASCII decimal digits only (reject `+82`).
             let v_trimmed = ascii_trim(v);
             if v_trimmed.is_empty() || !v_trimmed.bytes().all(|b| b.is_ascii_digit()) {
                 has_malformed_tokens = true;
@@ -141,7 +141,7 @@ impl BdfClockMap {
     }
 
     /// Evaluates the effective kernel override for `canonical_bdf` (last-match wins,
-    /// matching `hbm_clock::parse_bdf_clock_override_bytes`).
+    /// matching `bdf_override::parse_bdf_override_bytes`).
     pub fn effective_value(&self, canonical_bdf: &str) -> Option<u16> {
         let mut matched = None;
         for (sel, val) in &self.entries {
@@ -153,8 +153,7 @@ impl BdfClockMap {
     }
 
     /// True if writing `written` (formatted via `format_checked`, which emits only parsed entries)
-    /// produces the same canonical kernel map hash as raw `self` for `canonical_bdf`'s PCI domain
-    /// (matching `hbm_clock::hash_bdf_clock_map_bytes_for_domain`).
+    /// produces the same canonical kernel map hash as raw `self` for `canonical_bdf`'s PCI domain.
     ///
     /// Returns `false` if `self` contained malformed tokens that the kernel hashed but writing
     /// `written` strips.

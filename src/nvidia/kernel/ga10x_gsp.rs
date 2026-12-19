@@ -1052,10 +1052,9 @@ impl Ga10xGsp {
                   id, info.fb_length, info.heap_base, info.heap_limit);
         self.note(b"provenance v2 bars (attempt, bar0 bytes, bar1 bytes, bar2 bytes)\0",
                   id, pci.bar_len[0], pci.bar_len[1], pci.bar_len[2]);
-        // before GSP-RM reports the user register access map: the stock heap size without it and without the CPU-RM
-        // reserved memory
+        // `pma bytes`: kept for tools/parse_startup_provenance.py; the 580 path decodes no PMA region table
         self.note(b"provenance v2 limits (attempt, pma bytes, max user va, split vas)\0",
-                  id, info.pma.total(0, 0, 0), pci.max_user_va, u64::from(info.split_vas));
+                  id, 0, pci.max_user_va, u64::from(info.split_vas));
     }
 
     #[inline(never)]

@@ -37,8 +37,6 @@ unsafe extern "C" {
     fn nv_rs_os_capable_nice() -> bool;
     fn nv_rs_current_uid() -> u32;
     fn nv_rs_rmapi_os_page_dma(gpu_id: u32, token: u64, page_index: u64, dma: *mut u64) -> u32;
-    fn nv_rs_rmapi_os_kernel_address(token: u64) -> u64;
-    fn nv_rs_rusd_schedule(ms: u32);
     fn nv_rs_rmapi_os_page_dma_batch(
         gpu_id: u32,
         token: u64,
@@ -1964,17 +1962,6 @@ pub(crate) fn pre(
             return Some(0);
         }
     }
-    // RM User Shared Data: `0xde` objects are nvdriver's (they map the GPU's buffer), their controls the kernel-side
-    // RM's (`rmapi::rusd`)
-    if matches!(
-        cmd,
-        rusd::CMD_REQUEST_DATA_POLL | rusd::CMD_REQUEST_POLL_INTERVAL
-    ) {
-        if let Some(st) = rusd_control(node, owner, client, object, cmd, params) {
-            wr(top, 28, st);
-            return Some(0);
-        }
-    }
     let m_slot = find_slot(client, object)?;
     let m = table()[m_slot];
     // the caller must own the client (nvdriver's server answers otherwise)
@@ -3724,13 +3711,6 @@ pub(crate) fn post(
     owner: u64,
     value: i32,
 ) {
-    // RUSD objects freed by this escape (or before it) drop out of what GSP-RM polls
-    rusd_reconcile(node);
-    // mapped 620 shadows of GSP-RM 580 buffers are kept current by the node's RUSD work
-    let ms = rusd_shadow_interval(node);
-    if ms != 0 {
-        unsafe { nv_rs_rusd_schedule(ms) };
-    }
     if value != 0 {
         node.abort_pending_post_dma_map(os, engine, 0, 0, false, true);
         clear_pre_unmapped_dma();
@@ -4235,17 +4215,6 @@ fn prepare_ga10x_dma_map(
     }))
 }
 
-/// The PTE kind `g`'s MMU accepts for `kind`: GB20x maps only PITCH and GENERIC_MEMORY kinds
-/// (`memmgrGetUncompressedKind_GB202`), so Z/S kinds from a Turing-style surface become GMK there.
-#[inline]
-fn gpu_pte_kind(g: &Ga10xGpu, kind: u8) -> u8 {
-    if g.gmk_only_kinds() {
-        nv_rs_core::rmapi::memory::gmk_only_kind(kind)
-    } else {
-        kind
-    }
-}
-
 /// Publishes the prepared mapping only after FB flush and TLB invalidation. On failure,
 /// reports the touched prefix and whether its rollback was confirmed.
 #[inline(never)]
@@ -4287,7 +4256,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             let empty_backing = nv_rs_core::rmapi::memory::backing_is_empty(mem.backing);
             // An empty backing names no frames, so its only valid PTE is the SMSKED_MESSAGE kind
             // whose address the GPU ignores. An explicit or virtual kind override that resolves
@@ -4369,7 +4337,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             // shared pages and a GPU's RUSD buffer (written by GSP-RM, read by every 0xde object) map read-only
             let eff_ro =
                 read_only || shared || access_ro || node.classes.rusd.is_buffer(mem.gpu, pages);
@@ -4422,7 +4389,6 @@ fn map_dma_ga10x(
             else {
                 return Err((ST_INVALID_ARGUMENT, 0, true));
             };
-            let kind = gpu_pte_kind(g, kind);
             let start_pg = aligned_off >> 12;
             let mut batch = core::mem::MaybeUninit::<[u64; 64]>::uninit();
             let mut r = Ok(());
@@ -6246,28 +6212,6 @@ fn post_alloc(
             fw::copy(&mut params[..len], p);
             Some(record(g, mirror(par.gpu)).err().unwrap_or(0))
         }
-        // `0xde` on a GPU with an RUSD buffer: the allocation's `polledDataMask` (`NV00DE_ALLOC_PARAMETERS`)
-        rusd::CLASS => {
-            let gpu = node.classes.rusd.object_gpu(client, object)?;
-            let mask = if params.len() >= 8 {
-                rd64(params, 0)
-            } else {
-                0
-            };
-            let st = node
-                .classes
-                .rusd
-                .alloc_poll(client, object, mask, rusd_send);
-            trace(
-                b"RUSD object (client, object, mask lo, status)\0",
-                client,
-                object,
-                mask as u32,
-                st.0,
-            );
-            rusd_refresh_gpu(node, gpu);
-            Some(st.0)
-        }
         c if gsp_only(c) => None,
         _ => None,
     }
@@ -6660,29 +6604,12 @@ fn is_disp_channel_class(class: u32) -> bool {
         class,
         0xc37d
             | 0xc57d
-            | 0xc67d
-            | 0xc77d
-            | 0xc97d
-            | 0xca7d
-            | 0xcb7d
             | 0xc37e
             | 0xc57e
-            | 0xc67e
-            | 0xc97e
-            | 0xca7e
-            | 0xcb7e
             | 0xc37b
             | 0xc57b
-            | 0xc67b
-            | 0xc97b
-            | 0xca7b
-            | 0xcb7b
             | 0xc37a
             | 0xc57a
-            | 0xc67a
-            | 0xc97a
-            | 0xca7a
-            | 0xcb7a
     )
 }
 
@@ -6692,23 +6619,10 @@ fn is_disp_dma_channel_class(class: u32) -> bool {
         class,
         0xc37d
             | 0xc57d
-            | 0xc67d
-            | 0xc77d
-            | 0xc97d
-            | 0xca7d
-            | 0xcb7d
             | 0xc37e
             | 0xc57e
-            | 0xc67e
-            | 0xc97e
-            | 0xca7e
-            | 0xcb7e
             | 0xc37b
             | 0xc57b
-            | 0xc67b
-            | 0xc97b
-            | 0xca7b
-            | 0xcb7b
     )
 }
 
@@ -7818,7 +7732,7 @@ fn disp_channel_num(node: &Node, client: u32, h_channel: u32) -> Option<u32> {
         .map_or(0, |e| e.instance);
     if matches!(
         cls,
-        0xc370 | 0xc570 | 0xc670 | 0xc770 | 0xc970 | 0xca70 | 0xcb70
+        0xc370 | 0xc570
     ) {
         return Some(0x7f);
     }
@@ -10440,7 +10354,7 @@ fn fast_semsurf_control_with(
                         }
                         i += 1;
                     }
-                    if let Some(s) = slot {
+                    if slot.is_some() {
                         let kcb_reserved = if callback_fn != 0 {
                             if !crate::ga10x_events::SEMSURF_KCB
                                 .try_reserve(RM_DEFERRED_KCB_RESERVE)
@@ -11047,15 +10961,15 @@ unsafe fn gpu_events(
                             .map_or(0, |en| en.instance);
                         let is_win = matches!(
                             m_src.class,
-                            0xc37e | 0xc57e | 0xc67e | 0xc97e | 0xca7e | 0xcb7e
+                            0xc37e | 0xc57e
                         );
                         let is_core = matches!(
                             m_src.class,
-                            0xc37d | 0xc57d | 0xc67d | 0xc77d | 0xc97d | 0xca7d | 0xcb7d
+                            0xc37d | 0xc57d
                         );
                         let is_disp_obj = matches!(
                             m_src.class,
-                            0xc370 | 0xc570 | 0xc670 | 0xc770 | 0xc970 | 0xca70 | 0xcb70
+                            0xc370 | 0xc570
                         );
                         let win_hit =
                             is_win && src_inst < 32 && (awaken_win & (1 << src_inst)) != 0;
@@ -12201,10 +12115,9 @@ pub(crate) fn modeset_gsp_alloc_ctxdma(
         return ST_INVALID_STATE;
     }
     // `NV01_CONTEXT_DMA` (`0x0002`) is 100% host-side in 580.x open-RM (`ctxdmaConstruct_IMPL`);
-    // never forward `0x0002` to 580 GSP-RM (which rejects it on Ada/Blackwell/Ampere firmware).
-    // Recording host-side regardless of `g.disp_instmem_pa` ensures `set_disp_channel_pushbuf`
-    // (`0x2080_0a58`) always resolves `hObjectBuffer` on Blackwell CA (`0xca7d`/`0xca7e`) even
-    // when display instance memory hash binding is unused.
+    // never forward `0x0002` to 580 GSP-RM. Recording host-side regardless of `g.disp_instmem_pa`
+    // ensures `set_disp_channel_pushbuf` (`0x2080_0a58`) always resolves `hObjectBuffer` even when
+    // display instance memory hash binding is unused.
     let _ = (g, h_subdevice);
     if !has_modeset_ctx_capacity(gpu_id, h_client, h_ctxdma) {
         return nv_rs_core::rmapi::status::INSUFFICIENT_RESOURCES.0;
@@ -12330,11 +12243,10 @@ pub(crate) fn modeset_gsp_bind_ctxdma(
 }
 
 /// `gpuCreateRusdMemory_IMPL` for a GA10x GPU just booted: the RM API node's buffer for the GPU (made at the first
-/// boot, kept across GSP-RM restarts), handed to GSP-RM (`gpuRusdInitPhysical_KERNEL`, 0x2080_0afe with the page's
-/// DMA address, `memdescGetPhysAddr(AT_GPU)`), then the initial poll request. Failures are logged and leave the GPU
-/// without RUSD data, as the stock init path ignores them. Under GSP-RM 580 the buffer is a shadow one
-/// (`rusd::SHADOW_PAGES`): GSP-RM gets the address `rusd::SHADOW_GSP_OFFSET` bytes in and writes the 580 layout
-/// there (`_gpushareddataInitGsp` and `_gpushareddataInitPollingFrequency` of 580.178.04, the same two controls).
+/// boot, kept across GSP-RM restarts), handed to GSP-RM (`gpuRusdInitPhysical_KERNEL`, 0x2080_0afe with the
+/// buffer's DMA address, `memdescGetPhysAddr(AT_GPU)`), then the initial poll request: the empty mask and the
+/// default interval (`_gpushareddataInitGsp` and `_gpushareddataInitPollingFrequency` of 580.178.04). Failures are
+/// logged and leave the GPU without RUSD data, as the stock init path ignores them.
 #[inline(never)]
 pub(crate) fn rusd_link(
     node: &mut Node,
@@ -12345,7 +12257,7 @@ pub(crate) fn rusd_link(
         return;
     }
     let gpu = g.gpu_id;
-    let b = match node.rusd_buffer(os, gpu, g.mem.info.is_tesla, true) {
+    let b = match node.rusd_buffer(os, gpu, g.mem.info.is_tesla) {
         Ok(b) => b,
         Err(st) => {
             trace(b"RUSD buffer not made (status)\0", st.0, 0, 0, 0);
@@ -12357,61 +12269,28 @@ pub(crate) fn rusd_link(
         trace(b"RUSD buffer has no DMA address\0", 0, 0, 0, 0);
         return;
     }
-    // a byte offset, not page 1: on a 64 KiB-page kernel page 1 is not where `rusd::refresh_shadow` reads
-    dma = rusd::shadow_gsp_dma(dma);
     let mut p = rusd::init_params(true, dma);
     let (c, s) = (g.mem.info.client, g.mem.info.subdevice);
     let r = g.rm_control(c, s, rusd::cmd_init_user_shared_data(), &mut p);
     g.rusd_linked = r == Ok(0);
     crate::ga10x_gsp::note(
         g.pci,
-        b"RUSD buffer linked (DMA address, status, default poll interval ms, 620 shadow)\0",
+        b"RUSD buffer linked (DMA address, status, default poll interval ms)\0",
         dma,
         u64::from(err(r)),
         u64::from(b.default_interval_ms),
-        1,
+        0,
     );
-    // a GSP-RM without the buffer gets no poll requests (nothing would be written for them); the buffer stays
+    // a GSP-RM without the buffer gets no poll request (nothing would be written for it); the buffer stays
     // reserved and the next boot links it again (rusd_linked stays false)
     if !g.rusd_linked {
         return;
     }
-    // through `g`, which this path already holds: a lookup (`rusd_send`) would make a second `&mut` to it. GSP-RM
-    // 580 is told the interval once, in this first request (`_gpushareddataInitPollingFrequency`)
-    let mut first = true;
-    let _ = node.classes.rusd.link(gpu, |_, req| {
-        let with_interval = core::mem::take(&mut first);
-        rusd_send_on(g, req, with_interval)
-    });
-    rusd_refresh_gpu(node, gpu);
-}
-
-/// The SET_DATA_POLL RPC of `rmapi::rusd` (`_gpushareddataSendDataPollRpc`) on GSP-RM's internal subdevice.
-fn rusd_send(gpu: u32, req: rusd::PollRequest) -> nv_rs_abi::NvStatus {
-    let Some(g) = ga10x::get(gpu) else {
-        return nv_rs_abi::NvStatus(ST_INVALID_STATE);
-    };
-    rusd_send_on(g, req, false)
-}
-
-/// [`rusd_send`] on a GPU the caller already holds. Without `with_interval` the request carries `pollFrequencyMs`
-/// 0, as 580.178.04's `_gpushareddataSendDataPollRpc` sends every request after the first.
-fn rusd_send_on(
-    g: &mut Ga10xGpu,
-    req: rusd::PollRequest,
-    with_interval: bool,
-) -> nv_rs_abi::NvStatus {
-    // a GSP-RM without the buffer (INIT refused, or not linked again yet) gets no poll requests: refused, so the
-    // table's confirmed state stays as it was and the next `rusd_link` sends the objects' aggregate
-    if !g.rusd_linked {
-        return nv_rs_abi::NvStatus(ST_INVALID_STATE);
-    }
     let sent = rusd::PollRequest {
-        mask: req.mask,
-        interval_ms: if with_interval { req.interval_ms } else { 0 },
+        mask: 0,
+        interval_ms: b.default_interval_ms,
     };
     let mut p = rusd::set_data_poll_params(sent);
-    let (c, s) = (g.mem.info.client, g.mem.info.subdevice);
     let r = g.rm_control(c, s, rusd::cmd_set_data_poll(), &mut p);
     trace(
         b"RUSD SET_DATA_POLL (mask lo, mask hi, interval ms, status)\0",
@@ -12420,134 +12299,6 @@ fn rusd_send_on(
         sent.interval_ms,
         err(r),
     );
-    match r {
-        Ok(st) => nv_rs_abi::NvStatus(st),
-        // the transport failed: GSP-RM may have applied the request without our seeing its answer
-        Err(_) => rusd::UNCONFIRMED,
-    }
-}
-
-/// The poll update of `0xde` objects freed since the last call (their destructors' `_handlePollMaskHelper`).
-pub(crate) fn rusd_reconcile(node: &mut Node) {
-    if node.classes.rusd.needs_reconcile() {
-        node.classes.rusd.reconcile(rusd_send);
-    }
-}
-
-/// `0xde0001` / `0xde0002` on a `0xde` object that maps a GPU's buffer, with the size and rights checks of every
-/// control (`validate`); `None` for any other object (nvdriver's server answers).
-fn rusd_control(
-    node: &mut Node,
-    owner: u64,
-    client: u32,
-    object: u32,
-    cmd: u32,
-    params: &mut [u8],
-) -> Option<u32> {
-    let gpu = node.classes.rusd.object_gpu(client, object)?;
-    if find_root(gpu, client).is_none_or(|r| r.owner != owner) {
-        return None;
-    }
-    if let Err(st) = validate(cmd, params.len(), owner == KERNEL_MODESET_OWNER, false) {
-        return Some(st);
-    }
-    let st = if cmd == rusd::CMD_REQUEST_DATA_POLL {
-        node.classes
-            .rusd
-            .request_data_poll(client, object, rd64(params, 0), rusd_send)
-    } else {
-        node.classes
-            .rusd
-            .request_poll_interval(client, object, rd(params, 0), rusd_send)
-    };
-    trace(
-        b"RUSD control (object, command, argument, status)\0",
-        object,
-        cmd,
-        rd(params, 0),
-        st.0,
-    );
-    rusd_refresh_gpu(node, gpu);
-    Some(st.0)
-}
-
-/// The shadow buffer of `gpu`, if any, brought up to date with what GSP-RM 580 wrote (`rusd::refresh_shadow`).
-fn rusd_refresh_gpu(node: &mut Node, gpu: u32) {
-    let Some(b) = node.classes.rusd.buffer(gpu).filter(|b| b.shadow) else {
-        return;
-    };
-    let base = unsafe { nv_rs_rmapi_os_kernel_address(b.pages) } as usize;
-    if base == 0 {
-        return;
-    }
-    let mut io = ShadowPages(base);
-    let n = rusd::refresh_shadow(&mut io);
-    if n != 0 {
-        // what the power and thermal readers see: the shadow's avgPowerUsage, instPowerUsage, powerPolicyStatus and
-        // temperatures[GPU] timestamps after the copy
-        let ts = |offset| rusd::ShadowIo::load(&io, offset) as u32;
-        trace(
-            b"RUSD shadow refresh (gpu, blocks copied, gpu temp ts lo, power policy ts lo)\0",
-            gpu,
-            n,
-            ts(2312),
-            ts(2520),
-        );
-        trace(
-            b"RUSD shadow refresh (gpu, avg power ts lo, inst power ts lo)\0",
-            gpu,
-            ts(2472),
-            ts(2496),
-            0,
-        );
-    }
-}
-
-/// The shortest poll interval (ms) of the shadows some `0xde` object maps; 0 for none.
-fn rusd_shadow_interval(node: &Node) -> u32 {
-    node.classes
-        .rusd
-        .mapped_shadows()
-        .map(|b| b.interval_ms.max(1))
-        .min()
-        .unwrap_or(0)
-}
-
-/// [`rusd_refresh_gpu`] for every shadow some `0xde` object maps; returns when to call it again (ms), 0 when no
-/// shadow is mapped. The caller holds the RM API node's lock.
-pub(crate) fn rusd_refresh(node: &mut Node) -> u32 {
-    let mut i = 0;
-    loop {
-        let Some(b) = node.classes.rusd.mapped_shadows().nth(i) else {
-            break;
-        };
-        rusd_refresh_gpu(node, b.gpu);
-        i += 1;
-    }
-    rusd_shadow_interval(node)
-}
-
-/// A shadow buffer's kernel mapping (`rusd::SHADOW_PAGES` pages of one coherent DMA range, `alloc_shared_data`).
-struct ShadowPages(usize);
-
-const SHADOW_BYTES: usize = rusd::SHADOW_PAGES as usize * 0x1000;
-
-impl rusd::ShadowIo for ShadowPages {
-    fn load(&self, offset: usize) -> u64 {
-        if offset > SHADOW_BYTES - 8 || offset % 8 != 0 {
-            return 0;
-        }
-        // SAFETY: an aligned word of the buffer's kernel mapping, which lives while the buffer is in the table (the
-        // caller holds the RM API node's lock); GSP-RM writes the source concurrently, hence volatile
-        unsafe { core::ptr::read_volatile((self.0 + offset) as *const u64) }
-    }
-    fn store(&mut self, offset: usize, value: u64) {
-        if offset > SHADOW_BYTES - 8 || offset % 8 != 0 {
-            return;
-        }
-        // SAFETY: as for `load`; userspace reads the shadow concurrently, hence volatile
-        unsafe { core::ptr::write_volatile((self.0 + offset) as *mut u64, value) }
-    }
 }
 
 /// Turns a `rm_control_with_copyback` result into an RM status only when a `status == 0`
