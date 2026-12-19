@@ -51,7 +51,7 @@ pub fn tables() -> Tables {
 
 /// The resource descriptor of an external class.
 pub fn resource(class: u32) -> Option<&'static ResourceDescriptor> {
-    tables().resources.iter().find(|r| r.class == class)
+    resources::lookup(class)
 }
 
 /// `NV2080_CTRL_GR_INFO_MAX_SIZE` (= `NV0080_CTRL_GR_INFO_MAX_SIZE`): the longest GR_GET_INFO list the

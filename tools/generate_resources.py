@@ -73,14 +73,29 @@ def main(argv=None) -> None:
             + ', parents:&[' + ','.join(r['parent_internal_classes'])
             + '], class_info_symbol:"' + r['class_info']['symbol'] + '"},'
         )
+    # Stable sort: equal classes keep table order, so the first index hit is the first table hit.
+    order = sorted(range(len(rows)), key=lambda i: int(rows[i]['external_class'], 16))
     out += [
         '];',
-        "pub fn lookup(class: u32) -> Option<&'static ResourceDescriptor> { RESOURCES.iter().find(|r|r.class==class) }",
+        '/// `RESOURCES` positions in ascending class order (equal classes keep table order), so `lookup` can',
+        '/// binary-search without reordering the recorded table.',
+        'pub static RESOURCE_INDEX: [u16; 279] = [' + ','.join(str(i) for i in order) + '];',
+        '/// The first `RESOURCES` entry whose class is `class`.',
+        "pub fn lookup(class: u32) -> Option<&'static ResourceDescriptor> { let at=|i: &u16| &RESOURCES[usize::from(*i)]; let first=RESOURCE_INDEX.partition_point(|i| at(i).class<class); RESOURCE_INDEX.get(first).map(at).filter(|r| r.class==class) }",
         '/// Implicit allocation size, including the recovered optional-pointer policy.',
         'pub fn parameter_size(class: u32, pointer_nonnull: bool) -> Result<u32,NvStatus> { let desc=lookup(class).ok_or(NvStatus::INVALID_CLASS)?; if desc.required && !pointer_nonnull {return Err(NvStatus::INVALID_ARGUMENT);} Ok(if desc.required || pointer_nonnull {desc.parameter_size} else {0}) }',
         '#[cfg(test)] mod tests {use super::*;',
         '#[test] fn known_legacy_sizes_and_null_policy() {assert_eq!(parameter_size(0xc3b5,true),Ok(8));assert_eq!(parameter_size(0xc3c0,true),Ok(16));assert_eq!(parameter_size(0xc3c0,false),Ok(0));assert_eq!(parameter_size(0xc36f,true),Ok(368));assert_eq!(parameter_size(0xc36f,false),Err(NvStatus::INVALID_ARGUMENT));assert_eq!(parameter_size(0xffffffff,true),Err(NvStatus::INVALID_CLASS));}',
         '#[test] fn all_classes_unique() {for(i,a)in RESOURCES.iter().enumerate(){for b in &RESOURCES[i+1..]{assert_ne!(a.class,b.class);}}}',
+        '/// The generated table is the only class source: every descriptor must be found',
+        '/// by `lookup`, every non-null request must return its parameter size, and the',
+        '/// null policy must follow `required`.',
+        '#[test] fn all_classes_lookup_and_parameter_policy() {for desc in RESOURCES.iter(){assert_eq!(lookup(desc.class),Some(desc),"class {:#x}",desc.class);assert_eq!(parameter_size(desc.class,true),Ok(desc.parameter_size),"class {:#x}",desc.class);let null=parameter_size(desc.class,false);if desc.required{assert_eq!(null,Err(NvStatus::INVALID_ARGUMENT),"class {:#x}",desc.class);}else{assert_eq!(null,Ok(0),"class {:#x}",desc.class);}}assert!(lookup(0xffff_fffe).is_none());}',
+        '/// `lookup` binary-searches `RESOURCE_INDEX`: it must visit every entry once, in ascending class order with',
+        '/// ties in table order.',
+        '#[test] fn index_is_a_class_sorted_permutation() {let mut seen=[false;279];for &i in RESOURCE_INDEX.iter(){assert!(!seen[usize::from(i)],"index {i} repeated");seen[usize::from(i)]=true;}for w in RESOURCE_INDEX.windows(2){let(a,b)=(&RESOURCES[usize::from(w[0])],&RESOURCES[usize::from(w[1])]);assert!(a.class<b.class||(a.class==b.class&&w[0]<w[1]),"index not sorted at {:#x}",b.class);}}',
+        '/// `lookup` returns the same entry as the first-match linear scan, for every class, its neighbours and misses.',
+        '#[test] fn lookup_matches_linear_scan() {let linear=|c: u32| RESOURCES.iter().find(|r| r.class==c);let check=|c: u32| match(lookup(c),linear(c)){(Some(a),Some(b))=>assert!(core::ptr::eq(a,b),"class {c:#x}"),(None,None)=>{},(a,b)=>panic!("class {c:#x}: {a:?} vs {b:?}")};for desc in RESOURCES.iter(){check(desc.class);check(desc.class.wrapping_sub(1));check(desc.class.wrapping_add(1));}for c in [0,1,0xffff_fffe,u32::MAX]{check(c);}}',
         '}',
     ]
     target = ROOT / 'src/nvidia/src/resources.rs'

@@ -3644,8 +3644,32 @@ pub static RESOURCES: [ResourceDescriptor; 279] = [
         class_info_symbol: "_nv002895rm",
     },
 ];
+/// `RESOURCES` positions in ascending class order (equal classes keep table order), so `lookup` can
+/// binary-search without reordering the recorded table.
+pub static RESOURCE_INDEX: [u16; 279] = [
+    0, 1, 267, 87, 268, 4, 6, 49, 44, 45, 2, 46, 10, 50, 52, 53, 130, 56, 270, 269, 184, 271, 11,
+    59, 60, 61, 36, 238, 132, 37, 58, 57, 47, 54, 8, 92, 93, 63, 5, 62, 65, 64, 66, 68, 51, 276,
+    277, 38, 39, 40, 90, 14, 88, 9, 74, 182, 48, 12, 13, 18, 89, 3, 131, 252, 35, 22, 180, 181,
+    179, 91, 15, 7, 55, 274, 75, 76, 77, 78, 43, 20, 67, 133, 134, 142, 143, 117, 99, 144, 118,
+    100, 145, 236, 119, 146, 120, 147, 41, 23, 19, 71, 72, 21, 73, 195, 69, 70, 79, 80, 253, 24,
+    108, 25, 254, 196, 185, 255, 256, 257, 16, 42, 17, 231, 197, 85, 198, 210, 216, 26, 183, 258,
+    186, 225, 259, 82, 81, 260, 199, 187, 227, 261, 200, 228, 86, 94, 110, 109, 27, 121, 101, 129,
+    151, 135, 148, 149, 150, 262, 201, 188, 229, 263, 84, 83, 95, 28, 202, 230, 211, 96, 29, 122,
+    33, 155, 34, 136, 152, 153, 154, 266, 264, 189, 265, 113, 114, 115, 116, 97, 123, 102, 161,
+    137, 156, 157, 160, 239, 203, 190, 240, 217, 98, 111, 124, 103, 162, 158, 159, 241, 204, 191,
+    232, 242, 218, 112, 30, 192, 31, 125, 104, 166, 138, 163, 164, 165, 243, 205, 193, 233, 244,
+    212, 219, 32, 126, 105, 167, 139, 168, 169, 170, 194, 272, 127, 106, 171, 140, 172, 173, 174,
+    245, 237, 246, 273, 275, 278, 128, 107, 175, 141, 176, 177, 178, 249, 247, 206, 248, 213, 220,
+    250, 207, 234, 251, 214, 221, 208, 235, 215, 222, 226, 209, 224, 223,
+];
+/// The first `RESOURCES` entry whose class is `class`.
 pub fn lookup(class: u32) -> Option<&'static ResourceDescriptor> {
-    RESOURCES.iter().find(|r| r.class == class)
+    let at = |i: &u16| &RESOURCES[usize::from(*i)];
+    let first = RESOURCE_INDEX.partition_point(|i| at(i).class < class);
+    RESOURCE_INDEX
+        .get(first)
+        .map(at)
+        .filter(|r| r.class == class)
 }
 /// Implicit allocation size, including the recovered optional-pointer policy.
 pub fn parameter_size(class: u32, pointer_nonnull: bool) -> Result<u32, NvStatus> {
@@ -3711,5 +3735,41 @@ mod tests {
             }
         }
         assert!(lookup(0xffff_fffe).is_none());
+    }
+    /// `lookup` binary-searches `RESOURCE_INDEX`: it must visit every entry once, in ascending class order with
+    /// ties in table order.
+    #[test]
+    fn index_is_a_class_sorted_permutation() {
+        let mut seen = [false; 279];
+        for &i in RESOURCE_INDEX.iter() {
+            assert!(!seen[usize::from(i)], "index {i} repeated");
+            seen[usize::from(i)] = true;
+        }
+        for w in RESOURCE_INDEX.windows(2) {
+            let (a, b) = (&RESOURCES[usize::from(w[0])], &RESOURCES[usize::from(w[1])]);
+            assert!(
+                a.class < b.class || (a.class == b.class && w[0] < w[1]),
+                "index not sorted at {:#x}",
+                b.class
+            );
+        }
+    }
+    /// `lookup` returns the same entry as the first-match linear scan, for every class, its neighbours and misses.
+    #[test]
+    fn lookup_matches_linear_scan() {
+        let linear = |c: u32| RESOURCES.iter().find(|r| r.class == c);
+        let check = |c: u32| match (lookup(c), linear(c)) {
+            (Some(a), Some(b)) => assert!(core::ptr::eq(a, b), "class {c:#x}"),
+            (None, None) => {}
+            (a, b) => panic!("class {c:#x}: {a:?} vs {b:?}"),
+        };
+        for desc in RESOURCES.iter() {
+            check(desc.class);
+            check(desc.class.wrapping_sub(1));
+            check(desc.class.wrapping_add(1));
+        }
+        for c in [0, 1, 0xffff_fffe, u32::MAX] {
+            check(c);
+        }
     }
 }
