@@ -6,7 +6,6 @@ detect and ELD stayed at 0 throughout the run.
 
 Master now records valid HDMI ELD and successful ALSA playback on an RTX 4060 (AD107) in a VFIO
 guest. PR #1663 (`ed1243e4`) wires HDMI/DP audio ELD and stream mute via NV0073 RM controls.
-See the [RTX 4060 field report](FIELD-REPORT-rtx-4060-ad107-desktop-video.md) from PR #1667.
 
 ## How the pieces fit
 
