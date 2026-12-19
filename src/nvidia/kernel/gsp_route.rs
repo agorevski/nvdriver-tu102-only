@@ -305,41 +305,22 @@ const RMCTRL_INTERNAL: u32 = 0x80;
 /// Synthetic owner token used by kernel-mode RMAPI callers (`nvidia_rs_modeset.ko`).
 pub(crate) use nv_rs_core::rmapi::server::KERNEL_MODESET_OWNER;
 
-/// Multi-generation GSP-RM channel (GPFIFO) classes (Turing through Blackwell).
+/// TU102 GSP-RM channel (GPFIFO) class (`TURING_CHANNEL_GPFIFO_A`).
 #[inline]
 fn is_gsp_channel_class(class: u32) -> bool {
-    matches!(class, 0xc46f | 0xc56f | 0xc86f | 0xc96f | 0xca6f)
+    class == 0xc46f
 }
 
-/// Multi-generation GSP-RM GR compute / 3D / 2D / I2M classes (Turing through Blackwell).
+/// TU102 GSP-RM GR compute / 3D / 2D / I2M classes.
 #[inline]
 fn is_gsp_gr_class(class: u32) -> bool {
-    matches!(
-        class,
-        0x902d
-            | 0xa140
-            | 0xcd40
-            | 0xc5c0
-            | 0xc6c0
-            | 0xc7c0
-            | 0xc9c0
-            | 0xcbc0
-            | 0xcdc0
-            | 0xcec0
-            | 0xc597
-            | 0xc697
-            | 0xc797
-            | 0xc997
-            | 0xcb97
-            | 0xcd97
-            | 0xce97
-    )
+    matches!(class, 0x902d | 0xa140 | 0xc5c0 | 0xc597)
 }
 
-/// Multi-generation GSP-RM copy engine classes (Turing through Blackwell).
+/// TU102 GSP-RM copy engine class (`TURING_DMA_COPY_A`).
 #[inline]
 fn is_gsp_copy_class(class: u32) -> bool {
-    matches!(class, 0xc5b5 | 0xc6b5 | 0xc7b5 | 0xc8b5 | 0xc9b5 | 0xcab5)
+    class == 0xc5b5
 }
 
 /// Desktop 2D / inline-to-memory / DispSw graphics channel subchannel classes.
@@ -12689,20 +12670,20 @@ mod tests {
         purge_route_caches_gpu(0xc00);
 
         // Descendant engine cache: keyed by (gpu, class, parent_engine, alloc_key), ignores 0x9072.
-        let k_empty = descendant_alloc_key(0xc7b5, &[]);
+        let k_empty = descendant_alloc_key(0xc5b5, &[]);
         let mut v1 = [0u8; 8];
         wr(&mut v1, 0, 1);
         wr(&mut v1, 4, 11);
-        let k_ce2 = descendant_alloc_key(0xc7b5, &v1);
+        let k_ce2 = descendant_alloc_key(0xc5b5, &v1);
         assert_ne!(k_empty, k_ce2);
-        assert_eq!(descendant_alloc_key(0xc9c0, &v1), 0);
+        assert_eq!(descendant_alloc_key(0xc5c0, &v1), 0);
 
-        descendant_engine_cache_put(0xb00, 0xc7b5, 1, k_empty, 11);
-        descendant_engine_cache_put(0xb00, 0xc7b5, 1, k_ce2, 12);
+        descendant_engine_cache_put(0xb00, 0xc5b5, 1, k_empty, 11);
+        descendant_engine_cache_put(0xb00, 0xc5b5, 1, k_ce2, 12);
         descendant_engine_cache_put(0xb00, 0x9072, 1, 0, 99);
-        assert_eq!(descendant_engine_cache_get(0xb00, 0xc7b5, 1, k_empty), 11);
-        assert_eq!(descendant_engine_cache_get(0xb00, 0xc7b5, 1, k_ce2), 12);
-        assert_eq!(descendant_engine_cache_get(0xc00, 0xc7b5, 1, k_empty), 0);
+        assert_eq!(descendant_engine_cache_get(0xb00, 0xc5b5, 1, k_empty), 11);
+        assert_eq!(descendant_engine_cache_get(0xb00, 0xc5b5, 1, k_ce2), 12);
+        assert_eq!(descendant_engine_cache_get(0xc00, 0xc5b5, 1, k_empty), 0);
         assert_eq!(descendant_engine_cache_get(0xb00, 0x9072, 1, 0), 0);
 
         // Skyline cache (688 B): per-GPU and exact length match.
@@ -12719,7 +12700,7 @@ mod tests {
         assert!(!skyline_cache_get(0xc00, &mut sky_out));
 
         purge_route_caches_gpu(0xb00);
-        assert_eq!(descendant_engine_cache_get(0xb00, 0xc7b5, 1, k_empty), 0);
+        assert_eq!(descendant_engine_cache_get(0xb00, 0xc5b5, 1, k_empty), 0);
         assert!(!skyline_cache_get(0xb00, &mut sky_out));
     }
 
@@ -13202,7 +13183,7 @@ mod tests {
         let gpu = 0x0007_0003u32;
         let client = 0xc1e0_0003u32;
         let parent = 0xa06c_0003u32;
-        let handle = 0xc56f_0003u32;
+        let handle = 0xc46f_0003u32;
 
         // Fill the mirror table so `record()` hits `add() == false` and must roll back.
         let mut filled = Vec::new();
@@ -13237,13 +13218,13 @@ mod tests {
                             client,
                             parent,
                             object: handle,
-                            class: 0xc56f,
+                            class: 0xc46f,
                             ..EMPTY
                         },
                     );
                     let mut user = [0u8; 0x170];
                     let retry_st = objs::channel_alloc(
-                        g, client, parent, handle, 0xc56f, &mut user, 0x10_0000, 0, 0, 0, 0, false,
+                        g, client, parent, handle, 0xc46f, &mut user, 0x10_0000, 0, 0, 0, 0, false,
                         0, 0, 0, 0,
                     );
                     let chan_records = g.objs.test_count_chan(client, handle);
@@ -13441,7 +13422,7 @@ mod tests {
         let client = 0xc1e0_0006u32;
         let tsg = 0xa06c_0006u32;
         let share = 0x9067_0006u32;
-        let chan = 0xc56f_0006u32;
+        let chan = 0xc46f_0006u32;
 
         // Seed parent TSG mirror and fill every remaining mirror slot.
         assert!(add(Mirror {
@@ -13476,7 +13457,7 @@ mod tests {
                     let share_res =
                         post_alloc(&mut node, client, tsg, share, 0x9067, &mut share_params, 1);
                     let chan_res =
-                        post_alloc(&mut node, client, tsg, chan, 0xc56f, &mut chan_params, 1);
+                        post_alloc(&mut node, client, tsg, chan, 0xc46f, &mut chan_params, 1);
                     let g = ga10x::get(gpu).unwrap();
                     (
                         share_res,
@@ -16366,7 +16347,7 @@ mod tests {
                     client,
                     parent: client,
                     object: channel,
-                    class: 0xc56f,
+                    class: 0xc46f,
                     ..EMPTY
                 }));
                 objs::seed_test_channel(g, client, channel, 0x3000_0001, ctxdma);

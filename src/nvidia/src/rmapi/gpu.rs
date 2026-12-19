@@ -7438,11 +7438,7 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
     pub fn is_channel(&self, client: u32, handle: u32) -> bool {
         self.find(client, handle).is_some_and(|e| {
             e.kind == Kind::Channel
-                || (e.kind == Kind::BinaryApi
-                    && matches!(
-                        e.instance,
-                        0xc36f | 0xc46f | 0xc56f | 0xc76f | 0xc86f | 0xc96f | 0xca6f | 0xcb6f
-                    ))
+                || (e.kind == Kind::BinaryApi && matches!(e.instance, 0xc36f | 0xc46f))
         })
     }
     /// Inserts a lightweight `Kind::BinaryApi` mirror entry for an object already
@@ -10852,34 +10848,12 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 // class flags have already refused a caller without administrator rights
                 | 0x2082
                 | 0xa140
-                | 0xcd40
                 | 0xc46f
-                | 0xc56f
-                | 0xc86f
-                | 0xc96f
-                | 0xca6f
                 | 0xc5c0
-                | 0xc6c0
-                | 0xc7c0
-                | 0xc9c0
-                | 0xcbc0
-                | 0xcdc0
-                | 0xcec0
                 | 0xc597
-                | 0xc697
-                | 0xc797
-                | 0xc997
-                | 0xcb97
-                | 0xcd97
-                | 0xce97
                 | 0x9096
                 | 0xa040
                 | 0xc5b5
-                | 0xc6b5
-                | 0xc7b5
-                | 0xc8b5
-                | 0xc9b5
-                | 0xcab5
                 // Turing–Blackwell NVDEC / NVENC / NVJPG / OFA media engine classes
                 | 0xb8b0
                 | 0xc4b0

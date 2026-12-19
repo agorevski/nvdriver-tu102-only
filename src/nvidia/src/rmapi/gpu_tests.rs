@@ -5071,7 +5071,7 @@ fn vulkan_rm_escapes_controls_and_usermode_bar0_parity() {
         status::OK.0
     );
     assert_eq!(
-        alloc_obj(&mut node, c, cl, tsg_h, ch_h, 0xc56f, &[0u8; 64]),
+        alloc_obj(&mut node, c, cl, tsg_h, ch_h, 0xc46f, &[0u8; 64]),
         status::OK.0
     );
 
@@ -11429,15 +11429,15 @@ mod pr10_tests {
             Backing::Virtual { pte_kind: 0, .. }
         ));
 
-        // KEPLER_CHANNEL_GROUP_A, AMPERE_CHANNEL_GPFIFO_A and AMPERE_COMPUTE_B, as CUDA allocates
+        // KEPLER_CHANNEL_GROUP_A, TURING_CHANNEL_GPFIFO_A and TURING_COMPUTE_A, as CUDA allocates
         // them (GSP-RM placeholders on a GA10x).
         let zeros = [0u8; 0x200];
         let (st, group) = alloc(&mut node, &who, dev, 0xa06c, &zeros);
         assert_eq!(st, 0, "KEPLER_CHANNEL_GROUP_A");
-        let (st, channel) = alloc(&mut node, &who, group, 0xc56f, &zeros);
-        assert_eq!(st, 0, "AMPERE_CHANNEL_GPFIFO_A");
-        let (st, compute) = alloc(&mut node, &who, channel, 0xc7c0, &zeros);
-        assert_eq!(st, 0, "AMPERE_COMPUTE_B");
+        let (st, channel) = alloc(&mut node, &who, group, 0xc46f, &zeros);
+        assert_eq!(st, 0, "TURING_CHANNEL_GPFIFO_A");
+        let (st, compute) = alloc(&mut node, &who, channel, 0xc5c0, &zeros);
+        assert_eq!(st, 0, "TURING_COMPUTE_A");
 
         let map = |flags: u32, kind_override: u32, va: u64| {
             let mut top = [0u8; 0x40];
@@ -11650,13 +11650,13 @@ mod pr10_tests {
         let (st, dev) = alloc(&mut node, &who, cl, CLASS_DEVICE, &device_block(cl));
         assert_eq!(st, 0);
 
-        // Mirror GSP channel group (0xa06c) + Ampere GPFIFO channel (0xc76f).
+        // Mirror GSP channel group (0xa06c) + Ampere GPFIFO channel (0xc46f).
         assert_eq!(
             node.mirror_gsp_placeholder(&who, cl, dev, 0x6c01, 0xa06c),
             status::OK
         );
         assert_eq!(
-            node.mirror_gsp_placeholder(&who, cl, 0x6c01, 0x6f01, 0xc76f),
+            node.mirror_gsp_placeholder(&who, cl, 0x6c01, 0x6f01, 0xc46f),
             status::OK
         );
         assert!(node.classes.is_channel(cl, 0x6f01));
