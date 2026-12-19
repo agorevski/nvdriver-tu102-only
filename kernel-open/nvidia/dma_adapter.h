@@ -36,7 +36,6 @@ void nv_rs_dma_context_leaked(struct nv_rs_dma_context *);
 int nv_rs_dma_context_abandon_pci(struct nv_rs_dma_context *);
 /* False once every quarantine token is held by a PCI context whose Falcon stop
  * was not confirmed; creating another PCI context then fails with -EBUSY. */
-bool nv_rs_dma_retention_available(void);
 unsigned int nv_rs_dma_retained_count(void);
 int nv_rs_dma_allocate(struct nv_rs_dma_context *, u64 bytes, u64 alignment,
                        struct nv_rs_dma_backing *);

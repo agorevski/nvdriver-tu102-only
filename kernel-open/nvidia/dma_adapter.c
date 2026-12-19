@@ -227,10 +227,6 @@ void nv_rs_dma_context_leaked(struct nv_rs_dma_context *ctx)
              "nvidia_rs: a DMA context was dropped open with %u allocations; its memory and its device reference are kept\n",
              nv_rs_dma_context_live(ctx));
 }
-bool nv_rs_dma_retention_available(void)
-{
-    return atomic_read(&nv_rs_dma_abandoned) < NV_RS_DMA_MAX_ABANDONED;
-}
 unsigned int nv_rs_dma_retained_count(void)
 {
     return (unsigned int)atomic_read(&nv_rs_dma_abandoned);

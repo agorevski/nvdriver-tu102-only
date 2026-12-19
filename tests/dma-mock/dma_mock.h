@@ -45,7 +45,7 @@ static inline int nv_rs_pci_dma_acquire(struct nv_rs_pci *p,unsigned bits){if(bi
 static inline void nv_rs_pci_dma_release(struct nv_rs_pci *p){assert(p->dma_users);p->dma_users--;}
 static int mock_quiesce_error;
 #define dev_warn_ratelimited dev_warn
-static inline int nv_rs_pci_quiesce_dma(struct nv_rs_pci *p){if(!p)return -EINVAL;if(p->removed)return -ENODEV;return mock_quiesce_error;}
+static inline int mock_pci_quiesce_dma(struct nv_rs_pci *p){if(!p)return -EINVAL;if(p->removed)return -ENODEV;return mock_quiesce_error;}
 static inline int nv_rs_pci_quiesce_retained_dma(struct nv_rs_pci *p){return p ? mock_quiesce_error : -EINVAL;}
 static unsigned mock_live_allocations,mock_alloc_calls,mock_free_calls,mock_device_barriers,mock_cpu_barriers;
 static bool mock_alloc_failure,mock_remove_during_allocate;

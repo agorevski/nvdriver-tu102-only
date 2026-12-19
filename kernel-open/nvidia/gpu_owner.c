@@ -113,23 +113,6 @@ static int provenance_hash(const u8 *data, size_t size, u8 *digest)
     return error;
 }
 
-/* The caller owns immutable CPU bytes through return; this does not read a
- * device or acquire firmware. Never publish a partial digest on failure. */
-int nv_rs_boot_input_sha256(const void *buffer, size_t bytes, u8 out[32])
-{
-    u8 digest[32];
-    int error;
-    if (!buffer || !out || !bytes || bytes > 64 * 1024 * 1024)
-        return -EINVAL;
-    if (!nv_rs_clock_store_process_context())
-        return -EWOULDBLOCK;
-    error = provenance_hash(buffer, bytes, digest);
-    if (error)
-        return error;
-    memcpy(out, digest, sizeof(digest));
-    return 0;
-}
-
 /* The caller holds the original loader handle and invokes this only after
  * successful staging. This hashes the requested container, not transformed
  * DMA contents, and does not assert signature or physical qualification. */
@@ -489,23 +472,6 @@ int nv_rs_runtime_park(struct nv_rs_pci *pci)
     while ((ev = nv_rs_runtime_park_wait(pci)) > 0)
         ;
     return ev;
-}
-
-/* Non-sleeping readiness publication for native GSP-RM sessions: verifies the
- * PCI lease is not suspend-DMA-revoked under p->access and (for the dedicated
- * runtime kthread) signals runtime_ready without touching rm_api. Caller may
- * hold gsp_sessions_lock while calling this, then release it before waiting in
- * nv_rs_runtime_wait_stop(). */
-int nv_rs_runtime_publish_ready(struct nv_rs_pci *pci)
-{
-    struct nv_rs_gpu_owner *owner = find_runtime_owner(pci);
-
-    if (!owner || READ_ONCE(owner->runtime_task) != current)
-        return nv_rs_pci_call_unless_suspend_revoked(pci, NULL, NULL);
-    if (!owner->runtime_parked)
-        return nv_rs_pci_call_unless_suspend_revoked(
-            pci, nv_rs_runtime_publish_ready_cb, owner);
-    return 0;
 }
 
 /* Sleeps the dedicated runtime kthread until runtime_stop_req is set, without

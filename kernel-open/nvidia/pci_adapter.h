@@ -56,7 +56,6 @@ void nv_rs_pci_advance_suspend_dma_gen(struct nv_rs_pci *pci);
 /* Process-context metadata lookup only; acquires/releases the target PCI ref.
  * Inputs stay wide until validated, before PCI_DEVFN can truncate them. */
 /* Disable bus mastering, verify it in PCI config, and drain pending transactions. */
-int nv_rs_pci_quiesce_dma(struct nv_rs_pci *pci);
 int nv_rs_pci_quiesce_retained_dma(struct nv_rs_pci *pci);
 int nv_rs_pci_save_state_master_disabled(struct pci_dev *pdev);
 int nv_rs_pci_drain_removed_dma(struct nv_rs_pci *pci);
@@ -93,15 +92,9 @@ int nv_rs_pci_call_unless_suspend_revoked(struct nv_rs_pci *pci,
 /* Perform a release store `*dst = value` under p->access iff the PCI lease is
  * neither removed (-ENODEV) nor suspend-DMA-revoked (-EIO), serializing shared
  * queue write-pointer commits against suspend DMA revocation. */
-int nv_rs_pci_store_u32_release_unless_suspend_revoked(struct nv_rs_pci *pci,
-                                                       u32 *dst,
-                                                       u32 value);
 /* Publish session state under p->access only for the current live DMA generation. */
 int nv_rs_pci_store_u32_release_for_gen(struct nv_rs_pci *pci, u32 *dst,
                                        u32 value, u64 generation);
-int nv_rs_pci_bar0_read64(struct nv_rs_pci *pci, u64 offset, u64 *value);
-int nv_rs_pci_bar0_write64(struct nv_rs_pci *pci, u64 offset, u64 value);
-int nv_rs_pci_bar0_is_zero64(struct nv_rs_pci *pci, u64 offset, u32 count, bool *all_zero);
 int nv_rs_pci_bar0_fill32(struct nv_rs_pci *pci, u64 offset, u32 value, u32 count);
 int nv_rs_pci_bar0_write_vram_ptes(struct nv_rs_pci *pci, u64 offset, u64 phys_start,
                                    u64 step_bytes, u64 flags, u32 count);
@@ -116,5 +109,4 @@ void nv_rs_pci_timer_irq_unlock(struct nv_rs_pci *pci, unsigned long flags);
 unsigned long nv_rs_pci_fifo_irq_lock(struct nv_rs_pci *pci);
 void nv_rs_pci_fifo_irq_unlock(struct nv_rs_pci *pci, unsigned long flags);
 void nv_rs_pci_context_wc_flush(void);
-int nv_rs_pci_flush32(struct nv_rs_pci *pci, u64 offset, u32 *value);
 #endif

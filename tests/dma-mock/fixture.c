@@ -107,7 +107,7 @@ static void retention_limit(void)
   CHECK(c->pci==NULL&&c->pci_abandoned&&!c->retention_slot&&p->refs==1&&p->dma_users==0);
  }
  /* One earlier release plus these 159 exhausted the 160 tokens. */
- CHECK(!nv_rs_dma_retention_available());
+ CHECK(nv_rs_dma_retained_count()==NV_RS_DMA_MAX_ABANDONED);
  {
   struct nv_rs_dma_context *c=NULL;
   /* A logical replug onto a new card still respects the budget: while absent

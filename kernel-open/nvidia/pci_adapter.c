@@ -914,7 +914,7 @@ static int nv_rs_pci_quiesce_dma_locked(struct nv_rs_pci *p)
     return 0;
 }
 
-static int nv_rs_pci_quiesce_dma_context(struct nv_rs_pci *p, bool retained)
+int nv_rs_pci_quiesce_retained_dma(struct nv_rs_pci *p)
 {
     int error;
 
@@ -925,24 +925,14 @@ static int nv_rs_pci_quiesce_dma_context(struct nv_rs_pci *p, bool retained)
         error = 0;
     else if (p->removed) {
         mutex_unlock(&p->access);
-        return retained ? nv_rs_pci_drain_removed_dma(p) : -ENODEV;
+        return nv_rs_pci_drain_removed_dma(p);
     } else {
         error = nv_rs_pci_quiesce_dma_locked(p);
-        if (error && retained)
+        if (error)
             nv_rs_pci_track_retained_dma_locked(p);
     }
     mutex_unlock(&p->access);
     return error;
-}
-
-int nv_rs_pci_quiesce_dma(struct nv_rs_pci *p)
-{
-    return nv_rs_pci_quiesce_dma_context(p, false);
-}
-
-int nv_rs_pci_quiesce_retained_dma(struct nv_rs_pci *p)
-{
-    return nv_rs_pci_quiesce_dma_context(p, true);
 }
 
 int nv_rs_pci_drain_removed_dma(struct nv_rs_pci *p)
@@ -1311,74 +1301,10 @@ static int nv_rs_pci_store_u32_release_if_dma_live(struct nv_rs_pci *p, u32 *dst
     mutex_unlock(&p->access);
     return error;
 }
-int nv_rs_pci_store_u32_release_unless_suspend_revoked(struct nv_rs_pci *p,
-                                                       u32 *dst, u32 value)
-{
-    return nv_rs_pci_store_u32_release_if_dma_live(p, dst, value, NULL);
-}
 int nv_rs_pci_store_u32_release_for_gen(struct nv_rs_pci *p, u32 *dst,
                                        u32 value, u64 generation)
 {
     return nv_rs_pci_store_u32_release_if_dma_live(p, dst, value, &generation);
-}
-int nv_rs_pci_bar0_read64(struct nv_rs_pci *p, u64 offset, u64 *value)
-{
-    int error = 0;
-    if (!p || !value || (offset & 3)) return -EINVAL;
-    mutex_lock(&p->access);
-    if (nv_rs_pci_is_removed(p) || !p->bar0)
-        error = -ENODEV;
-    else if (p->length < 8 || offset > p->length - 8)
-        error = -ERANGE;
-    else {
-        char __iomem *src = (char __iomem *)p->bar0 + offset;
-        u32 lo = readl(src);
-        u32 hi = readl(src + 4);
-        *value = (u64)lo | ((u64)hi << 32);
-    }
-    mutex_unlock(&p->access);
-    return error;
-}
-int nv_rs_pci_bar0_write64(struct nv_rs_pci *p, u64 offset, u64 value)
-{
-    int error = 0;
-    if (!p || (offset & 3)) return -EINVAL;
-    mutex_lock(&p->access);
-    if (nv_rs_pci_is_removed(p) || !p->bar0)
-        error = -ENODEV;
-    else if (p->length < 8 || offset > p->length - 8)
-        error = -ERANGE;
-    else {
-        char __iomem *dst = (char __iomem *)p->bar0 + offset;
-        writel((u32)value, dst);
-        writel((u32)(value >> 32), dst + 4);
-    }
-    mutex_unlock(&p->access);
-    return error;
-}
-int nv_rs_pci_bar0_is_zero64(struct nv_rs_pci *p, u64 offset, u32 count, bool *all_zero)
-{
-    u32 i;
-    int error = 0;
-    if (!p || !all_zero || (offset & 3)) return -EINVAL;
-    *all_zero = true;
-    if (count == 0) return 0;
-    mutex_lock(&p->access);
-    if (nv_rs_pci_is_removed(p) || !p->bar0)
-        error = -ENODEV;
-    else if (offset > p->length || (u64)count * 8 > p->length - offset)
-        error = -ERANGE;
-    else {
-        char __iomem *src = (char __iomem *)p->bar0 + offset;
-        for (i = 0; i < count; i++) {
-            if (readl(src + 8 * i) != 0 || readl(src + 8 * i + 4) != 0) {
-                *all_zero = false;
-                break;
-            }
-        }
-    }
-    mutex_unlock(&p->access);
-    return error;
 }
 int nv_rs_pci_bar0_fill32(struct nv_rs_pci *p, u64 offset, u32 value, u32 count)
 {
@@ -1447,12 +1373,6 @@ int nv_rs_pci_bar0_write_sysmem_ptes(struct nv_rs_pci *p, u64 offset, const u64 
     }
     mutex_unlock(&p->access);
     return error;
-}
-/* Explicit readback for a caller-selected safe register, never unconditional
- * offset-zero reads after writes: register side effects are chip-specific. */
-int nv_rs_pci_flush32(struct nv_rs_pci *p, u64 offset, u32 *value)
-{
-    return nv_rs_pci_read32(p, offset, value);
 }
 
 /* BAR mappings remain alive under the IRQ owner's lease. Lifecycle contract:

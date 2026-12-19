@@ -41,7 +41,6 @@ bool nv_rs_runtime_engines(void);
 /* Policy only; callers still require the exact target/profile/hash admission. */
 /* Owned immutable CPU bytes, 1..64 MiB, process context only. Output is
  * unchanged on every error; success computes SHA-256, not physical acceptance. */
-int nv_rs_boot_input_sha256(const void *buffer, size_t bytes, u8 out[32]);
 bool nv_rs_unlock_ada_tensor(void);
 void nv_rs_ada_tensor_unlock_log(u32 gpu_id, u8 status, u32 plm, u32 ss0, u32 ss1);
 bool nv_rs_unlock_nvenc_sessions(void);
@@ -66,7 +65,6 @@ bool nv_rs_gpu_owner_runtime_active(struct nv_rs_gpu_owner *owner);
 void nv_rs_gpu_owner_set_aer_recovering(struct nv_rs_gpu_owner *owner, bool recovering);
 int nv_rs_runtime_park(struct nv_rs_pci *pci);
 int nv_rs_runtime_park_wait(struct nv_rs_pci *pci);
-int nv_rs_runtime_publish_ready(struct nv_rs_pci *pci);
 void nv_rs_runtime_wait_stop(struct nv_rs_pci *pci);
 u32 nv_rs_pci_gpu_id(struct nv_rs_pci *pci);
 bool nv_rs_pci_bdf(struct nv_rs_pci *pci, u16 *domain, u8 *bus, u8 *dev, u8 *func);
