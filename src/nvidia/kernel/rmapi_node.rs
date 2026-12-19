@@ -1210,6 +1210,8 @@ pub(crate) struct ExternalMemory {
     pub pte_kind: u8,
     pub device_read_only: bool,
     pub gpu_cacheable: bool,
+    /// Allocation page size of video memory (`Backing::Video::page`); 0 for system memory.
+    pub page: u64,
 }
 
 /// Cross-node lookup of a `0x3e` sysmem, `0x40` video, or `0x71` OS-descriptor memory object
@@ -1219,18 +1221,21 @@ pub(crate) unsafe fn lookup_memory(client: u32, handle: u32) -> Option<ExternalM
     use nv_rs_core::rmapi::memory::Backing;
     unsafe {
         let obj = RMAPI_NODE_PTR.as_ref()?.classes.memory.find(client, handle)?;
-        let (is_video, address, pte_kind, read_only, gpu_cacheable) = match obj.backing {
+        let (is_video, address, pte_kind, read_only, gpu_cacheable, page) = match obj.backing {
             Backing::System {
                 pages,
                 gpu_cacheable,
                 ..
-            } => (false, pages, 0, false, gpu_cacheable),
+            } => (false, pages, 0, false, gpu_cacheable, 0),
             Backing::UserPages {
                 pages, writable, ..
-            } => (false, pages, 0, !writable, false),
+            } => (false, pages, 0, !writable, false, 0),
             Backing::Video {
-                offset, pte_kind, ..
-            } => (true, offset, pte_kind, false, true),
+                offset,
+                pte_kind,
+                page,
+                ..
+            } => (true, offset, pte_kind, false, true, page),
             _ => return None,
         };
         Some(ExternalMemory {
@@ -1241,6 +1246,7 @@ pub(crate) unsafe fn lookup_memory(client: u32, handle: u32) -> Option<ExternalM
             pte_kind,
             device_read_only: obj.device_read_only || read_only,
             gpu_cacheable,
+            page,
         })
     }
 }

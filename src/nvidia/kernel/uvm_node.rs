@@ -3003,6 +3003,103 @@ static mut CURRENT_UVM_FILE: usize = 0;
 /// Global UVM parent indices, protected by `nv_rs_uvm_lock`.
 static mut PARENT_GPU_SLOTS: GpuSlots = GpuSlots::new();
 
+/// A video-memory leaf PTE of `tree` at `phys` (any page size: MMU version 2 PTEs share one layout): local video
+/// memory, or a peer's through NVLink peer `pid`, with the kinds of the tree's GPU.
+#[allow(clippy::too_many_arguments)]
+fn vram_leaf_pte(
+    tree: &SysmemPageTree,
+    phys: u64,
+    is_peer_vram: bool,
+    pid: u8,
+    prot: Protection,
+    cached: bool,
+    kind: u64,
+) -> u64 {
+    let raw = if is_peer_vram {
+        mmu_v2::make_pte_peer_4k_kind(phys, pid, prot, cached, kind)
+    } else {
+        mmu_v2::make_pte_4k_kind(phys, true, prot, cached, kind)
+    };
+    #[cfg(not(nv_rs_edu_guest))]
+    let raw = if tree.ga10x_leaf {
+        crate::gsp_route::ga10x_kind(raw)
+    } else {
+        raw
+    };
+    #[cfg(nv_rs_edu_guest)]
+    let _ = tree;
+    raw
+}
+
+/// Writes up to `count` 64 KiB PTEs for `[va, va + count * 64 KiB)` (64 KiB-aligned, inside one 2 MiB window) to
+/// `phys` into the window's 64 KiB table, made when missing (fresh memory, not the replace reservation, as
+/// [`map_external_sysmem_runs_into`] does for a window it may still have to give a 4 KiB table). Stock maps an
+/// external allocation with 64 KiB PTEs when the allocation page size, VA, length and offset all allow it
+/// ([`mmu_v2::external_mapping_page_size`]). Stops at a window holding a valid 2 MiB PTE or an unsettled split, at a
+/// chunk whose 4 KiB PTEs are in use, or without memory: returns the chunks written, the caller maps the rest with
+/// 4 KiB PTEs.
+#[allow(clippy::too_many_arguments)]
+#[inline(never)]
+fn map_vram_64k_run(
+    tree: &mut SysmemPageTree,
+    va: u64,
+    phys: u64,
+    count: usize,
+    is_peer_vram: bool,
+    pid: u8,
+    prot: Protection,
+    cached: bool,
+    kind: u64,
+) -> usize {
+    if count == 0 || !tree.active || tree.vid_lost || (va | phys) & (PAGE_64K - 1) != 0 {
+        return 0;
+    }
+    let Some((p0, i0)) = tree.pde0_alloc(va) else {
+        return 0;
+    };
+    if tree.pending_split_slot(p0, i0)
+        || tree
+            .pde0_low(p0, i0)
+            .is_none_or(|low| low & mmu_v2::PTE_VALID_TRUE != 0)
+    {
+        return 0;
+    }
+    let small_pt = tree.find_child(p0, i0);
+    let mut big_pt = tree.find_big_child(p0, i0);
+    let start_ip = usize::from(tree.indices(va).4);
+    let count = count.min((512 - start_ip) / 16);
+    let mut done = 0usize;
+    while done < count {
+        let ip = (start_ip + done * 16) as u32;
+        if small_pt.is_some_and(|sp| !tree.small_chunk_empty(sp, ip)) {
+            break;
+        }
+        let pte = vram_leaf_pte(
+            tree,
+            phys + (done as u64) * PAGE_64K,
+            is_peer_vram,
+            pid,
+            prot,
+            cached,
+            kind,
+        );
+        let big_idx = ip >> 4;
+        match big_pt {
+            Some(bp) => {
+                if !tree.write64(bp, big_idx * 8, pte) {
+                    break;
+                }
+            }
+            None => match tree.alloc_big_child_with_pte(p0, i0, big_idx, pte, false) {
+                Some(bp) => big_pt = Some(bp),
+                None => break,
+            },
+        }
+        done += 1;
+    }
+    done
+}
+
 /// Writes up to `count` contiguous 4 KiB VRAM (local or peer) PTEs within a single 2 MiB PDE0
 /// window using 64-entry DMA-batched `write64_batch` calls. Returns the exact number of 4 KiB
 /// pages published (for rollback accounting on failure).
@@ -3031,19 +3128,8 @@ fn map_vram_4k_run(
         let n = (count - done).min(64);
         for i in 0..n {
             let p = phys + ((done + i) as u64) * PAGE_4K;
-            let raw = if is_peer_vram {
-                mmu_v2::make_pte_peer_4k_kind(p, pid, prot, cached, kind)
-            } else {
-                mmu_v2::make_pte_4k_kind(p, true, prot, cached, kind)
-            };
-            #[cfg(not(nv_rs_edu_guest))]
-            let pte = if tree.ga10x_leaf {
-                crate::gsp_route::ga10x_kind(raw)
-            } else {
-                raw
-            };
-            #[cfg(nv_rs_edu_guest)]
-            let pte = raw;
+            let pte = vram_leaf_pte(tree, p, is_peer_vram, pid, prot, cached, kind);
+            // SAFETY: `i < n <= 64`, inside `buf`; the slot is written before `vals` reads it.
             unsafe { ptr::write(base_ptr.add(i), pte) };
         }
         let vals = unsafe { slice::from_raw_parts(base_ptr.cast_const(), n) };
@@ -3490,6 +3576,8 @@ impl Backend for KernelUvmBackend {
             Err(st) => return Ok(st),
         };
         let is_video = backing.is_video;
+        let use_64k =
+            mmu_v2::external_mapping_page_size(backing.page, base, length, offset) >= PAGE_64K;
         let mem_gpu_id = backing.gpu;
         let token_or_vram = backing.address;
         let obj_pte_kind = backing.pte_kind;
@@ -3643,7 +3731,33 @@ impl Backend for KernelUvmBackend {
                             }
                             let remain_pages = (seg_len - seg_off) / PAGE_4K;
                             let page_in_pt = (va & (PAGE_2M - 1)) / PAGE_4K;
-                            let n = (512 - page_in_pt).min(remain_pages) as usize;
+                            let mut n = (512 - page_in_pt).min(remain_pages) as usize;
+                            // 64 KiB PTEs where stock's page size allows them, also in a 2 MiB window whose
+                            // 2 MiB PTE a kept table refused; 4 KiB only up to the next 64 KiB boundary.
+                            if use_64k && ((va ^ phys) & (PAGE_64K - 1)) == 0 {
+                                if (va & (PAGE_64K - 1)) == 0 {
+                                    let chunks = map_vram_64k_run(
+                                        tree,
+                                        va,
+                                        phys,
+                                        n / 16,
+                                        is_peer_vram,
+                                        pid,
+                                        prot,
+                                        cached,
+                                        kind,
+                                    );
+                                    if chunks != 0 {
+                                        let bytes = (chunks as u64) * PAGE_64K;
+                                        seg_off += bytes;
+                                        mapped_bytes = mapped_bytes.saturating_add(bytes);
+                                        continue;
+                                    }
+                                    n = n.min(16);
+                                } else {
+                                    n = n.min(((PAGE_64K - (va & (PAGE_64K - 1))) / PAGE_4K) as usize);
+                                }
+                            }
                             let written = map_vram_4k_run(
                                 tree,
                                 va,
@@ -8749,6 +8863,216 @@ mod tests {
                     mmu_v2::PTE_KIND_PITCH,
                 )
             );
+        }
+    }
+
+    /// An RM client and device for the external-mapping tests, and `(handle, phys, bytes, page)` video objects in it.
+    fn external_video_objects(rm_node: &rmapi_node::TestRmapiNode, objects: &[(u32, u64, u64, u64)]) -> u32 {
+        use nv_rs_core::rmapi::memory::{Backing, Object};
+        let caller = nv_rs_core::rmapi::server::Caller {
+            owner: 1,
+            pid: std::process::id(),
+            admin: true,
+            gpu_access: u32::MAX,
+            pinned: false,
+        };
+        let mut alloc = nv_rs_core::rmapi::server::Alloc {
+            root: 0,
+            parent: 0,
+            new: 0,
+            class: 0x41,
+            flags: 0,
+        };
+        let mut noop = NoOpObjects;
+        assert_eq!(
+            unsafe {
+                (&mut *rm_node.node)
+                    .server
+                    .alloc(&caller, &mut alloc, false, &mut [], &mut noop)
+            },
+            status::OK
+        );
+        let client = alloc.new;
+        let mut device = 0x2000u32;
+        assert!(
+            unsafe {
+                (&mut *rm_node.node).server.import_resource(
+                    &caller,
+                    client,
+                    client,
+                    &mut device,
+                    0x0080,
+                    0xe0ac20,
+                    false,
+                )
+            }
+            .is_ok()
+        );
+        for &(handle, phys, bytes, page) in objects {
+            let mut h = handle;
+            assert!(
+                unsafe {
+                    (&mut *rm_node.node).server.import_resource(
+                        &caller,
+                        client,
+                        device,
+                        &mut h,
+                        nv_rs_core::rmapi::memory::CLASS_VIDEO,
+                        0xed948f,
+                        false,
+                    )
+                }
+                .is_ok()
+            );
+            unsafe {
+                (&mut *rm_node.node)
+                    .classes
+                    .memory
+                    .insert(Object {
+                        client,
+                        handle,
+                        gpu: 0,
+                        size: bytes,
+                        backing: Backing::Video {
+                            offset: phys,
+                            bytes,
+                            page,
+                            pte_kind: mmu_v2::PTE_KIND_PITCH as u8,
+                            scatter_id: 0,
+                        },
+                        p2p: 0,
+                        duped: false,
+                        device_read_only: false,
+                    })
+                    .unwrap();
+            }
+        }
+        client
+    }
+
+    #[test]
+    fn external_vram_maps_64k_ptes_where_stock_page_size_allows() {
+        let _tlb = TlbInvalidateGuard::completes();
+        let _rm_lock = rmapi_node::lock_test_rmapi_globals();
+        let rm_node = rmapi_node::test_rmapi_node();
+        let page_trees = PageTreesTestGuard::lock();
+        const H_64K: u32 = 0x3101;
+        const H_4K: u32 = 0x3102;
+        const H_2M: u32 = 0x3103;
+        // 64 KiB-aligned, not 2 MiB-aligned, physical memory: no 2 MiB PTE fits.
+        let phys_64k = 0x7_0001_0000u64;
+        let phys_4k = 0x7_1001_0000u64;
+        let phys_2m = 0x7_2000_0000u64;
+        let client = external_video_objects(
+            &rm_node,
+            &[
+                (H_64K, phys_64k, PAGE_2M, PAGE_64K),
+                (H_4K, phys_4k, PAGE_2M, PAGE_4K),
+                (H_2M, phys_2m, PAGE_2M, PAGE_2M),
+            ],
+        );
+        const TOKEN: u64 = 0x10f;
+        let base = 0x4_0000_0000u64;
+        let mut tree = SysmemPageTree::new();
+        tree.active = true;
+        tree.token = TOKEN;
+        tree.owner = 1;
+        assert_eq!(tree.alloc_page(0), Some(0));
+        page_trees.push(tree);
+        let attrs = MappingAttributes {
+            gpu_uuid: [0; 16],
+            mapping_type: 1,
+            caching_type: 0,
+            format_type: 0,
+            element_bits: 0,
+            compression_type: 0,
+        };
+        let mem = |object| RmUserObject {
+            control_fd: -1,
+            client,
+            object,
+        };
+        let pte = |phys| {
+            mmu_v2::make_pte_4k_kind(
+                phys,
+                true,
+                Protection::ReadWriteAtomic,
+                true,
+                mmu_v2::PTE_KIND_PITCH,
+            )
+        };
+        let mut backend = KernelUvmBackend::default();
+
+        // A 64 KiB-page allocation: 32 64 KiB PTEs, no 4 KiB table (stock page size 64 KiB).
+        assert_eq!(
+            backend.map_external(TOKEN, &mem(H_64K), base, PAGE_2M, 0, &attrs),
+            Ok(status::OK)
+        );
+        {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let (p0, i0) = tree.pde0_of(base).unwrap();
+            assert!(tree.find_child(p0, i0).is_none());
+            let bp = tree.find_big_child(p0, i0).unwrap();
+            for k in 0..32u32 {
+                assert_eq!(tree.read64(bp, k * 8), Some(pte(phys_64k + u64::from(k) * PAGE_64K)));
+            }
+        }
+        // Mapped at a VA 64 KiB past the window, the first 31 chunks go in 64 KiB PTEs, the 4 KiB table stays out.
+        assert_eq!(backend.unmap_external(TOKEN, base, PAGE_2M), Ok(status::OK));
+        assert_eq!(
+            backend.map_external(TOKEN, &mem(H_64K), base + PAGE_64K, PAGE_2M - PAGE_64K, 0, &attrs),
+            Ok(status::OK)
+        );
+        {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let (p0, i0) = tree.pde0_of(base).unwrap();
+            assert!(tree.find_child(p0, i0).is_none());
+            let bp = tree.find_big_child(p0, i0).unwrap();
+            assert_eq!(tree.read64(bp, 0), Some(0));
+            assert_eq!(tree.read64(bp, 8), Some(pte(phys_64k)));
+            assert_eq!(tree.read64(bp, 31 * 8), Some(pte(phys_64k + 30 * PAGE_64K)));
+        }
+        assert_eq!(
+            backend.unmap_external(TOKEN, base + PAGE_64K, PAGE_2M - PAGE_64K),
+            Ok(status::OK)
+        );
+
+        // A 4 KiB-page allocation keeps 4 KiB PTEs (stock page size 4 KiB) in the next window.
+        let base_4k = base + PAGE_2M;
+        assert_eq!(
+            backend.map_external(TOKEN, &mem(H_4K), base_4k, PAGE_2M, 0, &attrs),
+            Ok(status::OK)
+        );
+        {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let (p0, i0) = tree.pde0_of(base_4k).unwrap();
+            assert!(tree.find_big_child(p0, i0).is_none());
+            let sp = tree.find_child(p0, i0).unwrap();
+            assert_eq!(tree.read64(sp, 17 * 8), Some(pte(phys_4k + 17 * PAGE_4K)));
+        }
+        assert_eq!(backend.unmap_external(TOKEN, base_4k, PAGE_2M), Ok(status::OK));
+
+        // A 2 MiB allocation in that window, whose emptied 4 KiB table the tree keeps, cannot take its 2 MiB PTE:
+        // it goes in 64 KiB PTEs rather than 512 4 KiB ones.
+        assert_eq!(
+            backend.map_external(TOKEN, &mem(H_2M), base_4k, PAGE_2M, 0, &attrs),
+            Ok(status::OK)
+        );
+        {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let (p0, i0) = tree.pde0_of(base_4k).unwrap();
+            let sp = tree.find_child(p0, i0).unwrap();
+            assert!(tree.small_chunk_empty(sp, 0) && tree.small_chunk_empty(sp, 496));
+            let bp = tree.find_big_child(p0, i0).unwrap();
+            assert_eq!(tree.read64(bp, 0), Some(pte(phys_2m)));
+            assert_eq!(tree.read64(bp, 31 * 8), Some(pte(phys_2m + 31 * PAGE_64K)));
+        }
+        assert_eq!(backend.unmap_external(TOKEN, base_4k, PAGE_2M), Ok(status::OK));
+        {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let (p0, i0) = tree.pde0_of(base_4k).unwrap();
+            let bp = tree.find_big_child(p0, i0).unwrap();
+            assert!((0..32u32).all(|k| tree.read64(bp, k * 8) == Some(0)));
         }
     }
 

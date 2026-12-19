@@ -388,6 +388,29 @@ pub const fn external_mapping_attributes(
     Ok((prot, cached))
 }
 
+/// Stock's page size for an external mapping (580.196.07 `uvm_map_external.c:928-951`): the largest page size the
+/// Pascal-format tree supports (2 MiB, 64 KiB, 4 KiB) no larger than the lowest set bit of the allocation page size,
+/// the base VA, the length and the offset. 0 when that bit is below 4 KiB (stock's `NV_ERR_INVALID_ADDRESS`).
+#[inline]
+pub const fn external_mapping_page_size(
+    alloc_page: u64,
+    base: u64,
+    length: u64,
+    offset: u64,
+) -> u64 {
+    let alignments = alloc_page | base | length | offset;
+    let smallest = alignments.isolate_lowest_one();
+    if smallest == 0 || smallest >= PAGE_2M {
+        PAGE_2M
+    } else if smallest >= PAGE_64K {
+        PAGE_64K
+    } else if smallest >= PAGE_4K {
+        PAGE_4K
+    } else {
+        0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     extern crate std;
@@ -960,5 +983,54 @@ mod tests {
     fn rate_limited_note_prints_the_first_four_then_powers_of_two() {
         let printed: std::vec::Vec<u32> = (1..=100).filter(|&n| rate_limited_note(n)).collect();
         assert_eq!(printed, [1, 2, 3, 4, 8, 16, 32, 64]);
+    }
+
+    #[test]
+    fn external_mapping_page_size_is_the_largest_page_every_alignment_allows() {
+        let gib = 0x4000_0000u64;
+        // 2 MiB allocation at a 2 MiB VA, whole or a 2 MiB-aligned part of it.
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib, 8 * PAGE_2M, 0),
+            PAGE_2M
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib, PAGE_2M, 3 * PAGE_2M),
+            PAGE_2M
+        );
+        // A 64 KiB-page allocation, or a 2 MiB one at a VA, length or offset aligned only to 64 KiB.
+        assert_eq!(
+            external_mapping_page_size(PAGE_64K, gib, 8 * PAGE_2M, 0),
+            PAGE_64K
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib + PAGE_64K, PAGE_2M, 0),
+            PAGE_64K
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib, PAGE_2M + PAGE_64K, 0),
+            PAGE_64K
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib, PAGE_2M, 3 * PAGE_64K),
+            PAGE_64K
+        );
+        // 128 KiB alignment still selects 64 KiB, 32 KiB selects 4 KiB.
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib + 2 * PAGE_64K, PAGE_2M, 0),
+            PAGE_64K
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_64K, gib, 0x8000, 0),
+            PAGE_4K
+        );
+        assert_eq!(
+            external_mapping_page_size(PAGE_4K, gib, PAGE_2M, 0),
+            PAGE_4K
+        );
+        // Below 4 KiB: no page size (stock refuses the mapping).
+        assert_eq!(
+            external_mapping_page_size(PAGE_2M, gib + 0x800, PAGE_2M, 0),
+            0
+        );
     }
 }
