@@ -9,6 +9,20 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - **Not tested on silicon:** display, graphics, peer access/NVLink, four-way CUDA.
 - **Hardware work** runs only in disposable VFIO guests (`tools/vm/run_vfio_guest.py`), under the safety rules in `AGENTS.md` §2.
 
+## Inference perf sweep, Qwen4-35B-A3B on TU102 (2026-12-19 UTC)
+
+- **Where the driver sits:** steady-state llama.cpp makes almost no ioctls (a whole profiled run: ~1.5k ioctls, mostly setup; libcuda spin-waits with `sched_yield`); launches go through the usermode pushbuffer and doorbell. Driver-side levers are clocks/P-state, GPU page tables, CPU mapping types and the NVLink peer path.
+- **Host baseline `[hardware]`** (GPUs 2/3, `tools/llama_turing_2gpu_bench.py`, 3 rounds, 32k prompt, srcversion `7E299C5C…`): layer prefill 3873.83 / decode 79.50 tok/s; tensor 3220.96 / 79.15. Under load: P2, memory 6500 MHz, 84–87 °C with SW thermal slowdown (0x20); GPU2 fan reads 120% (NVML intended speed, may exceed 100%), GPU3 ~69%.
+- **VFIO guest A/B `[hardware]`** (pair 19/1a, `llama-bench -ngl 99 -fa 1 -b 4096 -ub 2048 -p 8192 -n 256 -r 3`, `tu102_nvlink=1`), tok/s pp / tg:
+  - main: 2959 ±101 / 87.68 ±0.24 (P2, 6500 MHz).
+  - main + `disable_cuda_p2=1`: 2892 ±33 / **90.23 ±0.52** (P0, 7000 MHz): decode +2.9%, prefill within noise.
+  - `perf/gmmu-pagesize` (64 KiB PTE parity) + `disable_cuda_p2=1`: 2905 / 90.41, neutral.
+  - `perf/nvlink-peer` (peer PTE kind/cache parity) layer 2849 / 90.38, tensor 2608 / 89.92 vs main 2847 / 90.96, 2601 / 89.93: neutral, no peer faults.
+  - `unlock_tensor_fp32_acc=1`: PLM-locked (status 3) on both cards, no change. `gpc_clk_offset_mhz=150`: 2811 / 90.49, no gain (power-capped). Single GPU (`-sm none`): 2765 / 84.16, slower than layer split.
+- Offline-only audits with no change needed: CPU cache types for pushbuffer/USERD/doorbell/pinned memory match stock; fan/thermal policy is GSP-RM's own (`perf/thermal-fan` only stops reporting GV100 thermal limits when GSP refuses a query).
+- **Host reload blocked:** after unbinding all four GPUs, `rmmod nvidia_rs_drm` failed with refcnt 1 (card3 crtc kthreads alive, no DRM clients, no dma-bufs, fbcon not bound): a module self-reference in `nvidia_rs_drm` (fence/export `try_module_get` paths) leaked. GPUs were rebound to the loaded module; a different host build needs a reboot. Not root-caused.
+- Host state at end: all four GPUs on the loaded `7E299C5C…` stack, both pairs NV2, taint 12288, no D-state threads.
+
 ## TU102 NVLink: CE PCE→LCE remap after UPDATE_CURRENT_CONFIG (2026-12-19 UTC, offline only)
 
 - REA `[A]`/`[E]` on stock 580.178.04 `nv-kernel.o_binary` (objdump with relocations, Unicorn of the KernelCE HAL binder `_nv005904rm`, chip `0x25`, GSP client):
