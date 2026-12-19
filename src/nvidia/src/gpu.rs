@@ -60,7 +60,6 @@ pub mod fb_heap_gmc;
 pub mod fsp;
 pub mod ga10x_gsp;
 pub mod gddr5x_timings;
-pub mod gp100_inforom;
 pub mod gr_global_buffers;
 pub mod gr_golden;
 pub mod gsp_boot;
@@ -142,8 +141,6 @@ pub mod timeout;
 pub mod timer;
 pub mod uvm_push;
 pub mod vbios_devinit;
-pub mod vbios_voltage_map;
-pub mod vbios_voltage_map_eval;
 pub mod vrr_gsync;
 
 /// Exact original _nv006055 runtime-to-HAL selector. Callers must select the

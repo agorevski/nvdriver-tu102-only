@@ -1,6 +1,6 @@
 //! InfoROM object parsers (`_nv036917rm`, `_nv037381rm`, `_nv013828rm` and their
-//! object-specific callees) shared by the InfoROM readers (`inforom_spi`,
-//! `gp100_inforom`) and the RM controls that report InfoROM contents.
+//! object-specific callees) shared by the InfoROM reader (`inforom_spi`) and the RM
+//! controls that report InfoROM contents.
 use nv_rs_abi::NvStatus;
 
 // ---------------------------------------------------------------------------
