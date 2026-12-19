@@ -47,11 +47,11 @@
       264
     ],
     [
-      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
       264
     ],
     [
-      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
       264
     ],
     [
@@ -63,8 +63,8 @@
       232
     ],
     [
-      "<nv_rs_codegen_audit::bar2_tables::LinuxArena>::prepare",
-      216
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::close_after_quiescence",
+      200
     ],
     [
       "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
@@ -75,11 +75,11 @@
       200
     ],
     [
-      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::close_after_quiescence",
-      200
+      "nv_rs_core::fifo::timeslice::scan_usage::<fn(nv_rs_core::fifo::timeslice::Diagnostic)>",
+      184
     ],
     [
-      "nv_rs_core::fifo::timeslice::scan_usage::<fn(nv_rs_core::fifo::timeslice::Diagnostic)>",
+      "nv_rs_codegen_audit::ga10x_kchan::build_inner",
       184
     ],
     [
@@ -91,7 +91,7 @@
       184
     ]
   ],
-  "object_sha256": "28d9c1eb97dc447af7f07a04d237e9698ca1f15e9ea6cd57f1c5da976c93e508",
+  "object_sha256": "a9d8fbc55d4ce9e8eb67f5e3522571dc6d132a220f3a3789559faf0bbb18764e",
   "undefined_symbols": [
     "                 U NV_RS_AUDIT_CONSTANTS",
     "                 U NV_RS_AUDIT_PUSHBUFFER",
@@ -305,7 +305,6 @@
     "                 U nv_rs_rmapi_tgid_alive",
     "                 U nv_rs_runtime_engines",
     "                 U nv_rs_runtime_park",
-    "                 U nv_rs_rusd_schedule",
     "                 U nv_rs_software_manager_lock",
     "                 U nv_rs_software_manager_unlock",
     "                 U nv_rs_thread_cpu_id_limit",
