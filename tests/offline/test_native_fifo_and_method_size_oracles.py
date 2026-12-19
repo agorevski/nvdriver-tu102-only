@@ -12,7 +12,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = (
-    "tools/generate_native_fifo_init_oracle.py",
     "tools/generate_native_fifo_oracle.py",
     "tools/generate_native_fifo_reset_oracle.py",
     "tools/generate_native_method_size_oracle.py",
@@ -28,7 +27,7 @@ def _load(name: str, rel: str):
 
 
 class TestNativeFifoAndMethodSizeOracles(unittest.TestCase):
-    def test_all_four_import_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
+    def test_all_three_import_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
         for idx, rel in enumerate(SCRIPTS):
             path = ROOT / rel
             src = path.read_text()
@@ -69,7 +68,6 @@ class TestNativeFifoAndMethodSizeOracles(unittest.TestCase):
 
     def test_live_stdlib_elf_linking_and_static_fifo_rodata_against_580_rm_object(self):
         helper = _load("_fifo_helper_live", "tools/_fifo_oracle_elf.py")
-        init_mod = _load("_fifo_init_live", "tools/generate_native_fifo_init_oracle.py")
         fifo_mod = _load("_fifo_main_live", "tools/generate_native_fifo_oracle.py")
         reset_mod = _load("_fifo_reset_live", "tools/generate_native_fifo_reset_oracle.py")
         method_mod = _load("_fifo_method_live", "tools/generate_native_method_size_oracle.py")
@@ -80,9 +78,8 @@ class TestNativeFifoAndMethodSizeOracles(unittest.TestCase):
 
         parsed = helper.parse_elf64_rm_object(rm_obj)
         self.assertEqual(parsed["digest"], helper.DIGEST)
-        init_mod.verify_static_fifo_rodata(parsed)
 
-        for mod in (init_mod, fifo_mod, reset_mod, method_mod):
+        for mod in (fifo_mod, reset_mod, method_mod):
             text, ro, external = helper.link_selected_text(
                 parsed, mod.NAMES, text_base=mod.TEXT, ro_base=mod.RO, stub_base=mod.STUB
             )

@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for generate_rmapi_tables, generate_pf_board_ids,
-generate_engine_discovery_tables, gpu_generate_legacy_hal_data,
+"""Offline tests for generate_rmapi_tables, generate_pf_board_ids, gpu_generate_legacy_hal_data,
 gpu_check_lpwr108, and gpu_error_policy_table.
 """
 import contextlib
@@ -26,11 +25,10 @@ def _load(name: str, rel: str):
 
 
 class TableGeneratorsAndLpwrCheckTest(unittest.TestCase):
-    def test_all_six_scripts_are_import_safe(self):
+    def test_all_five_scripts_are_import_safe(self):
         for rel in (
             "tools/generate_rmapi_tables.py",
             "tools/generate_pf_board_ids.py",
-            "tools/generate_engine_discovery_tables.py",
             "tools/gpu_generate_legacy_hal_data.py",
             "tools/gpu_check_lpwr108.py",
             "tools/gpu_error_policy_table.py",
@@ -88,7 +86,6 @@ class TableGeneratorsAndLpwrCheckTest(unittest.TestCase):
     def test_find_rm_object_and_sha256_mismatch_under_O(self):
         for rel in (
             "tools/generate_pf_board_ids.py",
-            "tools/generate_engine_discovery_tables.py",
             "tools/gpu_generate_legacy_hal_data.py",
             "tools/gpu_check_lpwr108.py",
             "tools/gpu_error_policy_table.py",

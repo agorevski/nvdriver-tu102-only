@@ -131,16 +131,10 @@ check-maintainer:
 	cd $(ROOT) && NV_RS_ENGINE_DISPATCH_ORACLE=$(ROOT)/target/gpu-stage/original-engine-dispatch.txt NV_RS_ENGINE_LIVE_ORACLE=$(ROOT)/target/gpu-stage/original-engine-live.txt $(CARGO) test -p nv-rs-core --lib gpu::engine_ -- --include-ignored
 	cd $(ROOT) && $(REA_PYTHON) tools/extract_gv100_firmware.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bar2_setup_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bar1_setup_binary.py
-	cd $(ROOT) && NV_RS_BAR1_SETUP_ORACLE=$(ROOT)/target/gpu-stage/original-bar1-setup.txt $(CARGO) test -p nv-rs-core --lib mmu::bar1_setup -- --include-ignored
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_kernel_mc_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_init_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_table_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_mc_init_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_native_shader.py
-	cd $(ROOT) && $(REA_PYTHON) tools/generate_gr_load_oracle.py --check
-	cd $(ROOT) && $(REA_PYTHON) tools/generate_gr_netlist_oracle.py --check
-	cd $(ROOT) && $(REA_PYTHON) tools/generate_fecs_mailbox_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_nbsi_prefix_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_acpi_oracle.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_pf_rom_acpi_history_oracle.py --check

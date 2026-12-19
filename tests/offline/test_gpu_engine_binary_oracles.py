@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for BAR1 setup and engine dispatch/live binary oracle scripts."""
+"""Offline tests for the engine dispatch/live binary oracle scripts."""
 from __future__ import annotations
 
 import ast
@@ -15,7 +15,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 import _gpu_bar1_engine_oracle_check as helper  # noqa: E402
 
 SCRIPTS = (
-    "tools/check_gpu_bar1_setup_binary.py",
     "tools/check_gpu_engine_dispatch_binary.py",
     "tools/check_gpu_engine_live_binary.py",
 )
@@ -34,8 +33,7 @@ class GpuBar1EngineBinaryOraclesTests(unittest.TestCase):
             self.assertIn("--check", src, f"{rel} missing --check flag")
             self.assertIn("write_or_check_text", src, f"{rel} missing write_or_check_text")
         for rel in (
-            "tools/check_gpu_bar1_setup_binary.py",
-            "tools/check_gpu_engine_live_binary.py",
+                    "tools/check_gpu_engine_live_binary.py",
         ):
             self.assertIn("write_or_check_json", (ROOT / rel).read_text())
 

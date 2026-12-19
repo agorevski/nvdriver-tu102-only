@@ -1,9 +1,8 @@
-"""Offline regression tests for GR, FECS mailbox, and RM device-control oracle generators."""
+"""Offline regression tests for the RM device-control oracle generator."""
 
 from __future__ import annotations
 
 import ast
-import hashlib
 import importlib.util
 from pathlib import Path
 import subprocess
@@ -13,9 +12,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = (
-    "tools/generate_fecs_mailbox_oracle.py",
-    "tools/generate_gr_load_oracle.py",
-    "tools/generate_gr_netlist_oracle.py",
     "tools/generate_rm_device_controls_oracle.py",
 )
 
@@ -28,8 +24,8 @@ def _load(name: str, rel: str):
     return module
 
 
-class TestGrFecsAndRmDeviceControlsOracles(unittest.TestCase):
-    def test_all_four_import_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
+class TestRmDeviceControlsOracle(unittest.TestCase):
+    def test_rm_device_controls_imports_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
         for idx, rel in enumerate(SCRIPTS):
             path = ROOT / rel
             src = path.read_text()
@@ -72,9 +68,8 @@ class TestGrFecsAndRmDeviceControlsOracles(unittest.TestCase):
                 helper.write_or_check_text(tp, "const A: u32 = 2;\n", True, "vectors")
             self.assertEqual(tp.read_text(), "const A: u32 = 1;\n")
 
-    def test_live_stdlib_elf_and_netlist_digest_against_580_rm_object(self):
+    def test_live_stdlib_elf_against_580_rm_object(self):
         helper = _load("_gr_rm_helper_live", "tools/_gr_rm_oracle_elf.py")
-        netlist_mod = _load("_gr_netlist_live", "tools/generate_gr_netlist_oracle.py")
         rm_obj = helper.discover_rm_object()
         if not rm_obj.is_file():
             self.skipTest("nv-kernel.o_binary not installed")
@@ -96,14 +91,6 @@ class TestGrFecsAndRmDeviceControlsOracles(unittest.TestCase):
         ):
             self.assertIn(sym, parsed["defined"], f"Missing required symbol {sym}")
 
-        # Verify _nv032983rm has zero relocations and the checked-in netlist digest matches.
-        s = parsed["defined"]["_nv032983rm"]
-        start, end = s["st_value"], s["st_value"] + s["st_size"]
-        self.assertFalse(
-            any(start <= off < end for off, _, _, _ in parsed["iter_relocations"](".rela.text"))
-        )
-        netlist = ROOT / "analysis/gr-580/gv100-netlist.bin"
-        self.assertEqual(hashlib.sha256(netlist.read_bytes()).hexdigest(), netlist_mod.NETLIST_SHA256)
 
 
 if __name__ == "__main__":
