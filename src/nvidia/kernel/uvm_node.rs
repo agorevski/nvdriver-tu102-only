@@ -3417,7 +3417,9 @@ impl Backend for KernelUvmBackend {
             // A PCIe BAR1 peer downgrades `ReadWriteAtomic` to `ReadWrite` (`ATOMIC_DISABLE=1`,
             // `uvm_volta_mmu.c:178-251`).
             cached = false;
-            prot = mmu_v2::peer_protection(prot, false);
+            // SAFETY: the mapping path holds the node lock, which the NVLink queries read under.
+            let has_nvlink = unsafe { rmapi_node::nvlink_reciprocal(tree.gpu_id, mem_gpu_id) };
+            prot = mmu_v2::peer_protection(prot, has_nvlink);
         }
         let kind = if is_peer_vram {
             mmu_v2::PTE_KIND_PITCH
@@ -3433,9 +3435,10 @@ impl Backend for KernelUvmBackend {
             {
                 return Ok(status::INVALID_ARGUMENT);
             }
-            // Preflight all segments before writing any PTE: reject unaligned segments and peer
-            // segments outside the owner's BAR1 window up front so a failing later segment cannot
-            // leave an earlier BAR1 prefix mapped on this GPU.
+            let mut peer_id: Option<u8> = None;
+            // Preflight all segments before writing any PTE: reject unaligned segments and
+            // resolve non-BAR1 peer-ID eligibility up front so a failing later segment cannot
+            // leave an earlier BAR1/P2P prefix mapped on this GPU.
             let preflight = unsafe {
                 rmapi_node::visit_video_range(
                     memory.client,
@@ -3461,7 +3464,16 @@ impl Backend for KernelUvmBackend {
                             {
                                 return Ok(());
                             }
-                            return Err(status::INVALID_STATE);
+                            // A Turing pair the `tu102_nvlink` pass trained: the NVLink peer ID it
+                            // mapped on GSP-RM (no PCIe mailbox exists on a GSP-RM GPU).
+                            if peer_id.is_none() {
+                                let Some((pid, _)) =
+                                    rmapi_node::p2p_peer_ids(tree.gpu_id, mem_gpu_id)
+                                else {
+                                    return Err(status::INVALID_STATE);
+                                };
+                                peer_id = Some(pid);
+                            }
                         }
                         Ok(())
                     },
@@ -3500,10 +3512,11 @@ impl Backend for KernelUvmBackend {
                                 }
                             }
                         }
-                        if is_peer_vram {
-                            return Err(status::INVALID_STATE);
-                        }
-                        let pid = 0;
+                        let pid = if is_peer_vram {
+                            peer_id.ok_or(status::INVALID_STATE)?
+                        } else {
+                            0
+                        };
                         let mut seg_off = 0u64;
                         while seg_off < seg_len {
                             let va = base + cur + seg_off;

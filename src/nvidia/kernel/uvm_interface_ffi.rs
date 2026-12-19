@@ -1582,13 +1582,17 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_p2p_object_create(
         }
         let _guard = LockGuard::acquire();
         let iface = iface_mut();
-        // Two distinct hardware GPUs have no peer mailbox to program.
+        // Two distinct hardware GPUs have no PCIe peer mailbox to program: only a Turing pair the
+        // `tu102_nvlink` pass trained has peer IDs (mapped on GSP-RM), read under the node lock.
         if let (Some((g1, _)), Some((g2, _))) = (iface.device_hw_ids(dev1), iface.device_hw_ids(dev2))
             && g1 != 0
             && g2 != 0
             && g1 != g2
         {
-            return NV_ERR_NOT_SUPPORTED.0;
+            let _node_guard = crate::rmapi_node::RmapiNodeLockGuard::acquire();
+            if crate::rmapi_node::p2p_peer_ids(g1, g2).is_none() {
+                return NV_ERR_NOT_SUPPORTED.0;
+            }
         }
         match iface.p2p_object_create(dev1, dev2) {
             Ok(h) => {
@@ -2655,7 +2659,7 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
                     let obj_kind = backing.pte_kind;
                     let is_peer_vram =
                         is_video && vas_gpu_id != 0 && mem_gpu_id != 0 && vas_gpu_id != mem_gpu_id;
-                    let (prot, cached) = match mmu_v2::external_mapping_attributes(
+                    let (mut prot, mut cached) = match mmu_v2::external_mapping_attributes(
                         mapping_type,
                         caching_type,
                         backing.device_read_only,
@@ -2664,11 +2668,30 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
                         Ok(attrs) => attrs,
                         Err(st) => return st.0,
                     };
-                    // No peer mailbox is programmed, so peer video memory has no PTE aperture.
+                    // Peer video memory has a PTE aperture only on a Turing pair the `tu102_nvlink`
+                    // pass trained: the NVLink peer ID it mapped on GSP-RM (no PCIe mailbox).
+                    let peer_id = if is_peer_vram {
+                        let Some((pid, _)) = crate::rmapi_node::p2p_peer_ids(vas_gpu_id, mem_gpu_id)
+                        else {
+                            return NV_ERR_NOT_SUPPORTED.0;
+                        };
+                        pid
+                    } else {
+                        0
+                    };
                     if is_peer_vram {
-                        return NV_ERR_NOT_SUPPORTED.0;
+                        // Peer VRAM (`NV_MMU_VER2_PTE_APERTURE_PEER_MEMORY`): always uncached in local L2 (`VOL=1`),
+                        // even if the caller passes `caching_type=2` (`ForceCached`).
+                        // Preserve `ReadWriteAtomic` (`ATOMIC_DISABLE=0`) over NVLink 2.0 peers (`uvm_volta_mmu.c:178-251`),
+                        // and downgrade to `ReadWrite` (`ATOMIC_DISABLE=1`) only for PCIe P2P peers.
+                        cached = false;
+                        let has_nvlink =
+                            crate::rmapi_node::nvlink_reciprocal(vas_gpu_id, mem_gpu_id);
+                        prot = mmu_v2::peer_protection(prot, has_nvlink);
                     }
-                    let kind = if format_type == 1 {
+                    let kind = if is_peer_vram {
+                        mmu_v2::PTE_KIND_PITCH
+                    } else if format_type == 1 {
                         mmu_v2::PTE_KIND_GENERIC_16BX2
                     } else {
                         u64::from(obj_kind)
@@ -2683,7 +2706,13 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_external_alloc_ptes(
                         to_write,
                         pte_buf,
                         |phys| {
-                            mmu_v2::make_pte_4k_kind(phys, is_video, prot, cached, kind)
+                            if !is_video {
+                                mmu_v2::make_pte_4k_kind(phys, false, prot, cached, kind)
+                            } else if is_peer_vram {
+                                mmu_v2::make_pte_peer_4k_kind(phys, peer_id, prot, cached, kind)
+                            } else {
+                                mmu_v2::make_pte_4k_kind(phys, true, prot, cached, kind)
+                            }
                         },
                     ) {
                         return st.0;
@@ -3943,26 +3972,46 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_get_p2p_caps(
         }
         let _guard = LockGuard::acquire();
         let iface = iface_mut();
-        // No peer mailbox is programmed, so a pair has no peer IDs; PCIe is the only link.
-        let pcie_ok = match (iface.device_hw_ids(dev_a), iface.device_hw_ids(dev_b)) {
-            (Some((g_a, _)), Some((g_b, _))) if g_a != 0 && g_b != 0 && g_a != g_b => {
-                crate::rmapi_node::pcie_p2p_allowed(g_a, g_b)
-            }
-            _ => false,
-        };
+        // The trained-NVLink facts of GSP-RM GPUs are published under the node lock; take it, as
+        // `nv_rs_uvm_iface_p2p_object_create` does.
+        let _node_guard = crate::rmapi_node::RmapiNodeLockGuard::acquire();
+        let (peer_a, peer_b, nvlink_links, pcie_ok) =
+            match (iface.device_hw_ids(dev_a), iface.device_hw_ids(dev_b)) {
+                (Some((g_a, _)), Some((g_b, _))) if g_a != 0 && g_b != 0 && g_a != g_b => {
+                    let nvl_ab = crate::rmapi_node::nvlink_link_count(g_a, g_b);
+                    let nvl_ba = crate::rmapi_node::nvlink_link_count(g_b, g_a);
+                    let nvl = if nvl_ab > 0 && nvl_ba > 0 {
+                        nvl_ab.min(nvl_ba)
+                    } else {
+                        0
+                    };
+                    let ok = crate::rmapi_node::pcie_p2p_allowed(g_a, g_b);
+                    match crate::rmapi_node::p2p_peer_ids(g_a, g_b) {
+                        Some((pa, pb)) => (u32::from(pa), u32::from(pb), nvl, ok),
+                        None => (INVALID_PEER_ID, INVALID_PEER_ID, nvl, ok),
+                    }
+                }
+                _ => (INVALID_PEER_ID, INVALID_PEER_ID, 0, false),
+            };
         let link = PeerLink {
-            link_type: if pcie_ok {
+            link_type: if nvlink_links > 0 {
+                UvmLinkType::NvLink2
+            } else if pcie_ok {
                 UvmLinkType::Pcie
             } else {
                 UvmLinkType::None
             },
-            peer_id_a_to_b: INVALID_PEER_ID,
-            peer_id_b_to_a: INVALID_PEER_ID,
+            peer_id_a_to_b: peer_a,
+            peer_id_b_to_a: peer_b,
             egm_peer_id_a_to_b: INVALID_PEER_ID,
             egm_peer_id_b_to_a: INVALID_PEER_ID,
             optimal_write_ce_a: 0,
             optimal_write_ce_b: 0,
-            total_line_rate_mbps: 16_000,
+            total_line_rate_mbps: if nvlink_links > 0 {
+                nvlink_links * 25_781
+            } else {
+                16_000
+            },
             bar1_dma_addr: [0; 2],
             bar1_dma_size: [0; 2],
         };

@@ -548,6 +548,11 @@ pub struct GspDynamicBar1Plan {
     pub dynamic_va_start: u64,
     pub dynamic_va_end: u64,
     pub force_64k: bool,
+    /// The static window holds a client heap page for the boot round-trip check. `false` when the
+    /// whole client heap starts at or above BAR1 (48 GiB Quadro RTX 8000: heap base ~288 MiB,
+    /// 256 MiB BAR1): `[0, static_end)` is then GSP-RM reserved memory that must not be probed,
+    /// and the boot check runs only through the dynamic window.
+    pub static_probe: bool,
 }
 
 /// Plans a hybrid static-low + dynamic-high BAR1 layout for a GSP-RM GPU when its PCI BAR1
@@ -555,7 +560,9 @@ pub struct GspDynamicBar1Plan {
 ///
 /// Returns `None` on:
 /// - ReBAR GPUs whose PCI BAR1 already covers `[0, client_last]` 1:1,
-/// - degenerate layouts that cannot leave at least 16 MiB of dynamic BAR1 VA above `static_end`.
+/// - degenerate layouts that cannot leave at least 16 MiB of dynamic BAR1 VA above `static_end`,
+/// - layouts with no client probe page: none in the static window while the heap starts inside
+///   BAR1, or none in the dynamic window while it starts above BAR1.
 pub const fn plan_gsp_dynamic_bar1(
     bar1_usable: u64,
     int_top: u64,
@@ -636,7 +643,13 @@ pub const fn plan_gsp_dynamic_bar1(
     {
         return None;
     }
-    if bar1_probe_va(client_base, client_last, static_end).is_none() {
+    let static_probe = bar1_probe_va(client_base, client_last, static_end).is_some();
+    // Without a static client page the dynamic window is the only way to reach the client heap,
+    // so it must hold a probe page of its own.
+    if !static_probe
+        && (client_base < bar1_usable
+            || bar1_dyn_probe_phys(client_base, client_last, static_end, bar1_usable).is_none())
+    {
         return None;
     }
     Some(GspDynamicBar1Plan {
@@ -644,6 +657,7 @@ pub const fn plan_gsp_dynamic_bar1(
         dynamic_va_start: static_end,
         dynamic_va_end,
         force_64k: force_64k_for_aperture(bar1_usable),
+        static_probe,
     })
 }
 
@@ -917,7 +931,8 @@ impl Bar1Invalidate {
         }
     }
 
-    fn update_bar1_root(self, io: &impl Bar1RootIo, root: u64, entry: u64) -> Bar1Result {
+    /// Writes `entry` as the BAR1 root, checks it, then invalidates.
+    pub fn update_bar1_root(self, io: &impl Bar1RootIo, root: u64, entry: u64) -> Bar1Result {
         io.write_root(root, entry);
         // Drain the PRAMIN writes before rebinding or invalidating.
         if self == Self::AllPdbs {
@@ -4099,6 +4114,39 @@ mod tests {
         // 4. ReBAR GA100 (40 GiB VRAM, 64 GiB BAR1 clamped to 40 GiB) -> static 1:1.
         assert_eq!(
             plan_gsp_dynamic_bar1(40 * GIB, 39 * GIB, 64 * MIB, 39 * GIB - 1),
+            None
+        );
+    }
+
+    #[test]
+    fn rtx_8000_client_heap_above_bar1_probes_only_through_the_dynamic_window() {
+        const MIB: u64 = 1 << 20;
+        // Quadro RTX 8000 (TU102, 48 GiB, 256 MiB BAR1) as GSP-RM 580.196.07 reported it in a VFIO
+        // guest: heap base 0x11fa0000, user heap to 0xbe304ffff, kernel-side pool to 0xbf3800000.
+        let plan = plan_gsp_dynamic_bar1(256 * MIB, 0xb_f380_0000, 0x11fa_0000, 0xb_e304_ffff)
+            .expect("a client heap above BAR1 must still get a dynamic BAR1");
+        assert_eq!(plan.static_end, 2 * MIB);
+        assert_eq!(plan.dynamic_va_start, 2 * MIB);
+        assert_eq!(plan.dynamic_va_end, 0x0fff_0000);
+        assert!(plan.force_64k);
+        assert!(!plan.static_probe);
+        assert_eq!(
+            bar1_probe_va(0x11fa_0000, 0xb_e304_ffff, plan.static_end),
+            None
+        );
+        assert_eq!(
+            bar1_dyn_probe_phys(0x11fa_0000, 0xb_e304_ffff, plan.static_end, 256 * MIB),
+            Some(0x11fa_0000)
+        );
+
+        // A client heap inside BAR1 keeps the static probe (TU106 layout unchanged).
+        let tu106 = plan_gsp_dynamic_bar1(256 * MIB, 98 * MIB, 98 * MIB, 0x1_f3d6_ffff)
+            .expect("TU106 plan");
+        assert!(tu106.static_probe);
+
+        // A heap above BAR1 too small for one 64 KiB dynamic probe page gets no plan.
+        assert_eq!(
+            plan_gsp_dynamic_bar1(256 * MIB, 0x2000_0000, 0x11fa_0000, 0x11fa_7fff),
             None
         );
     }

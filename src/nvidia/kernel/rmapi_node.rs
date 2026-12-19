@@ -787,6 +787,19 @@ pub(crate) unsafe fn pcie_p2p_allowed(_gpu_a: u32, _gpu_b: u32) -> bool {
     false
 }
 
+/// Whether `gpu_a` and `gpu_b` have active NVLink links in both directions.
+#[cfg(not(nv_rs_edu_guest))]
+pub(crate) unsafe fn nvlink_reciprocal(gpu_a: u32, gpu_b: u32) -> bool {
+    // SAFETY: the caller's locking contract is the one `nvlink_link_count` needs.
+    unsafe { nvlink_link_count(gpu_a, gpu_b) > 0 && nvlink_link_count(gpu_b, gpu_a) > 0 }
+}
+
+#[cfg(nv_rs_edu_guest)]
+#[allow(dead_code)]
+pub(crate) unsafe fn nvlink_reciprocal(_gpu_a: u32, _gpu_b: u32) -> bool {
+    false
+}
+
 /// A GPU's identity and trained NVLink state as the TU102 GSP pass reads it.
 #[cfg(not(nv_rs_edu_guest))]
 #[derive(Clone, Copy)]
@@ -806,11 +819,12 @@ pub(crate) unsafe fn tu102_gpu_state_locked(gpu_id: u32) -> Option<Tu102GpuState
     if ptr.is_null() {
         return None;
     }
-    // SAFETY: the node lock is held, so the node outlives this borrow and no other borrow is live.
-    let node = unsafe { &mut *ptr };
+    // SAFETY: the node lock is held, so the node outlives this read-only borrow; callers
+    // (`tu102_nvlink`) hold no other borrow of the node while they call this.
+    let node = unsafe { &*ptr };
     let (domain, bus, slot) = node.gpus.pci_of(gpu_id)?;
     let instance = node.gpus.instance_of(gpu_id)?;
-    let facts = node.gpus.facts_mut(gpu_id)?;
+    let facts = node.gpus.facts(gpu_id)?;
     let family = nv_rs_core::gpu::chip_arch::ArchFamily::from_boot0_arch(facts.arch()[0])?;
     Some(Tu102GpuState {
         pci: nv_rs_core::gpu::nvlink_gsp::GpuPci {
@@ -875,6 +889,54 @@ pub(crate) unsafe fn unpublish_links_to_locked(gpu_id: u32, remote_gpu_id: u32) 
             .fold(0u32, |m, (i, l)| if l.active { m | (1u32 << i) } else { m });
     }
     changed
+}
+
+/// Returns `(peer_a_to_b, peer_b_to_a)` of a Turing pair the TU102 GSP pass trained: the NVLink
+/// peer IDs the pass mapped on GSP-RM (`p2p_map_pair`). `None` for every untrained pair (always
+/// with `tu102_nvlink` off): no PCIe P2P mailbox is programmed on a GSP-RM GPU. The caller holds
+/// the node lock.
+#[cfg(not(nv_rs_edu_guest))]
+pub(crate) unsafe fn p2p_peer_ids(gpu_a: u32, gpu_b: u32) -> Option<(u8, u8)> {
+    if gpu_a == 0 || gpu_b == 0 || gpu_a == gpu_b {
+        return None;
+    }
+    // SAFETY: the caller holds the node lock, so the node pointer is stable for this read.
+    let ptr = unsafe { RMAPI_NODE_PTR };
+    if ptr.is_null() {
+        return None;
+    }
+    // SAFETY: non-null and the node outlives this read under the caller's lock.
+    let gpus = unsafe { &(*ptr).gpus };
+    let (ab, ba) = nv_rs_core::rmapi::gpu::gsp_nvlink_peer_ids(gpus, gpu_a, gpu_b)?;
+    Some((u8::try_from(ab).ok()?, u8::try_from(ba).ok()?))
+}
+
+#[cfg(nv_rs_edu_guest)]
+pub(crate) unsafe fn p2p_peer_ids(_gpu_a: u32, _gpu_b: u32) -> Option<(u8, u8)> {
+    None
+}
+
+/// Returns the number of ACTIVE NVLink links from `gpu_a` to `gpu_b` (0 if PCIe-only): the links
+/// the TU102 GSP pass published for a trained Turing pair (none with `tu102_nvlink` off). The
+/// caller holds the node lock.
+#[cfg(not(nv_rs_edu_guest))]
+pub(crate) unsafe fn nvlink_link_count(gpu_a: u32, gpu_b: u32) -> u32 {
+    if gpu_a == 0 || gpu_b == 0 || gpu_a == gpu_b {
+        return 0;
+    }
+    // SAFETY: the caller holds the node lock, so the node pointer is stable for this read.
+    let ptr = unsafe { RMAPI_NODE_PTR };
+    if ptr.is_null() {
+        return 0;
+    }
+    // SAFETY: non-null and the node outlives this read under the caller's lock.
+    let gpus = unsafe { &(*ptr).gpus };
+    nv_rs_core::rmapi::gpu::gsp_nvlink_mask(gpus, gpu_a, gpu_b).count_ones()
+}
+
+#[cfg(nv_rs_edu_guest)]
+pub(crate) unsafe fn nvlink_link_count(_gpu_a: u32, _gpu_b: u32) -> u32 {
+    0
 }
 
 /// Cross-node lookup of a GPU by its 16-byte UUID, returning `(minor, gpu_id)`.
@@ -4129,6 +4191,29 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_open(node: *mut Node, minor: u32) -> i3
             Err(error) => error,
         }
     }
+}
+
+/// A device-node open of `minor` attached its GPU (`nv_rs_rmapi_gpu_open` returned 0): runs the
+/// opt-in TU102 NVLink pass for it, which needs the attach-time GPU instance.
+///
+/// # Safety
+/// As for `nv_rs_rmapi_gpu_open`: `node` was initialized; the caller holds the node mutex.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn nv_rs_rmapi_gpu_attached(node: *mut Node, minor: u32) {
+    // SAFETY: the caller holds the node mutex for the whole call (`valid` checks `node`), which
+    // both the node read and `tu102_nvlink::attached_locked` require.
+    #[cfg(not(nv_rs_edu_guest))]
+    unsafe {
+        if !valid(node) {
+            return;
+        }
+        let Some(gpu_id) = (&*node).gpus.gpu_id_of_minor(minor) else {
+            return;
+        };
+        crate::tu102_nvlink::attached_locked(gpu_id);
+    }
+    #[cfg(nv_rs_edu_guest)]
+    let _ = (node, minor);
 }
 
 /// Populates host CPU facts for `NV0000_CTRL_CMD_SYSTEM_GET_CPU_INFO` (0x102).

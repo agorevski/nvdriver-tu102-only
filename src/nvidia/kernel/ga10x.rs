@@ -253,6 +253,9 @@ pub(crate) struct Ga10xGpu {
     pub zbc_mutated: bool,
     /// Per-GPU cache of immutable RM controls and `GET_INFO` indices (`rmapi_cache.c`).
     pub rm_ctrl_cache: nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache,
+    /// This GPU has NVLink links the opt-in `tu102_nvlink` pass trained and published (zeroed: false).
+    /// Kept here so control shaping (`ga10x_objects::kernel_view`) needs no access to the RM node.
+    pub nvlink_trained: bool,
     /// Test-only slot for `ga10x_kchan` unit tests (no runtime consumers bound yet on this branch).
     #[cfg(test)]
     pub(crate) test_kchan: crate::ga10x_kchan::KernelCeChannel,
@@ -904,6 +907,18 @@ impl Ga10xGpu {
         self.rm_control(c, s, cmd, params)
     }
 
+    /// Like `internal_control_status`, but also reports whether GSP-RM copied the full parameter
+    /// block back (`copied_back`), so a truncated reply is not mistaken for a valid one.
+    #[inline(never)]
+    pub(crate) fn internal_control_copyback(
+        &mut self,
+        cmd: u32,
+        params: &mut [u8],
+    ) -> Result<(u32, bool), i32> {
+        let (c, s) = (self.mem.info.client, self.mem.info.subdevice);
+        self.rm_control_with_copyback(c, s, cmd, params)
+    }
+
     /// A control on GSP-RM's internal subdevice whose block is too large for a stack frame. The
     /// block lives in the GSP scratch window: `encode` fills the zeroed input, and `read` sees the
     /// reply only when GSP-RM answers OK. Returns the RM status.
@@ -927,6 +942,8 @@ impl Ga10xGpu {
                 read(reply);
                 Ok(0)
             }
+            // OK with a short copy-back: `read` never saw a reply, so this is not a success.
+            Ok((0, None)) if len > 0 => Err(EIO),
             Ok((st, _)) => Ok(st),
             Err((e, _)) => Err(e),
         }
@@ -2736,7 +2753,6 @@ pub(crate) fn open(pci: *mut c_void, level: u32) -> Result<(), i32> {
         boot(pci, gpu_id)?;
     }
     publish_facts(gpu_id);
-    crate::tu102_nvlink::post_load(gpu_id);
     sync_acpi_power_initial(pci);
     if level >= 9 {
         let park_err = unsafe {
@@ -2832,6 +2848,8 @@ pub(crate) fn end(gpu_id: u32) -> Result<(), i32> {
 /// Caller holds the RM API node lock.
 #[inline(never)]
 pub(crate) fn mark_suspend_teardown_skipped(gpu_id: u32) {
+    // A lost GPU's NVLink peers must stop routing to it, as in `end`.
+    crate::tu102_nvlink::forget_gpu_locked(gpu_id);
     for s in SLOTS.iter() {
         if s.gpu_id.load(Ordering::Acquire) != gpu_id {
             continue;

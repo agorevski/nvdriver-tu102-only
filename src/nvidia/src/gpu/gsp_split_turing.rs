@@ -100,7 +100,23 @@ pub fn filter_engine_list(engines: ExposedEngines, p: &mut [u8]) {
 /// Shape the existing 136-byte CE caps reply. Only the ten representable
 /// copy engines require policy decisions; clear the remaining 54 slots
 /// with the kernel-safe zero helper. Preserve any bytes beyond the ABI.
-pub fn filter_ce_caps(engines: ExposedEngines, assign_sysmem: bool, p: &mut [u8]) {
+///
+/// `kernel_nvlink`: the CPU side has a KernelNvlink (`pGpu+0x2320`) and MIG is off. Stock 580.178.04
+/// `NV2080_CTRL_CMD_CE_GET_ALL_CAPS` (`_nv057479rm`) takes GSP-RM's physical caps (`0x20802a0b`, which already
+/// carry `GRCE` and `SHARED`; `SHARED` follows the GRCE config of the PCE-LCE map GSP-RM holds) and calls the
+/// KernelCE slot `+0x160` on every present CE. For ChipHal 29 (GP100), 35 (GV100), 37..41 (Turing) and 42..47,
+/// 52..56, 60 (`_nv005904rm`) that slot is `_nv039699rm`: with a KernelNvlink, `_nv039741rm` ORs in `SYSMEM_READ` (`0x04`,
+/// `_nv039775rm`), `SYSMEM_WRITE` (`0x08`, `_nv039778rm`) and `NVLINK_P2P` (`0x10`, `_nv039772rm`), all from
+/// `kceGetCeFromNvlinkConfig` (`_nv039711rm`, gated on NVLink caps `SUPPORTED` with `SYSMEM_ACCESS` /
+/// `P2P_SUPPORTED`, which `_nv047202rm` always reports with a KernelNvlink outside MIG): the read and write LCEs
+/// are fixed at 2 and 3 (`_nv039765rm`), and for its one-GPU mask (`1 << gpuInstance`) the P2P LCEs are 4 up to
+/// the CE count (`_nv039751rm`).
+pub fn filter_ce_caps(
+    engines: ExposedEngines,
+    assign_sysmem: bool,
+    kernel_nvlink: bool,
+    p: &mut [u8],
+) {
     if p.len() < 0x88 {
         return;
     }
@@ -131,6 +147,17 @@ pub fn filter_ce_caps(engines: ExposedEngines, assign_sysmem: bool, p: &mut [u8]
         }
         if let Some(i) = wr.or(rd) {
             p[2 * i] |= 8;
+        }
+    }
+    if kernel_nvlink {
+        for i in 2..ENGINE_COPIES as usize {
+            if present & (1 << i) != 0 {
+                p[2 * i] |= match i {
+                    2 => 0x04,
+                    3 => 0x08,
+                    _ => 0x10,
+                };
+            }
         }
     }
     crate::le::idx::put_u64(p, 0x80, present);
@@ -511,7 +538,7 @@ mod tests {
                             }
                         }
                         a[0x80..0x88].copy_from_slice(&present.to_le_bytes());
-                        filter_ce_caps(exposed, assign, &mut b);
+                        filter_ce_caps(exposed, assign, false, &mut b);
                         assert_eq!(a, b);
                     }
                 }
@@ -520,6 +547,7 @@ mod tests {
         let mut short = [0xa5; 135];
         filter_ce_caps(
             ExposedEngines::from_report(&[u32::MAX; 3], ExposurePolicy::LegacySplit),
+            true,
             true,
             &mut short,
         );
@@ -541,10 +569,45 @@ mod tests {
         p[0] = 0x01; // COPY0 is GRCE (bit 0 set)
         p[8] = 0x42; // COPY4 is the sole async CE (bit 0 clear)
         p[14] = 0x42; // COPY7 is stubbed
-        filter_ce_caps(engines, true, &mut p);
+        filter_ce_caps(engines, true, false, &mut p);
         assert_eq!(p[0], 0x01);
         assert_eq!(p[8], 0x42 | 0x04 | 0x08);
         assert_eq!(p[14], 0x00);
         assert_eq!(&p[0x80..0x88], &(0x11u64).to_le_bytes());
+    }
+
+    /// Quadro RTX 8000 pair on GSP-RM 580.196.07 (CE0..CE4 exposed). Stock answered `e3 03 e3 03 e6 03 ea 03 f0 03`
+    /// [O]; GSP-RM's physical caps under stock's 2-link PCE-LCE map (`_nv039740rm` entry 2: GRCE0/1 share LCE 3/2)
+    /// are `e3 e3 e2 e2 e0` [A]. Without that map GSP-RM leaves `SHARED` off CE2/CE3, which no CPU-side rule adds.
+    #[test]
+    fn kernel_nvlink_adds_sysmem_and_p2p_bits_on_tu102() {
+        let engines = ExposedEngines::from_report(
+            &[0x1f << ENGINE_COPY0, 0, 0],
+            ExposurePolicy::ClassDatabase {
+                stubbed_ce_mask: 0x3e0,
+                sec2_class: false,
+            },
+        );
+        let reply = |bytes: [u8; 5]| {
+            let mut p = [0u8; 0x88];
+            for (i, b) in bytes.into_iter().enumerate() {
+                p[2 * i] = b;
+                p[2 * i + 1] = 0x03;
+            }
+            p
+        };
+        let caps = |p: &[u8; 0x88]| core::array::from_fn::<u8, 5, _>(|i| p[2 * i]);
+        for assign in [false, true] {
+            let mut p = reply([0xe3, 0xe3, 0xe2, 0xe2, 0xe0]);
+            filter_ce_caps(engines, assign, true, &mut p);
+            assert_eq!(caps(&p), [0xe3, 0xe3, 0xe6, 0xea, 0xf0]);
+            assert_eq!(&p[0x80..0x88], &(0x1fu64).to_le_bytes());
+            let mut p = reply([0xe3, 0xe3, 0xe0, 0xe0, 0xe0]);
+            filter_ce_caps(engines, assign, true, &mut p);
+            assert_eq!(caps(&p), [0xe3, 0xe3, 0xe4, 0xe8, 0xf0]);
+        }
+        let mut p = reply([0xe3, 0xe3, 0xe0, 0xe0, 0xe0]);
+        filter_ce_caps(engines, true, false, &mut p);
+        assert_eq!(caps(&p), [0xe3, 0xe3, 0xe4, 0xe8, 0xe0]);
     }
 }

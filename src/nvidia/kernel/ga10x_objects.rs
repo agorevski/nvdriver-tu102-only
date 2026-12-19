@@ -3043,7 +3043,10 @@ pub(crate) fn kernel_view(g: &mut Ga10xGpu, cmd: u32, p: &mut [u8]) {
     } else if cmd == 0x2080_2a0a && p.len() >= 0x88 {
         let engines = g.mem.exposed_engines();
         // Preserve the 580 assignment policy.
-        nv_rs_core::gpu::gsp_split_turing::filter_ce_caps(engines, true, p);
+        // `kernel_nvlink`: stock adds SYSMEM_READ/WRITE and NVLINK_P2P when the GPU has a
+        // KernelNvlink (`_nv039699rm` -> `_nv039741rm`). Here that is a Turing GPU whose opt-in
+        // `tu102_nvlink` pass published trained links; every other GPU keeps the answer it had.
+        nv_rs_core::gpu::gsp_split_turing::filter_ce_caps(engines, true, g.nvlink_trained, p);
     }
 }
 

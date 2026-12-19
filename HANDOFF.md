@@ -9,6 +9,43 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - **Not tested on silicon:** display, graphics, peer access/NVLink, four-way CUDA.
 - **Hardware work** runs only in disposable VFIO guests (`tools/vm/run_vfio_guest.py`), under the safety rules in `AGENTS.md` §2.
 
+## TU102 NVLink on hardware, pair 0000:67:00.0 + 0000:68:00.0 (2026-12-19 UTC): trained, stock-speed P2P
+
+- Pre-flight (AGENTS.md §2): taint 12288 unchanged, no D-state nvidia threads, no process holding `/dev/nvidia*`.
+- User approved the run for pair B with the reboot risk stated (2026-12-18 19:25 PST).
+- Host tooling added: `qemu-system-x86` (apt). Guest test binaries built for sm_75 (`native_hello.sm75.cubin`, `cuda-p2p-cyclic-read-stress`); nvcc 13 has no sm_70.
+- Runs: baseline `tu102_nvlink=0`, then `tu102_nvlink=1`, each in a disposable VFIO VM via `tools/vm/run_vfio_guest.py`.
+- Results (all runs on pair B, `--with-companions --rombar-off`, `driver_version=580.196.07 gsp_abi=580`):
+  - Module loads and binds both guest cards; `clean_unload: true`; no host oops, taint unchanged at 12288.
+  - `native-hello` needs a third argument (`SEED_U32`); first attempt without it failed in the guest on argument count.
+  - `cuInit` returns CUDA status 100 (no device), with `RM_CONTROL` status `0x1f`, for `tu102_nvlink=0` **and** `tu102_nvlink=1`.
+  - Master (`ae74738d`/`874ee0c3`, built from a clean worktree) fails identically with `tu102_nvlink` unset. So the `cuInit` failure predates this branch and is not a regression from it.
+  - The `tu102_nvlink=1` run logged no TU102 pass lines, so the NVLink sequencer was not shown to run on hardware.
+- Host state: pair B was rebound to host `nvidia_rs` by hand (unbind `vfio-pci`, clear `driver_override`, bind `nvidia_rs`; the repo's `gpu_binding.py` restores to stock `nvidia` and was not used). Companions were returned to `snd_hda_intel`, `xhci_hcd` and `nvidia-gpu`. Taint unchanged at 12288, no D-state threads.
+- Host packages: `qemu-system-x86` installed via apt for the guest runs.
+- Not done: no NVLink training or P2P evidence was produced. The `cuInit` failure on Turing in the VM still needs root-causing (the field report's passing setup used a 256 MiB BAR1 and other parameters I could not reproduce from the report).
+
+### Follow-up, same day: cuInit root cause and first NVLink hardware attempts
+
+- **cuInit root cause [hardware, guest log].** Master's hybrid dynamic BAR1 (#1913) refused a layout whose whole client heap starts above BAR1 (`plan_gsp_dynamic_bar1` -> `None` when `client_base >= bar1_usable`; RTX 8000: heap base `0x11fa0000`, 256 MiB BAR1). The static fallback then had no probe page: `bar1_check` -> `EINVAL`, GSP-RM unloaded, CUDA status 100. The installed host module that worked is built from nvdriver/nvdriver#1858 (`fix/tu102-dynamic-bar1`, strings `BAR1 window: dynamic (bytes...`), which is not on master; the NVLink branch was cut from master, so it lost that fix. Not caused by the NVLink code.
+- **Fix:** the planner now returns a dynamic plan with `static_probe = false` for that layout; the boot check runs only through the dynamic window (`bar1_dyn_check` on a client-heap page), and a failed activation rolls the BAR1 root back. Verified in the pair-B VM: `BAR1 dynamic check ... 6a102b1a 51de0ba1 11fa0000 200000` on both cards and `native-hello` passed (`verified_words 64`).
+- **NVLink pass never ran [hardware]:** it ran from `ga10x::open` before the device-node open attached the GPU, so the GPU had no RM instance (`SKIP_NO_STATE`). It also called GSP-RM without the RM API node lock, which serializes RPCs. Moved to `nv_rs_rmapi_gpu_attached`, called from both C open paths after attach with `nv_rs_rmapi_lock` held.
+- **Then the pass stalled the open for the VM's whole timeout [hardware]:** no hung-task or soft-lockup report, no RPC transport failure, so the poll loops were spinning on answered RPCs. Added a 30 s per-attempt budget, sticky transport failure, and progress/first-refused-control notes. The cross-family review's stock-order findings (topology order, sublink preset 7, `safe_timeout` gating, lockstep HS, master by instance) are being fixed before the next run.
+
+### Result (same day): NVLink trains and P2P runs at stock bandwidth
+
+- **Stock reference `[O]`** (580.196.07 DKMS module in the same guest): `topo -m` NV2, links 0/1 25.781 GB/s, `cuda-p2p-cyclic-read-stress` passes, `peer_bench --quick` 64 MiB 47.0 / 93.5 GB/s (uni/bidir).
+- **Fixes after the stall** (all confirmed by the next guest run):
+  1. OFF->SAFE ran per GPU, so GPU a's `GET_RX_SUBLINK_DETECT` (callback type 8) preceded GPU b's INIT_TERM and GSP-RM answered `0x57`; each phase now covers both GPUs' links (`_nv047761rm` takes the whole core-library link list). Plus the review's stock-order fixes (0x20800a82 before 0x20800a83 with the rxdet mask, bridge-mask resync before 0x20800a78, sublink preset 7, fresh DL reads, lockstep SAFE->HS).
+  2. Trained links reached CUDA/UVM: peer IDs, NVLink transport and caps/status read `GpuFacts` for GSP-RM GPUs (they only read `LIVE_ENGINES`, the GV100 path).
+  3. `peer_bench` segfaulted in libcuda on peer enable: `CE_GET_ALL_CAPS` had no NVLINK_P2P CE. Stock's CPU side adds SYSMEM_READ (LCE2), SYSMEM_WRITE (LCE3) and NVLINK_P2P (CE4+) when a KernelNvlink exists (`_nv039699rm` -> `_nv039741rm`); `filter_ce_caps(kernel_nvlink)` now does, for a trained pair.
+- **Replacement hardware** (`tu102_nvlink=1 driver_version=580.196.07 gsp_abi=580`): pair pass status 0, NV2, P2P stress digests equal to stock, `peer_bench` 48.4 / 96.2 GB/s, ioctl capture 981 records as stock, clean unload, host taint unchanged (12288) for every run.
+- **Open:** SHARED on CE2/CE3 needs the TU102 PCE->LCE mapping update `0x20802a0d` (2-link entry of `.data+0x11cc0`, `_nv039740rm`); `0x12b` peer table index `a*32+b` vs stock `i*gpuCount+j` (changes GV100 too, left alone); not tested on bare metal or on pair 19/1a.
+- Tools used: `tools/ioctl_capture/nv_ioctl_capture.c` (LD_PRELOAD, userspace only) and `tools/llama_turing_2gpu/peer_bench.cu`, built for sm_75 into `target/hardware-hello/`.
+- **Final review fixes (re-verified on pair B):** the static BAR1 window is published as a verified extent only when it was probed (`verified_static`, 0 for the heap-above-BAR1 layout); PD0/PD1 leak rather than free when dynamic tables could not be restored; CE caps shaping reads `Ga10xGpu::nvlink_trained` instead of the RM node (no aliasing `&mut Node`); `EnginePool::p2p_mailbox_setup` returns before the RM-node fallback for GPUs it does not own; `delay_us` stops sleeping once the issuer is dead or over budget; failed pairs are remembered per pair (`Slot::tried`), so on the four-card host a GPU that first meets a GPU of the other pair can still pair with its partner; a lost or ended GPU clears its peers' links and CE caps (`mark_suspend_teardown_skipped` included). Final runs: `tu102_nvlink=1` NV2, stress digests as stock, `peer_bench` 48.4 / 96.2 GB/s; `tu102_nvlink=0` CUDA works, `PIX`, no PCIe P2P inside the guest (VM limitation).
+- **Gates on the final tree:** `cargo test -p nv-rs-core` 3381 passed; clippy clean; `make modules` gate passed (largest stack 1016); `validate_all --offline` 71 PASS, only `test_kernel_unit` fails on the pre-existing `rmapi_engine::tests::deactivate_rejects_failed_preempt_write_pri_error_readbacks_and_failed_gr_read` (fails on master too).
+- **Host state at end:** pair B rebound to host `nvidia_rs` by hand (companions to `snd_hda_intel`, `xhci_hcd`, `nvidia-gpu`); all four GPUs on `nvidia_rs`; taint 12288; no D-state threads. The host still runs the installed #1858-based module, not this branch.
+
 ## TU102 NVLink 2.2 bring-up: offline codecs and sequencer (2026-12-18 UTC)
 
 - Wire version: stock 580 `_nv047202rm` writes NVLink 2.2 as **4** (`0x04040404`), not 3. `NvlinkVersion::wire_version()` returns 4 for V2_2 (only Turing reaches it). Turing caps are `0x151f`, or `0x15df` for a bridged pair.

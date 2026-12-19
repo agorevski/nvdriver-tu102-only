@@ -747,6 +747,12 @@ pub trait SystemView {
     fn nvlink_link_mask(&self, _local_gpu: u32, _remote_gpu: u32) -> u8 {
         0
     }
+    /// The NVLink peer ID `local_gpu` uses for `remote_gpu` when it is known on the host (a
+    /// Turing pair trained by the TU102 GSP pass: `rmapi::gpu::gsp_nvlink_peer_ids`). `None`
+    /// keeps the reciprocal-NVLink peer ID at 0.
+    fn nvlink_peer_id(&self, _local_gpu: u32, _remote_gpu: u32) -> Option<u32> {
+        None
+    }
     /// System properties +0x6c, +0x6d and +0x6e, which select the fabric status of 0x136.
     fn fabric(&self) -> [bool; 3] {
         [false; 3]
@@ -1031,11 +1037,18 @@ pub fn p2p_get_caps_v2<S: SystemView>(system: &S, params: &mut [u8]) -> NvStatus
                 let id_a = get(params, 4 * a);
                 for b in 0..raw_count {
                     let id_b = get(params, 4 * b);
-                    if id_a != id_b
-                        && (system.has_reciprocal_nvlink(id_a, id_b)
-                            || system.pcie_p2p_allowed(id_a, id_b))
-                    {
-                        put(params, 0x9c + 4 * (a * MAX_GPUS + b), 0);
+                    if id_a == id_b {
+                        continue;
+                    }
+                    let peer = if system.has_reciprocal_nvlink(id_a, id_b) {
+                        Some(system.nvlink_peer_id(id_a, id_b).unwrap_or(0))
+                    } else if system.pcie_p2p_allowed(id_a, id_b) {
+                        Some(0)
+                    } else {
+                        None
+                    };
+                    if let Some(peer) = peer {
+                        put(params, 0x9c + 4 * (a * MAX_GPUS + b), peer);
                     }
                 }
             }
@@ -1900,6 +1913,51 @@ pub(crate) mod tests {
         assert_eq!(get(&mat, 72 + 4), 0x57);
         assert_eq!(get(&mat, 72 + 4 * 8), 0x57);
         assert_eq!(get(&mat, 72 + 4 * 9), 0x67);
+    }
+
+    #[test]
+    fn p2p_caps_v2_reports_the_host_known_nvlink_peer_id() {
+        // A TU102 pair trained on link 1 only: each side's peer ID is 1, not the default 0.
+        struct TrainedLink1;
+        impl SystemView for TrainedLink1 {
+            fn probed(&self, _: usize) -> Option<ProbedGpu> {
+                None
+            }
+            fn attached(&self, index: usize) -> Option<AttachedGpu> {
+                [0x0100, 0x0200].get(index).map(|&gpu_id| AttachedGpu {
+                    gpu_id,
+                    gpu_instance: index as u32,
+                    device_instance: index as u32,
+                    subdevice_instance: 0,
+                    board_id: 0,
+                    numa_id: INVALID_ID,
+                    sli_status: 0,
+                    flags: IdFlags::default(),
+                })
+            }
+            fn imex_channel_count(&self) -> u32 {
+                0
+            }
+            fn nvlink_link_mask(&self, local_gpu: u32, remote_gpu: u32) -> u8 {
+                if local_gpu != remote_gpu {
+                    0x2
+                } else {
+                    0
+                }
+            }
+            fn nvlink_peer_id(&self, local_gpu: u32, remote_gpu: u32) -> Option<u32> {
+                (local_gpu != remote_gpu).then_some(1)
+            }
+        }
+        let mut buf = [0u8; 8348];
+        put(&mut buf, 0, 0x0100);
+        put(&mut buf, 4, 0x0200);
+        put(&mut buf, 0x80, 2);
+        assert_eq!(p2p_get_caps_v2(&TrainedLink1, &mut buf), status::OK);
+        assert_eq!(get(&buf, 0x84), 0x1b);
+        assert_eq!(get(&buf, 0x9c + 4), 1);
+        assert_eq!(get(&buf, 0x9c + 4 * MAX_GPUS), 1);
+        assert_eq!(get(&buf, 0x9c), INVALID_ID);
     }
 
     #[test]

@@ -73,9 +73,11 @@ const DEVICE_LINK_ENTRIES: usize = 64;
 pub const SYNC_MASKS_BYTES: usize = 0xb0;
 /// Zeroed buffer of the load-stage controls with no input (`issue_zeroed`), the largest of which is 0x20 bytes.
 const MAX_ZEROED_BYTES: usize = 0x20;
-/// Mask word of the init-disabled and VBIOS-disabled outputs of `SYNC_LINK_MASKS_AND_VBIOS_INFO`.
+/// Mask words of the VBIOS-disabled, init-disabled and initialized outputs of
+/// `SYNC_LINK_MASKS_AND_VBIOS_INFO`.
 const SYNC_OUT_VBIOS_MASK: usize = 0x70;
 const SYNC_OUT_INIT_DISABLED_MASK: usize = 0x88;
+const SYNC_OUT_INITIALIZED_MASK: usize = 0xa0;
 /// Local SID the TU102 pass reports to the peer. Stock sends 0 on TU102 unless GSP reports one.
 pub const TU102_LOCAL_SID: u64 = 0;
 
@@ -85,6 +87,7 @@ const SUBLINK_POLL_ITERS: u32 = 70;
 const HS_POLL_ITERS: u32 = 7000;
 const POLL_STEP_US: u32 = 1000;
 const MAX_SAFE_RETRIES: u8 = 7;
+/// Stock writes a link's token while its write count (`+0x6c`) is at most this.
 const MAX_TOKEN_WRITES: u8 = 4;
 const DEVICE_TYPE_GPU: u64 = 2;
 const CONNECTED_LINK_FLAG: u8 = 1;
@@ -131,6 +134,7 @@ pub mod sublink {
     pub const TX_PRBS_EN: u32 = 0x0c;
     pub const TX_POST_HS: u32 = 0x0d;
     pub const SAFE: u32 = 6;
+    pub const OFF: u32 = 7;
 }
 
 /// Checks that `p` holds `n` bytes and zeroes them. Every encoder starts here, so a short buffer
@@ -218,18 +222,20 @@ pub fn encode_discovery_token(
 }
 
 /// Reads the mode reply of a `GET_DL_LINK_MODE` / `GET_TL_LINK_MODE` / `GET_RX_SUBLINK_DETECT`.
-pub fn decode_mode_reply(p: &[u8]) -> u32 {
-    le::idx::u32(p, 0x10)
+/// `None` when the reply is too short to hold it.
+pub fn decode_mode_reply(p: &[u8]) -> Option<u32> {
+    le::get::u32(p, 0x10)
 }
 
-/// Reads the `(sublinkMode, sublinkSubMode)` reply of a `GET_TX/RX_SUBLINK_MODE`.
-pub fn decode_sublink_reply(p: &[u8]) -> (u32, u32) {
-    (le::idx::u32(p, 0x10), le::idx::u32(p, 0x14))
+/// Reads the `(sublinkMode, sublinkSubMode)` reply of a `GET_TX/RX_SUBLINK_MODE`. `None` when the
+/// reply is too short to hold both.
+pub fn decode_sublink_reply(p: &[u8]) -> Option<(u32, u32)> {
+    Some((le::get::u32(p, 0x10)?, le::get::u32(p, 0x14)?))
 }
 
-/// Reads the token returned by `READ_DISCOVERY_TOKEN` (`+0x18`).
-pub fn decode_token_reply(p: &[u8]) -> u64 {
-    le::idx::u64(p, 0x18)
+/// Reads the token returned by `READ_DISCOVERY_TOKEN` (`+0x18`). `None` when the reply is too short.
+pub fn decode_token_reply(p: &[u8]) -> Option<u64> {
+    le::get::u64(p, 0x18)
 }
 
 /// Encodes `UPDATE_PEER_LINK_MASK` (`gpuInst` u32, `peerLinkMask` u64 at `+8`).
@@ -338,7 +344,8 @@ impl GpuPci {
 
 /// Per-link state the sequencer tracks. Field names follow the stock core-library offsets
 /// (`+0x58` rx-detected, `+0x59` excluded, `+0x5a` safe timeout, `+0x64` retries, `+0x6c` token
-/// writes), which the notes record by offset only.
+/// writes), which the notes record by offset only, and the KernelNvlink per-link fields
+/// (`KN+0x368 + i*0x78`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LinkCtl {
     pub link_id: u32,
@@ -346,17 +353,34 @@ pub struct LinkCtl {
     pub token: u64,
     /// The local SID reported to the peer as `chip_sid` (0 on TU102 unless GSP reports one).
     pub local_sid: u64,
+    /// Last DL mode a `GET_DL_LINK_MODE` returned. Stock keeps no such cache, so every decision
+    /// stock takes on a DL mode reads it again; this value only feeds the OFF -> SAFE phases.
     pub dl: u32,
     pub tx: u32,
     pub rx: u32,
     pub rx_detected: bool,
     pub excluded: bool,
+    /// Written like stock `+0x5a` by the SAFE settle step. Stock never reads it back.
     pub safe_timeout: bool,
     pub failed: bool,
     pub retries: u8,
     pub token_writes: u8,
     pub remote: Option<RemoteEnd>,
     pub active: bool,
+    /// `laneRxdetStatusMask` (`KN.link+0x68`): the `+0x10` reply of the last
+    /// `GET_RX_SUBLINK_DETECT`, sent back to GSP in `UPDATE_LINK_CONNECTION`.
+    pub rxdet_lanes: u32,
+    /// The link is in the device info's discovered mask (`KN+0x2f8`).
+    pub discovered: bool,
+    /// The link is enabled and registered with the core library (`KN+0x328`).
+    pub enabled: bool,
+    /// The link is in GSP's post-topology initialized mask (`KN+0x358`).
+    pub post_topology: bool,
+    /// The connection was reported to GSP (`remoteEndInfo.bConnected`, `KN.link+0x38`).
+    pub connection_reported: bool,
+    /// This link wrote the token its connection was found by, so it is the connection's end 0,
+    /// the end that receives `SET_DL(HS)` in training.
+    pub end0: bool,
 }
 
 impl LinkCtl {
@@ -376,6 +400,12 @@ impl LinkCtl {
             token_writes: 0,
             remote: None,
             active: false,
+            rxdet_lanes: 0,
+            discovered: false,
+            enabled: false,
+            post_topology: false,
+            connection_reported: false,
+            end0: false,
         }
     }
 
@@ -441,13 +471,27 @@ fn get_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> NvStatus {
         return st;
     }
     let st = gsp.issue(cmd::CORE_CALLBACK, &mut p);
-    if st == NvStatus::OK {
-        l.dl = decode_mode_reply(&p);
+    if st != NvStatus::OK {
+        return st;
     }
-    st
+    match decode_mode_reply(&p) {
+        Some(mode) => {
+            l.dl = mode;
+            NvStatus::OK
+        }
+        None => BAD_REPLY,
+    }
 }
 
-fn set_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, mode: u32) -> NvStatus {
+/// A fresh `GET_DL_LINK_MODE` read: the mode, or `None` when GSP did not answer one. Stock
+/// decides on DL modes this way (`handlers+0x30` called at the point of the decision).
+fn read_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> Option<u32> {
+    (get_dl(gsp, l) == NvStatus::OK).then_some(l.dl)
+}
+
+/// `SET_DL_LINK_MODE` (`_nv041938rm`). Like stock, nothing is cached on success: a later
+/// decision on the DL mode reads it from GSP again.
+fn set_dl(gsp: &mut dyn GspNvlinkIssuer, l: &LinkCtl, mode: u32) -> NvStatus {
     let mut p = [0u8; CALLBACK_BYTES];
     let st = encode_set_mode(
         &mut p,
@@ -459,11 +503,7 @@ fn set_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, mode: u32) -> NvStatus
     if st != NvStatus::OK {
         return st;
     }
-    let st = gsp.issue(cmd::CORE_CALLBACK, &mut p);
-    if st == NvStatus::OK {
-        l.dl = mode;
-    }
-    st
+    gsp.issue(cmd::CORE_CALLBACK, &mut p)
 }
 
 fn set_tx(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, mode: u32) -> NvStatus {
@@ -504,14 +544,19 @@ fn set_rx(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, mode: u32) -> NvStatus
     st
 }
 
-/// `GET_RX_SUBLINK_DETECT`: a non-zero lane mask means the receiver is not detected yet.
+/// `GET_RX_SUBLINK_DETECT` (`_nv041925rm`): the link is rx-detected when GSP answers OK. The
+/// reply's `+0x10` word is stored as the lane rxdet mask whatever the status, as stock stores it
+/// (`KN.link+0x68`, sent later at `+0x14` of `UPDATE_LINK_CONNECTION`).
 fn get_rx_detect(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> NvStatus {
     let mut p = [0u8; CALLBACK_BYTES];
     let st = put_callback_header(&mut p, l.link_id, CallbackType::GetRxSublinkDetect);
     if st != NvStatus::OK {
         return st;
     }
-    gsp.issue(cmd::CORE_CALLBACK, &mut p)
+    let st = gsp.issue(cmd::CORE_CALLBACK, &mut p);
+    l.rxdet_lanes = le::idx::u32(&p, 0x10);
+    l.rx_detected = st == NvStatus::OK;
+    st
 }
 
 fn set_rx_detect(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> NvStatus {
@@ -541,18 +586,22 @@ fn sublink_query(
     if st != NvStatus::OK {
         return Err(st);
     }
+    // Stock presets the reply to (OFF = 7, 0) with one u64 store (`_nv041928rm` /
+    // `_nv041926rm`), so a reply GSP leaves untouched never reads as (TX_HS, 0).
+    le::idx::put_u64(&mut p, 0x10, u64::from(sublink::OFF));
     let st = gsp.issue(cmd::CORE_CALLBACK, &mut p);
     if st != NvStatus::OK {
         return Err(st);
     }
-    Ok(decode_sublink_reply(&p))
+    decode_sublink_reply(&p).ok_or(BAD_REPLY)
 }
 
-/// Polls `GET_DL_LINK_MODE` until the link reaches `want`, at most `iters` times, one
-/// `POLL_STEP_US` apart. Returns whether it was reached.
+/// Polls `GET_DL_LINK_MODE` until the link reaches `want`, at most `iters` reads, one
+/// `POLL_STEP_US` after each miss (`_nv047778rm`). A failed read counts as a miss and the poll
+/// goes on, as in stock. Returns whether `want` was reached.
 fn poll_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, want: u32, iters: u32) -> bool {
     for _ in 0..iters {
-        if get_dl(gsp, l) == NvStatus::OK && l.dl == want {
+        if read_dl(gsp, l) == Some(want) {
             return true;
         }
         gsp.delay_us(POLL_STEP_US);
@@ -560,7 +609,8 @@ fn poll_dl(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl, want: u32, iters: u32
     false
 }
 
-/// Polls one sublink until it reports `(mode, submode)`.
+/// Polls one sublink until it reports `(mode, submode)` (`_nv047781rm` for TX, `_nv047779rm`
+/// for RX). A failed read counts as a miss, as in stock.
 fn poll_sublink(
     gsp: &mut dyn GspNvlinkIssuer,
     l: &LinkCtl,
@@ -582,198 +632,430 @@ fn poll_sublink(
     false
 }
 
-/// OFF -> SAFE for every link of one GPU, the TU102 path (`KernelNvlink+0x2bc == 4`, flags 0).
-///
-/// Runs the core library's phases in stock order: DL reads, RX termination and RX-detect for
-/// links not yet detected, TX common-mode, RX calibration, TX common-mode disable and data ready,
-/// then DL -> SAFE with bounded retries, then the SAFE settle polls. Phases A and I (NVLink 3.x
-/// negotiation) are skipped because they apply only above version 4.
+/// One end of a link: its GPU's issuer and the link.
+struct End<'x> {
+    gsp: &'x mut dyn GspNvlinkIssuer,
+    l: &'x mut LinkCtl,
+}
+
+/// `_nv047780rm`: the TX sublink of `tx_end` must reach `want`, then the RX sublink of `rx_end`
+/// (`None`: the same link as `tx_end`). The RX poll runs only after the TX poll succeeded.
+fn poll_sublink_pair(
+    tx_end: &mut End<'_>,
+    rx_end: Option<&mut End<'_>>,
+    want: (u32, u32),
+    iters: u32,
+) -> bool {
+    if !poll_sublink(tx_end.gsp, tx_end.l, true, want, iters) {
+        return false;
+    }
+    match rx_end {
+        Some(e) => poll_sublink(e.gsp, e.l, false, want, iters),
+        None => poll_sublink(tx_end.gsp, tx_end.l, false, want, iters),
+    }
+}
+
+/// `_nv047738rm` for a DL state: a fresh read that answers OK with `state`.
+fn dl_is(e: &mut End<'_>, state: u32) -> bool {
+    read_dl(e.gsp, e.l) == Some(state)
+}
+
+/// `_nv047740rm` (TX) / `_nv047739rm` (RX): a fresh sublink read that answers OK in `state`.
+/// HS (0) also accepts mode 4; any state other than HS, SAFE or OFF is never matched.
+fn sublink_is(e: &mut End<'_>, tx: bool, state: u32) -> bool {
+    let got = if tx {
+        get_tx_mode(e.gsp, e.l)
+    } else {
+        get_rx_mode(e.gsp, e.l)
+    };
+    match (got, state) {
+        (Ok((m, _)), sublink::TX_HS) => m & !4 == 0,
+        (Ok((m, _)), sublink::SAFE | sublink::OFF) => m == state,
+        _ => false,
+    }
+}
+
+/// Result of `_nv047737rm`: the connection is in the state (0), only one end is (8), or neither
+/// end is (7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ConnState {
+    In,
+    Partial,
+    Out,
+}
+
+/// `_nv047737rm(conn, HS)`: both DLs HS, then (at version <= 6) both TX and both RX sublinks HS.
+fn conn_state_hs(e0: &mut End<'_>, e1: &mut End<'_>) -> ConnState {
+    if dl_is(e0, dl::HS) && dl_is(e1, dl::HS) {
+        let sublinks = sublink_is(e0, true, sublink::TX_HS)
+            && sublink_is(e1, true, sublink::TX_HS)
+            && sublink_is(e0, false, sublink::TX_HS)
+            && sublink_is(e1, false, sublink::TX_HS);
+        return if sublinks {
+            ConnState::In
+        } else {
+            ConnState::Partial
+        };
+    }
+    if dl_is(e0, dl::HS) || dl_is(e1, dl::HS) {
+        ConnState::Partial
+    } else {
+        ConnState::Out
+    }
+}
+
+/// `_nv047737rm(conn, SAFE)`: both DLs SAFE and every sublink SAFE. Sublinks that are all OFF
+/// count as out of SAFE.
+fn conn_state_safe(e0: &mut End<'_>, e1: &mut End<'_>) -> ConnState {
+    if dl_is(e0, dl::SAFE) && dl_is(e1, dl::SAFE) {
+        if sublink_is(e0, true, sublink::OFF)
+            && sublink_is(e1, true, sublink::OFF)
+            && sublink_is(e0, false, sublink::OFF)
+            && sublink_is(e1, false, sublink::OFF)
+        {
+            return ConnState::Out;
+        }
+        let safe = sublink_is(e0, true, sublink::SAFE)
+            && sublink_is(e1, true, sublink::SAFE)
+            && sublink_is(e0, false, sublink::SAFE)
+            && sublink_is(e1, false, sublink::SAFE);
+        return if safe {
+            ConnState::In
+        } else {
+            ConnState::Partial
+        };
+    }
+    if dl_is(e0, dl::SAFE) || dl_is(e1, dl::SAFE) {
+        ConnState::Partial
+    } else {
+        ConnState::Out
+    }
+}
+
+/// The SAFE settle step for one link (`_nv047808rm`): one DL read decides. HS or SAFE is done,
+/// OFF, reset (7) and DL states 3..=5 are left alone, anything else polls DL -> SAFE and then the
+/// TX and RX sublinks to SAFE. A poll that times out sets `safe_timeout`; a failed read changes
+/// nothing.
+fn settle_safe(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) {
+    if l.excluded {
+        return;
+    }
+    let Some(mode) = read_dl(gsp, l) else {
+        return;
+    };
+    if matches!(mode, dl::OFF | dl::HS | dl::SAFE | 3..=5 | 7) {
+        return;
+    }
+    l.safe_timeout = false;
+    if !poll_dl(gsp, l, dl::SAFE, DL_POLL_ITERS) {
+        l.safe_timeout = true;
+        return;
+    }
+    let mut e = End { gsp, l };
+    if !poll_sublink_pair(&mut e, None, (sublink::SAFE, 0), SUBLINK_POLL_ITERS) {
+        e.l.safe_timeout = true;
+    }
+}
+
+/// Whether a link is in the core library's link list: registered at load (`enabled`), or a link
+/// the load stage did not exclude (a sequence run without the load stage).
+fn in_link_list(l: &LinkCtl) -> bool {
+    l.enabled || !l.excluded
+}
+
+/// Runs `f` over every listed link of every GPU in `ends`, in core-library order: GPU by GPU in
+/// registration order, each GPU's links in registration (ascending link) order.
+fn each_link(ends: &mut [View<'_>], mut f: impl FnMut(&mut dyn GspNvlinkIssuer, &mut LinkCtl)) {
+    for v in ends.iter_mut() {
+        for l in v.links.iter_mut() {
+            if in_link_list(l) {
+                f(&mut *v.gsp, l);
+            }
+        }
+    }
+}
+
+/// OFF -> SAFE for the links of one GPU (see [`off_to_safe_ends`]).
 pub fn off_to_safe(
     gsp: &mut dyn GspNvlinkIssuer,
     ver: NvlinkVersion,
     links: &mut [LinkCtl],
 ) -> NvStatus {
+    let mut ends = [View {
+        inst: 0,
+        pci: GpuPci::default(),
+        gsp,
+        links,
+    }];
+    off_to_safe_ends(&mut ends, ver)
+}
+
+/// OFF -> SAFE over the core library's whole link list, the TU102 path (`KernelNvlink+0x2bc ==
+/// 4`, flags 0): the `_nv047748rm` pre-pass, then `_nv047761rm`. Every step runs over every link
+/// of every GPU (`each_link` order) before the next step starts, so the far end is terminated
+/// before either end runs RX detect.
+///
+/// Steps, as in stock: the pre-pass DL read (HS, or SAFE with both sublinks out of OFF, marks
+/// the link rx-detected); DL reads; RX INIT_TERM (B); DL reads; RX detect (C); DL reads; RX
+/// detect read (D); TX common mode (E, a refusal excludes the link); DL reads; RX calibration
+/// (F); TX common-mode disable (G); TX data ready (H); DL reads; DL -> SAFE with bounded retries;
+/// the SAFE settle (`_nv047808rm`); one final step. Each phase decides on a DL mode it reads from
+/// GSP at that point. Stock ignores every status here (a refused set does not stop the pass), so
+/// this always returns `OK`. Phases A and I (NVLink 3.x negotiation) apply only above version 4.
+fn off_to_safe_ends(ends: &mut [View<'_>], ver: NvlinkVersion) -> NvStatus {
     let wire = ver.wire_version();
-    for l in links.iter_mut().filter(|l| !l.excluded) {
-        let st = get_dl(gsp, l);
-        if st != NvStatus::OK {
-            return st;
+    // `_nv047748rm` pre-pass. A link stock already failed (state 5) is skipped.
+    each_link(ends, |g, l| {
+        if l.failed {
+            return;
         }
-    }
-    if wire > 3 {
-        for l in links.iter_mut().filter(|l| !l.excluded) {
-            if !l.rx_detected && !(1..=5).contains(&l.dl) && l.rx != sublink::RX_CAL {
-                let st = set_rx(gsp, l, sublink::RX_INIT_TERM);
-                if st != NvStatus::OK {
-                    return st;
-                }
-            }
-        }
-        for l in links.iter_mut().filter(|l| !l.excluded && !l.rx_detected) {
-            let _ = get_dl(gsp, l);
-        }
-        for l in links.iter_mut().filter(|l| !l.excluded) {
-            if l.rx_detected {
-                continue;
-            }
-            if l.dl == dl::OFF || l.dl > 5 {
-                if l.rx != sublink::RX_CAL {
-                    let st = set_rx_detect(gsp, l);
-                    if st != NvStatus::OK {
-                        return st;
+        match read_dl(g, l) {
+            Some(dl::HS) => l.rx_detected = true,
+            Some(dl::SAFE) => {
+                let tx = get_tx_mode(g, l);
+                let rx = get_rx_mode(g, l);
+                if let (Ok((t, _)), Ok((r, _))) = (tx, rx) {
+                    if t != sublink::OFF && r != sublink::OFF {
+                        l.rx_detected = true;
                     }
                 }
-            } else if (1..=2).contains(&l.dl) {
-                l.rx_detected = true;
+            }
+            _ => {}
+        }
+    });
+    each_link(ends, |g, l| {
+        let _ = get_dl(g, l);
+    });
+    if wire > 3 {
+        // B `_nv047795rm`: DL read preset OFF, so a failed read still terminates.
+        each_link(ends, |g, l| {
+            if l.rx_detected || (1..=5).contains(&read_dl(g, l).unwrap_or(dl::OFF)) {
+                return;
+            }
+            if l.rx != sublink::RX_CAL {
+                let _ = set_rx(g, l, sublink::RX_INIT_TERM);
+            }
+        });
+    }
+    each_link(ends, |g, l| {
+        if !l.rx_detected {
+            let _ = get_dl(g, l);
+        }
+    });
+    if wire > 3 {
+        // C `_nv047797rm`.
+        each_link(ends, |g, l| {
+            if l.rx_detected {
+                return;
+            }
+            match read_dl(g, l).unwrap_or(dl::OFF) {
+                dl::HS | dl::SAFE => l.rx_detected = true,
+                3..=5 => {}
+                _ if l.rx == sublink::RX_CAL => {}
+                _ => {
+                    let _ = set_rx_detect(g, l);
+                    if matches!(wire, 5 | 6) {
+                        let _ = get_dl(g, l);
+                        let _ = get_rx_detect(g, l);
+                    }
+                }
+            }
+        });
+    }
+    let rxdet_read = !matches!(wire, 5 | 6);
+    each_link(ends, |g, l| {
+        if rxdet_read && !l.rx_detected {
+            let _ = get_dl(g, l);
+        }
+    });
+    // D `_nv047760rm`.
+    each_link(ends, |g, l| {
+        if !rxdet_read || l.rx_detected {
+            return;
+        }
+        match read_dl(g, l).unwrap_or(dl::OFF) {
+            dl::HS | dl::SAFE => l.rx_detected = true,
+            3..=5 => {}
+            _ if l.rx == sublink::RX_CAL => {}
+            _ => {
+                let _ = get_rx_detect(g, l);
             }
         }
-    }
-    for l in links.iter_mut().filter(|l| !l.excluded && !l.rx_detected) {
-        let _ = get_dl(gsp, l);
-    }
-    for l in links.iter_mut().filter(|l| !l.excluded) {
-        if l.rx_detected || (l.dl != dl::OFF && l.dl <= 5) {
-            continue;
+    });
+    // E `_nv047750rm`: rx-detected links, whether or not already excluded.
+    each_link(ends, |g, l| {
+        if !l.rx_detected || !needs_init(g, l) || (8..=10).contains(&l.tx) {
+            return;
         }
-        if get_rx_detect(gsp, l) == NvStatus::OK {
-            l.rx_detected = true;
+        if set_tx(g, l, sublink::TX_COMMON_MODE) != NvStatus::OK {
+            l.excluded = true;
         }
-    }
-    for l in links.iter_mut() {
-        if l.trainable() && !(1..=5).contains(&l.dl) && !(8..=10).contains(&l.tx) {
-            if set_tx(gsp, l, sublink::TX_COMMON_MODE) != NvStatus::OK {
-                l.excluded = true;
-            }
-        }
-    }
-    for l in links.iter_mut() {
+    });
+    each_link(ends, |g, l| {
         if l.trainable() {
-            let _ = get_dl(gsp, l);
+            let _ = get_dl(g, l);
         }
-    }
-    for l in links.iter_mut() {
-        if l.trainable() && l.rx != sublink::RX_CAL {
-            let st = set_rx(gsp, l, sublink::RX_CAL);
-            if st != NvStatus::OK {
-                return st;
-            }
+    });
+    // F `_nv047736rm`, G `_nv047747rm`, H `_nv047752rm`.
+    each_link(ends, |g, l| {
+        if l.trainable() && needs_init(g, l) && l.rx != sublink::RX_CAL {
+            let _ = set_rx(g, l, sublink::RX_CAL);
         }
-    }
-    for l in links.iter_mut() {
-        if l.trainable() && !matches!(l.tx, 9 | 10) {
-            let st = set_tx(gsp, l, sublink::TX_COMMON_MODE_DISABLE);
-            if st != NvStatus::OK {
-                return st;
-            }
+    });
+    each_link(ends, |g, l| {
+        if l.trainable() && needs_init(g, l) && !matches!(l.tx, 9 | 10) {
+            let _ = set_tx(g, l, sublink::TX_COMMON_MODE_DISABLE);
         }
-    }
-    for l in links.iter_mut() {
-        if l.trainable() && l.tx != sublink::TX_DATA_READY {
-            let st = set_tx(gsp, l, sublink::TX_DATA_READY);
-            if st != NvStatus::OK {
-                return st;
-            }
+    });
+    each_link(ends, |g, l| {
+        if l.trainable() && needs_init(g, l) && l.tx != sublink::TX_DATA_READY {
+            let _ = set_tx(g, l, sublink::TX_DATA_READY);
         }
-    }
-    for l in links.iter_mut() {
+    });
+    each_link(ends, |g, l| {
         if l.trainable() {
-            let _ = get_dl(gsp, l);
+            let _ = get_dl(g, l);
         }
-    }
-    for l in links.iter_mut() {
-        if !l.trainable() || matches!(l.dl, dl::HS | dl::SAFE) || l.failed {
-            continue;
+    });
+    each_link(ends, |g, l| {
+        if !l.trainable() {
+            return;
+        }
+        // Stock reads the DL again here (preset OFF, so a failed read asks for SAFE) and ignores
+        // the status of the SET_DL it sends.
+        let mode = read_dl(g, l).unwrap_or(dl::OFF);
+        if matches!(mode, dl::HS | dl::SAFE) || l.failed {
+            return;
         }
         if l.retries > MAX_SAFE_RETRIES && wire <= 4 {
             l.failed = true;
         } else {
-            let st = set_dl(gsp, l, dl::SAFE);
-            if st != NvStatus::OK {
-                return st;
-            }
+            let _ = set_dl(g, l, dl::SAFE);
             l.retries = l.retries.saturating_add(1);
         }
+    });
+    each_link(ends, settle_safe);
+    if let Some(v) = ends.first_mut() {
+        v.gsp.delay_us(POLL_STEP_US);
     }
-    for l in links.iter_mut() {
-        if l.excluded || !l.rx_detected {
-            continue;
-        }
-        let dl_ok = poll_dl(gsp, l, dl::SAFE, DL_POLL_ITERS);
-        let tx_ok = poll_sublink(gsp, l, true, (sublink::SAFE, 0), SUBLINK_POLL_ITERS);
-        let rx_ok = poll_sublink(gsp, l, false, (sublink::SAFE, 0), SUBLINK_POLL_ITERS);
-        l.safe_timeout = !(dl_ok && tx_ok && rx_ok);
-    }
-    gsp.delay_us(POLL_STEP_US);
     NvStatus::OK
 }
 
-/// Token exchange between two GPUs (`_nv047748rm`): each eligible link writes its token, then
-/// the other GPU's eligible links read; a read that matches connects the pair.
-pub fn discover(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, ver: NvlinkVersion) -> NvStatus {
-    let wire = ver.wire_version();
-    let st = write_and_read(a, b, wire);
-    if st != NvStatus::OK {
-        return st;
-    }
-    write_and_read(b, a, wire)
+/// The DL test of phases E to H: a fresh read that answers OK outside HS..=5. A failed read skips
+/// the link.
+fn needs_init(g: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> bool {
+    read_dl(g, l).is_some_and(|m| !(1..=5).contains(&m))
 }
 
-fn write_and_read(w: &mut GpuEnd<'_>, r: &mut GpuEnd<'_>, wire: u8) -> NvStatus {
-    for wi in 0..w.links.len() {
-        let writer = w.links[wi];
-        if !writer.trainable()
-            || writer.remote.is_some()
-            || writer.token_writes >= MAX_TOKEN_WRITES
-            || !matches!(writer.dl, dl::HS | dl::SAFE)
-        {
-            continue;
+/// One GPU of a pair seen through a reborrow, so both GPUs share one lifetime and can sit in one
+/// array indexed by core-library device order (registration order: index 0 is `a`).
+struct View<'x> {
+    inst: u32,
+    pci: GpuPci,
+    gsp: &'x mut dyn GspNvlinkIssuer,
+    links: &'x mut [LinkCtl],
+}
+
+fn view<'x>(g: &'x mut GpuEnd<'_>) -> View<'x> {
+    View {
+        inst: g.inst,
+        pci: g.pci,
+        gsp: &mut *g.gsp,
+        links: &mut *g.links,
+    }
+}
+
+/// Token exchange over the core library's device list (`_nv047748rm`), `a` registered first.
+///
+/// Writers are visited in device order, then link order: a link that is rx-detected, not
+/// excluded, not yet connected and has written at most `MAX_TOKEN_WRITES` times reads its DL
+/// mode from GSP and, in HS or SAFE, writes its token. Every rx-detected, non-excluded link of
+/// every device (the writer's own GPU first when it is `a`) then reads; the first read that
+/// returns the writer's token makes the connection, with the writer as end 0. Stock presets the
+/// DL value once per pass, so a failed DL read reuses the last value read.
+pub fn discover(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, ver: NvlinkVersion) -> NvStatus {
+    let wire = u32::from(ver.wire_version());
+    let mut ends = [view(a), view(b)];
+    let mut last_dl = dl::OFF;
+    for ws in 0..ends.len() {
+        for wi in 0..ends[ws].links.len() {
+            let w = &mut ends[ws];
+            let writer = w.links[wi];
+            if !writer.trainable()
+                || writer.remote.is_some()
+                || writer.token_writes > MAX_TOKEN_WRITES
+            {
+                continue;
+            }
+            if let Some(mode) = read_dl(&mut *w.gsp, &mut w.links[wi]) {
+                last_dl = mode;
+            }
+            if !matches!(last_dl, dl::HS | dl::SAFE) {
+                continue;
+            }
+            let mut p = [0u8; CALLBACK_BYTES];
+            let st = encode_discovery_token(&mut p, writer.link_id, true, wire, writer.token);
+            if st != NvStatus::OK {
+                return st;
+            }
+            // Stock ignores the status of the token write. A write that did not land leaves no
+            // token for the reads below to match, so the pair does not form and the GPU keeps PCIe.
+            let _ = w.gsp.issue(cmd::CORE_CALLBACK, &mut p);
+            w.links[wi].token_writes = w.links[wi].token_writes.saturating_add(1);
+            match read_tokens(&mut ends, wire, writer.token) {
+                Err(st) => return st,
+                Ok(Some(reader)) => connect(&mut ends, (ws, wi), reader),
+                Ok(None) => {}
+            }
         }
-        let mut p = [0u8; CALLBACK_BYTES];
-        let st =
-            encode_discovery_token(&mut p, writer.link_id, true, u32::from(wire), writer.token);
-        if st != NvStatus::OK {
-            return st;
-        }
-        // Stock ignores the status of the token write. A write that did not land leaves no token
-        // for the reads below to match, so the pair does not form and the GPU keeps PCIe.
-        let _ = w.gsp.issue(cmd::CORE_CALLBACK, &mut p);
-        w.links[wi].token_writes = w.links[wi].token_writes.saturating_add(1);
+    }
+    NvStatus::OK
+}
+
+/// `READ_DISCOVERY_TOKEN` on every eligible link in device order until one returns `token`.
+/// A failed read writes no reply, so it never matches a non-zero token.
+fn read_tokens(
+    ends: &mut [View<'_>; 2],
+    wire: u32,
+    token: u64,
+) -> Result<Option<(usize, usize)>, NvStatus> {
+    for (rs, r) in ends.iter_mut().enumerate() {
         for ri in 0..r.links.len() {
             let reader = r.links[ri];
-            if !reader.trainable() || reader.remote.is_some() {
+            if !reader.trainable() {
                 continue;
             }
             let mut q = [0u8; CALLBACK_BYTES];
-            let st = encode_discovery_token(&mut q, reader.link_id, false, u32::from(wire), 0);
-            if st != NvStatus::OK {
-                return st;
-            }
-            // A failed read writes no reply, so it never matches a non-zero token.
+            ok(encode_discovery_token(
+                &mut q,
+                reader.link_id,
+                false,
+                wire,
+                0,
+            ))?;
             let read_ok = r.gsp.issue(cmd::CORE_CALLBACK, &mut q) == NvStatus::OK;
-            if read_ok && decode_token_reply(&q) == writer.token {
-                connect(w, wi, r, ri);
-                break;
+            if read_ok && decode_token_reply(&q) == Some(token) {
+                return Ok(Some((rs, ri)));
             }
         }
     }
-    NvStatus::OK
+    Ok(None)
 }
 
-/// Records the connection on both ends: each end's remote is the other GPU's link.
-fn connect(a: &mut GpuEnd<'_>, ai: usize, b: &mut GpuEnd<'_>, bi: usize) {
-    let (la, lb) = (a.links[ai], b.links[bi]);
-    a.links[ai].remote = Some(RemoteEnd {
+/// Records a connection (`_nv047734rm`, writer as end 0) on both ends: each end's remote is the
+/// other end's link.
+fn connect(ends: &mut [View<'_>; 2], (ws, wi): (usize, usize), (rs, ri): (usize, usize)) {
+    let (wl, wpci) = (ends[ws].links[wi], ends[ws].pci);
+    let (rl, rpci) = (ends[rs].links[ri], ends[rs].pci);
+    let remote_of = |l: &LinkCtl, pci: GpuPci| RemoteEnd {
         device_type: DEVICE_TYPE_GPU,
-        chip_sid: lb.local_sid,
-        link_number: lb.link_id,
-        pci: b.pci,
-    });
-    b.links[bi].remote = Some(RemoteEnd {
-        device_type: DEVICE_TYPE_GPU,
-        chip_sid: la.local_sid,
-        link_number: la.link_id,
-        pci: a.pci,
-    });
+        chip_sid: l.local_sid,
+        link_number: l.link_id,
+        pci,
+    };
+    ends[ws].links[wi].remote = Some(remote_of(&rl, rpci));
+    ends[ws].links[wi].end0 = true;
+    ends[rs].links[ri].remote = Some(remote_of(&wl, wpci));
 }
 
 /// The links of `links` whose remote end is the GPU at `peer` (`knvlinkSetLinkMaskToPeer`'s input).
@@ -790,11 +1072,11 @@ pub fn unique_peer_id(peer_link_mask: u64) -> Option<u32> {
     (m != 0).then(|| m.trailing_zeros())
 }
 
-/// Bridged-link mask for `GET_NVLINK_CAPS` (`FilterBridgeLinks`, TU102): the links whose core
-/// link was rx-detected.
+/// Connected and bridged link mask (`FilterBridgeLinks_TU102`, `_nv041970rm`): the discovered
+/// links below 32 that are registered with the core library and were rx-detected.
 pub fn bridged_mask(links: &[LinkCtl]) -> u64 {
     links.iter().fold(0u64, |m, l| {
-        if l.rx_detected {
+        if l.link_id < 32 && l.discovered && l.enabled && l.rx_detected {
             m | (1u64 << l.link_id)
         } else {
             m
@@ -917,87 +1199,242 @@ fn setup_peer(g: &mut GpuEnd<'_>, id: u32, mask: u64) -> Result<(), NvStatus> {
     let mut pre = [0u8; 0x18];
     ok(encode_pre_setup_peer(&mut pre, id, mask))?;
     issue_checked(g, cmd::PRE_SETUP_NVLINK_PEER, &mut pre)?;
-    let mut cfg = [0u8; 1];
-    encode_update_current_config(&mut cfg);
-    issue_checked(g, cmd::UPDATE_CURRENT_CONFIG, &mut cfg)?;
+    ok(update_current_config(g.gsp, g.links))?;
     let mut post = [0u8; 4];
     ok(encode_post_setup_peer(&mut post, id))?;
     issue_checked(g, cmd::POST_SETUP_NVLINK_PEER, &mut post)
 }
 
-/// Trains one connection from SAFE to HS (`_nv047804rm`, the legacy path for versions <= 4):
-/// PRBS-enable and HS TX on both ends, sublink polls, PRE_HS on both ends and HS on the first,
-/// then the HS poll and the post-HS steps. Returns the first training error, but still runs the
-/// post-HS steps on both ends.
-pub fn train_pair_to_hs(
-    g0: &mut dyn GspNvlinkIssuer,
-    l0: &mut LinkCtl,
-    r0: RemoteEnd,
-    g1: &mut dyn GspNvlinkIssuer,
-    l1: &mut LinkCtl,
-    r1: RemoteEnd,
-    wire: u32,
-) -> NvStatus {
-    let mut first_err = NvStatus::OK;
-    let mut note = |st: NvStatus| {
-        if first_err == NvStatus::OK {
-            first_err = st;
+/// `knvlinkUpdateCurrentConfig` (`_nv042101rm`): `FilterBridgeLinks_TU102` re-sends
+/// `SYNC_LINK_MASKS_AND_VBIOS_INFO` with the connected and bridged masks taken from the
+/// rx-detected links and bridge-sensable = discovered (its status is ignored, as in stock), then
+/// `UPDATE_CURRENT_CONFIG`, whose status is returned.
+fn update_current_config(gsp: &mut dyn GspNvlinkIssuer, links: &mut [LinkCtl]) -> NvStatus {
+    let discovered = links.iter().fold(0u64, |m, l| {
+        if l.discovered && l.link_id < 64 {
+            m | (1u64 << l.link_id)
+        } else {
+            m
         }
-    };
-    note(set_tx(g0, l0, sublink::TX_PRBS_EN));
-    note(set_tx(g1, l1, sublink::TX_PRBS_EN));
-    note(set_tx(g0, l0, sublink::TX_HS));
-    note(set_tx(g1, l1, sublink::TX_HS));
-    let end0_tx = poll_sublink(g0, l0, true, (sublink::TX_HS, 0), HS_POLL_ITERS);
-    let end1_rx = poll_sublink(g1, l1, false, (sublink::TX_HS, 0), HS_POLL_ITERS);
-    if !(end0_tx && end1_rx) {
-        note(TRAIN_FAILED);
-    }
-    let end1_tx = poll_sublink(g1, l1, true, (sublink::TX_HS, 0), HS_POLL_ITERS);
-    let end0_rx = poll_sublink(g0, l0, false, (sublink::TX_HS, 0), HS_POLL_ITERS);
-    if !(end1_tx && end0_rx) {
-        note(TRAIN_FAILED);
-    }
-    let mut p0 = [0u8; CALLBACK_BYTES];
-    let mut p1 = [0u8; CALLBACK_BYTES];
-    note(encode_pre_hs(
-        &mut p0,
-        l0.link_id,
-        r0.device_type as u32,
-        wire,
-    ));
-    note(encode_pre_hs(
-        &mut p1,
-        l1.link_id,
-        r1.device_type as u32,
-        wire,
-    ));
-    note(g0.issue(cmd::CORE_CALLBACK, &mut p0));
-    note(g1.issue(cmd::CORE_CALLBACK, &mut p1));
-    note(set_dl(g0, l0, dl::HS));
-    if !poll_dl(g1, l1, dl::HS, HS_POLL_ITERS) {
-        note(TRAIN_FAILED);
-    }
-    note(post_hs(g0, l0));
-    note(post_hs(g1, l1));
-    first_err
+    });
+    let _ = sync_masks(gsp, links, bridge_sync_input(links, discovered));
+    let mut cfg = [0u8; 1];
+    encode_update_current_config(&mut cfg);
+    gsp.issue(cmd::UPDATE_CURRENT_CONFIG, &mut cfg)
 }
 
-/// The post-HS steps on one end: training complete, POST_HS sublink, TRAFFIC_SETUP, ENABLE_PM.
-/// Every step runs even after a failure; the first failure is returned.
-fn post_hs(gsp: &mut dyn GspNvlinkIssuer, l: &mut LinkCtl) -> NvStatus {
+/// One trained connection: (GPU index in device order, link index) of end 0 and end 1. Bytes,
+/// so a batch of `MAX_LINKS` stays small on the kernel stack.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Conn {
+    e0: (u8, u8),
+    e1: (u8, u8),
+}
+
+/// The connection of link `li` of GPU `g` (`_nv047756rm`), ends ordered by who wrote the token.
+/// Only a connection to the other GPU of the pair is found.
+fn conn_of(ends: &[View<'_>; 2], g: usize, li: usize) -> Option<Conn> {
+    let r = 1 - g;
+    let l = ends[g].links.get(li)?;
+    let remote = l.remote?;
+    if !remote.pci.same_dbdf(&ends[r].pci) {
+        return None;
+    }
+    let ri = ends[r].links.iter().position(|x| {
+        x.link_id == remote.link_number
+            && x.remote
+                .is_some_and(|y| y.link_number == l.link_id && y.pci.same_dbdf(&ends[g].pci))
+    })?;
+    let (gl, rl) = (
+        (g as u8, u8::try_from(li).ok()?),
+        (r as u8, u8::try_from(ri).ok()?),
+    );
+    Some(if l.end0 {
+        Conn { e0: gl, e1: rl }
+    } else {
+        Conn { e0: rl, e1: gl }
+    })
+}
+
+/// The two ends of a connection between the two GPUs of `ends`.
+fn conn_ends<'s>(ends: &'s mut [View<'_>; 2], c: Conn) -> (End<'s>, End<'s>) {
+    let [v0, v1] = ends;
+    let (x0, x1) = if c.e0.0 == 0 { (v0, v1) } else { (v1, v0) };
+    (
+        End {
+            gsp: &mut *x0.gsp,
+            l: &mut x0.links[usize::from(c.e0.1)],
+        },
+        End {
+            gsp: &mut *x1.gsp,
+            l: &mut x1.links[usize::from(c.e1.1)],
+        },
+    )
+}
+
+/// `SET_DL_LINK_MODE(PRE_HS)` with the remote device type and the peer's DL version.
+fn set_pre_hs(e: &mut End<'_>, wire: u32) -> NvStatus {
+    let mut p = [0u8; CALLBACK_BYTES];
+    let remote_type = e.l.remote.map_or(0, |r| r.device_type as u32);
+    let st = encode_pre_hs(&mut p, e.l.link_id, remote_type, wire);
+    if st != NvStatus::OK {
+        return st;
+    }
+    e.gsp.issue(cmd::CORE_CALLBACK, &mut p)
+}
+
+/// `TRAINING_COMPLETE` on one end.
+fn training_complete(e: &mut End<'_>) -> NvStatus {
     let mut t = [0u8; CALLBACK_BYTES];
-    let _ = put_callback_header(&mut t, l.link_id, CallbackType::TrainingComplete);
-    let steps = [
-        gsp.issue(cmd::CORE_CALLBACK, &mut t),
-        set_tx(gsp, l, sublink::TX_POST_HS),
-        set_dl(gsp, l, dl::TRAFFIC_SETUP),
-        set_dl(gsp, l, dl::ENABLE_PM),
-    ];
-    steps
-        .into_iter()
-        .find(|st| *st != NvStatus::OK)
-        .unwrap_or(NvStatus::OK)
+    let st = put_callback_header(&mut t, e.l.link_id, CallbackType::TrainingComplete);
+    if st != NvStatus::OK {
+        return st;
+    }
+    e.gsp.issue(cmd::CORE_CALLBACK, &mut t)
+}
+
+/// SAFE -> HS for a batch of connections, the legacy path for versions <= 4 (`_nv047805rm`).
+/// Every phase runs over every connection before the next phase starts: PRBS-enable on both ends,
+/// TX HS on both ends, the TX/RX sublink polls, PRE_HS on both ends and HS on end 0; then per
+/// connection the end-1 HS poll and the post-HS steps (training complete, POST_HS, TRAFFIC_SETUP,
+/// ENABLE_PM), each on end 0 then end 1. Stock ignores the status of every set and of the polls
+/// here; the caller's `LINK_ACTIVE_STATUS` decides.
+fn train_conns_legacy(ends: &mut [View<'_>; 2], conns: &[Conn], wire: u32) {
+    for &c in conns {
+        let (e0, e1) = conn_ends(ends, c);
+        let _ = set_tx(e0.gsp, e0.l, sublink::TX_PRBS_EN);
+        let _ = set_tx(e1.gsp, e1.l, sublink::TX_PRBS_EN);
+    }
+    for &c in conns {
+        let (e0, e1) = conn_ends(ends, c);
+        let _ = set_tx(e0.gsp, e0.l, sublink::TX_HS);
+        let _ = set_tx(e1.gsp, e1.l, sublink::TX_HS);
+    }
+    for &c in conns {
+        let (mut e0, mut e1) = conn_ends(ends, c);
+        let want = (sublink::TX_HS, 0);
+        let _ = poll_sublink_pair(&mut e0, Some(&mut e1), want, HS_POLL_ITERS);
+        let _ = poll_sublink_pair(&mut e1, Some(&mut e0), want, HS_POLL_ITERS);
+    }
+    for &c in conns {
+        let (mut e0, mut e1) = conn_ends(ends, c);
+        let _ = set_pre_hs(&mut e0, wire);
+        let _ = set_pre_hs(&mut e1, wire);
+        let _ = set_dl(e0.gsp, e0.l, dl::HS);
+    }
+    for &c in conns {
+        let (mut e0, mut e1) = conn_ends(ends, c);
+        let _ = poll_dl(e1.gsp, e1.l, dl::HS, HS_POLL_ITERS);
+        let _ = training_complete(&mut e0);
+        let _ = training_complete(&mut e1);
+        let _ = set_tx(e0.gsp, e0.l, sublink::TX_POST_HS);
+        let _ = set_tx(e1.gsp, e1.l, sublink::TX_POST_HS);
+        for mode in [dl::TRAFFIC_SETUP, dl::ENABLE_PM] {
+            let _ = set_dl(e0.gsp, e0.l, mode);
+            let _ = set_dl(e1.gsp, e1.l, mode);
+        }
+    }
+}
+
+/// `_nv047841rm` for the links `idx` of GPU `g`: each link's connection is trained when it is
+/// not already HS (neither end HS) and is fully in SAFE, each connection once. A link without
+/// a connection stops the whole batch.
+fn train_links(ends: &mut [View<'_>; 2], g: usize, idx: &[u8], wire: u32) {
+    let mut conns = [Conn {
+        e0: (0, 0),
+        e1: (0, 0),
+    }; MAX_LINKS];
+    let mut n = 0;
+    for &li in idx {
+        let Some(c) = conn_of(ends, g, usize::from(li)) else {
+            return;
+        };
+        let (mut e0, mut e1) = conn_ends(ends, c);
+        if conn_state_hs(&mut e0, &mut e1) != ConnState::Out {
+            continue;
+        }
+        if conn_state_safe(&mut e0, &mut e1) != ConnState::In {
+            continue;
+        }
+        if n < MAX_LINKS && !conns[..n].contains(&c) {
+            conns[n] = c;
+            n += 1;
+        }
+    }
+    if n != 0 {
+        train_conns_legacy(ends, &conns[..n], wire);
+    }
+}
+
+/// Mask of the enabled links (`KN+0x328`, low 32 bits as stock reads it).
+fn enabled_mask(links: &[LinkCtl]) -> u32 {
+    links.iter().fold(0u32, |m, l| {
+        if l.enabled && l.link_id < 32 {
+            m | (1u32 << l.link_id)
+        } else {
+            m
+        }
+    })
+}
+
+/// `knvlinkTrainP2pLinksToActive` (`_nv042093rm`) for GPU `g` towards the other GPU of `ends`:
+/// `LINK_ACTIVE_STATUS` (active only) over the enabled links; when any enabled link reported
+/// connected to the peer is not active, every such link goes to one batched training call; then
+/// `LINK_ACTIVE_STATUS` again, and any such link still not active fails the call with
+/// `TRAIN_FAILED` after every link was checked. A failed query returns its status.
+fn train_to_active(ends: &mut [View<'_>; 2], g: usize, wire: u32) -> NvStatus {
+    let peer = ends[1 - g].pci;
+    let to_peer = |l: &LinkCtl, enabled: u32| {
+        link_in(u64::from(enabled), l.link_id)
+            && l.connection_reported
+            && l.remote.is_some_and(|r| r.pci.same_dbdf(&peer))
+    };
+    let enabled = enabled_mask(ends[g].links);
+    let mut q = [0u8; LINK_ACTIVE_BYTES];
+    let st = encode_link_active_query(&mut q, enabled, true);
+    if st != NvStatus::OK {
+        return st;
+    }
+    let st = ends[g].gsp.issue(cmd::LINK_ACTIVE_STATUS, &mut q);
+    if st != NvStatus::OK || enabled == 0 {
+        return st;
+    }
+    let links = &*ends[g].links;
+    if links
+        .iter()
+        .any(|l| to_peer(l, enabled) && !decode_link_active(&q, l.link_id))
+    {
+        let mut idx = [0u8; MAX_LINKS];
+        let mut n = 0;
+        for (i, l) in links.iter().enumerate() {
+            match u8::try_from(i) {
+                Ok(i) if to_peer(l, enabled) && n < MAX_LINKS => {
+                    idx[n] = i;
+                    n += 1;
+                }
+                _ => {}
+            }
+        }
+        train_links(ends, g, &idx[..n], wire);
+    }
+    let st = encode_link_active_query(&mut q, enabled, true);
+    if st != NvStatus::OK {
+        return st;
+    }
+    let st = ends[g].gsp.issue(cmd::LINK_ACTIVE_STATUS, &mut q);
+    if st != NvStatus::OK {
+        return st;
+    }
+    let mut result = NvStatus::OK;
+    for l in ends[g].links.iter_mut() {
+        if to_peer(l, enabled) {
+            l.active = decode_link_active(&q, l.link_id);
+            if !l.active {
+                result = TRAIN_FAILED;
+            }
+        }
+    }
+    result
 }
 
 /// The device info a `GET_NVLINK_DEVICE_INFO` reply gives: the ioctrls GSP found, and the links
@@ -1051,26 +1488,51 @@ pub fn decode_device_info(p: &[u8], wire: u32) -> Result<DeviceInfo, NvStatus> {
     })
 }
 
-/// The init-disabled and VBIOS-disabled link masks of a `SYNC_LINK_MASKS_AND_VBIOS_INFO` reply.
+/// The init-disabled, VBIOS-disabled and initialized link masks of a
+/// `SYNC_LINK_MASKS_AND_VBIOS_INFO` reply.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SyncMasks {
     pub init_disabled: u64,
     pub vbios_disabled: u64,
+    /// The post-topology initialized links (`@0xa0`, copied to `KN+0x358`).
+    pub initialized: u64,
 }
 
-/// Encodes the `SYNC_LINK_MASKS_AND_VBIOS_INFO` input (`0xb0` bytes): `discovered` at `+0`, then
-/// the connected, bridge-sensable and bridged masks, all zero at load. Each mask is a legacy scalar
-/// followed by a `{u8 lenMasks = 1; u64 masks[1]}` at `+8` (`NV2080_CTRL_NVLINK_LINK_MASK`). The
-/// legacy scalar and the mask word carry the same value (580.95.05 `knvlinkSyncLinkMasksAndVbiosInfo`).
-pub fn encode_sync_masks(p: &mut [u8], discovered: u64) -> NvStatus {
+/// The `SYNC_LINK_MASKS_AND_VBIOS_INFO` input masks (`KN+0x2f8`, `+0x310`, `+0x318`, `+0x320`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SyncInput {
+    pub discovered: u64,
+    pub connected: u32,
+    pub bridge_sensable: u64,
+    pub bridged: u32,
+}
+
+/// The input `FilterBridgeLinks_TU102` (`_nv041970rm`) sends: bridge-sensable is the low 32 bits
+/// of `discovered`, connected and bridged are both [`bridged_mask`].
+pub fn bridge_sync_input(links: &[LinkCtl], discovered: u64) -> SyncInput {
+    let bridged = bridged_mask(links) as u32;
+    SyncInput {
+        discovered,
+        connected: bridged,
+        bridge_sensable: u64::from(discovered as u32),
+        bridged,
+    }
+}
+
+/// Encodes the `SYNC_LINK_MASKS_AND_VBIOS_INFO` input (`0xb0` bytes): the discovered,
+/// connected, bridge-sensable and bridged masks at `+0`, `+0x18`, `+0x30` and `+0x48`. Each mask
+/// is a legacy scalar followed by a `{u8 lenMasks = 1; u64 masks[1]}` at `+8`
+/// (`NV2080_CTRL_NVLINK_LINK_MASK`). The legacy scalar and the mask word carry the same value
+/// (580.95.05 `knvlinkSyncLinkMasksAndVbiosInfo`).
+pub fn encode_sync_masks(p: &mut [u8], m: SyncInput) -> NvStatus {
     let st = sized_zeroed(p, SYNC_MASKS_BYTES);
     if st != NvStatus::OK {
         return st;
     }
-    put_link_mask(p, 0, true, discovered);
-    put_link_mask(p, 0x18, false, 0);
-    put_link_mask(p, 0x30, true, 0);
-    put_link_mask(p, 0x48, false, 0);
+    put_link_mask(p, 0, true, m.discovered);
+    put_link_mask(p, 0x18, false, u64::from(m.connected));
+    put_link_mask(p, 0x30, true, m.bridge_sensable);
+    put_link_mask(p, 0x48, false, u64::from(m.bridged));
     NvStatus::OK
 }
 
@@ -1084,12 +1546,14 @@ fn put_link_mask(p: &mut [u8], at: usize, wide: bool, mask: u64) {
     le::idx::put_u64(p, at + 0x10, mask);
 }
 
-/// Reads the init-disabled and VBIOS-disabled mask words of a `SYNC_LINK_MASKS_AND_VBIOS_INFO` reply.
-pub fn decode_sync_masks(p: &[u8]) -> SyncMasks {
-    SyncMasks {
-        init_disabled: le::idx::u64(p, SYNC_OUT_INIT_DISABLED_MASK),
-        vbios_disabled: le::idx::u64(p, SYNC_OUT_VBIOS_MASK),
-    }
+/// Reads the init-disabled, VBIOS-disabled and initialized mask words of a
+/// `SYNC_LINK_MASKS_AND_VBIOS_INFO` reply. `None` when the reply is too short to hold them.
+pub fn decode_sync_masks(p: &[u8]) -> Option<SyncMasks> {
+    Some(SyncMasks {
+        init_disabled: le::get::u64(p, SYNC_OUT_INIT_DISABLED_MASK)?,
+        vbios_disabled: le::get::u64(p, SYNC_OUT_VBIOS_MASK)?,
+        initialized: le::get::u64(p, SYNC_OUT_INITIALIZED_MASK)?,
+    })
 }
 
 /// `IOCTRL_DEVICE_INFO` input: the ioctrl index at `+0`. The reply is not used beyond its status.
@@ -1139,15 +1603,30 @@ fn device_info(gsp: &mut dyn GspNvlinkIssuer, wire: u32) -> Result<DeviceInfo, N
     decoded
 }
 
-fn sync_masks(gsp: &mut dyn GspNvlinkIssuer, discovered: u64) -> Result<SyncMasks, NvStatus> {
+/// `knvlinkSyncLinkMasksAndVbiosInfo` (`_nv042090rm`): sends `input` and, on a usable reply,
+/// takes GSP's initialized mask as the links' post-topology state (`KN+0x358`).
+fn sync_masks(
+    gsp: &mut dyn GspNvlinkIssuer,
+    links: &mut [LinkCtl],
+    input: SyncInput,
+) -> Result<SyncMasks, NvStatus> {
     let mut decoded = None;
     ok(gsp.issue_block(
         cmd::SYNC_LINK_MASKS,
         SYNC_MASKS_BYTES,
-        &mut |p: &mut [u8]| encode_sync_masks(p, discovered),
-        &mut |p: &[u8]| decoded = Some(decode_sync_masks(p)),
+        &mut |p: &mut [u8]| encode_sync_masks(p, input),
+        &mut |p: &[u8]| decoded = decode_sync_masks(p),
     ))?;
-    decoded.ok_or(BAD_REPLY)
+    let m = decoded.ok_or(BAD_REPLY)?;
+    set_post_topology(links, m.initialized);
+    Ok(m)
+}
+
+/// Replaces every link's post-topology state with its bit in `initialized` (`KN+0x358`).
+fn set_post_topology(links: &mut [LinkCtl], initialized: u64) {
+    for l in links.iter_mut() {
+        l.post_topology = link_in(initialized, l.link_id);
+    }
 }
 
 /// Issues a control whose input is zero and whose outputs the sequence does not use.
@@ -1182,21 +1661,32 @@ fn construct_and_load_steps(
 ) -> Result<(), NvStatus> {
     let info = device_info(gsp, wire)?;
     device_info(gsp, wire)?;
+    for l in links.iter_mut() {
+        l.discovered = link_in(info.discovered, l.link_id);
+    }
     for ioctrl in ioctrl_bits(info.ioctrl_mask) {
         let mut p = [0u8; 0x20];
         ok(encode_ioctrl_query(&mut p, ioctrl))?;
         ok(gsp.issue(cmd::IOCTRL_DEVICE_INFO, &mut p))?;
     }
 
-    sync_masks(gsp, info.discovered)?;
+    // The first two passes send the masks as constructed: only `discovered` is set.
+    let load_input = SyncInput {
+        discovered: info.discovered,
+        ..SyncInput::default()
+    };
+    sync_masks(gsp, links, load_input)?;
     issue_zeroed(gsp, cmd::GET_NUM_ACTIVE_LINK_PER_IOCTRL, 4)?;
     issue_zeroed(gsp, cmd::CORE_REG_0AC8, 4)?;
     issue_zeroed(gsp, cmd::PROCESS_INIT_DISABLED, 0x20)?;
-    sync_masks(gsp, info.discovered)?;
+    sync_masks(gsp, links, load_input)?;
     // `PROGRAM_LINK_SPEED` input: the `valid` byte is 0 because the stock platform helper returns
     // NOT_SUPPORTED in this build, and the second word is uninitialised stock stack data, written as 0.
     issue_zeroed(gsp, cmd::PROGRAM_LINK_SPEED, 0x0c)?;
-    let sync = sync_masks(gsp, info.discovered)?;
+    // The tail pass is `FilterBridgeLinks_TU102`. No link is registered yet, so connected and
+    // bridged are 0 and only bridge-sensable (= discovered) is added.
+    let filtered = bridge_sync_input(links, info.discovered);
+    let sync = sync_masks(gsp, links, filtered)?;
 
     if links.is_empty() {
         return Ok(());
@@ -1206,6 +1696,7 @@ fn construct_and_load_steps(
         if !link_in(usable, l.link_id) {
             l.excluded = true;
         }
+        l.enabled = !l.excluded;
     }
     let enabled = links
         .iter()
@@ -1233,10 +1724,12 @@ fn construct_and_load_steps(
     ok(gsp.issue(cmd::PROGRAM_BUFFERREADY, &mut q))
 }
 
-/// Brings up a bridged pair after both GPUs are post-loaded: construct and load on each side, OFF ->
-/// SAFE on each side, token discovery, the peer mask and post-topology controls, SAFE -> HS on every
-/// discovered connection, then the active check. Any failure returns its status; the caller then
-/// keeps the PCIe path.
+/// Brings up a bridged pair after both GPUs are loaded, `a` being the GPU the core library
+/// registered first: construct and load on each side, OFF -> SAFE over both GPUs' links
+/// together, token discovery,
+/// the topology controls driven from `a` ([`activate_connections`]), then SAFE -> HS for `a`'s
+/// links to `b` and `b`'s links to `a` (`_nv042093rm` from each GPU's PostLoad). Any failure
+/// returns its status; the caller then keeps the PCIe path.
 pub fn bring_up_pair(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, ver: NvlinkVersion) -> NvStatus {
     let st = construct_and_load(a.gsp, ver, a.links);
     if st != NvStatus::OK {
@@ -1246,11 +1739,7 @@ pub fn bring_up_pair(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, ver: NvlinkVersion)
     if st != NvStatus::OK {
         return st;
     }
-    let st = off_to_safe(a.gsp, ver, a.links);
-    if st != NvStatus::OK {
-        return st;
-    }
-    let st = off_to_safe(b.gsp, ver, b.links);
+    let st = off_to_safe_ends(&mut [view(a), view(b)], ver);
     if st != NvStatus::OK {
         return st;
     }
@@ -1258,23 +1747,17 @@ pub fn bring_up_pair(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, ver: NvlinkVersion)
     if st != NvStatus::OK {
         return st;
     }
-    let st = program_topology(a, b.inst, b.pci);
+    let wire = u32::from(ver.wire_version());
+    let mut ends = [view(a), view(b)];
+    let st = activate_connections(&mut ends);
     if st != NvStatus::OK {
         return st;
     }
-    let st = program_topology(b, a.inst, a.pci);
+    let st = train_to_active(&mut ends, 0, wire);
     if st != NvStatus::OK {
         return st;
     }
-    let st = train_connections(a, b, ver.wire_version().into());
-    if st != NvStatus::OK {
-        return st;
-    }
-    let st = check_active(a);
-    if st != NvStatus::OK {
-        return st;
-    }
-    check_active(b)
+    train_to_active(&mut ends, 1, wire)
 }
 
 /// The TU102 pair pass. `None` when the pass is not enabled for this family, and then no control is
@@ -1289,64 +1772,140 @@ pub fn run_pair_pass(
     pass_enabled(opt_in, family, true).then(|| bring_up_pair(a, b, ver))
 }
 
-/// Per-GPU post-topology controls, in stock order: peer link mask (`0x20800a7d`, peer's instance
-/// as `gpuInst`), enable links (`0x20800a83`), link connection per connected link (`0x20800a82`),
-/// then current config (`0x20800a78`).
-fn program_topology(g: &mut GpuEnd<'_>, peer_inst: u32, peer_pci: GpuPci) -> NvStatus {
-    let peer_mask = peer_link_mask(g.links, &peer_pci);
-    if peer_mask != 0 {
-        let mut p = [0u8; PEER_LINK_MASK_BYTES];
-        let st = encode_peer_link_mask(&mut p, peer_inst, peer_mask);
+/// `knvlinkCoreGetRemoteDeviceInfo` (`_nv041924rm`) run on `ends[0]` after discovery, in stock
+/// order:
+///
+/// 1. For each enabled link of GPU 0 whose connection is not reported yet: `UPDATE_LINK_CONNECTION`
+///    (`0x20800a82`) on GPU 0.
+/// 2. For each such link L to GPU 1, in link order: `UPDATE_PEER_LINK_MASK` (`0x20800a7d`) on
+///    GPU 0 with the mask so far plus L, `ENABLE_LINKS_POST_TOPOLOGY` (`0x20800a83`) with `BIT(L)`
+///    on GPU 0, then for the remote link R: `UPDATE_LINK_CONNECTION` on GPU 1 when R's connection
+///    was not reported yet, `UPDATE_PEER_LINK_MASK` and `ENABLE_LINKS_POST_TOPOLOGY(BIT(R))` on
+///    GPU 1. A peer mask equal to the last one sent and a link GSP already reports initialized
+///    are not sent again.
+/// 3. `knvlinkUpdateCurrentConfig` on GPU 0, then on GPU 1 when a peer link was activated
+///    (statuses ignored, as stock does).
+///
+/// Any failed control in steps 1 and 2 returns its status.
+fn activate_connections(ends: &mut [View<'_>; 2]) -> NvStatus {
+    let pending = enabled_mask(ends[0].links);
+    for l in ends[0].links.iter_mut() {
+        if !link_in(u64::from(pending), l.link_id) || l.remote.is_none() || l.connection_reported {
+            continue;
+        }
+        l.connection_reported = true;
+        let st = report_connection(&mut *ends[0].gsp, l);
         if st != NvStatus::OK {
             return st;
         }
-        let st = g.gsp.issue(cmd::UPDATE_PEER_LINK_MASK, &mut p);
-        if st != NvStatus::OK {
-            return st;
-        }
     }
-    let mask = connected_mask(g.links);
-    let mut en = [0u8; 8];
-    let st = encode_enable_post_topology(&mut en, mask);
-    if st != NvStatus::OK {
-        return st;
-    }
-    let st = g.gsp.issue(cmd::ENABLE_LINKS_POST_TOPOLOGY, &mut en);
-    if st != NvStatus::OK {
-        return st;
-    }
-    for l in g.links.iter() {
+    let (inst0, inst1, pci1) = (ends[0].inst, ends[1].inst, ends[1].pci);
+    let mut peer_masks = [0u64; 2];
+    let mut changed = false;
+    let mut peer_activated = false;
+    for li in 0..ends[0].links.len() {
+        let l = ends[0].links[li];
         let Some(r) = l.remote else { continue };
-        let mut p = [0u8; LINK_CONNECTION_BYTES];
-        let st = encode_link_connection(&mut p, l.link_id, &r);
+        if !link_in(u64::from(pending), l.link_id) || !l.connection_reported {
+            continue;
+        }
+        changed = true;
+        if r.device_type != DEVICE_TYPE_GPU || !r.pci.same_dbdf(&pci1) {
+            continue;
+        }
+        let st = activate_end(&mut ends[0], &mut peer_masks[0], inst1, li);
         if st != NvStatus::OK {
             return st;
         }
-        let st = g.gsp.issue(cmd::UPDATE_LINK_CONNECTION, &mut p);
+        let Some(ri) = ends[1]
+            .links
+            .iter()
+            .position(|x| x.link_id == r.link_number)
+        else {
+            continue;
+        };
+        let was_reported = ends[1].links[ri].connection_reported;
+        ends[1].links[ri].connection_reported = true;
+        if !was_reported {
+            let v = &mut ends[1];
+            let st = report_connection(&mut *v.gsp, &v.links[ri]);
+            if st != NvStatus::OK {
+                return st;
+            }
+        }
+        let st = activate_end(&mut ends[1], &mut peer_masks[1], inst0, ri);
         if st != NvStatus::OK {
             return st;
+        }
+        peer_activated = true;
+    }
+    if changed {
+        let v = &mut ends[0];
+        let _ = update_current_config(&mut *v.gsp, v.links);
+        if peer_activated {
+            let v = &mut ends[1];
+            let _ = update_current_config(&mut *v.gsp, v.links);
         }
     }
-    let mut cfg = [0u8; 1];
-    encode_update_current_config(&mut cfg);
-    g.gsp.issue(cmd::UPDATE_CURRENT_CONFIG, &mut cfg)
+    NvStatus::OK
 }
 
-/// Mask of the links that have a remote end.
-fn connected_mask(links: &[LinkCtl]) -> u32 {
-    links.iter().fold(0u32, |m, l| {
-        if l.remote.is_some() {
-            m | (1u32 << l.link_id)
-        } else {
-            m
+/// One end of an activated peer connection: `knvlinkSetLinkMaskToPeer` (`_nv042070rm`, skipped
+/// when the mask is unchanged) with link `li` added, then `EnableLinksPostTopology_GV100`
+/// (`_nv041957rm`, skipped when GSP already reports the link initialized) with `BIT(link)`; its
+/// reply replaces the initialized mask.
+fn activate_end(v: &mut View<'_>, sent_mask: &mut u64, peer_inst: u32, li: usize) -> NvStatus {
+    let link = v.links[li].link_id;
+    let mask = *sent_mask | (1u64 << link);
+    if mask != *sent_mask {
+        *sent_mask = mask;
+        let mut p = [0u8; PEER_LINK_MASK_BYTES];
+        let st = encode_peer_link_mask(&mut p, peer_inst, mask);
+        if st != NvStatus::OK {
+            return st;
         }
-    })
+        let st = v.gsp.issue(cmd::UPDATE_PEER_LINK_MASK, &mut p);
+        if st != NvStatus::OK {
+            return st;
+        }
+    }
+    if v.links[li].post_topology {
+        return NvStatus::OK;
+    }
+    let mut en = [0u8; 8];
+    let st = encode_enable_post_topology(&mut en, 1u32 << link);
+    if st != NvStatus::OK {
+        return st;
+    }
+    let st = v.gsp.issue(cmd::ENABLE_LINKS_POST_TOPOLOGY, &mut en);
+    if st == NvStatus::OK {
+        set_post_topology(v.links, u64::from(le::idx::u32(&en, 4)));
+    }
+    st
+}
+
+/// `knvlinkUpdateLinkConnectionStatus` (`_nv042102rm`): `UPDATE_LINK_CONNECTION` for link `l`.
+fn report_connection(gsp: &mut dyn GspNvlinkIssuer, l: &LinkCtl) -> NvStatus {
+    let Some(r) = l.remote else {
+        return BAD_REPLY;
+    };
+    let mut p = [0u8; LINK_CONNECTION_BYTES];
+    let st = encode_link_connection(&mut p, l.link_id, l.rxdet_lanes, &r);
+    if st != NvStatus::OK {
+        return st;
+    }
+    gsp.issue(cmd::UPDATE_LINK_CONNECTION, &mut p)
 }
 
 /// `UPDATE_LINK_CONNECTION`: remote device type at `+0`, remote SID at `+8`, linkId at `+0x10`,
-/// remote link number at `+0x18`, remote PCI device ID at `+0x1c`, domain at `+0x20`,
-/// bus/device/function at `+0x24..+0x26`, and `bConnected` at `+0x27`.
-pub fn encode_link_connection(p: &mut [u8], link_id: u32, r: &RemoteEnd) -> NvStatus {
+/// `laneRxdetStatusMask` at `+0x14`, remote link number at `+0x18`, remote PCI device ID at
+/// `+0x1c`, domain at `+0x20`, bus/device/function at `+0x24..+0x26`, and `bConnected` at `+0x27`.
+pub fn encode_link_connection(
+    p: &mut [u8],
+    link_id: u32,
+    rxdet_lanes: u32,
+    r: &RemoteEnd,
+) -> NvStatus {
     let st = sized_zeroed(p, LINK_CONNECTION_BYTES);
     if st != NvStatus::OK {
         return st;
@@ -1354,6 +1913,7 @@ pub fn encode_link_connection(p: &mut [u8], link_id: u32, r: &RemoteEnd) -> NvSt
     le::idx::put_u64(p, 0, r.device_type);
     le::idx::put_u64(p, 8, r.chip_sid);
     le::idx::put_u32(p, 0x10, link_id);
+    le::idx::put_u32(p, 0x14, rxdet_lanes);
     le::idx::put_u32(p, 0x18, r.link_number);
     le::idx::put_u32(p, 0x1c, r.pci.pci_device_id);
     le::idx::put_u32(p, 0x20, r.pci.domain);
@@ -1361,56 +1921,5 @@ pub fn encode_link_connection(p: &mut [u8], link_id: u32, r: &RemoteEnd) -> NvSt
     p[0x25] = r.pci.device;
     p[0x26] = 0;
     p[0x27] = CONNECTED_LINK_FLAG;
-    NvStatus::OK
-}
-
-/// Trains every connection once, from the lower GPU instance's side (the link master), and
-/// marks both ends' DL as HS on success.
-fn train_connections(a: &mut GpuEnd<'_>, b: &mut GpuEnd<'_>, wire: u32) -> NvStatus {
-    for ai in 0..a.links.len() {
-        let Some(ra) = a.links[ai].remote else {
-            continue;
-        };
-        if a.links[ai].dl == dl::HS {
-            continue;
-        }
-        let Some(bi) = b.links.iter().position(|l| l.link_id == ra.link_number) else {
-            return TRAIN_FAILED;
-        };
-        let (la, lb) = (&mut a.links[ai], &mut b.links[bi]);
-        if la.dl != dl::SAFE || lb.dl != dl::SAFE {
-            return TRAIN_FAILED;
-        }
-        let Some(rb) = lb.remote else {
-            return TRAIN_FAILED;
-        };
-        let st = train_pair_to_hs(&mut *a.gsp, la, ra, &mut *b.gsp, lb, rb, wire);
-        if st != NvStatus::OK {
-            return st;
-        }
-    }
-    NvStatus::OK
-}
-
-/// `LINK_ACTIVE_STATUS` (active-only) over the connected links of one GPU; every connected link
-/// must report active, otherwise the bring-up fails with `TRAIN_FAILED`.
-fn check_active(g: &mut GpuEnd<'_>) -> NvStatus {
-    let mut p = [0u8; LINK_ACTIVE_BYTES];
-    let st = encode_link_active_query(&mut p, connected_mask(g.links), true);
-    if st != NvStatus::OK {
-        return st;
-    }
-    let st = g.gsp.issue(cmd::LINK_ACTIVE_STATUS, &mut p);
-    if st != NvStatus::OK {
-        return st;
-    }
-    for l in g.links.iter_mut() {
-        if l.remote.is_some() {
-            l.active = decode_link_active(&p, l.link_id);
-            if !l.active {
-                return TRAIN_FAILED;
-            }
-        }
-    }
     NvStatus::OK
 }

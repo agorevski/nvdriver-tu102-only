@@ -1957,6 +1957,18 @@ pub(crate) fn pre(
         return None;
     }
     let g = ga10x::get(m.gpu)?;
+    // NV2080 NVLink caps (0x2080_3001) and status (0x2080_3002) are CPU-RM controls in 580.178.04
+    // (flags 0x10118 / 0x10108, no ROUTE_TO_PHYSICAL). For a Turing pair the TU102 pass trained,
+    // nvdriver answers them from the published links, ahead of GSP-RM and the zero-link reply cache.
+    // Any other GPU keeps forwarding them as before.
+    if m.class == 0x2080 {
+        if let Some(st) =
+            nv_rs_core::rmapi::gpu::gsp_trained_nvlink_reply(&node.gpus, m.gpu, cmd, params)
+        {
+            wr(top, 28, st.0);
+            return Some(0);
+        }
+    }
     // Opt-in: ignore CUDA Force-P2 memory downclock (`NV0080_CTRL_CMD_PERF_CUDA_LIMIT_SET_CONTROL`,
     // `0x0080_1909`) so GDDR6/GDDR6X cards stay at full P0 memory clocks during CUDA compute.
     let mut cuda_limit_rollback: Option<(usize, u32)> = None;
@@ -11522,10 +11534,15 @@ pub(crate) fn ga10x_bind(client: u32, handle: u32, resources: &[(u32, u64)]) -> 
 /// P2P between GPUs one of which is a GA10x: the bus address of `owner`'s video memory at `vram_off` (`len` bytes)
 /// through its BAR1 identity window (the GA10x one maps all of VRAM; a V100's nvdriver window as far as
 /// `bar1_identity_bytes` says). The mapping GPU's PTEs then point there with the system-memory aperture: a PCIe write
-/// to the peer's BAR (no mailbox, nothing asked of GSP-RM). `None`: not such a pair, or outside the window.
+/// to the peer's BAR (no mailbox, nothing asked of GSP-RM). `None`: not such a pair, outside the window, or a pair
+/// with reciprocal trained NVLink, whose peer memory goes through the NVLink peer aperture instead.
 #[inline(never)]
 pub(crate) fn ga10x_peer_bar1(local: u32, owner: u32, vram_off: u64, len: u64) -> Option<u64> {
     if !ga10x_gpu(local) && !ga10x_gpu(owner) {
+        return None;
+    }
+    // SAFETY: called under the node lock (the UVM mapping paths hold it), as `pcie_p2p_allowed` below.
+    if unsafe { crate::rmapi_node::nvlink_reciprocal(local, owner) } {
         return None;
     }
     if !unsafe { crate::rmapi_node::pcie_p2p_allowed(local, owner) } {

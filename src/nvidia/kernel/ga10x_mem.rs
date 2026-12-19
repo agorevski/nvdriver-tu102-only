@@ -872,15 +872,25 @@ impl Ga10xMem {
             self.wr64(pd1 + (i << 12), self.pde(pd1 + ((i - 1) << 12)));
         }
         let entry = self.pde(pd1 + ((uppers - 1) << 12));
+        // No client page in the static window: it is GSP-RM reserved memory, so the round trip
+        // runs only through the dynamic window below (`GspDynamicBar1Plan::static_probe`), and the
+        // static window is never published as a verified client extent (`verified_static`).
+        let static_probe = dyn_plan.is_none_or(|p| p.static_probe);
+        let verified_static = if static_probe { static_end } else { 0 };
         if dyn_plan.is_some() {
-            // Bound and revoke any pre-activation raw BAR1 dma-bufs extending beyond `static_end`
-            // BEFORE switching BAR1 page tables to sparse/dynamic slots (`nv_rs_rmapi_node_lock`
-            // is not held here, and dynamic BAR1 admission remains closed until `publish_facts`).
+            // Bound and revoke any pre-activation raw BAR1 dma-bufs extending beyond the verified
+            // static window BEFORE switching BAR1 page tables to sparse/dynamic slots
+            // (`nv_rs_rmapi_node_lock` is not held here, and dynamic BAR1 admission remains closed
+            // until `publish_facts`).
             // SAFETY: Caller (`ga10x::open`) does not hold `nv_rs_rmapi_node_lock`.
-            unsafe { crate::rmapi_node::mark_bar1_static_ready(gpu_id, static_end) };
+            unsafe { crate::rmapi_node::mark_bar1_static_ready(gpu_id, verified_static) };
         }
         let r = kind.replace_bar1_root(self, root, old, entry, || {
-            self.bar1_check(static_end)
+            if static_probe {
+                self.bar1_check(static_end)
+            } else {
+                Ok(())
+            }
         });
         if let Err((e, rollback)) = r {
             // without the invalidate the GPU may still walk these tables: then they stay allocated
@@ -898,7 +908,7 @@ impl Ga10xMem {
             );
             return Err(e);
         }
-        self.bar1_mapped = static_end;
+        self.bar1_mapped = verified_static;
         if self.int_top <= static_end {
             let wc_rc = unsafe {
                 nv_rs_pci_bar1_wc_map(self.regs.0, self.int_floor, self.int_top - self.int_floor)
@@ -917,11 +927,33 @@ impl Ga10xMem {
         }
         if let Some(plan) = dyn_plan {
             if let Err(e) = self.activate_dynamic_bar1(dyn_bar1, root, pd1, vram, plan) {
-                if !dyn_bar1.teardown_if_restored(self) {
+                let dyn_restored = dyn_bar1.teardown_if_restored(self);
+                if !dyn_restored {
                     // Owned PDE0 / PT pages may still be linked from PD1/PDE0 until
                     // `restore_hw_tables` succeeds; mark dynamic BAR1 inactive while keeping
                     // page ownership tracked so GPU teardown can retry unlinking and reclaim.
                     dyn_bar1.deactivate_retaining_pt_pages();
+                }
+                if !plan.static_probe {
+                    // Nothing in this BAR1 was verified and no static client window can stand in
+                    // for the dynamic one: put GSP-RM's root back and fail the setup. PD0/PD1 are
+                    // freed only when the dynamic tables were also restored: otherwise `dyn_bar1`
+                    // still links into them and teardown retries through them, so they leak.
+                    let rollback = kind.update_bar1_root(self, root, old);
+                    if rollback.is_ok() && dyn_restored {
+                        self.free(pd0, (n_pd0 as u64) << 12);
+                        self.free(pd1, uppers << 12);
+                    }
+                    self.bar1_mapped = 0;
+                    crate::ga10x_gsp::error(
+                        self.regs.0,
+                        b"BAR1 dynamic window: setup failed, no static client window (error, rollback error)\0",
+                        e as u64,
+                        rollback.err().unwrap_or(0) as u64,
+                        0,
+                        0,
+                    );
+                    return Err(e);
                 }
                 let mut writes_ok = true;
                 let mut fb = static_end;

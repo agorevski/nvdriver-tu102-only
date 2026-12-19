@@ -598,17 +598,11 @@ impl SystemView for GpuTable {
         self.props.fabric
     }
     fn pci_info(&self, gpu_id: u32) -> Option<(u32, u16, u16)> {
-        self.gpus
-            .iter()
-            .flatten()
-            .find(|gpu| gpu.card.gpu_id == gpu_id)
-            .map(|gpu| {
-                (
-                    gpu.card.pci_info.domain,
-                    u16::from(gpu.card.pci_info.bus),
-                    u16::from(gpu.card.pci_info.slot),
-                )
-            })
+        self.pci_of(gpu_id)
+            .map(|(domain, bus, slot)| (domain, u16::from(bus), u16::from(slot)))
+    }
+    fn nvlink_peer_id(&self, local_gpu: u32, remote_gpu: u32) -> Option<u32> {
+        crate::rmapi::gpu::gsp_nvlink_peer_ids(self, local_gpu, remote_gpu).map(|(p, _)| p)
     }
 }
 

@@ -19551,3 +19551,196 @@ fn non_gp100_pstate_and_vpstate_clock_tables_use_vbios_ratings() {
     assert_eq!(half(&vp_ctrl, 0xb0 + 6), 1113);
     assert_eq!(half(&vp_ctrl, 0x1c0 + 6), 1531);
 }
+
+/// Quadro RTX 8000 (TU102, `10de:1e30`) on bus `bus`, `gpu_id = bus << 8`.
+fn tu102_card(minor: u32, bus: u8) -> Gpu {
+    let mut g = tu102(minor);
+    g.card.pci_info.bus = bus;
+    g.card.gpu_id = u32::from(bus) << 8;
+    g.facts = Some(GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0, 0xa1));
+    g
+}
+
+/// Publishes `links` (`(local link, remote link)`) from `local` to `remote`, as the TU102 pass does.
+fn publish_links(node: &mut Node, local: u32, remote: u32, links: &[(u8, u8)]) {
+    let mut table = [crate::gpu::nvlink::NvlinkLiveLinkInfo::default(); 6];
+    let mut mask = 0u32;
+    for &(l, r) in links {
+        table[usize::from(l)] = crate::gpu::nvlink::NvlinkLiveLinkInfo {
+            active: true,
+            remote_gpu_id: remote,
+            remote_link: r,
+        };
+        mask |= 1 << l;
+    }
+    node.gpus
+        .facts_mut(local)
+        .unwrap()
+        .set_live_nvlink(mask, &table);
+}
+
+fn tu102_pair(links: &[(u8, u8)]) -> Box<Node> {
+    let mut node = Box::new(Node::new());
+    node.gpus.add(tu102_card(0, 0x3b)).unwrap();
+    node.gpus.add(tu102_card(1, 0x5e)).unwrap();
+    let reversed: Vec<(u8, u8)> = links.iter().map(|&(l, r)| (r, l)).collect();
+    publish_links(&mut node, 0x3b00, 0x5e00, links);
+    publish_links(&mut node, 0x5e00, 0x3b00, &reversed);
+    node
+}
+
+#[test]
+fn trained_tu102_pair_uses_the_lowest_link_as_its_nvlink_peer_id() {
+    let both = tu102_pair(&[(0, 0), (1, 1)]);
+    assert_eq!(gsp_nvlink_mask(&both.gpus, 0x3b00, 0x5e00), 0b11);
+    assert_eq!(
+        gsp_nvlink_peer_ids(&both.gpus, 0x3b00, 0x5e00),
+        Some((0, 0))
+    );
+    // Only link 1 trained: the pass gave GSP-RM peer ID 1, and so does every report.
+    let link1 = tu102_pair(&[(1, 1)]);
+    assert_eq!(
+        gsp_nvlink_peer_ids(&link1.gpus, 0x3b00, 0x5e00),
+        Some((1, 1))
+    );
+    // Crossed links: each side's own lowest link.
+    let crossed = tu102_pair(&[(1, 0)]);
+    assert_eq!(
+        gsp_nvlink_peer_ids(&crossed.gpus, 0x3b00, 0x5e00),
+        Some((1, 0))
+    );
+}
+
+#[test]
+fn untrained_tu102_has_no_gsp_nvlink() {
+    // TU102 with nothing published, or only one direction: PCIe, and GSP-RM answers.
+    let untrained = tu102_pair(&[]);
+    assert_eq!(gsp_nvlink_peer_ids(&untrained.gpus, 0x3b00, 0x5e00), None);
+    let mut caps = [0u8; 48];
+    assert_eq!(
+        gsp_trained_nvlink_reply(&untrained.gpus, 0x3b00, CMD_NVLINK_CAPS, &mut caps),
+        None
+    );
+    let mut one_way = tu102_pair(&[]);
+    publish_links(&mut one_way, 0x3b00, 0x5e00, &[(0, 0)]);
+    assert_eq!(gsp_nvlink_mask(&one_way.gpus, 0x3b00, 0x5e00), 0b1);
+    assert_eq!(gsp_nvlink_peer_ids(&one_way.gpus, 0x3b00, 0x5e00), None);
+}
+
+#[test]
+fn trained_tu102_nvlink_status_and_caps_are_turing_shaped() {
+    let node = tu102_pair(&[(1, 1)]);
+    let mut p = std::vec![0xa5u8; 13_344];
+    assert_eq!(
+        gsp_trained_nvlink_reply(&node.gpus, 0x3b00, CMD_NVLINK_STATUS, &mut p),
+        Some(status::OK)
+    );
+    // enabledLinkMask and enabledLinks are the trained mask.
+    assert_eq!(&p[0..4], &0x2u32.to_le_bytes());
+    assert_eq!(&p[0x10..0x18], &0x2u64.to_le_bytes());
+    // Link 0 is not enabled: stock leaves its record zero.
+    assert!(p[0x20..0x20 + 0xd0].iter().all(|&b| b == 0));
+    let l1 = 0x20 + 0xd0;
+    assert_eq!(&p[l1..l1 + 4], &0x11cau32.to_le_bytes());
+    assert_eq!(&p[l1 + 0x0f..l1 + 0x12], &[4, 4, 1]);
+    assert_eq!(p[l1 + 0x38], 1); // connected
+    assert_eq!(p[l1 + 0x3a], 1); // remote link
+    assert_eq!(
+        &p[l1 + 0x60 + 0x10..l1 + 0x60 + 0x14],
+        &0x1e30_10deu32.to_le_bytes()
+    );
+    assert_eq!(
+        &p[l1 + 0x60 + 0x08..l1 + 0x60 + 0x0a],
+        &0x5eu16.to_le_bytes()
+    );
+    assert!(p[0x20 + 2 * 0xd0..0x20 + 6 * 0xd0].iter().all(|&b| b == 0));
+
+    let mut caps = [0u8; 48];
+    assert_eq!(
+        gsp_trained_nvlink_reply(&node.gpus, 0x3b00, CMD_NVLINK_CAPS, &mut caps),
+        Some(status::OK)
+    );
+    assert_eq!(&caps[4..8], &[4, 4, 4, 4]);
+    // A size the host does not encode keeps the forward.
+    let mut odd = std::vec![0u8; 27_704];
+    assert_eq!(
+        gsp_trained_nvlink_reply(&node.gpus, 0x3b00, CMD_NVLINK_STATUS, &mut odd),
+        None
+    );
+}
+
+#[test]
+fn nv50_p2p_on_a_trained_tu102_pair_reports_the_nvlink_peer_ids() {
+    use crate::rmapi::node::ControlNode;
+    let mut node = ControlNode::<8, 64>::new();
+    node.gpus.add(tu102_card(0, 0x3b)).unwrap();
+    node.gpus.add(tu102_card(1, 0x5e)).unwrap();
+    for minor in 0..2 {
+        node.gpu_open(minor).unwrap();
+    }
+    let mut table = [crate::gpu::nvlink::NvlinkLiveLinkInfo::default(); 6];
+    for (local, remote) in [(0x3b00u32, 0x5e00u32), (0x5e00, 0x3b00)] {
+        table[1] = crate::gpu::nvlink::NvlinkLiveLinkInfo {
+            active: true,
+            remote_gpu_id: remote,
+            remote_link: 1,
+        };
+        node.gpus
+            .facts_mut(local)
+            .unwrap()
+            .set_live_nvlink(0x2, &table);
+    }
+    let who = Caller {
+        owner: 1,
+        pid: 1,
+        admin: false,
+        gpu_access: 0b11,
+        pinned: false,
+    };
+    let alloc = |node: &mut ControlNode<8, 64>,
+                 root: u32,
+                 parent: u32,
+                 new: u32,
+                 class: u32,
+                 params: &mut [u8]| {
+        let mut top = [0u8; 0x30];
+        top[0..4].copy_from_slice(&root.to_le_bytes());
+        top[4..8].copy_from_slice(&parent.to_le_bytes());
+        top[8..12].copy_from_slice(&new.to_le_bytes());
+        top[12..16].copy_from_slice(&class.to_le_bytes());
+        let ptr_val: u64 = if params.is_empty() { 0 } else { 0x1000 };
+        top[16..24].copy_from_slice(&ptr_val.to_le_bytes());
+        let mut writes = UserWrites::default();
+        let call = Call {
+            caller: who,
+            escape: escape::RM_ALLOC,
+            control_node: true,
+        };
+        assert_eq!(node.execute(&call, &mut top, params, &mut writes), 0);
+        (word(&top, 40), word(&top, 8))
+    };
+    let (st, client) = alloc(&mut node, 0, 0, 0, 0x41, &mut [0u8; 4]);
+    assert_eq!(st, 0);
+    for (dev, sub, inst) in [(0xd0u32, 0x50u32, 0u32), (0xd1, 0x51, 1)] {
+        let mut d = [0u8; 56];
+        d[0..4].copy_from_slice(&inst.to_le_bytes());
+        assert_eq!(
+            alloc(&mut node, client, client, dev, CLASS_DEVICE, &mut d).0,
+            0
+        );
+        assert_eq!(
+            alloc(&mut node, client, dev, sub, CLASS_SUBDEVICE, &mut [0u8; 4]).0,
+            0
+        );
+    }
+    let mut p2p = [0u8; 72];
+    p2p[0..4].copy_from_slice(&0x50u32.to_le_bytes());
+    p2p[4..8].copy_from_slice(&0x51u32.to_le_bytes());
+    assert_eq!(
+        alloc(&mut node, client, client, 0x5001, CLASS_P2P, &mut p2p).0,
+        0
+    );
+    // `NVBIT(peer)` for each side: peer ID 1, the lowest trained link.
+    assert_eq!(word(&p2p, 8), 1 << 1);
+    assert_eq!(word(&p2p, 12), 1 << 1);
+}
