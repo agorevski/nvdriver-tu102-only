@@ -18,7 +18,7 @@ use nv_rs_core::gpu::{
     clock_inputs::ObjectOwner,
     clock_level_memory::{Memory, Role},
     clock_registry::Arguments,
-    gv100::power::FusePolicy,
+    clock_inputs::FusePolicy,
 };
 unsafe extern "C" {
     fn fixture_pci_create() -> *mut c_void;

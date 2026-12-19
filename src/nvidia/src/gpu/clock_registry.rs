@@ -1255,9 +1255,9 @@ impl<B: Services> factory::Io for Factory<'_, '_, B> {
 mod tests {
     extern crate std;
     use super::super::{
+        clock_inputs::FusePolicy,
         clock_inputs::{CacheServices, ObjectOwner, PartitionIo, PartitionOwners},
         clock_level::tests::{backend, Backend as Image, FactoryVector, CLOCK, GPU, POOL, TABLE},
-        gv100::power::FusePolicy,
         registers::RegisterIo,
     };
     use super::level::Io as _;

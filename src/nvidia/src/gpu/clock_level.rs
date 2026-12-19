@@ -559,8 +559,8 @@ pub(crate) fn known_node_header(address: u64) -> bool {
 pub(crate) mod tests {
     extern crate std;
     use super::super::{
+        clock_inputs::FusePolicy,
         clock_inputs::{ObjectOwner, PartitionIo, PartitionOwners},
-        gv100::power::FusePolicy,
     };
     use super::*;
     use core::num::{NonZeroU32, NonZeroU64};

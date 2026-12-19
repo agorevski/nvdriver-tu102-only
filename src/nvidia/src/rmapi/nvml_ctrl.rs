@@ -1209,7 +1209,7 @@ pub fn bios_info_v2_entry(
 /// 0x20800810 `NV2080_CTRL_CMD_BIOS_GET_INFO_V2` (124 bytes: count, 15 inline
 /// `{ index, data }`) on the native path: the monolithic-RM handler `_nv057395rm`
 /// (`0x0675a3e0`), which `_nv006046rm` binds to subdevice slot `0x178` for RM variant 2,
-/// PF_MONOLITHIC (`gpu::gv100::PF_MONOLITHIC_HAL_INDEX`; `0x06d70280`) [D]. Variant 0 binds
+/// PF_MONOLITHIC (`0x06d70280`) [D]. Variant 0 binds
 /// `_nv057396rm` (zeroes every entry) and the other variants a `NOT_SUPPORTED` stub.
 /// - OBJVBIOS (GPU+`0x20c8`) absent, tested before the count (`0x0675a409` -> `0x0675a6b0`):
 ///   `INVALID_STATE`, list untouched. Here `vbios` is `None` until activation has read the VBIOS;

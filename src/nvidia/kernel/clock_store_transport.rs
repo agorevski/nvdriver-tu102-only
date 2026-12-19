@@ -9,7 +9,7 @@ use nv_rs_core::gpu::{
     clock_level::{Images, Io},
     clock_level_memory::{Memory, Role},
     clock_registry::Policy,
-    gv100::power::FusePolicy,
+    clock_inputs::FusePolicy,
     registers::RegisterIo,
 };
 const INVALID: NvStatus = NvStatus(0x40);

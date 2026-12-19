@@ -594,4 +594,3 @@ pub mod register_aperture;
 pub mod registers;
 
 pub mod gpu_arch;
-pub mod gv100;

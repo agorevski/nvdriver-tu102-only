@@ -10,11 +10,11 @@ use nv_rs_core::gpu::{
     },
     chip_arch::BootId,
     class_list_gmc::{chip_db, class_list, ChipClasses, Eng, Engines, ReportedEngine},
+    component_manifest::PciAddress,
     component_manifest::{Candidate, DeviceScope, Error, Firmware, Manifest, Policy},
     engine_set::{
         Binding, Bodies, Callback, Class, Construction, Dispatcher, EngineSet, List, Order, Slot,
     },
-    gv100::load::access::PciAddress,
 };
 const MEM: u32 = 0x00ff_fffe;
 const EXT: u32 = 0x00ff_ffff;

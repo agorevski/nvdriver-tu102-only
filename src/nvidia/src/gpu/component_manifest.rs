@@ -1,7 +1,16 @@
 //! Offline per-device composition candidates; no hardware activation or dispatch.
 use super::capability_contract::{Capability, ComponentId, Contract, Requirement};
-use super::{chip_arch::BootId, gv100::load::access::PciAddress};
+use super::chip_arch::BootId;
 use core::num::NonZeroU64;
+
+/// PCI domain/bus/slot/function of a GPU function.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PciAddress {
+    pub domain: u32,
+    pub bus: u8,
+    pub slot: u8,
+    pub function: u8,
+}
 
 /// Firmware identity and interface evidence must be explicit; "unknown" never
 /// matches a verified no-firmware path. Hashes are supplied by the evidence owner.
