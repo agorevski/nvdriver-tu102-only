@@ -1,3 +1,0 @@
-=== _nv028841rm @ 00397980 === (GhidraScript)  
-
- (GhidraScript)  
