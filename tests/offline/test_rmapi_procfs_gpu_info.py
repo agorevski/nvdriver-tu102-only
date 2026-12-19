@@ -108,7 +108,6 @@ static const char *nv_rs_device_name(u16 did, u16 svid, u16 sdid, size_t *out_le
     return name;
 }
 
-static bool nv_rs_live_pci_irq(void) { return true; }
 static const char *nv_rs_tensor_fp32_rate_str(int rate) { (void)rate; return "stock"; }
 
 struct seq_file { void *private; char buf[4096]; size_t len; };

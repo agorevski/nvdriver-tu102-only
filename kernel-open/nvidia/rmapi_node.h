@@ -68,10 +68,6 @@ int nv_rs_rmapi_node_gpu_reader_by_bdf(u32 domain, u8 bus, u8 slot,
 int nv_rs_rmapi_node_gpu_runtime(struct pci_dev *pdev, struct nv_rs_gpu_owner *owner);
 void nv_rs_rmapi_node_gpu_remove(struct pci_dev *pdev);
 void nv_rs_rmapi_unmap_pci_dma(struct nv_rs_pci *pci);
-#ifndef NV_RS_PCI_TEST_EDU
-void nv_rs_rmapi_retire_pci_dma(struct nv_rs_pci *pci);
-bool nv_rs_rmapi_defer_pci_dma_unmap(struct nv_rs_pci *pci);
-#endif
 void nv_rs_rmapi_revoke_runtime_userd(u32 gpu_id, bool pm_lost);
 void nv_rs_rmapi_runtime_userd_ready(u32 gpu_id, bool verified_pm_resume);
 bool nv_rs_rmapi_dyn_bar1_is_live(u32 gpu_id);
@@ -85,21 +81,12 @@ void nv_rs_rmapi_gpu_negotiate_dma(u32 gpu_id, unsigned int bits);
 bool nv_rs_rmapi_gpu_is_suspend_dma_revoked(u32 gpu_id);
 #ifndef NV_RS_PCI_TEST_EDU
 void nv_rs_rmapi_engine_events_later(void);
-u64 nv_rs_rmapi_pgraph_rc_reserve_slot(u32 gpu_id, bool mark_poll_retry);
-void nv_rs_rmapi_pgraph_rc_release_slots(u32 gpu_id, u64 reservation_epoch, u32 slots);
-void nv_rs_rmapi_pgraph_rc_request_poll(u32 gpu_id);
-void nv_rs_rmapi_schedule_pgraph_rc_fault(u32 gpu_id, u64 runtime_gen, u64 inst_ptr,
-                                          u32 xid_code, u32 ex_mask, u32 detail, u32 warp_esr,
-                                          u64 reservation_epoch);
-void nv_rs_rmapi_cancel_pgraph_rc_faults_for_inst(u32 gpu_id, u64 inst_ptr);
 #else
 static inline void nv_rs_rmapi_engine_events_later(void) {}
 #endif
 void nv_rs_rmapi_set_power_cap_mw(u32 gpu_id, u32 power_cap_mw);
 void nv_rs_rmapi_set_tensor_fp32_rate(u32 gpu_id, u8 rate);
 void nv_rs_rmapi_set_gcx_support(u32 gpu_id, bool gc6, bool gcoff);
-u32 nv_rs_rmapi_handle_rc_fault(u32 gpu_id, u64 inst_ptr, u64 fault_va, u32 xid_code);
-void nv_rs_gv100_irq_diag_log(u32 gpu_id, u32 kind, u32 a, u32 b, u32 c, u32 d);
 u64 nv_rs_rmapi_os_ctl_fd_owner(s32 descriptor);
 u32 nv_rs_rmapi_os_ns_pid(u32 pid);
 u32 nv_rs_rmapi_os_acquire_cap(u32 expected_minor, s32 fd, u64 *token_out);

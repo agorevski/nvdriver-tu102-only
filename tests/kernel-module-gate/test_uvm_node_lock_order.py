@@ -17,10 +17,6 @@ NODE_MUTEX = re.compile(
     r"|nv_rs_rmapi_lock_acquire_interruptible\s*\(\s*\))"
 )
 NODE_UNLOCK = re.compile(r"\bmutex_unlock\s*\(\s*&nv_rs_rmapi_lock\s*\)")
-CALLER_HOLDS_NODE = ("uvm_bind_channel_resources", "uvm_hw_set_page_directory")
-NATIVE_CALL = re.compile(
-    r"\b(?:uvm_hw_(?!set_page_directory\b)\w+|(?:setup|teardown)_p2p_mailbox_pair)\s*\("
-)
 NODE_UNLOCK = re.compile(r"\bmutex_unlock\s*\(\s*&nv_rs_rmapi_lock\s*\)\s*;")
 UNPIN_TOKEN = r"\bnv_rs_rmapi_os_unlock_user_pages\s*\(\s*pp\s*\.\s*token\s*\)\s*;"
 SIGNATURE = re.compile(
@@ -584,45 +580,6 @@ class TestNodeLockOrder(unittest.TestCase):
                 self.bodies[name],
                 f"{name} must publish the device table change",
             )
-
-    def test_nativepramin_bridge_calls_hold_node_mutex(self):
-        rmapi = without_comments((ROOT / "src/nvidia/kernel/rmapi_node.rs").read_text(encoding="utf-8"))
-        helper = re.compile(r"uvm_hw_\w+|(?:setup|teardown)_p2p_mailbox_pair|with_uvm_backing")
-        engine = re.compile(r"\bLIVE_ENGINES\b")
-        node_guard = re.compile(r"\blet\s+_\w+\s*=\s*RmapiNodeLockGuard::acquire\(\)\s*;")
-        helpers, missing = set(), set()
-        for name, body in rust_functions(rmapi):
-            use = engine.search(body)
-            if not use or not (helper.fullmatch(name) or name in CALLER_HOLDS_NODE):
-                continue
-            helpers.add(name)
-            lock = node_guard.search(body)
-            if name in CALLER_HOLDS_NODE:
-                if lock:
-                    missing.add(f"{name} (second acquisition)")
-            elif not lock or lock.end() > use.start():
-                missing.add(name)
-        self.assertGreater(len(helpers), 8, "Missing engine helpers")
-        self.assertFalse(missing, f"Engine access without the node mutex: {', '.join(sorted(missing))}")
-        try_guard = r"\blet\s+Some\((\w+)\)\s*=\s*" + BUSY_GUARD.pattern + r"\s*;"
-        caller_holds = re.compile(r"\b(?:" + "|".join(CALLER_HOLDS_NODE) + r")\s*\(")
-        checked, held = 0, set()
-        for name, body in rust_functions(self.source):
-            self.assertNotRegex(body, r"\bNativeEngineLocks\b", f"{name}: the bridge holds rm_api only")
-            for call in NATIVE_CALL.finditer(body):
-                checked += 1
-                if guard_covers(body, try_guard, call):
-                    missing.add(f"{name}: {call[0]}")
-            for call in caller_holds.finditer(body):
-                held.add(name)
-                if not guard_covers(body, try_guard, call):
-                    missing.add(f"{name}: {call[0]} without the node try guard")
-        self.assertGreater(checked, 0, "Missing native engine call sites")
-        self.assertEqual(
-            held,
-            {"nv_rs_uvm_iface_bind_channel_resources", "nv_rs_uvm_iface_set_page_directory"},
-        )
-        self.assertFalse(missing, f"Node mutex taken twice: {', '.join(sorted(missing))}")
 
     def test_x3_rm_ioctl_keeps_user_access_outside_node_mutex(self):
         body = c_body(self.rmapi, "nv_rs_rmapi_ioctl")

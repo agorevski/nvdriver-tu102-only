@@ -2,7 +2,6 @@
 #![cfg_attr(not(feature = "host"), no_std)]
 mod adapter_start;
 mod bar1_dynamic_hw;
-mod bar2_io;
 #[allow(dead_code)]
 mod bar2_tables;
 #[allow(dead_code)]
@@ -11,8 +10,6 @@ mod clock;
 mod clock_store;
 #[cfg(feature = "codegen_audit")]
 mod codegen_audit;
-#[allow(dead_code)]
-mod device_software;
 #[allow(dead_code)]
 mod dma;
 #[allow(dead_code)]
@@ -67,8 +64,6 @@ mod instance;
 mod irq;
 mod kernel_vec;
 #[allow(dead_code)]
-mod mmu_init;
-#[allow(dead_code)]
 mod modeset_ffi;
 #[allow(dead_code)]
 mod nano_timer;
@@ -76,11 +71,7 @@ mod nano_timer;
 mod page_tables;
 #[allow(dead_code)]
 mod pci;
-#[allow(dead_code)]
-mod pf_software;
 mod protocol;
-#[allow(dead_code)]
-mod registry;
 #[allow(dead_code)]
 mod rm_device_controls;
 #[allow(dead_code)]
@@ -118,8 +109,6 @@ mod system_platform;
 mod thread;
 #[allow(dead_code)]
 mod thread_state;
-#[allow(dead_code)]
-mod timeout_runtime;
 #[allow(dead_code)]
 mod timer;
 #[allow(dead_code)]
@@ -369,35 +358,6 @@ pub extern "C" fn nv_rs_software_manager_shutdown() -> i32 {
         .and_then(|()| software_manager::shutdown())
         .map_or_else(|error| error, |()| 0)
 }
-/// # Safety
-/// Caller owns a live managed GPU base and invokes the actual software adapter
-/// factory boundary, not PCI preparation. Physical HAL/access-policy admission
-/// is held by the parent RM procedure. This constructs CPU state only.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn nv_rs_gpu_software_prepare(storage: *mut gpu::KernelGpu) -> i32 {
-    unsafe {
-        let lease = match gpu::GpuLease::acquire_pinned(storage) {
-            Ok(lease) => lease,
-            Err(error) => return error,
-        };
-        let mut guard = match lease.lock_register_io() {
-            Ok(guard) => guard,
-            Err(error) => return error,
-        };
-        guard
-            .with_power(|guard| {
-                device_software::prepare(&lease, guard).map_err(|error| error.kernel)?;
-                adapter_start::configure_timeout(
-                    &lease,
-                    guard,
-                    nv_rs_gpu_software_prepare as *const () as u64,
-                )
-            })
-            .and_then(|result| result)
-            .map_or_else(|error| error, |()| 0)
-    }
-}
-
 /// Polls live GSP-RM telemetry for `/sys/class/hwmon` on an active GA10x+ GPU.
 /// Caller must hold `nv_rs_rmapi_node_lock`.
 #[unsafe(no_mangle)]

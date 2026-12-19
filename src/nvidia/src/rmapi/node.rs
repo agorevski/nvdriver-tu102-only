@@ -1372,7 +1372,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         if !matches!(parent.kind, Kind::Device | Kind::Subdevice) {
             return status::INVALID_OBJECT_PARENT;
         }
-        let mut userd_block = None;
         let object = match target.kind {
             Kind::Memory => match self.classes.memory.find(client, handle) {
                 Some(object) => object,
@@ -1387,46 +1386,41 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 if channel.gpu != parent.gpu_id {
                     return status::INVALID_OBJECT_PARENT;
                 }
-                let size = if channel.pascal_bar1_userd {
-                    userd_block = Some(channel.id / channel::CHID_BLOCK);
+                if channel.userd_aperture != Aperture::Video
+                    || (!channel.internal_userd && channel.userd == 0)
+                    || self
+                        .gpus
+                        .facts(channel.gpu)
+                        .is_some_and(|gpu| matches!(gpu.arch(), [0x130, 0 | 4, _]))
+                {
+                    // Only the driver-owned Pascal pool has an established BAR1 route.
+                    return status::NOT_SUPPORTED;
+                }
+                let size = if channel.internal_userd {
                     crate::fifo::USERD_BYTES as u64
                 } else {
-                    if channel.userd_aperture != Aperture::Video
-                        || (!channel.internal_userd && channel.userd == 0)
-                        || self
-                            .gpus
-                            .facts(channel.gpu)
-                            .is_some_and(|gpu| matches!(gpu.arch(), [0x130, 0 | 4, _]))
-                    {
-                        // Only the driver-owned Pascal pool has an established BAR1 route.
+                    // Bound the map to the client's USERD memory object. A freed
+                    // object has no extent to bound it to.
+                    let bytes = match self.classes.memory.find(client, channel.userd_memory) {
+                        Some(memory::Object {
+                            gpu,
+                            size,
+                            backing:
+                                Backing::Video {
+                                    offset: base,
+                                    scatter_id: 0,
+                                    ..
+                                },
+                            ..
+                        }) if channel.userd_memory != 0 && gpu == channel.gpu => {
+                            memory::userd_map_bytes(channel.userd & !0x1ff, base, size)
+                        }
+                        _ => 0,
+                    };
+                    if bytes == 0 {
                         return status::NOT_SUPPORTED;
                     }
-                    if channel.internal_userd {
-                        crate::fifo::USERD_BYTES as u64
-                    } else {
-                        // Bound the map to the client's USERD memory object. A freed
-                        // object has no extent to bound it to.
-                        let bytes = match self.classes.memory.find(client, channel.userd_memory) {
-                            Some(memory::Object {
-                                gpu,
-                                size,
-                                backing:
-                                    Backing::Video {
-                                        offset: base,
-                                        scatter_id: 0,
-                                        ..
-                                    },
-                                ..
-                            }) if channel.userd_memory != 0 && gpu == channel.gpu => {
-                                memory::userd_map_bytes(channel.userd & !0x1ff, base, size)
-                            }
-                            _ => 0,
-                        };
-                        if bytes == 0 {
-                            return status::NOT_SUPPORTED;
-                        }
-                        bytes
-                    }
+                    bytes
                 };
                 memory::Object {
                     client,
@@ -1510,7 +1504,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                         kernel: true,
                         phys_only: false,
                         kernel_io: false,
-                        userd_cookie: 0,
                         bar1_cookie: 0,
                         runtime_bar1: false,
                     });
@@ -1576,7 +1569,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     kernel: false,
                     phys_only: false,
                     kernel_io: false,
-                    userd_cookie: 0,
                     bar1_cookie: 0,
                     runtime_bar1: false,
                 });
@@ -1591,7 +1583,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 let read_only = (flags & 3) == 1;
                 // A user BAR1 map leaves a record on the device file that outlives the unmap
                 // and the free; its pin slot is taken before the OS makes it.
-                let pin = if is_kernel || userd_block.is_some() {
+                let pin = if is_kernel {
                     None
                 } else {
                     match self.classes.memory.reserve_cpu_map_pin() {
@@ -1599,8 +1591,8 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                         None => return status::INSUFFICIENT_RESOURCES,
                     }
                 };
-                let (address, userd_cookie, bar1_cookie, runtime_bar1) = if seg_avail < length {
-                    if is_kernel || userd_block.is_some() {
+                let (address, bar1_cookie, runtime_bar1) = if seg_avail < length {
+                    if is_kernel {
                         return status::NOT_SUPPORTED;
                     }
                     let extents = match self
@@ -1623,30 +1615,18 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                                     object.backing,
                                 );
                             }
-                            (address, 0, cookie, cookie != 0)
+                            (address, cookie, cookie != 0)
                         }
-                        Err(status) => return status,
-                    }
-                } else if let Some(block) = userd_block {
-                    match os.map_pascal_userd(
-                        object.gpu,
-                        phys,
-                        length,
-                        descriptor,
-                        caller.owner,
-                        block,
-                    ) {
-                        Ok((address, cookie)) => (address, cookie, 0, false),
                         Err(status) => return status,
                     }
                 } else if phys_only {
                     match os.kernel_video_phys_with_cookie(object.gpu, phys, length, read_only) {
-                        Ok((address, cookie, rt)) => (address, 0, cookie, rt),
+                        Ok((address, cookie, rt)) => (address, cookie, rt),
                         Err(status) => return status,
                     }
                 } else if is_kernel {
                     match os.kernel_map_video_with_cookie(object.gpu, phys, length, read_only) {
-                        Ok((address, cookie, rt)) => (address, 0, cookie, rt),
+                        Ok((address, cookie, rt)) => (address, cookie, rt),
                         Err(status) => return status,
                     }
                 } else {
@@ -1661,7 +1641,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                                     .memory
                                     .commit_cpu_map_pin(slot, owner, object.gpu, window);
                             }
-                            (address, 0, cookie, cookie != 0)
+                            (address, cookie, cookie != 0)
                         }
                         Err(status) => return status,
                     }
@@ -1682,8 +1662,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     video: true,
                     kernel: is_kernel,
                     phys_only,
-                    kernel_io: is_kernel && !phys_only && userd_cookie == 0,
-                    userd_cookie,
+                    kernel_io: is_kernel && !phys_only,
                     bar1_cookie,
                     runtime_bar1,
                 };
@@ -1737,7 +1716,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                     kernel: is_kernel,
                     phys_only: false,
                     kernel_io: false,
-                    userd_cookie: 0,
                     bar1_cookie: 0,
                     runtime_bar1: false,
                 });
@@ -1757,10 +1735,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         let Some(mapping) = self.classes.memory.take_mapping(client, handle, address) else {
             return status::OBJECT_NOT_FOUND;
         };
-        if mapping.userd_cookie != 0 {
-            os.unmap_pascal_userd(mapping.userd_cookie);
-            return status::OK;
-        }
         let is_kernel = mapping.kernel;
         match self
             .classes
@@ -3976,7 +3950,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 kernel: true,
                 phys_only: false,
                 kernel_io: false,
-                userd_cookie: 0,
                 bar1_cookie: 0,
                 runtime_bar1: false,
             });
@@ -4046,7 +4019,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             kernel: false,
             phys_only: false,
             kernel_io: false,
-            userd_cookie: 0,
             bar1_cookie: 0,
             runtime_bar1: false,
         });

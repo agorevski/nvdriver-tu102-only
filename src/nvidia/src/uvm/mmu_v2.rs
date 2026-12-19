@@ -882,14 +882,9 @@ mod tests {
             || set.contains("set_vaspace_page_directory_full(client,handle,Some(tree.root_phys),512,!tree.root_vid())"));
         assert!(body(node, "    fn write64(").contains("if page.vid"));
         let ioctl = body(node, "pub unsafe extern \"C\" fn nv_rs_uvm_file_ioctl(");
-        let faults = body(
-            node,
-            "pub unsafe extern \"C\" fn nv_rs_uvm_service_replayable_faults(",
-        );
         let mmap = body(node, "pub unsafe extern \"C\" fn nv_rs_uvm_file_mmap(");
         for (name, entry) in [
             ("ioctl", ioctl),
-            ("faults", faults),
             (
                 "release",
                 body(node, "pub unsafe extern \"C\" fn nv_rs_uvm_file_release("),
@@ -948,7 +943,8 @@ mod tests {
         }
         // a timed out flush keeps managed backing pending (uvm_node::managed_tlb_flushed)
         let rmapi = include_str!("../../kernel/rmapi_node.rs");
-        assert!(body(rmapi, "pub(crate) unsafe fn flush_gpu_tlb(").contains("Some(ok) => ok,"));
+        assert!(body(rmapi, "pub(crate) unsafe fn flush_gpu_tlb(")
+            .contains("ga10x_flush(gpu_id).unwrap_or(false)"));
         assert!(body(rmapi, "pub(crate) unsafe fn flush_gpu_tlb_trylock(")
             .ends_with("        flushed\n    }"));
         assert!(body(route, "pub(crate) fn uvm_pt_alloc(").contains("uvm_pt_in_vidmem("));

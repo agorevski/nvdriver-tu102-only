@@ -3,12 +3,8 @@
 #![allow(dead_code)]
 #[path = "../../src/nvidia/kernel/adapter_start.rs"]
 mod adapter_start;
-#[path = "../../src/nvidia/kernel/bar2_io.rs"]
-mod bar2_io;
 #[path = "../../src/nvidia/kernel/clock.rs"]
 mod clock;
-#[path = "../../src/nvidia/kernel/device_software.rs"]
-mod device_software;
 #[path = "../../src/nvidia/kernel/dma.rs"]
 mod dma;
 #[path = "../../src/nvidia/kernel/firmware_pack.rs"]
@@ -37,12 +33,8 @@ mod nano_timer_test;
 mod page_tables;
 #[path = "../../src/nvidia/kernel/pci.rs"]
 mod pci;
-#[path = "../../src/nvidia/kernel/pf_software.rs"]
-mod pf_software;
 #[path = "../../src/nvidia/kernel/protocol.rs"]
 mod protocol;
-#[path = "../../src/nvidia/kernel/registry.rs"]
-mod registry;
 #[path = "../../src/nvidia/kernel/rmapi_node.rs"]
 mod rmapi_node;
 #[path = "../../src/nvidia/kernel/runtime_threads.rs"]
@@ -67,8 +59,6 @@ mod system_platform;
 mod thread;
 #[path = "../../src/nvidia/kernel/thread_state.rs"]
 mod thread_state;
-#[path = "../../src/nvidia/kernel/timeout_runtime.rs"]
-mod timeout_runtime;
 #[path = "../../src/nvidia/kernel/timer_event.rs"]
 mod timer_event;
 #[path = "timer_event.rs"]
@@ -809,181 +799,4 @@ pub extern "C" fn vm_software_manager_shutdown() -> i32 {
     runtime_threads::shutdown()
         .and_then(|()| software_manager::shutdown())
         .map_or_else(|e| e, |()| 0)
-}
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn vm_device_software(raw: *const gpu::GpuLease, pci: *mut c_void) -> i32 {
-    unsafe {
-        unsafe extern "C" {
-            fn vm_pci_power_usage(pci: *mut c_void) -> i32;
-        }
-        let lease = &*raw;
-        if !lease.matches_pci(pci) {
-            return -5;
-        }
-        let mut guard = match lease.lock_register_io() {
-            Ok(guard) => guard,
-            Err(_) => return -5,
-        };
-        let before = vm_pci_power_usage(pci);
-        let failure = guard.with_power(|_| {
-            if vm_pci_power_usage(pci) != before + 1 {
-                return -22;
-            }
-            -5
-        });
-        if failure != Ok(-5) || vm_pci_power_usage(pci) != before {
-            return -5;
-        }
-        let checks = guard
-            .with_power(|guard| {
-                if vm_pci_power_usage(pci) != before + 1 {
-                    return -5;
-                }
-                device_software_check(lease, guard)
-            })
-            .unwrap_or(-5);
-        if vm_pci_power_usage(pci) != before {
-            return -5;
-        }
-        checks
-    }
-}
-
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn vm_first_open_cpu_state(raw: *const gpu::GpuLease) -> i32 {
-    unsafe {
-        let lease = &*raw;
-        let mut guard = match lease.lock_register_io() {
-            Ok(guard) => guard,
-            Err(error) => return error,
-        };
-        match device_software::with(lease, &mut guard, |view| view.record.phase()) {
-            Ok(timeout_runtime::Phase::Configured) => 1,
-            Err(error) if error.kernel == -2 => 0,
-            _ => -5,
-        }
-    }
-}
-
-unsafe fn device_software_check(lease: &gpu::GpuLease, guard: &mut gpu::LockedGpuRegisters) -> i32 {
-    unsafe {
-        let checks = runtime_threads::with(|registry| device_software_run(lease, guard, registry))
-            .unwrap_or(-5);
-        if checks < 0 {
-            return checks;
-        }
-        // A new borrow must see the configuration from the previous RM entry,
-        // and the entry itself must have been released on that earlier return.
-        match runtime_threads::with(|registry| {
-            registry.timeout_database().timeout_flags == 8
-                && registry.current() == Err(nv_rs_abi::NvStatus(0x57))
-        }) {
-            Ok(true) => checks,
-            _ => -5,
-        }
-    }
-}
-
-unsafe fn device_software_run(
-    lease: &gpu::GpuLease,
-    guard: &mut gpu::LockedGpuRegisters,
-    registry: &thread_state::Registry,
-) -> i32 {
-    unsafe {
-        use nv_rs_core::gpu::thread_timeout as t;
-        let mut checks = 0;
-        macro_rules! check {
-            ($v:expr) => {
-                if !$v {
-                    return -5;
-                }
-                checks += 1;
-            };
-        }
-        check!(device_software::prepare_edu(lease, guard).is_ok()); //1
-        let before = match device_software::with(lease, guard, |mut v| {
-            let fields = v.parent.timeout_fields().unwrap();
-            let links = v
-                .parent
-                .with_image(|i| {
-                    (
-                        u64::from_le_bytes(i[0x9d8..0x9e0].try_into().unwrap()),
-                        u64::from_le_bytes(i[0x1e60..0x1e68].try_into().unwrap()),
-                    )
-                })
-                .unwrap();
-            (
-                v.timeout_key(),
-                fields.instance,
-                links.0 == v.context_logical.get(),
-                links.0 != links.1,
-                v.with_timeout_data(|_| ()).is_ok(),
-                v.record.phase(),
-            )
-        }) {
-            Ok(v) => v,
-            Err(_) => return -5,
-        };
-        check!(before.0 .0 != 0); //2
-        check!(before.1 < 32); //3
-        check!(before.2 && before.3); //4
-        check!(before.4); //5
-        check!(before.5 == timeout_runtime::Phase::Configured); //6
-        check!(device_software::prepare_edu(lease, guard).is_ok()); //7
-        check!(software_manager::with(|m| Ok(m.instances.live_count())) == Ok(1)); //8
-        if runtime_threads::shutdown() != Err(-16) {
-            return -5;
-        }
-        let caller = vm_device_software as *const () as u64;
-        check!(adapter_start::configure_timeout(lease, guard, caller).is_ok()); //9
-        check!(adapter_start::configure_timeout(lease, guard, caller).is_ok()); //10
-        let product = match hypervisor::BuildProduct::current() {
-            Ok(p) => p,
-            Err(_) => return -5,
-        };
-        let expected = if product.is_vgx_hyper() {
-            1_800_000
-        } else {
-            4_000_000
-        };
-        let after = match device_software::with(lease, guard, |mut v| {
-            (
-                v.timeout_key(),
-                v.record.phase(),
-                v.with_timeout_data(|d| (d.default_us, d.default_flags, d.gpu)),
-                v.parent.with_image(|i| (i[0x915] != 0, i[0x918])).unwrap(),
-            )
-        }) {
-            Ok(v) => v,
-            Err(_) => return -5,
-        };
-        check!(after.0 == before.0); //11
-        check!(after.1 == timeout_runtime::Phase::Configured); //12
-        check!(after.2 == Ok((expected, 8, Some(before.0)))); //13
-        let db = registry.timeout_database();
-        check!(
-            db.compute_ms == u64::from(expected / 1000)
-                && db.non_compute_ms == u64::from(expected / 1000)
-                && db.timeout_flags == 8
-        ); //14
-        let mut services = scheduling::ThreadServices::new(MissingDiagnostics);
-        let mut current = match registry.enter(0, caller, &mut services) {
-            Ok(Some(entry)) => entry,
-            _ => return -5,
-        };
-        check!(
-            current.check_timeout(
-                &mut services,
-                Some(t::Gpu {
-                    id: before.0,
-                    instance: before.1,
-                    attached_915: after.3 .0,
-                    reset_918: after.3 .1
-                }),
-                None
-            ) == Ok(nv_rs_abi::NvStatus::OK)
-        ); //15
-        check!(!lease.hardware_ready()); //16
-        checks
-    }
 }

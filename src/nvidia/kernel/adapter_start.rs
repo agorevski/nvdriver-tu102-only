@@ -1,14 +1,5 @@
-//! CPU timeout configuration at the adapter factory boundary.
-use crate::{
-    device_software,
-    gpu::{GpuLease, LockedGpuRegisters},
-    gpu_registry, runtime_threads,
-    scheduling::{Diagnostics, ThreadServices},
-    thread_state, timeout_runtime,
-    hypervisor::BuildProduct,
-};
-use nv_rs_abi::NvStatus;
-use nv_rs_core::gpu::thread_timeout::Node;
+//! Adapter first open, PM liveness check and opt-in PCIe/VRAM overrides.
+use crate::{gpu::GpuLease, gpu_registry};
 
 unsafe extern "C" {
     fn nv_rs_hardware_inventory() -> bool;
@@ -31,89 +22,6 @@ unsafe extern "C" {
     fn nv_rs_pci_upstream_get_target_gen(pci: *mut core::ffi::c_void) -> u32;
     fn nv_rs_pci_upstream_set_target_gen(pci: *mut core::ffi::c_void, target_gen: u32) -> i32;
     fn nv_rs_hardware_inventory_log(pci: *mut core::ffi::c_void, offset: u32, value: u32);
-}
-
-// The ordinary startup path has no diagnostic callbacks. If configuration
-// requests one, return the service error rather than claiming it executed.
-struct UnavailableDiagnostics;
-impl Diagnostics for UnavailableDiagnostics {
-    fn print_node(&mut self, _: &Node) -> Result<(), NvStatus> {
-        Err(NvStatus::NOT_SUPPORTED)
-    }
-    fn configured_timeout(&mut self, _: u64) -> Result<(), NvStatus> {
-        Err(NvStatus::NOT_SUPPORTED)
-    }
-    fn assert_timeout(&mut self) -> Result<(), NvStatus> {
-        Err(NvStatus::NOT_SUPPORTED)
-    }
-    fn log_yield(&mut self) -> Result<(), NvStatus> {
-        Err(NvStatus::NOT_SUPPORTED)
-    }
-}
-
-fn status_errno(status: NvStatus) -> i32 {
-    match status {
-        NvStatus(0x51) => -12,
-        NvStatus::NOT_SUPPORTED => -95,
-        _ => -5,
-    }
-}
-
-/// Configure the first software graph under its operation lock. The caller
-/// supplies the real entry point address for the registry trace.
-/// # Safety
-/// The caller holds the selected adapter's access policy in process context.
-/// Lock order is GPU operation, then software manager. Registration, clock
-/// reads, current-entry reset, and release do not reenter the manager.
-pub unsafe fn configure_timeout(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-    caller: u64,
-) -> Result<(), i32> {
-    unsafe {
-        configure_timeout_with(lease, guard, |registry, view| {
-            let mut services = ThreadServices::new(UnavailableDiagnostics);
-            let mut current = registry
-                .enter(0, caller, &mut services)
-                .map_err(status_errno)?
-                .ok_or(-95)?;
-            initialize_timeout(view, &mut current, &mut services)
-        })
-    }
-}
-
-unsafe fn configure_timeout_with(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-    configure: impl FnOnce(&thread_state::Registry, device_software::View<'_>) -> Result<(), i32>,
-) -> Result<(), i32> {
-    unsafe {
-        runtime_threads::with_configuration(|registry| {
-            device_software::with(lease, guard, |view| {
-                match view.record.phase() {
-                    timeout_runtime::Phase::Configured => return Ok(()),
-                    timeout_runtime::Phase::Fresh => {}
-                    _ => return Err(-5),
-                }
-                configure(registry, view)
-            })
-            .map_err(|error| error.kernel)?
-        })?
-    }
-}
-
-fn initialize_timeout(
-    mut view: device_software::View<'_>,
-    current: &mut thread_state::Entry<'_>,
-    services: &mut ThreadServices<UnavailableDiagnostics>,
-) -> Result<(), i32> {
-    let mut product = BuildProduct::current().map_err(|_| -95)?;
-    view.initialize_timeout(current, &mut product, services)
-        .map_err(|error| match error {
-            timeout_runtime::Error::Parent(errno) => errno,
-            timeout_runtime::Error::Service(status) => status_errno(status),
-            _ => -5,
-        })
 }
 
 /// Read-only GV100 registers logged for bring-up when the module parameter

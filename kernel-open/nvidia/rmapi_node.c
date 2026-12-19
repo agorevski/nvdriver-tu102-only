@@ -189,13 +189,6 @@ extern void nv_rs_rmapi_dmabuf_unpin(void *node, const struct nv_rs_dmabuf_pin *
 extern int nv_rs_rmapi_copy_fault(u32 escape, u8 *top, size_t top_length, bool output);
 extern int nv_rs_rmapi_close(void *node, u64 owner);
 extern u32 nv_rs_rmapi_drain_uvm_unpins(void);
-extern u32 nv_rs_rmapi_rc_recover_fault(u32 gpu_id, u64 inst_ptr, u32 xid_code,
-                                        u32 *ch_out, u32 *tsg_out, u32 *diag_out);
-extern u32 nv_rs_rmapi_rc_recover_pgraph_fault(u32 gpu_id, u64 runtime_gen, u64 inst_ptr,
-                                               u32 xid_code, u32 *ch_out, u32 *tsg_out,
-                                               u32 *diag_out, bool *stale_out, bool *retry_out);
-extern void nv_rs_rmapi_service_interrupts_for_gpu(u32 gpu_id);
-extern void nv_rs_rmapi_hbm_slot_reclaim(void *node, u32 gpu_id);
 extern bool nv_rs_modeset_register_gpu(u32 gpu_id, u32 domain, u8 bus, u8 slot, u8 function,
                                        void *os_device_ptr);
 extern bool nv_rs_modeset_unregister_gpu(u32 gpu_id);
@@ -722,14 +715,6 @@ struct nv_rs_rmapi_file {
     unsigned int generation;
     struct file *control;
     struct file *file;
-    struct file *userd_control;
-    unsigned long userd_pgoff;
-    bool userd_file;
-    u32 userd_gpu_id;
-    u32 userd_block;
-    /* One reference per successful RM map, protected by the USERD lock. */
-    u32 userd_map_refs;
-    struct list_head userd_link;
     /* Active dynamic BAR1 mapping attached to this GPU file (protected by nv_rs_dyn_bar1_lock). */
     struct nv_rs_dyn_bar1_map *dyn_bar1_map;
     wait_queue_head_t wait;
@@ -749,9 +734,6 @@ struct nv_rs_rmapi_gpu_node {
     char name[32];
     char bdf[32];
     bool live;
-    bool pascal_userd_gpu;
-    bool userd_runtime_live;
-    bool userd_pm_lost;
     bool dyn_bar1_runtime_live;
     bool dyn_bar1_pm_lost;
     bool dyn_bar1_configured;
@@ -789,10 +771,6 @@ static DEFINE_SPINLOCK(nv_rs_rmapi_gpu_dev_lock);
 static DEFINE_MUTEX(nv_rs_rmapi_alloc_lock);
 /* Revoke serializes zaps and keeps file contexts alive across the unlocked zap.
  * mmap/fault take only USERD then allocation lock, never the revoke or RM lock. */
-static DEFINE_MUTEX(nv_rs_rmapi_userd_revoke_lock);
-static DEFINE_MUTEX(nv_rs_rmapi_userd_lock);
-static LIST_HEAD(nv_rs_rmapi_userd_files);
-static unsigned long nv_rs_rmapi_userd_last_pgoff;
 static const struct file_operations nv_rs_rmapi_operations;
 static const struct file_operations nv_rs_rmapi_gpu_operations;
 static const struct file_operations nv_rs_rmapi_gpu_cdev_operations;
@@ -820,7 +798,6 @@ static struct nv_rs_rmapi_file *nv_rs_rmapi_context(struct file *file, int gpu)
     context->owner = (u64)(unsigned long)context;
     context->gpu = gpu;
     context->file = file;
-    INIT_LIST_HEAD(&context->userd_link);
     init_waitqueue_head(&context->wait);
     spin_lock_init(&context->event_lock);
     INIT_LIST_HEAD(&context->event_queue);
@@ -1485,7 +1462,6 @@ static int nv_rs_proc_gpu_info_show(struct seq_file *m, void *v)
     seq_printf(m, "Bus Location: \t %s\n", node ? node->bdf : "unknown");
     seq_printf(m, "Device Minor: \t %d\n", minor);
     seq_puts(m, "GPU Excluded:\t No\n");
-    seq_printf(m, "Live PCI IRQ: \t %s\n", nv_rs_live_pci_irq() ? "Enabled" : "Disabled");
     seq_printf(m, "Tensor FP32-Acc Rate: \t %s\n", nv_rs_tensor_fp32_rate_str(rate));
     return 0;
 }
@@ -1551,9 +1527,8 @@ static int nv_rs_proc_gpu_power_show(struct seq_file *m, void *v)
 static int nv_rs_proc_gpu_registry_show(struct seq_file *m, void *v)
 {
     (void)v;
-    seq_printf(m, "RuntimeEngines=%u\nLivePciIrq=%u\nDynBar1P2P=%u\nUnlockAdaTensor=%u\nUnlockNvencSessions=%u\nDisableCudaP2=%u\nGpcClkOffsetMhz=%d\nMemClkOffsetMhz=%d\nDisableEcc=%u\nUnprivProfiling=%u\nIdlePstate=%u\nIdlePstateDelayS=%u\nIdlePstateGpcKhz=%u\n",
+    seq_printf(m, "RuntimeEngines=%u\nDynBar1P2P=%u\nUnlockAdaTensor=%u\nUnlockNvencSessions=%u\nDisableCudaP2=%u\nGpcClkOffsetMhz=%d\nMemClkOffsetMhz=%d\nDisableEcc=%u\nUnprivProfiling=%u\nIdlePstate=%u\nIdlePstateDelayS=%u\nIdlePstateGpcKhz=%u\n",
                nv_rs_runtime_engines() ? 1u : 0u,
-               nv_rs_live_pci_irq() ? 1u : 0u,
                nv_rs_dyn_bar1_p2p() ? 1u : 0u,
                nv_rs_unlock_ada_tensor() ? 1u : 0u,
                nv_rs_unlock_nvenc_sessions() ? 1u : 0u,
@@ -3143,10 +3118,6 @@ u32 nv_rs_rmapi_os_kernel_map(u64 token, u64 size);
 void nv_rs_rmapi_os_kernel_unmap(u64 token);
 u32 nv_rs_rmapi_os_user_map(u64 token, u64 page_index, u32 page_offset, u64 *address);
 u32 nv_rs_rmapi_os_match_offset(u64 token, u64 address, u64 *page_index);
-u32 nv_rs_rmapi_os_map_pascal_userd(u32 gpu_id, u64 offset, u64 length, s32 descriptor,
-                                   u64 owner, u32 block, u64 *address, u64 *cookie);
-void nv_rs_rmapi_os_unmap_pascal_userd(u64 cookie);
-bool nv_rs_rmapi_userd_block_available(u32 gpu_id, u32 block, u64 owner);
 u32 nv_rs_rmapi_os_add_context(s32 descriptor, u32 protection, u64 token, u64 page_index,
                                u32 caching);
 u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_only,
@@ -8851,9 +8822,6 @@ u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, s32 descriptor,
         status = NV_RS_STATUS_INVALID_ARGUMENT;
     } else if (!nv_rs_rmapi_context_on_gpu(context, gpu_id)) {
         status = NV_RS_STATUS_INVALID_ARGUMENT;
-    } else if (nv_rs_rmapi_gpu_nodes[context->gpu].pascal_userd_gpu && nv_rs_runtime_engines()) {
-        /* Do not create an identity-window mapping before or after BAR1 takeover. */
-        status = 0x56; /* NV_ERR_NOT_SUPPORTED */
     } else if (nv_rs_dyn_bar1_file_busy(context)) {
         status = NV_RS_STATUS_STATE_IN_USE;
     } else if (!nv_rs_gpu_slot_validate_bar1((u32)context->gpu, context->generation,
@@ -9013,118 +8981,6 @@ u32 nv_rs_rmapi_os_map_video_scatter(u32 gpu_id, u64 bar1_base,
     }
     if (sc)
         kvfree(sc);
-    fput(target);
-    return status;
-}
-
-static bool nv_rs_userd_block_available_locked(u32 gpu_id, u32 block, u64 owner)
-{
-    const struct nv_rs_rmapi_file *context;
-
-    list_for_each_entry(context, &nv_rs_rmapi_userd_files, userd_link) {
-        if (context->userd_gpu_id == gpu_id && context->userd_block == block &&
-            (!context->userd_map_refs ||
-             (u64)(unsigned long)context->userd_control->private_data != owner))
-            return false;
-    }
-    return true;
-}
-
-bool nv_rs_rmapi_userd_block_available(u32 gpu_id, u32 block, u64 owner)
-{
-    bool available;
-
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    available = nv_rs_userd_block_available_locked(gpu_id, block, owner);
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    return available;
-}
-
-static bool nv_rs_rmapi_userd_admitted_locked(struct nv_rs_rmapi_file *context, u32 gpu_id)
-{
-    struct nv_rs_rmapi_gpu_node *node = &nv_rs_rmapi_gpu_nodes[context->gpu];
-    unsigned long flags;
-    bool live;
-
-    spin_lock_irqsave(&nv_rs_rmapi_gpu_dev_lock, flags);
-    live = node->live && node->generation == context->generation &&
-        node->gpu_id == gpu_id && node->userd_runtime_live;
-    spin_unlock_irqrestore(&nv_rs_rmapi_gpu_dev_lock, flags);
-    return live;
-}
-
-u32 nv_rs_rmapi_os_map_pascal_userd(u32 gpu_id, u64 offset, u64 length, s32 descriptor,
-                                   u64 owner, u32 block, u64 *address, u64 *cookie)
-{
-    struct nv_rs_rmapi_file *source = (struct nv_rs_rmapi_file *)(unsigned long)owner;
-    struct nv_rs_rmapi_file *context;
-    struct file *target;
-    u64 io_phys, user_addr;
-    u32 status = NV_RS_STATUS_INVALID_ARGUMENT;
-
-    if (!source || source->gpu != -1 || PAGE_SIZE != 4096 || !address || !cookie ||
-        !length || length > 0x200 - (offset & 0x1ff) ||
-        (offset & PAGE_MASK) != 0x200000ULL + (u64)block * PAGE_SIZE)
-        return status;
-    target = fget(descriptor);
-    if (!target)
-        return status;
-    if (!nv_rs_is_gpu_file(target))
-        goto put;
-    context = target->private_data;
-    /* Libcuda can open a dedicated GPU file without REGISTER_FD. Pin its
-     * verified RM owner only after validating the GPU, generation and BAR1. */
-    if (!context || (context->control && context->control != source->file) ||
-        nv_rs_dyn_bar1_file_busy(context) ||
-        !nv_rs_rmapi_context_on_gpu(context, gpu_id) ||
-        !nv_rs_gpu_slot_validate_bar1((u32)context->gpu, context->generation,
-                                     offset & PAGE_MASK, PAGE_SIZE, offset,
-                                     &io_phys, &user_addr) ||
-        !IS_ALIGNED(io_phys, PAGE_SIZE))
-        goto put;
-
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    if (!nv_rs_rmapi_userd_admitted_locked(context, gpu_id))
-        goto unlock;
-    if (context->userd_pgoff) {
-        /* The same file and live generation were validated above. The whole
-         * page is shared, so the pinned owner and block must also match.
-         * A cookie undergoing a zap cannot be reused. */
-        if (!context->userd_map_refs || context->userd_map_refs == U32_MAX ||
-            context->userd_control != source->file ||
-            context->userd_gpu_id != gpu_id || context->userd_block != block) {
-            goto unlock;
-        } else {
-            context->userd_map_refs++;
-            *address = user_addr;
-            *cookie = context->userd_pgoff;
-            status = 0;
-        }
-    } else if (nv_rs_rmapi_userd_last_pgoff < (MAX_LFS_FILESIZE >> PAGE_SHIFT) - 1 &&
-               nv_rs_userd_block_available_locked(gpu_id, block, owner)) {
-        int rc;
-
-        mutex_lock(&nv_rs_rmapi_alloc_lock);
-        rc = nv_rs_file_map_insert_io(context->owner, io_phys, PAGE_SIZE, 3, 2);
-        if (!rc) {
-            /* The GPU file survives all its VMAs. Keep the owner token unique
-             * until that file goes away, even if its descriptor was closed. */
-            context->userd_control = get_file(source->file);
-            context->userd_gpu_id = gpu_id;
-            context->userd_block = block;
-            context->userd_map_refs = 1;
-            context->userd_file = true;
-            context->userd_pgoff = ++nv_rs_rmapi_userd_last_pgoff;
-            list_add_tail(&context->userd_link, &nv_rs_rmapi_userd_files);
-            *address = user_addr;
-            *cookie = context->userd_pgoff;
-            status = 0;
-        }
-        mutex_unlock(&nv_rs_rmapi_alloc_lock);
-    }
-unlock:
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-put:
     fput(target);
     return status;
 }
@@ -9526,115 +9382,29 @@ void nv_rs_rmapi_os_kernel_unmap_io(u64 address)
         iounmap((void __iomem *)(uintptr_t)address);
 }
 
-/* Mark dead before releasing the fault lock, but keep the cookie and block
- * reserved until the zap completes. The revoke mutex pins the context against
- * file release and excludes parallel zaps. Entry and exit hold USERD lock. */
-static void nv_rs_rmapi_revoke_userd_locked(struct nv_rs_rmapi_file *context)
-{
-    struct file *control = context->userd_control;
-    loff_t start = (loff_t)context->userd_pgoff << PAGE_SHIFT;
-
-    context->userd_map_refs = 0;
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    unmap_mapping_range(context->file->f_mapping, start, PAGE_SIZE, 1);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-
-    mutex_lock(&nv_rs_rmapi_alloc_lock);
-    nv_rs_file_map_remove(context->owner); /* USERD entries are IO-only. */
-    mutex_unlock(&nv_rs_rmapi_alloc_lock);
-    list_del_init(&context->userd_link);
-    context->userd_pgoff = 0;
-    context->userd_control = NULL;
-    fput(control);
-}
-
-void nv_rs_rmapi_os_unmap_pascal_userd(u64 cookie)
-{
-    struct nv_rs_rmapi_file *context;
-
-    mutex_lock(&nv_rs_rmapi_userd_revoke_lock);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    list_for_each_entry(context, &nv_rs_rmapi_userd_files, userd_link) {
-        if (context->userd_pgoff == cookie) {
-            if (--context->userd_map_refs == 0)
-                nv_rs_rmapi_revoke_userd_locked(context);
-            break;
-        }
-    }
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_revoke_lock);
-}
-
-static void nv_rs_rmapi_revoke_gpu_userd(int minor, u32 generation)
-{
-    struct nv_rs_rmapi_file *context, *next;
-
-    mutex_lock(&nv_rs_rmapi_userd_revoke_lock);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    list_for_each_entry_safe(context, next, &nv_rs_rmapi_userd_files, userd_link) {
-        if (context->gpu == minor && context->generation == generation)
-            nv_rs_rmapi_revoke_userd_locked(context);
-    }
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_revoke_lock);
-}
-
-/* Runtime stop can leave the PCI node registered. Close admission before
- * dropping the fault lock for any zaps, including on the lost PM path. */
+/* Runtime stop can leave the PCI node registered: close dynamic BAR1 admission,
+ * including on the lost PM path. */
 void nv_rs_rmapi_revoke_runtime_userd(u32 gpu_id, bool pm_lost)
 {
-    struct nv_rs_rmapi_file *context, *next;
-    unsigned long flags;
-    int i;
-
-    mutex_lock(&nv_rs_rmapi_userd_revoke_lock);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    spin_lock_irqsave(&nv_rs_rmapi_gpu_dev_lock, flags);
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        struct nv_rs_rmapi_gpu_node *node = &nv_rs_rmapi_gpu_nodes[i];
-
-        if (node->live && node->gpu_id == gpu_id) {
-            node->userd_runtime_live = false;
-            node->userd_pm_lost |= pm_lost;
-        }
-    }
-    spin_unlock_irqrestore(&nv_rs_rmapi_gpu_dev_lock, flags);
-    list_for_each_entry_safe(context, next, &nv_rs_rmapi_userd_files, userd_link) {
-        if (context->userd_gpu_id == gpu_id)
-            nv_rs_rmapi_revoke_userd_locked(context);
-    }
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_revoke_lock);
     nv_rs_rmapi_revoke_dyn_bar1_runtime(gpu_id, pm_lost);
 }
 
-/* Only a successful runtime activation opens admission. PM resume clears the
- * lost latch after BAR0 verification, but does not publish an old runtime. */
+/* PM resume clears the lost latch after BAR0 verification. */
 void nv_rs_rmapi_runtime_userd_ready(u32 gpu_id, bool verified_pm_resume)
 {
     unsigned long flags;
     int i;
 
-    mutex_lock(&nv_rs_rmapi_userd_revoke_lock);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
+    if (!verified_pm_resume)
+        return;
     spin_lock_irqsave(&nv_rs_rmapi_gpu_dev_lock, flags);
     for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
         struct nv_rs_rmapi_gpu_node *node = &nv_rs_rmapi_gpu_nodes[i];
 
-        if (!node->live || node->gpu_id != gpu_id)
-            continue;
-        if (verified_pm_resume)
+        if (node->live && node->gpu_id == gpu_id)
             node->dyn_bar1_pm_lost = false;
-        if (!node->pascal_userd_gpu)
-            continue;
-        if (verified_pm_resume)
-            node->userd_pm_lost = false;
-        else if (!node->userd_pm_lost)
-            node->userd_runtime_live = true;
     }
     spin_unlock_irqrestore(&nv_rs_rmapi_gpu_dev_lock, flags);
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_revoke_lock);
 }
 
 /* Returns the init-namespace TGID (stable across PID namespaces) for TSG nice tracking. */
@@ -9964,12 +9734,6 @@ static int nv_rs_rmapi_release(struct inode *inode, struct file *file)
     if (context->gpu >= 0 &&
         nv_rs_gpu_slot_is_live_gen((u32)context->gpu, context->generation))
         nv_rs_rmapi_gpu_release(nv_rs_rmapi_state, context->gpu);
-    /* The final file reference implies no VMA, but a revoker may still be zapping. */
-    mutex_lock(&nv_rs_rmapi_userd_revoke_lock);
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    list_del_init(&context->userd_link);
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_revoke_lock);
     mutex_lock(&nv_rs_rmapi_alloc_lock);
     had_map = nv_rs_file_map_take(context->owner, &removed);
     mutex_unlock(&nv_rs_rmapi_alloc_lock);
@@ -9998,8 +9762,6 @@ static int nv_rs_rmapi_release(struct inode *inode, struct file *file)
     }
     if (context->control)
         fput(context->control);
-    if (context->userd_control)
-        fput(context->userd_control);
     kfree_rcu(context, rcu);
     /* Return pooled system pages to the OS after client teardown (both control-fd
      * and per-GPU device-fd closes run through here), outside nv_rs_rmapi_lock. */
@@ -10054,13 +9816,10 @@ static int nv_rs_rmapi_register(struct file *file, const u8 *top, size_t size)
     if (target && target->f_op == &nv_rs_rmapi_operations)
         target_context = target->private_data;
     nv_rs_rmapi_lock_acquire();
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    status = nv_rs_rmapi_register_fd(context->control != NULL ||
-                                     (context->userd_control && context->userd_control != target),
+    status = nv_rs_rmapi_register_fd(context->control != NULL,
                                      target_context != NULL,
                                      target_context && target_context->control != NULL,
                                      target == file);
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
     if (!status) {
         context->control = target;
         target = NULL;
@@ -10232,9 +9991,6 @@ static u32 nv_rs_dmabuf_resolve_one(u64 owner, u64 control_owner, bool admin, u3
     if (res->gpu_minor >= NV_RS_RMAPI_MAX_GPUS || !nv_rs_rmapi_gpu_nodes[res->gpu_minor].live ||
         !nv_rs_rmapi_gpu_nodes[res->gpu_minor].pdev)
         goto unpin;
-    st = 0x00000056u; /* NV_ERR_NOT_SUPPORTED: BAR1 may be reprogrammed under the export */
-    if (nv_rs_rmapi_gpu_nodes[res->gpu_minor].pascal_userd_gpu && nv_rs_runtime_engines())
-        goto unpin;
     gpu_pdev = nv_rs_rmapi_gpu_nodes[res->gpu_minor].pdev;
     st = 0x0000001fu; /* NV_ERR_INVALID_ARGUMENT: cross-GPU mix */
     if (*pdev && *pdev != gpu_pdev)
@@ -10388,9 +10144,6 @@ static int nv_rs_rmapi_export_dmabuf(struct file *file, u8 *top, size_t size,
                 }
             }
         }
-        /* A raw export could outlive a reprogramming of the aperture. */
-        if (pdev && nv_rs_rmapi_gpu_nodes[gpu].pascal_userd_gpu && nv_rs_runtime_engines())
-            pdev = NULL;
         if (pdev)
             pci_dev_get(pdev);
         mutex_unlock(&nv_rs_rmapi_lock);
@@ -11096,38 +10849,6 @@ static inline void nv_rs_vm_flags_clear(struct vm_area_struct *vma, vm_flags_t f
 #endif
 }
 
-static bool nv_rs_rmapi_userd_live_locked(struct nv_rs_rmapi_file *context)
-{
-    return context->userd_map_refs &&
-        nv_rs_rmapi_userd_admitted_locked(context, context->userd_gpu_id);
-}
-
-static vm_fault_t nv_rs_rmapi_userd_fault(struct vm_fault *vmf)
-{
-    struct vm_area_struct *vma = vmf->vma;
-    struct nv_rs_rmapi_file *context = vma->vm_file->private_data;
-    struct nv_rs_file_map_record mapping;
-    vm_fault_t result = VM_FAULT_SIGBUS;
-    bool found;
-
-    /* Revocation marks the cookie dead under this lock, then zaps unlocked. */
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    if (vmf->pgoff == context->userd_pgoff && nv_rs_rmapi_userd_live_locked(context)) {
-        mutex_lock(&nv_rs_rmapi_alloc_lock);
-        found = nv_rs_file_map_get(context->owner, &mapping);
-        mutex_unlock(&nv_rs_rmapi_alloc_lock);
-        if (found && mapping.is_io && mapping.io_bytes == PAGE_SIZE)
-            result = vmf_insert_pfn_prot(vma, vmf->address, mapping.io_phys >> PAGE_SHIFT,
-                                         vma->vm_page_prot);
-    }
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
-    return result;
-}
-
-static const struct vm_operations_struct nv_rs_rmapi_userd_vm_operations = {
-    .fault = nv_rs_rmapi_userd_fault,
-};
-
 static inline struct file *nv_rs_rmapi_try_get_file(struct file *file)
 {
 #if defined(NV_RS_HAVE_FILE_REF) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
@@ -11190,16 +10911,6 @@ static bool nv_rs_dyn_bar1_file_busy(struct nv_rs_rmapi_file *context)
     mutex_lock(&nv_rs_dyn_bar1_lock);
     busy = context->dyn_bar1_map != NULL;
     mutex_unlock(&nv_rs_dyn_bar1_lock);
-    return busy;
-}
-
-static bool nv_rs_userd_file_busy(struct nv_rs_rmapi_file *context)
-{
-    bool busy;
-
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    busy = context->userd_file;
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
     return busy;
 }
 
@@ -11349,11 +11060,7 @@ u32 nv_rs_rmapi_os_map_video_dyn(u32 gpu_id, const struct nv_rs_extent *extents,
         fput(target);
         return NV_RS_STATUS_INVALID_ARGUMENT;
     }
-    if (nv_rs_rmapi_gpu_nodes[context->gpu].pascal_userd_gpu && nv_rs_runtime_engines()) {
-        fput(target);
-        return 0x56; /* NV_ERR_NOT_SUPPORTED */
-    }
-    if (nv_rs_userd_file_busy(context) || nv_rs_dyn_bar1_file_busy(context)) {
+    if (nv_rs_dyn_bar1_file_busy(context)) {
         fput(target);
         return NV_RS_STATUS_STATE_IN_USE;
     }
@@ -11687,29 +11394,9 @@ static int nv_rs_rmapi_mmap(struct file *file, struct vm_area_struct *vma)
     if (dyn_rc <= 0)
         return dyn_rc;
 
-    /* Take the mode and cookie together. A previously authorized mmap may
-     * publish its VMA after a zap; its immutable old key then faults closed. */
-    mutex_lock(&nv_rs_rmapi_userd_lock);
-    if (context->userd_file) {
-        if (!nv_rs_rmapi_userd_live_locked(context)) {
-            mutex_unlock(&nv_rs_rmapi_userd_lock);
-            return -ENODEV;
-        }
-        if (pages != 1) {
-            mutex_unlock(&nv_rs_rmapi_userd_lock);
-            return -ERANGE;
-        }
-        vma->vm_pgoff = context->userd_pgoff;
-        mutex_unlock(&nv_rs_rmapi_userd_lock);
-        vma->vm_page_prot = pgprot_writecombine(vma->vm_page_prot);
-        nv_rs_vm_flags_set(vma, VM_IO | VM_PFNMAP | VM_DONTEXPAND | VM_DONTDUMP);
-        vma->vm_ops = &nv_rs_rmapi_userd_vm_operations;
-        return 0;
-    }
     mutex_lock(&nv_rs_rmapi_alloc_lock);
     has_map = nv_rs_file_map_get(context->owner, &mapping);
     mutex_unlock(&nv_rs_rmapi_alloc_lock);
-    mutex_unlock(&nv_rs_rmapi_userd_lock);
     if (!has_map)
         return -EINVAL;
     if (mapping.is_io) {
@@ -12395,11 +12082,6 @@ int nv_rs_rmapi_node_gpu_add_desc(const struct nv_rs_rmapi_gpu_desc *desc)
         atomic64_set(&node->power_cap_mw, 0);
         atomic_set(&node->tensor_fp32_rate, 0);
         atomic_set(&node->gcx_support, 0);
-        /* GP100/GP104 use a dedicated BAR1 root in the opt-in legacy runtime. */
-        node->pascal_userd_gpu = (desc->boot0 >> 20 & 0x1ff) == 0x130 ||
-                                (desc->boot0 >> 20 & 0x1ff) == 0x134;
-        node->userd_runtime_live = false;
-        node->userd_pm_lost = false;
         node->dyn_bar1_runtime_live = false;
         node->dyn_bar1_pm_lost = false;
         node->dyn_bar1_configured = false;
@@ -12417,7 +12099,6 @@ int nv_rs_rmapi_node_gpu_add_desc(const struct nv_rs_rmapi_gpu_desc *desc)
         node->cookie = NULL;
         spin_lock_irqsave(&nv_rs_rmapi_gpu_dev_lock, flags);
         node->live = false;
-        node->userd_runtime_live = false;
         node->dyn_bar1_runtime_live = false;
         node->dyn_bar1_pm_lost = false;
         node->dyn_bar1_configured = false;
@@ -12608,10 +12289,6 @@ static bool nv_rs_rmapi_node_start_idle(int minor)
 /* The GPU is leaving. Files of its device node may still be open: they keep
  * working as files (their clients are freed at release), but the GPU is gone from the
  * table, its devices are freed here and new opens fail. */
-#ifndef NV_RS_PCI_TEST_EDU
-static void nv_rs_pgraph_rc_drain_gpu(u32 gpu_id, bool flush);
-#endif
-
 /* pdev may be NULL for a GPU with no PCI function, which exports no dma-buf. */
 static void nv_rs_rmapi_node_gpu_remove_dev(u32 domain, u8 bus, u8 slot, struct pci_dev *pdev)
 {
@@ -12685,26 +12362,14 @@ static void nv_rs_rmapi_node_gpu_remove_dev(u32 domain, u8 bus, u8 slot, struct 
     }
     mutex_unlock(&nv_rs_rmapi_lock);
     if (minor >= 0) {
-        nv_rs_rmapi_revoke_gpu_userd(minor, generation);
         nv_rs_rmapi_revoke_gpu_dyn_bar1(minor, generation, remove_gpu_id);
         wait_event(nv_rs_rmapi_owner_wq, nv_rs_rmapi_node_start_idle(minor));
     }
-#ifndef NV_RS_PCI_TEST_EDU
-    nv_rs_pgraph_rc_drain_gpu(remove_gpu_id, false);
-#endif
     if (owner) {
         stop_err = nv_rs_gpu_owner_runtime_stop(owner);
         if (stop_err && dev)
             dev_warn(dev, "runtime worker teardown reported error during remove (%d)\n",
                      stop_err);
-    }
-#ifndef NV_RS_PCI_TEST_EDU
-    nv_rs_pgraph_rc_drain_gpu(remove_gpu_id, true);
-#endif
-    if (stop_err == 0) {
-        nv_rs_rmapi_lock_acquire();
-        nv_rs_rmapi_hbm_slot_reclaim(nv_rs_rmapi_state, remove_gpu_id);
-        mutex_unlock(&nv_rs_rmapi_lock);
     }
     if (dev) {
 #ifndef NV_RS_PCI_TEST_EDU
@@ -12742,16 +12407,6 @@ void nv_rs_rmapi_unmap_pci_dma(struct nv_rs_pci *pci)
     nv_rs_rmapi_allocs_unmap_dev(dev);
     nv_rs_uvm_unmap_gpu_dev(dev);
 }
-
-#ifndef NV_RS_PCI_TEST_EDU
-void nv_rs_rmapi_retire_pci_dma(struct nv_rs_pci *pci)
-{
-    struct device *dev = nv_rs_pci_device(pci);
-
-    nv_rs_rmapi_allocs_unmap_dev(dev);
-    nv_rs_uvm_retire_pci_dma(dev);
-}
-#endif
 
 void nv_rs_rmapi_node_gpu_remove(struct pci_dev *pdev)
 {
@@ -12818,670 +12473,6 @@ void nv_rs_rmapi_kernel_close_gpu(u32 gpu_id)
         nv_rs_rmapi_gpu_release(nv_rs_rmapi_state, (u32)minor);
     mutex_unlock(&nv_rs_rmapi_lock);
 }
-
-#ifndef NV_RS_PCI_TEST_EDU
-static bool nv_rs_pgraph_rc_inflight_is_stale(void);
-#else
-static inline bool nv_rs_pgraph_rc_inflight_is_stale(void)
-{
-    return false;
-}
-#endif
-
-static u32 nv_rs_rmapi_handle_rc_fault_ex(u32 gpu_id, bool deferred, u64 runtime_gen, u64 inst_ptr,
-                                          u64 fault_info, u32 xid_code, u32 warp_esr,
-                                          bool *retry_out)
-{
-    u32 chid = 0;
-    u32 tsg_id = 0;
-    u32 diag[3] = {0, 0, 0};
-    u32 notified = 0;
-    bool stale = false;
-    bool retry = false;
-    char bdf[32];
-
-    if (retry_out)
-        *retry_out = false;
-    if (!nv_rs_rmapi_state || !inst_ptr)
-        return 0;
-    snprintf(bdf, sizeof(bdf), "%04x:%02x:%02x.0",
-             (gpu_id >> 16) & 0xffffu, (gpu_id >> 8) & 0xffu, gpu_id & 0xffu);
-    nv_rs_rmapi_lock_acquire();
-    if (deferred) {
-        if (nv_rs_pgraph_rc_inflight_is_stale()) {
-            stale = true;
-        } else {
-            notified = nv_rs_rmapi_rc_recover_pgraph_fault(gpu_id, runtime_gen, inst_ptr, xid_code,
-                                                           &chid, &tsg_id, diag, &stale, &retry);
-        }
-    } else {
-        notified = nv_rs_rmapi_rc_recover_fault(gpu_id, inst_ptr, xid_code, &chid, &tsg_id, diag);
-    }
-    mutex_unlock(&nv_rs_rmapi_lock);
-    if (stale)
-        return 0;
-    if (retry) {
-        if (retry_out)
-            *retry_out = true;
-        return 0;
-    }
-    if (deferred) {
-        /* Deferred RC recovery runs on system_unbound_wq; omit current->pid/comm so the
-         * worker thread is never misattributed as the faulting userspace client. */
-        if (xid_code == 32u) {
-            pr_err("NVRM: Xid (PCI:%s): %u, Channel %08x, TSG %u, PBDMA error pbdma_mask=0x%x intr0=0x%x intr1=0x%x (inst=0x%llx notified=%u gr_st=0x%x ctx=0x%x eng=0x%x)\n",
-                   bdf, xid_code, chid, tsg_id, warp_esr,
-                   (u32)(fault_info >> 32), (u32)fault_info,
-                   (unsigned long long)inst_ptr, notified, diag[0], diag[1], diag[2]);
-        } else {
-            pr_err("NVRM: Xid (PCI:%s): %u, Channel %08x, TSG %u, ExDetail 0x%llx warp_esr=0x%x (inst=0x%llx notified=%u gr_st=0x%x ctx=0x%x eng=0x%x)\n",
-                   bdf, xid_code, chid, tsg_id, (unsigned long long)fault_info, warp_esr,
-                   (unsigned long long)inst_ptr, notified, diag[0], diag[1], diag[2]);
-        }
-    } else if (xid_code == 13u) {
-        pr_err("NVRM: Xid (PCI:%s): %u, pid=%d, name=%s, Channel %08x, TSG %u, ExDetail 0x%llx warp_esr=0x%x (inst=0x%llx notified=%u gr_st=0x%x ctx=0x%x eng=0x%x)\n",
-               bdf, xid_code, task_pid_nr(current), current->comm,
-               chid, tsg_id, (unsigned long long)fault_info, warp_esr,
-               (unsigned long long)inst_ptr, notified, diag[0], diag[1], diag[2]);
-    } else {
-        pr_err("NVRM: Xid (PCI:%s): %u, pid=%d, name=%s, Channel %08x, TSG %u, FaultVA 0x%llx (inst=0x%llx notified=%u gr_st=0x%x ctx=0x%x eng=0x%x)\n",
-               bdf, xid_code, task_pid_nr(current), current->comm,
-               chid, tsg_id, (unsigned long long)fault_info,
-               (unsigned long long)inst_ptr, notified, diag[0], diag[1], diag[2]);
-    }
-    return notified;
-}
-
-u32 nv_rs_rmapi_handle_rc_fault(u32 gpu_id, u64 inst_ptr, u64 fault_va, u32 xid_code)
-{
-    return nv_rs_rmapi_handle_rc_fault_ex(gpu_id, false, 0, inst_ptr, fault_va, xid_code, 0, NULL);
-}
-
-void nv_rs_gv100_irq_diag_log(u32 gpu_id, u32 kind, u32 a, u32 b, u32 c, u32 d)
-{
-    u32 dom = (gpu_id >> 16) & 0xffffu;
-    u32 bus = (gpu_id >> 8) & 0xffu;
-    u32 dev = gpu_id & 0xffu;
-
-    switch (kind) {
-    case 1u:
-        pr_err_ratelimited(
-            "nvidia_rs: GV100 IRQ storm quarantine (PCI:%04x:%02x:%02x.0): stuck_mask=0x%x active_mask=0x%x err=0x%x pmc0=0x%x\n",
-            dom, bus, dev, a, b, c, d);
-        break;
-    case 2u:
-        pr_err_ratelimited(
-            "NVRM: Xid (PCI:%04x:%02x:%02x.0): 32, PBDMA error pbdma_mask=0x%x intr0=0x%x intr1=0x%x pfifo=0x%x\n",
-            dom, bus, dev, a, b, c, d);
-        break;
-    case 3u:
-        pr_err_ratelimited(
-            "nvidia_rs: GV100 PFIFO error (PCI:%04x:%02x:%02x.0): fifo=0x%x sched=0x%x bind=0x%x chsw_lb=0x%x\n",
-            dom, bus, dev, a, b, c, d);
-        break;
-    case 4u:
-        pr_warn_ratelimited(
-            "nvidia_rs: GV100 PGRAPH event (PCI:%04x:%02x:%02x.0): gr_intr=0x%x ex=0x%x detail=0x%x sm_global_esr=0x%x\n",
-            dom, bus, dev, a, b, c, d);
-        break;
-    case 5u:
-        pr_err_ratelimited(
-            "nvidia_rs: GV100 replayable fault service error (PCI:%04x:%02x:%02x.0): status=0x%x get=0x%x put=0x%x max_entries=%u\n",
-            dom, bus, dev, a, b, c, d);
-        break;
-    default:
-        break;
-    }
-}
-
-#ifndef NV_RS_PCI_TEST_EDU
-#define NV_RS_PGRAPH_RC_GPU_RING_CAP 64u
-#define NV_RS_PGRAPH_RC_MAX_QUIESCE_RETRIES 3u
-
-struct nv_rs_pgraph_rc_req {
-    u32 gpu_id;
-    u64 runtime_gen;
-    u64 inst_ptr;
-    u32 xid_code;
-    u32 ex_mask;
-    u32 detail;
-    u32 warp_esr;
-    u8 retries;
-};
-
-struct nv_rs_pgraph_rc_gpu_queue {
-    u32 gpu_id;
-    u64 epoch;
-    struct nv_rs_pgraph_rc_req ring[NV_RS_PGRAPH_RC_GPU_RING_CAP];
-    u32 head;
-    u32 count;
-    u32 reserved;
-    bool poll_retry_needed;
-    struct nv_rs_pgraph_rc_req diag_req;
-    bool diag_valid;
-    u32 dropped_count;
-    struct nv_rs_pgraph_rc_req dropped_sample;
-};
-
-static DEFINE_SPINLOCK(nv_rs_pgraph_rc_lock);
-static DECLARE_WAIT_QUEUE_HEAD(nv_rs_pgraph_rc_wq);
-static struct nv_rs_pgraph_rc_gpu_queue nv_rs_pgraph_rc_gpus[NV_RS_RMAPI_MAX_GPUS];
-static u64 nv_rs_pgraph_rc_next_epoch;
-static u32 nv_rs_pgraph_rc_gpu_cursor;
-static bool nv_rs_pgraph_rc_inflight;
-static u32 nv_rs_pgraph_rc_inflight_gpu_id;
-static u64 nv_rs_pgraph_rc_inflight_inst_ptr;
-static bool nv_rs_pgraph_rc_inflight_stale;
-static bool nv_rs_pgraph_rc_stopping;
-
-static bool nv_rs_pgraph_rc_inflight_is_stale(void)
-{
-    unsigned long flags;
-    bool stale;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    stale = nv_rs_pgraph_rc_inflight_stale;
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    return stale;
-}
-
-static void nv_rs_pgraph_rc_work_fn(struct work_struct *work);
-static DECLARE_WORK(nv_rs_pgraph_rc_work, nv_rs_pgraph_rc_work_fn);
-
-static void nv_rs_pgraph_rc_merge_slot(struct nv_rs_pgraph_rc_req *slot,
-                                       u32 ex_mask, u32 detail, u32 warp_esr)
-{
-    slot->ex_mask |= ex_mask;
-    if (slot->xid_code == 32u) {
-        slot->detail |= detail;
-        slot->warp_esr |= warp_esr;
-        return;
-    }
-    if (!slot->detail)
-        slot->detail = detail;
-    if (!slot->warp_esr)
-        slot->warp_esr = warp_esr;
-}
-
-static void nv_rs_pgraph_rc_fill_req(struct nv_rs_pgraph_rc_req *dst,
-                                     u32 gpu_id, u64 runtime_gen, u64 inst_ptr,
-                                     u32 xid_code, u32 ex_mask, u32 detail, u32 warp_esr,
-                                     u8 retries)
-{
-    dst->gpu_id = gpu_id;
-    dst->runtime_gen = runtime_gen;
-    dst->inst_ptr = inst_ptr;
-    dst->xid_code = xid_code;
-    dst->ex_mask = ex_mask;
-    dst->detail = detail;
-    dst->warp_esr = warp_esr;
-    dst->retries = retries;
-}
-
-static void nv_rs_pgraph_rc_clear_gpu_locked(struct nv_rs_pgraph_rc_gpu_queue *q)
-{
-    q->gpu_id = 0;
-    q->epoch = ++nv_rs_pgraph_rc_next_epoch;
-    q->head = 0;
-    q->count = 0;
-    q->reserved = 0;
-    q->poll_retry_needed = false;
-    q->diag_valid = false;
-    q->dropped_count = 0;
-}
-
-static void nv_rs_pgraph_rc_reset_all_locked(void)
-{
-    u32 i;
-
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++)
-        nv_rs_pgraph_rc_clear_gpu_locked(&nv_rs_pgraph_rc_gpus[i]);
-    nv_rs_pgraph_rc_gpu_cursor = 0;
-    nv_rs_pgraph_rc_inflight = false;
-    nv_rs_pgraph_rc_inflight_gpu_id = 0;
-    nv_rs_pgraph_rc_inflight_inst_ptr = 0;
-    nv_rs_pgraph_rc_inflight_stale = false;
-}
-
-static struct nv_rs_pgraph_rc_gpu_queue *nv_rs_pgraph_rc_find_or_alloc_gpu_locked(u32 gpu_id)
-{
-    struct nv_rs_pgraph_rc_gpu_queue *free_q = NULL;
-    u32 i;
-
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        struct nv_rs_pgraph_rc_gpu_queue *q = &nv_rs_pgraph_rc_gpus[i];
-        if (q->gpu_id == gpu_id)
-            return q;
-        if (!free_q && q->gpu_id == 0)
-            free_q = q;
-    }
-    if (free_q) {
-        free_q->gpu_id = gpu_id;
-        free_q->epoch = ++nv_rs_pgraph_rc_next_epoch;
-    }
-    return free_q;
-}
-
-static bool nv_rs_pgraph_rc_gpu_idle_locked(const struct nv_rs_pgraph_rc_gpu_queue *q)
-{
-    return q->count == 0 && q->reserved == 0 && !q->diag_valid &&
-           q->dropped_count == 0 && !q->poll_retry_needed;
-}
-
-u64 nv_rs_rmapi_pgraph_rc_reserve_slot(u32 gpu_id, bool mark_poll_retry)
-{
-    unsigned long flags;
-    struct nv_rs_pgraph_rc_gpu_queue *q;
-    u64 epoch = 0;
-
-    if (!gpu_id)
-        return 0;
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    if (!nv_rs_pgraph_rc_stopping) {
-        q = nv_rs_pgraph_rc_find_or_alloc_gpu_locked(gpu_id);
-        if (q) {
-            if ((q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP) {
-                q->reserved++;
-                epoch = q->epoch;
-            } else if (mark_poll_retry) {
-                q->poll_retry_needed = true;
-                queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-            }
-        }
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    return epoch;
-}
-
-void nv_rs_rmapi_pgraph_rc_release_slots(u32 gpu_id, u64 reservation_epoch, u32 slots)
-{
-    unsigned long flags;
-    u32 i;
-
-    if (!gpu_id || !reservation_epoch || !slots)
-        return;
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        struct nv_rs_pgraph_rc_gpu_queue *q = &nv_rs_pgraph_rc_gpus[i];
-        if (q->gpu_id == gpu_id && q->epoch == reservation_epoch) {
-            q->reserved = q->reserved > slots ? (q->reserved - slots) : 0u;
-            if (!nv_rs_pgraph_rc_stopping && q->poll_retry_needed &&
-                (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP) {
-                queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-            }
-            if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-                q->gpu_id = 0;
-            break;
-        }
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-}
-
-void nv_rs_rmapi_pgraph_rc_request_poll(u32 gpu_id)
-{
-    unsigned long flags;
-    struct nv_rs_pgraph_rc_gpu_queue *q;
-
-    if (!gpu_id)
-        return;
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    if (!nv_rs_pgraph_rc_stopping) {
-        q = nv_rs_pgraph_rc_find_or_alloc_gpu_locked(gpu_id);
-        if (q) {
-            q->poll_retry_needed = true;
-            queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-        }
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-}
-
-static bool nv_rs_pgraph_rc_gpu_inflight(u32 gpu_id)
-{
-    unsigned long flags;
-    bool busy;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    busy = nv_rs_pgraph_rc_inflight && nv_rs_pgraph_rc_inflight_gpu_id == gpu_id;
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    return busy;
-}
-
-static bool nv_rs_pgraph_rc_requeue_retry(const struct nv_rs_pgraph_rc_req *req, u64 req_epoch)
-{
-    unsigned long flags;
-    struct nv_rs_pgraph_rc_gpu_queue *q = NULL;
-    u32 i;
-    bool queued = false;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    if (nv_rs_pgraph_rc_stopping) {
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-        return true;
-    }
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        if (nv_rs_pgraph_rc_gpus[i].gpu_id == req->gpu_id &&
-            nv_rs_pgraph_rc_gpus[i].epoch == req_epoch) {
-            q = &nv_rs_pgraph_rc_gpus[i];
-            break;
-        }
-    }
-    if (!q) {
-        /* Queue was purged/deactivated while this retry slept; discard cleanly without
-         * touching a reactivated GPU runtime's reservation count. */
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-        return true;
-    }
-    /* Consume the worker's retained slot reservation before re-inserting so
-     * distinct producers cannot steal retry capacity across msleep(). */
-    if (q->reserved > 0)
-        q->reserved--;
-    if (nv_rs_pgraph_rc_inflight_stale) {
-        /* Channel instance was freed while this retry slept: drop the reservation
-         * without re-inserting so a recycled instance cannot inherit this fault. */
-        if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-            q->gpu_id = 0;
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-        return true;
-    }
-    for (i = 0; i < q->count; i++) {
-        u32 idx = (q->head + i) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-        struct nv_rs_pgraph_rc_req *slot = &q->ring[idx];
-        if (slot->runtime_gen == req->runtime_gen && slot->inst_ptr == req->inst_ptr &&
-            slot->xid_code == req->xid_code) {
-            nv_rs_pgraph_rc_merge_slot(slot, req->ex_mask, req->detail, req->warp_esr);
-            if (req->retries > slot->retries)
-                slot->retries = req->retries;
-            queued = true;
-            break;
-        }
-    }
-    if (!queued && (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP) {
-        u32 tail = (q->head + q->count) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-        q->ring[tail] = *req;
-        q->count++;
-        queued = true;
-    }
-    if (queued)
-        queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-    else if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-        q->gpu_id = 0;
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    return queued;
-}
-
-static void nv_rs_pgraph_rc_work_fn(struct work_struct *work)
-{
-    (void)work;
-    for (;;) {
-        struct nv_rs_pgraph_rc_req req;
-        struct nv_rs_pgraph_rc_req diag_req;
-        struct nv_rs_pgraph_rc_req drop_sample;
-        unsigned long flags;
-        bool have_req = false;
-        bool have_diag = false;
-        bool retry_needed = false;
-        u64 req_epoch = 0;
-        u32 poll_gpu_id = 0;
-        u32 dropped = 0;
-        u32 i;
-
-        spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-        if (!nv_rs_pgraph_rc_stopping) {
-            /* Round-robin across per-GPU preallocated FIFO rings so no GPU can
-             * starve another GPU or exhaust another GPU's admission capacity. */
-            for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-                u32 idx = (nv_rs_pgraph_rc_gpu_cursor + i) % NV_RS_RMAPI_MAX_GPUS;
-                struct nv_rs_pgraph_rc_gpu_queue *q = &nv_rs_pgraph_rc_gpus[idx];
-                bool can_poll;
-                if (q->gpu_id == 0)
-                    continue;
-                can_poll = q->poll_retry_needed &&
-                           (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP;
-                if (q->count > 0 || q->diag_valid || q->dropped_count > 0 || can_poll) {
-                    if (q->count > 0) {
-                        req = q->ring[q->head];
-                        q->head = (q->head + 1u) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-                        q->count--;
-                        /* Retain 1 epoch-scoped slot reservation while `req` is in-flight so
-                         * a bounded IRQ-quiesce retry can never lose its ring slot and a
-                         * stale worker from a deactivated runtime cannot touch a reactivated one. */
-                        q->reserved++;
-                        req_epoch = q->epoch;
-                        have_req = true;
-                    }
-                    if (q->diag_valid) {
-                        diag_req = q->diag_req;
-                        q->diag_valid = false;
-                        have_diag = true;
-                    }
-                    if (q->dropped_count > 0) {
-                        dropped = q->dropped_count;
-                        drop_sample = q->dropped_sample;
-                        q->dropped_count = 0;
-                    }
-                    if (q->poll_retry_needed &&
-                        (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP) {
-                        poll_gpu_id = q->gpu_id;
-                        q->poll_retry_needed = false;
-                    }
-                    if (have_req) {
-                        nv_rs_pgraph_rc_inflight = true;
-                        nv_rs_pgraph_rc_inflight_gpu_id = req.gpu_id;
-                        nv_rs_pgraph_rc_inflight_inst_ptr = req.inst_ptr;
-                        nv_rs_pgraph_rc_inflight_stale = false;
-                    } else if (poll_gpu_id != 0) {
-                        nv_rs_pgraph_rc_inflight = true;
-                        nv_rs_pgraph_rc_inflight_gpu_id = poll_gpu_id;
-                        nv_rs_pgraph_rc_inflight_inst_ptr = 0;
-                        nv_rs_pgraph_rc_inflight_stale = false;
-                    }
-                    if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-                        q->gpu_id = 0;
-                    nv_rs_pgraph_rc_gpu_cursor = (idx + 1u) % NV_RS_RMAPI_MAX_GPUS;
-                    break;
-                }
-            }
-        }
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-
-        if (have_diag) {
-            if (diag_req.xid_code == 32u) {
-                pr_err_ratelimited(
-                    "NVRM: Xid (PCI:%04x:%02x:%02x.0): %u, PBDMA fatal error without valid PBDMA channel context (pbdma_mask=0x%x intr0=0x%x intr1=0x%x)\n",
-                    (diag_req.gpu_id >> 16) & 0xffffu, (diag_req.gpu_id >> 8) & 0xffu,
-                    diag_req.gpu_id & 0xffu, diag_req.xid_code, diag_req.warp_esr,
-                    diag_req.ex_mask, diag_req.detail);
-            } else {
-                pr_err_ratelimited(
-                    "NVRM: Xid (PCI:%04x:%02x:%02x.0): %u, PGRAPH fatal exception without valid FECS_CURRENT_CTX (ex=0x%x detail=0x%x warp_esr=0x%x)\n",
-                    (diag_req.gpu_id >> 16) & 0xffffu, (diag_req.gpu_id >> 8) & 0xffu,
-                    diag_req.gpu_id & 0xffu, diag_req.xid_code, diag_req.ex_mask,
-                    diag_req.detail, diag_req.warp_esr);
-            }
-        }
-        if (dropped > 0) {
-            pr_err_ratelimited(
-                "NVRM: Xid (PCI:%04x:%02x:%02x.0): %u, PGRAPH RC per-GPU ring saturated (%u dropped; latest inst=0x%llx ex=0x%x detail=0x%x warp_esr=0x%x)\n",
-                (drop_sample.gpu_id >> 16) & 0xffffu, (drop_sample.gpu_id >> 8) & 0xffu,
-                drop_sample.gpu_id & 0xffu, drop_sample.xid_code, dropped,
-                (unsigned long long)drop_sample.inst_ptr, drop_sample.ex_mask,
-                drop_sample.detail, drop_sample.warp_esr);
-        }
-        if (!have_req && poll_gpu_id == 0) {
-            if (!have_diag && dropped == 0)
-                break;
-            continue;
-        }
-        if (have_req) {
-            bool worker_slot_released = false;
-            nv_rs_rmapi_handle_rc_fault_ex(req.gpu_id, true, req.runtime_gen, req.inst_ptr,
-                                           ((u64)req.ex_mask << 32) | (u64)req.detail,
-                                           req.xid_code, req.warp_esr, &retry_needed);
-            if (retry_needed) {
-                if (req.retries < NV_RS_PGRAPH_RC_MAX_QUIESCE_RETRIES) {
-                    req.retries++;
-                    msleep(5);
-                    worker_slot_released = true;
-                    if (!nv_rs_pgraph_rc_requeue_retry(&req, req_epoch)) {
-                        pr_err("NVRM: Xid (PCI:%04x:%02x:%02x.0): %u, PGRAPH RC retry reinsertion aborted during teardown/saturation (retries=%u inst=0x%llx ex=0x%x detail=0x%x warp_esr=0x%x)\n",
-                               (req.gpu_id >> 16) & 0xffffu, (req.gpu_id >> 8) & 0xffu,
-                               req.gpu_id & 0xffu, req.xid_code, (u32)req.retries,
-                               (unsigned long long)req.inst_ptr, req.ex_mask, req.detail,
-                               req.warp_esr);
-                    }
-                } else {
-                    pr_err("NVRM: Xid (PCI:%04x:%02x:%02x.0): %u, PGRAPH RC IRQ quiesce failed after %u retries; channel recovery aborted (inst=0x%llx ex=0x%x detail=0x%x warp_esr=0x%x)\n",
-                           (req.gpu_id >> 16) & 0xffffu, (req.gpu_id >> 8) & 0xffu,
-                           req.gpu_id & 0xffu, req.xid_code, (u32)req.retries,
-                           (unsigned long long)req.inst_ptr, req.ex_mask, req.detail, req.warp_esr);
-                }
-            }
-            if (!worker_slot_released)
-                nv_rs_rmapi_pgraph_rc_release_slots(req.gpu_id, req_epoch, 1u);
-        }
-        if (poll_gpu_id != 0 && nv_rs_rmapi_state) {
-            nv_rs_rmapi_lock_acquire();
-            nv_rs_rmapi_service_interrupts_for_gpu(poll_gpu_id);
-            mutex_unlock(&nv_rs_rmapi_lock);
-        }
-        spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-        nv_rs_pgraph_rc_inflight = false;
-        nv_rs_pgraph_rc_inflight_gpu_id = 0;
-        nv_rs_pgraph_rc_inflight_inst_ptr = 0;
-        nv_rs_pgraph_rc_inflight_stale = false;
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-        wake_up_all(&nv_rs_pgraph_rc_wq);
-    }
-}
-
-static void nv_rs_pgraph_rc_drain_gpu(u32 gpu_id, bool wait_inflight)
-{
-    unsigned long flags;
-    u32 i;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        if (nv_rs_pgraph_rc_gpus[i].gpu_id == gpu_id) {
-            nv_rs_pgraph_rc_clear_gpu_locked(&nv_rs_pgraph_rc_gpus[i]);
-            break;
-        }
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-
-    if (wait_inflight)
-        wait_event(nv_rs_pgraph_rc_wq, !nv_rs_pgraph_rc_gpu_inflight(gpu_id));
-}
-
-
-void nv_rs_rmapi_cancel_pgraph_rc_faults_for_inst(u32 gpu_id, u64 inst_ptr)
-{
-    unsigned long flags;
-    u32 i;
-
-    if (!gpu_id || !inst_ptr)
-        return;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        struct nv_rs_pgraph_rc_gpu_queue *q = &nv_rs_pgraph_rc_gpus[i];
-        u32 j;
-        if (q->gpu_id != gpu_id)
-            continue;
-        for (j = 0; j < q->count; j++) {
-            u32 idx = (q->head + j) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-            if (q->ring[idx].inst_ptr == inst_ptr)
-                q->ring[idx].inst_ptr = 0;
-        }
-        break;
-    }
-    if (nv_rs_pgraph_rc_inflight &&
-        nv_rs_pgraph_rc_inflight_gpu_id == gpu_id &&
-        nv_rs_pgraph_rc_inflight_inst_ptr == inst_ptr) {
-        nv_rs_pgraph_rc_inflight_stale = true;
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-}
-
-void nv_rs_rmapi_schedule_pgraph_rc_fault(u32 gpu_id, u64 runtime_gen, u64 inst_ptr,
-                                          u32 xid_code, u32 ex_mask, u32 detail, u32 warp_esr,
-                                          u64 reservation_epoch)
-{
-    unsigned long flags;
-    struct nv_rs_pgraph_rc_gpu_queue *q;
-    u32 i;
-    bool queued = false;
-
-    if (!gpu_id)
-        return;
-
-    spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-    if (!nv_rs_pgraph_rc_stopping) {
-        q = nv_rs_pgraph_rc_find_or_alloc_gpu_locked(gpu_id);
-        if (!q) {
-            spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-            return;
-        }
-        if (reservation_epoch != 0) {
-            if (q->epoch != reservation_epoch) {
-                if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-                    q->gpu_id = 0;
-                spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-                return;
-            }
-            if (q->reserved > 0)
-                q->reserved--;
-        }
-        if (!xid_code) {
-            if (q->poll_retry_needed &&
-                (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP)
-                queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-            if (nv_rs_pgraph_rc_gpu_idle_locked(q))
-                q->gpu_id = 0;
-            spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-            return;
-        }
-        /* Diagnostic-only records (no valid FECS_CURRENT_CTX) use the GPU's dedicated
-         * slot so they never consume actionable recovery capacity or overwrite another GPU. */
-        if (inst_ptr == 0) {
-            if (q->diag_valid && q->diag_req.runtime_gen == runtime_gen &&
-                q->diag_req.xid_code == xid_code) {
-                nv_rs_pgraph_rc_merge_slot(&q->diag_req, ex_mask, detail, warp_esr);
-            } else {
-                nv_rs_pgraph_rc_fill_req(&q->diag_req, gpu_id, runtime_gen, 0, xid_code,
-                                         ex_mask, detail, warp_esr, 0);
-                q->diag_valid = true;
-            }
-            queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-            spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-            return;
-        }
-        for (i = 0; i < q->count; i++) {
-            u32 idx = (q->head + i) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-            struct nv_rs_pgraph_rc_req *slot = &q->ring[idx];
-            if (slot->runtime_gen == runtime_gen && slot->inst_ptr == inst_ptr &&
-                slot->xid_code == xid_code) {
-                nv_rs_pgraph_rc_merge_slot(slot, ex_mask, detail, warp_esr);
-                queued = true;
-                break;
-            }
-        }
-        if (!queued && (q->count + q->reserved) < NV_RS_PGRAPH_RC_GPU_RING_CAP) {
-            u32 tail = (q->head + q->count) % NV_RS_PGRAPH_RC_GPU_RING_CAP;
-            nv_rs_pgraph_rc_fill_req(&q->ring[tail], gpu_id, runtime_gen,
-                                     inst_ptr, xid_code, ex_mask, detail, warp_esr, 0);
-            q->count++;
-            queued = true;
-        }
-        if (!queued) {
-            q->dropped_count++;
-            nv_rs_pgraph_rc_fill_req(&q->dropped_sample, gpu_id, runtime_gen,
-                                     inst_ptr, xid_code, ex_mask, detail, warp_esr, 0);
-        }
-        queue_work(NV_RS_SYSTEM_DFL_WQ, &nv_rs_pgraph_rc_work);
-    }
-    spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-}
-#endif
 
 static void nv_rs_rmapi_probe_cpu_info(void *state)
 {
@@ -13679,14 +12670,6 @@ int nv_rs_rmapi_node_init(void)
     nv_rs_rmapi_pending_unmap_had_busy = false;
 #ifndef NV_RS_PCI_TEST_EDU
     smp_store_release(&nv_rs_rmapi_events_stopping, false);
-    {
-        unsigned long flags;
-
-        spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-        nv_rs_pgraph_rc_stopping = false;
-        nv_rs_pgraph_rc_reset_all_locked();
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    }
 #endif
     nv_rs_rmapi_state = state;
     nv_rs_pat_pool_init();
@@ -13825,15 +12808,6 @@ void nv_rs_rmapi_node_exit(void)
     smp_store_release(&nv_rs_rmapi_events_stopping, true);
     /* the GPUs (and their interrupts) are gone: no IRQ thread schedules the RM-event retry any more */
     cancel_delayed_work_sync(&nv_rs_rmapi_events_retry);
-    {
-        unsigned long flags;
-
-        spin_lock_irqsave(&nv_rs_pgraph_rc_lock, flags);
-        nv_rs_pgraph_rc_stopping = true;
-        nv_rs_pgraph_rc_reset_all_locked();
-        spin_unlock_irqrestore(&nv_rs_pgraph_rc_lock, flags);
-    }
-    cancel_work_sync(&nv_rs_pgraph_rc_work);
 #endif
     nv_rs_rmapi_stop_backing_reclaim();
 #ifndef NV_RS_PCI_TEST_EDU

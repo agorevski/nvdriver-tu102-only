@@ -71,55 +71,6 @@ unsafe fn fifo_ptimer(
 }
 
 #[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_DEVICE_SOFTWARE_PREPARE: unsafe fn(
-    &GpuLease,
-    &mut crate::gpu::LockedGpuRegisters,
-) -> Result<
-    (),
-    crate::device_software::Error,
-> = crate::device_software::prepare;
-// Retain the new actual canonical CPU accessors and named registry composition.
-// No identity, diagnostics or thread service is invented to instantiate the
-// runtime factory, whose real parent association remains a separate dependency.
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_TIMEOUT_FIELDS: fn(
-    &crate::pf_software::PfSoftware,
-) -> Result<crate::pf_software::TimeoutFields, i32> =
-    crate::pf_software::PfSoftware::timeout_fields;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_TIMEOUT_COMMIT: unsafe fn(
-    &mut crate::pf_software::PfSoftware,
-    &nv_rs_core::gpu::timeout::config::Defaults,
-) -> Result<(), i32> = crate::pf_software::PfSoftware::commit_timeout_defaults;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_TIMEOUT_INTERNAL_COMMIT: unsafe fn(
-    &mut crate::pf_software::PfSoftware,
-    u32,
-) -> Result<(), i32> = crate::pf_software::PfSoftware::commit_timeout_override_internal;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_REGISTRY_DWORD_BASE: fn(
-    &mut crate::registry::LinuxRegistry,
-    &crate::pf_software::PfSoftware,
-    &core::ffi::CStr,
-) -> Result<
-    nv_rs_core::mmu::init::RegistryRead,
-    crate::registry::Error,
-> = crate::registry::LinuxRegistry::read_dword_base;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_REGISTRY_DWORD_COMPLETE: fn(
-    &mut crate::registry::CompleteDwordRegistry<'_, '_, '_>,
-    &core::ffi::CStr,
-) -> Result<
-    nv_rs_core::mmu::init::RegistryRead,
-    nv_rs_abi::NvStatus,
-> = registry_dword_complete;
-fn registry_dword_complete(
-    registry: &mut crate::registry::CompleteDwordRegistry<'_, '_, '_>,
-    key: &core::ffi::CStr,
-) -> Result<nv_rs_core::mmu::init::RegistryRead, nv_rs_abi::NvStatus> {
-    registry.read(key)
-}
-#[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_FAULT_PREPARE_DEFAULT: unsafe fn(
     GpuLease,
     *mut c_void,

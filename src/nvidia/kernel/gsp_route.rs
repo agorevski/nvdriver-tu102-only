@@ -247,7 +247,7 @@ const ST_NO_MEMORY: u32 = 0x51;
 const ST_TIMEOUT: u32 = 0x65;
 
 /// Confirmed GA10x PTE retirements performed during the current escape's `pre` hook (`0x58`
-/// explicit unmap), consumed by `LiveEnginePool`'s unmap callbacks and cleared on every escape
+/// explicit unmap), consumed by `RmapiEngine`'s unmap callbacks and cleared on every escape
 /// entry/exit (`pre`, `post`, `post_forwarded_free`) so no confirmation can ever leak across
 /// escapes.
 const PRE_UNMAPPED_DMA_CAP: usize = 8;
@@ -10766,7 +10766,7 @@ pub unsafe extern "C" fn nv_rs_gpu_events_retry(
             .channels
             .retry_xid_notifications(&mut crate::rmapi_node::memory_os::KernelOs);
         let (_, waiting) = unsafe {
-            crate::rmapi_node::with_live_engines_locked(|engine| {
+            crate::rmapi_node::with_rmapi_engine_locked(|engine| {
                 poll_semsurf_waiters_and_queue(node, engine, None, &mut remaining)
             })
         };
@@ -10856,7 +10856,7 @@ unsafe fn gpu_events(
             return 0;
         }
         let node = &mut *(node as *mut Node);
-        let (_, still_waiting) = crate::rmapi_node::with_live_engines_locked(|engine| {
+        let (_, still_waiting) = crate::rmapi_node::with_rmapi_engine_locked(|engine| {
             poll_semsurf_waiters_and_queue(node, engine, Some(gpu), remaining)
         });
         #[cfg(not(nv_rs_edu_guest))]
@@ -11227,7 +11227,7 @@ pub(crate) fn ga10x_unmap_root(
     None
 }
 
-/// Handles `LiveEnginePool::unmap_default_vram_checked` for a GA10x GPU when `space_pdb == 0`.
+/// Handles `RmapiEngine::unmap_default_vram_checked` for a GA10x GPU when `space_pdb == 0`.
 /// Every live GA10x default-VAS mapping binds its `(root, space_id)` in `post_map_memory_dma`
 /// and routes through `ga10x_unmap_root`; this confirms `OK` when no device default VA spaces
 /// exist (or after retiring any quarantined VAS) and fails closed otherwise.
@@ -11560,10 +11560,7 @@ pub(crate) fn ga10x_peer_bar1(local: u32, owner: u32, vram_off: u64, len: u64) -
         }
         return Some(g.mem.bar1_phys + vram_off);
     }
-    if end > crate::rmapi_node::bar1_identity_bytes(owner) {
-        return None;
-    }
-    unsafe { crate::rmapi_node::bar1_p2p_bus_base(owner) }.map(|b| b + vram_off)
+    None
 }
 
 // ---- for nvidia_rs_modeset.ko (display scanout / pushbuffer memory & CtxDMA) ----
@@ -13805,7 +13802,7 @@ mod tests {
             fn nv_rs_test_fast_nonstall_total_posts() -> u32;
         }
 
-        let _lock = crate::rmapi_node::lock_test_engine_pool();
+        let _lock = crate::rmapi_node::lock_test_rmapi_globals();
         struct CleanupGuard(u32);
         impl Drop for CleanupGuard {
             fn drop(&mut self) {

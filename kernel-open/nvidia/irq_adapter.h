@@ -25,7 +25,6 @@ struct nv_rs_irq_ops {
 int nv_rs_irq_prepare(struct nv_rs_pci *pci, unsigned int allowed,
                      unsigned int max_vectors, const struct nv_rs_irq_ops *ops,
                      void *context, struct nv_rs_irq **out);
-int nv_rs_irq_bind(struct nv_rs_irq *, const struct nv_rs_irq_ops *, void *context);
 int nv_rs_irq_arm(struct nv_rs_irq *irq);
 int nv_rs_irq_quiesce(struct nv_rs_irq *irq);
 /* Failed mask retains every handler/vector/PCI/module lease for retry. */

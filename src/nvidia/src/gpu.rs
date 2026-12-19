@@ -57,7 +57,6 @@ pub mod fan_cooler;
 pub mod fb_heap_gmc;
 pub mod ga10x_gsp;
 pub mod gddr5x_timings;
-pub mod gr_global_buffers;
 pub mod gr_golden;
 pub mod gsp_boot;
 pub mod gsp_clk_offset;
@@ -73,7 +72,6 @@ pub mod gsp_split_turing;
 pub mod gsp_ucode;
 pub mod gsp_xid;
 pub mod gv100_ce_scrub;
-pub mod gv100_irq_service;
 pub mod gv100_p0_boost;
 pub mod hdcp;
 pub mod host_time;
@@ -85,7 +83,6 @@ pub mod intr_init;
 pub mod kchan;
 pub mod kernel_mc;
 pub mod l2_cache;
-pub mod legacy_hal;
 pub mod lpwr_pg;
 pub mod mc_init;
 pub mod mc_load;
@@ -581,7 +578,4 @@ mod tests {
 
 pub mod bringup;
 
-pub mod register_aperture;
 pub mod registers;
-
-pub mod gpu_arch;
