@@ -3264,7 +3264,7 @@ pub(crate) fn open(pci: *mut c_void, level: u32) -> Result<(), i32> {
         };
         // Idempotent if `nv_rs_rmapi_node_gpu_remove` already ended `gpu_id`.
         // Revoke dynamic BAR1 VMAs and close admission BEFORE taking `nv_rs_rmapi_node_lock`
-        // (matching `deactivate_runtime` and `rmapi_node.c`'s lock order), then release kernel/user
+        // (matching `rmapi_node.c`'s lock order), then release kernel/user
         // BAR1 mapping records under `nv_rs_rmapi_node_lock` before tearing down GSP-RM.
         // SAFETY: `pci` is a live PCI adapter handle owned by this runtime-open call.
         let pm_lost = matches!(park_err, EIO | ENODEV)
