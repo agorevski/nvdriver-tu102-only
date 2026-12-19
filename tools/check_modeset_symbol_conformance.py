@@ -414,7 +414,7 @@ def main() -> int:
     parser.add_argument(
         "--target-stock-abi",
         help=(
-            "stock release to conform to: 580, 620 or a full release such as 620.73.04 "
+            "stock release to conform to: 580 or a full release such as 580.178.04 "
             f"(default: ${stock_abi.ENV}); makes the exact gate mandatory"
         ),
     )

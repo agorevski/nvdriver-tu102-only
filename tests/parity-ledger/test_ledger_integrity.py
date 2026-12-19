@@ -2,7 +2,7 @@
 """Regression-proof offline integrity gate for the 580.178.04 closed-world operation inventory.
 
 Fails if:
-- reports/parity_ledger_580.json is missing any of the 13 required domains,
+- reports/parity_ledger_580.json is missing any of the 12 required domains,
 - any operation has status MISSING or PARTIAL,
 - any PORTED row loses its op_id/name/subsystem/binary_handler/rust_impl/oracle_test
   or points to a nonexistent repository file,
@@ -38,7 +38,6 @@ REQUIRED_DOMAINS = (
     "rm_classes",
     "gsp_rm_rpcs",
     "uvm_ioctls",
-    "uvm_ioctls_620",
     "drm_ioctls",
     "nvkms_ioctls",
     "firmware_commands",

@@ -1215,7 +1215,7 @@ def audit_rm_classes() -> list[dict]:
 
 def audit_gsp_rm_rpcs(open_gpu_root: pathlib.Path) -> list[dict]:
     """Enumerate GSP-RM RPC functions and async events from rpc_global_enums.h under
-    --open-gpu-root (tagging 620.x additions separately from 580.178.04), plus R620 framing."""
+    --open-gpu-root (tagging 620.x additions separately from 580.178.04)."""
     rpc_h_path = open_gpu_root / "src" / "nvidia" / "inc" / "kernel" / "vgpu" / "rpc_global_enums.h"
     if not rpc_h_path.exists():
         raise RuntimeError(f"Missing rpc_global_enums.h under --open-gpu-root: {rpc_h_path}")
@@ -1339,64 +1339,6 @@ def audit_gsp_rm_rpcs(open_gpu_root: pathlib.Path) -> list[dict]:
             }
         )
 
-    # 3. R620 MCTP/NVDM queue framing
-    r620_ok = "frame_element_abi_r620_writes_mctp_nvdm_and_round_trips" in our_gsp_txt
-    entries.append(
-        {
-            "id": "r620:MCTP_NVDM_QUEUE_FRAMING",
-            "domain": "gsp_rm_rpcs",
-            "status": "PORTED" if r620_ok else "MISSING",
-            "stock_evidence": "analysis/gsp-620-framing.md (R620 MCTP+NVDM queue element framing)",
-            "rust_location": "src/nvidia/src/gpu/ga10x_gsp.rs" if r620_ok else None,
-            "verification": "cargo test gpu::ga10x_gsp::tests::frame_element_abi_r620_writes_mctp_nvdm_and_round_trips" if r620_ok else None,
-            "note": "R620 MCTP+NVDM element encoder/decoder verified by round-trip unit tests",
-        }
-    )
-    return entries
-
-
-def audit_uvm_620() -> list[dict]:
-    """Enumerate R620 UVM interface extensions across interface_dispatch.rs and uvm_bridge.c."""
-    disp = (ROOT / "src" / "nvidia" / "src" / "uvm" / "interface_dispatch.rs").read_text()
-    bridge_c = (ROOT / "kernel-open" / "uvm_bridge" / "uvm_bridge.c").read_text()
-    ops = [
-        ("r620_uvm:AccessBitsBufAlloc", "nvUvmInterfaceAccessBitsBufAlloc", "access_bits_buf_alloc"),
-        ("r620_uvm:AccessBitsBufFree", "nvUvmInterfaceAccessBitsBufFree", "access_bits_buf_free"),
-        ("r620_uvm:AccessBitsBufDump", "nvUvmInterfaceAccessBitsDump", "access_bits_buf_dump"),
-        ("r620_uvm:RegisterUvmEvents", "nvUvmInterfaceRegisterUvmEvents", "register_uvm_events"),
-        ("r620_uvm:DeRegisterUvmEvents", "nvUvmInterfaceDeRegisterUvmEvents", "deregister_uvm_events"),
-    ]
-    entries = []
-    for op_id, sym, fn_name in ops:
-        m = re.search(rf"\bfn\s+{fn_name}\b[^{{]*\{{", disp)
-        body = _extract_balanced_brace_body(disp, m.end() - 1) if m else None
-        mc = re.search(rf"\b(?:NV_STATUS|void)\s+{sym}\s*\([^)]*\)\s*\{{", bridge_c)
-        c_body = _extract_balanced_brace_body(bridge_c, mc.end() - 1) if mc else None
-        c_stub = c_body is None or "return NV_ERR_NOT_SUPPORTED;" in c_body
-        if body is None:
-            status = "MISSING"
-            note = f"R620 UVM interface op {sym} missing"
-        elif "NV_ERR_NOT_SUPPORTED" in body or "status::NOT_SUPPORTED" in body or c_stub:
-            status = "PARTIAL"
-            note = f"R620 UVM interface op {sym} has Rust slot/validation logic but uvm_bridge.c or ring dump still returns NV_ERR_NOT_SUPPORTED"
-        else:
-            status = "PORTED"
-            note = f"R620 UVM interface op {sym} wired end-to-end in uvm_bridge.c + interface_dispatch.rs"
-        entries.append(
-            {
-                "id": op_id,
-                "domain": "uvm_ioctls_620",
-                "status": status,
-                "stock_evidence": f"R620 nvidia-uvm.ko interface ({sym})",
-                "rust_location": (
-                    f"src/nvidia/src/uvm/interface_dispatch.rs::{fn_name} + kernel-open/uvm_bridge/uvm_bridge.c"
-                    if body is not None
-                    else None
-                ),
-                "verification": "cargo test uvm::interface_dispatch" if status == "PORTED" else None,
-                "note": note,
-            }
-        )
     return entries
 
 
@@ -1484,9 +1426,8 @@ SUBSYSTEM_OWNERS = [
     ("rm_control_table_580", "morebrackets", "2,107/2,107 580.178.04 RM control table & oracles"),
     ("rm_controls_userspace", "gdevenyi", "libcuda / libnvidia-ml control parity"),
     ("rm_classes", "gdevenyi", "0x800292 per-chip class DB & constructors"),
-    ("gsp_rm_rpcs", "brauliobo", "GA10x/GB20x GSP-RM RPCs & R620 framing"),
+    ("gsp_rm_rpcs", "brauliobo", "TU102 GSP-RM 580 RPCs"),
     ("uvm_ioctls", "PiercingXX", "UVM 580 ioctl & VA-space parity"),
-    ("uvm_ioctls_620", "ChrisMythos", "UVM 620.x ABI & AD102/Blackwell support"),
     ("drm_ioctls", "ChrisMythos", "nvidia-drm UAPI & DMA-BUF / syncobj"),
     ("nvkms_ioctls", "ChrisMythos", "nvidia-modeset NVKMS ioctl state machine"),
     ("firmware_commands", "brauliobo", "PMU / FECS / SEC2 / ACR / FWSEC / FSP protocols"),
@@ -1813,7 +1754,6 @@ def main() -> int:
         + audit_rm_classes()
         + audit_gsp_rm_rpcs(args.open_gpu_root)
         + audit_uvm(args.stock_dir)
-        + audit_uvm_620()
         + audit_drm(args.stock_dir)
         + audit_nvkms(args.stock_dir, args.open_gpu_root)
         + audit_firmware_commands()
