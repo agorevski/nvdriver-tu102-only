@@ -11,6 +11,8 @@ void nv_rs_open_trace(const char *where);
  * callback code alive through the return after module_put. */
 bool nv_rs_gpu_module_get(void);
 void nv_rs_gpu_module_put(void);
+void nv_rs_gpu_module_init_commit(void);
+bool nv_rs_gpu_module_init_committed(void);
 bool nv_rs_is_runtime_kthread(void);
 int nv_rs_gpu_owner_queue_init(void);
 /* Stop new owner creation first. Waits retained cleanup owners/timers, then
@@ -45,8 +47,26 @@ bool nv_rs_unlock_ada_tensor(void);
 void nv_rs_ada_tensor_unlock_log(u32 gpu_id, u8 status, u32 plm, u32 ss0, u32 ss1);
 bool nv_rs_unlock_nvenc_sessions(void);
 bool nv_rs_disable_cuda_p2(void);
+struct nv_rs_gsp_clk_snapshot {
+    u32 gen;
+    s32 gpc_offset_mhz;
+    s32 mem_offset_mhz;
+    u32 gpc_max_mhz;
+    u16 gpc_map_len;
+    u16 mem_map_len;
+    u16 max_map_len;
+    u16 _pad;
+    u8 gpc_map[256];
+    u8 mem_map[256];
+    u8 max_map[256];
+};
 int nv_rs_gpc_clk_offset_mhz(void);
 int nv_rs_mem_clk_offset_mhz(void);
+u32 nv_rs_gpc_clk_max_mhz(void);
+bool nv_rs_gsp_clk_any_override_configured(void);
+void nv_rs_gsp_clk_override_snapshot(struct nv_rs_gsp_clk_snapshot *out);
+void nv_rs_gsp_clk_override_schedule_retry(void);
+void nv_rs_gsp_clk_override_exit(void);
 bool nv_rs_dyn_bar1_p2p(void);
 bool nv_rs_disable_ecc(void);
 bool nv_rs_unpriv_profiling(void);

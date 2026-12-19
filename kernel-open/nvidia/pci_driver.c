@@ -1051,6 +1051,7 @@ int nv_rs_pci_driver_register(void)
     nv_rs_acpi_power_init();
     error = pci_register_driver(&nv_rs_driver);
     if (error) {
+        nv_rs_gsp_clk_override_exit();
         nv_rs_acpi_power_exit();
         nv_rs_gpu_owner_queue_destroy();
         nv_rs_pci_ro_exit();
@@ -1061,6 +1062,7 @@ void nv_rs_pci_driver_unregister(void)
 {
     nv_rs_rmapi_stop_backing_reclaim();
     pci_unregister_driver(&nv_rs_driver);
+    nv_rs_gsp_clk_override_exit();
     nv_rs_acpi_power_exit();
     /* External GPU leases and active/unrestored GV100 P0/VOLT recovery slots
      * pin THIS_MODULE so rmmod returns -EBUSY until the same die rebinds with
