@@ -70,7 +70,8 @@ fn escape_call(
     (result, top)
 }
 
-fn v100(minor: u32) -> Gpu {
+/// A Quadro RTX 8000 (TU102, PCI 10de:1e30, 256 MiB BAR1) at `0000:b3:00.0`.
+fn tu102(minor: u32) -> Gpu {
     Gpu {
         card: CardInfo {
             valid: 0,
@@ -80,21 +81,21 @@ fn v100(minor: u32) -> Gpu {
                 slot: 0,
                 function: 0,
                 vendor_id: 0x10de,
-                device_id: 0x1db5,
+                device_id: 0x1e30,
             },
             gpu_id: 0xb300,
             interrupt_line: 0xd3,
             reg_address: 0xa900_0000,
             reg_size: 0x100_0000,
             fb_address: 0x3870_0000_0000,
-            fb_size: 0x4_0000_0000,
+            fb_size: 0x1000_0000,
             minor_number: minor,
             dev_name: [0; 10],
         },
         extra: 0,
         excluded: false,
         attached: None,
-        facts: Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1)),
+        facts: Some(GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0x129e_10de, 0xa1)),
         opens: 0,
     }
 }
@@ -179,7 +180,7 @@ fn legacy_device_capability_tables_match_the_inline_controls() {
     use super::{channel::NoEngine, ctrl_ext3};
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let owner = root(&mut node, &who);
@@ -238,7 +239,7 @@ fn fifo_caps_follow_stocks_per_chip_kernel_fifo_flags() {
         (0x1400_00a1, 0x1db5_10de, [0x06, 0x20]),
     ] {
         let mut node = Box::new(Node::new());
-        let mut gpu = v100(0);
+        let mut gpu = tu102(0);
         gpu.facts = Some(GpuFacts::new(boot0, device, 0, 0xa1));
         node.gpus.add(gpu).unwrap();
         node.gpu_open(0).unwrap();
@@ -577,7 +578,7 @@ fn va_spaces_of_other_families_keep_the_49_bit_replies() {
 #[test]
 fn device_default_va_caps_with_pte_retry() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -643,7 +644,7 @@ fn device_default_va_caps_with_pte_retry() {
 #[test]
 fn device_node_open_attaches_and_last_close_frees_devices() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
     let block = device_block(client);
@@ -958,7 +959,7 @@ fn original_gpu_object_record() {
             }
             "cache" => node.cache.mode = number(fields[1]) as u32,
             "gpu" => {
-                let mut gpu = v100(0);
+                let mut gpu = tu102(0);
                 gpu.facts = None;
                 let pci = &mut gpu.card.pci_info;
                 pci.domain = number(fields[1]) as u32;
@@ -1119,7 +1120,7 @@ fn original_gpu_object_record() {
 #[test]
 fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     // Kernel caller: this test covers the handlers. Some controls are PRIVILEGED or
     // kernel-only (BUS_SET_KBIF_PCIE_GEN, NVLINK_SET_*); the user policy has its own tests.
@@ -1196,7 +1197,7 @@ fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     // 5. CMD_GPU_GET_ID (0x20800142, _nv057815rm): 4-byte GPU ID.
     let mut gpu_id = std::vec![0xffu8; 4];
     assert_eq!(ctrl(&mut node, CMD_GPU_GET_ID, &mut gpu_id), 0);
-    assert_eq!(word(&gpu_id, 0), v100(0).card.gpu_id);
+    assert_eq!(word(&gpu_id, 0), tu102(0).card.gpu_id);
 
     // 6. CMD_GPU_GET_SUBDEVICE_MASK (0x20800118, _nv057841rm): single subdevice -> 1.
     let mut mask = std::vec![0u8; 4];
@@ -1622,7 +1623,7 @@ fn rm_control_watchdog_perf_util_and_gpu_cache_info() {
     assert_eq!(b1[0], 0);
     b1[0] = 0xff;
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_BYTE_353, &mut b1), 0);
-    assert_eq!(b1[0], 1);
+    assert_eq!(b1[0], 0);
     let mut f337 = std::vec![0xffu8; 4];
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_FLAG_337, &mut f337), 0);
     assert_eq!(word(&f337, 0), 0);
@@ -2320,7 +2321,7 @@ fn pci_info_v2_reply(
     size: usize,
 ) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = (device >> 16) as u16;
     let mut facts = GpuFacts::new(0x1320_00a1, device, subsystem, revision);
     facts.pci_class = class;
@@ -2395,7 +2396,7 @@ fn pci_info_v2_class_words_follow_probe_class() {
 /// arm gates on the PCI device id alone.
 fn fb_1357_reply(boot0: u32, device_id: u16) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa1);
     g.facts = Some(facts);
@@ -2447,7 +2448,7 @@ fn fb_1357_captured_boards_answer_ok_zeros() {
 /// a fresh subdevice of the GPU described by `facts` and returns `(status, reply)`.
 fn ecc_status_reply(boot0: u32, device_id: u16, set: impl FnOnce(&mut GpuFacts)) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let mut facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa1);
     set(&mut facts);
@@ -2566,7 +2567,7 @@ fn nvml_client_escapes_and_rm_controls() {
     use crate::rmapi::system;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     let gpu_id = gpu.card.gpu_id;
     let facts = gpu.facts.as_mut().unwrap();
     facts.bars = Some(PciBars {
@@ -3302,10 +3303,10 @@ fn perf_sli_gpu_boost_sync_matches_stock_across_chips() {
     assert_eq!(p[9], 1);
     assert_eq!(&p[10..], &[0xaau8; 6]);
 
-    // End-to-end subdevice dispatch on GV100 returns 1 in both controls.
+    // End-to-end subdevice dispatch on TU102 (GSP-RM) returns 0 in both controls.
     // 0x20800a80 has flags 0xc0 (internal/kernel-only), so use KERNEL_MODESET_OWNER.
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let mut who = caller(0, false, 1);
     who.owner = crate::rmapi::server::KERNEL_MODESET_OWNER;
@@ -3335,11 +3336,11 @@ fn perf_sli_gpu_boost_sync_matches_stock_across_chips() {
     };
     let mut b1 = [0xaa];
     assert_eq!(ctrl(&mut node, CMD_PERF_GET_BYTE_353, &mut b1), 0);
-    assert_eq!(b1[0], 1);
+    assert_eq!(b1[0], 0);
     let mut b16 = [0xaau8; 16];
     assert_eq!(ctrl(&mut node, CMD_INTERNAL_PERF_GET_8F1F0, &mut b16), 0);
     assert_eq!(&b16[..9], &[0u8; 9]);
-    assert_eq!(b16[9], 1);
+    assert_eq!(b16[9], 0);
     assert_eq!(&b16[10..], &[0xaau8; 6]);
 }
 
@@ -3607,7 +3608,7 @@ fn dma_get_caps_follows_the_chip_index() {
     );
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -3810,7 +3811,7 @@ fn pcie_power_control_mask_is_the_no_key_reply() {
 
     // The Device control path gives the same reply on every chip nvdriver runs natively.
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     // 0x00800106 has flags 0x40 in control_table.rs (kernel-only under _nv054096rm, enforced in #1512).
     let mut who = caller(0, false, 1);
@@ -4451,7 +4452,7 @@ fn status_code_escape_tracks_adapter_state() {
     // EINVAL with the block untouched (the oracle's `nv_get_adapter_state` -> 0x1f); a
     // hit reports NV_ERR_INVALID_STATE until the device node opens and NV_OK after it.
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     let call = Call {
         caller: caller(0, false, 0),
         escape: escape::STATUS_CODE,
@@ -4622,7 +4623,7 @@ fn wave6_live_fbpa_ecc_controls_and_truthful_telemetry() {
 #[test]
 fn wave7_all_remaining_rm_escapes_and_unknown_alloc_memory_class() {
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
 
     // Create a root client on the control node (hRoot=0, hParent=0, hNew=0, hClass=0x41).
@@ -4834,7 +4835,7 @@ fn vulkan_rm_escapes_controls_and_usermode_bar0_parity() {
     // fixed-capacity Node tables off the default test-thread stack.
     let setup = |boot0: u32| -> (Box<Node>, u32, u32, u32) {
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         let mut facts = GpuFacts::new(boot0, 0x25a2_10de, 0x10de_25a2, 0xa1);
         facts.video = Some(memory::VideoRegion {
             base: 0x0100_0000,
@@ -5680,9 +5681,9 @@ fn controls_take_580_sizes_and_sec2_booter_load_sequence() {
     assert_eq!(node.escape_target_gpu_id(0x2a, &ctrl_root, &[]), None);
 
     // NV_ESC_RM_ALLOC (0x2b) for NV01_DEVICE_0 (0x80) resolves per instance.
-    let mut g0 = v100(0);
+    let mut g0 = tu102(0);
     g0.card.gpu_id = gv100_id;
-    let mut g1 = v100(1);
+    let mut g1 = tu102(1);
     g1.card.gpu_id = gb203_id;
     g1.card.pci_info.bus = 1;
     node.gpus.add(g0).unwrap();
@@ -5730,7 +5731,7 @@ fn vram_clamp_single_source_agrees_across_fb_info_v2_and_vid_heap_info() {
     assert_eq!(clamped, 40u64 << 30);
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     let gpu_id = gpu.card.gpu_id;
     let f = gpu.facts.as_mut().unwrap();
     f.bars = Some(PciBars {
@@ -6068,7 +6069,7 @@ fn failsafe_unknown_temperature_and_gp100_default_clocks_match_issue_141() {
 #[test]
 fn oem_board_info_ctrl_returns_live_inforom_obd_when_present() {
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
     let who = caller(1, true, 1);
 
@@ -6286,7 +6287,7 @@ fn populate_inforom_from_prom_feeds_oem_board_info_control() {
     }
 
     let mut node = Node::new();
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpus.open(0).unwrap();
     let mut prom = PromIo(&rom);
     let mut scratch = InfoRomScanScratch::new();
@@ -6368,7 +6369,7 @@ fn populate_inforom_from_prom_feeds_oem_board_info_control() {
 
 /// A GTX 1660 SUPER (TU116, PMC_BOOT_0 0x168000a1), run by GSP-RM on the split-RM path.
 fn tu116(minor: u32) -> Gpu {
-    let mut gpu = v100(minor);
+    let mut gpu = tu102(minor);
     gpu.card.pci_info.device_id = 0x21c4;
     gpu.facts = Some(GpuFacts::new(0x1680_00a1, 0x21c4_10de, 0x21c4_10de, 0xa1));
     gpu
@@ -6432,7 +6433,7 @@ fn turing_gsp_objects_get_placeholders_and_other_gpus_keep_their_constructors() 
 #[test]
 fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let user = caller(41, false, 1);
     let cl = root(&mut node, &user);
@@ -6562,7 +6563,7 @@ fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
 fn gr_tpc_mask_takes_physical_gpc_id_when_a_gpc_is_fused() {
     let check = |fs: GrFloorsweeping, gr: &[(u32, u32)], fermi: &[(u32, u32)]| {
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         g.facts.as_mut().unwrap().gr_fs = Some(fs);
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -7226,7 +7227,7 @@ fn semsurf_32bit_max_submitted_stride() {
     }
 
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let mut os = BufOs {
         next_tok: 0,
@@ -7624,7 +7625,7 @@ fn check_semsurf_busy_retry(monitored: bool) {
     }
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     if monitored {
         gpu.facts = Some(GpuFacts::new(0x1720_00a1, 0x2204_10de, 0x2204_10de, 0xa1));
     }
@@ -8330,12 +8331,12 @@ fn map_memory_dma_dynamic_unaligned_and_turing_ctxdma_flags() {
 }
 
 #[test]
-fn gv100_get_pids_and_get_pid_info_report_processes_and_vram() {
+fn tu102_get_pids_and_get_pid_info_report_processes_and_vram() {
     use crate::rmapi::pid_info as pi;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
-    let mut facts = GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1);
+    let mut gpu = tu102(0);
+    let mut facts = gpu.facts.unwrap();
     facts.video = Some(crate::rmapi::memory::VideoRegion {
         base: 0,
         last: (32u64 << 30) - 1,
@@ -8481,7 +8482,7 @@ fn deprecated_v1_nvdec_get_caps_and_perf_get_level_info_match_580_178_04() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.facts = Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();
@@ -9053,7 +9054,7 @@ fn subdevice_control_with(
     mut params: Vec<u8>,
 ) -> (u32, Vec<u8>) {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     g.facts = Some(GpuFacts::new(
         boot0,
@@ -9388,7 +9389,7 @@ fn fb_geometry_rejects_unposted_bad_pri_reads() {
 #[test]
 fn uvm_space_on_gpu_refuses_a_space_of_another_gpu() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, false, 1);
     let client = root(&mut node, &who);
@@ -9429,7 +9430,7 @@ fn uvm_space_on_gpu_refuses_a_space_of_another_gpu() {
 #[test]
 fn uvm_space_on_gpu_refuses_zero_even_for_a_space_with_gpu_id_zero() {
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.card.gpu_id = 0;
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();
@@ -9456,7 +9457,7 @@ fn uvm_space_on_gpu_refuses_zero_even_for_a_space_with_gpu_id_zero() {
 fn shared_dir_node(gpus: u32, gsp: bool) -> Box<Node> {
     let mut node = Box::new(Node::new());
     for minor in 0..gpus {
-        let mut g = v100(minor);
+        let mut g = tu102(minor);
         g.card.gpu_id += minor * 0x100;
         g.card.pci_info.bus += minor as u8;
         if gsp {
@@ -9645,7 +9646,7 @@ fn map_memory_dma_fixed_va_on_two_gpus_keeps_working() {
 #[test]
 fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let owner = Caller {
         pid: 77,
@@ -9660,7 +9661,7 @@ fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
         &device_block(client),
     );
     assert_eq!(res, 0);
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     // The bridge has no control file: owner u64::MAX, the calling process's tgid.
     let bridge = |pid: u32, admin: bool| Caller {
         owner: u64::MAX,
@@ -9708,9 +9709,9 @@ fn uvm_bridge_may_use_only_own_objects_on_its_gpu() {
 fn uvm_bridge_recheck_refuses_a_reused_client_handle() {
     use crate::uvm::interface_dispatch::BridgeOwner;
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     let bridge = |pid: u32, admin: bool| Caller {
         owner: u64::MAX,
         pid,
@@ -9833,9 +9834,9 @@ fn uvm_bridge_recheck_refuses_a_reused_client_handle() {
 fn uvm_bridge_teardown_check_survives_a_revoked_share() {
     use crate::uvm::interface_dispatch::BridgeOwner;
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
-    let gpu = v100(0).card.gpu_id;
+    let gpu = tu102(0).card.gpu_id;
     let user_a = Caller {
         pid: 77,
         ..caller(31, false, 1)
@@ -9930,7 +9931,7 @@ fn uvm_bridge_teardown_check_survives_a_revoked_share() {
 #[test]
 fn maxwell_boost_only_vbios_clock_fills_the_missing_fields() {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = 0x1391;
     let mut facts = GpuFacts::new(0x1170_00a1, 0x1391_10de, 0, 0xa2);
     facts.vbios_clocks = Some(super::nvml_ctrl::VbiosP0Clocks {
@@ -9996,7 +9997,7 @@ fn maxwell_boost_only_vbios_clock_fills_the_missing_fields() {
 #[test]
 fn userspace_and_non_linux_controls_match_stock_580_not_supported() {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100(0)).unwrap();
+    node.gpus.add(tu102(0)).unwrap();
     node.gpu_open(0).unwrap();
     let who = caller(0, true, 1);
     let client = root(&mut node, &who);
@@ -10077,7 +10078,7 @@ impl Gp100Subdevice {
 
     fn with_gpu_id(boot0: u32, pci: u32, gpu_id: u32) -> Self {
         let mut node = Box::new(Node::new());
-        let mut gpu = v100(0);
+        let mut gpu = tu102(0);
         gpu.card.gpu_id = gpu_id;
         gpu.card.pci_info.device_id = (pci >> 16) as u16;
         gpu.facts = Some(GpuFacts::new(boot0, pci, 0x118f_10de, 0xa1));
@@ -10620,7 +10621,7 @@ mod pr10_tests {
     }
 
     fn ga106(minor: u32, gpu_id: u32) -> Gpu {
-        let mut g = v100(minor);
+        let mut g = tu102(minor);
         g.card.gpu_id = gpu_id;
         g.card.pci_info.bus = minor as u8;
         let mut facts = GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0x129e_10de, 0xa1);
@@ -13377,7 +13378,7 @@ mod pr10_tests {
         //    (BANK_SWIZZLE_ALIGNMENT): both return NOT_SUPPORTED without a provider while still
         //    populating later indices in the same batch, and both return OK + alignment when set.
         let mut v100_node = Box::new(Node::new());
-        let mut v100_gpu = v100(0);
+        let mut v100_gpu = tu102(0);
         v100_gpu.facts.as_mut().unwrap().bars = Some(PciBars {
             bar0: 0xa900_0000,
             bar0_size: 0x100_0000,
@@ -17084,7 +17085,7 @@ mod pr10_tests {
 
         let gpu_id = 0x0000_0400;
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         g.card.gpu_id = gpu_id;
         let mut facts = GpuFacts::new(0x1400_00a1, 0x1dba_10de, 0x10de_121a, 0xa1);
         facts.vram_total_bytes = VRAM_SIZE;
@@ -17667,10 +17668,10 @@ mod pr10_tests {
     }
 
     #[test]
-    fn gv100_dynamic_bar1_quarantined_pin_retains_vram_through_rm_free_alloc_and_stats() {
+    fn tu102_dynamic_bar1_quarantined_pin_retains_vram_through_rm_free_alloc_and_stats() {
         const VRAM_REGION: u64 = 0x0100_0000; // 16 MiB
         let mut node = Box::new(Node::new());
-        let mut g = v100(0);
+        let mut g = tu102(0);
         let gpu_id = g.card.gpu_id;
         {
             let f = g.facts.as_mut().unwrap();
@@ -18203,7 +18204,7 @@ mod pr10_tests {
     #[test]
     fn smc_session_dup_returns_invalid_argument_when_class_table_full() {
         let mut node = Box::new(Node::new());
-        node.gpus.add(v100(0)).unwrap();
+        node.gpus.add(tu102(0)).unwrap();
         node.gpu_open(0).unwrap();
         let user = Caller {
             pid: 1000,
@@ -18820,201 +18821,9 @@ mod pr10_tests {
     }
 
     #[test]
-    fn pre_gsp_nvenc_resource_lock_unlock_and_destruct_reclaim() {
-        let mut node = Box::new(Node::new());
-        let g = v100(0);
-        let gpu_id = g.card.gpu_id;
-        node.gpus.add(g).unwrap();
-        node.gpu_open(0).unwrap();
-        let who1 = caller(1, true, 1);
-        let cl1 = root(&mut node, &who1);
-        let (st, dev1) = alloc(&mut node, &who1, cl1, CLASS_DEVICE, &device_block(cl1));
-        assert_eq!(st, 0);
-        let (st, sub1) = alloc(&mut node, &who1, dev1, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let who2 = caller(2, true, 1);
-        let cl2 = root(&mut node, &who2);
-        let (st, dev2) =
-            alloc_for_client(&mut node, &who2, cl2, cl2, CLASS_DEVICE, &device_block(cl2));
-        assert_eq!(st, 0);
-        let (st, sub2) = alloc_for_client(&mut node, &who2, cl2, dev2, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-
-        let mut os = TestOs::default();
-        let mut eng = NoEngine;
-        let run_lock = |node: &mut Node,
-                        os: &mut TestOs,
-                        eng: &mut NoEngine,
-                        who: Caller,
-                        cl: u32,
-                        sub: u32,
-                        cmd: u32,
-                        kind: u32|
-         -> u32 {
-            let mut req = [0u8; 32];
-            req[0..4].copy_from_slice(&cl.to_le_bytes());
-            req[4..8].copy_from_slice(&sub.to_le_bytes());
-            req[8..12].copy_from_slice(&cmd.to_le_bytes());
-            req[16..24].copy_from_slice(&0x7ffe_2000u64.to_le_bytes());
-            req[24..28].copy_from_slice(&4u32.to_le_bytes());
-            let mut params = kind.to_le_bytes();
-            run_escape(
-                node,
-                os,
-                eng,
-                who,
-                escape::RM_CONTROL,
-                &mut req,
-                &mut params,
-            )
-        };
-
-        // Default (`unlock_nvenc_sessions = true`): >8 concurrent kind=0 NVENC locks succeed.
-        for _ in 0..16 {
-            assert_eq!(
-                run_lock(
-                    &mut node,
-                    &mut os,
-                    &mut eng,
-                    who1,
-                    cl1,
-                    sub1,
-                    CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                    0,
-                ),
-                0
-            );
-        }
-        // Destroying client 1 reclaims all 16 held kind=0 locks automatically.
-        let mut free_req = [0u8; 16];
-        free_req[0..4].copy_from_slice(&cl1.to_le_bytes());
-        free_req[4..8].copy_from_slice(&cl1.to_le_bytes());
-        free_req[8..12].copy_from_slice(&cl1.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who1,
-                escape::RM_FREE,
-                &mut free_req,
-                &mut [],
-            ),
-            0
-        );
-        assert_eq!(
-            node.gpus
-                .facts(gpu_id)
-                .map(|g| g.props.resource_locks)
-                .unwrap_or([99; 3]),
-            [0, 0, 0]
-        );
-
-        // With `unlock_nvenc_sessions = false`, stock 8-session cap applies and a non-holder
-        // cannot steal locks via spurious release.
-        node.gpus
-            .facts_mut(gpu_id)
-            .unwrap()
-            .props
-            .unlock_nvenc_sessions = false;
-        let cl3 = root(&mut node, &who1);
-        let (st, dev3) =
-            alloc_for_client(&mut node, &who1, cl3, cl3, CLASS_DEVICE, &device_block(cl3));
-        assert_eq!(st, 0);
-        let (st, sub3) = alloc_for_client(&mut node, &who1, cl3, dev3, CLASS_SUBDEVICE, &[0; 4]);
-        assert_eq!(st, 0);
-        for _ in 0..8 {
-            assert_eq!(
-                run_lock(
-                    &mut node,
-                    &mut os,
-                    &mut eng,
-                    who1,
-                    cl3,
-                    sub3,
-                    CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                    0,
-                ),
-                0
-            );
-        }
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0x69
-        );
-        // Non-holding client 2 calling release must not decrement client 3's held locks.
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_RELEASE_RESOURCE_LOCK,
-                0,
-            ),
-            0
-        );
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0x69
-        );
-        // Destroying subdevice 3 reclaims all 8 locks so client 2 can acquire again.
-        let mut free_sub3 = [0u8; 16];
-        free_sub3[0..4].copy_from_slice(&cl3.to_le_bytes());
-        free_sub3[4..8].copy_from_slice(&dev3.to_le_bytes());
-        free_sub3[8..12].copy_from_slice(&sub3.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who1,
-                escape::RM_FREE,
-                &mut free_sub3,
-                &mut [],
-            ),
-            0
-        );
-        assert_eq!(
-            run_lock(
-                &mut node,
-                &mut os,
-                &mut eng,
-                who2,
-                cl2,
-                sub2,
-                CMD_GPU_ACQUIRE_RESOURCE_LOCK,
-                0,
-            ),
-            0
-        );
-    }
-
-    #[test]
     fn dup_subdevice_does_not_reclaim_source_resource_locks() {
         let mut node = Box::new(Node::new());
-        let g = v100(0);
+        let g = tu102(0);
         let gpu_id = g.card.gpu_id;
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -19129,7 +18938,7 @@ mod pr10_tests {
     #[test]
     fn current_pstate_reports_p8_for_525mhz_idle_and_p0_for_555mhz_boot() {
         let mut node = Box::new(Node::new());
-        let g = v100(0);
+        let g = tu102(0);
         let gpu_id = g.card.gpu_id;
         node.gpus.add(g).unwrap();
         node.gpu_open(0).unwrap();
@@ -19374,7 +19183,7 @@ fn maxwell_vp_clocks(
     vps: &[u32],
 ) -> Vec<(u32, u32)> {
     let mut node = Box::new(Node::new());
-    let mut g = v100(0);
+    let mut g = tu102(0);
     g.card.pci_info.device_id = device_id;
     let mut facts = GpuFacts::new(boot0, (u32::from(device_id) << 16) | 0x10de, 0, 0xa2);
     facts.vbios_clocks = Some(clocks);
@@ -19608,7 +19417,7 @@ fn node_answers_dma_get_caps_0x19() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     // AD106 PMC_BOOT_0 (arch 0x19, impl 6), device id 0x28a0
     gpu.facts = Some(GpuFacts::new(0x1960_00a1, 0x28a0_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
@@ -19670,7 +19479,7 @@ fn host_side_control_resolves_a_classes_only_device_and_subdevice() {
     use crate::rmapi::memory::NoOs;
 
     let mut node = Box::new(Node::new());
-    let mut gpu = v100(0);
+    let mut gpu = tu102(0);
     gpu.facts = Some(GpuFacts::new(0x1960_00a1, 0x28a0_10de, 0x1249_10de, 0xa1));
     node.gpus.add(gpu).unwrap();
     node.gpu_open(0).unwrap();

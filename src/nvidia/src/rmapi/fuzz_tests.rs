@@ -2,7 +2,7 @@
 //!
 //! Drives `NV_ESC_RM_CONTROL` through the real node (`prepare` + `execute`, the way the OS
 //! adapter does) for every exported control method on a client, a device, a subdevice and
-//! a BinaryApi object of a modelled GV100, with boundary and random parameter blocks.
+//! a BinaryApi object of a modelled TU102, with boundary and random parameter blocks.
 //! Checks: no panic, a defined NV_STATUS, deterministic transcript for the same seed.
 //! Iterations: `NV_RS_FUZZ_ITERS` (random payloads per case, default 2).
 use super::client::UserWrites;
@@ -49,7 +49,8 @@ fn word(bytes: &[u8], offset: usize) -> u32 {
     u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap())
 }
 
-fn v100() -> Gpu {
+/// A Quadro RTX 8000 (TU102, PCI 10de:1e30).
+fn tu102() -> Gpu {
     Gpu {
         card: CardInfo {
             valid: 0,
@@ -59,7 +60,7 @@ fn v100() -> Gpu {
                 slot: 0,
                 function: 0,
                 vendor_id: 0x10de,
-                device_id: 0x1db5,
+                device_id: 0x1e30,
             },
             gpu_id: 0xb300,
             interrupt_line: 0xd3,
@@ -73,7 +74,7 @@ fn v100() -> Gpu {
         extra: 0,
         excluded: false,
         attached: None,
-        facts: Some(GpuFacts::new(0x1400_00a1, 0x1db5_10de, 0x1249_10de, 0xa1)),
+        facts: Some(GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0x129e_10de, 0xa1)),
         opens: 0,
     }
 }
@@ -116,7 +117,7 @@ fn alloc(node: &mut Node, parent: u32, class: u32, params: &[u8]) -> u32 {
 /// A node with a client, a device, a subdevice and a BinaryApi object; returns the handles.
 fn setup() -> (Box<Node>, [u32; 4]) {
     let mut node = Box::new(Node::new());
-    node.gpus.add(v100()).unwrap();
+    node.gpus.add(tu102()).unwrap();
     node.gpu_open(0).unwrap();
     let client = alloc(&mut node, 0, 0x41, &[]);
     let mut block = [0u8; 56];

@@ -30,6 +30,8 @@ use nv_rs_abi::NvStatus;
 
 /// GPU_ARCHITECTURE_VOLTA.
 pub const ARCH_VOLTA: u32 = 0x140;
+/// GPU_ARCHITECTURE_TURING.
+pub const ARCH_TURING: u32 = 0x160;
 /// Whether nvGpuOpsDeviceCreate is reproduced for this `NV2080_CTRL_MC_ARCH_INFO`
 /// architecture: GV100, which maps the `VOLTA_USERMODE_A` region.
 pub const fn reproduced_arch(arch: u32) -> bool {

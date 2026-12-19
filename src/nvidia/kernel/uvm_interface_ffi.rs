@@ -31,7 +31,7 @@ use nv_rs_core::uvm::interface_abi::{
 };
 use nv_rs_core::uvm::interface_dispatch::{
     run_teardown, BridgeOwner, FaultDeviceHandles, PmaRange, PmaStorage, TeardownLocks,
-    UvmChannelScope, UvmDestroyParent, UvmGpuDescriptor, UvmGpuPlatformInfo,
+    UvmChannelScope, UvmDestroyParent, UvmGpuPlatformInfo,
     UvmPageDirectoryRoot, UvmSysmemBacking,
     NV_ERR_INVALID_OBJECT_HANDLE, NV_ERR_NOT_SUPPORTED,
 };
@@ -49,7 +49,6 @@ unsafe extern "C" {
     fn nv_rs_rmapi_node_unlock();
     #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_os_sleep_us(us: u32);
-    fn nv_rs_rmapi_gpu_dma_bits(gpu_id: u32) -> u32;
     #[cfg(not(nv_rs_edu_guest))]
     fn nv_rs_rmapi_os_page_dma(gpu_id: u32, token: u64, page_index: u64, dma_out: *mut u64) -> u32;
 }
@@ -760,139 +759,6 @@ mod test_locks {
 
     #[unsafe(no_mangle)]
     extern "C" fn nv_rs_rm_api_unlock() {}
-}
-
-/// Registers a live GPU in the RM↔UVM interface table with its live PCI/BAR0/DMA/PMA metadata.
-/// When `legacy_arch` is `Some((family, gpu_arch, gpu_implementation, ecc_enabled))`, overrides
-/// the descriptor's Volta defaults so Maxwell/Pascal GPUs use legacy BAR0 timer offsets
-/// (`0x9400`/`0x9410`), `max_subctx_count = 1`, and per-chip UVM classes.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-unsafe fn register_live_gpu_inner(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    legacy_arch: Option<(nv_rs_core::gpu::chip_arch::ArchFamily, u32, u32, bool)>,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    fault_ring_cpu: usize,
-    fault_ring_size: u32,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        let mut desc = UvmGpuDescriptor::tesla_v100(uuid, pci_device_id, fb_size_bytes);
-        if let Some((family, gpu_arch, gpu_implementation, ecc_enabled)) = legacy_arch {
-            desc.family = family;
-            desc.gpu_arch = gpu_arch;
-            desc.gpu_implementation = gpu_implementation;
-            desc.ecc_enabled = ecc_enabled;
-        }
-        desc.gpu_id = gpu_id;
-        desc.pci_dev_cookie = pci_dev_cookie;
-        desc.bar0_vaddr = bar0_vaddr;
-        desc.fault_ring_cpu = fault_ring_cpu;
-        desc.fault_ring_size = fault_ring_size;
-        if let Some(limit) = dma_addressable_limit_for_bits(nv_rs_rmapi_gpu_dma_bits(gpu_id)) {
-            desc.dma_addressable_limit = limit;
-        }
-        let iface = iface_mut();
-        let _ = iface.add_probed_gpu(desc);
-        // `pma_window` comes from `mmu::vram::uvm_pma_split`: disjoint from the RM user heap
-        // and below the internal VRAM pool.
-        iface.set_gpu_pma_window(&uuid, pma_window.0, pma_window.1);
-    }
-}
-
-/// Registers a live GV100 Tesla V100 GPU UUID (16 GiB or 32 GiB) in the RM↔UVM interface table.
-///
-/// The platform info's `dma_addressable_limit` follows the GPU's recorded DMA width
-/// (`nv_rs_rmapi_gpu_dma_bits`), not a fixed 47 bits.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held (e.g., from runtime activation
-/// on `nvidia_rs_rt` while the opener thread holds `nv_rs_rm_api_lock`). Re-acquiring the
-/// lock here would self-deadlock.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-pub(crate) unsafe fn register_live_gv100(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    fault_ring_cpu: usize,
-    fault_ring_size: u32,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        register_live_gpu_inner(
-            gpu_id,
-            uuid,
-            pci_device_id,
-            fb_size_bytes,
-            None,
-            pci_dev_cookie,
-            bar0_vaddr,
-            fault_ring_cpu,
-            fault_ring_size,
-            pma_window,
-        );
-    }
-}
-
-/// Registers a live legacy pre-Volta GPU (Maxwell or Pascal) in the RM↔UVM interface table
-/// with its actual [`nv_rs_core::gpu::chip_arch::ArchFamily`], architecture, implementation,
-/// and ECC state so UVM selects legacy BAR0 timer offsets (`0x9400`/`0x9410`),
-/// `max_subctx_count = 1`, and per-chip UVM classes rather than Volta defaults.
-///
-/// # Safety
-/// Must be called while `nv_rs_rm_api_lock` is already held.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-pub(crate) unsafe fn register_live_legacy_gpu(
-    gpu_id: u32,
-    uuid: [u8; 16],
-    pci_device_id: u32,
-    fb_size_bytes: u64,
-    family: nv_rs_core::gpu::chip_arch::ArchFamily,
-    gpu_arch: u32,
-    gpu_implementation: u32,
-    ecc_enabled: bool,
-    pci_dev_cookie: usize,
-    bar0_vaddr: usize,
-    pma_window: (u64, u64),
-) {
-    unsafe {
-        register_live_gpu_inner(
-            gpu_id,
-            uuid,
-            pci_device_id,
-            fb_size_bytes,
-            Some((family, gpu_arch, gpu_implementation, ecc_enabled)),
-            pci_dev_cookie,
-            bar0_vaddr,
-            0,
-            0,
-            pma_window,
-        );
-    }
-}
-
-/// Highest bus address a GPU with a `bits`-wide DMA mask reaches, or `None` for a
-/// width outside the DMA API's 32..=64 range (the descriptor keeps its default).
-///
-/// `bits` is the width `rmapi_node.c` recorded for the GPU: the probe's own value, or
-/// 47 when the probe recorded none.
-fn dma_addressable_limit_for_bits(bits: u32) -> Option<u64> {
-    if !(32..=64).contains(&bits) {
-        return None;
-    }
-    Some(u64::MAX >> (64 - bits))
 }
 
 #[unsafe(no_mangle)]
@@ -4174,7 +4040,8 @@ fn pma_bulk_free_preserves_split_capacity_under_memory_pressure() {
     const PAGE: u64 = 64 << 10;
     let mut registry = new_iface_registry();
     let uuid = [1; 16];
-    registry.add_probed_gpu(UvmGpuDescriptor::tesla_v100(uuid, 0x1db1 << 16, 16 * GIB)).unwrap();
+    let desc = nv_rs_core::uvm::interface_dispatch::UvmGpuDescriptor::tu102(uuid, 0x1e30 << 16, 16 * GIB);
+    registry.add_probed_gpu(desc).unwrap();
     registry.set_gpu_pma_base(&uuid, 8 * GIB);
     let (session, _) = registry.session_create().unwrap();
     let device = registry.device_create(session, &uuid).unwrap();

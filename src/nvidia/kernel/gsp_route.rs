@@ -12484,7 +12484,9 @@ mod tests {
 
     #[test]
     fn dispatch_scheduling_enodev_respects_publication() {
-        use nv_rs_core::rmapi::channel::{NoEngine, CMD_SET_TIMESLICE, ENGINE_GR0};
+        use nv_rs_core::rmapi::channel::{NoEngine, CMD_SET_TIMESLICE};
+        // NV2080_ENGINE_TYPE_GR0.
+        const ENGINE_GR0: u32 = 1;
         use nv_rs_core::rmapi::gpu::CMD_GR_SET_CTXSW_PREEMPTION_MODE;
 
         let gpu = 1;
