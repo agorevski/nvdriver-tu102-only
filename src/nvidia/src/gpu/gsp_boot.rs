@@ -301,15 +301,9 @@ pub const GB20X_PMU_RESERVED: u64 = 0x192_0000;
 /// Returns the exact stock 580.178.04 `_nv005920rm` WPR2 & boot parameters for `profile`.
 pub const fn wpr_params_for_profile(
     profile: &super::chip_arch::ChipProfile,
-    vgpu_host: bool,
+    _vgpu_host: bool,
 ) -> GspFamilyWprParams {
     use super::chip_arch::ArchFamily;
-    let is_ga100 = matches!(profile.family, ArchFamily::Ampere) && profile.boot42_impl == 0x0;
-    let is_gb_tegra = (matches!(profile.family, ArchFamily::Blackwell1)
-        && profile.boot42_impl == 0xb)
-        || (matches!(profile.family, ArchFamily::Blackwell2)
-            && matches!(profile.boot42_impl, 0xb | 0xc));
-
     match profile.family {
         ArchFamily::Turing => GspFamilyWprParams {
             heap_min_mb: 64,
@@ -322,100 +316,6 @@ pub const fn wpr_params_for_profile(
             needs_ad102_scrubber: false,
             uses_legacy_hs_falcon: true,
             has_tu102_debug_fuse: true,
-        },
-        ArchFamily::Ampere if is_ga100 => GspFamilyWprParams {
-            heap_min_mb: 64,
-            heap_max_mb: 256,
-            heap_extra_bytes: 0,
-            // `_nv041327rm` (slot +0x878): GA100 has no VBIOS FRTS region.
-            frts_size: 0,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            // `_nv041355rm` (slot +0x880): GA100 WPR2 is uncapped.
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: true,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Ampere => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: Some(0x1000_0000),
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Ada => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x10_0000,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: Some(0x1000_0000),
-            // `_nv041258rm` (`kgspExecuteScrubberIfNeeded_AD102`, slot +0x8b0).
-            needs_ad102_scrubber: true,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Hopper | ArchFamily::Blackwell1 => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0,
-            non_wpr_heap_size: if is_gb_tegra { 0 } else { 0x20_0000 },
-            pmu_reserved_size: if is_gb_tegra { 0 } else { 0x40_0000 },
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        // GB202..GB207 (open-gpu-kernel-modules 580.178.04): the bare-metal heap is the 22 MiB LibOS3 carveout plus
-        // the 14 MiB Hopper+ base (`fwHeapParamBaseSize`), `kgspGetFrtsSize_TU102` gives 1 MiB, and
-        // `kpmuReservedMemorySizeGet` reserves the self-init PMU's FRTS-side buffers.
-        ArchFamily::Blackwell2 if !is_gb_tegra => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: 0x240_0000,
-            frts_size: 0x10_0000,
-            non_wpr_heap_size: 0x23_0000,
-            pmu_reserved_size: GB20X_PMU_RESERVED,
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Blackwell2 | ArchFamily::Rubin => GspFamilyWprParams {
-            heap_min_mb: if vgpu_host { 581 } else { 88 },
-            heap_max_mb: if vgpu_host { 1093 } else { 280 },
-            heap_extra_bytes: if vgpu_host { 0x240_0000 } else { 0x160_0000 },
-            frts_size: 0,
-            non_wpr_heap_size: if is_gb_tegra { 0 } else { 0x23_0000 },
-            pmu_reserved_size: if is_gb_tegra { 0 } else { 0x40_0000 },
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
-        },
-        ArchFamily::Kepler
-        | ArchFamily::Maxwell1
-        | ArchFamily::Maxwell2
-        | ArchFamily::Pascal
-        | ArchFamily::Volta => GspFamilyWprParams {
-            heap_min_mb: 64,
-            heap_max_mb: 256,
-            heap_extra_bytes: 0,
-            frts_size: 0,
-            non_wpr_heap_size: 0,
-            pmu_reserved_size: 0,
-            wpr2_size_cap: None,
-            needs_ad102_scrubber: false,
-            uses_legacy_hs_falcon: false,
-            has_tu102_debug_fuse: false,
         },
     }
 }
@@ -432,50 +332,12 @@ pub const fn gsp_classes_for_profile(
     profile: &super::chip_arch::ChipProfile,
 ) -> Option<GspArchClasses> {
     use super::chip_arch::ArchFamily;
-    let is_ga100 = matches!(profile.family, ArchFamily::Ampere) && profile.boot42_impl == 0x0;
     match profile.family {
         ArchFamily::Turing => Some(GspArchClasses {
             gpfifo: 0xc46f,
             compute: 0xc5c0,
             copy_engine: 0xc5b5,
         }),
-        ArchFamily::Ampere if is_ga100 => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc6c0,
-            copy_engine: 0xc6b5,
-        }),
-        ArchFamily::Ampere => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc7c0,
-            copy_engine: 0xc7b5,
-        }),
-        ArchFamily::Ada => Some(GspArchClasses {
-            gpfifo: 0xc56f,
-            compute: 0xc9c0,
-            copy_engine: 0xc7b5,
-        }),
-        ArchFamily::Hopper => Some(GspArchClasses {
-            gpfifo: 0xc86f,
-            compute: 0xcbc0,
-            copy_engine: 0xc8b5,
-        }),
-        ArchFamily::Blackwell1 => Some(GspArchClasses {
-            gpfifo: 0xc96f,
-            compute: 0xcdc0,
-            copy_engine: 0xc9b5,
-        }),
-        ArchFamily::Blackwell2 => Some(GspArchClasses {
-            // Discrete Blackwell GB202..GB207 (`_nv030498rm`, matching `chip_arch::arch_classes`).
-            gpfifo: 0xca6f,
-            compute: 0xcec0,
-            copy_engine: 0xcab5,
-        }),
-        ArchFamily::Rubin => Some(GspArchClasses {
-            gpfifo: 0xcb6f,
-            compute: 0xcfc0,
-            copy_engine: 0xcbb5,
-        }),
-        _ => None,
     }
 }
 
@@ -1004,145 +866,6 @@ mod tests {
     }
 
     #[test]
-    fn multi_gen_wpr_params_classes_scrubber_and_gh100_reset_match_580_rea() {
-        use crate::gpu::chip_arch::BootId;
-        let tu102 = BootId::from_pmc_boot(0x1620_00a1, 0x1620_0000)
-            .profile()
-            .unwrap();
-        let ga100 = BootId::from_pmc_boot(0x1700_00a1, 0x1700_0000)
-            .profile()
-            .unwrap();
-        let ga102 = BootId::from_pmc_boot(0x1720_00a1, 0x1720_0000)
-            .profile()
-            .unwrap();
-        let ad102 = BootId::from_pmc_boot(0x1920_00a1, 0x1920_0000)
-            .profile()
-            .unwrap();
-        let gh100 = BootId::from_pmc_boot(0x1800_00a1, 0x1800_0000)
-            .profile()
-            .unwrap();
-        let gb100 = BootId::from_pmc_boot(0x1a00_00a1, 0x1a00_0000)
-            .profile()
-            .unwrap();
-        let gb202 = BootId::from_pmc_boot(0x1b20_00a1, 0x1b20_0000)
-            .profile()
-            .unwrap();
-
-        let p_tu = wpr_params_for_profile(&tu102, false);
-        assert_eq!(
-            (p_tu.heap_min_mb, p_tu.heap_max_mb, p_tu.heap_extra_bytes),
-            (64, 256, 0)
-        );
-        assert!(p_tu.uses_legacy_hs_falcon && p_tu.has_tu102_debug_fuse);
-
-        let p_ga100 = wpr_params_for_profile(&ga100, false);
-        assert_eq!(p_ga100.frts_size, 0);
-        assert_eq!(p_ga100.wpr2_size_cap, None);
-        assert!(p_ga100.uses_legacy_hs_falcon);
-
-        let p_ga102 = wpr_params_for_profile(&ga102, false);
-        assert_eq!(
-            (
-                p_ga102.heap_min_mb,
-                p_ga102.heap_max_mb,
-                p_ga102.heap_extra_bytes
-            ),
-            (88, 280, 0x160_0000)
-        );
-        assert_eq!(p_ga102.frts_size, 0x10_0000);
-        assert_eq!(p_ga102.wpr2_size_cap, Some(0x1000_0000));
-
-        let p_ad = wpr_params_for_profile(&ad102, false);
-        assert!(p_ad.needs_ad102_scrubber);
-
-        assert_eq!(
-            wpr_params_for_profile(&gh100, false).non_wpr_heap_size,
-            0x20_0000
-        );
-        assert_eq!(
-            wpr_params_for_profile(&gb100, false).non_wpr_heap_size,
-            0x20_0000
-        );
-        assert_eq!(
-            wpr_params_for_profile(&gb202, false).non_wpr_heap_size,
-            0x23_0000
-        );
-        let p_gb202 = wpr_params_for_profile(&gb202, false);
-        assert_eq!(p_gb202.frts_size, 0x10_0000);
-        assert_eq!(p_gb202.pmu_reserved_size, 0x192_0000);
-        // RTX 5070 (12 GiB): 22 + 14 + align(12 * 96 KiB, 1 MiB) + 96 MiB
-        assert_eq!(
-            calculate_wpr_heap_size(
-                12 << 30,
-                0,
-                p_gb202.heap_min_mb,
-                p_gb202.heap_max_mb,
-                p_gb202.heap_max_mb,
-                p_gb202.heap_extra_bytes,
-                0
-            ),
-            134 << 20
-        );
-
-        assert_eq!(gsp_classes_for_profile(&tu102).unwrap().compute, 0xc5c0);
-        assert_eq!(gsp_classes_for_profile(&ga100).unwrap().compute, 0xc6c0);
-        assert_eq!(gsp_classes_for_profile(&ga102).unwrap().compute, 0xc7c0);
-        assert_eq!(gsp_classes_for_profile(&ad102).unwrap().compute, 0xc9c0);
-        assert_eq!(gsp_classes_for_profile(&gh100).unwrap().compute, 0xcbc0);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().compute, 0xcec0);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().gpfifo, 0xca6f);
-        assert_eq!(gsp_classes_for_profile(&gb202).unwrap().copy_engine, 0xcab5);
-
-        struct GhMock {
-            engine: u32,
-            scrub: u32,
-            fuse: u32,
-            mbox0: u32,
-        }
-        impl crate::gpu::registers::RegisterIo for GhMock {
-            fn read32(&mut self, offset: u32) -> Result<u32, nv_rs_abi::NvStatus> {
-                Ok(match offset {
-                    riscv_reg::NV_PGSP_FALCON_HWCFG2 => riscv_reg::FALCON_HWCFG2_RESET_READY,
-                    riscv_reg::NV_PGSP_FALCON_ENGINE => self.engine,
-                    riscv_reg::NV_PGSP_FALCON_DMACTL => 0,
-                    0x0011_80fc => self.scrub,
-                    0x0002_174c => self.fuse,
-                    riscv_reg::NV_PGSP_FALCON_MAILBOX0 => self.mbox0,
-                    _ => 0,
-                })
-            }
-            fn write32(&mut self, offset: u32, value: u32) -> Result<(), nv_rs_abi::NvStatus> {
-                if offset == riscv_reg::NV_PGSP_FALCON_ENGINE {
-                    // Assert (bit 0 = 1) -> RESET_STATUS[10:8] = 0; deassert (0) -> 2.
-                    self.engine = if (value & 1) != 0 {
-                        value & !(7 << 8)
-                    } else {
-                        (value & !(7 << 8)) | (2 << 8)
-                    };
-                } else if offset == riscv_reg::NV_PGSP_FALCON_MAILBOX0 {
-                    self.mbox0 = value;
-                }
-                Ok(())
-            }
-        }
-        let mut gh = GhMock {
-            engine: 2 << 8,
-            scrub: 0x5fff_ffff,
-            fuse: 0,
-            mbox0: GSP_CC_HANDSHAKE_READY,
-        };
-        assert_eq!(reset_gsp_falcon_gh100(&mut gh), Ok(()));
-        assert_eq!(ad102_scrubber_needed(&mut gh), Ok(true));
-        gh.scrub = 0x6000_0000;
-        assert_eq!(ad102_scrubber_needed(&mut gh), Ok(false));
-        assert_eq!(tu102_is_debug_mode(&mut gh), Ok(true));
-        gh.fuse = 1;
-        assert_eq!(tu102_is_debug_mode(&mut gh), Ok(false));
-        assert_eq!(complete_cc_boot_handshake(&mut gh, 4), Ok(()));
-        assert_eq!(gh.mbox0, GSP_CC_HANDSHAKE_ACK);
-    }
-
-    #[test]
     fn libos_log_ring_decode_and_format_match_nv042398_and_nv042399() {
         // 8-qword ring (put + 7 data slots = 64 bytes).
         let mut buf = [0u8; 64];
@@ -1236,15 +959,6 @@ impl GspFirmwareChipFamily {
         match (family, boot.implementation) {
             (ArchFamily::Turing, 7 | 8) => Self::Tu11x,
             (ArchFamily::Turing, _) => Self::Tu10x,
-            (ArchFamily::Ampere, 0) => Self::Ga100,
-            (ArchFamily::Ampere, _) => Self::Ga10x,
-            (ArchFamily::Ada, _) => Self::Ad10x,
-            (ArchFamily::Hopper, _) => Self::Gh100,
-            (ArchFamily::Blackwell1, 0xb) => Self::Gb10y,
-            (ArchFamily::Blackwell1, _) => Self::Gb10x,
-            (ArchFamily::Blackwell2, 0xb | 0xc) => Self::Gb20y,
-            (ArchFamily::Blackwell2 | ArchFamily::Rubin, _) => Self::Gb20x,
-            _ => Self::Null,
         }
     }
 
@@ -1857,116 +1571,5 @@ impl GspSrMeta {
         out[16..24].copy_from_slice(&self.sysmem_addr_of_suspend_resume_data.to_le_bytes());
         out[24..32].copy_from_slice(&self.size_of_suspend_resume_data.to_le_bytes());
         Some(32)
-    }
-}
-
-#[cfg(test)]
-mod ada_class_tests {
-    use super::*;
-    use crate::gpu::chip_arch::{profile_for, ArchFamily};
-
-    #[test]
-    fn ada_gsp_classes_match_chip_arch_ampere_dma_copy_b() {
-        let ad102 = profile_for(0x19, 0x2).expect("AD102 profile");
-        assert_eq!(ad102.family, ArchFamily::Ada);
-        let cls = gsp_classes_for_profile(&ad102).expect("Ada GSP classes");
-        assert_eq!(cls.gpfifo, 0xc56f);
-        assert_eq!(cls.compute, 0xc9c0);
-        assert_eq!(cls.copy_engine, 0xc7b5);
-    }
-    #[test]
-    fn turing_tuples_select_tu10x_or_tu11x_assets_and_booters() {
-        use crate::gpu::chip_arch::{profile_for, BootId};
-        use crate::gpu::gsp_image::{signature_section_name, GspFwRelease};
-        use crate::gpu::gsp_ucode::{
-            booters_for, BOOTER_LOAD_TU102, BOOTER_LOAD_TU116, BOOTER_UNLOAD_TU102,
-            BOOTER_UNLOAD_TU116,
-        };
-        let boot = |implementation: u32| BootId::decode(0, ((0x16 << 4) | implementation) << 20);
-        // TU102 (2), TU104 (4), TU106 (6): Tu10x gsp_tu10x.bin + tu10x signature + TU102 booters.
-        for implementation in [2u32, 4, 6] {
-            assert_eq!(
-                GspFirmwareChipFamily::from_boot_id(&boot(implementation)),
-                GspFirmwareChipFamily::Tu10x,
-                "TU10x implementation {implementation}"
-            );
-            let profile = profile_for(0x16, implementation).expect("Turing profile");
-            assert_eq!(profile.gsp_firmware, Some("gsp_tu10x.bin"));
-            assert_eq!(
-                signature_section_name(&profile, false),
-                Some(".fwsignature_tu10x")
-            );
-            let (load, unload) =
-                booters_for(GspFirmwareChipFamily::Tu10x, GspFwRelease::V580_178_04)
-                    .expect("Tu10x booters");
-            assert_eq!(load, BOOTER_LOAD_TU102);
-            assert_eq!(unload, BOOTER_UNLOAD_TU102);
-            assert!(booters_for(GspFirmwareChipFamily::Tu10x, GspFwRelease::V580_196_07).is_some());
-        }
-        // TU117 (7) and TU116 (8): Tu11x container (gsp_tu10x.bin) + tu11x signature + TU116 booters.
-        for implementation in [7u32, 8] {
-            assert_eq!(
-                GspFirmwareChipFamily::from_boot_id(&boot(implementation)),
-                GspFirmwareChipFamily::Tu11x,
-                "TU11x implementation {implementation}"
-            );
-            let profile = profile_for(0x16, implementation).expect("Turing profile");
-            assert_eq!(profile.gsp_firmware, Some("gsp_tu10x.bin"));
-            assert_eq!(
-                signature_section_name(&profile, false),
-                Some(".fwsignature_tu11x")
-            );
-        }
-        let (load, unload) = booters_for(GspFirmwareChipFamily::Tu11x, GspFwRelease::V580_178_04)
-            .expect("Tu11x booters");
-        assert_eq!(load, BOOTER_LOAD_TU116);
-        assert_eq!(unload, BOOTER_UNLOAD_TU116);
-    }
-
-    /// Every GSP architecture decodes to a non-Null family with a boot mode and
-    /// a firmware path for the base release; pre-GSP architectures stay Null.
-    #[test]
-    fn gsp_family_from_boot_id_covers_every_gsp_architecture() {
-        use crate::gpu::chip_arch::BootId;
-        use crate::gpu::gsp_image::{firmware_filename_for_release, GspFwRelease};
-        let boot = |arch: u32, implementation: u32| {
-            BootId::decode(0, ((arch << 4) | implementation) << 20)
-        };
-        // PMC_BOOT_42 architecture numbers and the implementations that select
-        // each family in GspFirmwareChipFamily::from_boot_id.
-        let cases: &[(u32, &[u32])] = &[
-            (0x16, &[0, 7, 8]), // Turing: Tu10x, Tu11x
-            (0x17, &[0, 1]),    // Ampere: Ga100, Ga10x
-            (0x19, &[0]),       // Ada: Ad10x
-            (0x18, &[0]),       // Hopper: Gh100
-            (0x1a, &[0, 0xb]),  // Blackwell1: Gb10x, Gb10y
-            (0x1b, &[0, 0xb]),  // Blackwell2: Gb20x, Gb20y
-            (0x1c, &[0]),       // Rubin: Gb20x
-        ];
-        for &(arch, implementations) in cases {
-            for &implementation in implementations {
-                let family = GspFirmwareChipFamily::from_boot_id(&boot(arch, implementation));
-                assert!(
-                    !matches!(family, GspFirmwareChipFamily::Null),
-                    "arch {arch:#x} implementation {implementation:#x}"
-                );
-                assert!(family.boot_mode().is_some(), "{family:?}");
-                let path = firmware_filename_for_release(family, GspFwRelease::V580_178_04)
-                    .unwrap_or_else(|| panic!("{family:?} has no base firmware path"));
-                assert!(
-                    path.contains(family.gsp_firmware_name()),
-                    "{path} {family:?}"
-                );
-            }
-        }
-        for arch in [0x11u32, 0x12, 0x13, 0x14, 0x15] {
-            assert!(
-                matches!(
-                    GspFirmwareChipFamily::from_boot_id(&boot(arch, 0)),
-                    GspFirmwareChipFamily::Null
-                ),
-                "pre-GSP arch {arch:#x}"
-            );
-        }
     }
 }

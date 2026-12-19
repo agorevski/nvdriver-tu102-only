@@ -27,11 +27,11 @@
       328
     ],
     [
-      "nv_rs_codegen_audit::ga10x_kchan::channel",
+      "<nv_rs_codegen_audit::vram::VramOwner>::discover",
       312
     ],
     [
-      "<nv_rs_codegen_audit::vram::VramOwner>::discover",
+      "nv_rs_codegen_audit::ga10x_kchan::channel",
       312
     ],
     [
@@ -43,6 +43,10 @@
       296
     ],
     [
+      "<nv_rs_codegen_audit::device_software::Stored>::construct",
+      280
+    ],
+    [
       "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
       280
     ],
@@ -51,8 +55,8 @@
       280
     ],
     [
-      "<nv_rs_codegen_audit::device_software::Stored>::construct",
-      280
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
+      264
     ],
     [
       "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
@@ -63,15 +67,7 @@
       264
     ],
     [
-      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
-      264
-    ],
-    [
       "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
-      232
-    ],
-    [
-      "<nv_rs_codegen_audit::device_software::Stored>::construct::{closure#0}::{closure#1}",
       232
     ],
     [
@@ -79,19 +75,23 @@
       216
     ],
     [
-      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
-      216
+      "<nv_rs_codegen_audit::shared_bar2::Reference<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>> as nv_rs_codegen_audit::fifo_methods::Bar2Mapper>::insert_system_coherent",
+      200
     ],
     [
       "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::close_after_quiescence",
       200
     ],
     [
-      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::allocate_node",
+      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
       200
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_mem::Ga10xMem>::vas_server_pdes",
+      184
     ]
   ],
-  "object_sha256": "b781e64c81baab0fc6e5006b31f25c24620fe374f06f139ef0f0bc384b9b64e1",
+  "object_sha256": "f55723bffe29529666337e1a3d59f9ef335f9405359d8004140a30b6af6c27be",
   "undefined_symbols": [
     "                 U NV_RS_AUDIT_CONSTANTS",
     "                 U NV_RS_AUDIT_NATIVE_POPULATE",
@@ -215,7 +215,6 @@
     "                 U nv_rs_pci_bdf",
     "                 U nv_rs_pci_bus_master",
     "                 U nv_rs_pci_bus_master_disable_for_gen",
-    "                 U nv_rs_pci_context_wc_flush",
     "                 U nv_rs_pci_drain_removed_dma",
     "                 U nv_rs_pci_dsn",
     "                 U nv_rs_pci_fifo_irq_lock",
@@ -299,7 +298,6 @@
     "                 U nv_rs_rmapi_os_kernel_video_phys",
     "                 U nv_rs_rmapi_os_kernel_write",
     "                 U nv_rs_rmapi_os_map_doorbell",
-    "                 U nv_rs_rmapi_os_map_pascal_userd",
     "                 U nv_rs_rmapi_os_map_register",
     "                 U nv_rs_rmapi_os_map_video",
     "                 U nv_rs_rmapi_os_map_video_dyn",
@@ -321,7 +319,6 @@
     "                 U nv_rs_rmapi_os_revoke_bar1_cookie",
     "                 U nv_rs_rmapi_os_sleep_us",
     "                 U nv_rs_rmapi_os_unlock_user_pages",
-    "                 U nv_rs_rmapi_os_unmap_pascal_userd",
     "                 U nv_rs_rmapi_os_user_map",
     "                 U nv_rs_rmapi_pgraph_rc_release_slots",
     "                 U nv_rs_rmapi_pgraph_rc_request_poll",
@@ -334,7 +331,6 @@
     "                 U nv_rs_rmapi_set_power_cap_mw",
     "                 U nv_rs_rmapi_set_tensor_fp32_rate",
     "                 U nv_rs_rmapi_tgid_alive",
-    "                 U nv_rs_rmapi_userd_block_available",
     "                 U nv_rs_runtime_engines",
     "                 U nv_rs_runtime_gr_reset_in_flight",
     "                 U nv_rs_runtime_park",

@@ -551,16 +551,7 @@ pub const fn signature_section_name(
     match (profile.family, profile.boot42_impl, confidential_compute) {
         (ArchFamily::Turing, 7 | 8, false) => Some(".fwsignature_tu11x"),
         (ArchFamily::Turing, _, false) => Some(".fwsignature_tu10x"),
-        (ArchFamily::Ampere, 0, false) => Some(".fwsignature_ga100"),
-        (ArchFamily::Ampere, _, false) => Some(".fwsignature_ga10x"),
-        (ArchFamily::Ada, _, false) => Some(".fwsignature_ad10x"),
-        (ArchFamily::Hopper, _, false) => Some(".fwsignature_gh100"),
-        (ArchFamily::Hopper, _, true) => Some(".fwsignature_cc_gh100"),
-        (ArchFamily::Blackwell1, _, false) => Some(".fwsignature_gb10x"),
-        (ArchFamily::Blackwell1, _, true) => Some(".fwsignature_cc_gb10x"),
-        (ArchFamily::Blackwell2 | ArchFamily::Rubin, _, false) => Some(".fwsignature_gb20x"),
-        (ArchFamily::Blackwell2 | ArchFamily::Rubin, _, true) => Some(".fwsignature_cc_gb20x"),
-        _ => None,
+        (ArchFamily::Turing, _, true) => None,
     }
 }
 
@@ -768,25 +759,6 @@ mod tests {
         assert_eq!(
             GspFirmware::parse(&bad).unwrap_err(),
             Error::MissingShstrtab
-        );
-    }
-
-    #[test]
-    fn every_gsp_capable_chip_has_a_signature_section_name() {
-        for chip in &hardware::CHIPS {
-            if chip.architecture == 0 || chip.soc != 0 {
-                continue;
-            }
-            let prof = profile_for(chip.architecture, chip.implementation).unwrap();
-            assert_eq!(
-                signature_section_name(&prof, false).is_some(),
-                prof.gsp_supported
-            );
-        }
-        let gh100 = profile_for(0x18, 0x0).unwrap();
-        assert_eq!(
-            signature_section_name(&gh100, true),
-            Some(".fwsignature_cc_gh100")
         );
     }
 

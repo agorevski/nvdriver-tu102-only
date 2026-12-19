@@ -1,12 +1,9 @@
-//! Physical Display / KMS / DRM (`NVDisplay` + Maxwell/Pascal EVO + `0x402c` I2C/EDID + vblank IRQ).
+//! Physical Display / KMS / DRM (`NVDisplay` + `0x402c` I2C/EDID + vblank IRQ).
 //!
 //! Provides hardware EDID 1.4 parsing over `NV40_I2C` (`0x402c`) DDC address `0x50`,
 //! `NVDisplay` and Maxwell/Pascal EVO (`v02_01`–`v02_08`) head vblank interrupt
 //! arming/acknowledgment, hardware LOADV counters, and display channel flip commit
 //! helpers for physical monitor output on Maxwell–Blackwell.
-
-#[path = "evo_planes.rs"]
-pub mod evo_planes;
 
 use crate::gpu::bar0_poll::is_pri_fault_word;
 use crate::gpu::registers::RegisterIo;

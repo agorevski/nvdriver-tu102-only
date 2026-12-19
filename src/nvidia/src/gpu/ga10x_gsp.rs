@@ -1019,25 +1019,8 @@ pub enum SysmembarFlush {
 
 impl SysmembarFlush {
     /// Selects the stock 580.178.04 `kbusSendSysmembarSingle` transport for `boot`.
-    pub const fn for_boot(boot: crate::gpu::chip_arch::BootId) -> Self {
-        use crate::gpu::chip_arch::ArchFamily;
-        match (boot.arch_family(), boot.implementation) {
-            // GH100 (0x18:0), GB100 (0x1a:0), GB102 (0x1a:2): kbusSendSysmembarSingle_KERNEL.
-            (Some(ArchFamily::Hopper), 0x0) | (Some(ArchFamily::Blackwell1), 0x0 | 0x2) => {
-                Self::GspControl
-            }
-            // GB10B/GB10C/GB110/GB112, GB20x/GB20B/GB20C, Rubin: direct XAL UFLUSH 0x10f800/0x10f804.
-            (
-                Some(
-                    ArchFamily::Hopper
-                    | ArchFamily::Blackwell1
-                    | ArchFamily::Blackwell2
-                    | ArchFamily::Rubin,
-                ),
-                _,
-            ) => Self::XalUflush,
-            _ => Self::LegacyUflush,
-        }
+    pub const fn for_boot(_boot: crate::gpu::chip_arch::BootId) -> Self {
+        Self::LegacyUflush
     }
 }
 
@@ -1116,9 +1099,7 @@ impl Bar1Invalidate {
         use crate::gpu::chip_arch::ArchFamily;
         match chip.arch_family() {
             Some(ArchFamily::Turing) => Self::Turing,
-            // GA100 (implementation 0) keeps the generic invalidate. GA10x does not.
-            Some(ArchFamily::Ampere) if chip.implementation != 0 => Self::Ampere,
-            _ => Self::AllPdbs,
+            None => Self::AllPdbs,
         }
     }
 
@@ -3409,12 +3390,6 @@ pub const fn pci_config_mirror_for_family(
 /// folds Rubin (arch `0x1c`) into `Gb20x`, but 580.178.04 has no Rubin, so the GB20x evidence
 /// does not cover it and Rubin keeps `(0, 0)`.
 pub const fn pci_config_mirror_for_boot(boot: &crate::gpu::chip_arch::BootId) -> (u32, u32) {
-    if matches!(
-        boot.arch_family(),
-        Some(crate::gpu::chip_arch::ArchFamily::Rubin)
-    ) {
-        return (0, 0);
-    }
     pci_config_mirror_for_family(crate::gpu::gsp_boot::GspFirmwareChipFamily::from_boot_id(
         boot,
     ))
@@ -4283,55 +4258,6 @@ mod tests {
     }
 
     #[test]
-    fn sysmembar_flush_selection_matches_stock_580_per_chip() {
-        use crate::gpu::chip_arch::BootId;
-        let id = |arch: u32, imp: u32| BootId::decode(0, (arch << 24) | (imp << 20));
-        // Turing, Ampere, Ada -> LegacyUflush (0x70000)
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x16, 0x2)),
-            SysmembarFlush::LegacyUflush
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x17, 0x0)),
-            SysmembarFlush::LegacyUflush
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x19, 0x2)),
-            SysmembarFlush::LegacyUflush
-        );
-        // GH100, GB100, GB102 -> GspControl (0x2080_0a70)
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x18, 0x0)),
-            SysmembarFlush::GspControl
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1a, 0x0)),
-            SysmembarFlush::GspControl
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1a, 0x2)),
-            SysmembarFlush::GspControl
-        );
-        // GB10B, GB110, GB112, GB20x, GB20B -> XalUflush (0x10f800/0x10f804)
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1a, 0xb)),
-            SysmembarFlush::XalUflush
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1a, 0x6)),
-            SysmembarFlush::XalUflush
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1b, 0x2)),
-            SysmembarFlush::XalUflush
-        );
-        assert_eq!(
-            SysmembarFlush::for_boot(id(0x1b, 0xb)),
-            SysmembarFlush::XalUflush
-        );
-    }
-
-    #[test]
     fn ga100_uses_the_turing_falcon_path() {
         use GspFirmwareChipFamily::*;
         for (f, tu) in [
@@ -5030,24 +4956,6 @@ mod tests {
         let (img2, c2, d2, m2) = parse_riscv_bootloader(&raw).unwrap();
         assert_eq!(img2, &raw);
         assert_eq!((c2, d2, m2), (0, 0, 0));
-    }
-
-    #[test]
-    fn pci_config_mirror_for_boot_keeps_rubin_at_zero() {
-        use crate::gpu::chip_arch::BootId;
-        // GB206 as read on silicon: PMC_BOOT_0 0x1b6000a1, PMC_BOOT_42 0x1b6a1000 (arch 0x1b, impl 6).
-        let gb206 = BootId::from_pmc_boot(0x1b60_00a1, 0x1b6a_1000);
-        assert_eq!(pci_config_mirror_for_boot(&gb206), (0x09_2000, 0x1000));
-        // Rubin (arch 0x1c) folds into GspFirmwareChipFamily::Gb20x, but 580.178.04 has no Rubin.
-        let rubin = BootId::from_pmc_boot(0, 0x1c0a_1000);
-        assert_eq!(pci_config_mirror_for_boot(&rubin), (0, 0));
-        // Gb10x (arch 0x1a impl 0/2/3/4): __nvoc_init_halspec_ChipHal gives 0x3d/0x3e (group 1 bits
-        // 29..30, 0x60000000) and 0x41/0x42 (group 2 bits 1..2, 0x6); both masks bind
-        // kbifGetPciConfigSpacePriMirror_48d5a7 (0x52), so stock leaves +0x50/+0x54 zero.
-        for boot42 in [0x1a00_0000, 0x1a20_0000, 0x1a30_0000, 0x1a40_0000] {
-            let gb10x = BootId::from_pmc_boot(0, boot42);
-            assert_eq!(pci_config_mirror_for_boot(&gb10x), (0, 0), "{boot42:#x}");
-        }
     }
 
     #[test]
@@ -6041,54 +5949,6 @@ mod tests {
     }
 
     #[test]
-    fn plan_internal_vram_split_ga100_40g_rebar() {
-        const MIB: u64 = 1 << 20;
-        const GIB: u64 = 1 << 30;
-
-        // GA100 40 GB guest log (#1172): heap [0xa10_0000, 0x9_f19b_ffff], 64 GiB ReBAR, display fused off.
-        // Measured peak on 40 GB GA100: 30.75 MiB (1 ctx), 41.3 MiB (8 ctx), 89.6 MiB (32 concurrent inits);
-        // stock 580.178.04 total_mem is 42,404,806,656 B.
-        let heap_base = 0xa10_0000u64;
-        let heap_limit = 0x9_f19b_ffffu64;
-        let (bar1_usable, bar1_pt_bytes) =
-            bar1_usable_and_pt_bytes(64 * GIB, 40 * GIB, false).unwrap();
-        assert_eq!(bar1_pt_bytes, 328 << 10);
-
-        let plan = plan_internal_vram_split(InternalVramSpec {
-            heap_base,
-            heap_limit,
-            bar1_usable,
-            vram_limit_mb: 0,
-            gr_global_bytes: 25 * MIB,
-            gr_global_max_align: 2 * MIB,
-            gr_ctx_bytes: 2 * MIB,
-            bar1_pt_bytes,
-            has_display: false,
-        })
-        .expect("GA100 40 GB plan");
-
-        // fixed = 25 MiB + 328 KiB + 64 KiB = 25.383 MiB;
-        // headroom = 40 * 2 MiB + 40,569.4375 / 512 MiB = 159.237 MiB;
-        // sum = 184.620 MiB -> align_up(2 MiB) = 186 MiB (~80 live contexts, matching #1172's
-        // target while still reclaiming +6 MiB over #1172's 192 MiB heuristic and +326 MiB over 512 MiB).
-        assert_eq!(plan.internal_bytes, 186 * MIB);
-        assert_eq!(plan.int_top, 0x9_f180_0000);
-        assert_eq!(plan.int_floor, plan.int_top - 186 * MIB);
-        assert_eq!(plan.client_base, heap_base);
-        assert_eq!(plan.client_last, plan.int_floor - 1);
-        assert!(plan.pt_wc_eligible(bar1_usable));
-        let client_extent = plan.client_last - plan.client_base + 1;
-        assert_eq!(client_extent, 42_342_547_456);
-        assert!(client_extent > 42_336_256_000);
-
-        // Preserve #1172's GA100 detection in ga10x.rs for ce_pce_lce_update / ce_class_db.
-        let gpu = include_str!("../../kernel/ga10x.rs");
-        assert!(gpu.contains(
-            "p.family == nv_rs_core::gpu::chip_arch::ArchFamily::Ampere && p.boot42_impl == 0"
-        ));
-    }
-
-    #[test]
     fn plan_internal_vram_split_80g_datacenter() {
         const MIB: u64 = 1 << 20;
         const GIB: u64 = 1 << 30;
@@ -6678,91 +6538,6 @@ mod tests {
         assert!(fallback.int_floor > 0);
         assert_eq!(fallback.client_base, 0);
         assert_eq!(fallback.int_top, 8 * GIB);
-    }
-
-    #[test]
-    fn ga107m_rtx3050_mobile_4gib_headless_wpr2_and_sysinfo() {
-        use crate::gpu::chip_arch::BootId;
-        use crate::gpu::gsp_boot::GspFirmwareChipFamily;
-        use crate::gpu::gsp_ucode;
-
-        let id = BootId::from_pmc_boot(0xb770_00a1, 0x1770_00a1);
-        let family = GspFirmwareChipFamily::from_boot_id(&id);
-        assert_eq!(family, GspFirmwareChipFamily::Ga10x);
-        assert!(gsp_ucode::bootloader_for(family).is_some());
-        let profile = id.profile().expect("GA107 profile");
-        assert_eq!(profile.boot42_arch, 0x17);
-        assert_eq!(profile.boot42_impl, 0x7);
-        assert_eq!(profile.compute_class, 0xc7c0);
-        assert_eq!(profile.three_d_class, 0xc797);
-        assert_eq!(profile.channel_class, 0xc56f);
-        assert_eq!(profile.copy_engine_class, 0xc7b5);
-        assert_eq!(profile.usermode_class, Some(0xc461));
-        assert_eq!(profile.gsp_firmware, Some("gsp_ga10x.bin"));
-        assert_eq!(
-            GspFirmwareChipFamily::from_boot_id(&BootId::from_pmc_boot(0x1770_00a1, 0x1770_0000)),
-            GspFirmwareChipFamily::Ga10x
-        );
-
-        // Headless Optimus GA107M (4 GiB VRAM, VGA workspace register = 0):
-        // VGA workspace defaults to top 1 MiB, FRTS reserves 1 MiB below it.
-        let mut l = fb_layout_for_family(4096, 0, true).unwrap();
-        assert_eq!(l.fb_size, 4096u64 << 20);
-        assert_eq!(l.vga_addr, (4096u64 << 20) - 0x10_0000);
-        assert_eq!(l.vga_size, 0x10_0000);
-        assert_eq!(l.frts_size, 0x10_0000);
-        assert_eq!(l.frts_addr, l.vga_addr - 0x10_0000);
-
-        let boot_len = gsp_ucode::bootloader_for(family).unwrap().image.len() as u64;
-        l.place_wpr2(boot_len, 74_985_472, false).unwrap();
-        assert!(l.nonwpr_addr < l.wpr2_addr);
-        assert!(l.wpr2_addr < l.heap_addr);
-        assert!(l.heap_addr + l.heap_size <= l.elf_addr);
-        assert!(l.elf_addr + l.elf_size <= l.boot_addr);
-        assert!(l.boot_addr + l.boot_size <= l.frts_addr);
-        assert_eq!(l.wpr2_addr + l.wpr2_size, l.frts_addr + l.frts_size);
-        // Must leave > 3.5 GiB client VRAM below non-WPR heap on a 4 GiB card.
-        assert!(l.nonwpr_addr > (3500u64 << 20));
-
-        // 4092 MiB usable FB variant (NV_USABLE_FB_SIZE_IN_MB trimmed by 4 MiB).
-        let mut l_trim = fb_layout_for_family(4092, 0, true).unwrap();
-        l_trim.place_wpr2(boot_len, 74_985_472, false).unwrap();
-        assert_eq!(l_trim.fb_size, 4092u64 << 20);
-        assert!(l_trim.nonwpr_addr > (3500u64 << 20));
-
-        // RTX 3050 Mobile (10de:25a2, Dell 1028:0b19, 32-bit BAR0, 4 GiB BAR1, FLR+, I/O BAR).
-        let mut buf = vec![0u8; SYSTEM_INFO_BYTES];
-        let s = SystemInfo {
-            bar0: 0x7100_0000,
-            bar1: 0x60_0000_0000,
-            bar3: 0x61_0000_0000,
-            io: 0x3000,
-            bdf: 0x0100,
-            pci_config_mirror_base: 0x08_8000,
-            pci_config_mirror_size: 0x1000,
-            vendor: 0x10de,
-            device: 0x25a2,
-            subsystem_vendor: 0x1028,
-            subsystem_device: 0x0b19,
-            revision: 0xa1,
-            behind_bridge: true,
-            flr_supported: true,
-            bar0_64b: false,
-            is_passthru: false,
-            link_cap: 0x0043_f104,
-            host_page_size: 4096,
-            ..SystemInfo::default()
-        };
-        write_system_info(&mut buf, &s).unwrap();
-        assert_eq!(rd64(&buf, 0x00).unwrap(), 0x7100_0000);
-        assert_eq!(rd64(&buf, 0x08).unwrap(), 0x60_0000_0000);
-        assert_eq!(rd64(&buf, 0x18).unwrap(), 0x3000);
-        assert_eq!(rd16(&buf, 0x58).unwrap(), 0x10de);
-        assert_eq!(rd16(&buf, 0x5a).unwrap(), 0x25a2);
-        assert_eq!(rd16(&buf, 0x5c).unwrap(), 0x1028);
-        assert_eq!(rd16(&buf, 0x5e).unwrap(), 0x0b19);
-        assert_eq!(rd32(&buf, 0x60).unwrap(), 0xa1);
-        assert_eq!(buf[0x7e], 0); // 32-bit BAR0
     }
 
     #[test]
@@ -7418,89 +7193,6 @@ mod tests {
         assert!(jt_sbios_caps_enabled((0x200 << 20) | 1));
         assert!(!jt_sbios_caps_enabled(0x103 << 20));
         assert!(!jt_sbios_caps_enabled((0x100 << 20) | 1));
-    }
-
-    #[test]
-    fn ga100_copy_engines_get_the_stock_pce_lce_map() {
-        // GET_HUB_PCE_MASK_V2 reply: connectingHubPceMasks[32], fbhubPceMask at 0x80
-        let mut hub = [0u8; CE_HUB_PCE_V2_BYTES];
-        wr32(&mut hub, 0, 0x00ff).unwrap();
-        wr32(&mut hub, 4, 0xff00).unwrap();
-        wr32(&mut hub, 0x80, 0x3_0000).unwrap();
-        let mut out = [0u8; CE_PCE_LCE_V2_BYTES];
-        let r32 = |o: &[u8], off: usize| rd32(o, off).unwrap();
-        // PCIe link at Gen4: sysmem LCE 2 and 3 on the FBHUB PCEs, the default async LCE 4 on two hub-0 PCEs, both
-        // GRCEs share (LCE 2, LCE 3), and LCE 3 moves to the lowest free HSHUB PCE (kernel_ce_ga100.c)
-        assert_eq!(ga100_pce_lce_map(&hub, 2, true, &mut out), Ok(0x1f));
-        let map: [u32; 18] = core::array::from_fn(|i| r32(&out, 4 * i));
-        assert_eq!(
-            map,
-            [4, 4, 3, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 2, 15]
-        );
-        for i in 18..32 {
-            assert_eq!(r32(&out, 4 * i), 0xf);
-        }
-        assert_eq!(r32(&out, 0x80), 0x4000_0002);
-        assert_eq!(r32(&out, 0x84), 0x4000_0003);
-        assert_eq!(r32(&out, 0x88), 0xf);
-        assert_eq!(r32(&out, 0x8c), 0xf);
-        assert_eq!(r32(&out, 0x90), 0x1f); // exposeCeMask
-        assert_eq!(r32(&out, 0x94), 1); // bUpdateNvlinkPceLce
-        assert_eq!(r32(&out, 0x98), 0); // shimInstance
-
-        // below Gen4 LCE 3 keeps its FBHUB PCE
-        assert_eq!(ga100_pce_lce_map(&hub, 2, false, &mut out), Ok(0x1f));
-        assert_eq!((r32(&out, 4 * 2), r32(&out, 4 * 17)), (0xf, 3));
-        // no HSHUB PCE free for the move: LCE 3 stays on its FBHUB PCE
-        let mut tight = [0u8; CE_HUB_PCE_V2_BYTES];
-        wr32(&mut tight, 0, 0x3).unwrap();
-        wr32(&mut tight, 0x80, 0x3_0000).unwrap();
-        assert_eq!(ga100_pce_lce_map(&tight, 1, true, &mut out), Ok(0x1f));
-        assert_eq!((r32(&out, 0), r32(&out, 4), r32(&out, 4 * 17)), (4, 4, 3));
-        // one FBHUB PCE: GRCE0 shares LCE 2, GRCE1 has no PCE left and is not shared
-        let mut one = [0u8; CE_HUB_PCE_V2_BYTES];
-        wr32(&mut one, 0, 0xf).unwrap();
-        wr32(&mut one, 0x80, 0x1_0000).unwrap();
-        assert_eq!(ga100_pce_lce_map(&one, 1, true, &mut out), Ok(0x1f));
-        assert_eq!((r32(&out, 0x80), r32(&out, 0x84)), (0x4000_0002, 0));
-        assert_eq!(r32(&out, 4 * 16), 2);
-        assert!(ga100_pce_lce_map(&hub[..0x80], 2, true, &mut out).is_err());
-        assert!(ga100_pce_lce_map(&hub, 2, true, &mut out[..0x98]).is_err());
-        assert_eq!(
-            (
-                CE_UPDATE_PCE_LCE_V2,
-                CE_GET_HUB_PCE_MASK_V2,
-                HSHUB_GET_NUM_UNITS
-            ),
-            (0x2080_2a0d, 0x2080_2a0e, 0x2080_0a8b)
-        );
-        // the kernel sends it at boot on GA100 before the class DB sync, which then decides the exposed engines
-        let glue = include_str!("../../kernel/ga10x.rs");
-        assert!(glue.contains("self.ce_pce_lce_update();"));
-        assert!(glue.contains("self.mem.ce_class_db = ga100"));
-    }
-
-    #[test]
-    fn ga100_pce_lce_update_requires_topology_copyback() {
-        let glue = include_str!("../../kernel/ga10x.rs");
-        let (_, body) = glue
-            .split_once("fn ce_pce_lce_update(&mut self) {")
-            .unwrap();
-        let (body, _) = body.split_once("\n    }").unwrap();
-        assert!(body.contains(
-            r#"let hubs = match self.rm_control_with_copyback(c, s, fw::HSHUB_GET_NUM_UNITS, &mut n) {
-            Ok((0, true)) => u32::from_le_bytes(n),
-            _ => 0,
-        };"#
-        ));
-        assert!(body.contains(
-            r#"let r = match self.rm_control_with_copyback(c, s, fw::CE_GET_HUB_PCE_MASK_V2, hub) {
-            Ok((0, true)) => match fw::ga100_pce_lce_map(hub, hubs, gen4, upd) {
-                Ok(_) => self.rm_control(c, s, fw::CE_UPDATE_PCE_LCE_V2, upd),
-                Err(_) => Err(EINVAL),
-            },
-            Ok((0, false)) => Err(EINVAL),"#
-        ));
     }
 
     #[test]

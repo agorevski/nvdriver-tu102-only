@@ -249,27 +249,11 @@ pub const fn nvdisp_user_area(class: DispChannelClass, channel_num: u32) -> Disp
 }
 
 /// Returns the `DispSfUser` BAR0 register base and size for `family`, matching
-/// `_nv005909rm` in 580.196.07 `nv-kernel.o_binary`: EVO (`Maxwell`/`Pascal`, `_nv040108rm`)
-/// at `0x690000`, and NvDisplay `v03_00+` (`Volta`–`Blackwell`, incl. Ada `0xc771`, `_nv040109rm`)
+/// `_nv005909rm` in 580.196.07 `nv-kernel.o_binary`: NvDisplay `v03_00+` (`_nv040109rm`)
 /// at `0x6f0000`.
 pub const fn disp_sf_user_area(family: ArchFamily) -> DispUserArea {
     let offset = match family {
-        ArchFamily::Kepler => {
-            // Kepler's class is metadata only.  No local allocation path
-            // accepts it yet, so fail closed if this helper is reached.
-            return DispUserArea { offset: 0, size: 0 };
-        }
-        ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Pascal => {
-            regs::NV_UDISP_EVO_SFUSER_BASE
-        }
-        ArchFamily::Volta
-        | ArchFamily::Turing
-        | ArchFamily::Ampere
-        | ArchFamily::Ada
-        | ArchFamily::Hopper
-        | ArchFamily::Blackwell1
-        | ArchFamily::Blackwell2
-        | ArchFamily::Rubin => regs::NV_UDISP_NVDISP_SFUSER_BASE,
+        ArchFamily::Turing => regs::NV_UDISP_NVDISP_SFUSER_BASE,
     };
     DispUserArea {
         offset,
@@ -1955,8 +1939,7 @@ pub fn ring_forward(from: u32, to: u32) -> Option<u32> {
 /// `family`.
 pub const fn disp_notify_complete_value(family: ArchFamily) -> u32 {
     match family {
-        ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Pascal => DISP_NOTIFY_EVO_DONE,
-        _ => DISP_NOTIFY_NVDISP_DONE,
+        ArchFamily::Turing => DISP_NOTIFY_NVDISP_DONE,
     }
 }
 
@@ -2094,7 +2077,7 @@ pub struct DisplayEngineState {
 impl DisplayEngineState {
     pub const fn new_headless() -> Self {
         Self {
-            family: ArchFamily::Volta,
+            family: ArchFamily::Turing,
             num_heads: 0,
             active_head_mask: 0,
             active_display_mask: 0,
@@ -2333,16 +2316,12 @@ impl DisplayEngineState {
         }
 
         let (ch_num, area) = if let Ok(cls) = DispChannelClass::from_rm_class(rm_class) {
-            let is_nvdisp = !matches!(
-                self.family,
-                ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Pascal
-            );
             // The legacy EVO channel classes keep EVO numbering on every family: NVKMS
             // allocates 0x927c base channels per head even on NvDisplay
             // (`_nv003145kms+0x6e` loops `dev+0x25c` heads), while the NvDisplay
             // numbering rule (`_nv025217rm`) rejects that class.
             let is_evo_class = matches!(rm_class, 0x917a | 0x917b | 0x917e | 0x927c);
-            if is_nvdisp && !is_evo_class {
+            if !is_evo_class {
                 let hmask = if self.active_head_mask != 0 {
                     self.active_head_mask
                 } else {
@@ -2356,10 +2335,7 @@ impl DisplayEngineState {
                 let n = nvdisp_v0300_channel_num(cls, instance, hmask, wmask)?;
                 (n, nvdisp_user_area(cls, n))
             } else {
-                let n = match self.family {
-                    ArchFamily::Maxwell1 => evo_v0201_channel_num(cls, instance)?,
-                    _ => evo_v0205_channel_num(cls, instance)?,
-                };
+                let n = evo_v0205_channel_num(cls, instance)?;
                 (n, evo_user_area(n))
             }
         } else if matches!(
@@ -3823,107 +3799,6 @@ mod tests {
     }
 
     #[test]
-    fn evo_and_nvdisp_channel_numbers_and_user_areas() {
-        assert_eq!(evo_v0201_channel_num(DispChannelClass::Core, 0), Ok(0));
-        assert_eq!(evo_v0201_channel_num(DispChannelClass::Base, 3), Ok(4));
-        assert_eq!(evo_v0201_channel_num(DispChannelClass::Overlay, 2), Ok(7));
-        assert_eq!(
-            evo_v0201_channel_num(DispChannelClass::OverlayImm, 1),
-            Ok(10)
-        );
-        assert_eq!(
-            evo_v0201_channel_num(DispChannelClass::CursorImm, 3),
-            Ok(16)
-        );
-        assert_eq!(
-            evo_v0201_channel_num(DispChannelClass::Base, 4),
-            Err(NV_ERR_GENERIC)
-        );
-
-        assert_eq!(
-            evo_v0205_channel_num(DispChannelClass::OverlayImm, 0),
-            Ok(13)
-        );
-        assert_eq!(
-            evo_v0205_channel_num(DispChannelClass::CursorImm, 3),
-            Ok(20)
-        );
-        assert_eq!(
-            evo_v0205_channel_num(DispChannelClass::Window, 0),
-            Err(NV_ERR_INVALID_ARGUMENT)
-        );
-        assert_eq!(
-            evo_user_area(0),
-            DispUserArea {
-                offset: 0x640000,
-                size: 0x1000
-            }
-        );
-        assert_eq!(
-            evo_user_area(17),
-            DispUserArea {
-                offset: 0x651000,
-                size: 0x1000
-            }
-        );
-
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::Core, 0, 0xf, 0xff),
-            Ok(0)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::Window, 7, 0xf, 0xff),
-            Ok(8)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::Window, 8, 0xf, 0xff),
-            Err(NV_ERR_NOT_SUPPORTED)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::WindowImm, 0, 0xf, 0xff),
-            Ok(0x21)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::CursorImm, 3, 0xf, 0xff),
-            Ok(0x4c)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::Any, 0, 0xf, 0xff),
-            Ok(0x7f)
-        );
-        assert_eq!(
-            nvdisp_v0300_channel_num(DispChannelClass::Base, 0, 0xf, 0xff),
-            Err(NV_ERR_INVALID_CLASS)
-        );
-
-        assert_eq!(
-            nvdisp_user_area(DispChannelClass::Core, 0),
-            DispUserArea {
-                offset: 0x680000,
-                size: 0x10000
-            }
-        );
-        assert_eq!(
-            nvdisp_user_area(DispChannelClass::Window, 1),
-            DispUserArea {
-                offset: 0x690000,
-                size: 0x1000
-            }
-        );
-        assert_eq!(
-            nvdisp_user_area(DispChannelClass::CursorImm, 0x49),
-            DispUserArea {
-                offset: 0x6d8000,
-                size: 0x1000
-            }
-        );
-        assert_eq!(disp_sf_user_area(ArchFamily::Pascal).offset, 0x690000);
-        assert_eq!(disp_sf_user_area(ArchFamily::Volta).offset, 0x6f0000);
-        assert_eq!(disp_sf_user_area(ArchFamily::Ada).offset, 0x6f0000);
-        assert_eq!(disp_sf_user_area(ArchFamily::Blackwell1).offset, 0x6f0000);
-    }
-
-    #[test]
     fn sor_head_caps_and_irq_registry_behavior() {
         let s2 = SorRegOffsets::for_sor(2);
         assert_eq!(s2.cap, 0x621004);
@@ -4093,342 +3968,6 @@ mod tests {
     }
 
     #[test]
-    fn all_head_mask_and_head_window_assignment() {
-        let mut disp = DisplayEngineState::new_headless();
-        let mut irqs = DispIrqRegistry::new();
-        disp.configure_display(ArchFamily::Ampere, 4, 0xff, 0x01, &[]);
-
-        // GET_ALL_HEAD_MASK: display index in, usable-head mask out (REA
-        // `_nv003169kms+0x698`).
-        let mut p = [0u8; 8];
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
-                &mut p,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([p[4], p[5], p[6], p[7]]), 0xf);
-
-        // Display indices past the caller's routing limit are rejected.
-        p[0..4].copy_from_slice(&5u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
-                &mut p,
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // Undersized parameter block.
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
-                &mut [0u8; 4],
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // GET_VALID_HEAD_WINDOW_ASSIGNMENT: all exposed windows map to head 0.
-        let mut win = [0xa5u8; 36];
-        win[0..4].copy_from_slice(&0u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_VALID_HEAD_WINDOW_ASSIGNMENT,
-                &mut win,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([win[0], win[1], win[2], win[3]]), 0);
-        let mut i = 4;
-        while i < 12 {
-            assert_eq!(win[i], 1, "window {i} not assigned to head 0");
-            i += 1;
-        }
-        while i < 36 {
-            assert_eq!(win[i], 0, "window byte {i} not cleared");
-            i += 1;
-        }
-    }
-
-    #[test]
-    fn supported_displays_status_and_connector_data() {
-        let mut disp = DisplayEngineState::new_headless();
-        let mut irqs = DispIrqRegistry::new();
-        disp.configure_display(ArchFamily::Ampere, 4, 0xff, 0x05, &[]);
-
-        // GET_SUPPORTED_DISPLAYS (0x730107): subdevice in, display bitmask out.
-        let mut p = [0u8; 12];
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
-                &mut p,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([p[4], p[5], p[6], p[7]]), 0x05);
-        assert_eq!(u32::from_le_bytes([p[8], p[9], p[10], p[11]]), 0);
-
-        // Only subdevice instance 0 is valid.
-        p[0..4].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
-                &mut p,
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
-                &mut [0u8; 8],
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // OR_GET_INFO (0x73028b): SOR + single-link TMDS at +0xc/+0x10.
-        let mut s = [0xa5u8; 56];
-        s[0..4].copy_from_slice(&0u32.to_le_bytes());
-        s[4..8].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
-                &mut s,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([s[0], s[1], s[2], s[3]]), 0);
-        assert_eq!(u32::from_le_bytes([s[4], s[5], s[6], s[7]]), 1);
-        assert_eq!(u32::from_le_bytes([s[0x08], s[0x09], s[0x0a], s[0x0b]]), 0);
-        assert_eq!(
-            u32::from_le_bytes([s[0x0c], s[0x0d], s[0x0e], s[0x0f]]),
-            2 // SOR
-        );
-        assert_eq!(
-            u32::from_le_bytes([s[0x10], s[0x11], s[0x12], s[0x13]]),
-            1 // SOR_SINGLE_TMDS_A
-        );
-        assert_eq!(
-            u32::from_le_bytes([s[0x14], s[0x15], s[0x16], s[0x17]]),
-            3 // dither off
-        );
-        assert_eq!(
-            u32::from_le_bytes([s[0x18], s[0x19], s[0x1a], s[0x1b]]),
-            0xffff_ffff
-        );
-        // The whole block was re-zeroed apart from the fields we fill.
-        let mut i = 8;
-        while i < 56 {
-            if !matches!(i, 0x08..=0x1b) {
-                assert_eq!(s[i], 0, "byte {i:#x} not cleared");
-            }
-            i += 1;
-        }
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
-                &mut [0u8; 55],
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-        // Display bit 1 has no connector in the 0x05 profile: report no OR
-        // instead of a default SOR/TMDS resource.
-        let mut s = [0u8; 56];
-        s[4..8].copy_from_slice(&2u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
-                &mut s,
-                &mut irqs,
-            ),
-            Some(NV_ERR_NOT_SUPPORTED)
-        );
-
-        // DFP_GET_INFO (0x731140): HDMI capable, single TMDS link.
-        let mut f = [0xa5u8; 16];
-        f[0..4].copy_from_slice(&0u32.to_le_bytes());
-        f[4..8].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(ctrl::NV0073_CTRL_CMD_DFP_GET_INFO, &mut f, &mut irqs,),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([f[0], f[1], f[2], f[3]]), 0);
-        assert_eq!(u32::from_le_bytes([f[4], f[5], f[6], f[7]]), 1);
-        let flags = u32::from_le_bytes([f[8], f[9], f[10], f[11]]);
-        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_HDMI_CAPABLE, 0);
-        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_HDMI_ALLOWED, 0);
-        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_LINK_SINGLE, 0);
-        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_LANE_SINGLE, 0);
-        assert_eq!(u32::from_le_bytes([f[12], f[13], f[14], f[15]]), 0);
-        // A display outside the connected mask reports no HDMI sink.
-        let mut f2 = [0u8; 16];
-        f2[4..8].copy_from_slice(&2u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(ctrl::NV0073_CTRL_CMD_DFP_GET_INFO, &mut f2, &mut irqs,),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([f2[8], f2[9], f2[10], f2[11]]), 0);
-
-        // GET_CONNECTOR_DATA (0x730250): count at +0x10, entries at +0x14.
-        let mut c = [0xa5u8; 72];
-        c[4..8].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
-                &mut c,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(u32::from_le_bytes([c[0x10], c[0x11], c[0x12], c[0x13]]), 1);
-        assert_eq!(u32::from_le_bytes([c[0x14], c[0x15], c[0x16], c[0x17]]), 0);
-        assert_eq!(
-            u32::from_le_bytes([c[0x18], c[0x19], c[0x1a], c[0x1b]]),
-            0x61
-        );
-        assert_eq!(u32::from_le_bytes([c[0x1c], c[0x1d], c[0x1e], c[0x1f]]), 0);
-        // Trailing bytes after the first 0x0c entry must be zeroed.
-        let mut i = 0x20;
-        while i < 72 {
-            assert_eq!(c[i], 0, "connector byte {i:#x} not cleared");
-            i += 1;
-        }
-        assert_eq!(u32::from_le_bytes([c[4], c[5], c[6], c[7]]), 1);
-
-        // Disconnected display: count 0 and no entry data.
-        let mut c2 = [0u8; 72];
-        c2[4..8].copy_from_slice(&2u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
-                &mut c2,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(
-            u32::from_le_bytes([c2[0x10], c2[0x11], c2[0x12], c2[0x13]]),
-            0
-        );
-        assert_eq!(
-            u32::from_le_bytes([c2[0x18], c2[0x19], c2[0x1a], c2[0x1b]]),
-            0
-        );
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
-                &mut [0u8; 68],
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-    }
-
-    #[test]
-    fn boot_display_query_reaches_rm_without_a_synthetic_pixel_clock() {
-        let mut disp = DisplayEngineState::new_headless();
-        let mut irqs = DispIrqRegistry::new();
-        for (family, connected) in [(ArchFamily::Volta, 1), (ArchFamily::Ampere, 3)] {
-            disp.configure_display(family, 4, 0xff, connected, &[]);
-            let mut params = [0; 8];
-            // NV0073_CTRL_SYSTEM_GET_BOOT_DISPLAYS_PARAMS for subdevice zero.
-            let result = disp.handle_nv0073_ctrl(0x0073_011e, &mut params, &mut irqs);
-            assert_eq!(u32::from_le_bytes(params[4..8].try_into().unwrap()), 0);
-            assert_eq!(result, None, "no boot handoff is available in this state");
-        }
-    }
-
-    #[test]
-    fn pclk_limit_matches_nv025509rm() {
-        let mut disp = DisplayEngineState::new_headless();
-        let mut irqs = DispIrqRegistry::new();
-        disp.configure_display(ArchFamily::Ampere, 4, 0xff, 0x05, &[]);
-
-        // params[4] = display bit, params[8]/[0xc] = 600 MHz TMDS limit, [0x10] = 0.
-        let mut p = [0xa5u8; 20];
-        p[0..4].copy_from_slice(&0u32.to_le_bytes());
-        p[4..8].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut p,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        let pclk = ctrl::HDMI20_TMDS_MAX_PIXEL_CLOCK_KHZ;
-        assert_eq!(u32::from_le_bytes([p[8], p[9], p[10], p[11]]), pclk);
-        assert_eq!(u32::from_le_bytes([p[12], p[13], p[14], p[15]]), pclk);
-        assert_eq!(u32::from_le_bytes([p[16], p[17], p[18], p[19]]), 0);
-
-        // Disconnected display bit -> INVALID_ARGUMENT (class mask test).
-        let mut d = [0u8; 20];
-        d[4..8].copy_from_slice(&0x10u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut d,
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // Zero and multi-bit display ids are rejected by `(v - 1) & v`.
-        let mut z = [0u8; 20];
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut z,
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-        let mut m = [0u8; 20];
-        m[4..8].copy_from_slice(&3u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut m,
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // Undersized parameter block.
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut [0u8; 16],
-                &mut irqs,
-            ),
-            Some(NV_ERR_INVALID_ARGUMENT)
-        );
-
-        // No connected display: lookup by params[0] fails first.
-        let mut none = DisplayEngineState::new_headless();
-        none.configure_display(ArchFamily::Ampere, 4, 0xff, 0, &[]);
-        let mut n = [0u8; 20];
-        n[4..8].copy_from_slice(&1u32.to_le_bytes());
-        assert_eq!(
-            none.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
-                &mut n,
-                &mut irqs,
-            ),
-            Some(NV_ERR_OBJECT_NOT_FOUND)
-        );
-    }
-
-    #[test]
     fn display_power_control_matches_nv058354rm() {
         let mut disp = DisplayEngineState::new_headless();
         // 2 = enable, 1 = disable. The RM tracks a sticky bit and rejects a
@@ -4442,182 +3981,6 @@ mod tests {
         assert_eq!(disp.handle_disp_power_ctrl(1), NV_ERR_INVALID_ARGUMENT);
         assert_eq!(disp.handle_disp_power_ctrl(0), 0x1000);
         assert_eq!(disp.handle_disp_power_ctrl(3), 0x1003);
-    }
-
-    #[test]
-    fn e2e_boot_to_kms_full_pipeline() {
-        let mut disp = DisplayEngineState::new_headless();
-        let mut irqs = DispIrqRegistry::new();
-
-        // Step 1: Boot synthetic Volta display SKU with 256-byte EDID (base + CTA-861)
-        let mut fake_edid = [0u8; 256];
-        fake_edid[0..8].copy_from_slice(&[0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00]);
-        fake_edid[126] = 1; // 1 CTA-861 extension block
-        fake_edid[128] = 0x02; // CTA-861 tag
-        fake_edid[129] = 0x03; // Revision 3
-        disp.configure_display(ArchFamily::Volta, 4, 0xff, 0x03, &fake_edid);
-
-        // Step 2: EDID read via NV0073_CTRL_CMD_SPECIFIC_GET_EDID_V2
-        let mut edid_buf = [0u8; 16 + 256];
-        edid_buf[4..8].copy_from_slice(&1u32.to_le_bytes());
-        edid_buf[8..12].copy_from_slice(&256u32.to_le_bytes());
-        let rc = disp.handle_nv0073_ctrl(
-            ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_EDID_V2,
-            &mut edid_buf,
-            &mut irqs,
-        );
-        assert_eq!(rc, Some(NV_OK));
-        assert_eq!(
-            u32::from_le_bytes([edid_buf[8], edid_buf[9], edid_buf[10], edid_buf[11]]),
-            256
-        );
-        assert_eq!(edid_buf[16..24], fake_edid[0..8]);
-
-        // Step 3: Modeset Head 0 -> SOR 0 @ 3840x2160
-        assert_eq!(disp.modeset_head(0, 0, 5, 3840, 2160), Ok(()));
-        assert_eq!(unpack_raster_active(disp.raster_active[0]), (3840, 2160));
-
-        // Step 4: Allocate DispCommon, DispSfUser, Core, Window, WindowImm, Cursor channels
-        let common = disp
-            .alloc_object(0x1001, NV04_DISPLAY_COMMON, 0, 0)
-            .unwrap();
-        assert_eq!(common.rm_class, 0x0073);
-        let sf = disp.alloc_object(0x1002, 0xc371, 0, 0).unwrap();
-        assert_eq!(sf.user_area_offset, 0x6f_0000);
-        let core_ch = disp.alloc_object(0x2001, 0xc37d, 0, 0).unwrap();
-        assert_eq!(core_ch.channel_num, 0);
-        assert_eq!(core_ch.user_area_offset, 0x68_0000);
-        let win_ch = disp.alloc_object(0x2002, 0xc37e, 0, 0).unwrap();
-        assert_eq!(win_ch.channel_num, 1);
-        assert_eq!(win_ch.user_area_offset, 0x69_0000);
-        let win_imm = disp.alloc_object(0x2003, 0xc37b, 0, 0).unwrap();
-        assert_eq!(win_imm.channel_num, 0x21);
-        let cur_ch = disp.alloc_object(0x2004, 0xc37a, 0, 0).unwrap();
-        assert_eq!(cur_ch.channel_num, 0x49);
-
-        // Step 5: Configure DP-MST, VRR/G-Sync, HDR10 InfoFrame 0x87, Unlocked Framelock
-        let mut mst_buf = [0u8; 84];
-        mst_buf[0x11] = 1; // b_mst
-        mst_buf[0x28..0x2c].copy_from_slice(&1u32.to_le_bytes()); // slot_start
-        mst_buf[0x2c..0x30].copy_from_slice(&30u32.to_le_bytes()); // slot_end
-        mst_buf[0x30..0x34].copy_from_slice(&1200u32.to_le_bytes()); // pbn
-        mst_buf[0x34..0x38].copy_from_slice(&30u32.to_le_bytes()); // timeslice
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_DP_SET_STREAM_CONFIG,
-                &mut mst_buf,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        let mut vrr_buf = [0u8; 44];
-        vrr_buf[0x08..0x0c].copy_from_slice(&594_000u32.to_le_bytes());
-        vrr_buf[0x0c..0x0e].copy_from_slice(&4400u16.to_le_bytes());
-        vrr_buf[0x18..0x1a].copy_from_slice(&4500u16.to_le_bytes());
-        vrr_buf[0x1c..0x1e].copy_from_slice(&2250u16.to_le_bytes());
-        vrr_buf[0x20..0x24].copy_from_slice(&48_000u32.to_le_bytes());
-        vrr_buf[0x24..0x28].copy_from_slice(&120_000u32.to_le_bytes());
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_SET_VRR,
-                &mut vrr_buf,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        let mut vrr_en_buf = [0u8; 20];
-        vrr_en_buf[0x08] = 1; // b_enable_vrr
-        vrr_en_buf[0x0a] = 1; // b_stall_lock
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SYSTEM_ENABLE_VRR_HEAD,
-                &mut vrr_en_buf,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        let hdr_pkt = Hdr10StaticMetadata {
-            eotf: 2,
-            max_display_mastering_luminance: 1000,
-            max_cll: 1000,
-            max_fall: 400,
-            ..Default::default()
-        }
-        .pack_cta861_drm_infoframe();
-        let mut od_buf = [0u8; 60];
-        od_buf[4..8].copy_from_slice(&1u32.to_le_bytes());
-        od_buf[8..12].copy_from_slice(&1u32.to_le_bytes());
-        od_buf[12..16].copy_from_slice(&(CTA861_DRM_INFOFRAME_PACKET_LEN as u32).to_le_bytes());
-        od_buf[20] = 1;
-        od_buf[21..21 + CTA861_DRM_INFOFRAME_PACKET_LEN].copy_from_slice(&hdr_pkt);
-        assert_eq!(
-            disp.handle_nv0073_ctrl(
-                ctrl::NV0073_CTRL_CMD_SPECIFIC_SET_OD_PACKET,
-                &mut od_buf,
-                &mut irqs,
-            ),
-            Some(NV_OK)
-        );
-        assert_eq!(disp.hdr10_active_mask, 0x1);
-        assert_eq!(
-            disp.framelock
-                .arm_and_lock(0xb300, 0, 0x03, 0x03, 120_000, 0x1, 0x2),
-            NV_OK
-        );
-
-        // Step 6: Core & Window channel commit + atomic page-flip
-        let committed_core = disp.commit_channel(0x2001, 0x100, 0).unwrap();
-        assert_eq!(committed_core.commit_count, 1);
-        let flipped_win = disp.commit_channel(0x2002, 0x200, 0xfb01).unwrap();
-        assert_eq!(flipped_win.page_flip_count, 1);
-        assert_eq!(flipped_win.active_surface_handle, 0xfb01);
-
-        // Step 7: Register & dispatch vblank + RG-line IRQ callbacks
-        let vb_slot = irqs
-            .register(DispIrqEventKind::Vblank, 0xb300, 0, 0, 0xdead_0001, 0x11)
-            .unwrap();
-        let rg_slot = irqs
-            .register(DispIrqEventKind::RgLine, 0xb300, 0, 1080, 0xdead_0002, 0x22)
-            .unwrap();
-        assert_eq!(irqs.increment_vblank(0), Ok(1));
-        let mut matched = [DispIrqCallback::default(); 4];
-        assert_eq!(
-            irqs.collect_matching(DispIrqEventKind::Vblank, 0xb300, 0, &mut matched),
-            1
-        );
-        assert_eq!(
-            irqs.collect_matching(DispIrqEventKind::RgLine, 0xb300, 0, &mut matched),
-            1
-        );
-
-        // Step 8: DMA-BUF / PRIME export
-        let dmabuf_idx = disp
-            .export_dmabuf(drm_gem::NvDmaBufExportMetadata {
-                gpu_id: 0xb300,
-                gem_handle: 7,
-                rm_memory_handle: 0xfb01,
-                object_type: drm_gem::DrmNvidiaGemObjectType::DmaBuf as u32,
-                phys_addr: 0x1_0000_0000,
-                size_bytes: 3840 * 2160 * 4,
-                pitch_bytes: 3840 * 4,
-                page_kind: 0xfe,
-                block_linear: 1,
-                compressible: 0,
-                scanout_capable: 1,
-                read_only: 0,
-            })
-            .unwrap();
-        assert_eq!(dmabuf_idx, 0);
-
-        // Step 9: Clean teardown
-        assert!(disp.release_dmabuf(7));
-        assert!(irqs.unregister(vb_slot));
-        assert!(irqs.unregister(rg_slot));
-        for h in [0x2004, 0x2003, 0x2002, 0x2001, 0x1002, 0x1001] {
-            // Backed slots hand their allocation token back through detach;
-            // free_object refuses them so a token can never be dropped.
-            assert!(disp.detach_object(h).is_some());
-        }
     }
 
     #[test]
@@ -4943,67 +4306,6 @@ mod tests {
     }
 
     #[test]
-    fn display_notification_completion_matches_the_waiter_masks() {
-        // `_nv002929kms` -> `_nv000172kms` (NvDisplay HAL +0xc8): it shifts the
-        // slot index left by 2 (4 dwords per slot) and builds, from
-        // `edx=0x1e, ecx=0x1f, r8d=2`,
-        //   mask     = (0xffffffff >> ((~0x1f & 0x1f) + (0x1e & 0x1f))) << 0x1e
-        //            = 0xc0000000,
-        //   expected = 2 << 0x1e = 0x80000000.
-        assert_eq!(DISP_NOTIFY_NVDISP_DONE & 0xc000_0000, 0x8000_0000);
-        assert_eq!(disp_notify_complete_value(ArchFamily::Ampere), 0x8000_0000);
-        assert_eq!(disp_notify_complete_value(ArchFamily::Turing), 0x8000_0000);
-        // First slot `_nv002784kms` arms during `nvKmsAllocDevice`
-        // (subdev 0, window 0): 1 + 0*4 + 0 = 1 -> byte 0x10 in the surface.
-        assert_eq!(disp_notify_slot_offset(1), 0x1010);
-        assert_eq!(
-            disp_notify_slot_offset(1) - DISP_NOTIFY_SURFACE_OFFSET,
-            0x10
-        );
-
-        // EVO HAL `+0xc8` (`_nv000393kms`, word 0) and `_nv000197kms` (word 4)
-        // use `edx=0, ecx=0, r8d=1`: mask/expected 0x1.
-        assert_eq!(DISP_NOTIFY_EVO_DONE & 1, 1);
-        assert_eq!(disp_notify_complete_value(ArchFamily::Pascal), 1);
-        assert_eq!(DISP_NOTIFY_EVO_WORD0_OFFSET, 0x1000);
-        assert_eq!(DISP_NOTIFY_EVO_WORD4_OFFSET, 0x1010);
-    }
-
-    #[test]
-    fn display_notification_publish_posts_offset_exact_slots() {
-        let mut surface = [0u32; (DISP_NOTIFY_SURFACE_SIZE / 4) as usize];
-        disp_notify_publish(&mut surface, ArchFamily::Ampere, u32::MAX);
-        // Slot 1 (0x10) is the word that times out today; slots 0..=16 are
-        // all armed by `_nv002784kms`/`_nv000707kms` across subdevices/windows.
-        for slot in 0..=DISP_NOTIFY_SLOT_MAX {
-            assert_eq!(surface[(slot * 4) as usize], DISP_NOTIFY_NVDISP_DONE);
-        }
-        // The next word belongs to the following slot and stays untouched.
-        assert_eq!(surface[(DISP_NOTIFY_SLOT_MAX * 4 + 4) as usize], 0);
-        // A word written this way satisfies the waiter exactly.
-        assert_eq!(surface[4] & 0xc000_0000, 0x8000_0000);
-
-        let mut evo = [0u32; 8];
-        // Word 0 completes only for slot 0; word 4 is a separate waiter.
-        disp_notify_publish(&mut evo, ArchFamily::Maxwell2, 1);
-        assert_eq!(evo[0], DISP_NOTIFY_EVO_DONE);
-        assert_eq!(evo[4], 0);
-        assert_eq!(evo[1], 0);
-        let mut evo = [0u32; 8];
-        // Slot 1 completes word 4 only.
-        disp_notify_publish(&mut evo, ArchFamily::Maxwell2, 2);
-        assert_eq!(evo[0], 0);
-        assert_eq!(evo[4], DISP_NOTIFY_EVO_DONE);
-        let mut evo = [0u32; 8];
-        disp_notify_publish(&mut evo, ArchFamily::Maxwell2, 3);
-        assert_eq!(evo[0], DISP_NOTIFY_EVO_DONE);
-        assert_eq!(evo[4], DISP_NOTIFY_EVO_DONE);
-        let mut evo = [0u32; 8];
-        disp_notify_publish(&mut evo, ArchFamily::Maxwell2, 0);
-        assert_eq!(evo, [0u32; 8]);
-    }
-
-    #[test]
     fn late_completion_after_idle_keeps_get_monotonic() {
         let mut disp = turing_core_channel();
         assert_eq!(disp.channel_put(0x2001, 0x80), Some(0x80));
@@ -5227,18 +4529,6 @@ mod tests {
             super::disp_channel_mem_size(0xc67d),
             super::DISP_CHANNEL_MEM_SIZE
         );
-    }
-
-    #[test]
-    fn notify_publish_only_touches_consumed_slots() {
-        let mut surface = [0u32; (DISP_NOTIFY_SURFACE_SIZE / 4) as usize];
-        disp_notify_publish(&mut surface, ArchFamily::Ampere, 0b10);
-        assert_eq!(surface[0], 0, "unconsumed slot 0 was published");
-        assert_eq!(surface[4], DISP_NOTIFY_NVDISP_DONE, "slot 1 missing");
-        assert_eq!(surface[8], 0, "unconsumed slot 2 was published");
-        let mut evo = [0u32; 8];
-        disp_notify_publish(&mut evo, ArchFamily::Maxwell2, 0);
-        assert_eq!(evo[0], 0);
     }
 
     #[test]
@@ -5475,11 +4765,535 @@ mod tests {
     }
 
     #[test]
+    fn all_head_mask_and_head_window_assignment() {
+        let mut disp = DisplayEngineState::new_headless();
+        let mut irqs = DispIrqRegistry::new();
+        disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x01, &[]);
+
+        // GET_ALL_HEAD_MASK: display index in, usable-head mask out (REA
+        // `_nv003169kms+0x698`).
+        let mut p = [0u8; 8];
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
+                &mut p,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([p[4], p[5], p[6], p[7]]), 0xf);
+
+        // Display indices past the caller's routing limit are rejected.
+        p[0..4].copy_from_slice(&5u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
+                &mut p,
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // Undersized parameter block.
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_ALL_HEAD_MASK,
+                &mut [0u8; 4],
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // GET_VALID_HEAD_WINDOW_ASSIGNMENT: all exposed windows map to head 0.
+        let mut win = [0xa5u8; 36];
+        win[0..4].copy_from_slice(&0u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_VALID_HEAD_WINDOW_ASSIGNMENT,
+                &mut win,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([win[0], win[1], win[2], win[3]]), 0);
+        let mut i = 4;
+        while i < 12 {
+            assert_eq!(win[i], 1, "window {i} not assigned to head 0");
+            i += 1;
+        }
+        while i < 36 {
+            assert_eq!(win[i], 0, "window byte {i} not cleared");
+            i += 1;
+        }
+    }
+
+    #[test]
+    fn supported_displays_status_and_connector_data() {
+        let mut disp = DisplayEngineState::new_headless();
+        let mut irqs = DispIrqRegistry::new();
+        disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x05, &[]);
+
+        // GET_SUPPORTED_DISPLAYS (0x730107): subdevice in, display bitmask out.
+        let mut p = [0u8; 12];
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
+                &mut p,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([p[4], p[5], p[6], p[7]]), 0x05);
+        assert_eq!(u32::from_le_bytes([p[8], p[9], p[10], p[11]]), 0);
+
+        // Only subdevice instance 0 is valid.
+        p[0..4].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
+                &mut p,
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SYSTEM_GET_SUPPORTED_DISPLAYS,
+                &mut [0u8; 8],
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // OR_GET_INFO (0x73028b): SOR + single-link TMDS at +0xc/+0x10.
+        let mut s = [0xa5u8; 56];
+        s[0..4].copy_from_slice(&0u32.to_le_bytes());
+        s[4..8].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
+                &mut s,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([s[0], s[1], s[2], s[3]]), 0);
+        assert_eq!(u32::from_le_bytes([s[4], s[5], s[6], s[7]]), 1);
+        assert_eq!(u32::from_le_bytes([s[0x08], s[0x09], s[0x0a], s[0x0b]]), 0);
+        assert_eq!(
+            u32::from_le_bytes([s[0x0c], s[0x0d], s[0x0e], s[0x0f]]),
+            2 // SOR
+        );
+        assert_eq!(
+            u32::from_le_bytes([s[0x10], s[0x11], s[0x12], s[0x13]]),
+            1 // SOR_SINGLE_TMDS_A
+        );
+        assert_eq!(
+            u32::from_le_bytes([s[0x14], s[0x15], s[0x16], s[0x17]]),
+            3 // dither off
+        );
+        assert_eq!(
+            u32::from_le_bytes([s[0x18], s[0x19], s[0x1a], s[0x1b]]),
+            0xffff_ffff
+        );
+        // The whole block was re-zeroed apart from the fields we fill.
+        let mut i = 8;
+        while i < 56 {
+            if !matches!(i, 0x08..=0x1b) {
+                assert_eq!(s[i], 0, "byte {i:#x} not cleared");
+            }
+            i += 1;
+        }
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
+                &mut [0u8; 55],
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+        // Display bit 1 has no connector in the 0x05 profile: report no OR
+        // instead of a default SOR/TMDS resource.
+        let mut s = [0u8; 56];
+        s[4..8].copy_from_slice(&2u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_OR_GET_INFO,
+                &mut s,
+                &mut irqs,
+            ),
+            Some(NV_ERR_NOT_SUPPORTED)
+        );
+
+        // DFP_GET_INFO (0x731140): HDMI capable, single TMDS link.
+        let mut f = [0xa5u8; 16];
+        f[0..4].copy_from_slice(&0u32.to_le_bytes());
+        f[4..8].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(ctrl::NV0073_CTRL_CMD_DFP_GET_INFO, &mut f, &mut irqs,),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([f[0], f[1], f[2], f[3]]), 0);
+        assert_eq!(u32::from_le_bytes([f[4], f[5], f[6], f[7]]), 1);
+        let flags = u32::from_le_bytes([f[8], f[9], f[10], f[11]]);
+        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_HDMI_CAPABLE, 0);
+        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_HDMI_ALLOWED, 0);
+        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_LINK_SINGLE, 0);
+        assert_ne!(flags & ctrl::NV0073_CTRL_DFP_FLAGS_LANE_SINGLE, 0);
+        assert_eq!(u32::from_le_bytes([f[12], f[13], f[14], f[15]]), 0);
+        // A display outside the connected mask reports no HDMI sink.
+        let mut f2 = [0u8; 16];
+        f2[4..8].copy_from_slice(&2u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(ctrl::NV0073_CTRL_CMD_DFP_GET_INFO, &mut f2, &mut irqs,),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([f2[8], f2[9], f2[10], f2[11]]), 0);
+
+        // GET_CONNECTOR_DATA (0x730250): count at +0x10, entries at +0x14.
+        let mut c = [0xa5u8; 72];
+        c[4..8].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
+                &mut c,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(u32::from_le_bytes([c[0x10], c[0x11], c[0x12], c[0x13]]), 1);
+        assert_eq!(u32::from_le_bytes([c[0x14], c[0x15], c[0x16], c[0x17]]), 0);
+        assert_eq!(
+            u32::from_le_bytes([c[0x18], c[0x19], c[0x1a], c[0x1b]]),
+            0x61
+        );
+        assert_eq!(u32::from_le_bytes([c[0x1c], c[0x1d], c[0x1e], c[0x1f]]), 0);
+        // Trailing bytes after the first 0x0c entry must be zeroed.
+        let mut i = 0x20;
+        while i < 72 {
+            assert_eq!(c[i], 0, "connector byte {i:#x} not cleared");
+            i += 1;
+        }
+        assert_eq!(u32::from_le_bytes([c[4], c[5], c[6], c[7]]), 1);
+
+        // Disconnected display: count 0 and no entry data.
+        let mut c2 = [0u8; 72];
+        c2[4..8].copy_from_slice(&2u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
+                &mut c2,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(
+            u32::from_le_bytes([c2[0x10], c2[0x11], c2[0x12], c2[0x13]]),
+            0
+        );
+        assert_eq!(
+            u32::from_le_bytes([c2[0x18], c2[0x19], c2[0x1a], c2[0x1b]]),
+            0
+        );
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_CONNECTOR_DATA,
+                &mut [0u8; 68],
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+    }
+
+    #[test]
+    fn boot_display_query_reaches_rm_without_a_synthetic_pixel_clock() {
+        let mut disp = DisplayEngineState::new_headless();
+        let mut irqs = DispIrqRegistry::new();
+        for (family, connected) in [(ArchFamily::Turing, 1), (ArchFamily::Turing, 3)] {
+            disp.configure_display(family, 4, 0xff, connected, &[]);
+            let mut params = [0; 8];
+            // NV0073_CTRL_SYSTEM_GET_BOOT_DISPLAYS_PARAMS for subdevice zero.
+            let result = disp.handle_nv0073_ctrl(0x0073_011e, &mut params, &mut irqs);
+            assert_eq!(u32::from_le_bytes(params[4..8].try_into().unwrap()), 0);
+            assert_eq!(result, None, "no boot handoff is available in this state");
+        }
+    }
+
+    #[test]
+    fn pclk_limit_matches_nv025509rm() {
+        let mut disp = DisplayEngineState::new_headless();
+        let mut irqs = DispIrqRegistry::new();
+        disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x05, &[]);
+
+        // params[4] = display bit, params[8]/[0xc] = 600 MHz TMDS limit, [0x10] = 0.
+        let mut p = [0xa5u8; 20];
+        p[0..4].copy_from_slice(&0u32.to_le_bytes());
+        p[4..8].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut p,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        let pclk = ctrl::HDMI20_TMDS_MAX_PIXEL_CLOCK_KHZ;
+        assert_eq!(u32::from_le_bytes([p[8], p[9], p[10], p[11]]), pclk);
+        assert_eq!(u32::from_le_bytes([p[12], p[13], p[14], p[15]]), pclk);
+        assert_eq!(u32::from_le_bytes([p[16], p[17], p[18], p[19]]), 0);
+
+        // Disconnected display bit -> INVALID_ARGUMENT (class mask test).
+        let mut d = [0u8; 20];
+        d[4..8].copy_from_slice(&0x10u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut d,
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // Zero and multi-bit display ids are rejected by `(v - 1) & v`.
+        let mut z = [0u8; 20];
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut z,
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+        let mut m = [0u8; 20];
+        m[4..8].copy_from_slice(&3u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut m,
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // Undersized parameter block.
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut [0u8; 16],
+                &mut irqs,
+            ),
+            Some(NV_ERR_INVALID_ARGUMENT)
+        );
+
+        // No connected display: lookup by params[0] fails first.
+        let mut none = DisplayEngineState::new_headless();
+        none.configure_display(ArchFamily::Turing, 4, 0xff, 0, &[]);
+        let mut n = [0u8; 20];
+        n[4..8].copy_from_slice(&1u32.to_le_bytes());
+        assert_eq!(
+            none.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_PCLK_LIMIT,
+                &mut n,
+                &mut irqs,
+            ),
+            Some(NV_ERR_OBJECT_NOT_FOUND)
+        );
+    }
+
+    #[test]
+    fn e2e_boot_to_kms_full_pipeline() {
+        let mut disp = DisplayEngineState::new_headless();
+        let mut irqs = DispIrqRegistry::new();
+
+        // Step 1: Boot synthetic Volta display SKU with 256-byte EDID (base + CTA-861)
+        let mut fake_edid = [0u8; 256];
+        fake_edid[0..8].copy_from_slice(&[0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00]);
+        fake_edid[126] = 1; // 1 CTA-861 extension block
+        fake_edid[128] = 0x02; // CTA-861 tag
+        fake_edid[129] = 0x03; // Revision 3
+        disp.configure_display(ArchFamily::Turing, 4, 0xff, 0x03, &fake_edid);
+
+        // Step 2: EDID read via NV0073_CTRL_CMD_SPECIFIC_GET_EDID_V2
+        let mut edid_buf = [0u8; 16 + 256];
+        edid_buf[4..8].copy_from_slice(&1u32.to_le_bytes());
+        edid_buf[8..12].copy_from_slice(&256u32.to_le_bytes());
+        let rc = disp.handle_nv0073_ctrl(
+            ctrl::NV0073_CTRL_CMD_SPECIFIC_GET_EDID_V2,
+            &mut edid_buf,
+            &mut irqs,
+        );
+        assert_eq!(rc, Some(NV_OK));
+        assert_eq!(
+            u32::from_le_bytes([edid_buf[8], edid_buf[9], edid_buf[10], edid_buf[11]]),
+            256
+        );
+        assert_eq!(edid_buf[16..24], fake_edid[0..8]);
+
+        // Step 3: Modeset Head 0 -> SOR 0 @ 3840x2160
+        assert_eq!(disp.modeset_head(0, 0, 5, 3840, 2160), Ok(()));
+        assert_eq!(unpack_raster_active(disp.raster_active[0]), (3840, 2160));
+
+        // Step 4: Allocate DispCommon, DispSfUser, Core, Window, WindowImm, Cursor channels
+        let common = disp
+            .alloc_object(0x1001, NV04_DISPLAY_COMMON, 0, 0)
+            .unwrap();
+        assert_eq!(common.rm_class, 0x0073);
+        let sf = disp.alloc_object(0x1002, 0xc371, 0, 0).unwrap();
+        assert_eq!(sf.user_area_offset, 0x6f_0000);
+        let core_ch = disp.alloc_object(0x2001, 0xc37d, 0, 0).unwrap();
+        assert_eq!(core_ch.channel_num, 0);
+        assert_eq!(core_ch.user_area_offset, 0x68_0000);
+        let win_ch = disp.alloc_object(0x2002, 0xc37e, 0, 0).unwrap();
+        assert_eq!(win_ch.channel_num, 1);
+        assert_eq!(win_ch.user_area_offset, 0x69_0000);
+        let win_imm = disp.alloc_object(0x2003, 0xc37b, 0, 0).unwrap();
+        assert_eq!(win_imm.channel_num, 0x21);
+        let cur_ch = disp.alloc_object(0x2004, 0xc37a, 0, 0).unwrap();
+        assert_eq!(cur_ch.channel_num, 0x49);
+
+        // Step 5: Configure DP-MST, VRR/G-Sync, HDR10 InfoFrame 0x87, Unlocked Framelock
+        let mut mst_buf = [0u8; 84];
+        mst_buf[0x11] = 1; // b_mst
+        mst_buf[0x28..0x2c].copy_from_slice(&1u32.to_le_bytes()); // slot_start
+        mst_buf[0x2c..0x30].copy_from_slice(&30u32.to_le_bytes()); // slot_end
+        mst_buf[0x30..0x34].copy_from_slice(&1200u32.to_le_bytes()); // pbn
+        mst_buf[0x34..0x38].copy_from_slice(&30u32.to_le_bytes()); // timeslice
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_DP_SET_STREAM_CONFIG,
+                &mut mst_buf,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        let mut vrr_buf = [0u8; 44];
+        vrr_buf[0x08..0x0c].copy_from_slice(&594_000u32.to_le_bytes());
+        vrr_buf[0x0c..0x0e].copy_from_slice(&4400u16.to_le_bytes());
+        vrr_buf[0x18..0x1a].copy_from_slice(&4500u16.to_le_bytes());
+        vrr_buf[0x1c..0x1e].copy_from_slice(&2250u16.to_le_bytes());
+        vrr_buf[0x20..0x24].copy_from_slice(&48_000u32.to_le_bytes());
+        vrr_buf[0x24..0x28].copy_from_slice(&120_000u32.to_le_bytes());
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_SET_VRR,
+                &mut vrr_buf,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        let mut vrr_en_buf = [0u8; 20];
+        vrr_en_buf[0x08] = 1; // b_enable_vrr
+        vrr_en_buf[0x0a] = 1; // b_stall_lock
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SYSTEM_ENABLE_VRR_HEAD,
+                &mut vrr_en_buf,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        let hdr_pkt = Hdr10StaticMetadata {
+            eotf: 2,
+            max_display_mastering_luminance: 1000,
+            max_cll: 1000,
+            max_fall: 400,
+            ..Default::default()
+        }
+        .pack_cta861_drm_infoframe();
+        let mut od_buf = [0u8; 60];
+        od_buf[4..8].copy_from_slice(&1u32.to_le_bytes());
+        od_buf[8..12].copy_from_slice(&1u32.to_le_bytes());
+        od_buf[12..16].copy_from_slice(&(CTA861_DRM_INFOFRAME_PACKET_LEN as u32).to_le_bytes());
+        od_buf[20] = 1;
+        od_buf[21..21 + CTA861_DRM_INFOFRAME_PACKET_LEN].copy_from_slice(&hdr_pkt);
+        assert_eq!(
+            disp.handle_nv0073_ctrl(
+                ctrl::NV0073_CTRL_CMD_SPECIFIC_SET_OD_PACKET,
+                &mut od_buf,
+                &mut irqs,
+            ),
+            Some(NV_OK)
+        );
+        assert_eq!(disp.hdr10_active_mask, 0x1);
+        assert_eq!(
+            disp.framelock
+                .arm_and_lock(0xb300, 0, 0x03, 0x03, 120_000, 0x1, 0x2),
+            NV_OK
+        );
+
+        // Step 6: Core & Window channel commit + atomic page-flip
+        let committed_core = disp.commit_channel(0x2001, 0x100, 0).unwrap();
+        assert_eq!(committed_core.commit_count, 1);
+        let flipped_win = disp.commit_channel(0x2002, 0x200, 0xfb01).unwrap();
+        assert_eq!(flipped_win.page_flip_count, 1);
+        assert_eq!(flipped_win.active_surface_handle, 0xfb01);
+
+        // Step 7: Register & dispatch vblank + RG-line IRQ callbacks
+        let vb_slot = irqs
+            .register(DispIrqEventKind::Vblank, 0xb300, 0, 0, 0xdead_0001, 0x11)
+            .unwrap();
+        let rg_slot = irqs
+            .register(DispIrqEventKind::RgLine, 0xb300, 0, 1080, 0xdead_0002, 0x22)
+            .unwrap();
+        assert_eq!(irqs.increment_vblank(0), Ok(1));
+        let mut matched = [DispIrqCallback::default(); 4];
+        assert_eq!(
+            irqs.collect_matching(DispIrqEventKind::Vblank, 0xb300, 0, &mut matched),
+            1
+        );
+        assert_eq!(
+            irqs.collect_matching(DispIrqEventKind::RgLine, 0xb300, 0, &mut matched),
+            1
+        );
+
+        // Step 8: DMA-BUF / PRIME export
+        let dmabuf_idx = disp
+            .export_dmabuf(drm_gem::NvDmaBufExportMetadata {
+                gpu_id: 0xb300,
+                gem_handle: 7,
+                rm_memory_handle: 0xfb01,
+                object_type: drm_gem::DrmNvidiaGemObjectType::DmaBuf as u32,
+                phys_addr: 0x1_0000_0000,
+                size_bytes: 3840 * 2160 * 4,
+                pitch_bytes: 3840 * 4,
+                page_kind: 0xfe,
+                block_linear: 1,
+                compressible: 0,
+                scanout_capable: 1,
+                read_only: 0,
+            })
+            .unwrap();
+        assert_eq!(dmabuf_idx, 0);
+
+        // Step 9: Clean teardown
+        assert!(disp.release_dmabuf(7));
+        assert!(irqs.unregister(vb_slot));
+        assert!(irqs.unregister(rg_slot));
+        for h in [0x2004, 0x2003, 0x2002, 0x2001, 0x1002, 0x1001] {
+            // Backed slots hand their allocation token back through detach;
+            // free_object refuses them so a token can never be dropped.
+            assert!(disp.detach_object(h).is_some());
+        }
+    }
+
+    #[test]
+    fn notify_publish_only_touches_consumed_slots() {
+        let mut surface = [0u32; (DISP_NOTIFY_SURFACE_SIZE / 4) as usize];
+        disp_notify_publish(&mut surface, ArchFamily::Turing, 0b10);
+        assert_eq!(surface[0], 0, "unconsumed slot 0 was published");
+        assert_eq!(surface[4], DISP_NOTIFY_NVDISP_DONE, "slot 1 missing");
+        assert_eq!(surface[8], 0, "unconsumed slot 2 was published");
+        let mut evo = [0u32; 8];
+        disp_notify_publish(&mut evo, ArchFamily::Turing, 0);
+        assert_eq!(evo[0], 0);
+    }
+
+    #[test]
     fn zero_window_mask_uses_the_allocator_default() {
         // Allocation treats window_mask == 0 as the profile default 0xff;
         // the assignment reply must agree or every window reads INVALID.
         let mut disp = DisplayEngineState::new_headless();
-        disp.configure_display(ArchFamily::Ampere, 1, 0, 0x01, &[]);
+        disp.configure_display(ArchFamily::Turing, 1, 0, 0x01, &[]);
         let mut params = [0xa5u8; 36];
         params[0..4].copy_from_slice(&0u32.to_le_bytes());
         assert_eq!(
@@ -5506,7 +5320,7 @@ mod tests {
         // Ampere allocates window 8 when window_mask = 0x100; the reply must
         // expose it or NVKMS sees an accepted window with no head assignment.
         let mut disp = DisplayEngineState::new_headless();
-        disp.configure_display(ArchFamily::Ampere, 1, 0x100, 0x01, &[]);
+        disp.configure_display(ArchFamily::Turing, 1, 0x100, 0x01, &[]);
         let mut params = [0u8; 36];
         assert_eq!(
             disp.handle_nv0073_ctrl(
@@ -5530,7 +5344,7 @@ mod tests {
     #[test]
     fn window_assignment_respects_the_effective_window_mask() {
         let mut disp = DisplayEngineState::new_headless();
-        disp.configure_display(ArchFamily::Ampere, 1, 0x01, 0x01, &[]);
+        disp.configure_display(ArchFamily::Turing, 1, 0x01, 0x01, &[]);
         let mut params = [0xa5u8; 36];
         params[0..4].copy_from_slice(&0u32.to_le_bytes());
         assert_eq!(

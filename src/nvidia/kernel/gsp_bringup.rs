@@ -190,12 +190,9 @@ pub extern "C" fn nv_rs_gpu_pm_suspend_cleanup(gpu_id: u32, removing: bool) -> i
     ga10x_err
 }
 
-/// Returns `true` when `boot_id` identifies a Turing–Blackwell GSP-RM architecture.
+/// Returns `true` when `boot_id` identifies a supported (Turing) GSP-RM architecture.
 pub const fn is_gsp_rm_arch(boot_id: &BootId) -> bool {
-    match boot_id.arch_family() {
-        Some(family) => family.uses_gsp_rm(),
-        None => false,
-    }
+    boot_id.arch_family().is_some()
 }
 
 /// First open of a Turing–Blackwell GSP-RM GPU: every GSP-RM family boots through the unified
@@ -203,10 +200,7 @@ pub const fn is_gsp_rm_arch(boot_id: &BootId) -> bool {
 /// Hopper/Blackwell FMC from `fw_family.boot_mode()`.
 #[inline(never)]
 pub fn boot_gsp_rm(lease: &crate::gpu::GpuLease, boot_id: BootId, level: u32) -> Result<(), i32> {
-    let family = boot_id.arch_family().ok_or(-95)?;
-    if !family.uses_gsp_rm() {
-        return Err(-95);
-    }
+    boot_id.arch_family().ok_or(-95)?;
     let fw_family = GspFirmwareChipFamily::from_boot_id(&boot_id);
     if fw_family.boot_mode().is_none() {
         return Err(-95);

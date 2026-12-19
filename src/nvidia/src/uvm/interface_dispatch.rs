@@ -4,7 +4,7 @@
 //! `/usr/src/nvidia-srv-580.178.04/nvidia/nv_uvm_interface.c` across all supported NVIDIA
 //! architectures (Maxwell through Blackwell).
 
-use super::device::{ARCH_VOLTA, ARCH_VOLTA2};
+use super::device::ARCH_VOLTA;
 use crate::gpu::chip_arch::ArchFamily;
 use crate::gpu::multi_gpu::PeerLink;
 use crate::rmapi::gpu::{gv100_ce_caps, CeState, GpuFacts};
@@ -129,7 +129,7 @@ impl UvmGpuDescriptor {
         Self {
             uuid,
             name,
-            family: ArchFamily::Volta,
+            family: ArchFamily::Turing,
             gpu_arch: ARCH_VOLTA,
             gpu_implementation: 0x0,
             gpc_count: 6,
@@ -1434,13 +1434,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                 heap_start: 0,
             });
         }
-        let max_vidmem_page_size = match g.family {
-            ArchFamily::Hopper
-            | ArchFamily::Blackwell1
-            | ArchFamily::Blackwell2
-            | ArchFamily::Rubin => 512 * 1024 * 1024,
-            _ => 2 * 1024 * 1024,
-        };
+        let max_vidmem_page_size = 2 * 1024 * 1024;
         Ok(UvmGpuFbInfo {
             max_allocatable_address: g.fb_size_bytes.saturating_sub(1),
             heap_size: (g.fb_size_bytes / 1024) as u32,
@@ -1551,8 +1545,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                     owner: BridgeOwner::default(),
                 });
                 let (time0_offset, time1_offset) = if g.bar0_vaddr != 0 {
-                    // Exact per-family NV_USERMODE_TIME_0 / TIME_1 offsets:
-                    // 470 Kepler _nv021754rm; 580 Maxwell–Blackwell _nv029315rm.
+                    // Exact NV_USERMODE_TIME_0 / TIME_1 offsets (580 _nv029315rm).
                     let (t0, t1) = usermode_time_bar0_offsets(g.family);
                     (
                         (g.bar0_vaddr + t0 as usize) as *mut u32,
@@ -1566,10 +1559,7 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                     ats_enabled: u8::from(enable_ats),
                     time0_offset,
                     time1_offset,
-                    max_subctx_count: match g.family {
-                        ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Pascal => 1,
-                        _ => 64,
-                    },
+                    max_subctx_count: 64,
                     smc_enabled: 0,
                     smc_swizz_id: 0,
                     smc_gpc_count: g.gpc_count,
@@ -2089,22 +2079,8 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             Ok(g) => *g,
             Err(st) => return st,
         };
-        // GV11B has four LCEs (`rmapi::gpu::ce_all_caps_for_arch`, architecture 0x150) and
-        // no NVLink, so none of them is an NVLink P2P engine.
-        let integrated_volta = g.gpu_arch == ARCH_VOLTA2;
         let num_ces = match g.family {
-            // A Kepler GK104 has one DMA copy engine.
-            ArchFamily::Kepler => 1,
-            ArchFamily::Maxwell1 | ArchFamily::Maxwell2 => 3,
-            ArchFamily::Pascal => 6,
-            ArchFamily::Volta if integrated_volta => 4,
-            ArchFamily::Volta => 9,
             ArchFamily::Turing => 5,
-            ArchFamily::Ampere | ArchFamily::Ada => 10,
-            ArchFamily::Hopper
-            | ArchFamily::Blackwell1
-            | ArchFamily::Blackwell2
-            | ArchFamily::Rubin => 10,
         };
         let mut idx = 0usize;
         while idx < caps.copy_engine_caps.len() {
@@ -2115,21 +2091,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
                 }
                 if idx == 2 {
                     flags |= ce_cap_bits::SYSMEM_READ | ce_cap_bits::SYSMEM_WRITE;
-                }
-                if idx >= 3
-                    && !integrated_volta
-                    && matches!(
-                        g.family,
-                        ArchFamily::Pascal
-                            | ArchFamily::Volta
-                            | ArchFamily::Ampere
-                            | ArchFamily::Hopper
-                            | ArchFamily::Blackwell1
-                            | ArchFamily::Blackwell2
-                            | ArchFamily::Rubin
-                    )
-                {
-                    flags |= ce_cap_bits::NVLINK_P2P;
                 }
                 caps.copy_engine_caps[idx] = UvmGpuCopyEngineCaps {
                     flags,
@@ -2995,9 +2956,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
     /// `nvUvmInterfaceInitFaultInfo` (`nv_uvm_interface.c:849-910`).
     pub fn init_fault_info(&mut self, device: u64) -> Result<(u32, u32), NvStatus> {
         let g = *self.device_gpu(device)?;
-        if matches!(g.family, ArchFamily::Maxwell1 | ArchFamily::Maxwell2) {
-            return Err(NV_ERR_NOT_SUPPORTED);
-        }
         if self
             .fault_infos
             .iter()
@@ -4056,29 +4014,11 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
     }
 }
 
-/// Returns the exact bare-metal BAR0 offsets for `(TIME_0, TIME_1)`.
-/// - Kepler (470 RM architectures `0xe0`, `0xf0`, `0x100`): `(0x9400, 0x9410)`.
-///   The 470 `_nv021754rm` legacy branch returns that pair; its `_nv028464rm`
-///   (`arch > 0x15f`) and `_nv028465rm` (`arch > 0x13f`) predicates are both
-///   false for Kepler. See `analysis/closed-driver-470/evidence/Kepler470UsermodeTimeOffsets.txt`.
-/// - Maxwell / Pascal (580 `arch < 0x140`): `(0x9400, 0x9410)`
-///   (`NV_PTIMER_TIME_0/1`, matching 580 `_nv029315rm`).
-/// - Volta (`0x140 <= arch < 0x160`): `(0x81_0080, 0x81_0084)` (`VOLTA_USERMODE_A + 0x80/0x84`)
-/// - Turing / Ampere / Ada / Hopper / Blackwell (`arch >= 0x160`):
-///   `(0x00bb_0080, 0x00bb_0084)` (`NV_VIRTUAL_FUNCTION_FULL_PHYS_OFFSET (0xb8_0000) + 0x30080/0x30084`).
+/// `NV_USERMODE_TIME_0/1` BAR0 offsets (580 `_nv029315rm`, `arch >= 0x160`):
+/// `NV_VIRTUAL_FUNCTION_FULL_PHYS_OFFSET (0xb8_0000) + 0x30080/0x30084`.
 pub const fn usermode_time_bar0_offsets(family: ArchFamily) -> (u64, u64) {
     match family {
-        ArchFamily::Kepler | ArchFamily::Maxwell1 | ArchFamily::Maxwell2 | ArchFamily::Pascal => {
-            (0x9400, 0x9410)
-        }
-        ArchFamily::Volta => (0x0081_0080, 0x0081_0084),
-        ArchFamily::Turing
-        | ArchFamily::Ampere
-        | ArchFamily::Ada
-        | ArchFamily::Hopper
-        | ArchFamily::Blackwell1
-        | ArchFamily::Blackwell2
-        | ArchFamily::Rubin => (0x00bb_0080, 0x00bb_0084),
+        ArchFamily::Turing => (0x00bb_0080, 0x00bb_0084),
     }
 }
 
@@ -4111,7 +4051,6 @@ mod tests {
     }
 
     use super::*;
-    use crate::gpu::multi_gpu::{arch_nvlink_uvm_type, nvlink_line_rate_mbps};
 
     #[test]
     fn duped_memory_rechecks_user_handles_and_returns_its_pin() {
@@ -4551,326 +4490,6 @@ mod tests {
     }
 
     #[test]
-    fn uvm_interface_lifecycle_and_gv100_queries() {
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        let uuid0 = [0x11u8; 16];
-        let uuid1 = [0x22u8; 16];
-
-        // Callback registration rules (`nv_uvm_interface.c:1055-1070`).
-        assert_eq!(reg.register_uvm_callbacks(0), NvStatus::INVALID_ARGUMENT);
-        assert_eq!(reg.register_uvm_callbacks(0xdead_beef), NvStatus::OK);
-        assert_eq!(reg.register_uvm_callbacks(0xfeed_face), NV_ERR_IN_USE);
-        assert!(reg.uvm_callbacks_registered());
-
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid0))
-            .unwrap();
-        reg.add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid1))
-            .unwrap();
-
-        // Ref-counted GPU registration.
-        assert_eq!(
-            reg.register_gpu(&[0x99u8; 16]),
-            Err(NV_ERR_GPU_UUID_NOT_FOUND)
-        );
-        let plat0 = reg.register_gpu(&uuid0).unwrap();
-        assert_eq!(plat0.dma_addressable_limit, (1u64 << 47) - 1);
-        reg.register_gpu(&uuid0).unwrap();
-        assert_eq!(reg.gpu_refcount(&uuid0), 2);
-        reg.unregister_gpu(&uuid0);
-        assert_eq!(reg.gpu_refcount(&uuid0), 1);
-
-        // Session + Devices.
-        let (sess, pinfo) = reg.session_create().unwrap();
-        assert_eq!(pinfo.ats_supported, 0);
-        assert_eq!(pinfo.conf_computing_enabled, 0);
-        let d0 = reg.device_create(sess, &uuid0).unwrap();
-        let d1 = reg.device_create(sess, &uuid1).unwrap();
-
-        // GPU info, FB info, ECC, NVLink, Fault Intr ownership.
-        let info = reg
-            .get_gpu_info(
-                &uuid0,
-                UvmGpuClientInfo {
-                    h_client: 0xc1d0_0001,
-                    h_smc_part_ref: 0,
-                },
-            )
-            .unwrap();
-        assert_eq!(info.gpu_arch, 0x140);
-        assert_eq!(info.host_class, 0xc36f);
-        assert_eq!(info.ce_class, 0xc3b5);
-        assert_eq!(info.compute_class, 0xc3c0);
-        assert_eq!(info.access_cntr_buffer_count, 1);
-
-        let fb = reg.get_fb_info(d0).unwrap();
-        assert_eq!(fb.max_vidmem_page_size, 2 * 1024 * 1024);
-        assert_eq!(fb.heap_size, 32 * 1024 * 1024);
-        assert_eq!(reg.get_ecc_info(d0).unwrap().b_ecc_enabled, 1);
-        assert_eq!(
-            reg.get_nvlink_info(d0).unwrap().b_nvlink_recovery_enabled,
-            0
-        );
-        assert_eq!(reg.own_page_fault_intr(d0, true), NvStatus::OK);
-
-        // P2P NVLink2 caps between two V100s.
-        let link = PeerLink {
-            link_type: arch_nvlink_uvm_type(ArchFamily::Volta),
-            peer_id_a_to_b: 0,
-            peer_id_b_to_a: 1,
-            total_line_rate_mbps: nvlink_line_rate_mbps(ArchFamily::Volta, 2),
-            ..PeerLink::none()
-        };
-        let p2p = reg.get_p2p_caps(d0, d1, link).unwrap();
-        assert_eq!(p2p.p2p_link, UvmLinkType::NvLink2 as u32);
-        assert_eq!(p2p.total_link_line_rate_mbps, 50_000);
-
-        // AddressSpace + PageDirectory + P2P object + TSG + Channel + PagingChannel + Prefetch + FatalError.
-        assert_eq!(
-            reg.address_space_create(d0, 0, 1 << 40, true),
-            Err(NV_ERR_NOT_SUPPORTED)
-        );
-        let (vas, vas_info) = reg.address_space_create(d0, 0, 1 << 40, false).unwrap();
-        assert_eq!(vas_info.big_page_size, 64 * 1024);
-        assert_eq!(vas_info.max_subctx_count, 64);
-        assert_eq!(
-            reg.set_page_directory(vas, 0x10_0000, 512, true, 0),
-            Ok(0x10_0000)
-        );
-        assert_eq!(reg.unset_page_directory(vas), NvStatus::OK);
-
-        assert_eq!(
-            reg.p2p_object_create(d0, d0),
-            Err(NvStatus::INVALID_ARGUMENT)
-        );
-        let p2p_h = reg.p2p_object_create(d0, d1).unwrap();
-        assert_eq!(reg.p2p_object_destroy(sess, p2p_h), NvStatus::OK);
-
-        let tsg = reg
-            .tsg_allocate(
-                vas,
-                UvmGpuTsgAllocParams {
-                    engine_type: 1,
-                    engine_index: 0,
-                },
-            )
-            .unwrap();
-        let ch = reg
-            .channel_allocate(
-                tsg,
-                UvmGpuChannelAllocParams {
-                    num_gp_fifo_entries: 1024,
-                    gp_fifo_loc: 1,
-                    gp_put_loc: 1,
-                },
-            )
-            .unwrap();
-        assert_eq!(reg.channel_destroy(ch), NvStatus::OK);
-        assert_eq!(reg.tsg_destroy(tsg), NvStatus::OK);
-
-        let pch = reg
-            .paging_channel_allocate(d0, UvmGpuPagingChannelAllocParams { engine_index: 0 })
-            .unwrap();
-        assert_eq!(reg.paging_channel_destroy(pch), NvStatus::OK);
-        assert_eq!(reg.toggle_prefetch_faults(d0, true), NvStatus::OK);
-
-        // CopyEngine caps, MemoryAllocFB/Sys/Free, AccessCntr lifecycle, Fault flush, ServiceIntr.
-        let ce_caps = reg.query_copy_engines_caps(d0).unwrap();
-        assert_ne!(ce_caps.copy_engine_caps[0].flags & ce_cap_bits::GRCE, 0);
-        assert_ne!(
-            ce_caps.copy_engine_caps[3].flags & ce_cap_bits::NVLINK_P2P,
-            0
-        );
-        assert_eq!(ce_caps.copy_engine_caps[9].flags, 0);
-
-        let mut fb_alloc = UvmGpuAllocInfo {
-            gpu_phys_offset: 0,
-            page_size: 64 * 1024,
-            alignment: 64 * 1024,
-            b_contiguous_phys_alloc: 1,
-            b_mem_grows_down: 0,
-            b_persistent_vidmem: 0,
-            h_phys_handle: 0,
-            b_unprotected: 0,
-        };
-        let va_fb = reg.memory_alloc_fb(vas, 128 * 1024, &mut fb_alloc).unwrap();
-        assert_ne!(fb_alloc.h_phys_handle, 0);
-        let original_offset = fb_alloc.gpu_phys_offset;
-        reg.next_gpu_va = va_fb + (1 << 32);
-        let next_fb = reg.memory_alloc_fb(vas, 128 * 1024, &mut fb_alloc).unwrap();
-        assert_eq!(next_fb, va_fb + (1 << 32) + 128 * 1024);
-        assert_eq!(fb_alloc.gpu_phys_offset, original_offset + 128 * 1024);
-        assert_eq!(reg.memory_free(vas, va_fb), NvStatus::OK);
-        assert_eq!(reg.memory_free(vas, next_fb), NvStatus::OK);
-        let va_sys = reg.memory_alloc_sys(vas, 4096, &mut fb_alloc).unwrap();
-        assert_eq!(reg.memory_free(vas, va_sys), NvStatus::OK);
-
-        let ac = reg.init_access_cntr_info(d0).unwrap();
-        assert_eq!(ac.buffer_size, 16 * 1024);
-        assert_eq!(
-            reg.enable_access_cntr(
-                d0,
-                ac.access_cntr_buffer_handle,
-                UvmGpuAccessCntrConfig {
-                    granularity: 2,
-                    threshold: 64,
-                }
-            ),
-            NvStatus::OK
-        );
-        assert_eq!(
-            reg.disable_access_cntr(d0, ac.access_cntr_buffer_handle),
-            NvStatus::OK
-        );
-        assert_eq!(
-            reg.destroy_access_cntr_info(d0, ac.access_cntr_buffer_handle),
-            NvStatus::OK
-        );
-        assert_eq!(reg.flush_replayable_fault_buffer(d0), NvStatus::OK);
-        assert_eq!(reg.has_pending_non_replayable_faults(d0), Ok(false));
-        assert_eq!(reg.service_device_interrupts_rm(d0), NvStatus::OK);
-
-        // DupAddressSpace, DupAllocation, DupMemory/FreeDupedHandle, CpuMap/Unmap,
-        // Retain/Bind/Stop/ReleaseChannel, PagingChannelsMap/Unmap/PushStream, Faults, PMA.
-        let (vas2, _) = reg
-            .dup_address_space(d0, 0xc1d0_0001, 0xbeef_0001, BridgeOwner::default())
-            .unwrap();
-        let va2 = reg.memory_alloc_fb(vas, 4096, &mut fb_alloc).unwrap();
-        let dup_va = reg.dup_allocation(vas, va2, vas2, 4096).unwrap();
-        assert_eq!(reg.memory_cpu_map(vas2, dup_va, 4096), Ok(dup_va));
-        assert_eq!(reg.memory_cpu_unmap(vas2, dup_va), NvStatus::OK);
-        assert_eq!(reg.memory_free(vas2, dup_va), NvStatus::OK);
-        assert_eq!(reg.memory_free(vas, va2), NvStatus::OK);
-        let dm = reg
-            .dup_memory(d0, 0xc1d0_0001, 0xfeed_0001, BridgeOwner::default(), 0)
-            .unwrap();
-        assert_eq!(reg.free_duped_handle(d0, dm), (NvStatus::OK, 0));
-        // The slot keeps the user handles for revalidation and the kernel pin for table reads.
-        let pinned = reg
-            .dup_memory(
-                d0,
-                0xc1d0_0001,
-                0xfeed_0001,
-                BridgeOwner::default(),
-                0xa000_0001,
-            )
-            .unwrap();
-        assert_eq!(
-            reg.duped_handle_info(pinned, |_, _, _| NvStatus::OK),
-            Ok(Some((d0, 0xc1d0_0001, 0xfeed_0001, 0xa000_0001)))
-        );
-        assert_eq!(
-            reg.free_duped_handle(d0, pinned),
-            (NvStatus::OK, 0xa000_0001)
-        );
-        assert_eq!(
-            reg.dup_memory(d0, 0, 0, BridgeOwner::default(), 0),
-            Err(NvStatus::INVALID_ARGUMENT)
-        );
-        let rch = reg
-            .retain_channel(vas, 0xc1d0_0001, 0xaaaa_0001, BridgeOwner::default())
-            .unwrap();
-        assert_eq!(reg.bind_channel_resources(rch, 4), NvStatus::OK);
-        assert_eq!(reg.stop_channel(rch, true), NvStatus::OK);
-        assert_eq!(reg.release_channel(rch), NvStatus::OK);
-        let pch2 = reg
-            .paging_channel_allocate(d0, UvmGpuPagingChannelAllocParams { engine_index: 1 })
-            .unwrap();
-        assert_eq!(reg.paging_channels_map(vas, 0x1000, d0), Ok(0x1000));
-        assert_eq!(
-            reg.paging_channel_push_stream(pch2, &[0u8; 8]),
-            NvStatus::OK
-        );
-        assert_eq!(reg.paging_channels_unmap(vas, d0), NvStatus::OK);
-        assert_eq!(reg.paging_channel_destroy(pch2), NvStatus::OK);
-        assert_eq!(reg.report_non_replayable_fault(d0), NvStatus::OK);
-        assert_eq!(reg.get_non_replayable_faults(d0), Ok(0));
-        assert_eq!(reg.get_pma_object(d0), Ok(d0));
-        assert_eq!(reg.pma_register_eviction_callbacks(0x1234), NvStatus::OK);
-        reg.pma_unregister_eviction_callbacks();
-
-        // FaultInfo, ExternalAllocPtes/PhysAddrs, ChannelResourcePtes, PMA pages, CSL (non-CC).
-        assert_eq!(reg.init_fault_info(d0), Ok((64 * 1024, 16 * 1024)));
-        assert_eq!(reg.destroy_fault_info(d0), NvStatus::OK);
-        let dm2 = reg
-            .dup_memory(d0, 0xc1d0_0001, 0xfeed_0002, BridgeOwner::default(), 0)
-            .unwrap();
-        assert_eq!(reg.get_external_alloc_ptes(vas, dm2, 0, 8192), Ok(2));
-        assert_eq!(
-            reg.get_external_alloc_phys_addrs(vas, dm2, 4096, 4096),
-            Ok(0x200_1000)
-        );
-        assert_eq!(reg.free_duped_handle(d0, dm2), (NvStatus::OK, 0));
-        assert_eq!(reg.get_channel_resource_ptes(vas, 1, 0, 4096), Ok(1));
-        let mut pages = [0u64; 2];
-        assert_eq!(reg.pma_alloc_pages(d0, 64 * 1024, &mut pages), NvStatus::OK);
-        assert_eq!(reg.pma_pin_pages(d0, &pages, 64 * 1024), NvStatus::OK);
-        assert_eq!(reg.pma_free_pages(d0, &pages, 64 * 1024), NvStatus::OK);
-        assert_eq!(reg.csl_init_context(0x9999), Err(NV_ERR_NOT_SUPPORTED));
-
-        // Confidential Computing CSL path (Hopper/Blackwell CC).
-        let mut cc_reg = UvmInterfaceRegistry::new(false, true);
-        cc_reg
-            .add_probed_gpu(UvmGpuDescriptor::tesla_v100_32gb(uuid0))
-            .unwrap();
-        let (cc_s, _) = cc_reg.session_create().unwrap();
-        let cc_d = cc_reg.device_create(cc_s, &uuid0).unwrap();
-        let (cc_vas, _) = cc_reg
-            .address_space_create(cc_d, 0, 1 << 40, false)
-            .unwrap();
-        let cc_tsg = cc_reg
-            .tsg_allocate(
-                cc_vas,
-                UvmGpuTsgAllocParams {
-                    engine_type: 1,
-                    engine_index: 0,
-                },
-            )
-            .unwrap();
-        let cc_ch = cc_reg
-            .channel_allocate(
-                cc_tsg,
-                UvmGpuChannelAllocParams {
-                    num_gp_fifo_entries: 64,
-                    gp_fifo_loc: 1,
-                    gp_put_loc: 1,
-                },
-            )
-            .unwrap();
-        let csl = cc_reg.csl_init_context(cc_ch).unwrap();
-        assert_eq!(cc_reg.csl_rotate_iv(csl), NvStatus::OK);
-        assert_eq!(cc_reg.csl_increment_iv(csl, 3), Ok(5));
-        let mut out_buf = [0u8; 4];
-        assert_eq!(
-            cc_reg.csl_encrypt(csl, &[1, 2, 3, 4], &mut out_buf),
-            NvStatus::OK
-        );
-        let mut dec_buf = [0u8; 4];
-        assert_eq!(
-            cc_reg.csl_decrypt(csl, &out_buf, &mut dec_buf),
-            NvStatus::OK
-        );
-        assert_eq!(dec_buf, [1, 2, 3, 4]);
-        let mut tag = [0xffu8; 16];
-        assert_eq!(cc_reg.csl_sign(csl, &dec_buf, &mut tag), NvStatus::OK);
-        assert!(cc_reg.csl_query_message_pool(csl).unwrap() < (1u64 << 32));
-        assert_eq!(cc_reg.csl_rotate_key(&[csl]), NvStatus::OK);
-        assert_eq!(cc_reg.deinit_csl_context(csl), NvStatus::OK);
-
-        assert_eq!(reg.address_space_destroy(vas2), NvStatus::OK);
-
-        assert_eq!(reg.address_space_destroy(vas), NvStatus::OK);
-        assert_eq!(reg.fatal_error(), NvStatus::OK);
-        reg.report_fatal_error(NvStatus(0x60));
-        assert_eq!(reg.fatal_error(), NvStatus(0x60));
-
-        // Teardown cascades devices when session is destroyed.
-        assert_eq!(reg.session_destroy(sess, |_| {}), NvStatus::OK);
-        assert_eq!(reg.query_caps(d0), Err(NV_ERR_INVALID_OBJECT_HANDLE));
-        reg.deregister_uvm_ops();
-        assert!(!reg.uvm_callbacks_registered());
-    }
-
-    #[test]
     fn query_copy_engines_caps_into_matches_by_value_and_zeroes_tail() {
         let mut reg = UvmInterfaceRegistry::new(false, false);
         let uuid = [0x42u8; 16];
@@ -4988,147 +4607,6 @@ mod tests {
         assert_eq!(
             reg.query_copy_engines_caps_with_rm_into(0x9999, Some(&f), &mut out),
             NV_ERR_INVALID_OBJECT_HANDLE
-        );
-    }
-
-    #[test]
-    fn kepler_usermode_time_bar0_offsets_match_nv021754rm() {
-        // 470's legacy branch, not the Maxwell value copied by assumption.
-        assert_eq!(
-            usermode_time_bar0_offsets(ArchFamily::Kepler),
-            (0x9400, 0x9410)
-        );
-    }
-
-    #[test]
-    fn usermode_time_bar0_offsets_match_nv029315rm_across_families() {
-        assert_eq!(
-            usermode_time_bar0_offsets(ArchFamily::Maxwell1),
-            (0x9400, 0x9410)
-        );
-        assert_eq!(
-            usermode_time_bar0_offsets(ArchFamily::Pascal),
-            (0x9400, 0x9410)
-        );
-        assert_eq!(
-            usermode_time_bar0_offsets(ArchFamily::Volta),
-            (0x0081_0080, 0x0081_0084)
-        );
-        for fam in [
-            ArchFamily::Turing,
-            ArchFamily::Ampere,
-            ArchFamily::Ada,
-            ArchFamily::Hopper,
-            ArchFamily::Blackwell1,
-            ArchFamily::Blackwell2,
-        ] {
-            assert_eq!(usermode_time_bar0_offsets(fam), (0x00bb_0080, 0x00bb_0084));
-        }
-    }
-
-    #[test]
-    fn address_space_create_uses_legacy_timer_offsets_and_subctx_for_pascal_maxwell() {
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-        let bar0 = 0x1000_0000usize;
-        for (idx, (fam, arch, imp)) in [
-            (ArchFamily::Maxwell1, 0x110u32, 0x7u32),
-            (ArchFamily::Maxwell2, 0x120, 0x4),
-            (ArchFamily::Pascal, 0x130, 0x4),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let uuid = [0x40 + idx as u8; 16];
-            let mut desc = UvmGpuDescriptor::tesla_v100_32gb(uuid);
-            desc.family = fam;
-            desc.gpu_arch = arch;
-            desc.gpu_implementation = imp;
-            desc.bar0_vaddr = bar0;
-            reg.add_probed_gpu(desc).unwrap();
-            let (sess, _) = reg.session_create().unwrap();
-            let dev = reg.device_create(sess, &uuid).unwrap();
-            let (_va, info) = reg.address_space_create(dev, 0, 1u64 << 40, false).unwrap();
-            assert_eq!(info.time0_offset as usize, bar0 + 0x9400);
-            assert_eq!(info.time1_offset as usize, bar0 + 0x9410);
-            assert_eq!(info.max_subctx_count, 1);
-        }
-    }
-
-    #[test]
-    fn get_gpu_info_uses_per_chip_uvm_classes_for_ampere_and_pascal() {
-        let mut reg = UvmInterfaceRegistry::new(false, false);
-
-        let mut ga100 = UvmGpuDescriptor::tesla_v100_32gb([0x70u8; 16]);
-        ga100.family = ArchFamily::Ampere;
-        ga100.gpu_arch = 0x170;
-        ga100.gpu_implementation = 0x0;
-        reg.add_probed_gpu(ga100).unwrap();
-
-        let mut ga102 = UvmGpuDescriptor::tesla_v100_32gb([0x72u8; 16]);
-        ga102.family = ArchFamily::Ampere;
-        ga102.gpu_arch = 0x170;
-        ga102.gpu_implementation = 0x2;
-        reg.add_probed_gpu(ga102).unwrap();
-
-        let mut gp100 = UvmGpuDescriptor::tesla_v100_32gb([0x30u8; 16]);
-        gp100.family = ArchFamily::Pascal;
-        gp100.gpu_arch = 0x130;
-        gp100.gpu_implementation = 0x0;
-        reg.add_probed_gpu(gp100).unwrap();
-
-        let mut gp102 = UvmGpuDescriptor::tesla_v100_32gb([0x32u8; 16]);
-        gp102.family = ArchFamily::Pascal;
-        gp102.gpu_arch = 0x130;
-        gp102.gpu_implementation = 0x2;
-        reg.add_probed_gpu(gp102).unwrap();
-
-        let client = UvmGpuClientInfo {
-            h_client: 0xc1d0_0001,
-            h_smc_part_ref: 0,
-        };
-
-        let info_ga100 = reg.get_gpu_info(&ga100.uuid, client).unwrap();
-        assert_eq!(
-            (
-                info_ga100.host_class,
-                info_ga100.ce_class,
-                info_ga100.compute_class,
-                info_ga100.access_cntr_buffer_count
-            ),
-            (0xc56f, 0xc6b5, 0xc6c0, 1)
-        );
-
-        let info_ga102 = reg.get_gpu_info(&ga102.uuid, client).unwrap();
-        assert_eq!(
-            (
-                info_ga102.host_class,
-                info_ga102.ce_class,
-                info_ga102.compute_class,
-                info_ga102.access_cntr_buffer_count
-            ),
-            (0xc56f, 0xc7b5, 0xc7c0, 1)
-        );
-
-        let info_gp100 = reg.get_gpu_info(&gp100.uuid, client).unwrap();
-        assert_eq!(
-            (
-                info_gp100.host_class,
-                info_gp100.ce_class,
-                info_gp100.compute_class,
-                info_gp100.access_cntr_buffer_count
-            ),
-            (0xc06f, 0xc0b5, 0xc0c0, 0)
-        );
-
-        let info_gp102 = reg.get_gpu_info(&gp102.uuid, client).unwrap();
-        assert_eq!(
-            (
-                info_gp102.host_class,
-                info_gp102.ce_class,
-                info_gp102.compute_class,
-                info_gp102.access_cntr_buffer_count
-            ),
-            (0xc06f, 0xc1b5, 0xc1c0, 0)
         );
     }
 

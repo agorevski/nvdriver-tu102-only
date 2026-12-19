@@ -23,7 +23,6 @@ use crate::dma::LinuxDma;
 use crate::kernel_vec::AutoKernelVec;
 use crate::pci::{boot_dma_invalidated_for, BootBusMaster, ESTALE};
 use nv_rs_core::dma::{Backend, Backing, DeviceMapping};
-use nv_rs_core::gpu::chip_arch::BootId;
 use nv_rs_core::gpu::fsp;
 use nv_rs_core::gpu::ga10x_gsp::{self as fw, function, GSP_PAGE};
 use nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily;
@@ -3000,12 +2999,9 @@ impl Ga10xGsp {
         }
         Ok(())
     }
-    /// Effective `bFlrSupported` flag reported to GSP-RM.
-    ///
-    /// Suppresses PCIe FLR on Blackwell 2 integrated SoC dies (`GB20B` / `GB20C`)
-    /// where FLR resets the host SoC (`BootId::allows_pcie_flr`).
-    const fn effective_flr_supported(boot_id: &BootId, pci_flr: u8) -> bool {
-        pci_flr != 0 && boot_id.allows_pcie_flr()
+    /// Effective `bFlrSupported` flag reported to GSP-RM: the PCIe DevCap FLR bit.
+    const fn effective_flr_supported(pci_flr: u8) -> bool {
+        pci_flr != 0
     }
 
     #[inline(never)]
@@ -3048,7 +3044,7 @@ impl Ga10xGsp {
             revision: info.revision,
             oor_arch: info.oor_arch,
             behind_bridge: info.behind_bridge != 0,
-            flr_supported: Self::effective_flr_supported(&self.boot_id, info.flr_supported),
+            flr_supported: Self::effective_flr_supported(info.flr_supported),
             bar0_64b: info.bar0_64b != 0,
             upstream_l0s_unsupported: info.upstream_l0s_unsupported != 0,
             upstream_l1_unsupported: info.upstream_l1_unsupported != 0,
@@ -4661,17 +4657,6 @@ pub(crate) fn boot(
         });
     }
     Ok(h)
-}
-
-#[cfg(test)]
-#[test]
-fn effective_flr_supported_follows_devcap_except_on_gb20b() {
-    // GB20B (DGX Spark GB10) suppresses FLR even when PCIe DevCap advertises FLR.
-    let gb20b = BootId::decode(0x1bb0_00a1, 0x1bba_1000);
-    assert!(!Ga10xGsp::effective_flr_supported(&gb20b, 1));
-    let gb202 = BootId::decode(0x1b20_00a1, 0x1b20_00a1);
-    assert!(Ga10xGsp::effective_flr_supported(&gb202, 1));
-    assert!(!Ga10xGsp::effective_flr_supported(&gb202, 0));
 }
 
 #[cfg(test)]

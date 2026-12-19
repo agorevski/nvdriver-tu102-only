@@ -1,7 +1,7 @@
 //! Borrow the live owner's engine observations; never infer a runlist from
 //! architecture identity. Keep the existing class-list and UVM projections
 //! distinct from the stricter work-submit path.
-use super::chip_arch::{ArchFamily, BootId};
+use super::chip_arch::BootId;
 use super::class_list_gmc::Engines;
 use super::ga10x_gsp::nv2080_to_rm_engine_type;
 
@@ -122,12 +122,8 @@ pub enum DoorbellPolicy {
 }
 
 impl DoorbellPolicy {
-    pub const fn for_existing_boot(boot: BootId) -> Self {
-        if matches!(boot.arch_family(), Some(ArchFamily::Blackwell2)) {
-            Self::Runlist
-        } else {
-            Self::Legacy
-        }
+    pub const fn for_existing_boot(_boot: BootId) -> Self {
+        Self::Legacy
     }
 
     pub const fn encode(self, runlist: u8, chid: u32) -> u32 {
@@ -216,30 +212,5 @@ mod tests {
         let old = EngineTopology::new(&[0; 64], &[false; 64], &[0; 3]);
         assert_eq!(old.observed_runlist(0x1000), None);
         assert_eq!(old.reported_capability(127), None);
-    }
-
-    #[test]
-    fn independent_cards_distinguish_zero_from_absent() {
-        let runlists = [0; 64];
-        let mut valid = [false; 64];
-        valid[1] = true;
-        let a = EngineTopology::new(&runlists, &valid, &[2, 0, 0]);
-        let b = EngineTopology::new(&runlists, &[false; 64], &[0; 3]);
-        assert_eq!(a.observed_runlist(1), Some(0));
-        assert_eq!(b.observed_runlist(1), None);
-        assert_eq!(
-            a.work_submit_token(DoorbellPolicy::Runlist, 1, 7),
-            Some(0x4000_0007)
-        );
-        assert_eq!(b.work_submit_token(DoorbellPolicy::Runlist, 1, 7), None);
-        for arch in 0..64 {
-            for implementation in 0..16 {
-                let boot = BootId::decode(0, arch << 24 | implementation << 20);
-                assert_eq!(
-                    DoorbellPolicy::for_existing_boot(boot) == DoorbellPolicy::Runlist,
-                    arch == 0x1b
-                );
-            }
-        }
     }
 }

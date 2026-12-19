@@ -757,38 +757,4 @@ mod tests {
         assert_eq!(ch.take_reply(&mut io), Err(NvStatus(0x25)));
         assert_eq!(ch.take_reply(&mut io), Ok(None));
     }
-
-    #[test]
-    fn gb20c_boot_id_routes_to_sec2_cotv2_and_gb20b_firmware_while_gb202_stays_fsp() {
-        use crate::gpu::chip_arch::BootId;
-        use crate::gpu::gsp_boot::{wpr_params_for_profile, GspFirmwareChipFamily};
-        use crate::gpu::gsp_ucode::{
-            bootloader_firmware_name, fmc_firmware_name, BOOTLOADER_GB20B_FIRMWARE,
-            FMC_GB202_FIRMWARE, FMC_GB20B_FIRMWARE,
-        };
-
-        for (boot0, boot42) in [(0x1bb0_00a1u32, 0x1bba_1000u32), (0x1bc0_00a1, 0x1bc0_00a1)] {
-            let boot = BootId::decode(boot0, boot42);
-            let fam = GspFirmwareChipFamily::from_boot_id(&boot);
-            assert_eq!(fam, GspFirmwareChipFamily::Gb20y);
-            assert!(boots_through_cot(fam));
-            assert!(!boots_through_fsp(fam));
-            assert_eq!(cot_channel_for_family(fam), Some(SEC2_GB20B_CHANNEL));
-            assert_eq!(fmc_firmware_name(fam), Some(FMC_GB20B_FIRMWARE));
-            assert_eq!(bootloader_firmware_name(fam), BOOTLOADER_GB20B_FIRMWARE);
-            let wp = wpr_params_for_profile(&boot.profile().expect("Gb20y profile"), false);
-            assert_eq!(
-                (wp.frts_size, wp.non_wpr_heap_size, wp.pmu_reserved_size),
-                (0, 0, 0)
-            );
-        }
-
-        let gb202 = BootId::decode(0x1b20_00a1, 0x1b20_00a1);
-        let fam202 = GspFirmwareChipFamily::from_boot_id(&gb202);
-        assert_eq!(fam202, GspFirmwareChipFamily::Gb20x);
-        assert!(boots_through_fsp(fam202));
-        assert!(boots_through_cot(fam202));
-        assert_eq!(cot_channel_for_family(fam202), Some(FSP_CHANNEL));
-        assert_eq!(fmc_firmware_name(fam202), Some(FMC_GB202_FIRMWARE));
-    }
 }

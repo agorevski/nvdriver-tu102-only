@@ -354,16 +354,11 @@ pub static ENGINE_TABLE: [(u32, u32, bool, u32); 57] = [
 /// for each valid table entry whose engine descriptor still owns a class record. Words
 /// after the list are not written.
 pub fn engines(stage: Stage, params: &mut [u8]) -> NvStatus {
-    engines_for_arch([0x140, 0, 0], stage, params)
-}
-
-pub fn engines_for_arch(arch: [u32; 3], stage: Stage, params: &mut [u8]) -> NvStatus {
     let mut count = 0usize;
     // By reference: iterating the table by value copies it with a memcpy call, which the
     // kernel build of this crate does not link.
     for (_, descriptor, valid, reported) in ENGINE_TABLE.iter() {
-        if !valid || !class_db::stage_records(arch, stage).any(|(_, engine)| engine == *descriptor)
-        {
+        if !valid || !class_db::stage_records(stage).any(|(_, engine)| engine == *descriptor) {
             continue;
         }
         let offset = 4 + 4 * count;
@@ -380,36 +375,6 @@ pub fn engines_for_arch(arch: [u32; 3], stage: Stage, params: &mut [u8]) -> NvSt
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn tegra194_keeps_the_legacy_video_engine_list() {
-        let mut block = [0xa5; ENGINES_BYTES];
-        assert_eq!(
-            engines_for_arch([0x150, 0, 0], Stage::Constructed, &mut block),
-            status::OK
-        );
-        let count = u32::from_le_bytes(block[..4].try_into().unwrap()) as usize;
-        let ids = &block[4..4 + 4 * count];
-        for id in [0x13u32, 0x1b, 0x1c, 0x1d] {
-            assert!(ids.as_chunks::<4>().0.contains(&id.to_le_bytes()));
-        }
-    }
-
-    #[test]
-    fn gm107_engine_list_matches_stock_gtx_850m() {
-        // NV2080_CTRL_CMD_GPU_GET_ENGINES_V2 under stock 580.178.04, 10de:1391.
-        let arch = [0x110, 7, 0xa2];
-        let fuse = DisplayFuse { jtag: 2, fuse: 1 };
-        let mut block = [0u8; ENGINES_BYTES];
-        let loaded = stage(fuse, &CeMapping::default_for_arch(arch).unwrap());
-        assert_eq!(engines_for_arch(arch, loaded, &mut block), status::OK);
-        let word =
-            |index: usize| u32::from_le_bytes(block[4 * index..4 * index + 4].try_into().unwrap());
-        assert_eq!(word(0), 7);
-        assert_eq!(
-            [1, 2, 3, 4, 5, 6, 7].map(word),
-            [0x1, 0x9, 0xb, 0x13, 0x1b, 0x22, 0x26]
-        );
-    }
 
     #[test]
     fn traced_board_stubs_only_the_last_engine() {
