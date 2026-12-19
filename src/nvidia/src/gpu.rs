@@ -9,7 +9,6 @@
 use core::sync::atomic::{AtomicU64, Ordering};
 use nv_rs_abi::NvStatus;
 pub mod acpi_nbci;
-pub mod acr_image;
 pub mod ada_tensor_unlock;
 pub mod bar0_poll;
 pub mod base_load;

@@ -18,9 +18,6 @@ mod fifo_memory;
 mod fifo_methods;
 #[path = "fifo_methods.rs"]
 mod fifo_methods_test;
-#[path = "../../src/nvidia/kernel/fifo_ramfc.rs"]
-#[allow(dead_code)]
-mod fifo_ramfc;
 #[path = "../../src/nvidia/kernel/fifo_reset.rs"]
 #[allow(dead_code)]
 mod fifo_reset;

@@ -724,11 +724,6 @@ mod small_vm_ffi;
 mod bar2_tables;
 #[path = "bar2_tables_ffi.rs"]
 mod bar2_tables_ffi;
-#[allow(dead_code)]
-#[path = "../../src/nvidia/kernel/vram.rs"]
-mod vram;
-#[path = "vram_ffi.rs"]
-mod vram_ffi;
 
 #[allow(dead_code)]
 #[path = "../../src/nvidia/kernel/fifo_methods.rs"]
