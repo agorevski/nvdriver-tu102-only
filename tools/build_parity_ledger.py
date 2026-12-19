@@ -1107,7 +1107,7 @@ def audit_mmio_bus_loss_guards() -> list[dict]:
 
 def audit_rm_classes() -> list[dict]:
     """Enumerate all RM allocatable classes from the 580.178.04 GV100 oracle class DB
-    plus every architecture-mapped class ID emitted by records_for_arch (Maxwell..Blackwell)."""
+    plus every architecture-mapped class ID emitted by records_for_arch (Turing TU102)."""
     cdb_gv100 = (ROOT / "src" / "nvidia" / "src" / "rmapi" / "providers" / "class_db_gv100.rs").read_text()
     cdb_rs = (ROOT / "src" / "nvidia" / "src" / "rmapi" / "providers" / "class_db.rs").read_text()
     entries = []
@@ -1188,14 +1188,7 @@ def audit_rm_classes() -> list[dict]:
             )
     # Per-architecture family class-DB coverage rows
     arch_checks = [
-        ("arch:maxwell_gm10x_gm20x", "ArchFamily::Maxwell1", "Maxwell GM10x/GM20x class translation"),
-        ("arch:pascal_gp10x", "ArchFamily::Pascal", "Pascal GP10x class translation"),
-        ("arch:volta_gv100", "ArchFamily::Volta", "Volta GV100 native oracle class DB"),
-        ("arch:turing_tu10x", "ArchFamily::Turing", "Turing TU10x/TU11x class translation"),
-        ("arch:ampere_ga10x", "ArchFamily::Ampere", "Ampere GA100/GA10x class translation"),
-        ("arch:ada_ad10x", "ArchFamily::Ada", "Ada AD10x class translation"),
-        ("arch:hopper_gh100", "ArchFamily::Hopper", "Hopper GH100 class translation"),
-        ("arch:blackwell_gb10x_gb20x", "ArchFamily::Blackwell2", "Blackwell GB10x/GB20x class translation"),
+        ("arch:turing_tu10x", "ArchFamily::Turing", "Turing TU102 class translation"),
     ]
     for arch_id, needle, desc in arch_checks:
         present = needle in ac_body

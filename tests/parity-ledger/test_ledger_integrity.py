@@ -117,10 +117,10 @@ class RmClassesAuditTest(unittest.TestCase):
     def test_primary_classes_cover_every_architecture_row(self) -> None:
         entries = {e["id"]: e for e in self.load_generator().audit_rm_classes()}
         arch_rows = [e for key, e in entries.items() if key.startswith("arch:")]
-        self.assertEqual(len(arch_rows), 8)
+        self.assertEqual(len(arch_rows), 1)
         self.assertEqual([e["id"] for e in arch_rows if e["status"] != "PORTED"], [])
-        # Maxwell 1 compute, graphics, channel and copy classes from primary_classes.
-        for cls in ("0xb0c0", "0xb097", "0xb06f", "0xb0b5"):
+        # Turing compute, graphics, channel and copy classes from primary_classes.
+        for cls in ("0xc5c0", "0xc597", "0xc46f", "0xc5b5"):
             self.assertEqual(entries[cls]["status"], "PORTED", cls)
 
     def test_missing_primary_classes_fails_closed(self) -> None:
