@@ -1,7 +1,7 @@
 //! Kernel FFI for `/dev/nvidia-rs-uvm` (`kernel-open/nvidia/uvm_node.c`),
 //! wrapping `nv_rs_core::uvm::va_space::KernelFile` and a 5-level GV100 sysmem
 //! GPU page-table walker (`SysmemPageTree`).
-use crate::kernel_vec::KernelVec;
+use crate::kernel_vec::{AutoKernelVec, KernelVec};
 use crate::rmapi_node;
 use core::ffi::{c_char, c_void};
 use core::{mem, ptr, slice};
@@ -4376,8 +4376,8 @@ impl Backend for KernelUvmBackend {
             return Ok(status::INVALID_ADDRESS);
         }
         let pages = length / PAGE_4K;
-        // A one-page request needs one range lookup and the same two DMA
-        // translations as the general preflight/write path.
+        // A one-page request needs one range lookup and one DMA translation:
+        // the address the check resolved is the one written.
         if pages == 1 {
             let Some(range) = table.iter().find(|r| {
                 r.active
@@ -4392,11 +4392,15 @@ impl Backend for KernelUvmBackend {
                 return Ok(status::INVALID_ADDRESS);
             }
             let cpu = unsafe { ptr::read(range.cpu_pages.add(page_idx)) };
-            if cpu.is_null() || unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) } == 0 {
+            if cpu.is_null() {
                 return Ok(status::INVALID_ADDRESS);
             }
-            let cpu = unsafe { ptr::read(range.cpu_pages.add(page_idx)) };
+            // SAFETY: `cpu` is a live managed page of `range` (caller holds
+            // `nv_rs_uvm_lock`); the C side maps it or returns its cached mapping.
             let phys = unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) };
+            if phys == 0 {
+                return Ok(status::INVALID_ADDRESS);
+            }
             if !tree.map_page_4k(base, phys, false, Protection::ReadWriteAtomic, false) {
                 return Ok(status::NO_MEMORY);
             }
@@ -4410,6 +4414,15 @@ impl Backend for KernelUvmBackend {
                 .then(|| (r.base, r.base.saturating_add(u64::from(r.pages) * PAGE_4K)))
         };
         let mut cursor = RangeCursor::new(table.as_slice(), bounds);
+        // `nv_rs_uvm_cpu_to_dma` is idempotent per (page, GPU): it takes no
+        // reference per call, and the mapping it records lives until the page
+        // or the device goes, neither of which can happen under
+        // `nv_rs_uvm_lock` between the two passes. The preflight's addresses
+        // are therefore the ones the write pass would look up again; keep them
+        // so each page is translated once. If the list cannot be allocated the
+        // write pass looks every page up again, so no new status arises.
+        let mut resolved = AutoKernelVec::<u64>::new();
+        let cache = usize::try_from(pages).is_ok_and(|n| resolved.0.reserve(n));
         // Preflight range lookup and DMA translation before writing any PTE so
         // an invalid tail page never leaves a partial prefix mapped.
         for i in 0..pages {
@@ -4431,15 +4444,27 @@ impl Backend for KernelUvmBackend {
             if phys == 0 {
                 return Ok(status::INVALID_ADDRESS);
             }
+            if cache {
+                // Capacity for `pages` entries was reserved above.
+                resolved.0.push(phys);
+            }
         }
         for i in 0..pages {
             let va = base + i * PAGE_4K;
-            let Some(range) = cursor.find(va) else {
-                return Ok(status::INVALID_ADDRESS);
+            let phys = if let Some(&phys) = resolved.0.as_slice().get(i as usize) {
+                phys
+            } else {
+                let Some(range) = cursor.find(va) else {
+                    return Ok(status::INVALID_ADDRESS);
+                };
+                let page_idx = ((va - range.base) / PAGE_4K) as usize;
+                // SAFETY: the preflight checked `cpu_pages` non-null and
+                // `page_idx < range.pages` for this `va`, and `MANAGED_RANGES`
+                // is unchanged under `nv_rs_uvm_lock`.
+                let cpu = unsafe { ptr::read(range.cpu_pages.add(page_idx)) };
+                // SAFETY: `cpu` is the live managed page the preflight resolved.
+                unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) }
             };
-            let page_idx = ((va - range.base) / PAGE_4K) as usize;
-            let cpu = unsafe { ptr::read(range.cpu_pages.add(page_idx)) };
-            let phys = unsafe { nv_rs_uvm_cpu_to_dma(tree.gpu_id, cpu) };
             if !tree.map_page_4k(va, phys, false, Protection::ReadWriteAtomic, false) {
                 if i > 0 {
                     unsafe { rmapi_node::flush_gpu_tlb(tree.gpu_id, tree.root_phys) };
@@ -9408,6 +9433,108 @@ mod tests {
         let cleared = unsafe { (*ptr::addr_of!(MANAGED_RANGES)).as_slice()[slot_idx] };
         assert!(!cleared.pending_free && !cleared.unmap_pending);
         assert!(!has_pending_unmap_overlap(OWNER, base, PAGE_4K));
+    }
+
+    unsafe extern "C" {
+        /// Resets the call count of the `nv_rs_uvm_cpu_to_dma` mock (tests/kernel-unit/ffi.c) and sets the one
+        /// page it fails (null for none).
+        fn nv_rs_test_cpu_to_dma_reset(fail: *mut c_void);
+        /// Calls to the `nv_rs_uvm_cpu_to_dma` mock since the last reset.
+        fn nv_rs_test_cpu_to_dma_calls() -> u32;
+    }
+
+    #[test]
+    fn managed_prefetch_translates_each_page_once_and_stays_all_or_nothing() {
+        let _tlb = TlbInvalidateGuard::completes();
+        let page_trees = PageTreesTestGuard::lock();
+        const OWNER: usize = 0x77a;
+        const TOKEN: u64 = 0x111;
+        const PAGES: usize = 3;
+        let base = 0x2_0000_0000u64;
+
+        let mut tree = SysmemPageTree::new();
+        tree.active = true;
+        tree.token = TOKEN;
+        tree.gpu_id = 3;
+        tree.owner = OWNER;
+        assert_eq!(tree.alloc_page(0), Some(0));
+        page_trees.push(tree);
+
+        // SAFETY: tests run on one thread under `PageTreesTestGuard`; the page list holds `PAGES` pointers.
+        let (cpu_pages, cpus) = unsafe {
+            let table = &mut *ptr::addr_of_mut!(MANAGED_RANGES);
+            table.clear_and_free();
+            let arr = nv_rs_uvm_kvzalloc(PAGES * mem::size_of::<*mut c_void>()).cast::<*mut c_void>();
+            let mut cpus = [ptr::null_mut(); PAGES];
+            for (i, cpu) in cpus.iter_mut().enumerate() {
+                let mut phys = 0;
+                assert_eq!(nv_rs_uvm_alloc_pt_page(&mut phys, cpu), 0);
+                arr.add(i).write(*cpu);
+            }
+            table
+                .push(ManagedRange {
+                    active: true,
+                    pending_free: false,
+                    unmap_pending: false,
+                    owner: OWNER,
+                    closed_owner: 0,
+                    base,
+                    pages: PAGES as u32,
+                    cpu_pages: arr,
+                })
+                .unwrap();
+            (arr, cpus)
+        };
+        let pte = |page: usize| {
+            let tree = find_tree_mut(TOKEN).unwrap();
+            let va = base + page as u64 * PAGE_4K;
+            tree.pde0_of(va)
+                .and_then(|(p0, i0)| tree.find_child(p0, i0))
+                .map_or(0, |sp| tree.read64(sp, ((va >> 12) & 0x1ff) as u32 * 8).unwrap())
+        };
+        let mut backend = KernelUvmBackend::default();
+
+        // A tail page that does not translate fails the whole request before any PTE is written.
+        // SAFETY: the mock only compares the pointer.
+        unsafe { nv_rs_test_cpu_to_dma_reset(cpus[PAGES - 1]) };
+        assert_eq!(
+            backend.managed_prefetch_gpu(TOKEN, base, PAGES as u64 * PAGE_4K),
+            Ok(status::INVALID_ADDRESS)
+        );
+        assert_eq!(unsafe { nv_rs_test_cpu_to_dma_calls() }, PAGES as u32);
+        assert!((0..PAGES).all(|page| pte(page) == 0));
+
+        // Each page is translated once, and the preflight's address is the one mapped.
+        unsafe { nv_rs_test_cpu_to_dma_reset(ptr::null_mut()) };
+        assert_eq!(
+            backend.managed_prefetch_gpu(TOKEN, base, PAGES as u64 * PAGE_4K),
+            Ok(status::OK)
+        );
+        assert_eq!(unsafe { nv_rs_test_cpu_to_dma_calls() }, PAGES as u32);
+        for (page, &cpu) in cpus.iter().enumerate() {
+            let expected = mmu_v2::make_pte_4k_kind(
+                cpu as u64,
+                false,
+                Protection::ReadWriteAtomic,
+                false,
+                mmu_v2::PTE_KIND_PITCH,
+            );
+            assert_eq!(pte(page), expected);
+        }
+
+        // So is a one-page request.
+        unsafe { nv_rs_test_cpu_to_dma_reset(ptr::null_mut()) };
+        assert_eq!(backend.managed_prefetch_gpu(TOKEN, base + PAGE_4K, PAGE_4K), Ok(status::OK));
+        assert_eq!(unsafe { nv_rs_test_cpu_to_dma_calls() }, 1);
+
+        // SAFETY: the pages and list were allocated above and nothing maps them after the trees go.
+        unsafe {
+            (*ptr::addr_of_mut!(MANAGED_RANGES)).clear_and_free();
+            for cpu in cpus {
+                nv_rs_uvm_free_pt_page(cpu);
+            }
+            nv_rs_uvm_kvfree(cpu_pages.cast());
+        }
     }
 
     #[cfg(not(nv_rs_edu_guest))]
