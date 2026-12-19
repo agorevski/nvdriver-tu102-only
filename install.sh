@@ -19,6 +19,18 @@ nvidia_pci_class() {
   esac
 }
 
+# Counts NVIDIA display/3D functions with a TU102 PCI device id.
+tu102_gpu_count() {
+  local dev n=0
+  for dev in /sys/bus/pci/devices/*; do
+    nvidia_pci_class "$dev" >/dev/null && [ -r "$dev/device" ] || continue
+    case "$(<"$dev/device")" in
+      0x1e[0-3][0-9a-f]|0x1e78) n=$((n + 1)) ;;
+    esac
+  done
+  printf '%s\n' "$n"
+}
+
 verify_gpu_bindings() {
   local bdf dev owner count=0 failed=0
   local -a devices=()
@@ -184,6 +196,17 @@ MODPROBE_ARGS=${MODPROBE_ARGS:-"runtime_engines=1 pci_target=*"}
 if [ "$CONFIGURE_MODPROBE" = "1" ] && [ "$BIND_DEV_NODES" = "1" ] && [ "$UNLOAD_STOCK" = "1" ]; then
   MODPROBE_ARGS="uvm_sysfs_compat=1 $MODPROBE_ARGS"
 fi
+# TU102 NVLink bring-up (nvidia_rs tu102_nvlink=1, module default 0). auto turns it on when the host
+# has two or more TU102 GPUs, the only case where a bridged pair can exist; each unbridged pair the
+# pass tries can cost up to its 30 s budget at first open. Prepended, so a tu102_nvlink= option in
+# MODPROBE_ARGS still wins.
+TU102_NVLINK=${TU102_NVLINK:-auto}
+case "$TU102_NVLINK" in
+  auto) [ "$(tu102_gpu_count)" -ge 2 ] && MODPROBE_ARGS="tu102_nvlink=1 $MODPROBE_ARGS" ;;
+  1) MODPROBE_ARGS="tu102_nvlink=1 $MODPROBE_ARGS" ;;
+  0) ;;
+  *) echo "ERROR: TU102_NVLINK=$TU102_NVLINK (expected auto, 1 or 0)." >&2; exit 2 ;;
+esac
 
 sb_enabled() { mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; }
 # mokutil exits non-zero when the key IS enrolled; under pipefail a plain pipeline would read as "not enrolled"
