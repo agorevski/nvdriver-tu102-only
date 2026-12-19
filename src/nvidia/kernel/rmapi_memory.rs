@@ -176,6 +176,36 @@ unsafe extern "C" {
 }
 
 const KERNEL_WRITE_BUSY_MAX_RETRIES: u32 = 20;
+/// `BUSY_RETRY` re-attempts made with a CPU relax hint before the first sleep. They come on
+/// top of the `KERNEL_WRITE_BUSY_MAX_RETRIES` 50 µs sleeps, so the worst-case wait budget is
+/// never shorter than the sleep-only loop's.
+const KERNEL_WRITE_BUSY_SPIN_RETRIES: u32 = 8;
+const KERNEL_WRITE_BUSY_SLEEP_US: u32 = 50;
+
+/// Runs `op` until it returns anything but `BUSY_RETRY` or the retry budget is spent, and
+/// returns its last status. A short overlapping DMA unmap usually clears within the spin
+/// retries; longer ones fall back to sleeps. Callers' `op` must be idempotent on `BUSY_RETRY`.
+/// Not `ga10x_events::spin_then_sleep_pause`: that has no retry bound, sleeps 20 µs through the
+/// GSP timer and is not built into the VM guest, which compiles this file.
+fn retry_alloc_locked_busy(mut op: impl FnMut() -> NvStatus) -> NvStatus {
+    let mut attempt = 0u32;
+    loop {
+        let st = op();
+        if st != status::BUSY_RETRY
+            || attempt >= KERNEL_WRITE_BUSY_SPIN_RETRIES + KERNEL_WRITE_BUSY_MAX_RETRIES
+        {
+            return st;
+        }
+        if attempt < KERNEL_WRITE_BUSY_SPIN_RETRIES {
+            core::hint::spin_loop();
+        } else {
+            // SAFETY: plain sleep of the calling thread; the alloc-locked ops are only called
+            // from sleepable process context and hold no lock across this retry.
+            unsafe { nv_rs_rmapi_os_sleep_us(KERNEL_WRITE_BUSY_SLEEP_US) };
+        }
+        attempt += 1;
+    }
+}
 
 /// Alloc-lock-synchronized (`nv_rs_rmapi_alloc_lock`) sysmem write with bounded `BUSY_RETRY`
 /// backoff. Safe to call without `nv_rs_rmapi_lock` (e.g. lock-decoupled `0x00da` fast path).
@@ -185,20 +215,14 @@ pub(crate) fn alloc_locked_kernel_write(
     offset: u64,
     bytes: &[u8],
 ) -> NvStatus {
-    let mut attempt = 0u32;
-    loop {
+    retry_alloc_locked_busy(|| {
         // SAFETY: `nv_rs_rmapi_os_kernel_write` synchronizes via `nv_rs_rmapi_alloc_lock` and
         // returns `BUSY_RETRY` only before writing any bytes when an overlapping DMA unmap is
-        // in flight, so bounded retries with a short sleep are idempotent.
-        let st = NvStatus(unsafe {
+        // in flight, so bounded retries are idempotent; `bytes` is a live borrowed slice.
+        NvStatus(unsafe {
             nv_rs_rmapi_os_kernel_write(gpu, pages, offset, bytes.as_ptr(), bytes.len())
-        });
-        if st != status::BUSY_RETRY || attempt >= KERNEL_WRITE_BUSY_MAX_RETRIES {
-            return st;
-        }
-        attempt += 1;
-        unsafe { nv_rs_rmapi_os_sleep_us(50) };
-    }
+        })
+    })
 }
 
 /// Alloc-lock-synchronized (`nv_rs_rmapi_alloc_lock`) sysmem read; does not require `nv_rs_rmapi_lock`.
@@ -222,21 +246,18 @@ pub(crate) fn alloc_locked_cmpxchg_u64(
     expected: u64,
     desired: u64,
 ) -> Result<u64, NvStatus> {
-    let mut attempt = 0u32;
-    loop {
-        let mut prev = 0u64;
+    let mut prev = 0u64;
+    let st = retry_alloc_locked_busy(|| {
+        prev = 0;
         // SAFETY: `prev` is a live local; C bridge synchronizes via `nv_rs_rmapi_alloc_lock`.
-        let st = NvStatus(unsafe {
+        NvStatus(unsafe {
             nv_rs_rmapi_os_kernel_cmpxchg_u64(gpu, pages, offset, expected, desired, &mut prev)
-        });
-        if st == status::OK {
-            return Ok(prev);
-        }
-        if st != status::BUSY_RETRY || attempt >= KERNEL_WRITE_BUSY_MAX_RETRIES {
-            return Err(st);
-        }
-        attempt += 1;
-        unsafe { nv_rs_rmapi_os_sleep_us(50) };
+        })
+    });
+    if st == status::OK {
+        Ok(prev)
+    } else {
+        Err(st)
     }
 }
 
@@ -249,21 +270,18 @@ pub(crate) fn alloc_locked_cmpxchg_u32(
     expected: u32,
     desired: u32,
 ) -> Result<u32, NvStatus> {
-    let mut attempt = 0u32;
-    loop {
-        let mut prev = 0u32;
+    let mut prev = 0u32;
+    let st = retry_alloc_locked_busy(|| {
+        prev = 0;
         // SAFETY: `prev` is a live local; C bridge synchronizes via `nv_rs_rmapi_alloc_lock`.
-        let st = NvStatus(unsafe {
+        NvStatus(unsafe {
             nv_rs_rmapi_os_kernel_cmpxchg_u32(gpu, pages, offset, expected, desired, &mut prev)
-        });
-        if st == status::OK {
-            return Ok(prev);
-        }
-        if st != status::BUSY_RETRY || attempt >= KERNEL_WRITE_BUSY_MAX_RETRIES {
-            return Err(st);
-        }
-        attempt += 1;
-        unsafe { nv_rs_rmapi_os_sleep_us(50) };
+        })
+    });
+    if st == status::OK {
+        Ok(prev)
+    } else {
+        Err(st)
     }
 }
 
