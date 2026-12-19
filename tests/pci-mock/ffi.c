@@ -35,22 +35,8 @@ u32 nv_rs_fixture_reads(void){return mmio_reads;}
 u32 nv_rs_fixture_writes(void){return mmio_writes;}
 u32 nv_rs_fixture_lock_state(struct nv_rs_pci *p)
 {
- return (p->timer_irq.held ? 1 : 0) | (p->fifo_irq.held ? 2 : 0) |
-        (p->fifo_context_irq.held ? 4 : 0);
+ return (p->timer_irq.held ? 1 : 0) | (p->fifo_irq.held ? 2 : 0);
 }
-u32 nv_rs_fixture_context_word(u32 offset)
-{
- assert(offset==0x2270||offset==0x2274);
- return mmio[offset/4];
-}
-void nv_rs_fixture_pmu_mutex_setup(void)
-{
- mmio[0x10a5a0/4]=0;
- mmio[0x10a488/4]=0x42;
- mmio[0x10a48c/4]=0xbacd0099;
-}
-u32 nv_rs_fixture_pmu_mutex_owner(void){return mmio[0x10a5a0/4];}
-u32 nv_rs_fixture_pmu_return_id(void){return mmio[0x10a48c/4];}
 bool nv_rs_clock_store_process_context(void){return true;}
 void *nv_rs_clock_store_alloc(size_t bytes){return kzalloc(bytes,GFP_KERNEL);}
 int nv_rs_clock_store_free(void *data){kfree(data);return 0;}

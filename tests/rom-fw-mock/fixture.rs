@@ -10,9 +10,6 @@ mod fifo;
 #[path = "../../src/nvidia/kernel/fifo_ids.rs"]
 #[allow(dead_code)]
 mod fifo_ids;
-#[path = "../../src/nvidia/kernel/fifo_init.rs"]
-#[allow(dead_code)]
-mod fifo_init;
 #[path = "../../src/nvidia/kernel/fifo_memory.rs"]
 #[allow(dead_code)]
 mod fifo_memory;

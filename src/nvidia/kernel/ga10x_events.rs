@@ -2161,46 +2161,6 @@ fn gv100_entry(pci: *mut c_void, gpu: u32) -> Option<&'static mut Gv100> {
     None
 }
 
-/// The IRQ owner `owner` was closed: its handlers are freed, so nothing reaches the V100 entries bound to it any more,
-/// and they are free again (a GPU removed and probed again gets a new owner and a new entry). Ordinary deactivation
-/// only quiesces the owner and keeps the entry.
-pub(crate) fn gv100_owner_closed(owner: *mut c_void) {
-    if owner.is_null() {
-        return;
-    }
-    for cell in GV100.0.iter() {
-        let e = unsafe { &mut *cell.get() };
-        let pci = e.pci.load(Ordering::Acquire);
-        if e.owner != owner || pci.is_null() {
-            continue;
-        }
-        e.on.store(false, Ordering::Release);
-        e.pending.store(0, Ordering::Release);
-        // no device name: the PCI token may be gone with the owner's reference
-        ga10x_gsp::note(
-            core::ptr::null_mut(),
-            b"gv100 events: entry freed, its IRQ owner closed (GPU, interrupts, posts, busy retries)\0",
-            u64::from(e.gpu.load(Ordering::Relaxed)),
-            e.irqs.load(Ordering::Relaxed),
-            e.posts.load(Ordering::Relaxed),
-            e.busy.load(Ordering::Relaxed),
-        );
-        e.owner = core::ptr::null_mut();
-        e.inner = None;
-        e.inner_ctx = core::ptr::null_mut();
-        e.inner_woke.store(false, Ordering::Relaxed);
-        e.gpu.store(0, Ordering::Relaxed);
-        e.mask.store(0, Ordering::Relaxed);
-        e.stuck.store(0, Ordering::Relaxed);
-        e.irqs.store(0, Ordering::Relaxed);
-        e.posts.store(0, Ordering::Relaxed);
-        e.busy.store(0, Ordering::Relaxed);
-        e.gr_bit = u32::MAX;
-        e.ce_bit = [u32::MAX; 9];
-        e.pci.store(core::ptr::null_mut(), Ordering::Release);
-    }
-}
-
 /// `LiveEngine::arm_pgraph_irq` with `live_pci_irq` on, in place of its `nv_rs_irq_bind(owner, inner, inner_ctx)`:
 /// binds our callbacks around nvdriver's. Returns what `nv_rs_irq_bind` returns; the caller arms. Without events
 /// nvdriver's callbacks are bound alone.

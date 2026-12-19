@@ -28,8 +28,6 @@ mod fifo;
 #[allow(dead_code)]
 mod fifo_ids;
 #[allow(dead_code)]
-mod fifo_init;
-#[allow(dead_code)]
 mod fifo_memory;
 #[allow(dead_code)]
 mod fifo_methods;

@@ -1180,8 +1180,8 @@ fn compare_original_gp106_bar2_setup() {
 #[test]
 fn gv100_hidden_bar2_method_buffer_ptes_fit_inside_rm_aperture() {
     let plan = Plan::new(v100()).expect("V100 BAR2 plan");
-    let mb_bytes = u64::from(super::super::placement::ce_fault_method_buffer_bytes(0x1ff));
-    assert_eq!(mb_bytes, 0x4000);
+    // One CE fault-method buffer for capabilities 0x1ff (`_nv018898rm`): 16 KiB.
+    let mb_bytes = 0x4000u64;
     let hidden_base = plan.inputs().hidden_base;
     let hidden_limit = plan.inputs().hidden_limit;
     assert_eq!((hidden_base, hidden_limit), (0x0200_0000, 0x0a09_0fff));

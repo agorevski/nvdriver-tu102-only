@@ -2,9 +2,7 @@
 use core::{ffi::c_void, ptr::NonNull};
 use nv_rs_abi::NvStatus;
 use nv_rs_core::{
-    fifo::{context, lpwr, preempt},
     gpu::{
-        bringup::ExecutedStatus,
         gv100::load::access::PciAddress,
         registers::RegisterIo,
         timer::interrupt,
@@ -30,11 +28,6 @@ unsafe extern "C" {
     fn nv_rs_pci_write32_irq(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_pci_timer_irq_lock(pci: *mut c_void) -> usize;
     fn nv_rs_pci_timer_irq_unlock(pci: *mut c_void, flags: usize);
-    fn nv_rs_pci_context_wc_flush();
-    fn nv_rs_pci_context_irq_lock(pci: *mut c_void) -> usize;
-    fn nv_rs_pci_context_irq_unlock(pci: *mut c_void, flags: usize);
-    fn nv_rs_pci_pmu_mutex_lock(pci: *mut c_void) -> usize;
-    fn nv_rs_pci_pmu_mutex_unlock(pci: *mut c_void, flags: usize);
     fn nv_rs_pci_write32(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_pci_negotiate_dma(pci: *mut c_void, bits: u32) -> i32;
     fn nv_rs_pci_bus_master(pci: *mut c_void, enabled: bool) -> i32;
@@ -112,97 +105,6 @@ impl<'a> interrupt::IrqLock for IrqRegisters<'a> {
 impl LinuxPci {
     pub(crate) fn token(&self) -> *mut c_void {
         self.raw.as_ptr()
-    }
-
-    /// # Safety
-    /// The caller pins the actual initialized GV100 PMU and D0/BAR0 lease,
-    /// admits direct register routing, and retains the unique mutex state
-    /// for this device across acquire, release and recovery.
-    pub(crate) unsafe fn try_pmu_lpwr_mutex(
-        &self,
-        state: &mut lpwr::mutex::Mutex,
-        incoming: u32,
-    ) -> Result<lpwr::Attempt, NvStatus> {
-        unsafe {
-            let _guard = self.pmu_mutex_guard();
-            state.try_acquire(&mut self.irq_registers(), incoming)
-        }
-    }
-
-    /// # Safety
-    /// Same live owner, lease and retained state as try_pmu_lpwr_mutex.
-    pub(crate) unsafe fn release_pmu_lpwr_mutex(
-        &self,
-        state: &mut lpwr::mutex::Mutex,
-        incoming: u32,
-    ) -> Result<(), NvStatus> {
-        unsafe {
-            let _guard = self.pmu_mutex_guard();
-            state.release(&mut self.irq_registers(), incoming)
-        }
-    }
-
-    unsafe fn pmu_mutex_guard(&self) -> IrqGuard<'_> {
-        unsafe {
-            IrqGuard {
-                pci: self,
-                flags: nv_rs_pci_pmu_mutex_lock(self.raw.as_ptr()),
-                unlock: nv_rs_pci_pmu_mutex_unlock,
-            }
-        }
-    }
-
-    /// # Safety
-    /// The caller pins this admitted physical GV100 FIFO, BAR and D0. The
-    /// resolved command descriptor belongs to this GPU, and its backing
-    /// remains live until confirmed quiescent. The restriction provider
-    /// must be IRQ-safe and must never reacquire the context lock.
-    pub(crate) unsafe fn submit_fifo_context(
-        &self,
-        command: &mut context::Command,
-        policy: &preempt::Policy,
-        restricted: impl FnMut(u8) -> Result<bool, NvStatus>,
-    ) -> Result<ExecutedStatus, NvStatus> {
-        unsafe {
-            if command.phase() != context::Phase::New {
-                return Err(NvStatus(0x40));
-            }
-            self.with_fifo_context_registers(|io| command.submit_locked(io, policy, restricted))
-        }
-    }
-
-    unsafe fn with_fifo_context_registers<R>(
-        &self,
-        operation: impl FnOnce(&mut IrqRegisters<'_>) -> R,
-    ) -> R {
-        unsafe {
-            nv_rs_pci_context_wc_flush();
-            let _guard = IrqGuard {
-                pci: self,
-                flags: nv_rs_pci_context_irq_lock(self.raw.as_ptr()),
-                unlock: nv_rs_pci_context_irq_unlock,
-            };
-            operation(&mut self.irq_registers())
-        }
-    }
-
-    /// # Safety
-    /// Same direct GV100 route and retained descriptor as submit_fifo_context.
-    /// The live restriction and power owner must be safe in the caller context.
-    pub(crate) unsafe fn dispatch_fifo_context(
-        &self,
-        transaction: &mut context::Dispatch,
-        input: context::DispatchInput<'_>,
-        owner: &mut dyn context::DispatchServices,
-    ) -> Result<ExecutedStatus, NvStatus> {
-        unsafe {
-            transaction.run(input, owner, |command, owner| {
-                self.with_fifo_context_registers(|registers| {
-                    let policy = owner.restriction_policy();
-                    command.submit_locked(registers, &policy, |runlist| owner.restricted(runlist))
-                })
-            })
-        }
     }
 
     /// # Safety

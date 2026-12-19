@@ -72,7 +72,6 @@ void nv_rs_rmapi_unmap_pci_dma(struct nv_rs_pci *pci);
 void nv_rs_rmapi_retire_pci_dma(struct nv_rs_pci *pci);
 bool nv_rs_rmapi_defer_pci_dma_unmap(struct nv_rs_pci *pci);
 #endif
-bool nv_rs_rmapi_gp104_ce_config(u32 gpu_id, u32 *value);
 void nv_rs_rmapi_revoke_runtime_userd(u32 gpu_id, bool pm_lost);
 void nv_rs_rmapi_runtime_userd_ready(u32 gpu_id, bool verified_pm_resume);
 bool nv_rs_rmapi_dyn_bar1_is_live(u32 gpu_id);
@@ -92,13 +91,10 @@ void nv_rs_rmapi_pgraph_rc_request_poll(u32 gpu_id);
 void nv_rs_rmapi_schedule_pgraph_rc_fault(u32 gpu_id, u64 runtime_gen, u64 inst_ptr,
                                           u32 xid_code, u32 ex_mask, u32 detail, u32 warp_esr,
                                           u64 reservation_epoch);
-void nv_rs_rmapi_purge_pgraph_rc_gpu(u32 gpu_id);
 void nv_rs_rmapi_cancel_pgraph_rc_faults_for_inst(u32 gpu_id, u64 inst_ptr);
 #else
 static inline void nv_rs_rmapi_engine_events_later(void) {}
 #endif
-void nv_rs_rmapi_update_power_telemetry(u32 gpu_id, u8 idle_mode, u64 transitions,
-                                        u64 idle_secs, u32 power_cap_mw);
 void nv_rs_rmapi_set_power_cap_mw(u32 gpu_id, u32 power_cap_mw);
 void nv_rs_rmapi_set_tensor_fp32_rate(u32 gpu_id, u8 rate);
 void nv_rs_rmapi_set_gcx_support(u32 gpu_id, bool gc6, bool gcoff);

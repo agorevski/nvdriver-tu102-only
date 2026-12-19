@@ -125,10 +125,10 @@ fn clamps_follow_each_chip() {
         attribute_cb(&family, 1, 1).unwrap().bytes,
         (0x5555 + (0x5555 & !3)) * 0x20
     );
-    // `_nv033724rm` (`gr_fecs_start::clamp_buffers`): the beta limit is 0x3fffff / id 0x1e.
+    // `_nv033724rm` (`clamp_buffers`): the beta limit is 0x3fffff / id 0x1e.
     let mut buffers = GV100_FAMILY.buffers;
     buffers.grinfo_20 = 0x20_0000;
-    assert!(fecs::clamp_buffers(&GV100_FAMILY.chip, &mut buffers));
+    assert!(clamp_buffers(&GV100_FAMILY.chip, &mut buffers));
     assert_eq!(buffers.grinfo_20, 0x3f_ffff / 3);
     // Where the original asserts (id 0x1e zero) there is no size.
     family.chip.id_1e = 0;

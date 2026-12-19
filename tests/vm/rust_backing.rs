@@ -239,25 +239,6 @@ pub unsafe extern "C" fn vm_gpu_locked_acquire(
     }
 }
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn vm_cold_msi_config(
-    storage: *mut gpu::LockedGpuRegisters,
-    expected: u32,
-) -> i32 {
-    unsafe {
-        (&mut *storage)
-            .with_power(|guard| {
-                let policy = irq::ColdPciPolicy::resolve(guard)?;
-                if policy.msi_config() != expected {
-                    return Err(-22);
-                }
-                Ok(())
-            })
-            .and_then(|result| result)
-            .err()
-            .unwrap_or(0)
-    }
-}
-#[unsafe(no_mangle)]
 pub unsafe extern "C" fn vm_gpu_locked_read(
     storage: *mut gpu::LockedGpuRegisters,
     offset: u32,

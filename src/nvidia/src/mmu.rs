@@ -589,26 +589,14 @@ pub mod instance;
 #[path = "mmu/gv100_channel.rs"]
 pub mod gv100_channel;
 
-#[path = "mmu/engine_discovery.rs"]
-pub mod engine_discovery;
-
-#[path = "mmu/engine_cache.rs"]
-pub mod engine_cache;
-
 #[path = "mmu/fault_ring.rs"]
 pub mod fault_ring;
 
 #[path = "mmu/fault_decode.rs"]
 pub mod fault_decode;
 
-#[path = "mmu/fault_channels.rs"]
-pub mod fault_channels;
-
 #[path = "mmu/gr_fault.rs"]
 pub mod gr_fault;
-
-#[path = "mmu/mmu_recovery.rs"]
-pub mod mmu_recovery;
 
 #[path = "mmu/group_recovery.rs"]
 pub mod group_recovery;
@@ -620,7 +608,6 @@ pub mod bar2;
 pub mod bar1_dynamic;
 pub mod bar1_setup;
 pub mod bar2_setup;
-pub mod placement;
 
 pub mod rm_tlb;
 

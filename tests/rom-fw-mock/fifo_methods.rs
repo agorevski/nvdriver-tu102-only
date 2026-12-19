@@ -362,7 +362,6 @@ pub unsafe fn check_native(gpu: &GpuLease, pci: *mut c_void) {
         };
         let before = fixture_live_dma();
         let pins = fixture_module_pins();
-        check_fifo_init(gpu, pci);
         check_fifo_reset(gpu);
         for failure in 0..3 {
             let mut namespace =
@@ -466,97 +465,6 @@ pub unsafe fn check_native(gpu: &GpuLease, pci: *mut c_void) {
             namespace.close().unwrap();
             assert_eq!(fixture_module_pins(), pins);
         }
-    }
-}
-
-unsafe fn check_fifo_init(gpu: &GpuLease, pci: *mut c_void) {
-    unsafe {
-        use crate::fifo_init::{self, DiscoveredCapacity};
-        unsafe extern "C" {
-            fn fixture_fifo_init(capacity: u32, fail: u32);
-            fn fixture_fifo_init_disable();
-            fn fixture_fifo_init_calls() -> u32;
-        }
-        for (reported, limit, count) in [(2048, None, 2048), (2048, Some(32), 32), (33, None, 33)] {
-            fixture_fifo_init(reported, 0);
-            let mut operation = gpu.lock_register_io().unwrap();
-            let found = DiscoveredCapacity::discover(gpu, &mut operation, limit).unwrap();
-            assert!(found.matches_gpu(gpu));
-            assert_eq!(found.capacity().channels, count);
-            assert_eq!(found.capacity().groups, count);
-            assert_eq!(fixture_fifo_init_calls(), 1);
-            drop(operation);
-            let mut namespace = found
-                .into_namespace()
-                .unwrap_or_else(|_| panic!("actual discovered count"));
-            let ids = namespace.reserve_native_pair().unwrap();
-            assert_eq!(ids.channel(), Ok(0));
-            drop(ids);
-            namespace.close().unwrap();
-        }
-        for (reported, limit) in [(0, None), (2048, Some(0)), (4096, None)] {
-            fixture_fifo_init(reported, 0);
-            let mut operation = gpu.lock_register_io().unwrap();
-            assert!(DiscoveredCapacity::discover(gpu, &mut operation, limit).is_err());
-            assert_eq!(fixture_fifo_init_calls(), 1);
-        }
-        fixture_fifo_init(2048, 1);
-        {
-            let mut operation = gpu.lock_register_io().unwrap();
-            assert!(DiscoveredCapacity::discover(gpu, &mut operation, None).is_err());
-        }
-        let done = std::sync::atomic::AtomicU32::new(0);
-        let (raw, foreign) = foreign_gpu(&done);
-        fixture_fifo_restore_pci(pci);
-        fixture_fifo_init(2048, 0);
-        {
-            let mut operation = foreign.lock_register_io().unwrap();
-            assert!(matches!(
-                DiscoveredCapacity::discover(gpu, &mut operation, None),
-                Err(fifo_init::Error::ForeignGpu)
-            ));
-            assert_eq!(fixture_fifo_init_calls(), 0);
-        }
-        drop(foreign);
-        crate::gpu::nv_rs_gpu_release_driver(raw);
-        assert_eq!(done.load(std::sync::atomic::Ordering::Acquire), 1);
-        fixture_fifo_restore_pci(pci);
-        // Test model only: no actual GPU/controller is initialized by these calls.
-        // Every borrowed-guard register attempt reaches the actual Rust/C boundary.
-        for failure in 0..=15 {
-            fixture_fifo_init(2048, failure);
-            let mut operation = gpu.lock_register_io().unwrap();
-            let result = fifo_init::reset_register_children(
-                gpu,
-                &mut operation,
-                nv_rs_core::fifo::init::interrupt_masks(true, false),
-                2,
-                &[],
-            );
-            assert_eq!(result.is_ok(), failure == 0);
-            assert_eq!(
-                fixture_fifo_init_calls(),
-                if failure == 0 { 15 } else { failure }
-            );
-        }
-        fixture_fifo_init(2048, 0);
-        {
-            let mut operation = gpu.lock_register_io().unwrap();
-            fifo_init::load_timeout_tail(gpu, &mut operation, 2, 0, false).unwrap();
-            assert_eq!(fixture_fifo_init_calls(), 6);
-        }
-        fixture_fifo_init_disable();
-        for failure in 0..=3 {
-            fixture_fifo_init(2048, failure);
-            let mut operation = gpu.lock_register_io().unwrap();
-            let result = fifo_init::initialize_bif_fifo(gpu, &mut operation, pci);
-            assert_eq!(result.is_ok(), failure == 0);
-            assert_eq!(
-                fixture_fifo_init_calls(),
-                if failure == 0 { 3 } else { failure }
-            );
-        }
-        fixture_fifo_init_disable();
     }
 }
 

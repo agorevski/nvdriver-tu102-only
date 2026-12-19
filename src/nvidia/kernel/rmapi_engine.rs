@@ -20,7 +20,7 @@ use nv_rs_core::gpu::gv100_irq_service::{
 };
 use nv_rs_core::gpu::legacy_hal::{
     self,
-    chip::{ChipId, ChipProfile as LegacyChipProfile},
+    chip::ChipId,
     fifo as legacy_fifo, mmu_v1, mmu_v2_pascal, MmioOp,
 };
 use nv_rs_core::gpu::rc_recovery::{
@@ -32,9 +32,6 @@ use nv_rs_core::gpu::thermal_power::{
     ThermalThrottleLevel, NV_THERM_TEMP1_SENSOR_TSENSE_BASE,
 };
 use crate::bar1_dynamic_hw::{DynBar1Io, DynamicBar1Hw};
-use nv_rs_core::mmu::bar1_dynamic::{force_64k_for_aperture, BAR1_MAILBOX_RESERVED};
-#[cfg(test)]
-use nv_rs_core::mmu::bar1_dynamic::{leaf_pte, BAR1_PAGE_4K, BAR1_SPARSE_ENTRY};
 use nv_rs_core::mmu::ramin::Aperture;
 use nv_rs_core::rmapi::channel::{
     ContextBuffer, Engine, GrObject, Instance, KernelIds, Phase, PromoteEntry, RamfcPolicy,
@@ -7194,7 +7191,7 @@ impl LiveEngine {
     }
 
     fn restore_pascal_userd_bar1(&mut self) -> Result<(), i32> {
-        use nv_rs_core::{fifo::load::BAR1_USERD_BASE, mmu::bar1_setup::BAR1_BLOCK};
+        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
 
         let Some(binding) = self.pascal_userd_bar1.as_mut() else {
             return Ok(());
@@ -7213,7 +7210,7 @@ impl LiveEngine {
     }
 
     fn pascal_userd_registers_restored(&self) -> bool {
-        use nv_rs_core::{fifo::load::BAR1_USERD_BASE, mmu::bar1_setup::BAR1_BLOCK};
+        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
 
         self.pascal_userd_bar1.is_some_and(|binding| {
             self.wait_pascal_bar1_bind()
@@ -7298,7 +7295,7 @@ impl LiveEngine {
     }
 
     fn live_pascal_userd(&self) -> Option<PascalUserdBar1> {
-        use nv_rs_core::{fifo::load::BAR1_USERD_BASE, mmu::bar1_setup::BAR1_BLOCK};
+        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
 
         let binding = self.pascal_userd_bar1?;
         (self.active

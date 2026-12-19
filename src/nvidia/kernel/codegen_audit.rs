@@ -7,17 +7,8 @@ use crate::{
 };
 use core::{ffi::c_void, num::NonZeroU32};
 use nv_rs_core::compute::gv100::{self, Validated, CONSTANT_WORDS, PUSH_WORDS, QMD_WORDS};
-use nv_rs_core::fifo::{context, deadline, lpwr, preempt, switch, timeslice};
-use nv_rs_core::{
-    gpu::{
-        gv100::{
-            nonstall,
-            stall_routes::{Engine, Route, StallRoutes},
-        },
-        timer::interrupt,
-    },
-    mmu::engine_cache::Published,
-};
+use nv_rs_core::fifo::{deadline, timeslice};
+use nv_rs_core::gpu::timer::interrupt;
 
 // Retain the real DMA/table constructors with an actual register-owner type.
 // No timeout/flush service is invented to instantiate the still-generic waits.
@@ -26,26 +17,6 @@ type Bar2 = crate::shared_bar2::SharedBar2<Registers>;
 type Bar2Reference = crate::shared_bar2::Reference<Registers>;
 type Bar2Mapping = crate::shared_bar2::Mapping<Registers>;
 type Fault = crate::fault_owner::FaultOwner<Registers>;
-type IrqRegisters<'a> = crate::pci::IrqRegisters<'a>;
-type IrqDispatch = fn(&mut IrqRegisters<'_>, Engine) -> nv_rs_abi::NvStatus;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_NONSTALL_SERVICE: unsafe fn(
-    &crate::pci::LinuxPci,
-    &nonstall::DeviceState,
-    Option<&StallRoutes<'_>>,
-    IrqDispatch,
-) -> Result<
-    nonstall::ServiceResult,
-    nv_rs_abi::NvStatus,
-> = gv100_nonstall_service;
-unsafe fn gv100_nonstall_service(
-    pci: &crate::pci::LinuxPci,
-    state: &nonstall::DeviceState,
-    routes: Option<&StallRoutes<'_>>,
-    dispatch: IrqDispatch,
-) -> Result<nonstall::ServiceResult, nv_rs_abi::NvStatus> {
-    unsafe { nonstall::service(&mut pci.irq_registers(), state, routes, dispatch) }
-}
 #[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_GV100_TIMER_ACK: unsafe fn(
     &crate::pci::LinuxPci,
@@ -71,98 +42,6 @@ type DeadlineExpiry = fn(u16) -> Result<(), nv_rs_abi::NvStatus>;
 pub static NV_RS_AUDIT_GV100_FIFO_ROTATION: fn(&mut u32, &mut [timeslice::Member]) =
     timeslice::select_round_robin;
 type TimesliceDiagnostic = fn(timeslice::Diagnostic);
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_RUNLIST_PREEMPT: unsafe fn(
-    &GpuLease,
-    &crate::pci::LinuxPci,
-    &mut preempt::Request,
-    &preempt::Policy,
-    &mut dyn preempt::Services,
-    Option<NonZeroU32>,
-) -> Result<
-    preempt::Wait,
-    nv_rs_abi::NvStatus,
-> = crate::fifo_init::preempt_runlist;
-type ContextRestriction = fn(u8) -> Result<bool, nv_rs_abi::NvStatus>;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_FIFO_CONTEXT: unsafe fn(
-    &crate::pci::LinuxPci,
-    &mut context::Command,
-    &preempt::Policy,
-    ContextRestriction,
-) -> Result<
-    nv_rs_core::gpu::bringup::ExecutedStatus,
-    nv_rs_abi::NvStatus,
-> = fifo_context;
-unsafe fn fifo_context(
-    pci: &crate::pci::LinuxPci,
-    command: &mut context::Command,
-    policy: &preempt::Policy,
-    restricted: ContextRestriction,
-) -> Result<nv_rs_core::gpu::bringup::ExecutedStatus, nv_rs_abi::NvStatus> {
-    unsafe { pci.submit_fifo_context(command, policy, restricted) }
-}
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_FIFO_CONTEXT_WRAPPER: unsafe fn(
-    &crate::pci::LinuxPci,
-    &mut context::Dispatch,
-    context::DispatchInput<'_>,
-    &mut dyn context::DispatchServices,
-) -> Result<
-    nv_rs_core::gpu::bringup::ExecutedStatus,
-    nv_rs_abi::NvStatus,
-> = crate::pci::LinuxPci::dispatch_fifo_context;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_FIFO_LPWR: fn(
-    &mut lpwr::Reference,
-    &mut dyn lpwr::Services,
-) -> Result<bool, nv_rs_abi::NvStatus> = fifo_lpwr;
-fn fifo_lpwr(
-    reference: &mut lpwr::Reference,
-    owner: &mut dyn lpwr::Services,
-) -> Result<bool, nv_rs_abi::NvStatus> {
-    reference.acquire(owner)
-}
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_PMU_MUTEX_ACQUIRE: unsafe fn(
-    &crate::pci::LinuxPci,
-    &mut lpwr::mutex::Mutex,
-    u32,
-) -> Result<
-    lpwr::Attempt,
-    nv_rs_abi::NvStatus,
-> = crate::pci::LinuxPci::try_pmu_lpwr_mutex;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_PMU_MUTEX_RELEASE: unsafe fn(
-    &crate::pci::LinuxPci,
-    &mut lpwr::mutex::Mutex,
-    u32,
-) -> Result<(), nv_rs_abi::NvStatus> = crate::pci::LinuxPci::release_pmu_lpwr_mutex;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_LPWR_ENGINE: fn(
-    &mut lpwr::engine::Engine,
-    u8,
-    &mut dyn lpwr::engine::Operations,
-) -> Result<(), nv_rs_abi::NvStatus> = lpwr_engine;
-fn lpwr_engine(
-    state: &mut lpwr::engine::Engine,
-    engine: u8,
-    owner: &mut dyn lpwr::engine::Operations,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    lpwr::engine::disable(state, engine, owner)
-}
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_FIFO_SWITCH: unsafe fn(
-    &GpuLease,
-    &crate::pci::LinuxPci,
-    &mut dyn switch::Operations,
-    &mut switch::Group,
-    &mut [timeslice::Member],
-    &mut timeslice::Member,
-) -> Result<
-    switch::Outcome,
-    nv_rs_abi::NvStatus,
-> = crate::fifo_init::expire_group;
 #[unsafe(no_mangle)]
 pub static NV_RS_AUDIT_GV100_FIFO_WEIGHTED: fn(
     u32,
@@ -190,61 +69,6 @@ unsafe fn fifo_ptimer(
     expire: DeadlineExpiry,
 ) -> DeadlineInterruptResult {
     unsafe { fifo.service_deadline_irq(pci, kind, timer, mode, expire) }
-}
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_COLD_PCI_IRQ_POLICY: unsafe fn(
-    &mut crate::gpu::LockedGpuRegisters,
-) -> Result<crate::irq::ColdPciPolicy, i32> = crate::irq::ColdPciPolicy::resolve;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_STALL_PROGRAM: fn(
-    &mut crate::gpu::LockedGpuRegisters,
-    nv_rs_core::gpu::gv100::stall::StallPolicy,
-) -> Result<(), nv_rs_abi::NvStatus> = nv_rs_core::gpu::gv100::stall::program;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_STALL_PENDING: fn(
-    &nv_rs_core::gpu::gv100::stall_routes::StallRoutes<'_>,
-    &mut crate::gpu::LockedGpuRegisters,
-) -> Result<
-    nv_rs_core::gpu::gv100::stall_routes::Engines,
-    nv_rs_abi::NvStatus,
-> = gv100_stall_pending;
-
-fn gv100_stall_pending(
-    routes: &nv_rs_core::gpu::gv100::stall_routes::StallRoutes<'_>,
-    io: &mut crate::gpu::LockedGpuRegisters,
-) -> Result<nv_rs_core::gpu::gv100::stall_routes::Engines, nv_rs_abi::NvStatus> {
-    routes.pending(io)
-}
-type Gv100EngineCache = nv_rs_core::mmu::engine_cache::EngineCache<22>;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_ENGINE_DISCOVER: fn(
-    &mut Gv100EngineCache,
-    nv_rs_core::mmu::engine_cache::Owner,
-    &mut crate::gpu::LockedGpuRegisters,
-    nv_rs_core::gpu::RuntimeVariant,
-    &mut nv_rs_core::mmu::engine_discovery::Topology,
-) -> Result<
-    (),
-    nv_rs_core::mmu::engine_cache::BuildFailure,
-> = Gv100EngineCache::discover;
-
-type BoundEngineLookup = fn(u32) -> Result<Option<u32>, nv_rs_abi::NvStatus>;
-#[unsafe(no_mangle)]
-pub static NV_RS_AUDIT_GV100_STALL_FROM_FIFO: for<'a, 'b> fn(
-    &'a Published<'b>,
-    &'a mut [Route],
-    BoundEngineLookup,
-) -> Result<
-    StallRoutes<'a>,
-    nv_rs_abi::NvStatus,
-> = gv100_stall_from_fifo;
-
-fn gv100_stall_from_fifo<'a>(
-    cache: &'a Published<'_>,
-    storage: &'a mut [Route],
-    lookup: BoundEngineLookup,
-) -> Result<StallRoutes<'a>, nv_rs_abi::NvStatus> {
-    StallRoutes::from_fifo(cache, storage, lookup)
 }
 
 #[unsafe(no_mangle)]

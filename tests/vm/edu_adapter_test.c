@@ -57,7 +57,6 @@ extern int vm_gpu_registers_write(void *,u32,u32);
 extern void vm_gpu_registers_drop(void *);
 extern size_t vm_gpu_locked_size(void);
 extern int vm_gpu_locked_acquire(void *,void *);
-extern int vm_cold_msi_config(void *,u32);
 extern int vm_gpu_locked_read(void *,u32,u32 *);
 extern int vm_gpu_locked_write(void *,u32,u32);
 extern void vm_gpu_locked_drop(void *);
@@ -206,7 +205,6 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  locked=kzalloc(vm_gpu_locked_size(),GFP_KERNEL);OPERATION_CHECK(locked!=NULL);
  rejected=kzalloc(vm_gpu_locked_size(),GFP_KERNEL);OPERATION_CHECK(rejected!=NULL);
  OPERATION_CHECK(!vm_gpu_locked_acquire(lease,locked));
- CHECK(!vm_cold_msi_config(locked,irq_allowed==NV_RS_IRQ_MSI));
  OPERATION_CHECK(!vm_gpu_locked_write(locked,4,0x11223344));
  OPERATION_CHECK(!vm_gpu_locked_read(locked,4,&value));OPERATION_CHECK(value==~0x11223344U);
  local_irq_save(flags);error=vm_gpu_locked_acquire(lease,rejected);local_irq_restore(flags);
@@ -325,9 +323,7 @@ static int probe(struct pci_dev*pdev,const struct pci_device_id*id)
  CHECK(!nv_rs_dma_context_create(t.pci,32,&dma));CHECK(!nv_rs_dma_allocate(dma,4096,4096,&b));CHECK(!nv_rs_dma_map(dma,&b,&m));
  domain=iommu_get_domain_for_dev(&pdev->dev);translated=domain&&(domain->type==IOMMU_DOMAIN_DMA||domain->type==IOMMU_DOMAIN_DMA_FQ);
  CHECK(!nv_rs_pci_bus_master(t.pci,true));
- CHECK(!nv_rs_irq_prepare_cold_pci(t.pci, irq_allowed == NV_RS_IRQ_MSI, 0,
-                                  irq_allowed == NV_RS_IRQ_MSI, irq_allowed == NV_RS_IRQ_INTX,
-                                  &ops, &t, &irq));CHECK(nv_rs_irq_vectors(irq)==1);mode=nv_rs_irq_mode(irq);CHECK(mode==irq_allowed);CHECK(!nv_rs_irq_arm(irq));
+ CHECK(!nv_rs_irq_prepare(t.pci, irq_allowed, 1, &ops, &t, &irq));CHECK(nv_rs_irq_vectors(irq)==1);mode=nv_rs_irq_mode(irq);CHECK(mode==irq_allowed);CHECK(!nv_rs_irq_arm(irq));
  for(i=0;i<sizeof data;i++)data[i]=(u8)(i^0x5a);
  CHECK(!nv_rs_dma_write(dma,&b,0,data,sizeof data));CHECK(!nv_rs_dma_sync_device(dma,&b,&m,0,sizeof data));
  transfer(&t,m.address,0x40000,sizeof data,1);

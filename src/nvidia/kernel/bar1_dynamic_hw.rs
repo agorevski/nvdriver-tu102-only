@@ -210,7 +210,7 @@ impl DynamicBar1Hw {
         }
         let existing = io.read64_checked(pde1_entry_addr)?;
         if (existing & 0x7) == 2 {
-            // Reuse a pre-allocated MMU v2 `PDE0` (`bar1_setup::Space::init` or `Ga10xMem::bar1_identity`).
+            // Reuse a pre-allocated MMU v2 `PDE0` (`Ga10xMem::bar1_identity`).
             let addr = ((existing >> 8) & ((1u64 << 46) - 1)) << 12;
             if addr == 0 {
                 return Err(status::INVALID_STATE);
@@ -462,7 +462,7 @@ impl DynamicBar1Hw {
                         return Err(status::INVALID_STATE);
                     }
                     let pt4k = self.ensure_pt4k(io, s_idx)?;
-                    // Match stock `bar1_setup::Space::map_small`: entries past the descriptor's
+                    // Match the stock small-page BAR1 mapping (`_nv039502rm`): entries past the descriptor's
                     // last 4 KiB page repeat from its first page via modulo-page indexing.
                     for p in 0..16u64 {
                         let page = ((grp_off << 4) + p) % pages;

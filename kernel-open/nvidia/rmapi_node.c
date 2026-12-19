@@ -9909,20 +9909,6 @@ static int nv_rs_rmapi_open(struct inode *inode, struct file *file)
     return nonseekable_open(inode, file);
 }
 
-/* Called from RM_CONTROL with nv_rs_rmapi_lock held, which pins read32 and cookie. */
-bool nv_rs_rmapi_gp104_ce_config(u32 gpu_id, u32 *value)
-{
-    unsigned int i;
-
-    for (i = 0; i < NV_RS_RMAPI_MAX_GPUS; i++) {
-        struct nv_rs_rmapi_gpu_node *node = &nv_rs_rmapi_gpu_nodes[i];
-
-        if (node->live && node->gpu_id == gpu_id && node->read32)
-            return node->read32(node->cookie, 0x104034, value) == 0;
-    }
-    return false;
-}
-
 /* The registers the original's attach and copy-engine load read for the controls this node
  * answers (the Rust side lists them: the fuse and Jtag status words and the eleven PCE-LCE
  * mapping words of the copy engines). Read once per GPU, at the first
@@ -12576,22 +12562,6 @@ static struct nv_rs_rmapi_gpu_node *nv_rs_rmapi_live_gpu_node_locked(u32 gpu_id)
     return NULL;
 }
 
-void nv_rs_rmapi_update_power_telemetry(u32 gpu_id, u8 idle_mode, u64 transitions,
-                                        u64 idle_secs, u32 power_cap_mw)
-{
-    struct nv_rs_rmapi_gpu_node *node;
-    unsigned long flags;
-
-    spin_lock_irqsave(&nv_rs_rmapi_gpu_dev_lock, flags);
-    node = nv_rs_rmapi_live_gpu_node_locked(gpu_id);
-    if (node) {
-        atomic_set(&node->idle_pstate_mode, idle_mode ? 1 : 0);
-        atomic64_set(&node->idle_pstate_transitions, (s64)transitions);
-        atomic64_set(&node->idle_pstate_total_secs, (s64)idle_secs);
-        atomic64_set(&node->power_cap_mw, (s64)power_cap_mw);
-    }
-    spin_unlock_irqrestore(&nv_rs_rmapi_gpu_dev_lock, flags);
-}
 
 void nv_rs_rmapi_set_power_cap_mw(u32 gpu_id, u32 power_cap_mw)
 {
@@ -13483,10 +13453,6 @@ static void nv_rs_pgraph_rc_drain_gpu(u32 gpu_id, bool wait_inflight)
         wait_event(nv_rs_pgraph_rc_wq, !nv_rs_pgraph_rc_gpu_inflight(gpu_id));
 }
 
-void nv_rs_rmapi_purge_pgraph_rc_gpu(u32 gpu_id)
-{
-    nv_rs_pgraph_rc_drain_gpu(gpu_id, false);
-}
 
 void nv_rs_rmapi_cancel_pgraph_rc_faults_for_inst(u32 gpu_id, u64 inst_ptr)
 {

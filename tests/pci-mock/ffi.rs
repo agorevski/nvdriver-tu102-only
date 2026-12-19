@@ -9,7 +9,6 @@ mod pci;
 mod timer;
 use core::{ffi::c_void, num::NonZeroU32};
 use nv_rs_abi::NvStatus;
-use nv_rs_core::fifo::{context, lpwr, preempt};
 use nv_rs_core::{
     fifo::deadline::{self, Mode, Program},
     gpu::{
@@ -84,10 +83,6 @@ unsafe extern "C" {
     fn nv_rs_fixture_reads() -> u32;
     fn nv_rs_fixture_writes() -> u32;
     fn nv_rs_fixture_lock_state(pci: *mut c_void) -> u32;
-    fn nv_rs_fixture_context_word(offset: u32) -> u32;
-    fn nv_rs_fixture_pmu_mutex_setup();
-    fn nv_rs_fixture_pmu_mutex_owner() -> u32;
-    fn nv_rs_fixture_pmu_return_id() -> u32;
 }
 #[test]
 fn actual_pci_and_fifo_owners_preserve_reference_and_irq_boundaries() {
@@ -208,7 +203,6 @@ impl deadline::Timer for FixtureTimer {
 // Called from the existing fixture test because the C fixture is a singleton.
 fn validate_fifo_deadlines() {
     let pci = unsafe { pci::LinuxPci::from_probe(nv_rs_fixture_owner()).unwrap() };
-    validate_fifo_context(&pci);
     let gpu = gpu::GpuLease(pci.try_lease().unwrap());
     let mut fifo = unsafe { fifo_ids::FifoNamespace::attach_gv100(gpu, 2).ok().unwrap() };
     let mut timer = FixtureTimer {
@@ -274,141 +268,6 @@ fn validate_fifo_deadlines() {
     fifo.close().unwrap();
     drop(pci);
     assert!(unsafe { nv_rs_fixture_clean() });
-}
-
-fn validate_fifo_context(pci: &pci::LinuxPci) {
-    let descriptor = context::Descriptor {
-        address: 0x123_456_000,
-        address_space_70: 1,
-        coherency_7c: 1,
-    };
-    let policy = preempt::Policy {
-        blocked_917: 0,
-        lost_or_disabled_918: 0,
-        blocked_926: 0,
-        restriction_enabled_52f3: true,
-        restriction_disabled_52f2: false,
-    };
-    let mut rejected = context::Command::new(&descriptor, 4, 16, 0x1234_5678)
-        .ok()
-        .unwrap();
-    let writes = unsafe { nv_rs_fixture_writes() };
-    let result = unsafe {
-        pci.submit_fifo_context(&mut rejected, &policy, |_| {
-            assert_eq!(nv_rs_fixture_lock_state(pci.token()), 4);
-            Ok(true)
-        })
-    };
-    assert_eq!(result.unwrap().status(), NvStatus(0x40));
-    assert_eq!(unsafe { nv_rs_fixture_writes() }, writes);
-    assert_eq!(unsafe { nv_rs_fixture_lock_state(pci.token()) }, 0);
-    let mut command = context::Command::new(&descriptor, 4, 16, 0x1234_5678)
-        .ok()
-        .unwrap();
-    let result = unsafe {
-        pci.submit_fifo_context(&mut command, &policy, |runlist| {
-            assert_eq!(runlist, 4);
-            assert_eq!(nv_rs_fixture_lock_state(pci.token()), 4);
-            Ok(false)
-        })
-    };
-    assert_eq!(result.unwrap().status(), NvStatus::OK);
-    assert_eq!(unsafe { nv_rs_fixture_writes() } - writes, 2);
-    assert_eq!(unsafe { nv_rs_fixture_context_word(0x2270) }, 0x3012_3456);
-    assert_eq!(unsafe { nv_rs_fixture_context_word(0x2274) }, 0x0040_5678);
-    assert_eq!(unsafe { nv_rs_fixture_lock_state(pci.token()) }, 0);
-
-    let writes = unsafe { nv_rs_fixture_writes() };
-    unsafe { nv_rs_fixture_pmu_mutex_setup() };
-    let mut owner = ContextOwner {
-        pci,
-        mutex: lpwr::mutex::Mutex::default(),
-        lookups: 0,
-    };
-    let mut wrapper = context::Dispatch::default();
-    let mut power_reference = lpwr::Reference::default();
-    let outer = unsafe {
-        pci.dispatch_fifo_context(
-            &mut wrapper,
-            context::DispatchInput {
-                descriptor: Some(&descriptor),
-                runlist: 4,
-                control: 7,
-                thread_flags_48: 0,
-            },
-            &mut power_reference.context_owner(&mut owner),
-        )
-    };
-    assert_eq!(outer.unwrap().status(), NvStatus::OK);
-    assert_eq!(wrapper.child_status().unwrap().status(), NvStatus(0x40));
-    assert_eq!(wrapper.command_phase(), Some(context::Phase::Restricted));
-    assert_eq!(unsafe { nv_rs_fixture_writes() } - writes, 3);
-    assert_eq!(unsafe { nv_rs_fixture_context_word(0x2274) }, 0x0040_5678);
-    assert_eq!(unsafe { nv_rs_fixture_pmu_mutex_owner() }, 0);
-    assert_eq!(unsafe { nv_rs_fixture_pmu_return_id() }, 0xbacd0042);
-    assert_eq!(owner.mutex.phase(), lpwr::mutex::Phase::Idle);
-    assert!(!wrapper.power_reference_held());
-    assert_eq!(owner.lookups, 2);
-}
-
-struct ContextOwner<'a> {
-    pci: &'a pci::LinuxPci,
-    mutex: lpwr::mutex::Mutex,
-    lookups: u8,
-}
-
-impl context::DispatchPolicy for ContextOwner<'_> {
-    fn restriction_policy(&mut self) -> preempt::Policy {
-        preempt::Policy {
-            blocked_917: 0,
-            lost_or_disabled_918: 0,
-            blocked_926: 0,
-            restriction_enabled_52f3: true,
-            restriction_disabled_52f2: false,
-        }
-    }
-    fn restricted(&mut self, runlist: u8) -> Result<bool, NvStatus> {
-        assert_eq!(runlist, 4);
-        let lock = unsafe { nv_rs_fixture_lock_state(self.pci.token()) };
-        assert_eq!(lock, if self.lookups == 0 { 0 } else { 4 });
-        self.lookups += 1;
-        Ok(matches!(
-            self.mutex.phase(),
-            lpwr::mutex::Phase::Held { .. }
-        ))
-    }
-    fn runlist_count(&mut self) -> Result<u32, NvStatus> {
-        Ok(16)
-    }
-    fn diagnostic(&mut self, _: context::DispatchDiagnostic) {
-        panic!("fixture admits outer dispatch");
-    }
-}
-
-impl lpwr::Services for ContextOwner<'_> {
-    fn pmu_policy(&mut self) -> Result<Option<lpwr::Policy>, NvStatus> {
-        Ok(Some(lpwr::Policy {
-            enabled_271: true,
-            engine_mask_e0: 4,
-            engine0_policy_130: 0,
-        }))
-    }
-    fn try_acquire(&mut self, slot: u32, token: u32) -> Result<lpwr::Attempt, NvStatus> {
-        assert_eq!((slot, token), (6, 0));
-        assert_eq!(unsafe { nv_rs_fixture_lock_state(self.pci.token()) }, 0);
-        unsafe { self.pci.try_pmu_lpwr_mutex(&mut self.mutex, token) }
-    }
-    fn release(&mut self, slot: u32, token: u32) -> Result<(), NvStatus> {
-        assert_eq!((slot, token), (6, 0x42));
-        assert_eq!(unsafe { nv_rs_fixture_lock_state(self.pci.token()) }, 0);
-        unsafe { self.pci.release_pmu_lpwr_mutex(&mut self.mutex, token) }
-    }
-    fn engine_enabled(&mut self, _: u8) -> Result<bool, NvStatus> {
-        panic!("fixture acquires a mutex token")
-    }
-    fn disable_engine(&mut self, _: u8) -> Result<(), NvStatus> {
-        panic!("fixture acquires a mutex token")
-    }
 }
 
 fn validate_bar0_timer(pci: &pci::LinuxPci, fifo: &fifo_ids::FifoNamespace, mode: Mode) {

@@ -203,7 +203,6 @@ fn exercise(img: &[u8]) {
     dump_bit(img, &mut sink);
 
     // Exercise image-reachable tables through their BIT pointers on every corpus view.
-    let _ = nv_rs_core::gpu::vbios_devinit::parse_devinit_from_rom(img);
     if let Some(bit) = locate_validated(img).and_then(|off| u32::try_from(off).ok()) {
         if let Ok(header) = parse_bit_header(img, bit) {
             for i in 0..usize::from(header.token_entries) {
