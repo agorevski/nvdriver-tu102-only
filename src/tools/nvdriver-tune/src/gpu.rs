@@ -1,17 +1,11 @@
-//! Hardware discovery, PCIe Device Serial Number (DSN) extraction, and per-family clock ladders.
+//! Hardware discovery and PCIe Device Serial Number (DSN) extraction.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Tunable GPU silicon families supported by `nvdriver-tune`.
+/// GPU families `nvdriver-tune` distinguishes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GpuFamily {
-    /// GV100 (Tesla V100 / Quadro GV100 / CMP 100-210).
-    Gv100,
-    /// GP100 (Tesla P100 / CMP 100-100).
-    Gp100,
-    /// GA100 (A100 / CMP 170HX).
-    Ga100,
     /// Quadro RTX 8000, identified by PCI device and subsystem together.
     Tu102,
     /// Any other NVIDIA GPU bound to `nvidia_rs` (inventoried without clock overrides).
@@ -27,170 +21,28 @@ impl GpuFamily {
         {
             Self::Tu102
         } else {
-            Self::from_pci_device(device)
-        }
-    }
-
-    /// Classifies an NVIDIA PCI device ID into its tuning family.
-    pub const fn from_pci_device(device_id: u16) -> Self {
-        match device_id {
-            0x1d81 | 0x1db1..=0x1db8 | 0x1dba | 0x1df0 | 0x1df2 | 0x1df5 | 0x1df6 => Self::Gv100,
-            0x15f7..=0x15f9 => Self::Gp100,
-            0x20b0 | 0x20b2 | 0x20b5 | 0x20b9 => Self::Ga100,
-            _ => Self::Other,
+            Self::Other
         }
     }
 
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::Gv100 => "gv100",
-            Self::Gp100 => "gp100",
-            Self::Ga100 => "ga100",
             Self::Tu102 => "tu102",
             Self::Other => "other",
         }
     }
 
+    /// Parses a persisted family; families of earlier tuner versions read as `Other`.
     pub fn try_parse(s: &str) -> Option<Self> {
         match s.trim() {
-            "gv100" => Some(Self::Gv100),
-            "gp100" => Some(Self::Gp100),
-            "ga100" => Some(Self::Ga100),
             "tu102" => Some(Self::Tu102),
-            "other" => Some(Self::Other),
+            "other" | "gv100" | "gp100" | "ga100" => Some(Self::Other),
             _ => None,
         }
     }
 
     pub fn parse(s: &str) -> Self {
         Self::try_parse(s).unwrap_or(Self::Other)
-    }
-
-    /// TU102 additionally requires operator ceilings and live NVML capability checks.
-    pub const fn supports_live_calibration(self) -> bool {
-        matches!(self, Self::Gv100 | Self::Tu102)
-    }
-
-    /// Descending HBM2/HBM2e NDIV ladder (highest unlock -> stock baseline).
-    pub const fn hbm_ladder(self) -> &'static [u16] {
-        match self {
-            Self::Gv100 => &[82, 78, 74, 70, 67, 65],
-            Self::Gp100 => &[66, 62, 58, 55, 53],
-            Self::Ga100 => &[80, 76, 72, 70, 67, 64],
-            Self::Tu102 | Self::Other => &[],
-        }
-    }
-
-    /// Stock/safe HBM NDIV floor (0 = leave at stock).
-    pub const fn stock_hbm_ndiv(self) -> u16 {
-        match self {
-            Self::Gv100 => 65,
-            Self::Gp100 => 53,
-            Self::Ga100 => 64,
-            Self::Tu102 | Self::Other => 0,
-        }
-    }
-
-    /// Sysfs parameter name under `/sys/module/nvidia_rs/parameters/` for per-BDF HBM overrides.
-    pub const fn hbm_map_param(self) -> Option<&'static str> {
-        match self {
-            Self::Gv100 => Some("v100_hbm_ndiv_map"),
-            Self::Gp100 => Some("p100_hbm_ndiv_map"),
-            Self::Ga100 => Some("ga100_hbm_ndiv_map"),
-            Self::Tu102 | Self::Other => None,
-        }
-    }
-
-    /// Sysfs global parameter name for HBM overrides.
-    pub const fn hbm_global_param(self) -> Option<&'static str> {
-        match self {
-            Self::Gv100 => Some("v100_hbm_ndiv"),
-            Self::Gp100 => Some("p100_hbm_ndiv"),
-            Self::Ga100 => Some("ga100_hbm_ndiv"),
-            Self::Tu102 | Self::Other => None,
-        }
-    }
-
-    /// Descending P0 GPC NDIV ladder (highest tested boost -> safe all-bin baseline).
-    /// When `pmu_volt_enabled` is false on GV100, the kernel holds boot voltage (~718.75 mV)
-    /// and caps open-loop clocks at 1290 MHz (`172`).
-    pub const fn gpc_ladder(self, pmu_volt_enabled: bool) -> &'static [u16] {
-        match self {
-            Self::Gv100 if pmu_volt_enabled => &[190, 184, 180, 172],
-            Self::Gv100 => &[172],
-            _ => &[],
-        }
-    }
-
-    /// Safe all-bin P0 GPC NDIV baseline.
-    pub const fn safe_gpc_ndiv(self) -> u16 {
-        match self {
-            Self::Gv100 => 172,
-            _ => 0,
-        }
-    }
-
-    /// Sysfs parameter name under `/sys/module/nvidia_rs/parameters/` for per-BDF GPC overrides.
-    pub const fn gpc_map_param(self) -> Option<&'static str> {
-        match self {
-            Self::Gv100 => Some("v100_p0_gpc_ndiv_map"),
-            _ => None,
-        }
-    }
-
-    /// Converts an HBM NDIV to approximate MHz for display/logging.
-    pub const fn hbm_ndiv_to_mhz(self, ndiv: u16) -> f32 {
-        match self {
-            Self::Gv100 | Self::Gp100 => (ndiv as f32) * 13.5,
-            Self::Ga100 => (ndiv as f32) * 27.0,
-            Self::Tu102 | Self::Other => 0.0,
-        }
-    }
-
-    /// Converts a GV100 GPC NDIV to MHz (`7.5 MHz` per step).
-    pub const fn gpc_ndiv_to_mhz(self, ndiv: u16) -> f32 {
-        match self {
-            Self::Gv100 => (ndiv as f32) * 7.5,
-            _ => 0.0,
-        }
-    }
-
-    /// Returns the next lower HBM rung strictly below `current`, or `None` if already at floor.
-    pub const fn next_lower_hbm(self, current: u16) -> Option<u16> {
-        let ladder = self.hbm_ladder();
-        let mut i = 0;
-        while i < ladder.len() {
-            if ladder[i] < current {
-                return Some(ladder[i]);
-            }
-            i += 1;
-        }
-        None
-    }
-
-    /// Returns the closest HBM ladder rung matching `measured_mhz` within `tol_mhz`.
-    pub fn hbm_rung_for_mhz(self, measured_mhz: u32, tol_mhz: f32) -> Option<u16> {
-        let mut best: Option<(u16, f32)> = None;
-        for &ndiv in self.hbm_ladder() {
-            let diff = (measured_mhz as f32 - self.hbm_ndiv_to_mhz(ndiv)).abs();
-            if diff <= tol_mhz && best.is_none_or(|(_, d)| diff < d) {
-                best = Some((ndiv, diff));
-            }
-        }
-        best.map(|(n, _)| n)
-    }
-
-    /// Returns the next lower GPC rung strictly below `current`, or `None` if already at floor.
-    pub const fn next_lower_gpc(self, current: u16, pmu_volt_enabled: bool) -> Option<u16> {
-        let ladder = self.gpc_ladder(pmu_volt_enabled);
-        let mut i = 0;
-        while i < ladder.len() {
-            if ladder[i] < current {
-                return Some(ladder[i]);
-            }
-            i += 1;
-        }
-        None
     }
 }
 
@@ -459,10 +311,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rtx8000_requires_the_board_id_and_never_uses_hbm_maps() {
+    fn rtx8000_requires_the_board_id() {
         let family = GpuFamily::from_board(0x1e30, Some(0x10de), Some(0x129e));
         assert_eq!(family, GpuFamily::Tu102);
-        assert!(family.hbm_map_param().is_none() && family.gpc_map_param().is_none());
         assert_eq!(
             GpuFamily::from_board(0x1e30, Some(0x10de), None),
             GpuFamily::Other
@@ -493,26 +344,13 @@ mod tests {
     }
 
     #[test]
-    fn normalize_bdf_and_ladders() {
+    fn normalize_bdf_and_gpu_ids() {
         assert_eq!(normalize_bdf("81:00.0").as_deref(), Some("0000:81:00.0"));
         assert_eq!(
             normalize_bdf("0000:B3:00.0").as_deref(),
             Some("0000:b3:00.0")
         );
         assert_eq!(normalize_bdf("bad"), None);
-        assert_eq!(GpuFamily::from_pci_device(0x1db5), GpuFamily::Gv100);
-        assert!(GpuFamily::Gv100.supports_live_calibration());
-        assert!(!GpuFamily::Gp100.supports_live_calibration());
-        assert!(!GpuFamily::Ga100.supports_live_calibration());
-        assert_eq!(GpuFamily::Ga100.stock_hbm_ndiv(), 64);
-        assert_eq!(GpuFamily::Ga100.hbm_ladder(), &[80, 76, 72, 70, 67, 64]);
-        assert_eq!(GpuFamily::Gp100.stock_hbm_ndiv(), 53);
-        assert_eq!(GpuFamily::Gp100.hbm_ladder(), &[66, 62, 58, 55, 53]);
-        assert_eq!(GpuFamily::Gv100.next_lower_hbm(82), Some(78));
-        assert_eq!(GpuFamily::Gv100.next_lower_hbm(65), None);
-        assert_eq!(GpuFamily::Gv100.next_lower_gpc(190, true), Some(184));
-        assert_eq!(GpuFamily::Gv100.next_lower_gpc(172, true), None);
-        assert_eq!(GpuFamily::Gv100.gpc_ladder(false), &[172]);
         assert_eq!(pci_gpu_id_of_bdf("0000:81:00.0"), Some(0x0000_8100));
         assert_eq!(pci_gpu_id_of_bdf("0001:b3:04.0"), Some(0x0001_b304));
         assert_eq!(parse_bdf_parts("81:00.0"), Some((None, 0x81, 0, 0)));

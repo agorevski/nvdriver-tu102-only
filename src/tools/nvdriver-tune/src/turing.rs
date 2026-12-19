@@ -234,10 +234,7 @@ pub(crate) fn manage<B: TuneBackend>(
         }
     }
     let overrides = backend.manual_overrides();
-    if BOOT_OFFSETS
-        .iter()
-        .any(|key| overrides.is_locked(Some(key), None, &gpu.bdf))
-    {
+    if BOOT_OFFSETS.iter().any(|key| overrides.is_locked(key)) {
         if recovering || cleanup {
             return Err(io::Error::other(
                 "manual VF override blocks pending rollback",

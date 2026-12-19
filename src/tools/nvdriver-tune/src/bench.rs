@@ -86,7 +86,7 @@ fn retain_exhausted_teardown(handles: TeardownHandles) {
     }
 }
 
-/// Default SM stress iteration count per slice (~100 ms on GV100).
+/// Default SM stress iteration count per slice.
 pub const SM_PROBE_ITERS: u32 = 4096;
 /// Contractive FMA coefficient (`|alpha| < 0.5`) guaranteeing every accumulator stays strictly
 /// bounded inside `(-2.0, +2.0)` at all iteration counts while every forward and reverse FMA
@@ -100,7 +100,7 @@ const SLICE_TIMEOUT: Duration = Duration::from_secs(5);
 const SLICE_POLL_INTERVAL: Duration = Duration::from_millis(5);
 const TEARDOWN_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// Outcome of probing a single `(domain, ndiv)` rung on a GPU.
+/// Outcome of probing one clock domain at one VF offset on a GPU.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ProbeOutcome {
     /// Rung completed cleanly with verified clock readback, 0 mismatches, 0 ECC deltas, 0 Xids.
@@ -1018,30 +1018,22 @@ fn check_ecc_delta(
 /// A VF offset shifts a boost curve, not an absolute frequency. Record a fresh
 /// active clock for comparison to the same card's stock run.
 pub enum ClockGoal<'a> {
-    Fixed { mhz: f32, tolerance: f32 },
     Boost(&'a mut u32),
 }
 
 impl ClockGoal<'_> {
     fn matches(&self, clock: u32) -> bool {
-        match self {
-            Self::Fixed { mhz, tolerance } => (clock as f32 - mhz).abs() <= *tolerance,
-            Self::Boost(_) => clock > 0,
-        }
+        clock > 0
     }
 
     fn observe_clock(&mut self, clock: u32) {
-        if let Self::Boost(peak) = self {
-            **peak = (**peak).max(clock);
-        }
+        let Self::Boost(peak) = self;
+        **peak = (**peak).max(clock);
     }
 
     fn missed(&self, observed_mhz: Option<u32>) -> ProbeOutcome {
         ProbeOutcome::ClockNotApplied {
-            requested_mhz: match self {
-                Self::Fixed { mhz, .. } => *mhz,
-                Self::Boost(_) => 0.0,
-            },
+            requested_mhz: 0.0,
             observed_mhz,
         }
     }

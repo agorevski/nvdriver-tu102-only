@@ -46,23 +46,24 @@ setters/readback and performance on TU102 still require physical validation.
 
 ## Shared safeguards
 
-1. **Crash-safe breadcrumb state machine:**
-   - Before raising a clock rung during calibration, `nvdriver-tune` atomically writes (`open parent dir` + `write` + `fsync` + `rename` + `dir fsync`) `testing_domain` and `testing_ndiv` to `/var/lib/nvdriver/profiles.conf`.
-   - If a severely marginal card causes a panic/reset mid-probe, on the next boot `nvdriver-tune` reconciles the breadcrumb, permanently blacklists that rung and above for that hardware ID, and drops to the next lower allowed rung (or marks `failed` and removes any override if the floor rung itself crashed).
-2. **Live `/dev/kmsg` fault ratchet:**
-   - In `watch` mode (run by `nvdriver-tune.service` at `Nice=19` / `IOSchedulingClass=idle`), `nvdriver-tune` requires `/dev/kmsg` access and tails `NVRM: Xid` (`PCI:` and `GPU:0x...` forms for Xids `13`, `48`, `63`, `64`, `94`, `95`) plus PLL lock failures.
-   - On multi-GPU systems, unattributed PLL logs without a PCI BDF are never guessed from clocks.
-   - When an attributed GPU faults under a real workload, `nvdriver-tune` persists the demotion durably to `/var/lib/nvdriver/profiles.conf` first and then steps that card down live via sysfs.
+1. **Crash-safe journal:** before raising an offset pair, `nvdriver-tune` atomically writes
+   (`open parent dir` + `write` + `fsync` + `rename` + `dir fsync`) the pending pair to
+   `/var/lib/nvdriver/profiles.conf`. A pending pair found later is rolled back to zero
+   (verified by readback), never replayed.
+2. **Live `/dev/kmsg` fault rollback:**
+   - In `watch` mode (run by `nvdriver-tune.service` at `Nice=19` / `IOSchedulingClass=idle`), `nvdriver-tune` requires `/dev/kmsg` access and tails `NVRM: Xid` (`PCI:` and `GPU:0x...` forms for Xids `13`, `48`, `63`, `64`, `94`, `95`).
+   - Unattributed faults are never guessed onto a board.
+   - When an attributed RTX 8000 faults under a real workload, `nvdriver-tune` journals the demotion durably first and then rolls that card's offsets back to zero.
 3. **Respects manual overrides and opt-out:**
-   - Explicit non-default settings in `/etc/modprobe.d/*.conf` (including explicit or domainless wildcard `*_map=...` entries) are detected and left untouched.
+   - Explicit `gpc_clk_offset_mhz` / `mem_clk_offset_mhz` settings in `/etc/modprobe.d/*.conf` are detected and left untouched.
    - Set `NVDRIVER_AUTO_TUNE=0` in the environment, in `/etc/default/nvdriver-tune` (canonical `KEY=VALUE` lines with optional matching quotes; no inline comments), or run `AUTO_TUNE=0 ./install.sh` / `NVDRIVER_AUTO_TUNE=0 ./install.sh` to opt out. The installer persists explicit opt-outs to `/etc/default/nvdriver-tune`, preserves them on plain reinstalls, and stops and verifies `nvdriver-tune.service` is disabled (aborting if an existing unit cannot be disabled).
 
 ## CLI commands
 
 ```sh
 nvdriver-tune status                        # Inspect discovered GPUs, live telemetry, and saved profiles
-sudo nvdriver-tune apply                    # Apply saved profiles to live sysfs maps immediately
-sudo nvdriver-tune calibrate [--gpu BDF|ID] # Calibrate unprofiled idle GPU(s) (add --force to re-bin)
+sudo nvdriver-tune apply                    # Re-apply saved VF offsets immediately
+sudo nvdriver-tune calibrate [--gpu BDF|ID] # Calibrate unprofiled idle board(s) (add --force to redo)
 sudo nvdriver-tune watch [--gpu BDF|ID]     # Daemon mode (used by nvdriver-tune.service)
-sudo nvdriver-tune reset [--gpu BDF|ID]     # Clear saved profile(s) and live sysfs overrides
+sudo nvdriver-tune reset [--gpu BDF|ID]     # Roll back VF offsets and clear saved profile(s)
 ```

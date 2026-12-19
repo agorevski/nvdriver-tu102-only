@@ -19,9 +19,9 @@ fn print_usage() {
         "Usage: nvdriver-tune <command> [options]\n\
          \n\
          Commands:\n\
-           apply      Reconcile crash breadcrumbs and apply saved per-GPU ceilings to sysfs\n\
-           calibrate  Apply saved profiles and calibrate unprofiled idle GPUs\n\
-           watch      Apply saved profiles, calibrate idle GPUs, and live-ratchet on /dev/kmsg faults\n\
+           apply      Re-apply saved RTX 8000 VF offsets\n\
+           calibrate  Apply saved profiles and calibrate unprofiled idle RTX 8000 boards\n\
+           watch      Apply saved profiles, calibrate idle boards, and roll back on /dev/kmsg faults\n\
            status     Show discovered GPUs, live telemetry, and saved profiles\n\
            reset      Remove saved profile(s) so calibration re-runs on next idle window\n\
          \n\
@@ -29,7 +29,7 @@ fn print_usage() {
            --state-file <path>  Override profile store path (default: {DEFAULT_STATE_PATH})\n\
            --gpu <bdf|id>       Filter to a single GPU (e.g. 0000:81:00.0 or dsn:...)\n\
            --force              Re-calibrate even if a GPU already has a saved profile\n\
-           --dry-run            Log sysfs writes without modifying kernel parameters\n\
+           --dry-run            Plan without writing VF offsets or the profile store\n\
            -h, --help           Show this help\n\
          \n\
          Environment:\n\
@@ -93,11 +93,9 @@ fn cmd_status(state_path: &Path) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let pmu_volt = backend.v100_pmu_volt_enabled();
     println!(
-        "state_file={} v100_pmu_volt={} discovered_gpus={} stored_profiles={}",
+        "state_file={} discovered_gpus={} stored_profiles={}",
         state_path.display(),
-        pmu_volt,
         gpus.len(),
         store.profiles.len()
     );
@@ -114,20 +112,14 @@ fn cmd_status(state_path: &Path) -> ExitCode {
                 gpu.bdf, gpu.id, vf.is_some_and(|v| v.pending));
             continue;
         }
-        let hbm_ndiv = prof.map_or(0, |p| p.hbm_ndiv);
-        let gpc_ndiv = prof.map_or(0, |p| p.gpc_ndiv);
-        let demotions = prof.map_or(0, |p| p.demotions);
         println!(
-            "{} id={} family={} dev=0x{:04x} status={} busy={} hbm_ndiv={} gpc_ndiv={} demotions={} gpc_mhz={} mem_mhz={} temp_c={}",
+            "{} id={} family={} dev=0x{:04x} status={} busy={} gpc_mhz={} mem_mhz={} temp_c={}",
             gpu.bdf,
             gpu.id,
             gpu.family.as_str(),
             gpu.pci_device,
             status,
             busy,
-            hbm_ndiv,
-            gpc_ndiv,
-            demotions,
             hw.gpc_clock_mhz.map_or("-".into(), |v| v.to_string()),
             hw.mem_clock_mhz.map_or("-".into(), |v| v.to_string()),
             hw.temp_c.map_or("-".into(), |v| v.to_string()),
@@ -265,8 +257,8 @@ fn main() -> ExitCode {
             ) {
                 Ok(rep) => {
                     eprintln!(
-                        "nvdriver-tune: applied profiles for {} GPU(s) (reconciled {} crash breadcrumb(s))",
-                        rep.applied_gpus, rep.reconciled_crashes
+                        "nvdriver-tune: applied profiles for {} GPU(s)",
+                        rep.applied_gpus
                     );
                     ExitCode::SUCCESS
                 }
@@ -306,8 +298,8 @@ fn main() -> ExitCode {
             ) {
                 Ok(rep) => {
                     eprintln!(
-                        "nvdriver-tune: calibrated {} GPU(s), skipped {} busy, reconciled {} crash(es)",
-                        rep.calibrated_gpus, rep.skipped_busy, rep.reconciled_crashes
+                        "nvdriver-tune: calibrated {} GPU(s), skipped {} busy",
+                        rep.calibrated_gpus, rep.skipped_busy
                     );
                     ExitCode::SUCCESS
                 }
