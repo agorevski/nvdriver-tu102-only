@@ -1,14 +1,8 @@
-//! Closed580 `hypervisorIsVgxHyper` is an immutable build-product fact, plus
-//! unlocked SR-IOV / vGPU host runtime configuration for kernel-side hypervisor
-//! orchestration (no GRID license throttling, no CSP/guest PCI ID allowlists).
+//! Closed580 `hypervisorIsVgxHyper` is an immutable build-product fact.
 //!
 //! `_nv036619rm` tail-calls Linux `os_is_vgx_hyper`, whose NV_VGX_HYPER
 //! conditional is the OR of three conftest product defines. Xen support,
 //! CPUID, PCI VF status and runtime guest presence do not supply these facts.
-use nv_rs_core::hypervisor::{
-    SriovCapConfig, SriovModeConfig, UnlockedVirtualizationPolicy, VgpuVersionRange,
-};
-
 /// The build omitted the deterministic product configuration resolver.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UnresolvedBuildProduct;
@@ -34,15 +28,6 @@ impl BuildProduct {
         })
     }
 
-    /// Unlocked KVM vGPU host build-product receipt (allows SR-IOV/vGPU on any GPU).
-    pub const fn unlocked_kvm_vgpu_host() -> Self {
-        Self {
-            dom0: false,
-            kvm: true,
-            device_vm: false,
-        }
-    }
-
     /// The actual `os_is_vgx_hyper` predicate, independent of GPU state.
     pub const fn is_vgx_hyper(self) -> bool {
         self.dom0 || self.kvm || self.device_vm
@@ -51,29 +36,5 @@ impl BuildProduct {
     /// Resolved NV_DOM0_KERNEL_PRESENT, NV_VGPU_KVM_BUILD, NV_DEVICE_VM_BUILD.
     pub const fn roles(self) -> [bool; 3] {
         [self.dom0, self.kvm, self.device_vm]
-    }
-}
-
-/// Kernel-side SR-IOV / vGPU host state attached to a physical GPU adapter.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct KernelSriovHostState {
-    pub policy: UnlockedVirtualizationPolicy,
-    pub mode: SriovModeConfig,
-    pub sriov_cap: SriovCapConfig,
-    pub rpc_versions: VgpuVersionRange,
-}
-
-impl KernelSriovHostState {
-    pub const fn unlocked_default(
-        total_vfs: u16,
-        vf_bar1_bytes: u64,
-        vf_bar2_bytes: u64,
-    ) -> Self {
-        Self {
-            policy: UnlockedVirtualizationPolicy::UNLOCKED,
-            mode: SriovModeConfig::unlocked_sriov_host(),
-            sriov_cap: SriovCapConfig::new(0x100, total_vfs, vf_bar1_bytes, vf_bar2_bytes),
-            rpc_versions: VgpuVersionRange::DEFAULT_580,
-        }
     }
 }

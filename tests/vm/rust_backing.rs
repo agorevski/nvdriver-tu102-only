@@ -51,10 +51,6 @@ mod software_manager;
 mod system_memory;
 #[path = "../../src/nvidia/kernel/system_memory_ffi.rs"]
 mod system_memory_ffi;
-#[path = "../../src/nvidia/kernel/system_os.rs"]
-mod system_os;
-#[path = "../../src/nvidia/kernel/system_platform.rs"]
-mod system_platform;
 #[path = "../../src/nvidia/kernel/thread.rs"]
 mod thread;
 #[path = "../../src/nvidia/kernel/thread_state.rs"]
@@ -786,17 +782,10 @@ pub unsafe extern "C" fn vm_rust_backing(pci: *mut c_void, storage: *mut u8, byt
 pub extern "C" fn vm_software_manager_init() -> i32 {
     hypervisor::BuildProduct::current()
         .map_err(|_| -95)
-        .and_then(|product| {
-            let hypervisor_type =
-                nv_rs_core::hypervisor::detect_current_x86(product.is_vgx_hyper());
-            software_manager::initialize(hypervisor_type)
-        })
-        .and_then(|()| runtime_threads::initialize())
+        .and_then(|_| runtime_threads::initialize())
         .map_or_else(|e| e, |()| 0)
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn vm_software_manager_shutdown() -> i32 {
-    runtime_threads::shutdown()
-        .and_then(|()| software_manager::shutdown())
-        .map_or_else(|e| e, |()| 0)
+    runtime_threads::shutdown().map_or_else(|e| e, |()| 0)
 }

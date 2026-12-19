@@ -815,7 +815,6 @@ class EnsureHostRlibsTests(unittest.TestCase):
             "tools/test_pci_bridge.sh",
             "tools/test_rom_capture_bridge.sh",
             "tools/test_rom_fw_bridge.sh",
-            "tools/test_software_manager.sh",
             "tools/test_system_memory_bridge.sh",
             "tools/test_thread_state_bridge.sh",
             "tools/test_timer_init_bridge.sh",

@@ -102,10 +102,6 @@ mod software_manager;
 mod system_memory;
 mod system_memory_ffi;
 #[allow(dead_code)]
-mod system_os;
-#[allow(dead_code)]
-mod system_platform;
-#[allow(dead_code)]
 mod thread;
 #[allow(dead_code)]
 mod thread_state;
@@ -338,25 +334,18 @@ pub extern "C" fn nv_rs_pci_admitted(
     nv_rs_core::hardware::pci_admitted(class, subclass, vendor, device, subvendor, subdevice)
 }
 
-/// CPU manager startup precedes PCI registration; shutdown follows all owner
+/// Runtime-thread startup precedes PCI registration; shutdown follows all owner
 /// queues. Failed shutdown retains its resources and must prevent module unload.
 #[unsafe(no_mangle)]
 pub extern "C" fn nv_rs_software_manager_init() -> i32 {
     hypervisor::BuildProduct::current()
         .map_err(|_| -95)
-        .and_then(|product| {
-            let hypervisor_type =
-                nv_rs_core::hypervisor::detect_current_x86(product.is_vgx_hyper());
-            software_manager::initialize(hypervisor_type)
-        })
-        .and_then(|()| runtime_threads::initialize())
+        .and_then(|_| runtime_threads::initialize())
         .map_or_else(|error| error, |()| 0)
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn nv_rs_software_manager_shutdown() -> i32 {
-    runtime_threads::shutdown()
-        .and_then(|()| software_manager::shutdown())
-        .map_or_else(|error| error, |()| 0)
+    runtime_threads::shutdown().map_or_else(|error| error, |()| 0)
 }
 /// Polls live GSP-RM telemetry for `/sys/class/hwmon` on an active GA10x+ GPU.
 /// Caller must hold `nv_rs_rmapi_node_lock`.
