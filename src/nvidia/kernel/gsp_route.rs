@@ -10440,7 +10440,7 @@ fn fast_semsurf_control_with(
                         }
                         i += 1;
                     }
-                    if let Some(s) = slot {
+                    if slot.is_some() {
                         let kcb_reserved = if callback_fn != 0 {
                             if !crate::ga10x_events::SEMSURF_KCB
                                 .try_reserve(RM_DEFERRED_KCB_RESERVE)

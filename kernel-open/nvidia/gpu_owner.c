@@ -74,10 +74,6 @@ static bool hardware_inventory;
 module_param(hardware_inventory, bool, 0400);
 MODULE_PARM_DESC(hardware_inventory, "Log a read-only register inventory at first open");
 bool nv_rs_hardware_inventory(void) { return hardware_inventory; }
-static bool preserve_tu106_bar1;
-module_param(preserve_tu106_bar1, bool, 0444);
-MODULE_PARM_DESC(preserve_tu106_bar1, "Opt in to the exact verified TU106 boot-ROM BAR1 plan (default: 0)");
-bool nv_rs_preserve_tu106_bar1(void) { return preserve_tu106_bar1; }
 /* Diagnostic capture only: do not change firmware admission or startup on
  * missing crypto support, allocation failure, or digest failure. */
 static bool firmware_provenance;

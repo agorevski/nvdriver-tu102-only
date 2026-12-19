@@ -2148,7 +2148,7 @@ impl LiveEngine {
     fn hbm_sched_held(&self) -> u32 {
         #[cfg(not(nv_rs_edu_guest))]
         {
-            crate::rmapi_node::hbm_sched_held_mask(self.gpu_id)
+            crate::rmapi_node::hbm_sched_pause_mask(self.gpu_id)
         }
         #[cfg(nv_rs_edu_guest)]
         {
@@ -6126,10 +6126,6 @@ impl LiveEngine {
             }
         }
         // Fail-closed: stop/preempt/unbind CE scrubber so timed-out work cannot zero live VRAM later.
-        crate::rmapi_node::signal_hbm_instability(
-            self.gpu_id,
-            nv_rs_core::gpu::hbm_clock::HbmBackoffReason::CeTimeout,
-        );
         if self.stop_scrub_ce(runlists) {
             unsafe { nv_rs_bringup_note(self.pci, NOTE_SCRUB_CE, 0xdead_0001) };
             ScrubCeOutcome::Unavailable

@@ -87,7 +87,7 @@ pub fn effective_pcie_gen_for_bdf(
 ) -> u32 {
     if !map_spec.is_empty() {
         if let Some(val) =
-            crate::gpu::hbm_clock::parse_bdf_clock_override_bytes(map_spec, domain, bus, dev, func)
+            crate::gpu::bdf_override::parse_bdf_override_bytes(map_spec, domain, bus, dev, func)
         {
             return val;
         }

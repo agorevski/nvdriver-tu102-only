@@ -58,7 +58,7 @@ pub fn effective_vram_limit_mb_for_bdf(
     func: u8,
 ) -> u32 {
     if !map_spec.is_empty() {
-        crate::gpu::hbm_clock::parse_bdf_clock_override_bytes(map_spec, domain, bus, dev, func)
+        crate::gpu::bdf_override::parse_bdf_override_bytes(map_spec, domain, bus, dev, func)
             .unwrap_or(global_limit_mb)
     } else {
         global_limit_mb

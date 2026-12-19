@@ -11,8 +11,6 @@
 typedef uint8_t u8;
 #define IS_REACHABLE(x) (x)
 #define GFP_KERNEL 0
-#define module_param(name, type, mode) _Static_assert((mode) == 0444, "read-only option")
-#define MODULE_PARM_DESC(name, description)
 
 static bool process = true;
 static int alloc_error, descriptor_error, digest_error;
@@ -96,11 +94,6 @@ int main(void)
     u8 input[32], original[32];
     memset(input, 0x53, sizeof(input));
     memcpy(original, input, sizeof(input));
-    assert(!nv_rs_preserve_tu106_bar1());
-    preserve_tu106_bar1 = true;
-    assert(nv_rs_preserve_tu106_bar1());
-    preserve_tu106_bar1 = false;
-    assert(!nv_rs_preserve_tu106_bar1());
     reset();
     refused(NULL, 1, -EINVAL);
     refused(input, 0, -EINVAL);
@@ -150,6 +143,6 @@ int main(void)
     assert(alloc_calls == 0 && descriptor_calls == 0 && digest_calls == 0);
 #endif
     assert(memcmp(input, original, sizeof(input)) == 0);
-    puts("boot input hash: argument/context, option, error/output and backend custody checks pass");
+    puts("boot input hash: argument/context, error/output and backend custody checks pass");
     return 0;
 }

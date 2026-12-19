@@ -21,10 +21,7 @@ def main():
     source = root / "kernel-open/nvidia/gpu_owner.c"
     fixture = root / "tests/firmware-store/boot_input_hash.c"
     text = source.read_text()
-    start = text.index("static bool preserve_tu106_bar1;")
-    end = text.index("\n", text.index("bool nv_rs_preserve_tu106_bar1(void)", start))
-    generated = text[start:end] + "\n"
-    generated += function(text, "provenance_hash")
+    generated = function(text, "provenance_hash")
     generated += function(text, "nv_rs_boot_input_sha256")
     (out / "boot_input_hash_production.inc").write_text(generated)
     inputs = [source, fixture, Path(__file__).resolve(),
