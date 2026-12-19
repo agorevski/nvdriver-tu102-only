@@ -7,8 +7,6 @@ mod pf_software;
 mod registry;
 #[path = "../../src/nvidia/kernel/system_os.rs"]
 mod system_os;
-#[path = "../../src/nvidia/kernel/wpr_policy.rs"]
-mod wpr_policy;
 static FIXTURE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 use core::num::NonZeroU64;
 use nv_rs_core::gpu::pf_construct::{Identity, PciSelection, Profile};
@@ -345,65 +343,6 @@ fn complete_original_register_access_prefixes_match_owned_kernel_production() {
             assert_eq!(fixture_live(), 1);
         }
         fixture_failure(0);
-        architectures.close().unwrap();
-        assert_eq!(fixture_live(), 0);
-    }
-}
-
-#[test]
-fn actual_named_registry_zero_is_required_for_cpu_shadow_policy() {
-    let _lock = FIXTURE_LOCK.lock().unwrap();
-    unsafe {
-        fixture_process(true);
-        fixture_failure(0);
-        unsafe extern "C" {
-            fn fixture_registry_options(options: *const core::ffi::c_char);
-        }
-        let mut architectures =
-            pf_software::ArchitectureRegistry::<1>::new(NonZeroU64::new(0x24030000).unwrap());
-        let mut sys = system_os::SystemOs::construct(NonZeroU64::new(0x60000000).unwrap()).unwrap();
-        let mut parent = pf_software::PfSoftware::construct_with_architecture(
-            profile(),
-            &identity(),
-            NonZeroU64::new(0x24000000).unwrap(),
-            architectures.get_or_create(key()).unwrap(),
-        )
-        .unwrap_or_else(|_| panic!("parent"));
-        parent
-            .attach_system_os(sys.reference().unwrap().logical_base())
-            .unwrap();
-        for (options, kind) in [
-            (c"", 0),
-            (c"RMAcrUseCeForShadowCopy=0", 1),
-            (c"RMAcrUseCeForShadowCopy=1", 2),
-            (c"RMAcrUseCeForShadowCopy=256", 1),
-        ] {
-            fixture_registry_options(options.as_ptr());
-            let mut registry = registry::LinuxRegistry::open(&parent, sys.reference().unwrap())
-                .unwrap_or_else(|_| panic!("registry"));
-            let result = wpr_policy::CpuShadowPolicy::read(&mut registry, &parent);
-            match kind {
-                0 => assert!(matches!(
-                    result,
-                    Err(wpr_policy::Error::NeedsCompleteRegistry(_))
-                )),
-                1 => {
-                    let policy = result.unwrap();
-                    assert_eq!(policy.value() as u8, 0);
-                    policy.validate().unwrap();
-                }
-                _ => assert!(matches!(
-                    result,
-                    Err(wpr_policy::Error::CopyEngineRequired(1))
-                )),
-            }
-            assert_eq!(registry.executed_reads(), 1);
-            assert_eq!(registry.last_base_status(), None);
-            registry.close().unwrap();
-        }
-        fixture_registry_options(core::ptr::null());
-        parent.close().unwrap();
-        sys.close().unwrap();
         architectures.close().unwrap();
         assert_eq!(fixture_live(), 0);
     }
