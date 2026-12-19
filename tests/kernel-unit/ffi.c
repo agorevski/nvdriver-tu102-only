@@ -393,6 +393,10 @@ void nv_rs_uvm_schedule_deferred_drain(void) {}
 void nv_rs_os_busy_us(u32 microseconds) { (void)microseconds; }
 
 UNEXPECTED_KERNEL_CALL(void, nv_rs_uvm_dev_put, void *)
+UNEXPECTED_KERNEL_CALL(u64, nv_rs_uvm_cpu_to_dma, u32, void *)
+UNEXPECTED_KERNEL_CALL(int, nv_rs_uvm_insert_page, void *, u64, void *)
+UNEXPECTED_KERNEL_CALL(void, nv_rs_uvm_cond_resched, void)
+UNEXPECTED_KERNEL_CALL(u64, nv_rs_uvm_eager_budget_bytes, void)
 UNEXPECTED_KERNEL_CALL(u32, nv_rs_current_tgid, void)
 UNEXPECTED_KERNEL_CALL(u64, nv_rs_current_start_time, void)
 UNEXPECTED_KERNEL_CALL(u32, nv_rs_current_uid, void)
