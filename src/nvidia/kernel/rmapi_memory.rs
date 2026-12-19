@@ -134,19 +134,6 @@ unsafe extern "C" {
         val_out: *mut u32,
     ) -> u32;
     fn nv_rs_rmapi_os_kernel_unmap_io(address: u64);
-    #[cfg(not(nv_rs_edu_guest))]
-    fn nv_rs_rmapi_os_map_pascal_userd(
-        gpu_id: u32,
-        offset: u64,
-        length: u64,
-        descriptor: i32,
-        owner: u64,
-        block: u32,
-        address: *mut u64,
-        cookie: *mut u64,
-    ) -> u32;
-    #[cfg(not(nv_rs_edu_guest))]
-    fn nv_rs_rmapi_os_unmap_pascal_userd(cookie: u64);
     fn nv_rs_rmapi_os_kernel_write(
         gpu_id: u32,
         token: u64,
@@ -311,8 +298,8 @@ pub struct KernelOs;
 fn bar1_window_offset(gpu: u32, offset: u64, length: u64) -> Result<u64, NvStatus> {
     #[cfg(not(nv_rs_edu_guest))]
     {
-        if super::pascal_userd_bar1_active(gpu) || super::bar1_identity_unmapped(gpu) {
-            // The dedicated root or failed runtime BAR1 setup has no framebuffer identity mapping.
+        if super::bar1_identity_unmapped(gpu) {
+            // A failed runtime BAR1 setup has no framebuffer identity mapping.
             return Err(status::NOT_SUPPORTED);
         }
         let bar1_base = super::bar1_identity_base(gpu);
@@ -366,8 +353,8 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
     let mut address = 0u64;
     let mut owner = 0u64;
     #[cfg(not(nv_rs_edu_guest))]
-    if super::pascal_userd_bar1_active(gpu) || super::bar1_identity_unmapped(gpu) {
-        // The dedicated root or failed runtime BAR1 setup has no framebuffer identity mapping.
+    if super::bar1_identity_unmapped(gpu) {
+        // A failed runtime BAR1 setup has no framebuffer identity mapping.
         return Err(status::NOT_SUPPORTED);
     }
     #[cfg(not(nv_rs_edu_guest))]
@@ -806,42 +793,6 @@ impl OsMemory for KernelOs {
     fn kernel_unmap_video(&mut self, _gpu: u32, address: u64) {
         // SAFETY: `address` was returned by `kernel_map_video` and is unmapped once.
         unsafe { nv_rs_rmapi_os_kernel_unmap_video(address) }
-    }
-    #[cfg(not(nv_rs_edu_guest))]
-    fn map_pascal_userd(
-        &mut self,
-        gpu: u32,
-        address: u64,
-        length: u64,
-        descriptor: i32,
-        owner: u64,
-        block: u32,
-    ) -> Result<(u64, u64), NvStatus> {
-        let offset = super::pascal_userd_offset(gpu, address, length, block)
-            .ok_or(status::INVALID_ADDRESS)?;
-        let mut address = 0;
-        let mut cookie = 0;
-        // The RM node mutex protects the engine and caller's owner token.
-        match unsafe {
-            nv_rs_rmapi_os_map_pascal_userd(
-                gpu,
-                offset,
-                length,
-                descriptor,
-                owner,
-                block,
-                &mut address,
-                &mut cookie,
-            )
-        } {
-            0 => Ok((address, cookie)),
-            error => Err(NvStatus(error)),
-        }
-    }
-
-    #[cfg(not(nv_rs_edu_guest))]
-    fn unmap_pascal_userd(&mut self, cookie: u64) {
-        unsafe { nv_rs_rmapi_os_unmap_pascal_userd(cookie) };
     }
     fn unmap_video(&mut self, _: u32, _: u64) {}
     fn unmap_video_cookie(&mut self, gpu: u32, _address: u64, bar1_cookie: u64) {

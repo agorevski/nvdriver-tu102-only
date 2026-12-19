@@ -9,7 +9,6 @@ use crate::kernel_vec::{AutoKernelVec, KernelVec};
 use core::ffi::c_void;
 use core::sync::atomic::{fence, AtomicBool, AtomicPtr, AtomicU32, AtomicU64, Ordering};
 use nv_rs_abi::NvStatus;
-use nv_rs_core::gpu::chip_arch::ArchFamily;
 use nv_rs_core::gpu::gr_global_buffers;
 use nv_rs_core::gpu::gv100_irq_service::{
     clear_pgraph_exceptions_capturing, clear_pgraph_exceptions_into, FatalFaultSink,
@@ -17,11 +16,6 @@ use nv_rs_core::gpu::gv100_irq_service::{
     PFIFO_INTR_0_PBDMA_INTR, PFIFO_INTR_0_RUNLIST_EVENT, PFIFO_SCHED_ERROR_CTXSW_TIMEOUT,
     PMC_BIT_PFIFO, PMC_BIT_PGRAPH, PMC_INTR_0, PMC_INTR_EN_SET_0, PPBDMA_INTR_0_DEVICE,
     XID_FIFO_CTXSW_TIMEOUT, XID_PBDMA_ERROR, XVE_EOI,
-};
-use nv_rs_core::gpu::legacy_hal::{
-    self,
-    chip::ChipId,
-    fifo as legacy_fifo, mmu_v1, mmu_v2_pascal, MmioOp,
 };
 use nv_rs_core::gpu::rc_recovery::{
     KernelMigManager, MigComputeInstance, MigGiProfile, MigGpuInstance,
@@ -49,7 +43,6 @@ unsafe extern "C" {
     fn nv_rs_pci_write32(pci: *mut c_void, offset: u64, value: u32) -> i32;
     fn nv_rs_pci_read32_irq(pci: *mut c_void, offset: u64, value: *mut u32) -> i32;
     fn nv_rs_pci_write32_irq(pci: *mut c_void, offset: u64, value: u32) -> i32;
-    fn nv_rs_rmapi_userd_block_available(gpu_id: u32, block: u32, owner: u64) -> bool;
     fn nv_rs_bringup_note(pci: *mut c_void, code: u32, value: u32);
     fn nv_rs_gv100_irq_diag_log(gpu_id: u32, kind: u32, a: u32, b: u32, c: u32, d: u32);
     fn nv_rs_os_busy_us(microseconds: u32);
@@ -1242,29 +1235,6 @@ impl P2pPeerSlot {
     }
 }
 
-/// Active hardware architecture HAL mode for one `LiveEngine` instance.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum EngineArchMode {
-    Maxwell(ChipId),
-    Pascal(ChipId),
-    VoltaGv100,
-    #[allow(dead_code)]
-    GspRm(ArchFamily),
-}
-
-impl EngineArchMode {
-    pub const fn is_legacy_8b_runlist(self) -> bool {
-        matches!(self, Self::Maxwell(_) | Self::Pascal(_))
-    }
-
-    pub const fn is_maxwell(self) -> bool {
-        matches!(self, Self::Maxwell(_))
-    }
-
-    pub const fn is_pascal(self) -> bool {
-        matches!(self, Self::Pascal(_))
-    }
-}
 
 /// Computes `(vram_cursor, vram_floor, video_last)` from the GPU's real hardware usable VRAM
 /// (`NV_PFB_PRI_MMU_LOCAL_MEMORY_RANGE`, read from `0x100ce0`):
@@ -1277,17 +1247,6 @@ impl EngineArchMode {
 #[cfg(test)]
 pub(crate) const fn gv100_vram_window(vram_usable: u64) -> (u64, u64, u64) {
     nv_rs_core::mmu::vram::gv100_vram_window(vram_usable)
-}
-
-#[derive(Clone, Copy)]
-struct PascalUserdBar1 {
-    data: u64,
-    bytes: u64,
-    previous_block: u32,
-    previous_userd: u32,
-    programmed_block: u32,
-    programmed_userd: u32,
-    ready: bool,
 }
 
 /// Sentinel TSG group id for internal/UVM CE channels whose fault method buffers live until `deactivate()`.
@@ -1467,9 +1426,6 @@ pub struct LiveEngine {
     pub active: bool,
     pub gpu_id: u32,
     pub pci: *mut c_void,
-    pub arch_mode: EngineArchMode,
-    /// PTOP copy-engine runlists, cached after the first fully readable table.
-    ptop_copy: Option<[Option<u8>; 9]>,
     pub bar1_identity_base: u64,
     pub bar1_identity_bytes: u64,
     /// Bound GV100 BAR2 layout (`bar2_setup::Plan`) used to map per-TSG/CE fault method buffers
@@ -1482,7 +1438,6 @@ pub struct LiveEngine {
     /// Raw VRAM method buffers allocated when `bar2_plan` is absent, tracked by `group_id`
     /// so `method_buffers_free` recycles them on immediate free, deferred teardown, and rollback.
     pub raw_method_bufs: KernelVec<(u32, [u64; RUNQUEUES])>,
-    pascal_userd_bar1: Option<PascalUserdBar1>,
     pub num_channels: u32,
     /// Top-down internal VRAM allocator (instance blocks, dummy page, runlists).
     pub vram_cursor: u64,
@@ -1727,10 +1682,6 @@ impl nv_rs_core::gpu::gv100_ce_scrub::ScrubCeHw for LiveScrubCeIo<'_> {
 }
 
 impl LiveEngine {
-    pub const fn uses_mmu_v2(&self) -> bool {
-        !self.arch_mode.is_maxwell()
-    }
-
     pub const fn new() -> Self {
         Self {
             #[cfg(not(nv_rs_edu_guest))]
@@ -1742,8 +1693,6 @@ impl LiveEngine {
             active: false,
             gpu_id: 0,
             pci: core::ptr::null_mut(),
-            arch_mode: EngineArchMode::VoltaGv100,
-            ptop_copy: None,
             bar1_identity_base: 0,
             bar1_identity_bytes: 0,
             bar2_plan: None,
@@ -1751,7 +1700,6 @@ impl LiveEngine {
             method_buf_bytes: DEFAULT_GV100_METHOD_BUF_BYTES,
             method_bufs: KernelVec::new(),
             raw_method_bufs: KernelVec::new(),
-            pascal_userd_bar1: None,
             num_channels: 0x1000,
             vram_cursor: 0x7_fd00_0000,
             vram_cursor_init: 0x7_fd00_0000,
@@ -1866,41 +1814,6 @@ impl LiveEngine {
             .map(|t| t.runlist)
     }
 
-    /// Copy-engine runlists decoded from the PTOP device-info table. BAR0 read failures are kept
-    /// as all-ones so a bad read is never taken for an empty PTOP slot. The table is static, so
-    /// the first valid decode is cached: routing and preempt always see the same answer.
-    fn ptop_copy_runlists(&mut self) -> Option<[Option<u8>; 9]> {
-        if self.ptop_copy.is_none() {
-            self.ptop_copy = self.read_ptop_copy_runlists();
-        }
-        self.ptop_copy
-    }
-
-    fn read_ptop_copy_runlists(&mut self) -> Option<[Option<u8>; 9]> {
-        let words = (0..64).map(|index| {
-            let offset = mmu_v1::NV_PTOP_DEVICE_INFO_BASE + index * 4;
-            let mut word = 0;
-            if unsafe { nv_rs_pci_read32(self.pci, u64::from(offset), &mut word) } == 0 {
-                word
-            } else {
-                u32::MAX
-            }
-        });
-        legacy_fifo::pascal_copy_runlists(words)
-    }
-
-    fn maxwell_copy_runlist_mask(&mut self) -> u32 {
-        let EngineArchMode::Maxwell(chip) = self.arch_mode else {
-            return 0;
-        };
-        if !legacy_fifo::copy_runlists_from_ptop(chip) {
-            return 0;
-        }
-        self.ptop_copy_runlists()
-            .map(legacy_fifo::copy_runlist_mask)
-            .unwrap_or(0)
-    }
-
     pub const fn pt_quiescence_unconfirmed(&self) -> bool {
         self.pt_quiescence_unconfirmed
     }
@@ -1955,14 +1868,7 @@ impl LiveEngine {
     #[inline(never)]
     pub fn disable_replayable_fault_buffer(&mut self) {
         unsafe { nv_rs_uvm_fault_poll_stop() };
-        if self.arch_mode.is_pascal() && !self.pci.is_null() {
-            if let Ok(op) =
-                mmu_v2_pascal::fault_intr_mmio(mmu_v2_pascal::PASCAL_FAULT_QUEUE_REPLAYABLE, false)
-            {
-                self.exec_legacy_mmio(op);
-            }
-            self.fault_ring.enabled = false;
-        } else if self.fault_ring.enabled && !self.pci.is_null() {
+        if self.fault_ring.enabled && !self.pci.is_null() {
             let mut ring = self.fault_ring;
             let _ = ring.disable(self);
             self.fault_ring = ring;
@@ -2041,7 +1947,6 @@ impl LiveEngine {
             && !self.pci.is_null()
             && !unsafe { nv_rs_live_pci_irq() }
             && self.irq_handle.is_null()
-            && matches!(self.arch_mode, EngineArchMode::VoltaGv100)
         {
             let (raw, r#gen) = lookup_cold_irq_handle(self.pci);
             if !raw.is_null()
@@ -2084,9 +1989,7 @@ impl LiveEngine {
                     .cast::<c_void>();
                 let err = if self.bound_irq_handle == raw && self.bound_irq_gen == r#gen {
                     0
-                } else if matches!(self.arch_mode, EngineArchMode::VoltaGv100)
-                    && cfg!(not(nv_rs_edu_guest))
-                {
+                } else if cfg!(not(nv_rs_edu_guest)) {
                     // on a GV100 the GA10x event code's callbacks wrap these and add RM events from the engines'
                     // non-stall interrupts (ga10x_events.rs)
                     #[cfg(not(nv_rs_edu_guest))]
@@ -2528,20 +2431,11 @@ impl LiveEngine {
         Some(())
     }
 
-    /// Allocates a live page directory in VRAM:
-    /// - Maxwell (`GM107`–`GM206`): 2-level MMU v1 PDE table (`mmu_v1`).
-    /// - Pascal (`GP100`–`GP108`) & Volta (`GV100`): 5-level MMU v2 page directory.
+    /// Allocates a live 5-level MMU v2 page directory in VRAM.
     #[inline(never)]
     pub fn uvm_create_vas(&mut self) -> Option<(u64, u64)> {
         if !self.active || self.pci.is_null() {
             return None;
-        }
-        if self.arch_mode.is_maxwell() {
-            // Maxwell MMU v1: 2-level 40-bit VA, 8-byte dual PDE table (16 KiB = 2048 PDEs).
-            let pde = self.alloc_vram(0x4000, 0x1000)?;
-            self.pramin_zero(pde, 0x4000);
-            self.flush_bus();
-            return Some((pde, pde));
         }
         let pde3 = self.alloc_vram(0x1000, 0x1000)?;
         let pde2 = self.alloc_vram(0x1000, 0x1000)?;
@@ -2575,7 +2469,7 @@ impl LiveEngine {
         if !self.active || self.pci.is_null() || pde3 == 0 || pde0 == 0 {
             return None;
         }
-        let total_pages = Self::uvm_range_page_count(va_base, bytes, !self.arch_mode.is_maxwell()).ok()?;
+        let total_pages = Self::uvm_range_page_count(va_base, bytes, true).ok()?;
         Some(self.uvm_map_range_checked(pde3, pde0, va_base, total_pages, is_video, |index| phys_base + index * 0x1000))
     }
 
@@ -2621,54 +2515,6 @@ impl LiveEngine {
         is_video: bool,
         physical_page: impl Fn(u64) -> u64,
     ) -> Result<(), NvStatus> {
-        if self.arch_mode.is_maxwell() {
-            for p in 0..total_pages {
-                let va = va_base + p * 0x1000;
-                let walk = mmu_v1::walk_va(va, 16)?;
-                let pde_addr = pde3 + u64::from(walk.pde_index) * 8;
-                let raw_pde = self.uvm_read_pde_checked(pde_addr)?;
-                let dec = mmu_v1::decode_pde_multi(raw_pde);
-                let pt_small = if dec.aperture_small == mmu_v1::PdeAperture::VideoMemory
-                    && dec.addr_small != 0
-                {
-                    dec.addr_small
-                } else {
-                    // 16384 4K PTEs per 64M PDE = 128 KiB small PT (Full).
-                    let pt = self.alloc_vram(0x2_0000, 0x1000).ok_or(status::NO_MEMORY)?;
-                    self.pramin_zero_checked(pt, 0x2_0000)?;
-                    let mut next = dec;
-                    next.aperture_small = mmu_v1::PdeAperture::VideoMemory;
-                    next.addr_small = pt;
-                    next.vol_small = false;
-                    self.pramin_write64_checked(pde_addr, mmu_v1::encode_pde_multi(next))
-                        .map_err(|(st, _)| st)?;
-                    pt
-                };
-                let pte = mmu_v1::encode_pte(mmu_v1::PteParams {
-                    valid: true,
-                    privilege: false,
-                    read_only: false,
-                    encrypted: false,
-                    phys_addr: physical_page(p),
-                    peer_id: 0,
-                    volatile: !is_video,
-                    aperture: if is_video {
-                        mmu_v1::PteAperture::VideoMemory
-                    } else {
-                        mmu_v1::PteAperture::SysMemCoh
-                    },
-                    lock: false,
-                    kind: mmu_v1::NV_MMU_PTE_KIND_PITCH,
-                    comptagline: 0,
-                    read_disable: false,
-                    write_disable: false,
-                });
-                self.pramin_write64_checked(pt_small + u64::from(walk.small_pte_index) * 8, pte)
-                    .map_err(|(st, _)| st)?;
-            }
-            self.flush_bus_checked()?;
-            return self.flush_tlb_checked(pde3);
-        }
         // PTE flags: VALID=1, VID=0<<1 or SYS_COH=2<<1, VOL=1<<3 for sysmem.
         let pte_flags: u64 = if is_video { 0x01 } else { 0x0d };
         let mut mapped = 0u64;
@@ -2708,25 +2554,13 @@ impl LiveEngine {
     }
 
     fn unmap_leaf_checked(&self, pdb: u64, pde0: u64, va: u64) -> Result<(u64, u64, u64), NvStatus> {
-        if self.arch_mode.is_maxwell() {
-            let walk = mmu_v1::walk_va(va, 16)?;
-            let pde = self.uvm_read_pde_checked(pdb + u64::from(walk.pde_index) * 8)?;
-            let pde = mmu_v1::decode_pde_multi(pde);
-            let table = match pde.aperture_small {
-                mmu_v1::PdeAperture::Invalid => 0,
-                mmu_v1::PdeAperture::VideoMemory if pde.addr_small != 0 => pde.addr_small,
-                _ => return Err(status::INVALID_STATE),
-            };
-            Ok((table, u64::from(walk.small_pte_index), 0x4000))
+        let table = if pde0 == 0 {
+            self.walk_v2_pte4k_with_slot_checked(pdb, va)?.map_or(0, |(_, table)| table)
         } else {
-            let table = if pde0 == 0 {
-                self.walk_v2_pte4k_with_slot_checked(pdb, va)?.map_or(0, |(_, table)| table)
-            } else {
-                let slot = (va >> 21) & 0xff;
-                self.uvm_v2_small_pt_checked(pde0 + slot * 16 + 8)?
-            };
-            Ok((table, (va >> 12) & 0x1ff, 512))
-        }
+            let slot = (va >> 21) & 0xff;
+            self.uvm_v2_small_pt_checked(pde0 + slot * 16 + 8)?
+        };
+        Ok((table, (va >> 12) & 0x1ff, 512))
     }
 
     #[inline(never)]
@@ -2741,18 +2575,13 @@ impl LiveEngine {
         if !self.active || self.pci.is_null() || pde3 == 0 || pde0 == 0 {
             return status::INVALID_STATE;
         }
-        let pages = match Self::uvm_range_page_count(va_base, bytes, !self.arch_mode.is_maxwell()) {
+        let pages = match Self::uvm_range_page_count(va_base, bytes, true) {
             Ok(pages) => pages,
             Err(st) => return st,
         };
         let va_end = va_base + pages * 0x1000;
-        if self.arch_mode.is_maxwell() && let Err(st) = mmu_v1::walk_va(va_end - 0x1000, 16) {
-            return st;
-        }
-        let maxwell = self.arch_mode.is_maxwell();
         let prior_pte = |r: &FailedPteRestore| {
-            let same_table = if maxwell { r.pdb == pde3 } else { r.pde0 == pde0 };
-            same_table && r.state == PteRecoveryState::UnmapClear && (va_base..va_end).contains(&r.va)
+            r.pde0 == pde0 && r.state == PteRecoveryState::UnmapClear && (va_base..va_end).contains(&r.va)
         };
         let other_ptes = self.failed_pte_restores.iter().filter(|r| !prior_pte(r)).count();
         let Some(capacity) = other_ptes.checked_add(pages as usize) else {
@@ -2844,24 +2673,18 @@ impl LiveEngine {
             return None;
         }
         let bytes = (page_phys.len() as u64).checked_mul(0x1000)?;
-        let total_pages = Self::uvm_range_page_count(va_base, bytes, !self.arch_mode.is_maxwell()).ok()?;
+        let total_pages = Self::uvm_range_page_count(va_base, bytes, true).ok()?;
         Some(self.uvm_map_range_checked(pde3, pde0, va_base, total_pages, false, |index| page_phys[index as usize]))
     }
 
-    /// Lazily allocates the root page directory for the RM-managed default VA space:
-    /// - Maxwell (`GM107`–`GM206`): 16 KiB MMU v1 2-level PDE table (`mmu_v1`).
-    /// - Pascal+ (`GP100`+ / `GV100`): 4 KiB MMU v2 `PDE3` root table.
+    /// Lazily allocates the 4 KiB MMU v2 `PDE3` root table for the RM-managed default VA space.
     #[inline(never)]
     pub fn ensure_rm_default_pdb(&mut self) -> Option<u64> {
         if !self.active || self.pci.is_null() {
             return None;
         }
         if self.rm_default_pdb == 0 {
-            let root_bytes = if self.arch_mode.is_maxwell() {
-                0x4000
-            } else {
-                0x1000
-            };
+            let root_bytes = 0x1000;
             let saved_cursor = self.vram_cursor;
             let root = self.alloc_vram(root_bytes, 0x1000)?;
             if self.pramin_zero_checked(root, root_bytes).is_err()
@@ -3774,9 +3597,6 @@ impl LiveEngine {
     ) -> NvStatus {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() || pde3 == 0 {
             return status::INVALID_STATE;
         }
@@ -4000,9 +3820,6 @@ impl LiveEngine {
     ) -> Result<(), NvStatus> {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return Err(status::NOT_SUPPORTED);
-        }
         if !self.active || self.pci.is_null() {
             return Err(status::INVALID_STATE);
         }
@@ -4313,9 +4130,6 @@ impl LiveEngine {
         size: u64,
         restore_sparse: bool,
     ) -> NvStatus {
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if size == 0 {
             return status::OK;
         }
@@ -4774,9 +4588,6 @@ impl LiveEngine {
     /// commits or aborts the scatter map.
     #[inline(never)]
     pub fn begin_prepared_v2_tables(&mut self, pde3: u64, va_base: u64, size: u64) -> NvStatus {
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() || pde3 == 0 {
             return status::INVALID_STATE;
         }
@@ -4839,9 +4650,6 @@ impl LiveEngine {
     #[inline(never)]
     #[allow(dead_code)]
     pub fn prepare_v2_tables(&mut self, pde3: u64, va_base: u64, size: u64) -> NvStatus {
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() || pde3 == 0 {
             return status::INVALID_STATE;
         }
@@ -4882,9 +4690,6 @@ impl LiveEngine {
         if size == 0 {
             return status::OK;
         }
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() {
             return status::INVALID_STATE;
         }
@@ -4921,9 +4726,6 @@ impl LiveEngine {
     ) -> NvStatus {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() || pde3 == 0 {
             return status::INVALID_STATE;
         }
@@ -4992,9 +4794,6 @@ impl LiveEngine {
     ) -> Result<(), NvStatus> {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return Err(status::NOT_SUPPORTED);
-        }
         if !self.active || self.pci.is_null() {
             return Err(status::INVALID_STATE);
         }
@@ -5028,9 +4827,6 @@ impl LiveEngine {
     ) -> NvStatus {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         if !self.active || self.pci.is_null() {
             return status::INVALID_STATE;
         }
@@ -5087,11 +4883,7 @@ impl LiveEngine {
             self.pci_write32_checked(CCSR_BASE + 8 * u64::from(hw_chid), word)?;
             let reg = CCSR_BASE + 4 + 8 * u64::from(hw_chid);
             let cur = self.read_uvm_ccsr_status(reg)?;
-            if self.arch_mode.is_legacy_8b_runlist() && !self.arch_mode.is_pascal() {
-                self.exec_legacy_mmio_checked(legacy_fifo::ccsr_enable_mmio(hw_chid, cur))?;
-            } else {
-                self.pci_write32_checked(reg, cur | 0x400)?;
-            }
+            self.pci_write32_checked(reg, cur | 0x400)?;
             self.read_uvm_ccsr_status(reg)?;
             Ok(())
         })();
@@ -5219,11 +5011,7 @@ impl LiveEngine {
         let retire = (|| {
             let reg = CCSR_BASE + 4 + 8 * u64::from(hw_chid);
             let cur = self.read_uvm_ccsr_status(reg)?;
-            if self.arch_mode.is_legacy_8b_runlist() {
-                self.exec_legacy_mmio_checked(legacy_fifo::ccsr_disable_mmio(hw_chid, cur))?;
-            } else {
-                self.pci_write32_checked(reg, cur | 0x800)?;
-            }
+            self.pci_write32_checked(reg, cur | 0x800)?;
             self.pci_write32_checked(TSG_PREEMPT_REG, 0x0100_0000 | (hw_tsg_id & 0xfff))?;
             let mut drained = false;
             for _ in 0..50_000 {
@@ -5254,11 +5042,7 @@ impl LiveEngine {
         self.runlist_flush(gpu_id);
         let unbind = (|| {
             self.read_uvm_ccsr_status(CCSR_BASE + 4 + 8 * u64::from(hw_chid))?;
-            if self.arch_mode.is_legacy_8b_runlist() {
-                self.exec_legacy_mmio_checked(legacy_fifo::ccsr_unbind_mmio(hw_chid))?;
-            } else {
-                self.pci_write32_checked(CCSR_BASE + 8 * u64::from(hw_chid), 0)?;
-            }
+            self.pci_write32_checked(CCSR_BASE + 8 * u64::from(hw_chid), 0)?;
             if self.rd32(0x2100) != 0 {
                 self.clear_pfifo_pbdma_intrs();
             }
@@ -5725,9 +5509,6 @@ impl LiveEngine {
         if pages == 0 {
             return Ok(());
         }
-        if !self.uses_mmu_v2() {
-            return Err(status::NOT_SUPPORTED);
-        }
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
         let st = self.map_ptes_in_pdb(pde3, &ranges, pages, false, |range, page| {
@@ -5961,10 +5742,7 @@ impl LiveEngine {
         self.scrub_ce.active = false;
         self.scrub_ce.gp_put = 0;
         self.scrub_ce.seq = 0;
-        if !self.active
-            || self.pci.is_null()
-            || !matches!(self.arch_mode, EngineArchMode::VoltaGv100)
-        {
+        if !self.active || self.pci.is_null() {
             return;
         }
         // Reuse previously allocated scrubber backing across topology-switch restarts so
@@ -6239,7 +6017,7 @@ impl LiveEngine {
         runlist: u32,
         allow_shared_gr_reset: bool,
     ) -> bool {
-        if self.pci.is_null() || self.arch_mode != EngineArchMode::VoltaGv100 {
+        if self.pci.is_null() {
             return false;
         }
         let pmc_mask = if self.ce_topo_hw_dirty {
@@ -6604,9 +6382,7 @@ impl LiveEngine {
         if !self.removing_pci.is_null() {
             return true;
         }
-        self.pt_quiescence_unconfirmed()
-            || self.has_pascal_userd_bar1()
-            || self.has_bar1_pinned_vram()
+        self.pt_quiescence_unconfirmed() || self.has_bar1_pinned_vram()
     }
 
     #[inline(never)]
@@ -6640,7 +6416,7 @@ impl LiveEngine {
             // 2. Preempt all TSGs ever scheduled (`_nv040364rm` + `_nv028338rm`:
             //    write `0x2634 = 0x0100_0000 | tsg`, poll `0x2634 & (1 << 20) == 0`).
             for &entry in self.tracked_tsgs.as_slice() {
-                if !self.arch_mode.is_pascal() && matches!(entry.runlist, 1..=5) {
+                if matches!(entry.runlist, 1..=5) {
                     continue;
                 }
                 self.wr32(TSG_PREEMPT_REG, 0x0100_0000 | (entry.tsg_id & 0xfff));
@@ -6966,13 +6742,6 @@ impl LiveEngine {
             );
         }
         self.clear_pfifo_pbdma_intrs();
-        let bar1_clean = match self.restore_pascal_userd_bar1() {
-            Ok(()) => true,
-            Err(error) => {
-                unsafe { nv_rs_bringup_note(self.pci, 0x4c47_0076, error as u32) };
-                false
-            }
-        };
         self.active = false;
         if gr_idle_clean {
             self.gr_ctx_vram = 0;
@@ -6991,7 +6760,7 @@ impl LiveEngine {
             self.gpu_id = 0;
         }
         self.pci = core::ptr::null_mut();
-        let retired = pt_clean && hw_clean && bar1_clean;
+        let retired = pt_clean && hw_clean;
         if retired {
             self.uvm_lifetime = 0;
         }
@@ -7018,34 +6787,15 @@ impl LiveEngine {
     }
 
     fn tlb_root(&self, pdb_phys: u64) -> UvmPageDirectoryRoot {
-        let vidmem = matches!(self.arch_mode, EngineArchMode::Maxwell(_) | EngineArchMode::Pascal(_))
-            && pdb_phys >= self.vram_floor
-            && pdb_phys < self.vram_floor.saturating_add(512 * 1024 * 1024);
-        UvmPageDirectoryRoot { phys: pdb_phys, vidmem }
+        UvmPageDirectoryRoot { phys: pdb_phys, vidmem: false }
     }
 
-    /// Issues an architecture-exact GPU MMU TLB invalidate + FB flush:
-    /// - Maxwell (`GM107`–`GM206`): `_nv040940rm` + `_nv040663rm` (`0x100cb8` only, never `0x100cec`).
-    /// - Pascal (`GP100`–`GP108`): `_nv040941rm` + `_nv040663rm` (`0x100cb8` + `0x100cec`).
-    /// - Volta (`GV100`): existing exact GV100 sequence (unchanged).
+    /// Issues the GV100-sequence GPU MMU TLB invalidate + FB flush.
     /// Invalidates the hardware MMU TLB for `pdb_phys`, propagating any PCI read/write,
     /// bus-flush, or hardware acknowledgement timeout error.
     #[inline(never)]
     pub fn flush_tlb_checked(&mut self, pdb_phys: u64) -> Result<(), NvStatus> {
         self.flush_tlb_for_root_checked(self.tlb_root(pdb_phys))
-    }
-
-    fn pascal_tlb_invalidate_ops(pdb: UvmPageDirectoryRoot) -> [MmioOp; 4] {
-        mmu_v2_pascal::encode_tlb_invalidate_mmio(mmu_v2_pascal::TlbInvalidateParams {
-            pdb_phys: pdb.phys,
-            pdb_is_sysmem: !pdb.vidmem,
-            all_va: true,
-            all_pdb: true,
-            replay_mode: 0,
-            sys_membar: true,
-            ack_type: 1,
-            cache_level: 0,
-        })
     }
 
     #[inline(never)]
@@ -7055,38 +6805,6 @@ impl LiveEngine {
             return Err(status::INVALID_STATE);
         }
         let pdb_is_sysmem = !pdb.vidmem;
-        match self.arch_mode {
-            EngineArchMode::Maxwell(_) => {
-                let ops = mmu_v1::encode_tlb_invalidate_mmio(mmu_v1::TlbInvalidateParams {
-                    pdb_phys,
-                    pdb_is_sysmem,
-                    all_va: true,
-                    all_pdb: true,
-                    hubtlb_only: false,
-                    sys_membar: true,
-                    ack_type: 1,
-                });
-                // Stock order: `_nv040639rm` (PRI FIFO space), then the writes and the
-                // `PRI_FIFO_EMPTY` wait of `_nv040663rm`.
-                self.poll_mmu_ctrl_checked(mmu_v1::invalidate_space)?;
-                for op in ops {
-                    self.exec_legacy_mmio_checked(op)?;
-                }
-                self.flush_bus_checked()?;
-                return Ok(());
-            }
-            EngineArchMode::Pascal(_) => {
-                let ops = Self::pascal_tlb_invalidate_ops(pdb);
-                self.poll_mmu_ctrl_checked(mmu_v2_pascal::invalidate_space)?;
-                for op in &ops[..3] {
-                    self.exec_legacy_mmio_checked(*op)?;
-                }
-                self.poll_mmu_ctrl_checked(mmu_v2_pascal::invalidate_done)?;
-                self.flush_bus_checked()?;
-                return Ok(());
-            }
-            EngineArchMode::VoltaGv100 | EngineArchMode::GspRm(_) => {}
-        }
         self.wait_gv100_mmu(0x00ff_0000)?;
         // GV100 _nv040941rm: PDB aperture is bit 1 (0 = vidmem, 1 = sysmem).
         // ALL_PDB in the command word bypasses target selection (_nv040663rm).
@@ -7108,117 +6826,6 @@ impl LiveEngine {
         self.flush_tlb_checked(pdb_phys).is_ok()
     }
 
-    /// Executes one `legacy_hal::MmioOp` against this GPU's BAR0 space with checked PCI I/O.
-    #[inline(never)]
-    fn exec_legacy_mmio_checked(&self, op: MmioOp) -> Result<u32, NvStatus> {
-        match op {
-            MmioOp::Write32 { reg, val } => {
-                self.pci_write32_checked(u64::from(reg), val)?;
-                Ok(0)
-            }
-            MmioOp::Read32 { reg } => {
-                let v = self.pci_read32_checked(u64::from(reg))?;
-                if v == u32::MAX || v >> 20 == 0xbad {
-                    return Err(status::INVALID_STATE);
-                }
-                Ok(v)
-            }
-            MmioOp::Poll32 { reg, mask, expect } => {
-                for _ in 0..10_000 {
-                    let v = self.pci_read32_checked(u64::from(reg))?;
-                    if v == u32::MAX || v >> 20 == 0xbad {
-                        return Err(status::INVALID_STATE);
-                    }
-                    if (v & mask) == expect {
-                        return Ok(v);
-                    }
-                }
-                Err(status::TIMEOUT)
-            }
-        }
-    }
-
-    /// Reads `NV_PFB_PRI_MMU_CTRL` until `ready` (at most 10 000 reads), propagating PCI
-    /// errors, bus loss, and PRI errors as distinct statuses from `TIMEOUT`.
-    fn poll_mmu_ctrl_checked(&self, ready: fn(u32) -> bool) -> Result<(), NvStatus> {
-        for _ in 0..10_000 {
-            let v = self.pci_read32_checked(u64::from(mmu_v2_pascal::NV_PFB_PRI_MMU_CTRL))?;
-            if v == u32::MAX || v >> 20 == 0xbad {
-                return Err(status::INVALID_STATE);
-            }
-            if ready(v) {
-                return Ok(());
-            }
-        }
-        Err(status::TIMEOUT)
-    }
-
-    /// Executes one `legacy_hal::MmioOp` against this GPU's BAR0 space.
-    #[inline(never)]
-    fn exec_legacy_mmio(&self, op: MmioOp) -> u32 {
-        match op {
-            MmioOp::Write32 { reg, val } => {
-                self.wr32(u64::from(reg), val);
-                0
-            }
-            MmioOp::Read32 { reg } => self.rd32(u64::from(reg)),
-            MmioOp::Poll32 { reg, mask, expect } => {
-                let mut v = 0u32;
-                for _ in 0..10_000 {
-                    v = self.rd32(u64::from(reg));
-                    if v == u32::MAX || (v & mask) == expect {
-                        break;
-                    }
-                }
-                v
-            }
-        }
-    }
-
-    fn wait_pascal_bar1_bind(&self) -> bool {
-        use nv_rs_core::mmu::bar1_setup::BIND_STATUS;
-
-        for _ in 0..1000 {
-            let Some(word) = self.read_pri_register(BIND_STATUS) else {
-                return false;
-            };
-            if word & 3 == 0 {
-                return true;
-            }
-            unsafe { nv_rs_os_busy_us(1) };
-        }
-        false
-    }
-
-    fn restore_pascal_userd_bar1(&mut self) -> Result<(), i32> {
-        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
-
-        let Some(binding) = self.pascal_userd_bar1.as_mut() else {
-            return Ok(());
-        };
-        binding.ready = false;
-        let binding = *binding;
-        let userd = self.write_pascal_register(u64::from(BAR1_USERD_BASE), binding.previous_userd);
-        let block = self.write_pascal_register(u64::from(BAR1_BLOCK), binding.previous_block);
-        userd.and(block)?;
-        if !self.pascal_userd_registers_restored() {
-            return Err(-5);
-        }
-        self.flush_pascal_bar1()?;
-        self.pascal_userd_bar1 = None;
-        Ok(())
-    }
-
-    fn pascal_userd_registers_restored(&self) -> bool {
-        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
-
-        self.pascal_userd_bar1.is_some_and(|binding| {
-            self.wait_pascal_bar1_bind()
-                && self.read_pri_register(BAR1_BLOCK) == Some(binding.previous_block)
-                && self.read_pri_register(BAR1_USERD_BASE) == Some(binding.previous_userd)
-        })
-    }
-
     fn read_pci_checked(&self, reg: u64) -> Option<u32> {
         self.pci_read32_checked(reg).ok()
     }
@@ -7228,114 +6835,6 @@ impl LiveEngine {
             .filter(|&value| value != u32::MAX && value >> 20 != 0xbad)
     }
 
-    fn write_pascal_register(&self, reg: u64, value: u32) -> Result<(), i32> {
-        if self.pci.is_null() {
-            return Err(-19);
-        }
-        #[cfg(test)]
-        if let Some(result) = tests::mock_pci_write32(self.pci, reg, value) {
-            return result.map_err(|_| -5);
-        }
-        match unsafe { nv_rs_pci_write32(self.pci, reg, value) } {
-            0 => Ok(()),
-            error => Err(error),
-        }
-    }
-
-    fn flush_pascal_bar1(&self) -> Result<(), i32> {
-        self.write_pascal_register(BUS_FLUSH_REG, 1)?;
-        for _ in 0..10_000 {
-            let value = self.read_pri_register(BUS_FLUSH_REG as u32).ok_or(-5)?;
-            if value & 3 == 0 {
-                return Ok(());
-            }
-        }
-        Err(-110)
-    }
-
-    #[inline(never)]
-    fn pramin_read32_checked(&self, phys: u64) -> Option<u32> {
-        let saved = self.read_pri_register(PRAMIN_WIN_REG as u32)?;
-        let window = (phys >> 16) as u32;
-        let word = self.write_pascal_register(PRAMIN_WIN_REG, window).ok()
-            .filter(|_| self.read_pri_register(PRAMIN_WIN_REG as u32) == Some(window))
-            .and_then(|_| self.read_pci_checked(PRAMIN_BASE + (phys & 0xffff)));
-        self.write_pascal_register(PRAMIN_WIN_REG, saved).ok()?;
-        (self.read_pri_register(PRAMIN_WIN_REG as u32) == Some(saved)).then_some(word).flatten()
-    }
-
-    #[inline(never)]
-    fn pramin_zero_pascal_checked(&self, phys: u64, bytes: u64) -> Result<(), i32> {
-        let saved = self.read_pri_register(PRAMIN_WIN_REG as u32).ok_or(-5)?;
-        let result = (|| {
-            let mut selected = None;
-            for offset in (0..bytes).step_by(4) {
-                let address = phys + offset;
-                let window = (address >> 16) as u32;
-                if selected != Some(window) {
-                    self.write_pascal_register(PRAMIN_WIN_REG, window)?;
-                    if self.read_pri_register(PRAMIN_WIN_REG as u32) != Some(window) {
-                        return Err(-5);
-                    }
-                    selected = Some(window);
-                }
-                self.write_pascal_register(PRAMIN_BASE + (address & 0xffff), 0)?;
-            }
-            Ok(())
-        })();
-        self.write_pascal_register(PRAMIN_WIN_REG, saved)?;
-        if self.read_pri_register(PRAMIN_WIN_REG as u32) != Some(saved) {
-            return Err(-5);
-        }
-        result
-    }
-
-    pub(crate) fn has_pascal_userd_bar1(&self) -> bool {
-        self.pascal_userd_bar1.is_some()
-    }
-
-    fn live_pascal_userd(&self) -> Option<PascalUserdBar1> {
-        use nv_rs_core::mmu::bar1_setup::{BAR1_BLOCK, BAR1_USERD_BASE};
-
-        let binding = self.pascal_userd_bar1?;
-        (self.active
-            && binding.ready
-            && self.read_pri_register(BAR1_BLOCK) == Some(binding.programmed_block)
-            && self.read_pri_register(BAR1_USERD_BASE) == Some(binding.programmed_userd))
-            .then_some(binding)
-    }
-
-    pub(crate) fn pascal_userd_offset(&self, address: u64, length: u64, block: u32) -> Option<u64> {
-        use nv_rs_core::gpu::legacy_hal::mmu_v2_pascal::Bar1VramSpan as Span;
-
-        let binding = self.live_pascal_userd()?;
-        let delta = address.checked_sub(binding.data)?;
-        let slot_bytes = nv_rs_core::fifo::USERD_BYTES as u64;
-        let pool_bytes = u64::from(self.num_channels) * slot_bytes;
-        (length != 0
-            && delta < pool_bytes
-            && delta / Span::PAGE == u64::from(block)
-            && length <= slot_bytes - delta % slot_bytes
-            && length <= pool_bytes - delta)
-            .then_some(Span::VA + delta)
-    }
-
-    /// Configures MIG hardware capability based on GPU architecture family:
-    /// Ampere (`GA100`+), Hopper (`GH100`), Blackwell (`GB100`+) support MIG;
-    /// Volta (`GV100`), Maxwell, Pascal remain hardware-faithfully disabled.
-    #[allow(dead_code)]
-    pub fn configure_mig_for_arch(&mut self, family: ArchFamily) {
-        let supported = matches!(
-            family,
-            ArchFamily::Ampere
-                | ArchFamily::Hopper
-                | ArchFamily::Blackwell1
-                | ArchFamily::Blackwell2
-                | ArchFamily::Rubin
-        );
-        self.mig_mgr.hw_supported = supported;
-        self.mig_mgr.static_info_ready = supported;
-    }
 
     #[allow(dead_code)]
     pub fn mig_set_mode(&mut self, enable: bool) -> NvStatus {
@@ -8391,17 +7890,6 @@ impl Engine for LiveEngine {
         // - Runlist 5: NVENC2 (0x1d)
         // - Runlists 6..=12: CE2..CE8 (0x0b..=0x11)
         match engine {
-            // Maxwell: CE2 (engine 11) is GRCE and shares runlist 0 with GR0.
-            11 if matches!(self.arch_mode, EngineArchMode::Maxwell(_)) => Some(0),
-            9..=17
-                if matches!(
-                    self.arch_mode,
-                    EngineArchMode::Maxwell(chip) | EngineArchMode::Pascal(chip)
-                        if legacy_fifo::copy_runlists_from_ptop(chip)
-                ) =>
-            {
-                self.ptop_copy_runlists()?[(engine - 9) as usize].map(u32::from)
-            }
             1 | 9 | 10 => Some(0),
             11..=17 => Some(engine - 5),
             0x13 => Some(1),
@@ -8479,9 +7967,6 @@ impl Engine for LiveEngine {
     }
 
     fn prepare_space_map(&mut self, _gpu: u32, pdb_phys: u64, va: u64, size: u64) -> NvStatus {
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         let target_pdb = if pdb_phys != 0 {
             pdb_phys
         } else {
@@ -8535,9 +8020,6 @@ impl Engine for LiveEngine {
     ) -> NvStatus {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         let target_pdb = if pdb_phys != 0 {
             pdb_phys
         } else {
@@ -8589,9 +8071,6 @@ impl Engine for LiveEngine {
     ) -> NvStatus {
         self.last_map_unconfirmed = false;
         self.last_map_touched_ptes = false;
-        if !self.uses_mmu_v2() {
-            return status::NOT_SUPPORTED;
-        }
         let target_pdb = if pdb_phys != 0 {
             pdb_phys
         } else {
@@ -8813,62 +8292,9 @@ impl Engine for LiveEngine {
         status::OK
     }
 
-    fn pascal_userd_slot(&self, _gpu: u32, channel: u32) -> Result<Option<(u64, u64)>, NvStatus> {
-        if !matches!(self.arch_mode, EngineArchMode::Pascal(ChipId::Gp100 | ChipId::Gp104)) {
-            return Ok(None);
-        }
-        let binding = self.live_pascal_userd().ok_or(status::NOT_SUPPORTED)?;
-        let offset = u64::from(channel) * nv_rs_core::fifo::USERD_BYTES as u64;
-        if channel >= self.num_channels || offset >= binding.bytes {
-            return Err(status::INVALID_ADDRESS);
-        }
-        Ok(Some((binding.data, binding.data + offset)))
-    }
-
-    #[inline(never)]
-    fn clear_pascal_userd_block(&mut self, _gpu: u32, userd: u64) -> NvStatus {
-        use mmu_v2_pascal::Bar1VramSpan as Span;
-
-        let Some(binding) = self.live_pascal_userd() else {
-            return status::INVALID_STATE;
-        };
-        let page = userd & !(Span::PAGE - 1);
-        if page < binding.data || page - binding.data >= binding.bytes {
-            return status::INVALID_ADDRESS;
-        }
-        if self.pramin_zero_pascal_checked(page, Span::PAGE).is_err()
-            || self.flush_pascal_bar1().is_err()
-        {
-            return status::INVALID_STATE;
-        }
-        for offset in (0..Span::PAGE).step_by(4) {
-            if self.pramin_read32_checked(page + offset) != Some(0) {
-                return status::INVALID_STATE;
-            }
-        }
-        status::OK
-    }
-
     fn userd_clear(&mut self, _gpu: u32, address: u64, bytes: u32) -> NvStatus {
-        let slot_bytes = nv_rs_core::fifo::USERD_BYTES as u64;
-        let internal = self
-            .pascal_userd_bar1
-            .is_some_and(|binding| (binding.data..binding.data + binding.bytes).contains(&address));
-        if internal && (u64::from(bytes) != slot_bytes || address % slot_bytes != 0) {
-            return status::INVALID_ARGUMENT;
-        }
-        if internal {
-            if self.pramin_zero_pascal_checked(address, slot_bytes).is_err()
-                || self.flush_pascal_bar1().is_err()
-                || self.pramin_read32_checked(address) != Some(0)
-                || self.pramin_read32_checked(address + slot_bytes - 4) != Some(0)
-            {
-                return status::INVALID_STATE;
-            }
-        } else {
-            self.pramin_zero(address, u64::from(bytes));
-            self.flush_bus();
-        }
+        self.pramin_zero(address, u64::from(bytes));
+        self.flush_bus();
         status::OK
     }
 
@@ -8882,11 +8308,7 @@ impl Engine for LiveEngine {
         self.record_channel(channel);
         let reg = CCSR_BASE + 4 + 8 * u64::from(channel);
         let cur = self.rd32(reg);
-        if self.arch_mode.is_legacy_8b_runlist() && !self.arch_mode.is_pascal() {
-            self.exec_legacy_mmio(legacy_fifo::ccsr_enable_mmio(channel, cur));
-        } else {
-            self.wr32(reg, cur | 0x400);
-        }
+        self.wr32(reg, cur | 0x400);
         let _ = self.rd32(reg);
         status::OK
     }
@@ -8894,20 +8316,14 @@ impl Engine for LiveEngine {
     fn disable(&mut self, _gpu: u32, channel: u32) -> NvStatus {
         let reg = CCSR_BASE + 4 + 8 * u64::from(channel);
         let cur = self.rd32(reg);
-        if self.arch_mode.is_legacy_8b_runlist() {
-            self.exec_legacy_mmio(legacy_fifo::ccsr_disable_mmio(channel, cur));
-        } else {
-            self.wr32(reg, cur | 0x800);
-        }
+        self.wr32(reg, cur | 0x800);
         status::OK
     }
 
     fn channel_idle(&mut self, _gpu: u32, _channel: u32) {}
 
     fn unbind(&mut self, _gpu: u32, channel: u32) -> NvStatus {
-        if self.arch_mode.is_legacy_8b_runlist() {
-            self.exec_legacy_mmio(legacy_fifo::ccsr_unbind_mmio(channel));
-        } else if self
+        if self
             .pci_write32_checked(CCSR_BASE + 8 * u64::from(channel), 0)
             .is_err()
         {
@@ -9019,31 +8435,12 @@ impl Engine for LiveEngine {
     }
 
     fn runlist_max_entries(&self, _gpu: u32) -> usize {
-        if self.arch_mode.is_legacy_8b_runlist() {
-            0x2_0000 / 8
-        } else {
-            0x2_0000 / 16
-        }
+        0x2_0000 / 16
     }
 
     fn runlist_group(&mut self, _gpu: u32, header: [u32; 4]) -> NvStatus {
         let tsg_id = header[2] & 0xfff;
-        let st = if self.arch_mode.is_legacy_8b_runlist() {
-            let tsg_len = (header[1] & 0xff) as u8;
-            let ts_scale = ((header[0] >> 16) & 0xf) as u8;
-            let ts_timeout = ((header[0] >> 24) & 0xff) as u8;
-            let words = if self.arch_mode.is_pascal() {
-                let Some(words) = legacy_fifo::encode_pascal_runlist_tsg(tsg_id, tsg_len, ts_scale, ts_timeout) else {
-                    return status::INVALID_ARGUMENT;
-                };
-                words
-            } else {
-                legacy_fifo::encode_runlist_tsg_v1(tsg_id, tsg_len, ts_scale, ts_timeout)
-            };
-            self.write_runlist_entry(&words)
-        } else {
-            self.write_runlist_entry(&header)
-        };
+        let st = self.write_runlist_entry(&header);
         if st == status::OK {
             self.record_tsg(tsg_id, self.runlist_active as u8);
         }
@@ -9051,19 +8448,7 @@ impl Engine for LiveEngine {
     }
 
     fn runlist_channel(&mut self, _gpu: u32, entry: [u32; 4]) -> NvStatus {
-        if self.arch_mode.is_legacy_8b_runlist() {
-            let words = if self.arch_mode.is_pascal() {
-                let Some(words) = legacy_fifo::encode_pascal_runlist_channel(entry) else {
-                    return status::INVALID_ARGUMENT;
-                };
-                words
-            } else {
-                legacy_fifo::encode_runlist_channel_v1(entry[2] & 0xfff)
-            };
-            self.write_runlist_entry(&words)
-        } else {
-            self.write_runlist_entry(&entry)
-        }
+        self.write_runlist_entry(&entry)
     }
 
     /// Propagates checked bus-flush, PCI-write and completion-wait errors.
@@ -9089,13 +8474,6 @@ impl Engine for LiveEngine {
         self.runlist_flip[rl] ^= 1;
         // Wait for PFIFO to finish parsing the new runlist before CCSR unbind.
         let st = self.runlist_wait(gpu, runlist);
-        if st == status::TIMEOUT && self.arch_mode.is_pascal() {
-            let pending = self.rd32(0x2284u64 + 8 * u64::from(runlist));
-            unsafe {
-                nv_rs_bringup_note(self.pci, 0x4c47_00de, runlist);
-                nv_rs_bringup_note(self.pci, 0x4c47_00df, pending);
-            }
-        }
         st
     }
 
@@ -9126,26 +8504,12 @@ impl Engine for LiveEngine {
         wait: bool,
         timeout_us: Option<u32>,
     ) -> NvStatus {
-        // Maxwell video-engine runlists (NVDEC/NVENC/SEC2, runlists 1..=5) do not support
+        // Video-engine runlists (NVDEC/NVENC/SEC2, runlists 1..=5) do not support
         // hardware TSG_PREEMPT (0x2634) without running decode/encode falcon firmware.
-        // PTOP-confirmed copy-engine runlists are the exception; malformed/unreadable PTOP
-        // leaves the video guard in place.
         // Note: GR0 (runlist 0) and LCEs CE2..CE8 (runlists 6..=12) MUST use real hardware
         // TSG_PREEMPT (0x2634).
         if let Some(rl_u8) = self.tsg_runlist_of(group) {
-            let copy_runlist_mask = if matches!(rl_u8, 1..=5)
-                && matches!(self.arch_mode, EngineArchMode::Maxwell(_))
-            {
-                self.maxwell_copy_runlist_mask()
-            } else {
-                0
-            };
-            if legacy_fifo::skips_tsg_preempt(
-                self.arch_mode.is_legacy_8b_runlist(),
-                self.arch_mode.is_maxwell(),
-                rl_u8,
-                copy_runlist_mask,
-            ) {
+            if matches!(rl_u8, 1..=5) {
                 let rl = rl_u8 as u32;
                 let rl_bit = 1u32 << (rl & 31);
                 let sched = self.rd32(SCHED_DISABLE_REG);
@@ -9372,7 +8736,7 @@ impl Engine for LiveEngine {
         bytes: u64,
         runlists: &dyn RunlistOwner,
     ) -> NvStatus {
-        if !self.active || bytes == 0 || !matches!(self.arch_mode, EngineArchMode::VoltaGv100) {
+        if !self.active || bytes == 0 {
             return status::OK;
         }
         match self.scrub_ce_memset_zero(offset, bytes, runlists) {
@@ -9587,7 +8951,6 @@ impl LiveEnginePool {
         } else {
             self.engines.iter_mut().find(|e| e.active)?
         };
-        let _ = legacy_hal::chip::profile_for_chip; // keep legacy_hal import cleanly used
         match cmd {
             // NV2080_CTRL_CMD_PMGR_PWR_POLICY_GET_STATUS (`_nv058605rm`, 0x38 bytes)
             0x2080_2609 if params.len() >= 0x38 => {
@@ -9690,7 +9053,6 @@ impl LiveEnginePool {
             engine.bar1_ext_pde1 = 0;
             engine.bar1_ext_dir_end = 0;
             engine.bar1_ext_bytes = 0;
-            engine.pascal_userd_bar1 = None;
             engine.pt_quiescence_unconfirmed = false;
             engine.uvm_lifetime = 0;
             engine.removing_pci = core::ptr::null_mut();
@@ -10806,26 +10168,6 @@ impl Engine for LiveEnginePool {
         }
     }
 
-    fn userd_block_available(&self, gpu: u32, block: u32, owner: u64) -> bool {
-        self.by_gpu(gpu).is_none_or(|engine| {
-            !engine.has_pascal_userd_bar1()
-                || unsafe { nv_rs_rmapi_userd_block_available(gpu, block, owner) }
-        })
-    }
-
-    fn pascal_userd_slot(&self, gpu: u32, channel: u32) -> Result<Option<(u64, u64)>, NvStatus> {
-        self.by_gpu(gpu)
-            .ok_or(status::NOT_SUPPORTED)?
-            .pascal_userd_slot(gpu, channel)
-    }
-
-    fn clear_pascal_userd_block(&mut self, gpu: u32, userd: u64) -> NvStatus {
-        self.by_gpu_mut(gpu)
-            .map_or(status::INVALID_STATE, |engine| {
-                engine.clear_pascal_userd_block(gpu, userd)
-            })
-    }
-
     fn userd_clear(&mut self, gpu: u32, address: u64, bytes: u32) -> NvStatus {
         match self.by_gpu_mut(gpu) {
             Some(e) => e.userd_clear(gpu, address, bytes),
@@ -11771,11 +11113,6 @@ mod tests {
     #[unsafe(no_mangle)]
     extern "C" fn nv_rs_os_schedule_tick() {}
 
-    #[unsafe(no_mangle)]
-    extern "C" fn nv_rs_pascal_tlb_ack() -> u32 {
-        MOCK_PRAMIN.with(|m| m.borrow().as_ref().map_or(1, |p| p.pascal_tlb_ack))
-    }
-
     struct MockPramin {
         win: u32,
         removed: bool,
@@ -11792,7 +11129,6 @@ mod tests {
         sysmem_flush_addr: u32,
         require_sysmem_flush: bool,
         mmu_ctrl_val: u32,
-        pascal_tlb_ack: u32,
         mmu_ctrl_post_trigger_val: Option<u32>,
         tlb_flushes: usize,
         tlb_pdb_low: u32,
@@ -11861,7 +11197,6 @@ mod tests {
                 sysmem_flush_addr: 0,
                 require_sysmem_flush: false,
                 mmu_ctrl_val: 0x0001_8000,
-                pascal_tlb_ack: 1,
                 mmu_ctrl_post_trigger_val: None,
                 tlb_flushes: 0,
                 tlb_pdb_low: 0,
@@ -12252,7 +11587,6 @@ mod tests {
         let mut engine = LiveEngine::new();
         engine.active = true;
         engine.pci = mock.pci();
-        engine.arch_mode = EngineArchMode::VoltaGv100;
         engine.vram_floor = floor;
         engine.vram_cursor = cursor;
         let root = engine.ensure_rm_default_pdb().unwrap();
@@ -12445,7 +11779,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -12477,7 +11810,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -12740,46 +12072,6 @@ mod tests {
         eng.clear_and_free();
     }
 
-    #[test]
-    fn clamped_pascal_default_root_allocates_down_to_vram_floor() {
-        let mock = MockPraminGuard::install();
-        let (cursor, floor, _) = nv_rs_core::mmu::vram::legacy_vram_window(128 * 1024 * 1024);
-        assert_eq!(floor, 112 * 1024 * 1024);
-        assert_eq!(cursor, 124 * 1024 * 1024);
-
-        let mut eng = LiveEngine::new();
-        eng.active = true;
-        eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::Pascal(ChipId::Gp100);
-        eng.vram_floor = floor;
-        eng.vram_cursor = cursor;
-
-        assert_eq!(eng.pt_floor(true), floor);
-        assert_eq!(eng.pt_floor(false), floor + PT_RESERVE_BYTES);
-        // Explicit-PDB page tables still honor the 16 MiB headroom reserve.
-        assert_eq!(eng.alloc_vram_pt_for_root(0x1000, false), None);
-
-        // Default-root PDB and its full 4-level child chain allocate down to `vram_floor`.
-        let pde3 = eng.ensure_rm_default_pdb().expect("default pdb");
-        assert!(pde3 >= floor && pde3 < cursor);
-        assert_eq!(
-            eng.map_rm_default_vram(0x1_0000_0000, 0x20_0000, 0x1000, 0),
-            status::OK
-        );
-
-        // Direct default-root PT allocation continues all the way down to `vram_floor`.
-        eng.vram_cursor = floor + 0x5000;
-        let pde2 = eng.alloc_vram_pt_for_root(0x1000, true).unwrap();
-        let pde1 = eng.alloc_vram_pt_for_root(0x1000, true).unwrap();
-        let pde0 = eng.alloc_vram_pt_for_root(0x2000, true).unwrap();
-        let pte4k = eng.alloc_vram_pt_for_root(0x1000, true).unwrap();
-        assert_eq!(
-            (pde2, pde1, pde0, pte4k),
-            (floor + 0x4000, floor + 0x3000, floor + 0x1000, floor)
-        );
-        assert_eq!(eng.alloc_vram_pt_for_root(0x1000, true), None);
-        eng.clear_and_free();
-    }
 
     #[test]
     fn invalid_v2_ranges_preserve_tables_and_journals() {
@@ -12944,7 +12236,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13030,7 +12321,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13077,77 +12367,10 @@ mod tests {
         eng.clear_and_free();
     }
 
-    #[test]
-    fn maxwell_uvm_unmap_retries_failed_pte_clear_across_pde_boundary() {
-        let mock = MockPraminGuard::install();
-        mock.with(|m| m.mmu_ctrl_val = 0x0001_8000);
-        let mut eng = LiveEngine::new();
-        eng.active      = true;
-        eng.pci         = mock.pci();
-        eng.arch_mode   = EngineArchMode::Maxwell(ChipId::Gm204);
-        eng.vram_floor  = 0x1000_0000;
-        eng.vram_cursor = 0x1200_0000;
-        let (pde3, pde0) = eng.uvm_create_vas().unwrap();
-        let va = (1 << 26) - 0x1000;
-        assert_eq!(eng.uvm_map_range(pde3, pde0, va, 0x8000, 0x3000, false), Some(Ok(())));
-        let (last, first, adjacent) = mock.with(|m| {
-            let last = mmu_v1::decode_pde_multi(m.read64(pde3)).addr_small + 0x3fff * 8;
-            let first = mmu_v1::decode_pde_multi(m.read64(pde3 + 8)).addr_small;
-            let adjacent = m.read64(first + 8);
-            assert_ne!(m.read64(last), 0);
-            assert_ne!(m.read64(first), 0);
-            assert_ne!(adjacent, 0);
-            m.fail_write_phys = Some(first);
-            m.tlb_commands.clear();
-            (last, first, adjacent)
-        });
-        assert_eq!(eng.uvm_unmap_range(pde3, pde0, va, 0x2000, pde3), status::INVALID_STATE);
-        mock.with(|m| {
-            assert_eq!(m.read64(last), 0);
-            assert_ne!(m.read64(first), 0);
-            assert!(m.tlb_commands.is_empty());
-            m.fail_write_phys = None;
-        });
-        assert_eq!(eng.uvm_unmap_range(pde3, pde0, va, 0x2000, pde3), status::OK);
-        mock.with(|m| {
-            assert_eq!((m.read64(last), m.read64(first)), (0, 0));
-            assert_eq!(m.read64(first + 8), adjacent);
-            assert_eq!(m.tlb_commands.len(), 1);
-        });
-    }
 
     #[test]
-    fn uses_mmu_v2_and_unconfirmed_map_tracking_match_arch() {
+    fn unconfirmed_map_tracking_is_taken_once() {
         let mut eng = LiveEngine::new();
-        assert!(eng.uses_mmu_v2());
-        eng.arch_mode = EngineArchMode::Pascal(ChipId::Gp100);
-        assert!(eng.uses_mmu_v2());
-        eng.arch_mode = EngineArchMode::GspRm(ArchFamily::Ampere);
-        assert!(eng.uses_mmu_v2());
-        eng.arch_mode = EngineArchMode::Maxwell(ChipId::Gm204);
-        assert!(!eng.uses_mmu_v2());
-
-        assert_eq!(
-            eng.prepare_space_map(0, 0x2000, 0x1000, 0x1000),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_space_vram(0, 0x2000, 0x1000, 0x4000, 0x1000, 0),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_space_sysmem(0, 0x2000, 0x1000, 1, 0, 1),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.unmap_space(0, 0x2000, 0x1000, 0x1000),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.unmap_space_checked(0, 0x2000, 1, 0x1000, 0x1000, true),
-            status::NOT_SUPPORTED
-        );
-
         eng.last_map_unconfirmed = true;
         eng.last_map_touched_ptes = true;
         assert!(eng.last_map_unconfirmed());
@@ -13168,7 +12391,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active      = true;
         eng.pci         = mock.pci();
-        eng.arch_mode   = EngineArchMode::VoltaGv100;
         eng.vram_floor  = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13216,65 +12438,6 @@ mod tests {
         assert_eq!(mock.with(|m| (m.read64(first_pte), m.read64(last_pte))), (0x80d, 0));
     }
 
-    #[test]
-    fn maxwell_default_page_dir_allocates_v1_root_while_v2_ops_reject() {
-        let mock = MockPraminGuard::install();
-        let mut eng = LiveEngine::new();
-        eng.active = true;
-        eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::Maxwell(ChipId::Gm204);
-        eng.vram_floor = 0x1000_0000;
-        eng.vram_cursor = 0x1200_0000;
-
-        // Active Maxwell engine with VRAM returns a 16 KiB zeroed MMU v1 default root.
-        let root = eng.default_page_dir(0).expect("maxwell default root");
-        assert_eq!(root, 0x11ff_c000);
-        assert_eq!(root & 0xfff, 0);
-        assert_eq!(eng.vram_cursor, root);
-        // Repeated lookup returns the cached root without reallocating.
-        assert_eq!(eng.default_page_dir(0), Some(root));
-        assert_eq!(eng.vram_cursor, root);
-
-        // MMU v2 operations still reject Maxwell without modifying the default root.
-        assert_eq!(
-            eng.prepare_space_map(0, 0, 0x1_0000, 0x1000),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_default_vram(0, 0x1_0000, 0x40_0000, 0x1000, 0),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_default_sysmem(0, 0x1_0000, 1, 0, 1, false),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_space_vram_with_flags(
-                0, 0, 0x1_0000, 0x40_0000, 0x1000, 0, false, false, false
-            ),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.map_space_sysmem_with_flags(0, 0, 0x1_0000, 1, 0, 1, 0, false, true, false),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(
-            eng.unmap_default_vram_checked(0, 0x1_0000, 0x1000, false),
-            status::NOT_SUPPORTED
-        );
-        assert_eq!(eng.vram_cursor, root);
-
-        // Insufficient VRAM for the 16 KiB Maxwell root fails cleanly with None.
-        let mut oom_eng = LiveEngine::new();
-        oom_eng.active = true;
-        oom_eng.pci = mock.pci();
-        oom_eng.arch_mode = EngineArchMode::Maxwell(ChipId::Gm204);
-        oom_eng.vram_floor = 0x1000_0000;
-        oom_eng.vram_cursor = 0x1000_3000;
-        assert_eq!(oom_eng.default_page_dir(0), None);
-        assert_eq!(oom_eng.vram_cursor, 0x1000_3000);
-        eng.clear_and_free();
-    }
 
     #[test]
     fn quarantine_capacity_prereserved_before_link_publish_and_unmap_reclaim() {
@@ -13282,7 +12445,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13368,7 +12530,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13462,7 +12623,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13636,7 +12796,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13909,7 +13068,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -13962,7 +13120,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14177,7 +13334,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14246,7 +13402,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14367,7 +13522,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14477,7 +13631,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14580,7 +13733,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14668,7 +13820,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14838,7 +13989,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 11;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = 0x1000_0000;
         eng.vram_cursor = 0x1200_0000;
 
@@ -14929,7 +14079,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -14963,7 +14112,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 1;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15044,7 +14192,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 1;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15112,7 +14259,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 11;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15140,7 +14286,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 12;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pde3_2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15173,7 +14318,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15221,7 +14365,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 21;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15282,7 +14425,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 22;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15324,7 +14466,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 23;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pde3_2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15373,97 +14514,6 @@ mod tests {
         assert_eq!(eng.flush_bus_checked(), Ok(()));
     }
 
-    #[test]
-    fn pascal_flush_tlb_checked_requires_mmu_ctrl_bit15_set() {
-        let mock = MockPraminGuard::install();
-        let (cursor, floor, _) = nv_rs_core::mmu::vram::legacy_vram_window(0x1_0000_0000);
-        let mut eng = LiveEngine::new();
-        eng.active = true;
-        eng.gpu_id = 24;
-        eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::Pascal(ChipId::Gp100);
-        eng.vram_floor = floor;
-        eng.vram_cursor = cursor;
-        let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
-        let va = 0x2000_0000u64;
-
-        assert_eq!(
-            eng.map_vram_in_pdb_full(pde3, va, 0x40_0000, 0x1000, 0, false, false, false),
-            status::OK
-        );
-
-        // Error-class PRI read (`0xbad` in bits 31:20) must be rejected before issuing a trigger,
-        // even though bits 23:16 are non-zero.
-        let flushes_before_bad = mock.with(|m| {
-            m.mmu_ctrl_val = 0xbadf_1000;
-            m.tlb_flushes
-        });
-        assert_eq!(eng.flush_tlb_checked(pde3), Err(status::INVALID_STATE));
-        assert_eq!(mock.with(|m| m.tlb_flushes), flushes_before_bad);
-
-        // Bit 15 set with FIFO-space bits 23:16 clear (`0x0000_8000`) must time out in the
-        // pre-trigger poll without submitting an invalidate trigger.
-        let flushes_before_no_space = mock.with(|m| {
-            m.mmu_ctrl_val = 0x0000_8000;
-            m.tlb_flushes
-        });
-        assert_eq!(eng.flush_tlb_checked(pde3), Err(status::TIMEOUT));
-        assert_eq!(mock.with(|m| m.tlb_flushes), flushes_before_no_space);
-
-        // Bit 15 == 0 (`PRI_FIFO_EMPTY_FALSE`, space available in bits 23:16) means invalidate is
-        // still queued -> `flush_tlb_checked` must time out and keep `pending_unmap_invalidation`.
-        mock.with(|m| m.mmu_ctrl_val = 0x0001_0000);
-        assert_eq!(eng.flush_tlb_checked(pde3), Err(status::TIMEOUT));
-        assert_eq!(
-            eng.unmap_in_pdb_checked(pde3, va, 0x1000, false),
-            status::TIMEOUT
-        );
-        assert!(eng.pending_unmap_invalidation);
-        assert_eq!(eng.pending_unmap_invalidation_pdb, pde3);
-
-        // Teardown while bit 15 stays 0 must fail closed and retain `pending_unmap_invalidation`.
-        assert!(!eng.deactivate());
-        assert!(eng.pt_quiescence_unconfirmed());
-        assert!(eng.pending_unmap_invalidation);
-        eng.clear_and_free();
-
-        // The pre-trigger FIFO-space sample and the post-trigger empty sample are independent.
-        mock.with(|m| {
-            m.vram.clear();
-            m.mmu_ctrl_val = 0x0001_8000;
-        });
-        let mut eng2 = LiveEngine::new();
-        eng2.active = true;
-        eng2.gpu_id = 25;
-        eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::Pascal(ChipId::Gp100);
-        eng2.vram_floor = floor;
-        eng2.vram_cursor = cursor;
-        let pde3_2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
-        assert_eq!(
-            eng2.map_vram_in_pdb_full(pde3_2, va, 0x40_0000, 0x1000, 0, false, false, false),
-            status::OK
-        );
-        mock.with(|m| m.mmu_ctrl_val = 0x0001_0000);
-        assert_eq!(
-            eng2.unmap_in_pdb_checked(pde3_2, va, 0x1000, false),
-            status::TIMEOUT
-        );
-        assert!(eng2.pending_unmap_invalidation);
-
-        mock.with(|m| m.mmu_ctrl_post_trigger_val = Some(0x0000_8000));
-        assert_eq!(eng2.flush_tlb_checked(pde3_2), Ok(()));
-        mock.with(|m| {
-            m.mmu_ctrl_val = 0x0001_0000;
-            m.mmu_ctrl_post_trigger_val = Some(0x0000_8000);
-        });
-        assert_eq!(eng2.unmap_in_pdb_checked(pde3_2, va, 0x1000, false), status::OK);
-        assert!(!eng2.pending_unmap_invalidation);
-        assert!(eng2.deactivate());
-        assert!(!eng2.pt_quiescence_unconfirmed());
-        assert!(!eng2.pending_unmap_invalidation);
-        eng2.clear_and_free();
-    }
 
     #[test]
     fn detach_retry_invalidate_clears_teardown_debt_and_reclaims_promoted_sparse_leaf() {
@@ -15480,7 +14530,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 26;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15556,7 +14605,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 27;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pde3_2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15637,7 +14685,6 @@ mod tests {
         eng3.active = true;
         eng3.gpu_id = 28;
         eng3.pci = mock.pci();
-        eng3.arch_mode = EngineArchMode::VoltaGv100;
         eng3.vram_floor = floor;
         eng3.vram_cursor = cursor;
         let pdb_sparse = eng3.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15690,49 +14737,6 @@ mod tests {
         eng3.clear_and_free();
     }
 
-    #[test]
-    fn pascal_flush_tlb_checked_rejects_pri_error_ack_word() {
-        let mock = MockPraminGuard::install();
-        let (cursor, floor, _) = nv_rs_core::mmu::vram::legacy_vram_window(0x1_0000_0000);
-        let mut eng = LiveEngine::new();
-        eng.active = true;
-        eng.gpu_id = 29;
-        eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::Pascal(ChipId::Gp100);
-        eng.vram_floor = floor;
-        eng.vram_cursor = cursor;
-        let pde3 = eng.alloc_vram(0x1000, 0x1000).unwrap();
-        let va = 0x2000_0000u64;
-
-        assert_eq!(
-            eng.map_vram_in_pdb_full(pde3, va, 0x40_0000, 0x1000, 0, false, false, false),
-            status::OK
-        );
-
-        // Valid FIFO-space read (`0x0001_0000`) passes the pre-trigger poll and submits the
-        // trigger, then the post-trigger acknowledgement read returns a PRI error-class word
-        // with bit 15 set (`0xbadf_8000`). `poll_mmu_ctrl_checked` must reject it with
-        // `INVALID_STATE` rather than accepting bit 15 as a valid acknowledgement.
-        let flushes_before = mock.with(|m| {
-            m.mmu_ctrl_val = 0x0001_0000;
-            m.mmu_ctrl_post_trigger_val = Some(0xbadf_8000);
-            m.tlb_flushes
-        });
-        assert_eq!(eng.flush_tlb_checked(pde3), Err(status::INVALID_STATE));
-        assert_eq!(mock.with(|m| m.tlb_flushes), flushes_before + 1);
-
-        // Control: same valid FIFO-space read followed by a valid bit-15-set acknowledgement
-        // (`0x0001_8000`) succeeds cleanly.
-        mock.with(|m| {
-            m.mmu_ctrl_val = 0x0001_0000;
-            m.mmu_ctrl_post_trigger_val = Some(0x0001_8000);
-        });
-        assert_eq!(eng.flush_tlb_checked(pde3), Ok(()));
-        assert_eq!(mock.with(|m| m.tlb_flushes), flushes_before + 2);
-        assert!(eng.deactivate());
-        assert!(!eng.pt_quiescence_unconfirmed());
-        eng.clear_and_free();
-    }
 
     #[test]
     fn scatter_prefix_unmap_retires_failed_restore_outside_prefix_on_reclaimed_leaf() {
@@ -15741,7 +14745,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15807,7 +14810,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 30;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb_a = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15919,7 +14921,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 31;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pdb_a2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -15969,7 +14970,6 @@ mod tests {
         eng3.active = true;
         eng3.gpu_id = 32;
         eng3.pci = mock.pci();
-        eng3.arch_mode = EngineArchMode::VoltaGv100;
         eng3.vram_floor = floor;
         eng3.vram_cursor = cursor;
         let pdb_a3 = eng3.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16022,7 +15022,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 33;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb_a = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16088,7 +15087,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 34;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pdb_d = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16152,7 +15150,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 41;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16187,7 +15184,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 42;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pdb2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16213,7 +15209,6 @@ mod tests {
         eng3.active = true;
         eng3.gpu_id = 43;
         eng3.pci = mock.pci();
-        eng3.arch_mode = EngineArchMode::VoltaGv100;
         eng3.vram_floor = floor;
         eng3.vram_cursor = cursor;
         let pdb3 = eng3.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16267,7 +15262,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 44;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16319,7 +15313,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 45;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16377,7 +15370,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 46;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         let pdb2 = eng2.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16426,7 +15418,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let (old, pde0) = eng.uvm_create_vas().unwrap();
@@ -16467,7 +15458,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let old = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16544,7 +15534,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         let old = 0x2000_0000;
         let new = 0x2000_1000;
         assert!(eng.unresolved_pd_migrations.reserve_one());
@@ -16576,7 +15565,6 @@ mod tests {
             let mut eng = LiveEngine::new();
             eng.active = true;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             let old = video_root(0x2000_0000);
             let new = video_root(0x2000_1000);
             let saved = 0x2345_6702;
@@ -16616,7 +15604,6 @@ mod tests {
             let mut eng = LiveEngine::new();
             eng.active = true;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = floor;
             eng.vram_cursor = cursor;
             let copy_src = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16654,7 +15641,6 @@ mod tests {
             let mut eng = LiveEngine::new();
             eng.active = true;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = floor;
             eng.vram_cursor = cursor;
             let pdb = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -16702,7 +15688,6 @@ mod tests {
             let mut eng = LiveEngine::new();
             eng.active = true;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             let old = video_root(0x2000_0000);
             let new = video_root(0x2000_1000);
             let saved_entry = 0x2345_6702;
@@ -16738,7 +15723,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         let old = video_root(0x1000);
         let new = video_root(0x2000);
         eng.pramin_write64(old.phys, 0x1234_5602);
@@ -16765,7 +15749,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         assert!(eng.unresolved_pd_migrations.reserve_one());
         eng.record_unresolved_pd_migration(UnresolvedPdMigration {
             va_space: 1,
@@ -16794,7 +15777,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         let (cursor, floor, _) = gv100_vram_window(0x4_0000_0000);
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
@@ -16908,7 +15890,6 @@ mod tests {
                 eng.active          = true;
                 eng.gpu_id          = Self::GPU_ID;
                 eng.pci             = mock.pci();
-                eng.arch_mode       = EngineArchMode::VoltaGv100;
                 eng.vram_floor      = 0x1000_0000;
                 eng.vram_cursor     = 0x1200_0000;
                 eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
@@ -17080,7 +16061,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = gpu_id;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
         }
         assert_eq!(unsafe { nv_rs_uvm_iface_set_page_directory(uvm_vas, phys, 4, false, 0, &mut dma) }, status::OK.0);
         assert_eq!(dma, test_system_root_dma(phys));
@@ -17110,7 +16090,6 @@ mod tests {
             eng.active       = true;
             eng.gpu_id       = gpu_id;
             eng.pci          = mock.pci();
-            eng.arch_mode    = EngineArchMode::VoltaGv100;
             eng.num_channels = 4096;
             eng.vram_floor   = floor;
             eng.vram_cursor  = cursor;
@@ -17245,7 +16224,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = UvmFfiFixture::GPU_ID;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
 
         }
@@ -17324,7 +16302,6 @@ mod tests {
                 eng.active = true;
                 eng.gpu_id = UvmFfiFixture::GPU_ID;
                 eng.pci = mock.pci();
-                eng.arch_mode = EngineArchMode::VoltaGv100;
                 eng.vram_floor = floor;
                 eng.vram_cursor = cursor;
                 eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
@@ -17572,7 +16549,6 @@ mod tests {
                 eng.active = true;
                 eng.gpu_id = UvmFfiFixture::GPU_ID;
                 eng.pci = mock.pci();
-                eng.arch_mode = EngineArchMode::VoltaGv100;
                 eng.vram_floor = 0x1000_0000;
                 eng.vram_cursor = 0x1200_0000;
                 eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
@@ -17689,7 +16665,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = UvmFfiFixture::GPU_ID;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = 0x1000_0000;
             eng.vram_cursor = 0x1200_0000;
             eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
@@ -17931,7 +16906,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = UvmFfiFixture::GPU_ID;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = 0x1000_0000;
             eng.vram_cursor = 0x1200_0000;
             eng.uvm_create_vas().unwrap()
@@ -18044,7 +17018,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = gpu_id;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.num_channels = 4096;
             eng.vram_floor = floor;
             eng.vram_cursor = cursor;
@@ -18236,7 +17209,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = UvmFfiFixture::GPU_ID;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = floor;
             eng.vram_cursor = cursor;
             eng.uvm_create_vas().unwrap()
@@ -18293,7 +17265,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         let old = eng.alloc_vram(0x1000, 0x1000).unwrap();
@@ -18356,7 +17327,6 @@ mod tests {
         let mut eng = LiveEngine::new();
         eng.active = true;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.bar1_ext_pdb = 0x1000_1000;
         eng.bar1_ext_pde1 = 0x1000_0000;
         eng.bar1_ext_dir_end = 5;
@@ -18409,7 +17379,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 47;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         eng.used_runlists = 1 << 3; // CE runlist 3
@@ -18434,7 +17403,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 48;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         eng2.used_runlists = 1 << 3;
@@ -18457,7 +17425,6 @@ mod tests {
         eng3.active = true;
         eng3.gpu_id = 49;
         eng3.pci = mock.pci();
-        eng3.arch_mode = EngineArchMode::VoltaGv100;
         eng3.vram_floor = floor;
         eng3.vram_cursor = cursor;
         eng3.gr_ctx_vram = 0x7_f000_0000;
@@ -18488,7 +17455,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 51;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
 
@@ -18556,7 +17522,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 52;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
 
@@ -18622,7 +17587,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 53;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
         eng.used_runlists = 1 << 3;
@@ -18647,7 +17611,6 @@ mod tests {
         eng2.active = true;
         eng2.gpu_id = 54;
         eng2.pci = mock.pci();
-        eng2.arch_mode = EngineArchMode::VoltaGv100;
         eng2.vram_floor = floor;
         eng2.vram_cursor = cursor;
         eng2.used_runlists = 1 << 7;
@@ -18671,7 +17634,6 @@ mod tests {
         eng3.active = true;
         eng3.gpu_id = 55;
         eng3.pci = mock.pci();
-        eng3.arch_mode = EngineArchMode::VoltaGv100;
         eng3.vram_floor = floor;
         eng3.vram_cursor = cursor;
         eng3.used_runlists = 1 << 7;
@@ -18701,7 +17663,6 @@ mod tests {
         eng4.active = true;
         eng4.gpu_id = 56;
         eng4.pci = mock.pci();
-        eng4.arch_mode = EngineArchMode::VoltaGv100;
         eng4.vram_floor = floor;
         eng4.vram_cursor = cursor;
         eng4.used_runlists = 1 << 7;
@@ -18730,7 +17691,6 @@ mod tests {
             eng.active = true;
             eng.gpu_id = gpu_id;
             eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
             eng.vram_floor = floor;
             eng.vram_cursor = cursor;
         }
@@ -18823,7 +17783,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 59;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
 
@@ -18951,7 +17910,6 @@ mod tests {
         eng.active = true;
         eng.gpu_id = 61;
         eng.pci = mock.pci();
-        eng.arch_mode = EngineArchMode::VoltaGv100;
         eng.vram_floor = floor;
         eng.vram_cursor = cursor;
 
@@ -19037,6 +17995,7 @@ mod tests {
 
     /// `map_rm_default_sysmem` routes through `map_rm_default_sysmem_with_flags`: the two
     /// refuse the same engine states with the same status.
+
     #[test]
     fn map_rm_default_sysmem_routes_through_the_flags_helper() {
         const PAGE: u64 = 0x1000;
@@ -19048,15 +18007,6 @@ mod tests {
         assert_eq!(
             eng.map_rm_default_sysmem(PAGE, 1, 0, 1, true),
             status::INVALID_STATE
-        );
-        eng.arch_mode = EngineArchMode::Maxwell(ChipId::Gm204);
-        assert_eq!(
-            eng.map_rm_default_sysmem_with_flags(PAGE, 1, 0, 1, false, true, false),
-            Err(status::NOT_SUPPORTED)
-        );
-        assert_eq!(
-            eng.map_rm_default_sysmem(PAGE, 1, 0, 1, false),
-            status::NOT_SUPPORTED
         );
     }
 
