@@ -20,27 +20,23 @@
     ],
     [
       "<nv_rs_codegen_audit::small_vm::SmallVm>::map_buffers",
-      520
+      616
     ],
     [
       "<nv_rs_codegen_audit::shared_bar2::SharedBar2<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::build",
-      328
+      424
     ],
     [
       "nv_rs_codegen_audit::ga10x_kchan::channel",
       312
     ],
     [
-      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
-      296
-    ],
-    [
       "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::push",
       296
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
-      280
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
+      296
     ],
     [
       "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
@@ -55,8 +51,8 @@
       264
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
-      264
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
+      232
     ],
     [
       "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
@@ -75,7 +71,15 @@
       200
     ],
     [
-      "nv_rs_core::fifo::timeslice::scan_usage::<fn(nv_rs_core::fifo::timeslice::Diagnostic)>",
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::allocate_node",
+      184
+    ],
+    [
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::path",
+      184
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::wait",
       184
     ],
     [
@@ -85,13 +89,9 @@
     [
       "<nv_rs_codegen_audit::instance::LinuxInstance>::commit",
       184
-    ],
-    [
-      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::allocate_node",
-      184
     ]
   ],
-  "object_sha256": "a9d8fbc55d4ce9e8eb67f5e3522571dc6d132a220f3a3789559faf0bbb18764e",
+  "object_sha256": "64378dd012b18f74f40b538b6a7704a01574d3bd3ea28911b0490ceee97cd0cf",
   "undefined_symbols": [
     "                 U NV_RS_AUDIT_CONSTANTS",
     "                 U NV_RS_AUDIT_PUSHBUFFER",
