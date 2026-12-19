@@ -1,10 +1,10 @@
 # Contributing to `nvdriver`
 
-Thank you for contributing to `nvdriver` (`nvidia_rs.ko`)! This guide outlines our engineering standards so pull requests stay clean, verifiable, and safe to merge.
+Thank you for contributing to `nvdriver` (`nvidia_rs.ko`)! This repository supports one GPU, the Quadro RTX 8000 (TU102, PCI `10de:1e30`) on GSP-RM 580 ([setup](docs/INSTALL_UBUNTU_RTX8000.md)). This guide outlines our engineering standards so pull requests stay clean, verifiable, and safe to merge.
 
 ## Core Principles
 
-1. **Clean-Room MIT Implementation:** Never copy proprietary NVIDIA source code or machine code into the repository. Derive exact algorithms, register sequences, struct layouts, and error-status ordering through static reverse engineering (REA) of NVIDIA `580.178.04` (and `620.x` where applicable), then implement them cleanly in `#![no_std]` Rust.
+1. **Clean-Room MIT Implementation:** Never copy proprietary NVIDIA source code or machine code into the repository. Derive exact algorithms, register sequences, struct layouts, and error-status ordering through static reverse engineering (REA) of the NVIDIA 580 driver (kernel side `580.178.04`; GSP-RM firmware and userspace `580.196.07` on the Quadro RTX 8000), then implement them cleanly in `#![no_std]` Rust.
 2. **Exact-Logic Parity (No Guessing or Stubs):** Before modifying RM controls, class constructors/destructors, UVM ioctls, MMU page-table formats, FIFO/runlist/CCSR logic, or GSP-RM boot sequences, verify exact field offsets, bitmasks, status codes, and hardware register sequences against the original driver.
 3. **No Artificial Restrictions:** Match hardware behavior faithfully, but do not reproduce NVIDIA's software-only product-tier, brand, virtualization, or chipset lockouts (see [docs/PARITY_AND_UNLOCKS.md](docs/PARITY_AND_UNLOCKS.md)).
 4. **Keep C Minimal & Stateless:** New tables, refcounting, and lifecycle state machines belong in `#![no_std]` Rust (`src/nvidia/src/` and `src/nvidia/kernel/`). Keep C in `kernel-open/` limited to thin Linux kernel header wrappers (see #142).
