@@ -7,7 +7,7 @@ KernelMemorySystem and OBJBUS bound by their original binders with chip HAL
 0x23 and RM HAL 2) and, for every case, the complete original BAR2 bring-up
 of the physical V100 layout, so that BAR2 is bound and its page levels are
 the ones the original wrote. That file's source is executed here unchanged in
-two pieces, as tools/check_gpu_falcon_vaspace_binary.py does; between the
+two pieces; between the
 pieces this file replaces fixture handlers with versions that behave as
 before until a case's BAR1 phase starts.
 
@@ -40,7 +40,7 @@ Executed original code (entered through the functions the stage bodies call):
                               KernelBus+478 _nv039617rm.
 
 Fixture-supplied: everything tools/check_gpu_bar2_setup_binary.py lists, and
-what tools/check_gpu_falcon_vaspace_binary.py adds (os_page_size, the system
+the Falcon VA-space fixtures (os_page_size, the system
 pointer with the OBJVMM the original creator returned, the default-GPU
 helpers, the registry lookup answering "not found" unless a case supplies
 RMBar1ApertureSizeMB, GPU+c9c = 0, GPU+5308 = 0xc00000, GPU+1e60, a bound

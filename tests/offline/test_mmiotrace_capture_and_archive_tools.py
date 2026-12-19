@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for capture_original_mmiotrace, analyze_acr_bootstrap,
+"""Offline tests for capture_original_mmiotrace,
 map_trace_segments, and prepare_kernel_archive hardening.
 """
 import importlib.util
@@ -59,24 +59,7 @@ class CaptureOriginalMmiotraceTest(unittest.TestCase):
         self.assertIsNone(self.mod._parse_workload_verified_words("[1, 2, 3]"))
 
 
-class AnalyzeAcrAndMapSegmentsTest(unittest.TestCase):
-    def test_analyze_acr_honors_env_overrides(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            fake_root = Path(tmp) / "analysis"
-            fake_obj = Path(tmp) / "nv-kernel.o_binary"
-            fake_obj.write_bytes(b"")
-            with mock.patch.dict(os.environ, {
-                "NV_RS_ANALYSIS_ROOT": str(fake_root),
-                "NV_RS_RM_OBJECT": str(fake_obj),
-            }):
-                mod = _load_module("analyze_acr_env", "tools/analyze_acr_bootstrap.py")
-                self.assertEqual(mod.ORIGINAL, fake_root)
-                self.assertEqual(mod.RM_OBJECT, fake_obj)
-                self.assertEqual(
-                    mod.SYMBOL_MAP,
-                    fake_root / "decompiled/kernel-rm-all/original-symbol-export-map.jsonl",
-                )
-
+class MapSegmentsTest(unittest.TestCase):
     def test_map_trace_segments_honors_env_override(self):
         with tempfile.TemporaryDirectory() as tmp:
             fake_root = Path(tmp) / "analysis"

@@ -50,7 +50,7 @@ def refusal(resource, error):
         "is involved, so this is lockdown, not GPU exclusivity: the same access fails for "
         "a non-NVIDIA device."
         "\nTake the baseline from the kernel side instead: nvidia_rs loads with "
-        "hardware_inventory=1 (tools/run_hardware_first_open.py sets it) and logs the same "
+        "hardware_inventory=1 and logs the same "
         "offsets as `inventory <offset> <value>`."
         "\nDo not disable Secure Boot or relax lockdown for this baseline.")
 

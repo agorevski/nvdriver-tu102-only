@@ -63,15 +63,14 @@ DIRECT = (0x1148528, 0x1148cd8, 0x1148e10, 0x1149410, 0x1149e90, 0x114a568, 0x11
 #   0x1140490  SEC2 LS image (0x23), descriptor (0x12) and signature (0x27)
 LATER_BUNDLES = (0x1146eb0, 0x1143718, 0x1140490, 0x1146be8)
 #   0x1147220  OBJBSP+0x288: NVDEC LS image
-# The three records the WPR image builder reads besides the images
-# (tools/check_gpu_wpr_blob_binary.py): the Falcon fields +0x490 and +0x4b0 the
+# The three records the WPR image builder reads besides the images: the Falcon fields +0x490 and +0x4b0 the
 # original fills for NVDEC and +0x4b0 for the PMU.
 #   0x11471f0  OBJBSP+0x2c8: NVDEC LS image descriptor (364 bytes)
 #   0x1147610  OBJBSP+0x2e8: NVDEC LS signature
 #   0x114b138  PMU LS signature
 LATER_DIRECT = (0x1147220, 0x11471f0, 0x1147610, 0x114b138)
 # The header of the boot loader the PMU launcher _nv052043rm uses for the ACR
-# unload image (tools/check_gpu_acr_unload_binary.py): tag 0x12 of the bundle
+# unload image: tag 0x12 of the bundle
 # 0x11432e0 that the PMU function at +370 (_nv052066rm) returns. Its code
 # record, tag 0x23, is descriptor 0x114fb18, already selected directly above.
 #   0x114fb00  entry and size of the PMU HS boot loader (24 bytes)

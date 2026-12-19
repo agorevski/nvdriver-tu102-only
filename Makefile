@@ -120,56 +120,19 @@ check-maintainer:
 	cd $(ROOT) && $(REA_PYTHON) tools/check_bar2_tlb_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_clock_preinit_binary.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_instances_binary.py --check
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_stage_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_base_pre_init_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_base_load_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_base_post_load_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bus_stage_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_device_names.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/generate_bios_info_v2_oracle.py --check
 	cd $(ROOT) && python3 tools/gen_engine_set_tables.py --check
-	cd $(ROOT) && python3 tools/bringup_verdict.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_engine_dispatch_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_engine_live_binary.py
-	cd $(ROOT) && python3 tools/first_open_coverage.py --check
 	cd $(ROOT) && NV_RS_ENGINE_DISPATCH_ORACLE=$(ROOT)/target/gpu-stage/original-engine-dispatch.txt NV_RS_ENGINE_LIVE_ORACLE=$(ROOT)/target/gpu-stage/original-engine-live.txt $(CARGO) test -p nv-rs-core --lib gpu::engine_ -- --include-ignored
 	cd $(ROOT) && $(REA_PYTHON) tools/extract_gv100_firmware.py --check
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_mc_load_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_mc_reset_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_nvdec_hs_run_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bar2_setup_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_bar1_setup_binary.py
 	cd $(ROOT) && NV_RS_BAR1_SETUP_ORACLE=$(ROOT)/target/gpu-stage/original-bar1-setup.txt $(CARGO) test -p nv-rs-core --lib mmu::bar1_setup -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_memory_placement_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_fifo_load_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_wpr_blob_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_acr_load_binary.py
-	cd $(ROOT) && NV_RS_ACR_LOAD_ORACLE=$(ROOT)/target/gpu-stage/original-acr-load.txt NV_RS_ACR_HS_IMAGE=$(ROOT)/target/gpu-stage/original-acr-hs-image-gv100.bin NV_RS_GV100_FIRMWARE=$(ROOT)/target/firmware/nvidia-rs/580.178.04/gv100.fw NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt NV_RS_B3_BAR12_EXTRACT=$(ROOT)/target/trace/b3-bar12-rle.txt $(CARGO) test -p nv-rs-core --lib acr_load -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_pmu_ls_start_binary.py
-	cd $(ROOT) && NV_RS_PMU_LS_START_ORACLE=$(ROOT)/target/gpu-stage/original-pmu-ls-start.txt NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt $(CARGO) test -p nv-rs-core --lib pmu_ls_start -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_pmu_fbq_binary.py
-	cd $(ROOT) && NV_RS_PMU_FBQ_ORACLE=$(ROOT)/target/gpu-stage/original-pmu-fbq.txt NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt $(CARGO) test -p nv-rs-core --lib pmu_fbq -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_pmu_service_binary.py
-	cd $(ROOT) && NV_RS_PMU_SERVICE_ORACLE=$(ROOT)/target/gpu-stage/original-pmu-service.txt $(CARGO) test -p nv-rs-core --lib gpu::pmu_events:: -- --include-ignored
-	cd $(ROOT) && NV_RS_PMU_SERVICE_ORACLE=$(ROOT)/target/gpu-stage/original-pmu-service.txt $(CARGO) test -p nv-rs-core --lib gpu::pmu_irq_service:: -- --include-ignored
-	cd $(ROOT) && NV_RS_PMU_SERVICE_ORACLE=$(ROOT)/target/gpu-stage/original-pmu-service.txt $(CARGO) test -p nv-rs-core --lib gpu::pmu_unload:: -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_acr_unload_binary.py
-	cd $(ROOT) && NV_RS_ACR_UNLOAD_ORACLE=$(ROOT)/target/gpu-stage/original-acr-unload.txt NV_RS_ACR_UNLOAD_IMAGE=$(ROOT)/target/gpu-stage/original-acr-unload-image-gv100.bin NV_RS_GV100_FIRMWARE=$(ROOT)/target/firmware/nvidia-rs/580.178.04/gv100.fw $(CARGO) test -p nv-rs-core --lib acr_unload -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_clock_gating_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_clock_gating_providers_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_graphics_load_binary.py
-	cd $(ROOT) && NV_RS_GRAPHICS_LOAD_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-load.txt NV_RS_GV100_FIRMWARE=$(ROOT)/target/firmware/nvidia-rs/580.178.04/gv100.fw NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt $(CARGO) test -p nv-rs-core --lib gr_load_sequence -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_graphics_init_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_graphics_level_binary.py
-	cd $(ROOT) && NV_RS_GRAPHICS_LEVEL_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-level.txt NV_RS_GRAPHICS_INIT_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-init.txt NV_RS_GRAPHICS_LOAD_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-load.txt NV_RS_GV100_FIRMWARE=$(ROOT)/target/firmware/nvidia-rs/580.178.04/gv100.fw NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt $(CARGO) test -p nv-rs-core --lib gr_init -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_graphics_zbc_binary.py
-	cd $(ROOT) && NV_RS_GRAPHICS_ZBC_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-zbc.txt NV_RS_GRAPHICS_LOAD_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-load.txt NV_RS_GV100_FIRMWARE=$(ROOT)/target/firmware/nvidia-rs/580.178.04/gv100.fw NV_RS_B3_BAR0_TRANSCRIPT=$(ROOT)/target/trace/b3-bar0.txt $(CARGO) test -p nv-rs-core --lib zbc -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_graphics_unload_binary.py
-	cd $(ROOT) && NV_RS_GRAPHICS_UNLOAD_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-unload.txt $(CARGO) test -p nv-rs-core --lib gr_unload -- --include-ignored
-	cd $(ROOT) && NV_RS_GRAPHICS_LEVEL_ORACLE=$(ROOT)/target/gpu-stage/original-graphics-level.txt NV_RS_PHYSICAL_PROM=$(ROOT)/target/physical/prom-b3.bin $(CARGO) test -p nv-rs-core --lib gr_level -- --include-ignored
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_gmmu_fault_buffer_size_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_acr_wpr_region_binary.py
-	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_lsfm_mask_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_kernel_mc_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_init_binary.py
 	cd $(ROOT) && $(REA_PYTHON) tools/check_gpu_intr_table_binary.py

@@ -84,7 +84,7 @@ skip77_step ac_unplug_helpers bash tests/vm/test_ac_unplug_log_helpers.sh # exit
 step gpu_load_gate python3 tests/vm/test_gpu_load_gate.py
 step test_selected_device_aliases python3 tests/offline/test_dev_loop_and_fw_extractor.py TestSelectedDeviceAliases
 step test_ioctl_capture python3 tests/offline/test_ioctl_capture.py
-step test_capture_verdict_tools python3 tests/offline/test_capture_hello_and_verdict_tools.py
+step test_capture_hello_tools python3 tests/offline/test_capture_and_hello_tools.py
 step desktop_output_route python3 tests/vm/test_desktop_output_route.py
 step connector_edid python3 tests/vm/test_connector_edid.py
 step gl_vk_probe_args python3 tests/vm/test_gl_vk_probe_args.py
@@ -101,7 +101,6 @@ step test_kernel_module_gate python3 tests/kernel-module-gate/test_gate_cases.py
 step test_symbol_conformance python3 tests/kernel-module-gate/test_symbol_conformance.py
 step test_replay_uvm_status python3 tests/offline/test_replay_uvm_status.py
 step test_kernel_archive python3 tests/kernel-module-gate/test_kernel_archive.py
-step test_first_open_verdict python3 tests/first-open-verdict/test_runner.py
 step test_parity_ledger python3 tests/parity-ledger/test_ledger_integrity.py
 step composable_qualification python3 tests/offline/test_qualify_composable_hardware.py
 step qualification_assembly python3 tests/offline/test_assemble_qualification_evidence.py

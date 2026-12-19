@@ -609,8 +609,7 @@ class Registers:
             }
             if offset in v100_tpc:
                 return v100_tpc[offset], f"v100_tpc_{offset:x}"
-            # Late reads of Graphics InitLocked (_nv033662rm) in the same lost-event gap
-            # (tools/check_gpu_graphics_init_binary.py).
+            # Late reads of Graphics InitLocked (_nv033662rm) in the same lost-event gap.
             if offset in (0x1070, 0x40960c, 0x500920):
                 return 0, f"gr_init_{offset:x}"
         require(history, f"register {offset:#x} has no transcript value")
