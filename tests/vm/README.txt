@@ -25,11 +25,12 @@ status and records hashes of the kernel, initramfs and module inputs.
 
 Results are reports/vm-adapter-validation.json and
 reports/vm-adapter-iommu-validation.json, with complete serial logs.
-The guest also runs the actual Rust LinuxDma, unpublished page-table and
-coherent instance backing, GPU lifetime and SystemMemory preparation paths.
-Synthetic V100 metadata admits the EDU-backed lifetime fixture; no NVIDIA
-register access or engine initialization is exercised. Prepared GPU state
-continues to reject SystemMemory allocation as unready.
+The guest also runs the actual Rust GPU lifetime and SystemMemory preparation
+paths. Synthetic TU102 metadata (10de:1e30, PMC_BOOT_0 0x162000a1) admits the
+EDU-backed lifetime fixture; no NVIDIA register access, GSP-RM boot or engine
+initialization is exercised. The first open of the diagnostic node reaches the
+GSP-RM gate, which refuses it in this guest build (EOPNOTSUPP). Prepared GPU
+state continues to reject SystemMemory allocation as unready.
 
 Removal is tested with an outstanding external GPU lease and SystemMemory
 owner. After owners drain, an injected one-time DMA-context close failure
@@ -38,9 +39,9 @@ Queue destruction begins before waiting for that retry, exercising the
 production teardown wait and clean module unload. This finite fault does
 not establish recovery from permanent failure or physical GPU removal.
 
-The runner requires exactly131 distinct assertions (38 probe, twice11
-transfer,71 GPU lifetime), at least35 Rust checks,11 register-owner checks,
-22 operation-mutex checks,
+The runner requires exactly136 distinct assertions per IRQ mode, exactly4
+Rust context checks (clock properties and the process-context snapshot),
+at least11 register-owner checks, 22 operation-mutex checks,
 9 process-context OS-service checks,12 owned-thread-state checks,
 and at least8 hard-IRQ OS-service checks,
 one cleanup retry, the expected DMA domain, both IRQ modes and clean unload.
@@ -59,7 +60,7 @@ The owned Rust register backend writes/reads only EDU's documented inversion
 register. GPU removal rejects its reads/writes even before the C PCI removal
 mark. It then retains GPU/PCI/module lifetime after other owners drop, and
 the final register-owner drop triggers the deliberately failed cleanup/retry.
-This uses synthetic V100 admission metadata, not physical NVIDIA registers.
+This uses synthetic TU102 admission metadata, not physical NVIDIA registers.
 
 The operation-mutex fixture holds LockedGpuRegisters on the probe task while
 a kthread begins removal. It requires an observed mutex waiter and incomplete
@@ -104,8 +105,7 @@ source bytes through an independent coherent return buffer, using interior
 2KiB EDU scratch transfers (QEMU6.2 rejects a full4096-byte end boundary).
 The512KiB UC case additionally checks64KiB DMA alignment. Test-only hooks
 return raw PTE/PFN facts and observe WB immediately before physical free;
-the production module contains none of those hooks. Initial crashed full-
-scratch attempts remain archived in reports/rom-fw-first-window*-serial.log.
+the production module contains none of those hooks.
 
 Guest PFN/PTE facts do not establish host-physical contiguity, effective MTRR
 cache policy, forced SWIOTLB target backing or physical NVIDIA support.
@@ -149,9 +149,12 @@ The registry predicates also compare captured Linux PCI domain/bus/slot/function
 and VF status to the actual guest PCI device, and check the original32-bit GPU
 ID encoding. This identifier is separate from private keys and RM instances.
 
-The native memory fixture adds24 checks using actual coherent Linux DMA: seven
-SYS pages, GV100 page tables and instance backing, shader/CB0/GPFIFO readback,
-freeze pins, refusal to free frozen backing and explicit unpublished quiescence
-before cleanup. All four IRQ/IOMMU variants pass. The GV100 probe identity is
-synthetic on EDU; no root, channel or runlist is installed in hardware and no
-shader executes. See reports/native-memory-vm-validation.json.
+RM API userspace test (tests/vm/rmapi_user_test.c)
+After the adapter checks pass, the module registers the EDU function with the
+RM API nodes under the TU102 PMC_BOOT_0 and runs443 userspace assertions per
+module load (445 when the page-batch module parameter is present): version and
+system escapes, clients, the control entry checks, device/subdevice objects,
+OS events, system memory objects and their mappings, and close paths. There is
+no GSP-RM behind the EDU function, so controls and classes that need the GPU's
+chip or engine state (class and engine lists, graphics/floorsweeping info,
+channel construction) are not checked; its register reader refuses every read.

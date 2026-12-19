@@ -72,7 +72,7 @@ def main(argv=None):
         "no_Rust_unwind_sections": not re.search(r"\.eh_frame|\.gcc_except_table", sections),
         "bounded_fixed_function_stack": maximum <= 1024,
         "no_dynamic_RSP_subtraction": not dynamic,
-        "entrypoint_present": has_defined_symbol(nm_output, "vm_rust_backing"),
+        "entrypoint_present": has_defined_symbol(nm_output, "vm_rust_context"),
     }
     compiler = resolve_rustc()
     d = {

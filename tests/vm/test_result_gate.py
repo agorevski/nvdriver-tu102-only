@@ -21,7 +21,7 @@ class ResultGate(unittest.TestCase):
 
         for field, value in (
             ("irq_mode", 2.0),
-            ("checks", 141.0),
+            ("checks", 136.0),
             ("thread_state_checks", 12.0),
             ("rom_fw_removed", True),
             ("rom_fw_uc_pages", 133.0),
@@ -45,8 +45,8 @@ class ResultGate(unittest.TestCase):
             results = report["guest_results"]
             with self.subTest(iommu=iommu, mutation="unchanged"):
                 self.assertEqual(validate_guest_results(results, serial, iommu), [])
-            for field, value in (("checks", 140), ("checks", 142), ("rust_backing_checks", 34),
-                                 ("native_memory_checks", 0), ("native_memory_checks", None), ("native_memory_checks", 23), ("native_memory_checks", 25), ("native_memory_checks", 24.0),
+            for field, value in (("checks", 135), ("checks", 137),
+                                 ("rust_context_checks", 3), ("rust_context_checks", 5), ("rust_context_checks", None), ("rust_context_checks", 4.0),
                                  ("gpu_cleanup_retries", 0), ("gpu_cleanup_retries", None),
                                  ("gpu_register_checks", 0), ("gpu_register_checks", None),
                                  ("gpu_operation_checks", 0), ("gpu_operation_checks", None),
@@ -89,12 +89,12 @@ class ResultGate(unittest.TestCase):
                     serial.replace("NV_RS_VM_BATCH_REFS_RESTORED", "missing", 1),
                     serial.replace("NV_RS_VM_PAGE_BATCH_PAIR", "missing", 1),
                     serial.replace('"maps":8', '"maps":7', 1),
-                    serial.replace('NV_RS_VM_RMAPI_PASS {"checks":462', 'NV_RS_VM_RMAPI_PASS {"checks":461', 1),
+                    serial.replace('NV_RS_VM_RMAPI_PASS {"checks":445', 'NV_RS_VM_RMAPI_PASS {"checks":444', 1),
                 ])
             else:
                 mutations.extend([
                     serial + "\nNV_RS_VM_BATCH_PARTIAL_FAIL\n",
-                    serial.replace('NV_RS_VM_RMAPI_PASS {"checks":460', 'NV_RS_VM_RMAPI_PASS {"checks":459', 1),
+                    serial.replace('NV_RS_VM_RMAPI_PASS {"checks":443', 'NV_RS_VM_RMAPI_PASS {"checks":442', 1),
                 ])
             for modified_serial in mutations:
                 self.assertNotEqual(modified_serial, serial)

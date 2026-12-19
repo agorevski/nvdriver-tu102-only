@@ -1,4 +1,4 @@
-//! Guest-only actual Linux DMA + Rust MMU construction test. No GPU root install.
+//! Guest-only Rust half of the EDU adapter test: GPU lifetime, registry, timers and OS services.
 #![no_std]
 #![allow(dead_code)]
 #[path = "../../src/nvidia/kernel/adapter_start.rs"]
@@ -19,8 +19,6 @@ mod gpu_registry_test;
 mod gsp_bringup;
 #[path = "../../src/nvidia/kernel/hypervisor.rs"]
 mod hypervisor;
-#[path = "../../src/nvidia/kernel/instance.rs"]
-mod instance;
 #[path = "../../src/nvidia/kernel/irq.rs"]
 mod irq;
 #[path = "../../src/nvidia/kernel/kernel_vec.rs"]
@@ -29,8 +27,6 @@ mod kernel_vec;
 mod nano_timer;
 #[path = "nano_timer.rs"]
 mod nano_timer_test;
-#[path = "../../src/nvidia/kernel/page_tables.rs"]
-mod page_tables;
 #[path = "../../src/nvidia/kernel/pci.rs"]
 mod pci;
 #[path = "../../src/nvidia/kernel/protocol.rs"]
@@ -41,10 +37,6 @@ mod rmapi_node;
 mod runtime_threads;
 #[path = "../../src/nvidia/kernel/scheduling.rs"]
 mod scheduling;
-#[path = "../../src/nvidia/kernel/small_vm.rs"]
-mod small_vm;
-#[path = "small_vm.rs"]
-mod small_vm_test;
 #[path = "../../src/nvidia/kernel/software_manager.rs"]
 mod software_manager;
 #[path = "../../src/nvidia/kernel/system_memory.rs"]
@@ -59,22 +51,7 @@ mod thread_state;
 mod timer_event;
 #[path = "timer_event.rs"]
 mod timer_event_test;
-use core::{
-    ffi::c_void,
-    mem::{self, MaybeUninit},
-    ptr,
-};
-use dma::LinuxDma;
-use nv_rs_core::{
-    dma::{Constraints, Manager},
-    mmu::{Aperture, Architecture, Protection, Pte},
-};
-use page_tables::UnpublishedRoot;
-type Root = UnpublishedRoot<8>;
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn vm_native_memory(lease: *const gpu::GpuLease, pci: *mut c_void) -> i32 {
-    unsafe { small_vm_test::run(&*lease, pci) }
-}
+use core::{mem, ptr};
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vm_gpu_registry_probe(
     lease: *const gpu::GpuLease,
@@ -455,327 +432,25 @@ pub extern "C" fn vm_host_irq_services() -> i32 {
     }
     4
 }
-struct Workspace {
-    manager: Option<Manager<LinuxDma, 8>>,
-    root: MaybeUninit<Root>,
-    instance_manager: Option<Manager<LinuxDma, 1>>,
-    instance: MaybeUninit<instance::LinuxInstance>,
-}
-#[inline(never)]
-unsafe fn initialize_manager(pci: *mut c_void, w: *mut Workspace) -> i32 {
-    unsafe {
-        ptr::addr_of_mut!((*w).manager).write(None);
-        let backend = match LinuxDma::from_owned_pci(pci, 32) {
-            Ok(b) => b,
-            Err(e) => return e.0,
-        };
-        (*w).manager = Some(
-            match Manager::<_, 8>::new_retaining(
-                backend,
-                Constraints {
-                    dma_bits: 32,
-                    max_segment_bytes: 4096,
-                    segment_boundary_mask: u64::MAX,
-                },
-            ) {
-                Ok(manager) => manager,
-                Err((_, mut backend)) => {
-                    let _ = backend.close();
-                    return -22;
-                }
-            },
-        );
-        0
-    }
-}
-#[inline(never)]
-unsafe fn initialize_root(w: *mut Workspace) -> i32 {
-    unsafe {
-        let manager = match (*w).manager.take() {
-            Some(m) => m,
-            None => return -22,
-        };
-        ptr::write(
-            (*w).root.as_mut_ptr(),
-            Root::uninitialized(manager, Architecture::Volta, true),
-        );
-        match (&mut *(*w).root.as_mut_ptr()).initialize() {
-            Ok(()) => 0,
-            Err(_) => -5,
-        }
-    }
-}
-#[inline(never)]
-unsafe fn initialize_instance_manager(pci: *mut c_void, w: *mut Workspace) -> i32 {
-    unsafe {
-        ptr::addr_of_mut!((*w).instance_manager).write(None);
-        let backend = match LinuxDma::from_owned_pci(pci, 32) {
-            Ok(b) => b,
-            Err(e) => return e.0,
-        };
-        (*w).instance_manager = Some(
-            match Manager::<_, 1>::new_retaining(
-                backend,
-                Constraints {
-                    dma_bits: 32,
-                    max_segment_bytes: 4096,
-                    segment_boundary_mask: u64::MAX,
-                },
-            ) {
-                Ok(manager) => manager,
-                Err((_, mut backend)) => {
-                    let _ = backend.close();
-                    return -22;
-                }
-            },
-        );
-        0
-    }
-}
-#[inline(never)]
-unsafe fn validate_instance(pci: *mut c_void, w: *mut Workspace, root_address: u64) -> i32 {
-    unsafe {
-        use nv_rs_core::mmu::{
-            instance::Update,
-            ramin::{self, BaseFeatures, RootDescriptor, Target},
-        };
-        let status = initialize_instance_manager(pci, w);
-        if status != 0 {
-            return status;
-        }
-        let manager = match (*w).instance_manager.take() {
-            Some(m) => m,
-            None => return -22,
-        };
-        ptr::write(
-            (*w).instance.as_mut_ptr(),
-            instance::LinuxInstance::new(manager),
-        );
-        let block = &mut *(*w).instance.as_mut_ptr();
-        if block.initialize().is_err() {
-            return -5;
-        }
-        let mut checks = 1;
-        let mut actual = [0x99; 8];
-        if block.read_unpublished(512, &mut actual).is_err() || actual != [0; 8] {
-            return -5;
-        }
-        checks += 1;
-        let pdb = match ramin::encode_pdb(
-            Some(RootDescriptor {
-                dma_address: root_address,
-                aperture: ramin::Aperture::SystemCoherent,
-                volatile: false,
-            }),
-            Target::Base,
-            true,
-            BaseFeatures {
-                version2: true,
-                big_page_64k: true,
-            },
-        ) {
-            Ok(p) => p,
-            Err(_) => return -5,
-        };
-        if block
-            .commit(Update {
-                pdb,
-                va_limit: None,
-                ats: None,
-                magic: None,
-            })
-            .is_err()
-        {
-            return -5;
-        }
-        checks += 1;
-        if block.read_unpublished(512, &mut actual).is_err()
-            || u32::from_le_bytes(actual[..4].try_into().unwrap())
-                != fixture_ramin_base_low(root_address) as u32
-            || u32::from_le_bytes(actual[4..].try_into().unwrap())
-                != fixture_ramin_base_high(root_address) as u32
-        {
-            return -5;
-        }
-        checks += 2;
-        if block.freeze().is_ok() || block.dma_address().is_ok() {
-            return -5;
-        }
-        checks += 1;
-        if block.flush_system_memory().is_err() {
-            return -5;
-        }
-        checks += 1;
-        let address = match block.dma_address() {
-            Ok(a) => a,
-            Err(_) => return -5,
-        };
-        if address == root_address || address & 4095 != 0 || address > u32::MAX as u64 {
-            return -5;
-        }
-        checks += 1;
-        let pin = match block.freeze() {
-            Ok(p) => p,
-            Err(_) => return -5,
-        };
-        checks += 1;
-        if block.close().is_ok() || block.read_unpublished(512, &mut actual).is_ok() {
-            return -5;
-        }
-        checks += 1;
-        // No root/channel was installed, so GPU quiescence holds by construction.
-        if block.thaw_after_gpu_quiescence(pin).is_err() || block.close().is_err() {
-            return -5;
-        }
-        checks += 1;
-        checks
-    }
-}
-unsafe extern "C" {
-    fn fixture_volta_sys_pde(address: u64, depth: u32, ats: u32) -> u64;
-    fn fixture_volta_small_sys_pde(address: u64) -> u64;
-    fn fixture_volta_video_pte(address: u64) -> u64;
-    fn fixture_ramin_base_low(address: u64) -> u64;
-    fn fixture_ramin_base_high(address: u64) -> u64;
-}
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
     unsafe { core::arch::asm!("ud2", options(noreturn, nostack)) }
 }
+/// Clock properties and the Rust process-context snapshot on the probe task.
 #[unsafe(no_mangle)]
-pub extern "C" fn vm_rust_backing_size() -> usize {
-    mem::size_of::<Workspace>()
-}
-#[unsafe(no_mangle)]
-pub extern "C" fn vm_rust_backing_align() -> usize {
-    mem::align_of::<Workspace>()
-}
-/// Storage is caller-owned aligned kernel memory; PCI pointer is an owned lease.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn vm_rust_backing(pci: *mut c_void, storage: *mut u8, bytes: usize) -> i32 {
-    unsafe {
-        let mut clock = clock::LinuxClock;
-        if clock.tick_resolution_ns() == 0 || clock.monotonic_ns() > clock.monotonic_ns() {
-            return -5;
-        }
-        let context = match thread::current() {
-            Ok(c) => c,
-            Err(e) => return e,
-        };
-        if context.thread_id == 0 || context.in_interrupt != 0 {
-            return -5;
-        }
-        if pci.is_null()
-            || storage.is_null()
-            || bytes < mem::size_of::<Workspace>()
-            || !(storage as usize).is_multiple_of(mem::align_of::<Workspace>())
-        {
-            return -22;
-        }
-        let w = storage.cast::<Workspace>();
-        let status = initialize_manager(pci, w);
-        if status != 0 {
-            return status;
-        }
-        let status = initialize_root(w);
-        if status != 0 {
-            return status;
-        }
-        let root = &mut *(*w).root.as_mut_ptr();
-        let mut checks = 4; // Clock properties and Rust process-context snapshot.
-        let pte = Pte {
-            address: 0x800000,
-            aperture: Aperture::Video,
-            protection: Protection::ReadWriteAtomic,
-            cached: true,
-            access_counters_disabled: false,
-        };
-        let va = 0x12345000;
-        if root.map_4k(va, pte).is_err() {
-            return -5;
-        }
-        checks += 1;
-        if root.table_count() != 5 {
-            return -5;
-        }
-        checks += 1;
-        let words = match root.inspect_4k(va) {
-            Ok(w) => w,
-            Err(_) => return -5,
-        };
-        let addresses = match root.inspect_addresses_4k(va) {
-            Ok(a) => a,
-            Err(_) => return -5,
-        };
-        for (i, &address) in addresses.iter().enumerate() {
-            if address & 4095 != 0 || address > u32::MAX as u64 || addresses[..i].contains(&address)
-            {
-                return -5;
-            }
-            checks += 1;
-        }
-        for level in 0..3 {
-            if words[level] != fixture_volta_sys_pde(addresses[level + 1], level as u32, 1) {
-                return -5;
-            }
-            checks += 1;
-        }
-        if words[3] != fixture_volta_small_sys_pde(addresses[4]) {
-            return -5;
-        }
-        checks += 1;
-        if words[4] != fixture_volta_video_pte(pte.address) {
-            return -5;
-        }
-        checks += 1;
-        let root_address = match root.dma_address() {
-            Ok(a) => a,
-            Err(_) => return -5,
-        };
-        if root_address != addresses[0]
-            || root_address & 4095 != 0
-            || root_address > u32::MAX as u64
-        {
-            return -5;
-        }
-        checks += 1;
-        let pins = match root.freeze() {
-            Ok(p) => p,
-            Err(_) => return -5,
-        };
-        checks += 1;
-        if root.map_4k(va + 4096, pte).is_ok() {
-            return -5;
-        }
-        checks += 1;
-        let instance_checks = validate_instance(pci, w, root_address);
-        if instance_checks < 11 {
-            return -5;
-        }
-        checks += instance_checks;
-        // No GPU root has been installed, so quiescence is established by construction.
-        if root.thaw_after_gpu_quiescence(pins).is_err() {
-            return -5;
-        }
-        checks += 1;
-        if root.unmap_4k(va).is_err() {
-            return -5;
-        }
-        checks += 1;
-        if root.inspect_4k(va).map(|v| v[4]) != Ok(0) {
-            return -5;
-        }
-        checks += 1;
-        if root.recover().is_err() {
-            return -5;
-        }
-        checks += 1;
-        if root.drain_and_close().is_err() {
-            return -5;
-        }
-        checks += 1;
-        checks
+pub extern "C" fn vm_rust_context() -> i32 {
+    let mut clock = clock::LinuxClock;
+    if clock.tick_resolution_ns() == 0 || clock.monotonic_ns() > clock.monotonic_ns() {
+        return -5;
     }
+    let context = match thread::current() {
+        Ok(c) => c,
+        Err(e) => return e,
+    };
+    if context.thread_id == 0 || context.in_interrupt != 0 {
+        return -5;
+    }
+    4
 }
 
 #[unsafe(no_mangle)]

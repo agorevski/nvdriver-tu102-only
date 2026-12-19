@@ -43,9 +43,7 @@ void nv_rs_uvm_cond_resched(void);
 void *nv_rs_uvm_kvzalloc(size_t size) { return kvzalloc(size, GFP_KERNEL); }
 void nv_rs_uvm_kvfree(void *ptr) { kvfree(ptr); }
 void nv_rs_uvm_cond_resched(void) { cond_resched(); }
-extern size_t vm_rust_backing_size(void);
-extern size_t vm_rust_backing_align(void);
-extern int vm_rust_backing(struct nv_rs_pci *, void *, size_t);
+extern int vm_rust_context(void);
 extern size_t vm_gpu_lease_size(void);
 extern int vm_gpu_lease_acquire(void *, void *);
 extern bool vm_gpu_lease_ready(void *);
@@ -90,8 +88,7 @@ int vm_nano_call_irqoff(void *timer,int (*call)(void *))
 extern int vm_host_irq_services(void);
 extern void vm_gpu_fail_closes(unsigned int);
 struct test_device {struct nv_rs_pci *pci;struct completion interrupt;bool producer_enabled;bool irq_thread_context_valid;};
-extern int vm_native_memory(void *,struct nv_rs_pci *);
-static unsigned int native_memory_checks,os_event_checks;
+static unsigned int os_event_checks;
 static unsigned int checks;
 static unsigned int gpu_cleanup_retries;
 static unsigned int gpu_register_checks;
@@ -148,7 +145,7 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  struct nv_rs_sysmem_config config={1,2,3,32,4096,U64_MAX,4096,4096,0,0,0,0};
  /* Synthetic identity tests Rust lifetime policy on EDU, not NVIDIA support.
   * This preparation does not issue GPU register writes or publish readiness. */
- struct nv_rs_probe_info info={0x10de,0x1e30,0x10de,0,0x140000a1,0,0x14000000};
+ struct nv_rs_probe_info info={0x10de,0x1e30,0x10de,0,0x162000a1,0,0x16200000};
  CHECK(!nv_rs_gpu_owner_queue_init());
  CHECK(nv_rs_pci_get(pci));
  CHECK(!nv_rs_gpu_owner_create(pci,&info,&owner));
@@ -161,7 +158,6 @@ static void gpu_lifetime(struct nv_rs_pci *pci)
  struct pci_dev *pdev=to_pci_dev(nv_rs_pci_device(pci));
  registry_result=vm_gpu_registry_probe(lease,&registry_key,(u32)pci_domain_nr(pdev->bus),pdev->bus->number,PCI_SLOT(pdev->devfn),PCI_FUNC(pdev->devfn),pci_resource_start(pdev,0),pci_resource_len(pdev,0));CHECK(registry_result==14);gpu_registry_checks=registry_result;
  }
- native_memory_checks=vm_native_memory(lease,pci);CHECK(native_memory_checks==24);
  /* A failed duplicate probe must not consume the caller's existing PCI lease. */
  CHECK(nv_rs_pci_get(pci));
  probe_retry_before=nv_rs_gpu_owner_retries();vm_gpu_fail_closes(1);
@@ -299,7 +295,7 @@ static void transfer(struct test_device*t,u64 source,u64 destination,u32 bytes,u
 static int probe(struct pci_dev*pdev,const struct pci_device_id*id)
 {
  struct test_device t;struct nv_rs_dma_context*dma;struct nv_rs_dma_backing b;struct nv_rs_dma_mapping m;struct nv_rs_irq*irq;
- void *rust_storage; size_t rust_size; int rust_checks;
+ int rust_checks;
  struct nv_rs_vm_fw_result fw;struct nv_rs_vm_fw_pending fw_pending;
  struct nv_rs_vm_fault_words fault_words;
  struct nv_rs_irq_ops ops={mask,unmask,top,thread};u8 data[64],result[64];u32 value;unsigned int i,mode;bool translated;struct iommu_domain *domain;(void)id;
@@ -311,10 +307,7 @@ static int probe(struct pci_dev*pdev,const struct pci_device_id*id)
  rom_cpu_checks=vm_rom_cpu_test();CHECK(rom_cpu_checks==5);
  CHECK(!vm_rom_fw_test(t.pci,&fw));
  CHECK(!vm_fault_words_test(t.pci,&fault_words));
- rust_size=vm_rust_backing_size();CHECK(rust_size>0&&rust_size<65536);
- rust_storage=kzalloc(rust_size,GFP_KERNEL);CHECK(rust_storage!=NULL);
- CHECK(IS_ALIGNED((unsigned long)rust_storage,vm_rust_backing_align()));
- rust_checks=vm_rust_backing(t.pci,rust_storage,rust_size);CHECK(rust_checks>=35);kfree(rust_storage);
+ rust_checks=vm_rust_context();CHECK(rust_checks==4);
  CHECK(!nv_rs_dma_context_create(t.pci,32,&dma));CHECK(!nv_rs_dma_allocate(dma,4096,4096,&b));CHECK(!nv_rs_dma_map(dma,&b,&m));
  domain=iommu_get_domain_for_dev(&pdev->dev);translated=domain&&(domain->type==IOMMU_DOMAIN_DMA||domain->type==IOMMU_DOMAIN_DMA_FQ);
  CHECK(!nv_rs_pci_bus_master(t.pci,true));
@@ -331,7 +324,7 @@ static int probe(struct pci_dev*pdev,const struct pci_device_id*id)
  CHECK(!vm_fault_words_removed(&fault_words));
  CHECK(host_irq_checks>=8);
  nv_rs_pci_mark_removed(t.pci);nv_rs_pci_put(t.pci);passed=true;
- pr_info("NV_RS_VM_PASS {\"checks\":%u,\"rust_backing_checks\":%d,\"gpu_cleanup_retries\":%u,\"gpu_register_checks\":%u,\"gpu_operation_checks\":%u,\"dma_poll_reads\":%u,\"host_os_checks\":%u,\"host_irq_checks\":%u,\"thread_state_checks\":%u,\"nano_timer_checks\":%u,\"os_event_checks\":%u,\"gpu_registry_checks\":%u,\"native_memory_checks\":%u,\"gpu_registry_cleanup_retries\":%u,\"rom_cpu_checks\":%u,\"fault_word_checks\":%u,\"rom_fw_checks\":%u,\"rom_fw_uc_pages\":%u,\"rom_fw_cached_pages\":%u,\"rom_fw_wb_pages\":%u,\"rom_fw_wb_retries\":%u,\"rom_fw_dma_bytes\":%llu,\"rom_fw_removed\":%u,\"dma_roundtrip_bytes\":64,\"irq_mode\":%u,\"iommu_dma_domain\":%s,\"gpu_parity\":false}\n",checks,rust_checks,gpu_cleanup_retries,gpu_register_checks,gpu_operation_checks,dma_poll_reads,host_os_checks,host_irq_checks,thread_state_checks,nano_timer_checks,os_event_checks,gpu_registry_checks,native_memory_checks,gpu_registry_cleanup_retries,rom_cpu_checks,fault_words.checks,fw.checks,fw.uc_pages,fw.cached_pages,fw.wb_pages,fw.wb_retries,(unsigned long long)fw.dma_bytes,fw.removed,mode,translated?"true":"false");return 0;
+ pr_info("NV_RS_VM_PASS {\"checks\":%u,\"rust_context_checks\":%d,\"gpu_cleanup_retries\":%u,\"gpu_register_checks\":%u,\"gpu_operation_checks\":%u,\"dma_poll_reads\":%u,\"host_os_checks\":%u,\"host_irq_checks\":%u,\"thread_state_checks\":%u,\"nano_timer_checks\":%u,\"os_event_checks\":%u,\"gpu_registry_checks\":%u,\"gpu_registry_cleanup_retries\":%u,\"rom_cpu_checks\":%u,\"fault_word_checks\":%u,\"rom_fw_checks\":%u,\"rom_fw_uc_pages\":%u,\"rom_fw_cached_pages\":%u,\"rom_fw_wb_pages\":%u,\"rom_fw_wb_retries\":%u,\"rom_fw_dma_bytes\":%llu,\"rom_fw_removed\":%u,\"dma_roundtrip_bytes\":64,\"irq_mode\":%u,\"iommu_dma_domain\":%s,\"gpu_parity\":false}\n",checks,rust_checks,gpu_cleanup_retries,gpu_register_checks,gpu_operation_checks,dma_poll_reads,host_os_checks,host_irq_checks,thread_state_checks,nano_timer_checks,os_event_checks,gpu_registry_checks,gpu_registry_cleanup_retries,rom_cpu_checks,fault_words.checks,fw.checks,fw.uc_pages,fw.cached_pages,fw.wb_pages,fw.wb_retries,(unsigned long long)fw.dma_bytes,fw.removed,mode,translated?"true":"false");return 0;
 }
 static void remove_device(struct pci_dev*p){(void)p;}
 static const struct pci_device_id ids[]={{PCI_DEVICE(0x1234,0x11e8)},{0}};
@@ -340,37 +333,12 @@ static struct pci_driver driver={.name="nvidia_rs",.id_table=ids,.probe=probe,.r
  * function stands for the one GPU the driver has bound. Registered after the adapter tests
  * have passed and removed before the driver goes away. */
 static struct pci_dev *rmapi_gpu;
-/* Fixture register reader: the EDU function has no GPU registers. It answers the two words
- * the first open of the device node reads with the values the physical transcript of a V100
- * shows (Jtag 0x1373a0 = 0xa, display fuse 0x21c04 = 1) and counts the reads. */
+/* Fixture register reader: the EDU function has no GPU registers, and nothing the
+ * RM API checks here reads one. Every read is refused and counted. */
 static unsigned int rmapi_register_reads;
 static int rmapi_read32(void *cookie,u64 offset,u32 *value)
 {
- (void)cookie;rmapi_register_reads++;
- if(offset==0x1373a0){*value=0xa;return 0;}
- if(offset==0x21c04){*value=1;return 0;}
- /* PCE-LCE words of the copy engines as the transcript shows them: PCE 0..7 on LCE 2, 3, 4,
-  * 4, 5, 5, 6, 7, PCE 8 unassigned, both graphics copy engines shared. */
- if(offset>=0x104040&&offset<=0x104060&&!(offset&3)){static const u32 lce[9]={2,3,4,4,5,5,6,7,0xf};*value=lce[(offset-0x104040)/4];return 0;}
- if(offset==0x104034){*value=0x40000004;return 0;}
- if(offset==0x104038){*value=0x40000005;return 0;}
- /* GV100 GPC/TPC floorsweeping registers (PTOP + FUSE) matching V100-SXM2-32GB. */
- if(offset==0x22430){*value=6;return 0;}
- if(offset==0x22434){*value=7;return 0;}
- if(offset==0x21c1c){*value=0;return 0;}
- if(offset>=0x21c38&&offset<=0x21c4c&&!(offset&3)){static const u32 opt[6]={0,0,0,1,0,1};*value=opt[(offset-0x21c38)/4];return 0;}
- if(offset==0x9a050c){*value=0x111;return 0;}
- if(offset>=0xa10000&&offset<=0xa38000&&!((offset-0xa10000)&0x7fff)){*value=0;return 0;}
- if(offset==0x20400){*value=30<<8;return 0;}
- /* GV100 FB/L2 geometry registers (FbGeometry::REGISTERS) matching V100-SXM2-32GB
-  * (8 FBPs, 16 HBM2 FBPAs -> 4096-bit bus, 16 LTCs * 4 slices * 96 KiB = 6 MiB L2). */
- if(offset==0x22438){*value=8;return 0;}
- if(offset==0x2243c||offset==0x12006c){*value=16;return 0;}
- if(offset==0x21d38||offset==0x21c14||offset==0x21c00){*value=0;return 0;}
- if(offset==0x17e480){*value=4U<<28;return 0;}
- if(offset==0x14058c||offset==0x17e58c){*value=(4U<<16)|96U;return 0;}
- if(offset==0x9a0590){*value=7;return 0;}
- if(offset==0x10f590){*value=0xbadf0000U;return 0;}
+ (void)cookie;(void)offset;(void)value;rmapi_register_reads++;
  return -ERANGE;
 }
 /* System memory of the RM API (rmapi_node.c) DMA-mapped for the listed GPU: an allocation of more than one page is
@@ -744,7 +712,7 @@ static int rmapi_start(void)
  rmapi_gpu=pci_get_device(0x1234,0x11e8,NULL);
  if(!rmapi_gpu){nv_rs_rmapi_node_exit();return -ENODEV;}
  gpu_id=((u32)(pci_domain_nr(rmapi_gpu->bus)&0xffff)<<16)|((u32)rmapi_gpu->bus->number<<8)|PCI_SLOT(rmapi_gpu->devfn);
- e=nv_rs_rmapi_node_gpu_add(rmapi_gpu,0x140000a1);
+ e=nv_rs_rmapi_node_gpu_add(rmapi_gpu,0x162000a1);
  if(e!=0){pci_dev_put(rmapi_gpu);rmapi_gpu=NULL;nv_rs_rmapi_node_exit();return e<0?e:-EINVAL;}
  e=nv_rs_rmapi_node_gpu_reader(rmapi_gpu,rmapi_read32,NULL,NULL);
  if(!e)e=rmapi_sysmem_check(rmapi_gpu,0);

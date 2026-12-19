@@ -147,7 +147,7 @@ def run_guest(R, O, options, build_busy=False):
         "timeout": timeout,
         "guest_results": results,
         "command": args,
-        "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and Rust-backed unpublished GV100-format page tables and coherent instance blocks in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
+        "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and the Rust GPU lifetime, OS-service and RM API node paths under a synthetic TU102 identity in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
         "inputs": input_hashes,
         "specification": "https://www.qemu.org/docs/master/specs/edu.html",
     }

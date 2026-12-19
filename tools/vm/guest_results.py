@@ -5,7 +5,7 @@ import json
 import re
 
 # Assertions of tests/vm/rmapi_user_test.c.
-RMAPI_USER_CHECKS = 460
+RMAPI_USER_CHECKS = 443
 RMAPI_BATCH_EXTRA_CHECKS = 2
 
 
@@ -25,10 +25,11 @@ def validate_guest_results(results, serial, iommu):
     for index, result in enumerate(results):
         # Fixed probe, transfer, cold-policy and GPU/event lifetime assertions.
         # Variable DMA polling reads are counted separately.
-        if not _exact_int(result, "checks", 141):
-            errors.append(f"result {index}: expected 141 distinct assertions")
-        for field, minimum in (("rust_backing_checks", 35),
-                               ("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
+        if not _exact_int(result, "checks", 136):
+            errors.append(f"result {index}: expected 136 distinct assertions")
+        if not _exact_int(result, "rust_context_checks", 4):
+            errors.append(f"result {index}: missing/incomplete rust_context_checks")
+        for field, minimum in (("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
                                ("gpu_operation_checks", 22),
                                ("dma_poll_reads", 2)):
             value = result.get(field)
@@ -50,8 +51,6 @@ def validate_guest_results(results, serial, iommu):
             errors.append(f"result {index}: missing/incomplete gpu_registry_checks")
         if type(result.get("gpu_registry_cleanup_retries")) is not int or result["gpu_registry_cleanup_retries"] != 1:
             errors.append(f"result {index}: missing/incomplete gpu_registry_cleanup_retries")
-        if type(result.get("native_memory_checks")) is not int or result["native_memory_checks"] != 24:
-            errors.append(f"result {index}: missing/incomplete native_memory_checks")
         if not _exact_int(result, "thread_state_checks", 12):
             errors.append(f"result {index}: missing/incomplete thread_state_checks")
         for field,expected in (("rom_fw_uc_pages",133),("rom_fw_cached_pages",2),

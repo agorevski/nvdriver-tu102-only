@@ -16,14 +16,8 @@ class GuestModuleBuildTests(unittest.TestCase):
         script = checkout / "tools/vm/build_guest_test.sh"
         script.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "tools/vm/build_guest_test.sh", script)
-        for name in ("abi", "kernel-open"):
-            (checkout / name).symlink_to(ROOT / name, target_is_directory=True)
+        (checkout / "kernel-open").symlink_to(ROOT / "kernel-open", target_is_directory=True)
         if with_src:
-            (checkout / "tests/dma-mock").mkdir(parents=True)
-            shutil.copyfile(
-                ROOT / "tests/dma-mock/page_table_oracle.c",
-                checkout / "tests/dma-mock/page_table_oracle.c",
-            )
             (checkout / "tests/vm").mkdir(parents=True)
             for item in (ROOT / "tests/vm").iterdir():
                 if item.is_file():
