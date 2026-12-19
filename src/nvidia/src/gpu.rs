@@ -155,7 +155,6 @@ pub mod vbios_devinit;
 pub mod vbios_voltage_map;
 pub mod vbios_voltage_map_eval;
 pub mod vrr_gsync;
-pub mod wpr_shadow;
 
 /// Exact original _nv006055 runtime-to-HAL selector. Callers must select the
 /// actual virtualization/firmware policy; PF monolithic is not a global default.
