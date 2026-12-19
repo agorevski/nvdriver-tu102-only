@@ -9,11 +9,6 @@ use crate::{
 };
 use nv_rs_abi::NvStatus;
 use nv_rs_core::gpu::thread_timeout::Node;
-// used only by the codegen audit's PMU wrappers (see `PmuWaitError`)
-#[cfg(feature = "codegen_audit")]
-use crate::pci::{PmuStartup, PmuStartupOwner};
-#[cfg(feature = "codegen_audit")]
-use nv_rs_core::gpu::{bringup::ExecutedStatus, pmu_sequence, pmu_wait, timeout};
 
 unsafe extern "C" {
     fn nv_rs_hardware_inventory() -> bool;
@@ -294,99 +289,6 @@ pub unsafe extern "C" fn nv_rs_gpu_first_open(key: *const gpu_registry::Key) -> 
             })?
         })();
         result.map_or_else(|error| error, |()| 0)
-    }
-}
-
-/// The PMU readiness wrappers below are the native-codegen audit's targets (`codegen_audit.rs`,
-/// `tools/check_native_codegen.py`): the module itself does not call them.
-#[cfg(feature = "codegen_audit")]
-#[derive(Debug)]
-#[allow(
-    dead_code,
-    reason = "the payloads are the cause, kept for `Debug`; the audit only compiles the wrappers"
-)]
-pub(crate) enum PmuWaitError {
-    Device(device_software::Error),
-    TimeoutAssociation(timeout_runtime::Error),
-    Service(NvStatus),
-}
-
-/// Drive PMU readiness with the actual timeout record for this locked GPU.
-/// # Safety
-/// The caller owns the startup phase, same-GPU PMU lifecycle, IRQ dispatcher
-/// and any firmware storage. Providers must not reacquire the operation lock.
-#[cfg(feature = "codegen_audit")]
-pub(crate) unsafe fn wait_pmu_ready(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-    services: &mut dyn pmu_wait::Services,
-    io: &mut dyn timeout::Io,
-    mode: pmu_wait::Mode,
-) -> Result<ExecutedStatus, PmuWaitError> {
-    unsafe {
-        let data = pmu_timeout_data(lease, guard)?;
-        pmu_wait::wait(services, io, &data, mode).map_err(PmuWaitError::Service)
-    }
-}
-
-#[cfg(feature = "codegen_audit")]
-unsafe fn pmu_timeout_data(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-) -> Result<timeout::Data, PmuWaitError> {
-    unsafe {
-        device_software::with(lease, guard, |mut view| {
-            view.with_timeout_data(|data| timeout::Data {
-                default_us: data.default_us,
-                default_flags: data.default_flags,
-                gpu: data.gpu,
-            })
-        })
-        .map_err(PmuWaitError::Device)?
-        .map_err(PmuWaitError::TimeoutAssociation)
-    }
-}
-
-/// # Safety
-/// The supplied startup owns the serialized services for this GPU for the
-/// duration of the wait. Its callbacks must not reacquire the GPU operation lock.
-#[cfg(feature = "codegen_audit")]
-pub(crate) unsafe fn wait_pmu_startup<O: PmuStartupOwner + ?Sized>(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-    startup: &mut PmuStartup<'_, '_, '_, O>,
-    io: &mut dyn timeout::Io,
-    mode: pmu_wait::Mode,
-) -> Result<ExecutedStatus, PmuWaitError> {
-    unsafe {
-        if !lease.matches_pci(startup.pci_token()) {
-            return Err(PmuWaitError::Service(NvStatus(0x40)));
-        }
-        wait_pmu_ready(lease, guard, startup, io, mode)
-    }
-}
-
-/// # Safety
-/// Same GPU and serialization contract as the startup wait. The completion
-/// receiver must remain valid if the command remains in flight after an error.
-#[cfg(feature = "codegen_audit")]
-pub(crate) unsafe fn submit_pmu_sync<O: PmuStartupOwner + ?Sized>(
-    lease: &GpuLease,
-    guard: &mut LockedGpuRegisters,
-    startup: &mut PmuStartup<'_, '_, '_, O>,
-    io: &mut dyn timeout::Io,
-    request: pmu_sequence::Request<'_>,
-    timeout_us: u32,
-    flags: u32,
-) -> Result<Result<pmu_sequence::Submitted, pmu_sequence::Error>, PmuWaitError> {
-    unsafe {
-        if !lease.matches_pci(startup.pci_token()) {
-            return Err(PmuWaitError::Service(NvStatus(0x40)));
-        }
-        let data = pmu_timeout_data(lease, guard)?;
-        let mut deadline =
-            timeout::Token::start(io, &data, timeout_us, flags).map_err(PmuWaitError::Service)?;
-        Ok(startup.submit_sync(io, &data, &mut deadline, request))
     }
 }
 

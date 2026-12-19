@@ -186,7 +186,6 @@ struct nv_rs_pci {
     raw_spinlock_t fifo_irq;
     raw_spinlock_t fifo_context_irq;
     raw_spinlock_t pmu_mutex_irq;
-    raw_spinlock_t pmu_dmem_irq;
     struct kref refs;
     bool removed;
     bool suspend_dma_revoked;
@@ -1016,7 +1015,6 @@ int nv_rs_pci_open(struct pci_dev *pdev, struct nv_rs_pci **out)
     raw_spin_lock_init(&p->fifo_irq);
     raw_spin_lock_init(&p->fifo_context_irq);
     raw_spin_lock_init(&p->pmu_mutex_irq);
-    raw_spin_lock_init(&p->pmu_dmem_irq);
     kref_init(&p->refs);
     *out = p;
     return 0;
@@ -2050,18 +2048,4 @@ unsigned long nv_rs_pci_pmu_mutex_lock(struct nv_rs_pci *p)
 void nv_rs_pci_pmu_mutex_unlock(struct nv_rs_pci *p, unsigned long flags)
 {
     raw_spin_unlock_irqrestore(&p->pmu_mutex_irq, flags);
-}
-
-
-unsigned long nv_rs_pci_pmu_dmem_lock(struct nv_rs_pci *p)
-{
-    unsigned long flags;
-
-    raw_spin_lock_irqsave(&p->pmu_dmem_irq, flags);
-    return flags;
-}
-
-void nv_rs_pci_pmu_dmem_unlock(struct nv_rs_pci *p, unsigned long flags)
-{
-    raw_spin_unlock_irqrestore(&p->pmu_dmem_irq, flags);
 }

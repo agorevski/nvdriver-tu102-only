@@ -257,18 +257,11 @@ static int pcie_capability_read_word(struct pci_dev *p, int where, u16 *value)
     *value = p->device_status;
     return p->device_status_read_error;
 }
-#ifdef NV_RS_PCI_MOCK_FALCON
-static u32 nv_rs_fixture_mmio_read(const u32 *address);
-#endif
 static u32 readl(const void *address)
 {
     mmio_reads++;
     assert(address >= (void *)mmio && (const char *)address < (const char *)mmio + sizeof mmio);
-#ifdef NV_RS_PCI_MOCK_FALCON
-    return nv_rs_fixture_mmio_read(address);
-#else
     return *(const u32 *)address;
-#endif
 }
 static void writel(u32 value,void*address){mmio_writes++;assert(address>=(void*)mmio&&(char*)address<(char*)mmio+sizeof mmio);*(u32*)address=value;}
 static inline void writel_relaxed(u32 value, void *address) { writel(value, address); }
