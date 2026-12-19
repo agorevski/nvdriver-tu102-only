@@ -18,8 +18,9 @@ Verified on two Quadro RTX 8000s passed through to one QEMU/KVM guest (VFIO), NV
 | Native `sm_75` kernel, vector add, byte-checked H2D/D2H/D2D | Passed on both cards |
 | llama.cpp, Qwen4-35B-A3B UD-Q4_K_M split across both cards | Ran; 64 generated token IDs matched stock NVIDIA 580.196.07 on one prompt |
 | Module unload, host devices left on VFIO | Clean |
+| NVLink 2.2 (opt-in `tu102_nvlink=1`), host with four cards / two bridged pairs | Both pairs trained to NV2 (2 links each); CUDA peer copies 47.05 GB/s one-way, 93.4 GB/s bidirectional, matching stock 580.196.07 in the same VFIO guest. llama.cpp two-GPU tensor split runs over NVLink ([results](docs/LLAMA_TURING_2GPU_RESULTS.md)) |
 
-**Not verified:** bare-metal (non-VFIO) use, `nvidia-smi`, display output, graphics, peer access and NVLink, more than two cards. The throughput numbers in the field report come from one invocation per driver and do not establish a speedup.
+**Not verified:** display output, graphics, `nvidia-smi` beyond topology and NVLink status, NVLink on any host but `algore-8000`. The throughput numbers in the field report come from one invocation per driver and do not establish a speedup.
 
 ---
 

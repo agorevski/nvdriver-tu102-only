@@ -18,6 +18,15 @@ This is the running engineering log for the Quadro RTX 8000 (TU102, PCI `10de:1e
 - Code: `nvlink_gsp.rs` `update_ce_mappings` / `encode_pce_lce_mappings` / `TU102_CE_AUTO_CONFIG`, called from `update_current_config` (topology pass and peer setup); `setup_peer` now ignores the current-config status, as stock does. Tests: 3 fake-GSP tests in `nvlink_gsp_tests.rs`.
 - Not modelled: the GPU-manager cached topology (only matters when no table entry matches) and the stubbed-mask class-DB update on the CPU side. Kernel wiring needed: drop cached `0x20802a02` (stock) and the cached CE caps replies when `0x20802a0d` is issued; not run on hardware.
 
+## NVLink port from agorevski/nvdriver, verified on this tree (2026-12-19 UTC)
+
+- Ported the fork's commits ahead of nvdriver/nvdriver: cec13b1a (NVLink bring-up, BAR1 above-heap fix), 2b06aff8 (PCE-LCE mapping, 0x12b layout), 7f21d8cb (install `TU102_NVLINK`), afc9712f (bench presets), f92349ca (results). 605b6267, 67f264bf and 431d0ea1 were already in the initial check-in.
+- TU102-only adaptation: P2P queries are GSP-only (`p2p_peer_ids`, `nvlink_link_count` read the published facts; no `LIVE_ENGINES`/mailbox). The UVM peer paths the strip had made PCIe-only (peer VRAM PTEs, P2P object create, P2P caps, integrated UVM peer mapping) are restored for a trained pair.
+- Gates: `cargo test -p nv-rs-core` pass; `make modules` gate pass; `validate_all.sh --offline` 59 PASS, 0 FAIL (live step skipped: a module was loaded).
+- **VFIO guest `[hardware]`** (pair 67/68, `tu102_nvlink=1 driver_version=580.196.07`, srcversion `773C76E0951C0D2EF53B187`): pair pass status 0, NV2, `peer_bench --quick` 47.05 / 93.4 GB/s, clean unload, host taint unchanged.
+- **Host `[hardware]`**: replaced the installed `nvidia_rs` (`E8B1FC0C…`) by `insmod` of this tree's modules (all four GPUs, `/lib/modules` untouched, so a reboot restores the installed build). Both pairs (19/1a and 67/68) trained NV2. `/dev/nvidia-uvm` was a stale bind mount after the reload (CUDA `cudaErrorUnknown`); `systemctl restart nvdriver-devnodes.service` fixed it. `peer_bench` 47.05 / 93.4 GB/s; llama Qwen4 one-round bench (`docs/llama_turing_2gpu_runs/20261219T183318Z-1a7cac59`) within 1% of afc9712f for decode/e2e, all runs valid and deterministic.
+- **Host state at end:** this tree's module stack loaded on all four GPUs (`tu102_nvlink=1`), taint 12288, no D-state threads.
+
 ## TU102 NVLink on hardware, pair 0000:67:00.0 + 0000:68:00.0 (2026-12-19 UTC): trained, stock-speed P2P
 
 - Pre-flight (AGENTS.md §2): taint 12288 unchanged, no D-state nvidia threads, no process holding `/dev/nvidia*`.
