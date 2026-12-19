@@ -6646,8 +6646,6 @@ fn wave8_wpr_info_three_tier_vram_pascal_uvm_and_ptop_discovery() {
 
 #[test]
 fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
-    use crate::gpu::gsp_boot::GspFirmwareChipFamily;
-    use crate::gpu::gsp_ucode::{booter_firmware_names, bootloader_firmware_name};
     use crate::rmapi::server::{control_info, control_size_matches, r620_resized_control};
 
     // All 3 previously missing controls are now handled cleanly (0x101 via converter, 0x3d0f & 0x20801802 in control_info).
@@ -6686,27 +6684,6 @@ fn wave9_r620_resized_controls_and_multigen_gsp_ucode_names() {
     assert!(!control_size_matches(0x2080_852e, 596));
     assert!(!control_size_matches(0x2080_a618, 8_632));
     assert!(!control_size_matches(0x2080_1362, 48));
-
-    // Multi-gen GSP-RM bootloader & booter firmware names cover Turing through Blackwell.
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Ad10x).contains("ad102"));
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Gh100).contains("gh100"));
-    assert!(bootloader_firmware_name(GspFirmwareChipFamily::Gb20x).contains("gb202"));
-    assert_eq!(
-        booter_firmware_names(GspFirmwareChipFamily::Tu10x),
-        Some((
-            "nvidia/tu102/gsp/booter_load-580.bin",
-            "nvidia/tu102/gsp/booter_unload-580.bin",
-        ))
-    );
-    assert_eq!(
-        booter_firmware_names(GspFirmwareChipFamily::Tu11x),
-        Some((
-            "nvidia/tu116/gsp/booter_load-580.bin",
-            "nvidia/tu116/gsp/booter_unload-580.bin",
-        ))
-    );
-    assert!(booter_firmware_names(GspFirmwareChipFamily::Ad10x).is_some());
-    assert!(booter_firmware_names(GspFirmwareChipFamily::Gh100).is_none());
 
     // SEC2 HS Booter Load sequence (#74 Turing TU10x/TU11x + Ampere/Ada):
     use crate::gpu::gsp_boot::{

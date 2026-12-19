@@ -11,7 +11,6 @@ use super::channel_stop;
 use super::gpu_ops::Unavailable;
 use super::gpu_slots::GpuSlots;
 use super::ioctl::{self, put32, put64, MappingAttributes};
-use super::mmu_v3::{va_indices_4k, NUM_VA_BITS};
 use super::status;
 use super::va_space::*;
 use nv_rs_abi::NvStatus;
@@ -4665,10 +4664,10 @@ fn gv11b_dma_bits_and_volta_properties() {
 }
 
 /// GB202 (`NV2080_CTRL_MC_ARCH_INFO` architecture `0x1b0`, implementation 2)
-/// reports `mmu_v3::NUM_VA_BITS` and the Blackwell channel limit
-/// `1 << NUM_VA_BITS`. Ampere stays on the Volta window.
+/// reports the 57-bit MMU v3 VA and the Blackwell channel limit `1 << 57`. Ampere stays on the Volta window.
 #[test]
 fn blackwell2_uvm_va_matches_the_57_bit_mmu() {
+    const NUM_VA_BITS: u32 = 57;
     let gb202 = GpuProperties::for_arch_impl(0, UUID_A, 0x1b0, 2);
     assert_eq!(u32::from(gb202.va_bits), NUM_VA_BITS);
     assert_eq!(gb202.max_channel_va, 1u64 << NUM_VA_BITS);
@@ -4893,15 +4892,23 @@ fn blackwell2_replacement_keeps_the_map_when_offset_is_unaligned() {
     );
 }
 
-/// `mmu_v3::va_indices_4k` keeps bit 56 alone, so a channel window at `1 << 56`
-/// selects the same PTE as the upper canonical half. Registration must refuse
-/// that hole before a range or a PTE exists. A lower-half window still maps.
+/// The MMU v3 walk keeps bit 56 alone, so a channel window at `1 << 56` selects the same PTE as the upper canonical
+/// half. Registration must refuse that hole before a range or a PTE exists. A lower-half window still maps.
 /// `max_channel_va` stays `1 << 57`.
 #[test]
 fn blackwell2_channel_refuses_the_noncanonical_hole() {
     let hole = 1u64 << 56;
     let upper = 0xff00_0000_0000_0000u64;
-    assert_eq!(va_indices_4k(hole), va_indices_4k(upper));
+    // the v3 walk's indices: bit 56, then 9 bits each from bit 47 down
+    let v3_indices = |va: u64| {
+        (
+            va >> 56 & 1,
+            va >> 47 & 0x1ff,
+            va >> 38 & 0x1ff,
+            va >> 29 & 0x1ff,
+        )
+    };
+    assert_eq!(v3_indices(hole), v3_indices(upper));
     let (mut file, mut mock) = (
         TestFile::open(),
         Mock {

@@ -158,7 +158,6 @@ struct nv_rs_rmapi_cpu_info {
 extern int nv_rs_rmapi_set_cpu_info(void *node, const struct nv_rs_rmapi_cpu_info *info);
 extern int nv_rs_rmapi_set_host_bridge(void *node, u16 vendor, u16 device);
 extern int nv_rs_rmapi_set_force_p2p(void *node, u32 force_p2p_mask);
-extern bool nv_rs_rmapi_set_gsp_abi(u32 gsp_abi_ver);
 extern void nv_rs_rmapi_set_strict_version_check(bool strict);
 extern size_t nv_rs_rmapi_get_driver_version(char *version, size_t len);
 extern void nv_rs_rmapi_set_driver_version(const char *version, size_t len);
@@ -1191,22 +1190,12 @@ MODULE_PARM_DESC(force_p2p,
                  "PCIe P2P override bitmask (default 0x11 = Read+Write; 0x211 = Read+Write+Atomics)");
 module_param_named(NVreg_ForceP2P, force_p2p, uint, 0444);
 
-/*
- * GSP-RM wire protocol ABI version for Turing-Blackwell-Rubin GPUs:
- *   620 (default) = 620.70.06 MCTP+NVDM+GMCAPI framing & firmware paths
- *   580           = 580.178.04 legacy 0x30 XOR-checksum framing & firmware paths
- */
-static unsigned int gsp_abi = 620;
-module_param(gsp_abi, uint, 0444);
-MODULE_PARM_DESC(gsp_abi,
-                 "GSP-RM wire protocol ABI for Turing-Blackwell-Rubin (620=620.70.06/620.73.04 MCTP+NVDM default, 580=580.178.04); independent of driver_version");
-
 #ifdef NV_RS_PCI_TEST_EDU
 static char *driver_version = "580.178.04";
 static bool strict_version_check = true;
 module_param(driver_version, charp, 0444);
 MODULE_PARM_DESC(driver_version,
-                 "Reported NVIDIA userspace driver version string (NV_RS_PCI_TEST_EDU default \"580.178.04\"; set \"auto\" to derive from gsp_abi and adopt valid client versions when strict_version_check=0)");
+                 "Reported NVIDIA userspace driver version string (NV_RS_PCI_TEST_EDU default \"580.178.04\"; set \"auto\" to report 580.178.04 (or 580.196.07 when only its GSP-RM firmware is installed) and adopt valid client versions when strict_version_check=0)");
 module_param(strict_version_check, bool, 0444);
 MODULE_PARM_DESC(strict_version_check,
                  "Enforce strict stock NV_ESC_CHECK_VERSION_STR matching against driver_version (NV_RS_PCI_TEST_EDU default 1=strict stock, 0=permissive auto-negotiation)");
@@ -1215,7 +1204,7 @@ static char *driver_version = "auto";
 static bool strict_version_check;
 module_param(driver_version, charp, 0444);
 MODULE_PARM_DESC(driver_version,
-                 "Reported NVIDIA userspace driver version string (default \"auto\": derives 620.73.04/580.178.04 from gsp_abi, and adopts valid client versions when strict_version_check=0; or set an explicit string)");
+                 "Reported NVIDIA userspace driver version string (default \"auto\": 580.178.04, or 580.196.07 when only its GSP-RM firmware is installed, and adopts valid client versions when strict_version_check=0; or set an explicit string such as 580.196.07)");
 module_param(strict_version_check, bool, 0444);
 MODULE_PARM_DESC(strict_version_check,
                  "Enforce strict stock NV_ESC_CHECK_VERSION_STR matching against driver_version (0=permissive auto-negotiation default, 1=strict stock)");
@@ -1386,8 +1375,7 @@ static int nv_rs_proc_version_show(struct seq_file *m, void *v)
         mutex_unlock(&nv_rs_rmapi_lock);
     }
     if (len == 0 || ver[0] == '\0')
-        strscpy(ver, (gsp_abi == 580) ? "580.178.04" : "620.73.04",
-                sizeof(ver));
+        strscpy(ver, "580.178.04", sizeof(ver));
     seq_printf(m, "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  %s  Release Build  (nvdriver clean-room Rust)\n", ver);
     seq_printf(m, "GCC version:  %s\n", NV_RS_COMPILER_STRING);
     return 0;
@@ -3193,7 +3181,6 @@ u32 nv_rs_rmapi_os_add_context(s32 descriptor, u32 protection, u64 token, u64 pa
                                u32 caching);
 u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_only,
                                 s32 descriptor, u64 *address);
-u32 nv_rs_rmapi_os_map_doorbell(u32 gpu_id, u64 offset, u64 length, s32 descriptor, u64 *address);
 u32 nv_rs_rmapi_os_map_video(u32 gpu_id, u64 offset, u64 length, s32 descriptor,
                              u64 *address, u64 *owner);
 u32 nv_rs_rmapi_os_map_video_scatter(u32 gpu_id, u64 bar1_base,
@@ -8818,13 +8805,13 @@ static bool nv_rs_rmapi_context_on_gpu(const struct nv_rs_rmapi_file *context, u
     return node->live && node->gpu_id == gpu_id;
 }
 
-/* An uncached IO mapping of registers in BAR0 or BAR1 for a device-node file. */
-static u32 nv_rs_rmapi_map_io(u32 gpu_id, bool bar1, u64 offset, u64 length, bool write_only,
+/* An uncached IO mapping of registers in BAR0 for a device-node file. */
+static u32 nv_rs_rmapi_map_io(u32 gpu_id, u64 offset, u64 length, bool write_only,
                               s32 descriptor, u64 *address)
 {
     struct file *target;
     struct nv_rs_rmapi_file *context;
-    u64 io_phys = 0, user_addr;
+    u64 io_phys = 0;
     u32 status = 0;
     if (!address || !length || ((offset | length) & ~PAGE_MASK))
         return NV_RS_STATUS_INVALID_ARGUMENT;
@@ -8839,10 +8826,8 @@ static u32 nv_rs_rmapi_map_io(u32 gpu_id, bool bar1, u64 offset, u64 length, boo
         status = NV_RS_STATUS_INVALID_ARGUMENT;
     } else if (nv_rs_dyn_bar1_file_busy(context)) {
         status = NV_RS_STATUS_STATE_IN_USE;
-    } else if (bar1 ? !nv_rs_gpu_slot_validate_bar1((u32)context->gpu, context->generation, offset,
-                                                    length, offset, &io_phys, &user_addr)
-                    : !nv_rs_gpu_slot_validate_bar0((u32)context->gpu, context->generation, offset,
-                                                    length, &io_phys)) {
+    } else if (!nv_rs_gpu_slot_validate_bar0((u32)context->gpu, context->generation, offset,
+                                             length, &io_phys)) {
         status = NV_RS_STATUS_INVALID_ARGUMENT;
     } else {
         int rc;
@@ -8866,13 +8851,7 @@ static u32 nv_rs_rmapi_map_io(u32 gpu_id, bool bar1, u64 offset, u64 length, boo
 u32 nv_rs_rmapi_os_map_register(u32 gpu_id, u64 offset, u64 length, bool write_only,
                                 s32 descriptor, u64 *address)
 {
-    return nv_rs_rmapi_map_io(gpu_id, false, offset, length, write_only, descriptor, address);
-}
-
-/* The same for the doorbell page in BAR1 (Hopper and later). */
-u32 nv_rs_rmapi_os_map_doorbell(u32 gpu_id, u64 offset, u64 length, s32 descriptor, u64 *address)
-{
-    return nv_rs_rmapi_map_io(gpu_id, true, offset, length, true, descriptor, address);
+    return nv_rs_rmapi_map_io(gpu_id, offset, length, write_only, descriptor, address);
 }
 
 /* Attaches a BAR1 video-memory IO mapping context (0x40 video memory / USERD) to a
@@ -13742,9 +13721,6 @@ int nv_rs_rmapi_node_init(void)
         }
         nv_rs_rmapi_probe_cpu_info(state);
         nv_rs_rmapi_set_force_p2p(state, force_p2p);
-        if (!nv_rs_rmapi_set_gsp_abi(gsp_abi))
-            pr_warn("nvidia_rs: gsp_abi=%u is not 580 or 620, keeping the default GSP-RM ABI\n",
-                    gsp_abi);
         nv_rs_rmapi_set_strict_version_check(strict_version_check);
         nv_rs_rmapi_set_driver_version(driver_version ? driver_version : "",
                                        driver_version ? strlen(driver_version) : 0);

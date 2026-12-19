@@ -152,7 +152,7 @@ impl GpuProperties {
     /// Maxwell (`0x110`/`0x120`) supports neither, and Volta (`0x140` GV100, `0x150`
     /// GV11B Xavier, or unknown `0`) keeps the 49-bit window. Blackwell2 (`0x1b0`,
     /// GB202 and the other GB20x dies) uses the 57-bit MMU already in
-    /// `mmu::Architecture::Blackwell` and `mmu_v3::NUM_VA_BITS`. Stock
+    /// `mmu::Architecture::Blackwell` (57-bit VA). Stock
     /// `uvm_hal_blackwell_arch_init_properties` (580.178.04) sets `max_channel_va`
     /// to `1 << 57`. `can_address` still admits the lower canonical half
     /// (`end < 1 << 56`) when `va_bits == 57`. `page_sizes` is what
@@ -916,7 +916,7 @@ fn can_address(environment: &Environment, gpu: &GpuProperties, address: u64, siz
     end < first || address >= outer
 }
 
-/// A 57-bit channel window must sit in one canonical half. `mmu_v3::va_indices_4k`
+/// A 57-bit channel window must sit in one canonical half. The MMU v3 PDE4 index
 /// keeps bit 56 alone, so `1 << 56` and `0xff00_0000_0000_0000` select the same
 /// PTE. External maps already refuse that hole. Other VA widths keep the numeric
 /// `max_channel_va` check only.

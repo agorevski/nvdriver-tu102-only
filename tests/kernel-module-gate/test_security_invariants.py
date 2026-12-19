@@ -28,7 +28,7 @@ class TestSecurityInvariants(unittest.TestCase):
         route = (ROOT / "src/nvidia/kernel/gsp_route.rs").read_text(encoding="utf-8")
         self.assertIn("nv_rs_core::rmapi::abi::gss_legacy_privileged(cmd) && !admin", route)
         self.assertIn("ga10x_route_forwards_flat(cmd, nested.is_empty())", route)
-        self.assertIn("holds_user_pointer(abi, cmd)", route)
+        self.assertIn("holds_user_pointer(cmd)", route)
 
     def test_pillar2_user_allocations_use_gfp_kernel_account(self):
         uvm_c = (ROOT / "kernel-open/nvidia/uvm_node.c").read_text(encoding="utf-8")

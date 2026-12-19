@@ -210,39 +210,6 @@ static bool live_pci_irq = true;
 module_param(live_pci_irq, bool, 0444);
 MODULE_PARM_DESC(live_pci_irq, "Storm-guarded PCI IRQ arming in LiveEngine (default on; pass 0 to disable)");
 bool nv_rs_live_pci_irq(void) { return live_pci_irq; }
-static unsigned int ga100_hbm_ndiv = 0;
-module_param(ga100_hbm_ndiv, uint, 0644);
-MODULE_PARM_DESC(ga100_hbm_ndiv, "Opt-in GA100 (A100 / CMP 170HX) HBM2e PLL NDIV target (default 0=leave the device clock unchanged; requires unlocked PLM WRITE_L0; range 30..80 at 27MHz/step; restored on teardown, #170)");
-u32 nv_rs_ga100_hbm_ndiv(void) { return READ_ONCE(ga100_hbm_ndiv); }
-static char ga100_hbm_ndiv_map[256] = "";
-module_param_string(ga100_hbm_ndiv_map, ga100_hbm_ndiv_map, sizeof(ga100_hbm_ndiv_map), 0644);
-MODULE_PARM_DESC(ga100_hbm_ndiv_map, "Optional per-PCI-BDF GA100 HBM2e NDIV overrides, e.g. '0000:01:00.0=70,02:00.0=0' (runtime-writable via sysfs, #170)");
-size_t nv_rs_ga100_hbm_ndiv_map_copy(u8 *out, size_t cap)
-{
-    size_t n;
-    size_t i;
-    if (!out || !cap)
-        return 0;
-    kernel_param_lock(THIS_MODULE);
-    n = strnlen(ga100_hbm_ndiv_map, sizeof(ga100_hbm_ndiv_map));
-    if (n > cap)
-        n = cap;
-    for (i = 0; i < n; i++) {
-        WRITE_ONCE(out[i], (u8)ga100_hbm_ndiv_map[i]);
-        barrier();
-    }
-    kernel_param_unlock(THIS_MODULE);
-    return n;
-}
-void nv_rs_hbm_clock_arch_log(u32 arch_id, u32 from_khz, u32 to_khz, u32 from_ndiv, u32 to_ndiv, u32 lock_us)
-{
-    const char *name = (arch_id == 1) ? "GP100 HBM2" : (arch_id == 3) ? "GA100 HBM2e" : "GV100 HBM2";
-    pr_info("nvidia_rs: %s clock tuned: %u.%u MHz -> %u.%u MHz (NDIV %u -> %u, locked in %u us)\n",
-            name,
-            from_khz / 1000, (from_khz % 1000) / 100,
-            to_khz / 1000, (to_khz % 1000) / 100,
-            from_ndiv, to_ndiv, lock_us);
-}
 static unsigned int force_pcie_gen = 0;
 module_param(force_pcie_gen, uint, 0644);
 MODULE_PARM_DESC(force_pcie_gen, "Opt-in PCIe link-speed override (0=untouched default, 2=Gen2 5GT/s, 3=Gen3 8GT/s, 4=Gen4 16GT/s for CMP/P10x/legacy hosts, #168)");

@@ -3,7 +3,6 @@
 extern crate std;
 
 use super::mmu_v2::{self, PTE_KIND_GENERIC_16BX2, PTE_KIND_PITCH, PTE_VALID_TRUE};
-use super::mmu_v3::{self, Aperture};
 use super::pde0_split::{
     split_2m, unmap_2m, unmap_4k, unmap_4k_now, write_2m, write_4k, Pde0Entry, Split2m, Unmap4k,
     Write2m, Write4k,
@@ -28,8 +27,6 @@ enum Op {
 
 /// One PDE0 entry and its 4 KiB tables.
 struct Model {
-    /// The tree's entries are in MMU format version 3.
-    v3: bool,
     low: u64,
     pde: Option<usize>,
     tables: Vec<[u64; 512]>,
@@ -58,7 +55,6 @@ struct Model {
 impl Model {
     fn empty() -> Self {
         Self {
-            v3: false,
             low: 0,
             pde: None,
             tables: Vec::new(),
@@ -79,13 +75,7 @@ impl Model {
     }
 
     fn with_2m(pte_2m: u64) -> Self {
-        Self::with_2m_in(false, pte_2m)
-    }
-
-    /// [`Self::with_2m`] in a tree of MMU format version 3 when `v3`.
-    fn with_2m_in(v3: bool, pte_2m: u64) -> Self {
         let mut m = Self::empty();
-        m.v3 = v3;
         m.low = pte_2m;
         m.tlb_2m = true;
         m.before = (0..512).map(|i| Some(m.split(pte_2m, i))).collect();
@@ -93,13 +83,9 @@ impl Model {
         m
     }
 
-    /// What the GPU walk translates page `page` of a window held by the 2 MiB PTE `pte_2m` to, in the model's format.
+    /// What the GPU walk translates page `page` of a window held by the 2 MiB PTE `pte_2m` to.
     fn split(&self, pte_2m: u64, page: usize) -> u64 {
-        if self.v3 {
-            mmu_v3::split_2m_pte(pte_2m, page)
-        } else {
-            mmu_v2::split_2m_pte(pte_2m, page)
-        }
+        mmu_v2::split_2m_pte(pte_2m, page)
     }
 
     /// The write under test is page `index` to `pte`.
@@ -149,10 +135,6 @@ impl Model {
 
 impl Pde0Entry for Model {
     type Table = usize;
-
-    fn v3(&self) -> bool {
-        self.v3
-    }
 
     fn table(&self) -> Option<usize> {
         self.pde
@@ -504,98 +486,6 @@ fn random_splits_keep_every_translation() {
         assert_eq!(write_4k(&mut m, index, pte), Write4k::Split);
         m.check_done();
     }
-}
-
-/// `mmu_v3::split_2m_pte` is `make_pte_hopper` of the page's address for every aperture, protection, caching and
-/// access-counter setting, up to the top of each address field (`ADDRESS_VID` 39:12, `ADDRESS` 51:12); and it is the
-/// V3 form (`from_v2_pte`, which the tree's `ga10x_kind` applies on a V3 GPU) of the V2 split of the same PTE.
-#[test]
-fn v3_split_2m_pte_is_make_pte_of_each_page() {
-    let prots = [
-        Protection::ReadOnly,
-        Protection::ReadWrite,
-        Protection::ReadWriteAtomic,
-    ];
-    for prot in prots {
-        for cached in [false, true] {
-            for counters in [false, true] {
-                for (aperture, bases) in [
-                    (Aperture::Video, &[0, 0x20_0000, 0xff_ffe0_0000][..]),
-                    (Aperture::Peer(5), &[0, 0x4000_0000, 0xf_ffff_ffe0_0000][..]),
-                    (
-                        Aperture::SystemCoherent,
-                        &[0x4000_0000, 0xf_ffff_ffe0_0000][..],
-                    ),
-                    (
-                        Aperture::SystemNonCoherent,
-                        &[0x20_0000, 0xf_ffff_ffe0_0000][..],
-                    ),
-                ] {
-                    for &base in bases {
-                        let pte_2m = mmu_v3::make_pte(aperture, base, prot, cached, counters);
-                        for page in 0..512 {
-                            let phys = base + page as u64 * 0x1000;
-                            let want = mmu_v3::make_pte(aperture, phys, prot, cached, counters);
-                            assert_eq!(mmu_v3::split_2m_pte(pte_2m, page), want, "{base:x} {page}");
-                        }
-                    }
-                }
-            }
-            for base in [0x20_0000, 0x1_2000_0000] {
-                let v2 = mmu_v2::make_pte_4k_kind(base, true, prot, cached, 0x06);
-                let sys = mmu_v2::make_pte_4k_kind(base << 4, false, prot, cached, 0x06);
-                for page in 0..512 {
-                    assert_eq!(
-                        mmu_v3::split_2m_pte(mmu_v3::from_v2_pte(v2), page),
-                        mmu_v3::from_v2_pte(mmu_v2::split_2m_pte(v2, page))
-                    );
-                    assert_eq!(
-                        mmu_v3::split_2m_pte(mmu_v3::from_v2_pte(sys), page),
-                        mmu_v3::from_v2_pte(mmu_v2::split_2m_pte(sys, page))
-                    );
-                }
-            }
-        }
-    }
-}
-
-/// A split in a tree of MMU format version 3 (a GSP-RM GPU from Hopper on): every page the 2 MiB PTE maps keeps its
-/// V3 4 KiB PTE. The V2 split would OR the page index into the V3 kind (11:8) and the address bits 16:12.
-#[test]
-fn a_v3_split_keeps_the_other_511_pages() {
-    let base = 0x3_4000_0000;
-    let pte_2m = mmu_v3::make_pte(
-        Aperture::Video,
-        base,
-        Protection::ReadWriteAtomic,
-        true,
-        true,
-    );
-    let pte = mmu_v3::make_pte(
-        Aperture::SystemCoherent,
-        0x7_1234_5000,
-        Protection::ReadWrite,
-        false,
-        true,
-    );
-    let mut m = Model::with_2m_in(true, pte_2m);
-    m.expect(300, pte);
-    assert_eq!(write_4k(&mut m, 300, pte), Write4k::Split);
-    for page in 0..512u64 {
-        let want = if page == 300 {
-            pte
-        } else {
-            mmu_v3::make_pte(
-                Aperture::Video,
-                base + page * 0x1000,
-                Protection::ReadWriteAtomic,
-                true,
-                true,
-            )
-        };
-        assert_eq!(m.tables[0][page as usize], want, "page {page}");
-    }
-    m.check_done();
 }
 
 /// A model entry and what stock's block state maps for each page after the same calls: `block_unmap_gpu` and

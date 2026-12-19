@@ -260,8 +260,7 @@ fn exercise(img: &[u8]) {
             }
         }
     }
-    if let Ok(fwsec) = nv_rs_core::gpu::ga10x_gsp::find_fwsec(img) {
-        let _ = nv_rs_core::gpu::ga10x_gsp::parse_fwsec(img, &fwsec);
+    if let Ok(fwsec) = nv_rs_core::gpu::ga10x_gsp::find_fwsec_v2(img) {
         let _ = nv_rs_core::gpu::ga10x_gsp::parse_fwsec_v2(img, &fwsec);
     }
 }

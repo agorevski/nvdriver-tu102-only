@@ -1118,22 +1118,20 @@ pub(crate) fn ensure_device_vas_kernel_side(
 
 /// Frees the tables of the kernel-managed space with root `root` (`free_tree`).
 fn free_space(g: &mut Ga10xGpu, root: u64) {
-    let level = if g.mem.v3 { 4 } else { 3 };
-    free_tree(g, root, level);
+    free_tree(g, root, 3);
 }
 
 /// Frees a kernel-managed space's tables: every directory and page table reached from `table` that is in the
-/// kernel-side area (GSP-RM's own tables below its reserved range are not ours and stay). `level`: 4 = PD4 (the root
-/// in MMU format version 3) .. 0 = PD0.
+/// kernel-side area (GSP-RM's own tables below its reserved range are not ours and stay). `level`: 3 = PD3 (the root)
+/// .. 0 = PD0.
 #[inline(never)]
 fn free_tree(g: &mut Ga10xGpu, table: u64, level: u32) {
     if table < g.mem.int_floor || table >= g.mem.int_top {
         return;
     }
     let (entries, stride) = match level {
-        4 => (2u64, 8u64),
-        3 if !g.mem.v3 => (4, 8),
-        1..=3 => (512, 8),
+        3 => (4u64, 8u64),
+        1..=2 => (512, 8),
         0 => (256, 16),
         _ => (0, 0),
     };
@@ -2022,21 +2020,6 @@ fn golden_run(
     }
     // those addresses fit a GA102's sizes: by the GPU's own sizes here, each aligned to its size (the attribute CB
     // must be, `kgraphicsMapCtxBuffer`)
-    if g.mem.v3 {
-        let mut va = GVA[6];
-        for i in 0..9 {
-            let size = match GID[i] {
-                0 => ctx[0],
-                2 => ctx[2],
-                id => g.gr_global_size[id as usize],
-            };
-            if gva[i] != 0 && size != 0 {
-                let size = size.next_power_of_two();
-                gva[i] = fw::align_up(va, size);
-                va = gva[i] + size;
-            }
-        }
-    }
     let mut pb = crate::ga10x_mem::params(0x230)?;
     let fail = |g: &Ga10xGpu, what: &'static [u8], st: u32| {
         ga10x_gsp::error(g.pci, what, u64::from(st), 0, 0, 0);
@@ -3097,7 +3080,7 @@ pub(crate) fn set_page_directory(
     let mut p = [0u8; 0x20];
     let e = |_| (EINVAL, false);
     fw::wr64(&mut p, 0, root).map_err(e)?;
-    fw::wr32(&mut p, 0x08, if g.mem.v3 { 2 } else { 4 }).map_err(e)?;
+    fw::wr32(&mut p, 0x08, 4).map_err(e)?;
     fw::wr32(&mut p, 0x0c, (1 << 3) | u32::from(sysmem)).map_err(e)?;
     fw::wr32(&mut p, 0x10, vas).map_err(e)?;
     fw::wr32(&mut p, 0x18, 1).map_err(e)?;

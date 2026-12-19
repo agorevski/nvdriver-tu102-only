@@ -253,11 +253,7 @@ pub(crate) fn build(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
 #[inline(never)]
 fn build_inner(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
     let spec = &cfg.spec;
-    let va_limit = if g.mem.v3 {
-        kchan::VA_LIMIT_V3
-    } else {
-        kchan::VA_LIMIT_V2
-    };
+    let va_limit = kchan::VA_LIMIT_V2;
     if !spec.geometry.fits_va_space(
         va_limit,
         crate::ga10x_mem::SPLIT_VAS_START,
@@ -665,7 +661,7 @@ fn token(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
         (s.runlist, s.chid, s.notifier)
     };
     let (token, at, rec) =
-        kchan::work_submit_token(runlist, chid, objs::ptimer(g), g.is_gb20x());
+        kchan::work_submit_token(runlist, chid, objs::ptimer(g), false);
     let addr = notifier + at;
     let err = |e: i32| Fail::errno(Step::Token, e);
     g.sys.write(addr, &rec[..14]).map_err(err)?;

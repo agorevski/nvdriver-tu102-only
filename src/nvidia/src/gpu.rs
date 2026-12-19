@@ -58,7 +58,6 @@ pub mod engine_set_tables;
 pub mod evo_pushbuf;
 pub mod fan_cooler;
 pub mod fb_heap_gmc;
-pub mod fsp;
 pub mod ga10x_gsp;
 pub mod gddr5x_timings;
 pub mod gp100_inforom;

@@ -31,7 +31,6 @@ pub mod lock_order;
 pub mod managed;
 pub mod mmu_v1;
 pub mod mmu_v2;
-pub mod mmu_v3;
 pub mod objects;
 pub mod pde0_split;
 pub mod perf_heuristics;

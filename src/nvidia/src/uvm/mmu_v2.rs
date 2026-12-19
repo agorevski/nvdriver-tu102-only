@@ -159,33 +159,20 @@ pub const fn make_dual_pde_small(phys: u64, is_video: bool) -> u64 {
 }
 
 /// Returns the 4 KiB PTE for sub-page `page` (`0..16`) when splitting a 64 KiB PTE: the 64 KiB
-/// counterpart of [`split_2m_pte`] (V2) and `mmu_v3::split_2m_pte` (V3). V2 places PA bits `[57:12]`
-/// at bit `8`; V3 places PA bits `[51:12]` at bit `12`. Because the 64 KiB-aligned base leaves bits
-/// `[15:12]` zero, OR-ing `page << shift` in equals adding it.
+/// counterpart of [`split_2m_pte`]. V2 places PA bits `[57:12]` at bit `8`. Because the 64 KiB-aligned
+/// base leaves bits `[15:12]` zero, OR-ing `page << 8` in equals adding it.
 #[inline]
-pub const fn split_64k_pte(pte_64k: u64, page: usize, v3: bool) -> u64 {
-    let shift = if v3 { 12 } else { 8 };
-    pte_64k | ((page as u64 & 0xf) << shift)
+pub const fn split_64k_pte(pte_64k: u64, page: usize) -> u64 {
+    pte_64k | ((page as u64 & 0xf) << 8)
 }
 
 /// Exact stock `unmapped_pte` for a 64 KiB big-page table entry used as the Phase-1 barrier when
-/// splitting a valid 64 KiB PTE to 4 KiB PTEs (`580.178.04 uvm_va_block.c:7191-7268`,
-/// `620.73.04 uvm_va_block.c:6991-7070`):
-/// - MMU V3 (Hopper/Blackwell, including GB20x): `VALID=0 | PCF=NO_VALID_4KB_PAGE(3)` = `0x18`
-///   (`580.178.04 uvm_hopper_mmu.c:239-251`, `620.73.04 uvm_hopper_mmu.c:244-254`).
-/// - MMU V2 (Pascal–Ada): `VALID=0 | VOL=0 | PRIVILEGE=1` = `0x20`
-///   (`580.178.04 uvm_pascal_mmu.c:229-242`, `620.73.04 uvm_turing_mmu.c:228-239`).
+/// splitting a valid 64 KiB PTE to 4 KiB PTEs (`580.178.04 uvm_va_block.c:7191-7268`): MMU V2
+/// `VALID=0 | VOL=0 | PRIVILEGE=1` = `0x20` (`580.178.04 uvm_pascal_mmu.c:229-242`).
 ///
 /// Causes the GMMU to stop at the unmapped 64 KiB entry without walking the 4 KiB table until
 /// the intermediate TLB invalidate completes and the big entry is cleared to `0` (`INVALID`).
-#[inline]
-pub const fn unmapped_pte_64k(v3: bool) -> u64 {
-    if v3 {
-        super::mmu_v3::unmapped_pte(super::mmu_v3::PAGE_64K)
-    } else {
-        PTE_PRIVILEGE_TRUE
-    }
-}
+pub const UNMAPPED_PTE_64K: u64 = PTE_PRIVILEGE_TRUE;
 
 /// Returns true when `dmas[start..start + 16]` form a single 64 KiB-aligned contiguous run
 /// (`16` x 4 KiB pages), checking `dmas[start + 15]` before scanning interior entries for O(1) rejection.
@@ -211,20 +198,10 @@ pub fn is_2m_contiguous_sysmem(dmas: &[u64; 512]) -> bool {
 }
 
 /// Instantiates a sysmem PTE from a pre-translated zero-address `template` (already passed
-/// through `ga10x_kind` / `mmu_v3::from_v2_pte`) and a physical/DMA address `dma`.
+/// through `ga10x_kind`) and a physical/DMA address `dma`.
 #[inline]
-pub const fn sysmem_pte_from_template(template: u64, dma: u64, v3: bool) -> u64 {
-    if v3 {
-        if template == super::mmu_v3::make_sked_reflected_pte() {
-            template
-        } else if template == 0 || (dma >> 52) != 0 {
-            0
-        } else {
-            template | (((dma >> 12) & 0x00ff_ffff_ffff) << 12)
-        }
-    } else {
-        template | (((dma >> 12) & 0x0000_3fff_ffff_ffff) << 8)
-    }
+pub const fn sysmem_pte_from_template(template: u64, dma: u64) -> u64 {
+    template | (((dma >> 12) & 0x0000_3fff_ffff_ffff) << 8)
 }
 
 /// Exact `make_pte_pascal` (`uvm_pascal_mmu.c:244`) with explicit `NV_MMU_PTE_KIND_*`.
@@ -761,7 +738,7 @@ mod tests {
         }
         assert!(!is_2m_contiguous_sysmem(&unaligned));
 
-        // Hoisted sysmem PTE template matches ga10x_kind / mmu_v3::from_v2_pte bit-for-bit.
+        // Hoisted sysmem PTE template matches ga10x_kind bit-for-bit.
         let sample_dmas = [
             0u64,
             0x1_2345_6000,
@@ -776,12 +753,9 @@ mod tests {
             for cached in [false, true] {
                 for ga10x_kind_v2 in [0x00u64, 0x06, 0x0f] {
                     let tpl_v2 = make_pte_4k_kind(0, false, prot, cached, ga10x_kind_v2);
-                    let tpl_v3 = crate::uvm::mmu_v3::from_v2_pte(tpl_v2);
                     for &dma in &sample_dmas {
                         let direct_v2 = make_pte_4k_kind(dma, false, prot, cached, ga10x_kind_v2);
-                        assert_eq!(sysmem_pte_from_template(tpl_v2, dma, false), direct_v2);
-                        let direct_v3 = crate::uvm::mmu_v3::from_v2_pte(direct_v2);
-                        assert_eq!(sysmem_pte_from_template(tpl_v3, dma, true), direct_v3);
+                        assert_eq!(sysmem_pte_from_template(tpl_v2, dma), direct_v2);
                     }
                 }
             }
@@ -806,9 +780,8 @@ mod tests {
             make_dual_pde_big(0x0_7fff_f300, true),
             ((0x0_7fff_f300u64 >> 8) << 4) | PDE_APERTURE_VIDEO_MEMORY | PDE_VOL_TRUE
         );
-        // Stock unmapped_pte(64K): V2 = PRIVILEGE_TRUE (0x20), V3 = NO_VALID_4KB_PAGE << 3 (0x18).
-        assert_eq!(unmapped_pte_64k(false), 0x20);
-        assert_eq!(unmapped_pte_64k(true), 0x18);
+        // Stock unmapped_pte(64K): V2 = PRIVILEGE_TRUE (0x20).
+        assert_eq!(UNMAPPED_PTE_64K, 0x20);
 
         // `is_64k_contiguous_sysmem`: 16-page contiguous 64K-aligned run + O(1) tail/alignment/short checks.
         let mut dmas = [0u64; 32];
@@ -831,7 +804,7 @@ mod tests {
         dmas[7] -= PAGE_4K;
         assert!(is_64k_contiguous_sysmem(&dmas, 0));
 
-        // `split_64k_pte` matches `sysmem_pte_from_template` / `make_pte_4k_kind` for all 16 sub-pages on V2 and V3.
+        // `split_64k_pte` matches `sysmem_pte_from_template` / `make_pte_4k_kind` for all 16 sub-pages.
         let base_64k = 0x3_4560_0000u64;
         for prot in [
             Protection::ReadOnly,
@@ -840,33 +813,22 @@ mod tests {
         ] {
             for cached in [false, true] {
                 let tpl_v2 = make_pte_4k_kind(0, false, prot, cached, PTE_KIND_PITCH);
-                let tpl_v3 = crate::uvm::mmu_v3::from_v2_pte(tpl_v2);
-                let pte_64k_v2 = sysmem_pte_from_template(tpl_v2, base_64k, false);
-                let pte_64k_v3 = sysmem_pte_from_template(tpl_v3, base_64k, true);
+                let pte_64k_v2 = sysmem_pte_from_template(tpl_v2, base_64k);
                 for sub in 0..16usize {
                     let page_dma = base_64k + (sub as u64) * PAGE_4K;
                     assert_eq!(
-                        split_64k_pte(pte_64k_v2, sub, false),
+                        split_64k_pte(pte_64k_v2, sub),
                         make_pte_4k_kind(page_dma, false, prot, cached, PTE_KIND_PITCH)
-                    );
-                    assert_eq!(
-                        split_64k_pte(pte_64k_v3, sub, true),
-                        sysmem_pte_from_template(tpl_v3, page_dma, true)
                     );
                 }
 
                 let base_2m = 0x3_4000_0000u64;
-                let pte_2m_v2 = sysmem_pte_from_template(tpl_v2, base_2m, false);
-                let pte_2m_v3 = sysmem_pte_from_template(tpl_v3, base_2m, true);
+                let pte_2m_v2 = sysmem_pte_from_template(tpl_v2, base_2m);
                 for sub in [0usize, 17, 511] {
                     let page_dma = base_2m + (sub as u64) * PAGE_4K;
                     assert_eq!(
                         split_2m_pte(pte_2m_v2, sub),
                         make_pte_4k_kind(page_dma, false, prot, cached, PTE_KIND_PITCH)
-                    );
-                    assert_eq!(
-                        crate::uvm::mmu_v3::split_2m_pte(pte_2m_v3, sub),
-                        sysmem_pte_from_template(tpl_v3, page_dma, true)
                     );
                 }
             }
@@ -908,8 +870,6 @@ mod tests {
             };
             src.split_once(start).unwrap().1.split_once(end).unwrap().0
         };
-        assert!(body(node, "    fn pde(&self, phys: u64, vid: bool)")
-            .contains("make_single_pde(Some((phys, vid)), false)"));
         assert!(body(node, "    fn pde(&self, phys: u64, vid: bool)")
             .contains("mmu_v2::make_single_pde(phys, vid)"));
         assert!(
@@ -953,7 +913,7 @@ mod tests {
         for f in ["    fn write_pte_2m(", "    fn write_pte_4k("] {
             let write = body(node, f);
             assert!(
-                write.contains("self.vid_lost") && write.contains("ga10x_kind(pte, self.v3)"),
+                write.contains("self.vid_lost") && write.contains("ga10x_kind(pte)"),
                 "{f}"
             );
             assert!(!write.contains("self.gpu_id"), "{f}");
@@ -963,7 +923,7 @@ mod tests {
         // the trees drop their video memory tables before GA10x tears the allocator down
         let ga10x = include_str!("../../kernel/ga10x.rs");
         for (f, teardown) in [
-            ("fn end_with_restore(", ".teardown()"),
+            ("pub(crate) fn end(", ".teardown()"),
             (
                 "pub(crate) fn mark_suspend_teardown_skipped(",
                 ".quarantine_skipped_teardown()",

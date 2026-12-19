@@ -51,25 +51,3 @@ pub(crate) unsafe fn request_cstr(
         RequestError::NoData
     })
 }
-
-/// [`request_cstr`] for a path given without its NUL (a driver profile's firmware name):
-/// empty or 96 bytes and longer is `Loader(-EINVAL)`. The path is terminated in a stack buffer with
-/// volatile stores, which keep the copy from becoming a `memcpy` call.
-/// # Safety
-/// Same requirements as [`request_cstr`].
-#[inline(never)]
-pub(crate) unsafe fn request_bytes(
-    pci: *mut c_void,
-    raw: &[u8],
-) -> Result<Requested, RequestError> {
-    if raw.is_empty() || raw.len() >= 96 {
-        return Err(RequestError::Loader(-22));
-    }
-    let mut buf = core::mem::MaybeUninit::<[u8; 96]>::uninit();
-    let dst = buf.as_mut_ptr().cast::<u8>();
-    for (i, &b) in raw.iter().enumerate() {
-        unsafe { core::ptr::write_volatile(dst.add(i), b) };
-    }
-    unsafe { core::ptr::write_volatile(dst.add(raw.len()), 0) };
-    unsafe { request_cstr(pci, dst.cast_const()) }
-}

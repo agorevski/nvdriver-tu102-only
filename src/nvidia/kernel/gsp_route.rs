@@ -1544,40 +1544,9 @@ fn invalidate_cache_for_control(
     }
 }
 
-/// `deviceCtrlCmdGpuGetClasslistV2_IMPL` of the 580.178.04 CPU-RM on an AD10x, from its class database
-/// ([`nv_rs_core::gpu::class_list_gmc::class_list_580_into`]); the PMU re-add uses the GSP-RM answer asked once at
-/// boot (`Ga10xGpu::gsp_lists_pmu_class`, as stock's `_nv042134rm` at state init). Writes only `numClasses` and the
-/// listed entries. `None`: not a board the 580 list is enabled for (`Ga10xGpu::class_list_580`).
-#[inline(never)]
-fn class_list_580(g: &Ga10xGpu, params: &mut [u8]) -> Option<u32> {
-    use nv_rs_core::gpu::class_list_gmc::{ad10x_db_580, class_list_580_into, CLASSLIST_MAX};
-    if !g.class_list_580 || params.len() < 4 + 4 * CLASSLIST_MAX {
-        return None;
-    }
-    let db = ad10x_db_580(g.boot_id().implementation)?;
-    let seen = g.engine_topology();
-    let r = class_list_580_into(db, &seen, g.gsp_lists_pmu_class, CLASSLIST_MAX, |i, class| {
-        wr(params, 4 + 4 * i, class)
-    });
-    Some(class_list_status(params, r))
-}
-
-/// `numClasses` and the status of a class list built into `params` (INVALID_PARAM_STRUCT when it did not fit).
-fn class_list_status(params: &mut [u8], r: Result<usize, usize>) -> u32 {
-    let (count, st) = match r {
-        Ok(n) => (n, 0),
-        Err(n) => (n, ST_INVALID_PARAM_STRUCT),
-    };
-    wr(params, 0, count as u32);
-    st
-}
-
 /// `NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2` (804 B) for every path that builds it (the control itself and its v1 form):
-/// the CPU-RM's own answer where there is one ([`class_list_580`]), otherwise GSP-RM's.
+/// GSP-RM's answer.
 fn class_list_v2(g: &mut Ga10xGpu, client: u32, object: u32, v2: &mut [u8]) -> Result<u32, i32> {
-    if let Some(st) = class_list_580(g, v2) {
-        return Ok(st);
-    }
     g.rm_control(client, object, 0x0080_0292, v2)
 }
 
@@ -2152,22 +2121,6 @@ pub(crate) fn pre(
             wr(params, 0, 1);
             wr(top, 28, 0);
             return Some(0);
-        }
-        // NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2: CPU-RM's own answer from its class database (stock does not forward it
-        // to GSP-RM, whose list differs: `nv_rs_core::gpu::class_list_gmc`). Boards without one here (under 580: all
-        // but the AD106 GeForce boards `class_list_580_boot` admits) still get GSP-RM's list, unlike stock.
-        0x0080_0292 if m.is_device() => {
-            if let Some(st) = class_list_580(g, params) {
-                wr(top, 28, st);
-                trace(
-                    b"kernel-side: CPU-RM class list (count, status)\0",
-                    rd(params, 0),
-                    st,
-                    0,
-                    0,
-                );
-                return Some(0);
-            }
         }
         // NV2080_CTRL_CMD_GPU_GET_PIDS, NV2080_CTRL_CMD_GPU_GET_PID_INFO (NVML's process list): the kernel side's own.
         // GSP-RM knows no processes and answers NOT_SUPPORTED.
@@ -2891,10 +2844,9 @@ pub(crate) fn pre(
         }
         _ => {}
     }
-    let abi = nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580;
     // A flat block would carry the caller's NvP64 into GSP-RM as a GSP-side pointer.
     if !nv_rs_core::gpu::gsp_pointer_controls::ga10x_route_forwards_flat(cmd, nested.is_empty())
-        || nv_rs_core::gpu::gsp_pointer_controls::holds_user_pointer(abi, cmd)
+        || nv_rs_core::gpu::gsp_pointer_controls::holds_user_pointer(cmd)
     {
         trace(
             b"control with user pointers: nvdriver's (object, command)\0",
@@ -3054,16 +3006,6 @@ pub(crate) fn pre(
             wr(top, 28, st);
             return Some(0);
         }
-    } else if copied_back
-        && cmd == nv_rs_core::rmapi::ctrl_ext3::CMD_FB_1320
-        && m.class == 0x2080
-        && g.is_gb20x()
-        && g.mem.vram_limit_bytes == 0
-    {
-        g.mem
-            .info
-            .pma
-            .patch_single_region_reply(params, g.mem.pma_total(), g.mem.client_last);
     } else if cmd == 0x0080_1307 && params.len() >= 3 {
         patch_fb_caps_gsp(params);
     } else if mirror_hwmon
@@ -11528,10 +11470,9 @@ pub(crate) fn ga10x_unmap_default_root(
 }
 
 /// A leaf PTE for a GA10x GPU: the Volta kinds UVM uses mapped to Ampere's (GENERIC_16BX2 0xfe -> GENERIC_MEMORY 0x06,
-/// SMSKED_MESSAGE 0xca -> 0x0f; NVIDIA's Ampere `dev_mmu.h`), and from Hopper on (`v3`, [`mmu_v3`]) in MMU format
-/// version 3. It reads no GPU state: the UVM page tree, also under `.mmap` without the RM API lock, passes what it
+/// SMSKED_MESSAGE 0xca -> 0x0f; NVIDIA's Ampere `dev_mmu.h`), in MMU format version 2. It reads no GPU state: the UVM page tree, also under `.mmap` without the RM API lock, passes what it
 /// learned of the GPU ([`ga10x_gpu`]) when it was made.
-pub(crate) fn ga10x_kind(pte: u64, v3: bool) -> u64 {
+pub(crate) fn ga10x_kind(pte: u64) -> u64 {
     if pte & 1 == 0 {
         return pte;
     }
@@ -11540,24 +11481,7 @@ pub(crate) fn ga10x_kind(pte: u64, v3: bool) -> u64 {
         0xca => 0x0f,
         k => k,
     };
-    let pte = (pte & !(0xffu64 << 56)) | (kind << 56);
-    if v3 {
-        nv_rs_core::uvm::mmu_v3::from_v2_pte(pte)
-    } else {
-        pte
-    }
-}
-
-/// Whether `gpu` is run by GSP-RM and its page tables are MMU format version 3 (Hopper and later).
-pub(crate) fn mmu_v3(gpu: u32) -> bool {
-    ga10x::get(gpu).is_some_and(|g| g.mem.v3)
-}
-
-/// Where the doorbell page is in `gpu`'s BAR1. `None`: only in BAR0 (before Hopper).
-pub(crate) fn bar1_doorbell(gpu: u32) -> Option<u64> {
-    ga10x::get(gpu)
-        .map(|g| g.mem.bar1_doorbell)
-        .filter(|d| *d != 0)
+    (pte & !(0xffu64 << 56)) | (kind << 56)
 }
 
 /// Zeroes newly allocated video memory of a GA10x GPU. `None`: not one.
@@ -17796,7 +17720,6 @@ mod tests {
     fn clock_offset_controls_forward_flat_to_gsp_rm_and_keep_gsp_status() {
         use nv_rs_core::gpu::gsp_clk_offset as co;
         use nv_rs_core::gpu::gsp_pointer_controls::{ga10x_route_forwards_flat, holds_user_pointer};
-        use nv_rs_core::gpu::gsp_rpc::GspAbiVersion;
 
         let expected = [
             (co::CMD_CLK_DOMAINS_GET_INFO, 904u32, 0x48u32),
@@ -17809,9 +17732,7 @@ mod tests {
             assert_eq!(m.flags, flags, "{cmd:#x} flags");
             assert!(gsp_clock_offset_control(cmd));
             assert!(!nv_rs_core::rmapi::server::gsp_host_side_control(cmd));
-            for abi in [GspAbiVersion::R580, GspAbiVersion::R620] {
-                assert!(!holds_user_pointer(abi, cmd), "{cmd:#x} must not hold a pointer");
-            }
+            assert!(!holds_user_pointer(cmd), "{cmd:#x} must not hold a pointer");
             // Flat parameters (no nested buffer) are forwarded to GSP-RM unchanged.
             assert!(ga10x_route_forwards_flat(cmd, true));
             assert!(!ga10x_route_forwards_flat(cmd, false));
@@ -17846,7 +17767,6 @@ mod tests {
     #[test]
     fn clock_lock_controls_forward_flat_to_gsp_rm_and_keep_gsp_status() {
         use nv_rs_core::gpu::gsp_pointer_controls::{ga10x_route_forwards_flat, holds_user_pointer};
-        use nv_rs_core::gpu::gsp_rpc::GspAbiVersion;
         use nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache;
 
         // `0x2080_e0af` (`NV2080_CTRL_CMD_PERF_LIMITS_SET_STATUS_V2`, 80,904 B)
@@ -17861,9 +17781,7 @@ mod tests {
             assert!(gsp_clock_lock_control(cmd));
             assert!(!gsp_clock_offset_control(cmd));
             assert!(!nv_rs_core::rmapi::server::gsp_host_side_control(cmd));
-            for abi in [GspAbiVersion::R580, GspAbiVersion::R620] {
-                assert!(!holds_user_pointer(abi, cmd), "{cmd:#x} must not hold a pointer");
-            }
+            assert!(!holds_user_pointer(cmd), "{cmd:#x} must not hold a pointer");
             assert!(ga10x_route_forwards_flat(cmd, true));
             assert!(!ga10x_route_forwards_flat(cmd, false));
             // Exact size only; a different size is INVALID_ARGUMENT even for a kernel caller.

@@ -63,13 +63,6 @@ unsafe extern "C" {
         descriptor: i32,
         address: *mut u64,
     ) -> u32;
-    fn nv_rs_rmapi_os_map_doorbell(
-        gpu: u32,
-        offset: u64,
-        length: u64,
-        descriptor: i32,
-        address: *mut u64,
-    ) -> u32;
     fn nv_rs_rmapi_os_map_video(
         gpu_id: u32,
         offset: u64,
@@ -331,12 +324,6 @@ fn bar1_window_offset(gpu: u32, offset: u64, length: u64) -> Result<u64, NvStatu
             id_bytes,
         )
         .ok_or(status::INVALID_ADDRESS)?;
-        if crate::gsp_route::bar1_doorbell(gpu)
-            .is_some_and(|d| bar1_offset.checked_add(length).is_none_or(|end| end > d))
-        {
-            // The doorbell's slot of the window is not video memory.
-            return Err(status::INVALID_ADDRESS);
-        }
         Ok(bar1_offset)
     }
     #[cfg(nv_rs_edu_guest)]
@@ -375,7 +362,6 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
     #[cfg(not(nv_rs_edu_guest))]
     {
         let id_bytes = super::bar1_identity_bytes(gpu);
-        let doorbell = crate::gsp_route::bar1_doorbell(gpu);
         for ext in extents {
             if ext.last < ext.base {
                 return Err(status::INVALID_ARGUMENT);
@@ -383,17 +369,10 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
             let seg_len = (ext.last - ext.base)
                 .checked_add(1)
                 .ok_or(status::INVALID_ARGUMENT)?;
-            let bar1_offset = nv_rs_core::mmu::bar1_setup::bar1_identity_offset_checked(
+            nv_rs_core::mmu::bar1_setup::bar1_identity_offset_checked(
                 ext.base, seg_len, bar1_base, id_bytes,
             )
             .ok_or(status::INVALID_ADDRESS)?;
-            let bar1_end = bar1_offset
-                .checked_add(seg_len)
-                .ok_or(status::INVALID_ADDRESS)?;
-            if doorbell.is_some_and(|d| bar1_end > d) {
-                // The doorbell's slot of the window is not video memory.
-                return Err(status::INVALID_ADDRESS);
-            }
         }
     }
     #[cfg(nv_rs_edu_guest)]
@@ -658,15 +637,6 @@ impl OsMemory for KernelOs {
     }
     /// The node mutex keeps the published GPU alive until eviction completes.
     fn flush_gpu_cache(&mut self, _gpu: u32) {
-        #[cfg(not(nv_rs_edu_guest))]
-        if let Some(g) = crate::ga10x::get(_gpu).filter(|g| g.is_gb20x()) {
-            use crate::ga10x_gsp::{GPU_TIMEOUT_US, now_ns};
-            let deadline = now_ns() + GPU_TIMEOUT_US * 1000;
-            nv_rs_core::gpu::ga10x_gsp::gb20x_evict_sysmem(
-                |reg| g.mem.regs.try_rd(reg).ok(),
-                || now_ns() >= deadline,
-            );
-        }
         // SAFETY: no arguments; node mutex held.
         unsafe { nv_rs_rmapi_os_flush_gpu_cache() }
     }
@@ -880,24 +850,6 @@ impl OsMemory for KernelOs {
         // descriptor whose device node is not `gpu`.
         match unsafe {
             nv_rs_rmapi_os_map_register(gpu, offset, length, write_only, descriptor, &mut address)
-        } {
-            0 => Ok(address),
-            error => Err(NvStatus(error)),
-        }
-    }
-    #[cfg(not(nv_rs_edu_guest))]
-    fn map_doorbell(
-        &mut self,
-        gpu: u32,
-        offset: u64,
-        length: u64,
-        descriptor: i32,
-    ) -> Result<u64, NvStatus> {
-        let base = crate::gsp_route::bar1_doorbell(gpu).ok_or(status::NOT_SUPPORTED)?;
-        let mut address = 0u64;
-        // SAFETY: as in `map_register`.
-        match unsafe {
-            nv_rs_rmapi_os_map_doorbell(gpu, base + offset, length, descriptor, &mut address)
         } {
             0 => Ok(address),
             error => Err(NvStatus(error)),
