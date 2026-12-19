@@ -27,19 +27,19 @@
       328
     ],
     [
-      "nv_rs_codegen_audit::ga10x_kchan::channel",
-      312
-    ],
-    [
       "<nv_rs_codegen_audit::vram::VramOwner>::discover",
       312
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::push",
-      296
+      "nv_rs_codegen_audit::ga10x_kchan::channel",
+      312
     ],
     [
       "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
+      296
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::push",
       296
     ],
     [
@@ -47,15 +47,15 @@
       280
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
-      280
-    ],
-    [
       "<nv_rs_codegen_audit::device_software::Stored>::construct",
       280
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
+      280
+    ],
+    [
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
       264
     ],
     [
@@ -63,15 +63,15 @@
       264
     ],
     [
-      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
       264
     ],
     [
-      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
+      "<nv_rs_codegen_audit::device_software::Stored>::construct::{closure#0}::{closure#1}",
       232
     ],
     [
-      "<nv_rs_codegen_audit::device_software::Stored>::construct::{closure#0}::{closure#1}",
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
       232
     ],
     [
@@ -79,19 +79,19 @@
       216
     ],
     [
-      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
-      216
+      "<nv_rs_codegen_audit::shared_bar2::Reference<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>> as nv_rs_codegen_audit::fifo_methods::Bar2Mapper>::insert_system_coherent",
+      200
     ],
     [
       "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::close_after_quiescence",
       200
     ],
     [
-      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::allocate_node",
+      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
       200
     ]
   ],
-  "object_sha256": "b781e64c81baab0fc6e5006b31f25c24620fe374f06f139ef0f0bc384b9b64e1",
+  "object_sha256": "a03ad9afc79a0ed3d9d277c8e7bbf9e28428b9332b3415f29f30a67e7a13f411",
   "undefined_symbols": [
     "                 U NV_RS_AUDIT_CONSTANTS",
     "                 U NV_RS_AUDIT_NATIVE_POPULATE",
@@ -145,8 +145,6 @@
     "                 U nv_rs_firmware_request",
     "                 U nv_rs_force_pcie_gen",
     "                 U nv_rs_force_pcie_gen_map_copy",
-    "                 U nv_rs_ga100_hbm_ndiv",
-    "                 U nv_rs_ga100_hbm_ndiv_map_copy",
     "                 U nv_rs_ga10x_bar0_fill32",
     "                 U nv_rs_ga10x_bar0_write_sysmem_ptes",
     "                 U nv_rs_ga10x_bar0_write_vram_ptes",
@@ -172,7 +170,6 @@
     "                 U nv_rs_gv100_irq_diag_log",
     "                 U nv_rs_hardware_inventory",
     "                 U nv_rs_hardware_inventory_log",
-    "                 U nv_rs_hbm_clock_arch_log",
     "                 U nv_rs_hwmon_mark_polled",
     "                 U nv_rs_hwmon_set_limits",
     "                 U nv_rs_hwmon_update_sample",
@@ -215,7 +212,6 @@
     "                 U nv_rs_pci_bdf",
     "                 U nv_rs_pci_bus_master",
     "                 U nv_rs_pci_bus_master_disable_for_gen",
-    "                 U nv_rs_pci_context_wc_flush",
     "                 U nv_rs_pci_drain_removed_dma",
     "                 U nv_rs_pci_dsn",
     "                 U nv_rs_pci_fifo_irq_lock",
@@ -298,7 +294,6 @@
     "                 U nv_rs_rmapi_os_kernel_unmap_video",
     "                 U nv_rs_rmapi_os_kernel_video_phys",
     "                 U nv_rs_rmapi_os_kernel_write",
-    "                 U nv_rs_rmapi_os_map_doorbell",
     "                 U nv_rs_rmapi_os_map_pascal_userd",
     "                 U nv_rs_rmapi_os_map_register",
     "                 U nv_rs_rmapi_os_map_video",
