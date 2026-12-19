@@ -77,6 +77,8 @@ unsafe extern "C" {
     fn nv_rs_dyn_bar1_p2p() -> bool;
     fn nv_rs_unpriv_profiling() -> bool;
     fn nv_rs_disable_ecc() -> bool;
+    fn nv_rs_pci_relaxed_ordering_mode() -> u32;
+    fn nv_rs_pci_relaxed_ordering_active(pci: *mut c_void) -> bool;
     fn nv_rs_rmapi_engine_events_later();
     fn nv_rs_rmapi_lock_is_contended() -> bool;
 }
@@ -2460,16 +2462,31 @@ impl Ga10xGsp {
             );
         }
         self.send(function::GSP_SET_SYSTEM_INFO, b.get())?;
+        // SAFETY: `self.pci` is a live `struct nv_rs_pci` owned for the duration of GSP boot;
+        // only send firmware relaxed-ordering keys when this specific device was authorized.
+        let ro_active = unsafe { nv_rs_pci_relaxed_ordering_active(self.pci) };
+        // SAFETY: read-only module parameter accessor returning `NVreg_EnablePCIERelaxedOrderingMode`.
+        let ro_mode = unsafe { nv_rs_pci_relaxed_ordering_mode() };
         let reg_opts = fw::BootRegistryOptions {
             enable_resizable_bar: true,
             enable_dyn_bar1_p2p: unsafe { nv_rs_dyn_bar1_p2p() },
             unpriv_profiling: unsafe { nv_rs_unpriv_profiling() },
             disable_ecc: unsafe { nv_rs_disable_ecc() },
+            enable_pcie_relaxed_ordering: ro_active,
         };
         if reg_opts.disable_ecc {
             self.note(
                 b"SET_REGISTRY: RMEnableEcc=0 requested (disable_ecc=1)\0",
                 1,
+                0,
+                0,
+                0,
+            );
+        }
+        if ro_active {
+            self.note(
+                b"SET_REGISTRY: RmSetPCIERelaxedOrdering=1 enabled for device (mode)\0",
+                u64::from(ro_mode),
                 0,
                 0,
                 0,

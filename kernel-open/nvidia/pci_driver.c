@@ -1053,6 +1053,7 @@ int nv_rs_pci_driver_register(void)
     if (error) {
         nv_rs_acpi_power_exit();
         nv_rs_gpu_owner_queue_destroy();
+        nv_rs_pci_ro_exit();
     }
     return error;
 }
@@ -1067,4 +1068,5 @@ void nv_rs_pci_driver_unregister(void)
      * removed die keeps the pin until host reboot). PCI DMA also pins the module
      * until the function is unbound and any retained DMA drains or disconnects. */
     nv_rs_gpu_owner_queue_destroy();
+    nv_rs_pci_ro_exit();
 }
