@@ -250,7 +250,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         rm_devices_test::check(&lease);
         fifo_test::check(&lease, pci);
         fifo_methods_test::check(&lease, pci);
-        fifo_methods_test::check_fifo_init_and_reset(&lease, pci);
+        fifo_methods_test::check_fifo_init_and_reset(&lease);
         // Actual owning GPU operation guard + C MMIO bridge at selected1580.
         fixture_rom_source(1, 0);
         let mut source = nv_rs_core::gpu::rom_source::State::default();

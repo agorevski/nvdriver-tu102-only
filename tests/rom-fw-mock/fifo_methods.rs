@@ -312,7 +312,7 @@ pub unsafe fn check(gpu: &GpuLease, pci: *mut c_void) {
     }
 }
 
-pub unsafe fn check_fifo_init_and_reset(gpu: &GpuLease, pci: *mut c_void) {
+pub unsafe fn check_fifo_init_and_reset(gpu: &GpuLease) {
     unsafe {
         check_fifo_reset(gpu);
     }

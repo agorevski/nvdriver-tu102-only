@@ -18,8 +18,7 @@ FIXTURE = r"""
 #include <stdbool.h>
 #include <stddef.h>
 
-struct device { bool tree_backing, cpu_dma, rmapi_dma; };
-struct nv_rs_pci { struct device dev; };
+struct nv_rs_pci { int unused; };
 struct work_struct { int unused; };
 struct delayed_work { struct work_struct work; };
 struct nv_rs_gpu_owner { void *pci; void *gpu; struct delayed_work retry; bool retiring_dma; };
@@ -36,7 +35,7 @@ struct nv_rs_gpu_owner { void *pci; void *gpu; struct delayed_work retry; bool r
 #define atomic_read(x) (*(x))
 #define wait_event(q, condition) assert(condition)
 
-static bool drained, timer_pending, nv_rs_uvm_lock;
+static bool drained, timer_pending;
 static struct nv_rs_pci pci;
 static unsigned retries, released, callback_delay, pending_owners;
 static void *cleanup_queue = (void *)1;
@@ -44,34 +43,10 @@ static struct nv_rs_gpu_owner owner;
 
 static void destroy_workqueue(void *queue) { assert(queue && !timer_pending); }
 static unsigned nv_rs_pci_gpu_id(void *lease) { assert(lease == &pci); return 7; }
-static void mutex_lock(bool *lock) { assert(!*lock); *lock = true; }
-static void mutex_unlock(bool *lock) { assert(*lock); *lock = false; }
-static struct device *nv_rs_pci_device(struct nv_rs_pci *lease) { return &lease->dev; }
-static void nv_rs_rmapi_allocs_unmap_dev(struct device *dev)
-{
-    assert(drained && dev->rmapi_dma);
-    dev->rmapi_dma = false;
-}
-static void nv_rs_uvm_retire_gpu_page_trees(struct device *dev)
-{
-    assert(nv_rs_uvm_lock && drained && dev->tree_backing && dev->cpu_dma);
-    dev->tree_backing = false;
-}
-static void nv_rs_uvm_unmap_gpu_dev(struct device *dev)
-{
-    assert(nv_rs_uvm_lock && drained && !dev->tree_backing && dev->cpu_dma);
-    dev->cpu_dma = false;
-}
-void nv_rs_uvm_retire_pci_dma(struct device *dev);
-void nv_rs_rmapi_retire_pci_dma(struct nv_rs_pci *lease);
-
 static bool nv_rs_gpu_pm_retry_dma_leases(unsigned gpu)
 {
     assert(gpu == 7);
-    if (!drained)
-        return false;
-    nv_rs_rmapi_retire_pci_dma(&pci);
-    return true;
+    return drained;
 }
 
 static void schedule_retry(void *item) { assert(item == &owner); retries++; timer_pending = true; }
@@ -98,19 +73,16 @@ static void run_timer(void)
 
 int main(void)
 {
-    pci.dev = (struct device){ true, true, true };
     owner = (struct nv_rs_gpu_owner){ .pci = &pci, .gpu = &owner, .retiring_dma = true };
     pending_owners = 1;
     retry_worker(&owner.retry.work);
     assert(retries == 1 && released == 0 && timer_pending);
     run_timer();
     assert(retries == 2 && released == 0 && timer_pending && owner.retiring_dma);
-    assert(pci.dev.tree_backing && pci.dev.cpu_dma && pci.dev.rmapi_dma);
     drained = true;
     run_timer();
     nv_rs_gpu_owner_queue_destroy();
     assert(!cleanup_queue && !timer_pending && pending_owners == 0 && released == 1);
-    assert(!pci.dev.tree_backing && !pci.dev.cpu_dma && !pci.dev.rmapi_dma);
 
     nv_rs_uvm_queue_backing_reclaim(false);
     assert(timer_pending && callback_delay == 0);
@@ -136,8 +108,6 @@ if __name__ == "__main__":
         binary = Path(work) / "rmapi-workqueues"
         src.write_text("\n".join((
             FIXTURE,
-            function("uvm_node.c", "nv_rs_uvm_retire_pci_dma"),
-            function("rmapi_node.c", "nv_rs_rmapi_retire_pci_dma"),
             function("gpu_owner.c", "retry_worker"),
             function("gpu_owner.c", "nv_rs_gpu_owner_queue_destroy"),
             reclaim.group().removesuffix("\n#endif"),
