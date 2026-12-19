@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for generate_rmapi_tables, generate_pf_board_ids,
-gpu_check_lpwr108, and gpu_error_policy_table.
-"""
+"""Offline tests for generate_rmapi_tables and gpu_error_policy_table."""
 import contextlib
 import importlib.util
 import io
@@ -25,15 +23,6 @@ def _load(name: str, rel: str):
 
 
 class TableGeneratorsAndLpwrCheckTest(unittest.TestCase):
-    def test_all_four_scripts_are_import_safe(self):
-        for rel in (
-            "tools/generate_rmapi_tables.py",
-            "tools/generate_pf_board_ids.py",
-            "tools/gpu_check_lpwr108.py",
-            "tools/gpu_error_policy_table.py",
-        ):
-            mod = _load(Path(rel).stem, rel)
-            self.assertTrue(callable(mod.main))
 
     def test_generate_rmapi_tables_check_fails_under_O_and_rejects_bad_cli(self):
         mod = _load("generate_rmapi_tables", "tools/generate_rmapi_tables.py")
@@ -81,36 +70,6 @@ class TableGeneratorsAndLpwrCheckTest(unittest.TestCase):
         self.assertEqual(mod.render_table(data, (row,)), mod.render_table(data))
         with self.assertRaisesRegex(ValueError, "conflicting supplemental"):
             mod.render_table(data, ((1, 0x101, 8, 0, 8, 1),))
-
-    def test_find_rm_object_and_sha256_mismatch_under_O(self):
-        for rel in (
-            "tools/generate_pf_board_ids.py",
-            "tools/gpu_check_lpwr108.py",
-            "tools/gpu_error_policy_table.py",
-        ):
-            mod = _load(Path(rel).stem, rel)
-            with tempfile.TemporaryDirectory() as tmp:
-                fake = Path(tmp) / "nv-kernel.o_binary"
-                fake.write_bytes(b"corrupt")
-                with mock.patch.dict(os.environ, {"NV_RS_RM_OBJECT": str(fake)}, clear=True):
-                    self.assertEqual(mod.find_rm_object(), fake)
-                    with self.assertRaisesRegex(SystemExit, "sha256 mismatch"):
-                        mod.main(["--check"])
-
-    def test_generate_pf_board_ids_portable_rustfmt_resolution(self):
-        mod = _load("generate_pf_board_ids", "tools/generate_pf_board_ids.py")
-        with mock.patch.dict(os.environ, {"RUSTFMT": "/custom/rustfmt"}, clear=True):
-            self.assertEqual(mod.find_rustfmt(), "/custom/rustfmt")
-        with tempfile.TemporaryDirectory() as tmp:
-            fake = Path(tmp) / "bin/rustfmt"
-            fake.parent.mkdir(parents=True)
-            fake.write_text("", encoding="utf-8")
-            with (
-                mock.patch.dict(os.environ, {"CARGO_HOME": tmp}, clear=True),
-                mock.patch.object(shutil, "which", return_value=None),
-            ):
-                self.assertEqual(mod.find_rustfmt(), str(fake))
-
 
 if __name__ == "__main__":
     unittest.main()

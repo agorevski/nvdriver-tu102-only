@@ -1356,6 +1356,19 @@ mod tests {
     extern crate std;
     use super::*;
 
+    /// GV100 `NV_PMC_ENABLE` copy-engine bits (CE0..CE8) the mock powers on.
+    const PMC_ENABLE_ALL_CE: u32 = (1 << 6)
+        | (1 << 7)
+        | (1 << 9)
+        | (1 << 10)
+        | (1 << 11)
+        | (1 << 21)
+        | (1 << 22)
+        | (1 << 23)
+        | (1 << 24);
+    /// GV100 `NV_PMC_ENABLE` reset bit of runlist 7 (LCE3, the scrub CE).
+    const LCE3_PMC_ENABLE_BIT: u32 = 1 << 22;
+
     #[test]
     fn exact_clc3b5_constants_and_headers() {
         // NVB06F_DMA_SEC_OP_INC_METHOD (1<<29) | count=1 (1<<16) | subch=4 (4<<13) | addr=0
@@ -1781,10 +1794,7 @@ mod tests {
         fn new() -> Self {
             let mut regs = std::collections::BTreeMap::new();
             regs.insert(REG_PMC_INTR_0, 0);
-            regs.insert(
-                REG_PMC_ENABLE,
-                0x1fec_dff1 | crate::gpu::nvlink_gv100::PMC_ENABLE_ALL_CE,
-            );
+            regs.insert(REG_PMC_ENABLE, 0x1fec_dff1 | PMC_ENABLE_ALL_CE);
             regs.insert(REG_PFIFO_INTR_0, 0);
             regs.insert(REG_PFIFO_ENG_RUNLIST_BASE + 8 * 7, 0);
             regs.insert(REG_PFIFO_INTR_MMU_FAULT_ID, 0);
@@ -1823,7 +1833,7 @@ mod tests {
         fn wr32(&mut self, offset: u64, value: u32) {
             if offset == REG_PMC_ENABLE {
                 let prev = self.rd32(REG_PMC_ENABLE);
-                let lce3_bit = crate::gpu::nvlink_gv100::gv100_ce_pmc_enable_bit_for_runlist(7);
+                let lce3_bit = LCE3_PMC_ENABLE_BIT;
                 if (prev & lce3_bit) != 0 && (value & lce3_bit) == 0 {
                     self.pmc_clears += 1;
                 } else if (prev & lce3_bit) == 0 && (value & lce3_bit) != 0 {
@@ -1888,8 +1898,7 @@ mod tests {
     #[test]
     fn stop_scrub_ce_clean_path_skips_rc_reset() {
         let mut hw = MockCeHw::new();
-        let out =
-            stop_scrub_ce_with_rc(&mut hw, 7, crate::gpu::nvlink_gv100::PMC_ENABLE_ALL_CE, 16);
+        let out = stop_scrub_ce_with_rc(&mut hw, 7, PMC_ENABLE_ALL_CE, 16);
         assert_eq!(
             out,
             StopOutcome {
@@ -1910,8 +1919,7 @@ mod tests {
         hw.regs.insert(REG_PMC_INTR_0, 0x200);
         hw.regs.insert(REG_MMU_FAULT_STATUS, 0x8000_0001);
         hw.busy = true;
-        let out =
-            stop_scrub_ce_with_rc(&mut hw, 7, crate::gpu::nvlink_gv100::PMC_ENABLE_ALL_CE, 16);
+        let out = stop_scrub_ce_with_rc(&mut hw, 7, PMC_ENABLE_ALL_CE, 16);
         assert_eq!(
             out,
             StopOutcome {
@@ -1935,8 +1943,7 @@ mod tests {
         // ENG_RUNLIST(7) bit 20 stuck -> RC reset clears it, rebuilds runlist, unbinds.
         let mut hw = MockCeHw::new();
         hw.regs.insert(REG_PFIFO_ENG_RUNLIST_BASE + 8 * 7, 1 << 20);
-        let out =
-            stop_scrub_ce_with_rc(&mut hw, 7, crate::gpu::nvlink_gv100::PMC_ENABLE_ALL_CE, 16);
+        let out = stop_scrub_ce_with_rc(&mut hw, 7, PMC_ENABLE_ALL_CE, 16);
         assert!(out.retired && out.rc_recovered);
         assert_eq!(hw.pmc_clears, 1);
         assert_eq!(hw.unbind_calls, 1);
@@ -1944,8 +1951,7 @@ mod tests {
         // CCSR stuck busy -> RC reset clears it, rebuilds runlist, unbinds.
         let mut hw2 = MockCeHw::new();
         hw2.busy = true;
-        let out2 =
-            stop_scrub_ce_with_rc(&mut hw2, 7, crate::gpu::nvlink_gv100::PMC_ENABLE_ALL_CE, 16);
+        let out2 = stop_scrub_ce_with_rc(&mut hw2, 7, PMC_ENABLE_ALL_CE, 16);
         assert!(out2.retired && out2.rc_recovered);
         assert_eq!(hw2.pmc_clears, 1);
         assert_eq!(hw2.unbind_calls, 1);
@@ -1957,12 +1963,7 @@ mod tests {
         hw.regs.insert(REG_PMC_ENABLE, u32::MAX);
         hw.regs.insert(REG_PFIFO_PREEMPT, 1 << 20);
         hw.clear_on_pmc_reset = false;
-        let out = stop_scrub_ce_with_rc(
-            &mut hw,
-            7,
-            crate::gpu::nvlink_gv100::gv100_ce_pmc_enable_bit_for_runlist(7),
-            16,
-        );
+        let out = stop_scrub_ce_with_rc(&mut hw, 7, LCE3_PMC_ENABLE_BIT, 16);
         assert!(!out.retired);
         assert!(!out.rc_recovered);
         assert_eq!(out.fail_code, FAIL_TSG_PREEMPT);
@@ -1971,7 +1972,7 @@ mod tests {
 
     #[test]
     fn rc_recovery_fails_closed_on_mmu_stall_or_unbind_error_and_preserves_sched_disable() {
-        let lce3_bit = crate::gpu::nvlink_gv100::gv100_ce_pmc_enable_bit_for_runlist(7);
+        let lce3_bit = LCE3_PMC_ENABLE_BIT;
         // 1. Pre-existing disable on runlist 7 (and another runlist bit 0x1) must be preserved.
         let mut hw = MockCeHw::new();
         hw.regs.insert(REG_PFIFO_SCHED_DISABLE, (1 << 7) | 1);

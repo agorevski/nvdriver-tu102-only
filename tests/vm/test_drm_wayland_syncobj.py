@@ -2024,7 +2024,7 @@ int main(void) {
             "unpublish_fast_semsurf must drain in-flight pins BEFORE RM free",
         )
 
-        post_body = events_src[events_src.index("fn post(") :]
+        post_body = events_src[events_src.index("fn post_with_hook(") :]
         post_body = post_body[: post_body.index("\n// ---- GA10x ----")]
         self.assertLess(
             post_body.index("crate::gsp_route::pump_fast_semsurf_waiters(gpu);"),

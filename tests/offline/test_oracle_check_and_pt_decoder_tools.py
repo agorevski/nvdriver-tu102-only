@@ -65,24 +65,6 @@ class TestOracleCheckAndPtDecoderTools(unittest.TestCase):
                 mod.verify_provenance(d)
             self.assertIn("provenance SHA-256 mismatch", str(ctx.exception))
 
-    def test_timer_alarm_vectors_and_live_init_import_cleanly(self):
-        vectors = _load("tools/timer-alarm-vectors.py", "timer_alarm_vectors")
-        live_init = _load("tools/check_original_live_init.py", "check_original_live_init")
-        self.assertTrue(callable(vectors.main))
-        self.assertTrue(callable(live_init.main))
-
-    def test_timer_alarm_vectors_check_detects_drift_under_O(self):
-        mod = _load("tools/timer-alarm-vectors.py", "timer_alarm_vectors_drift")
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            (root / "reports").mkdir()
-            (root / "tests/timer-alarm").mkdir(parents=True)
-            (root / "reports/timer-alarm-original.json").write_text(json.dumps({"cases": []}))
-            (root / "tests/timer-alarm/vectors.rs").write_text("// stale\n")
-            with mock.patch.object(mod, "R", root):
-                with self.assertRaisesRegex(SystemExit, "Original alarm Rust vectors drift"):
-                    mod.main(["--check"])
-
     def test_check_compat_layout_detects_mismatched_layouts_under_O(self):
         mod = _load("tools/check_compat_layout.py", "check_compat_layout_mismatch")
         with tempfile.TemporaryDirectory() as td:

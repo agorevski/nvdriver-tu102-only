@@ -14,9 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = (
     "tools/generate_pf_rom_bit_oracle.py",
     "tools/generate_pf_rom_bit_version_oracle.py",
-    "tools/generate_pf_rom_dcb_offset_oracle.py",
     "tools/generate_pf_rom_dcb_oracle.py",
-    "tools/generate_pf_rom_dcb_selected_oracle.py",
 )
 
 
@@ -29,7 +27,7 @@ def _load(name: str, rel: str):
 
 
 class TestPfRomBitAndDcbOracles(unittest.TestCase):
-    def test_all_five_import_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
+    def test_all_import_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
         for idx, rel in enumerate(SCRIPTS):
             path = ROOT / rel
             src = path.read_text()
@@ -70,7 +68,7 @@ class TestPfRomBitAndDcbOracles(unittest.TestCase):
             missing = Path(td) / "missing.o_binary"
             self.assertEqual(helper.discover_rm_object(str(missing)), missing.resolve())
 
-    def test_live_stdlib_elf_linking_all_five_against_580_rm_object(self):
+    def test_live_stdlib_elf_linking_all_against_580_rm_object(self):
         helper = _load("_pf_rom_bd_helper_live", "tools/_pf_rom_bit_dcb_elf.py")
         rm_obj = helper.discover_rm_object()
         if not rm_obj.is_file():

@@ -16,11 +16,6 @@ pub(crate) fn array<const N: usize>(bytes: &[u8], offset: usize) -> [u8; N] {
     out
 }
 
-/// Read a `u16`; bytes past the end of `bytes` are zero.
-pub(crate) fn u16(bytes: &[u8], offset: usize) -> u16 {
-    u16::from_le_bytes(array(bytes, offset))
-}
-
 /// Read a `u32`; bytes past the end of `bytes` are zero.
 pub(crate) fn u32(bytes: &[u8], offset: usize) -> u32 {
     u32::from_le_bytes(array(bytes, offset))

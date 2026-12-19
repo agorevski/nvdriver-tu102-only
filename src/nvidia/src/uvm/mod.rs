@@ -14,28 +14,21 @@
 //!   touches a GPU goes through the `va_space::Backend` provider.
 //!
 //! No user pointer is dereferenced here; the OS adapter copies parameter blocks in and out.
-pub mod access_counter_packet;
 pub mod address_space;
 pub mod channel;
 pub mod channel_stop;
 pub mod device;
 pub mod external_ptes;
-pub mod fault_packet;
 pub mod gpu_ops;
 pub mod gpu_slots;
-pub mod hmm;
 pub mod interface_abi;
 pub mod interface_dispatch;
 pub mod ioctl;
-pub mod lock_order;
 pub mod managed;
 pub mod mmu_v2;
 pub mod objects;
 pub mod pde0_split;
-pub mod perf_heuristics;
-pub mod pushbuffer;
 pub mod range_cursor;
-pub mod replayable_faults;
 pub mod status;
 pub mod tools;
 pub mod va_space;
@@ -44,8 +37,6 @@ pub mod va_space;
 mod gpu_ops2_tests;
 #[cfg(test)]
 mod gpu_ops_tests;
-#[cfg(test)]
-mod lock_order_tests;
 #[cfg(test)]
 mod managed_tests;
 #[cfg(test)]

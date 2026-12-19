@@ -217,7 +217,7 @@ class TestVmTools(unittest.TestCase):
             actual = "-C opt-level=2 -Z cf-protection=branch"
             with (
                 patch.object(mod, "R", root),
-                patch.object(mod, "run", return_value="0 T vm_rust_backing"),
+                patch.object(mod, "run", return_value="0 T vm_software_manager_init"),
                 patch.object(mod, "resolve_rustc", return_value=build_script),
             ):
                 for args, expected in (([f"--build-flags={actual}"], actual), ([], None)):

@@ -610,12 +610,11 @@ mod codec {
 
     #[test]
     fn fuzz_firmware_and_nvml_decoders_never_panic() {
-        use crate::gpu::{crashcat, ga10x_gsp};
+        use crate::gpu::ga10x_gsp;
         let mut rng = Rng(2024);
         for _ in 0..rounds() {
             let mut junk = vec![0u8; (rng.next() % 600) as usize];
             rng.fill(&mut junk);
-            let _ = crashcat::decode_crashcat_packet(&junk);
             let mut info = vec![0u8; ga10x_gsp::static_info::BYTES];
             rng.fill(&mut info);
             let _ = ga10x_gsp::parse_static_info(&info);

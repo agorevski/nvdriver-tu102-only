@@ -20,11 +20,8 @@ mod discard;
 pub mod le;
 mod note;
 
-pub mod backend_generation;
-pub mod channels;
 pub mod controls;
 pub mod events;
-pub mod fifo;
 pub mod gpu_nice;
 pub mod hardware;
 pub mod memory;
@@ -44,11 +41,6 @@ pub mod nvkms;
 
 pub mod inventory;
 
-pub mod device_resources;
-
-pub mod device_share;
-
 pub mod system_memory;
 
 pub mod uvm;
-pub mod vgpu_mediator;

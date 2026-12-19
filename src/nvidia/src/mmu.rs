@@ -570,38 +570,9 @@ mod tests;
 
 #[path = "mmu/gv100.rs"]
 pub mod gv100;
-#[path = "mmu/page_table.rs"]
-pub mod page_table;
-#[path = "mmu/table_store.rs"]
-pub mod table_store;
-#[path = "mmu/transaction.rs"]
-pub mod transaction;
-
-#[path = "mmu/root_migration.rs"]
-pub mod root_migration;
 
 #[path = "mmu/ramin.rs"]
 pub mod ramin;
-
-#[path = "mmu/instance.rs"]
-pub mod instance;
-
-#[path = "mmu/gv100_channel.rs"]
-pub mod gv100_channel;
-
-#[path = "mmu/fault_ring.rs"]
-pub mod fault_ring;
-
-#[path = "mmu/fault_decode.rs"]
-pub mod fault_decode;
-
-#[path = "mmu/gr_fault.rs"]
-pub mod gr_fault;
-
-#[path = "mmu/group_recovery.rs"]
-pub mod group_recovery;
-
-pub mod fault_setup;
 
 pub mod bar2;
 
@@ -609,15 +580,6 @@ pub mod bar1_dynamic;
 pub mod bar1_setup;
 pub mod bar2_setup;
 
-pub mod rm_tlb;
-
-pub mod init;
-
-pub mod system_os;
-
-pub mod nbsi_prefix;
-
-pub mod arena_tables;
 pub mod pramin;
 pub mod v2_map;
 pub mod vram;

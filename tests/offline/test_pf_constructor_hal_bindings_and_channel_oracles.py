@@ -13,9 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = (
-    "tools/gpu_generate_pf_constructor_metadata.py",
     "tools/gpu_engine_hal_bindings.py",
-    "tools/check_channel_binary_oracle.py",
 )
 
 

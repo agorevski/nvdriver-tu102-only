@@ -809,15 +809,11 @@ class EnsureHostRlibsTests(unittest.TestCase):
     def test_shell_syntax_of_updated_scripts(self) -> None:
         posix_scripts = [
             "tools/host_rlib_env.sh",
-            "tools/test_clock_store.sh",
             "tools/test_dma_bridge.sh",
             "tools/test_gpu_registry.sh",
             "tools/test_pci_bridge.sh",
-            "tools/test_rom_capture_bridge.sh",
-            "tools/test_rom_fw_bridge.sh",
             "tools/test_system_memory_bridge.sh",
             "tools/test_thread_state_bridge.sh",
-            "tools/test_timer_init_bridge.sh",
         ]
         for rel in posix_scripts:
             proc = subprocess.run(

@@ -110,7 +110,7 @@ counts whether the first copy is old code or was added in the same commit.
 - **Search before writing.** Before adding a function or a block of logic, look for one that already does the same
   job (`rg 'fn <name>'`, and by body shape). The common ones:
   - Little-endian access in `nv_rs_core::le`:
-    - zero-fill readers `le::u16/u32/u64`;
+    - zero-fill readers `le::u32/u64`;
     - `le::idx` (indexing, panics on a short buffer);
     - `le::get` (`Option`, `None` when the value does not fit);
     - `le::set` (stores nothing when the value does not fit).

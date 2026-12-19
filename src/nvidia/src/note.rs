@@ -3,7 +3,7 @@
 //! Most of this driver returns `NvStatus` to userspace, and `NvStatus` cannot
 //! carry a Rust error type. The translation sites therefore have to drop the
 //! source error; the question is only whether the drop is *silent*. It is not:
-//! every translation goes through [`mapped`] / [`translated`] / [`dropped`],
+//! every translation goes through [`translated`] / [`dropped`],
 //! which name the site and take the source error by value so the binding cannot
 //! be renamed away from the gate that watches for it.
 //!
@@ -12,8 +12,6 @@
 //! atomics, and no stack or relocation overhead. Enabling the `note-ring` Cargo
 //! feature (and `#[cfg(test)]`) activates the lock-free `(origin, status)` ring
 //! for offline diagnostics.
-
-use nv_rs_abi::NvStatus;
 
 #[cfg(any(test, feature = "note-ring"))]
 mod ring {
@@ -62,25 +60,11 @@ fn record(origin: &'static str, status: u32) {
 #[inline(always)]
 fn record(_origin: &'static str, _status: u32) {}
 
-/// Translate a source error into an RM status at a named site.
+/// Translate a source error into another error value at a named site.
 ///
-/// The status is returned unchanged — this is a translation, not a status
-/// change. `_source` is taken by value so the caller names it: a translation
-/// whose source error is genuinely informative (a `ServiceError` with an
-/// `executed` status, say) still propagates it through its own channel, and the
-/// ones that reach this function are the pure `Result`-to-status conversions
-/// where the only information is "this failed".
-#[inline(always)]
-pub fn mapped<T>(origin: &'static str, status: NvStatus, _source: T) -> NvStatus {
-    record(origin, status.0);
-    status
-}
-
-/// Translate a source error into a non-`NvStatus` error value at a named site.
-///
-/// The same contract as [`mapped`] for the error types this crate carries
-/// internally (`Error`, `SafetyError`, `I2cError`, …): the source error is
-/// bound and the mapped value is chosen at the site.
+/// The value is returned unchanged — this is a translation, not a change.
+/// `_source` is taken by value so the caller names it, and the mapped value is
+/// chosen at the site.
 #[inline(always)]
 pub fn translated<S, T>(origin: &'static str, status: S, _source: T) -> S {
     record(origin, 0);
@@ -120,7 +104,6 @@ mod tests {
             assert_eq!(packed as u32, status);
         }
         assert_eq!(writes.load(Ordering::Acquire), DEPTH as u64 + 2);
-        assert_eq!(mapped("first", NvStatus(0x1f), ()), NvStatus(0x1f));
         dropped("second", ());
         assert_eq!(translated("third", 7u8, ()), 7);
     }

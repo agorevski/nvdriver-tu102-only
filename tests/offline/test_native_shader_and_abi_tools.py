@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for check_system_memory_abi,
-check_ramin_oracle, check_root_migration_oracle, and generate_abi.
+check_ramin_oracle, and generate_abi.
 """
 import importlib.util
 import os
@@ -41,28 +41,6 @@ class NativeShaderAndAbiToolsTest(unittest.TestCase):
             (Path(tmp) / "version.mk").write_text("NVIDIA_VERSION = 580.178.04\n", encoding="utf-8")
             with mock.patch.dict(os.environ, {"NV_RS_OPEN_GPU_SRC": tmp}, clear=True):
                 self.assertEqual(mod.find_sdk_include_dir(), sdk_inc.resolve())
-
-    def test_ramin_and_root_migration_portable_discovery(self):
-        ramin = _load("check_ramin_oracle", "tools/check_ramin_oracle.py")
-        root_mig = _load("check_root_migration_oracle", "tools/check_root_migration_oracle.py")
-        with tempfile.TemporaryDirectory() as tmp:
-            src = Path(tmp) / "src"
-            for rel in list(ramin.REQUIRED_REL) + [root_mig.VASPACE_REL]:
-                p = src / rel
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text("", encoding="utf-8")
-            # Wrong release (620.70.06) must be rejected by both helpers.
-            (Path(tmp) / "version.mk").write_text("NVIDIA_VERSION = 620.70.06\n", encoding="utf-8")
-            with mock.patch.dict(os.environ, {"OPEN_GPU_ROOT": tmp, "NV_RS_ANALYSIS_ROOT": str(Path(tmp) / "none")}, clear=True):
-                with self.assertRaisesRegex(SystemExit, "RAMIN sources"):
-                    ramin.find_open_gpu_src()
-                with self.assertRaisesRegex(SystemExit, "gpu_vaspace.c"):
-                    root_mig.find_gpu_vaspace_source()
-            # Matching 580.178.04 release is accepted.
-            (Path(tmp) / "version.mk").write_text("NVIDIA_VERSION = 580.178.04\n", encoding="utf-8")
-            with mock.patch.dict(os.environ, {"NV_RS_OPEN_GPU_SRC": tmp}, clear=True):
-                self.assertEqual(ramin.find_open_gpu_src(), src.resolve())
-                self.assertEqual(root_mig.find_gpu_vaspace_source(), (src / root_mig.VASPACE_REL).resolve())
 
     def test_generate_abi_portable_rustfmt_resolution(self):
         mod = _load("generate_abi", "tools/generate_abi.py")

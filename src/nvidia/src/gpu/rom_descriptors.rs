@@ -402,7 +402,3 @@ mod tests {
         assert_eq!(&data[..2], &[0x55, 0xaa]);
     }
 }
-
-#[cfg(test)]
-#[path = "rom_ifr_tests.rs"]
-mod ifr_tests;

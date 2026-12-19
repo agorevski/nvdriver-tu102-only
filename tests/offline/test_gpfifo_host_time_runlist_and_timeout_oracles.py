@@ -10,10 +10,6 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 
 SCRIPTS = [
-    "tools/generate_gpfifo_oracle.py",
-    "tools/generate_host_time_oracle.py",
-    "tools/generate_native_gpfifo_oracle.py",
-    "tools/generate_native_runlist_oracle.py",
     "tools/generate_timeout_oracle.py",
     "tools/generate_thread_timeout_oracle.py",
 ]
@@ -32,54 +28,6 @@ class TestGpfifoHostTimeRunlistAndTimeoutOracles(unittest.TestCase):
         for i, rel in enumerate(SCRIPTS):
             mod = _load_module(rel, f"oracle_mod_{i}")
             self.assertTrue(callable(mod.main), f"{rel} missing main()")
-
-    def test_runlist_safe_expr_evaluator_rejects_unsafe_input_under_O(self):
-        mod = _load_module("tools/generate_native_runlist_oracle.py", "runlist_gen")
-        self.assertEqual(mod._eval_int_expr("31"), 31)
-        self.assertEqual(mod._eval_int_expr("32 * 2 + 7 - 1"), 70)
-        self.assertEqual(mod._eval_int_expr("(1 + 2) * 4"), 12)
-        for bad in ("__import__('os')", "1/2", "foo + 1", "1 << 2", ""):
-            with self.assertRaises(SystemExit):
-                mod._eval_int_expr(bad)
-
-    def test_runlist_check_passes_live_under_python_O_without_clobbering_report(self):
-        report_path = ROOT / "reports/native-fifo-runlist-header-oracle.json"
-        before = report_path.read_bytes()
-        proc = subprocess.run(
-            [sys.executable, "-O", str(ROOT / "tools/generate_native_runlist_oracle.py"), "--check"],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(report_path.read_bytes(), before)
-
-    def test_kernel_source_oracles_check_live_when_580_installed(self):
-        stock = Path("/usr/src/nvidia-580.178.04")
-        if not (stock / "common/inc/nvtypes.h").is_file():
-            self.skipTest("stock 580.178.04 kernel sources not installed")
-        reports = [
-            ROOT / "reports/host-time-oracle.json",
-            ROOT / "reports/native-gpfifo-privilege-proof.json",
-        ]
-        before = {p: p.read_bytes() for p in reports}
-        for rel in (
-            "tools/generate_gpfifo_oracle.py",
-            "tools/generate_host_time_oracle.py",
-            "tools/generate_native_gpfifo_oracle.py",
-        ):
-            proc = subprocess.run(
-                [sys.executable, "-O", str(ROOT / rel), "--check"],
-                capture_output=True,
-                text=True,
-            )
-            self.assertEqual(
-                proc.returncode,
-                0,
-                f"{rel} --check failed:\nstdout={proc.stdout}\nstderr={proc.stderr}",
-            )
-            self.assertNotIn("SKIP:", proc.stdout)
-        for p, data in before.items():
-            self.assertEqual(p.read_bytes(), data, f"--check modified {p}")
 
     def test_timeout_oracle_discovery_and_missing_source_exit(self):
         t_mod = _load_module("tools/generate_timeout_oracle.py", "timeout_gen")

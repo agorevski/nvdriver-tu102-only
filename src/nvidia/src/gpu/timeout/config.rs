@@ -5,8 +5,6 @@ use super::{Data, GpuId, OS_TIMER};
 use crate::gpu::{bringup::ExecutedStatus, thread_timeout::Database};
 use nv_rs_abi::NvStatus;
 
-pub mod registry;
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LinuxPolicy {
     /// Original signed computeModeRefCount; only positive values select compute.

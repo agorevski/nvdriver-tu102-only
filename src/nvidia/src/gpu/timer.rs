@@ -9,11 +9,7 @@ pub const TIME_LO: u32 = 0x9400;
 pub const TIME_HI: u32 = 0x9410;
 pub const USER_TIME_LO: u32 = 0x810080;
 pub const USER_TIME_HI: u32 = 0x810084;
-pub mod alarm;
-pub mod construct;
-pub mod delay;
 pub mod event;
-pub mod init;
 pub mod interrupt;
 pub mod load;
 

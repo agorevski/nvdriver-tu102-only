@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class TestHostFixturePic(unittest.TestCase):
     @unittest.skipUnless(platform.system() == "Linux", "Linux compiler regression")
-    def test_clock_store_with_non_pie_compiler_default(self):
+    def test_gpu_registry_with_non_pie_compiler_default(self):
         cc = shutil.which("cc")
         rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
         if cc is None or rustc is None:
@@ -32,7 +32,7 @@ class TestHostFixturePic(unittest.TestCase):
             env = dict(os.environ, RUSTC=rustc)
             env["PATH"] = tmp + os.pathsep + env.get("PATH", os.defpath)
             result = subprocess.run(
-                ["sh", str(ROOT / "tools/test_clock_store.sh")],
+                ["sh", str(ROOT / "tools/test_gpu_registry.sh")],
                 cwd=ROOT,
                 env=env,
                 capture_output=True,

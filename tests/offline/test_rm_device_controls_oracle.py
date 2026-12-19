@@ -1,4 +1,4 @@
-"""Offline regression tests for the RM device-control oracle generator."""
+"""Offline regression tests for the shared tools/_gr_rm_oracle_elf.py helpers."""
 
 from __future__ import annotations
 
@@ -11,9 +11,6 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = (
-    "tools/generate_rm_device_controls_oracle.py",
-)
 
 
 def _load(name: str, rel: str):
@@ -25,28 +22,6 @@ def _load(name: str, rel: str):
 
 
 class TestRmDeviceControlsOracle(unittest.TestCase):
-    def test_rm_device_controls_imports_cleanly_no_asserts_no_hardcoded_paths_and_support_help(self):
-        for idx, rel in enumerate(SCRIPTS):
-            path = ROOT / rel
-            src = path.read_text()
-            self.assertNotIn("/home/geodd", src, f"Hardcoded host path in {rel}")
-            self.assertNotIn("elftools", src, f"pyelftools import left in {rel}")
-            tree = ast.parse(src, filename=str(path))
-            asserts = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
-            self.assertEqual(asserts, [], f"-O-elidable asserts found in {rel}: {asserts}")
-
-            mod = _load(f"_gr_rm_mod_{idx}", rel)
-            self.assertTrue(callable(getattr(mod, "main", None)), f"Missing main() in {rel}")
-
-            proc = subprocess.run(
-                [sys.executable, "-O", str(path), "--help"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(proc.returncode, 0, f"--help failed for {rel}: {proc.stderr}")
-            self.assertIn("--check", proc.stdout)
-            self.assertIn("--rm-object", proc.stdout)
 
     def test_check_helpers_preserve_json_types_handle_int_keys_and_never_overwrite_under_O(self):
         helper = _load("_gr_rm_helper_test", "tools/_gr_rm_oracle_elf.py")
