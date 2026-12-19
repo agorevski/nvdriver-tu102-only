@@ -7269,7 +7269,7 @@ impl<A: RmAlloc> Table<A> {
     }
 
     /// Releases all runtime BAR1 mappings recorded for `gpu` before runtime BAR1 hardware is
-    /// torn down (`deactivate_runtime`): unmaps any live kernel `ioremap_wc` virtual mapping
+    /// torn down (runtime deactivation): unmaps any live kernel `ioremap_wc` virtual mapping
     /// (including static-prefix hybrid runtime mappings with `bar1_cookie == 0`), releases each
     /// mapping's dynamic BAR1 cookie via [`release_video_mapping`], and removes the stale BAR1
     /// mapping records so later unmap/free neither double-`iounmap`s nor leaves orphaned BAR1

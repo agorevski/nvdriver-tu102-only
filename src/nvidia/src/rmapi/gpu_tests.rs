@@ -6927,7 +6927,7 @@ fn vram_clamp_single_source_agrees_across_fb_info_v2_and_vid_heap_info() {
         bar2_size: 32 << 20,
     });
     // Reserve the standard 512 MiB top window below the clamped 40 GiB ceiling,
-    // populating `vram_total_bytes` identically to `activate_runtime()`.
+    // populating `vram_total_bytes` as runtime activation does.
     let usable_video_bytes = clamped - 0x2000_0000;
     f.vram_total_bytes = clamped;
     f.video = Some(VideoRegion {
@@ -22334,7 +22334,7 @@ mod pr10_tests {
             BAR1_SIZE - BAR1_MAILBOX_RESERVED - 0x1_0000
         );
 
-        // 6. Park (`deactivate_runtime`) releases kernel `ioremap_wc` dynamic BAR1 mappings
+        // 6. Park (runtime deactivation) releases kernel `ioremap_wc` dynamic BAR1 mappings
         //    before hardware BAR1 reclaim, leaves `phys_only` / static / other-GPU mappings
         //    untouched by `iounmap`, prevents slot shadowing when VA/offsets are reused after
         //    re-activation, and never double-unmaps on later unmap/close.

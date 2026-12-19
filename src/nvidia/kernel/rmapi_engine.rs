@@ -1267,7 +1267,7 @@ impl EngineArchMode {
 }
 
 /// Computes `(vram_cursor, vram_floor, video_last)` from the GPU's real hardware usable VRAM
-/// (`placement::Placement::usable`, read from `0x100ce0`):
+/// (`NV_PFB_PRI_MMU_LOCAL_MEMORY_RANGE`, read from `0x100ce0`):
 /// - Top 48 MiB (`0x0300_0000`) holds first-open reserved/placement/WPR/PMU surfaces + NVENC ucode.
 /// - `[usable - 512 MiB .. usable - 48 MiB)` is the downward `LiveEngine` allocator window.
 /// - `[0 .. usable - 512 MiB)` is the RM user video heap.
@@ -6723,7 +6723,7 @@ impl LiveEngine {
             }
             // If a replayable MMU fault (NV_PMC_INTR_0 bit 9 = 0x200) is pending, cancel
             // all stalled replayable faults globally (`REPLAY_CANCEL_GLOBAL` = 4 << 3) so
-            // PGRAPH can drain and `gr_unload` never times out.
+            // PGRAPH can drain and the graphics unload never times out.
             let pmc0 = self.rd32(0x100);
             if pmc0 != u32::MAX && (pmc0 & 0x200) != 0 {
                 recovery_ran = true;

@@ -518,14 +518,14 @@ fn clear_pgraph_exceptions_impl(
         io.write32(0x0041_9c30, 0x403f_0000)
             .map_err(PgraphClearPhaseError::CleanupFailed)?;
 
-        // Broadcast GPC HWW ESRs (`_nv032269rm` / `gr_load_sequence::unit_enables`).
+        // Broadcast GPC HWW ESRs (`_nv032269rm`).
         for reg in [0x0041_8900u32, 0x0041_8824, 0x0041_9028, 0x0041_8420] {
             rmw_hww_reset_bit30(io, reg).map_err(PgraphClearPhaseError::CleanupFailed)?;
         }
     }
 
     if (eff & PGRAPH_EX_BE) != 0 {
-        // Broadcast BE/ROP HWW ESRs (`gr_load_sequence::ltc_enables` / `_nv032247rm`).
+        // Broadcast BE/ROP HWW ESRs (`_nv032247rm`).
         io.write32(0x0040_8944, PGRAPH_HWW_RESET_BIT30)
             .map_err(PgraphClearPhaseError::CleanupFailed)?;
         io.write32(0x0040_8870, PGRAPH_HWW_RESET_BIT30)
