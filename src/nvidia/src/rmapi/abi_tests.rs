@@ -18,7 +18,7 @@ fn gpu_id_info_of_a_lone_gsp_gpu() {
     use crate::rmapi::system::{Gpu, GpuTable};
     use nv_rs_abi::{CardInfo, PciInfo};
     let mut table = GpuTable::new();
-    let mut facts = GpuFacts::new(0x1920_00a1, 0x2684_10de, 0, 0xa1);
+    let mut facts = GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0, 0xa1);
     facts.primary_device = true;
     let card = CardInfo {
         valid: 0,
@@ -104,7 +104,7 @@ fn gpu_id_info_mobile_flag_of_a_gsp_gpu() {
     };
     let build = |mobile: bool| {
         let mut table = GpuTable::new();
-        let mut facts = GpuFacts::new(0x1920_00a1, 0x28a0_10de, 0, 0xa1);
+        let mut facts = GpuFacts::new(0x1620_00a1, 0x1e30_10de, 0, 0xa1);
         facts.mobile = mobile;
         table
             .add(Gpu {

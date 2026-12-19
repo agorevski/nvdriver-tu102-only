@@ -3257,10 +3257,9 @@ impl GpuFacts {
             fallback.default_mw
         };
     }
-    /// Any Turing through Rubin GPU (`arch >= 0x160`) driven through GSP-RM.
+    /// A Turing GPU (`arch 0x160`), driven through GSP-RM.
     pub fn uses_gsp_rm(&self) -> bool {
-        let [architecture, _, _] = self.arch();
-        architecture >= 0x160
+        self.arch()[0] == 0x160
     }
     /// Whether this GPU admits display RM objects (`0x0073`, `0xc370`, `0xc372`,
     /// NvDisplay channels) and display ContextDMA binding: true for GSP-RM GPUs and
@@ -3291,14 +3290,6 @@ impl GpuFacts {
         }
         self.display_profile()
             .is_some_and(|p| p.supports_rm_class(rm_class))
-    }
-    /// Any Turing–Blackwell GPU driven through GSP-RM (`TU10x`/`TU11x`, `GA100`/`GA10x`,
-    /// `AD10x`, `GH100`, `GB10x`/`GB20x`).
-    pub fn is_gsp_rm(&self) -> bool {
-        matches!(
-            self.arch()[0],
-            0x160 | 0x170 | 0x180 | 0x190 | 0x1a0 | 0x1b0
-        )
     }
     /// `NV2080_CTRL_CMD_FB_GET_SEMAPHORE_SURFACE_LAYOUT` (`0x2080_1352`,
     /// `subdeviceCtrlCmdGbGetSemaphoreSurfaceLayout_IMPL` `0x257160`) caps:
@@ -9689,7 +9680,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         let is_gsp_rm = self
             .gpus
             .facts_mut(device.gpu_id)
-            .is_some_and(|f| f.uses_gsp_rm() || f.is_gsp_rm());
+            .is_some_and(|f| f.uses_gsp_rm());
         if is_gsp_rm
             && !space.externally_owned
             && !is_guard_page_reservation
@@ -10568,32 +10559,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
     }
 
     #[inline(never)]
-    fn user_shared_data_poll_union(&self, gpu_id: u32) -> u64 {
-        let mut union = 0u64;
-        for entry in self.classes.user_shared_data_polls.iter().flatten() {
-            if entry.gpu_id == gpu_id {
-                union |= entry.polled_data_mask;
-            }
-        }
-        union
-    }
-
-    #[inline(never)]
-    fn has_rusd_poll_pending(&self, gpu_id: u32) -> bool {
-        self.gpus.rusd_poll_dirty(gpu_id)
-    }
-
-    #[inline(never)]
-    fn set_rusd_poll_pending(&mut self, gpu_id: u32) {
-        self.gpus.set_rusd_poll_dirty(gpu_id, true);
-    }
-
-    #[inline(never)]
-    fn clear_rusd_poll_pending(&mut self, gpu_id: u32) {
-        self.gpus.set_rusd_poll_dirty(gpu_id, false);
-    }
-
-    #[inline(never)]
     fn remove_user_shared_data_poll(&mut self, client: u32, handle: u32) -> Option<(u32, u64)> {
         if self.classes.user_shared_data_polls_live == 0 {
             return None;
@@ -10615,53 +10580,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             }
         }
         None
-    }
-
-    #[inline(never)]
-    fn handle_user_shared_data_poll(
-        &mut self,
-        client: u32,
-        handle: u32,
-        gpu_id: u32,
-        requested_mask: u64,
-    ) -> NvStatus {
-        let Some(prev_mask) = self
-            .classes
-            .user_shared_data_polls
-            .iter_mut()
-            .flatten()
-            .find(|e| e.client == client && e.handle == handle)
-            .map(|e| {
-                let prev = e.polled_data_mask;
-                e.polled_data_mask = requested_mask;
-                prev
-            })
-        else {
-            return status::OBJECT_NOT_FOUND;
-        };
-        let pending = self.has_rusd_poll_pending(gpu_id);
-        if prev_mask == requested_mask && !pending {
-            return status::OK;
-        }
-        let union_mask = self.user_shared_data_poll_union(gpu_id);
-        let st = self
-            .engine
-            .request_user_shared_data_poll(gpu_id, union_mask);
-        if st == status::OK {
-            self.clear_rusd_poll_pending(gpu_id);
-        } else {
-            if let Some(e) = self
-                .classes
-                .user_shared_data_polls
-                .iter_mut()
-                .flatten()
-                .find(|e| e.client == client && e.handle == handle)
-            {
-                e.polled_data_mask = prev_mask;
-            }
-            self.set_rusd_poll_pending(gpu_id);
-        }
-        st
     }
 
     fn child(&mut self, object: &ObjectRef, kind: Kind) -> NvStatus {
@@ -11401,35 +11319,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     let _ = self.classes.remove(object.client, object.handle);
                     return status::INSUFFICIENT_RESOURCES;
                 }
-                let is_rusd_arch = self
-                    .gpus
-                    .facts_mut(gpu_id)
-                    .is_some_and(|f| f.arch()[0] >= 0x170);
-                if shared_rusd.is_some()
-                    && is_rusd_arch
-                    && (initial_mask != 0 || self.has_rusd_poll_pending(gpu_id))
-                {
-                    let union_mask = self.user_shared_data_poll_union(gpu_id);
-                    let poll_st = self
-                        .engine
-                        .request_user_shared_data_poll(gpu_id, union_mask);
-                    if poll_st == status::OK {
-                        self.clear_rusd_poll_pending(gpu_id);
-                    } else if initial_mask != 0 {
-                        self.set_rusd_poll_pending(gpu_id);
-                        self.remove_user_shared_data_poll(object.client, object.handle);
-                        if let Some(mem) = self.classes.memory.remove(object.client, object.handle)
-                        {
-                            if !self.classes.memory.has_backing_ref(mem.gpu, mem.backing) {
-                                memory::release(&mem, self.os);
-                            }
-                        }
-                        let _ = self.classes.remove(object.client, object.handle);
-                        return poll_st;
-                    } else {
-                        self.set_rusd_poll_pending(gpu_id);
-                    }
-                }
                 status::OK
             }
             memory::CLASS_SUBDEVICE_MASTER => {
@@ -11713,27 +11602,7 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
         if object.class == memory::CLASS_USER_SHARED_DATA
             && self.classes.user_shared_data_polls_live > 0
         {
-            if let Some((gpu_id, prev_mask)) =
-                self.remove_user_shared_data_poll(object.client, object.handle)
-            {
-                if (prev_mask != 0 || self.has_rusd_poll_pending(gpu_id))
-                    && self.engine.user_shared_data_backing(gpu_id).is_some()
-                    && self
-                        .gpus
-                        .facts_mut(gpu_id)
-                        .is_some_and(|f| f.arch()[0] >= 0x170)
-                {
-                    let union_mask = self.user_shared_data_poll_union(gpu_id);
-                    let st = self
-                        .engine
-                        .request_user_shared_data_poll(gpu_id, union_mask);
-                    if st == status::OK {
-                        self.clear_rusd_poll_pending(gpu_id);
-                    } else {
-                        self.set_rusd_poll_pending(gpu_id);
-                    }
-                }
-            }
+            let _ = self.remove_user_shared_data_poll(object.client, object.handle);
         }
         // Tear down any RM_MAP_MEMORY_DMA mappings referencing this handle (either as the
         // virtual DMA object, ContextDma, or backing memory) before releasing the backing.
@@ -12226,19 +12095,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             if params.len() < 8 {
                 return status::INVALID_PARAM_STRUCT;
-            }
-            let gpu_id = entry.gpu_id;
-            if gpu.arch()[0] >= 0x170 && self.engine.user_shared_data_backing(gpu_id).is_some() {
-                let requested_mask = u64::from_le_bytes([
-                    params[0], params[1], params[2], params[3], params[4], params[5], params[6],
-                    params[7],
-                ]);
-                return self.handle_user_shared_data_poll(
-                    object.client,
-                    object.handle,
-                    gpu_id,
-                    requested_mask,
-                );
             }
             return status::OK;
         }

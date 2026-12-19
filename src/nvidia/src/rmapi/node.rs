@@ -1991,12 +1991,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             rollback_va_table(self);
             return status::INVALID_ARGUMENT;
         };
-        if map_len_aligned != 0
-            && self
-                .gpus
-                .facts_mut(gpu)
-                .is_some_and(|f| f.is_gsp_rm() || f.uses_gsp_rm())
-        {
+        if map_len_aligned != 0 && self.gpus.facts_mut(gpu).is_some_and(|f| f.uses_gsp_rm()) {
             let va_end_incl = va_aligned.saturating_add(map_len_aligned - 1);
             if virt_range.is_none() && va_aligned <= 0x1_1fff_ffff && va_end_incl >= 0x1_0000_0000 {
                 rollback_va_table(self);

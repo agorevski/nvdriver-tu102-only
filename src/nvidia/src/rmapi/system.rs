@@ -58,9 +58,6 @@ pub struct GpuTable {
     order: [u8; MAX_GPUS],
     /// Short GPU name populated from GSP-RM static config (stored outside `Gpu` to keep `GpuFacts` compact).
     short_names: [[u8; 64]; MAX_GPUS],
-    /// Per-GPU dirty bit set when a RUSD poll-mask update fails so a later request retries
-    /// the surviving handles' union mask without needing heap/slab allocation.
-    rusd_poll_dirty: [bool; MAX_GPUS],
     /// Per-GPU flag set when the device sits behind a translating IOMMU (non-identity domain),
     /// where raw physical BAR0/BAR1 PCIe P2P DMA would trigger IOMMU faults.
     translating_iommu: [bool; MAX_GPUS],
@@ -89,7 +86,6 @@ impl GpuTable {
             gpus: [None; MAX_GPUS],
             order: [NO_SLOT; MAX_GPUS],
             short_names: [[0; 64]; MAX_GPUS],
-            rusd_poll_dirty: [false; MAX_GPUS],
             translating_iommu: [false; MAX_GPUS],
             instance_gens: [0; MAX_GPUS],
             next_instance_gen: 1,
@@ -114,7 +110,6 @@ impl GpuTable {
             self.short_names[slot][i] = core::hint::black_box(0);
             i += 1;
         }
-        self.rusd_poll_dirty[slot] = false;
         self.translating_iommu[slot] = false;
         let instance_gen = if self.next_instance_gen == 0 {
             1
@@ -144,7 +139,6 @@ impl GpuTable {
             self.short_names[slot][i] = core::hint::black_box(0);
             i += 1;
         }
-        self.rusd_poll_dirty[slot] = false;
         self.translating_iommu[slot] = false;
         self.instance_gens[slot] = 0;
         let position = self
@@ -290,7 +284,7 @@ impl GpuTable {
                 .facts
                 .as_ref()
                 .is_some_and(|facts| matches!(facts.arch(), [0x130, 0, _]));
-            let gsp = gpu.facts.as_ref().is_some_and(|f| f.is_gsp_rm());
+            let gsp = gpu.facts.as_ref().is_some_and(|f| f.uses_gsp_rm());
             let sli_status = if gsp {
                 SLI_STATUS_GPU_NOT_SUPPORTED
                     | if others == 0 {
@@ -584,23 +578,6 @@ impl GpuTable {
             }
         }
         out
-    }
-
-    pub fn rusd_poll_dirty(&self, gpu_id: u32) -> bool {
-        self.gpus
-            .iter()
-            .position(|entry| entry.is_some_and(|gpu| gpu.card.gpu_id == gpu_id))
-            .is_some_and(|slot| self.rusd_poll_dirty[slot])
-    }
-
-    pub fn set_rusd_poll_dirty(&mut self, gpu_id: u32, dirty: bool) {
-        if let Some(slot) = self
-            .gpus
-            .iter()
-            .position(|entry| entry.is_some_and(|gpu| gpu.card.gpu_id == gpu_id))
-        {
-            self.rusd_poll_dirty[slot] = dirty;
-        }
     }
 }
 

@@ -983,13 +983,6 @@ pub trait Engine {
         false
     }
 
-    /// Updates the GPU's `RM_USER_SHARED_DATA` (`0x00de`) polled telemetry mask.
-    /// Defaults to `NOT_SUPPORTED` so providers without a live RUSD poller do not silently
-    /// acknowledge an unapplied poll update.
-    fn request_user_shared_data_poll(&mut self, _gpu: u32, _polled_data_mask: u64) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-
     /// Returns the shared OS page-allocation token backing GSP-RM's `RM_USER_SHARED_DATA`
     /// (`0x00de`) telemetry buffer on `gpu`, if a live GSP session owns one.
     fn user_shared_data_backing(&self, _gpu: u32) -> Option<u64> {
