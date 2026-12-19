@@ -6001,7 +6001,7 @@ pub struct GpuClasses<const N: usize, A: RmAlloc = DefaultAlloc> {
     pub channels: channel::Table<A>,
     /// OS event records and registered events (`rmapi::event`).
     pub events: event::Table<A>,
-    /// RM User Shared Data buffers of GPUs run by GSP-RM 615 and the `0xde` objects mapping them (`rmapi::rusd`).
+    /// RM User Shared Data buffers of GPUs run by GSP-RM (`rmapi::rusd`).
     pub rusd: rusd::Table<A>,
     /// Handles in the order the server destroyed them (the oracle comparison reads it).
     #[cfg(test)]
@@ -9817,55 +9817,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         result
     }
 
-    /// `0xde` on a GPU with an RUSD buffer (`gpushareddataConstruct_IMPL`): a system-memory object of
-    /// `sizeof(NV00DE_SHARED_DATA)` bytes on the GPU's one buffer, which it never releases. `None` for a GPU without
-    /// a buffer. The allocation's `polledDataMask` is the kernel side's to send (`rusd::Table::alloc_poll`). A shadow
-    /// buffer (GSP-RM 580) holds the 620 layout, which no 580 caller reads: `None` for it too.
-    fn shared_data(&mut self, object: &ObjectRef) -> Option<NvStatus> {
-        let device = self.device_above(object)?;
-        let buffer = self.classes.rusd.buffer(device.gpu_id)?;
-        if buffer.shadow {
-            return None;
-        }
-        if !self.classes.memory.has_room() {
-            return Some(status::INSUFFICIENT_RESOURCES);
-        }
-        let st = self
-            .classes
-            .rusd
-            .add_object(device.gpu_id, object.client, object.handle);
-        if st != status::OK {
-            return Some(st);
-        }
-        let st = self.memory_entry(
-            object,
-            memory::Object {
-                client: object.client,
-                handle: object.handle,
-                gpu: device.gpu_id,
-                size: rusd::object_bytes(buffer.shadow),
-                backing: Backing::System {
-                    pages: buffer.pages,
-                    contiguous: true,
-                    cache: 0, // NV_MEMORY_CACHED
-                    gpu_cacheable: false,
-                    kernel_mapped: false,
-                    shared: false,
-                    pte_kind: 0,
-                },
-                p2p: 0,
-                device_read_only: false,
-                duped: false,
-            },
-        );
-        if st != status::OK {
-            self.classes
-                .rusd
-                .remove_object(object.client, object.handle);
-        }
-        Some(st)
-    }
-
     /// 0x50a0 (`memory::virtual_memory`): a range of an RM-managed address space.
     fn virtual_memory(&mut self, object: &ObjectRef, params: &mut [u8]) -> NvStatus {
         let Some(device) = self.device_above(object) else {
@@ -11569,11 +11520,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             0x00e0 => self.child(object, Kind::BinaryApi),
             // `RM_USER_SHARED_DATA` (`0xde`): 16 KiB shared-data sysmem buffer.
             memory::CLASS_USER_SHARED_DATA => {
-                // a GPU run by GSP-RM 615 maps its one RUSD buffer, whose poll requests the kernel side sends
-                // (`rmapi::rusd`); every other GPU keeps the path below
-                if let Some(st) = self.shared_data(object) {
-                    return st;
-                }
                 let initial_mask = if params.len() >= 8 {
                     u64::from_le_bytes([
                         params[0], params[1], params[2], params[3], params[4], params[5],
@@ -11972,7 +11918,9 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             }
             self.drain_pending_unmap_cleanups();
         }
-        if object.class == rusd::CLASS && self.classes.user_shared_data_polls_live > 0 {
+        if object.class == memory::CLASS_USER_SHARED_DATA
+            && self.classes.user_shared_data_polls_live > 0
+        {
             if let Some((gpu_id, prev_mask)) =
                 self.remove_user_shared_data_poll(object.client, object.handle)
             {
@@ -12109,11 +12057,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     keep_sparse_orphan = Some((space_pdb, space_id));
                 }
             }
-        }
-        if object.class == rusd::CLASS {
-            self.classes
-                .rusd
-                .remove_object(object.client, object.handle);
         }
         if let Some(memory) = self.classes.memory.remove(object.client, object.handle) {
             if let Some((orphan_pdb, orphan_sid)) = keep_sparse_orphan {

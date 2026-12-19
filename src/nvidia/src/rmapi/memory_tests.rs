@@ -778,11 +778,11 @@ fn derive_attrs_matches_the_memory_class_constructor() {
     );
 }
 
-/// RUSD (`rmapi::rusd`): every `0xde` object of a GPU with a buffer maps that one buffer (no pages of its own),
-/// `sizeof(NV00DE_SHARED_DATA)` long and read-only whatever the caller asked; freeing the objects keeps it, the
-/// GPU's release frees it. A GPU without a buffer keeps the per-object zeroed pages.
+/// RUSD (`rmapi::rusd`): the GPU's buffer is made once and no `0xde` object maps it (580 userspace keeps nvdriver's
+/// per-object zeroed pages, mapped read-only whatever the caller asked); freeing the objects keeps it, the GPU's
+/// release frees it.
 #[test]
-fn rusd_objects_share_the_gpus_read_only_buffer() {
+fn rusd_buffer_is_kept_apart_from_0xde_objects() {
     use super::rusd;
     let mut node = Box::new(Node::new());
     let mut os = Recorder::default();
@@ -833,20 +833,10 @@ fn rusd_objects_share_the_gpus_read_only_buffer() {
     assert_eq!(st, 0);
     let (st, subdevice) = alloc(&mut node, &mut os, device, 0x2080, &[0; 4]);
     assert_eq!(st, 0);
-    // no buffer: pages of its own
-    let (st, own) = alloc(&mut node, &mut os, subdevice, rusd::CLASS, &[0; 8]);
-    assert_eq!(st, 0);
-    let own_pages = match node.classes.memory.find(client, own).unwrap().backing {
-        Backing::System { pages, .. } => pages,
-        other => panic!("{other:?}"),
-    };
     // the GPU's buffer: made once
     os.events.clear();
-    let buffer = node.rusd_buffer(&mut os, 0xb300, false, false).unwrap();
-    assert_eq!(
-        node.rusd_buffer(&mut os, 0xb300, false, false).unwrap(),
-        buffer
-    );
+    let buffer = node.rusd_buffer(&mut os, 0xb300, false).unwrap();
+    assert_eq!(node.rusd_buffer(&mut os, 0xb300, false).unwrap(), buffer);
     assert_eq!(
         os.events,
         [format!(
@@ -854,25 +844,26 @@ fn rusd_objects_share_the_gpus_read_only_buffer() {
             buffer.pages
         )]
     );
+    // a 0xde object still gets pages of its own
+    let (st, own) = alloc(
+        &mut node,
+        &mut os,
+        subdevice,
+        super::memory::CLASS_USER_SHARED_DATA,
+        &[0; 8],
+    );
+    assert_eq!(st, 0);
+    let own_pages = match node.classes.memory.find(client, own).unwrap().backing {
+        Backing::System { pages, .. } => pages,
+        other => panic!("{other:?}"),
+    };
     assert_ne!(buffer.pages, own_pages);
-    os.events.clear();
-    let (st, first) = alloc(&mut node, &mut os, subdevice, rusd::CLASS, &[0; 8]);
-    assert_eq!(st, 0);
-    let (st, second) = alloc(&mut node, &mut os, subdevice, rusd::CLASS, &[0; 8]);
-    assert_eq!(st, 0);
-    assert!(os.events.is_empty(), "{:?}", os.events);
-    for handle in [first, second] {
-        let object = node.classes.memory.find(client, handle).unwrap();
-        assert_eq!(object.size, rusd::shared_data_bytes());
-        assert!(matches!(object.backing, Backing::System { pages, .. } if pages == buffer.pages));
-        assert_eq!(node.classes.rusd.object_gpu(client, handle), Some(0xb300));
-    }
     // mapped read-only although read-write was asked (NVOS33 access 0)
     let mut map = [0u8; 0x38];
     map[0..4].copy_from_slice(&client.to_le_bytes());
     map[4..8].copy_from_slice(&subdevice.to_le_bytes());
-    map[8..12].copy_from_slice(&first.to_le_bytes());
-    map[24..32].copy_from_slice(&rusd::shared_data_bytes().to_le_bytes());
+    map[8..12].copy_from_slice(&own.to_le_bytes());
+    map[24..32].copy_from_slice(&0xc70u64.to_le_bytes());
     map[48..52].copy_from_slice(&10u32.to_le_bytes());
     let (result, top) = run(
         &mut node,
@@ -889,7 +880,7 @@ fn rusd_objects_share_the_gpus_read_only_buffer() {
         .collect();
     assert_eq!(mapped.len(), 2, "{:?}", os.events);
     assert!(
-        mapped[0].starts_with(&format!("os user-map {:x} 0 0 c70 1 =", buffer.pages)),
+        mapped[0].starts_with(&format!("os user-map {own_pages:x} 0 0 c70 1 =")),
         "{}",
         mapped[0]
     );
@@ -940,49 +931,31 @@ fn rusd_objects_share_the_gpus_read_only_buffer() {
         .events
         .iter()
         .any(|e| e.starts_with("os context ctl a 3 ")));
-    // the object with pages of its own maps read-only as well (every 0xde object, #702)
-    map[8..12].copy_from_slice(&own.to_le_bytes());
+    // freeing the object keeps the buffer; its own pages go
     os.events.clear();
+    let mut free = [0u8; 16];
+    free[0..4].copy_from_slice(&client.to_le_bytes());
+    free[4..8].copy_from_slice(&subdevice.to_le_bytes());
+    free[8..12].copy_from_slice(&own.to_le_bytes());
     let (result, top) = run(
         &mut node,
         &mut os,
-        &call(escape::RM_MAP_MEMORY),
-        &map,
+        &call(escape::RM_FREE),
+        &free,
         &mut Vec::new(),
     );
-    assert_eq!((result, word(&top, 40)), (0, 0));
-    assert!(os
-        .events
-        .iter()
-        .any(|e| e.starts_with(&format!("os user-map {own_pages:x} 0 0 c70 1 ="))));
-    // freeing every object keeps the buffer; the per-object pages go
-    os.events.clear();
-    for handle in [first, second, own] {
-        let mut free = [0u8; 16];
-        free[0..4].copy_from_slice(&client.to_le_bytes());
-        free[4..8].copy_from_slice(&subdevice.to_le_bytes());
-        free[8..12].copy_from_slice(&handle.to_le_bytes());
-        let (result, top) = run(
-            &mut node,
-            &mut os,
-            &call(escape::RM_FREE),
-            &free,
-            &mut Vec::new(),
-        );
-        assert_eq!((result, word(&top, 12)), (0, 0));
-    }
+    assert_eq!((result, word(&top, 12)), (0, 0));
     let frees: Vec<&String> = os
         .events
         .iter()
         .filter(|e| e.starts_with("os free-pages"))
         .collect();
     assert_eq!(frees, [&format!("os free-pages {own_pages:x} 4 0 0")]);
-    assert!(node.classes.rusd.needs_reconcile());
     // GSP-RM may still write it: kept; otherwise freed, once
     node.rusd_release(&mut os, 0xb300, false);
     assert_eq!(node.classes.rusd.buffer(0xb300), None);
     os.events.clear();
-    let again = node.rusd_buffer(&mut os, 0xb300, true, false).unwrap();
+    let again = node.rusd_buffer(&mut os, 0xb300, true).unwrap();
     assert_eq!(
         node.classes
             .rusd
@@ -997,99 +970,5 @@ fn rusd_objects_share_the_gpus_read_only_buffer() {
     assert_eq!(
         os.events,
         [format!("os free-pages {:x} 1 1 0", again.pages)]
-    );
-}
-
-/// RUSD under GSP-RM 580 (`rusd::Buffer::shadow`): the GPU's buffer is two pages (GSP-RM writes the second, the
-/// first holds the 620 layout), and no `0xde` object maps it: 580 userspace keeps pages of its own (no RUSD data).
-#[test]
-fn rusd_shadow_buffer_is_not_mapped_by_580_userspace() {
-    use super::rusd;
-    use nv_rs_abi::{RmApiVersion, Wire};
-    let mut node = Box::new(Node::new());
-    let mut os = Recorder::default();
-    node.configure_version_for_test(false, true, b"580.178.04");
-    node.gpus.add(v100()).unwrap();
-    node.gpu_open(0).unwrap();
-    let word = |b: &[u8], o: usize| u32::from_le_bytes(b[o..o + 4].try_into().unwrap());
-    let call = |owner: u64, escape| Call {
-        caller: Caller {
-            owner,
-            pid: 0,
-            admin: false,
-            gpu_access: 1,
-            pinned: false,
-        },
-        escape,
-        control_node: true,
-    };
-    let owner = 0x5800u64;
-    let mut version_string = [0u8; 64];
-    version_string[..10].copy_from_slice(b"580.178.04");
-    let mut buf = [0u8; 72];
-    RmApiVersion {
-        cmd: 0,
-        reply: 0,
-        version_string,
-    }
-    .encode(&mut buf)
-    .unwrap();
-    let (result, _) = run(
-        &mut node,
-        &mut os,
-        &call(owner, super::system::ESC_CHECK_VERSION_STR),
-        &buf,
-        &mut Vec::new(),
-    );
-    assert_eq!(result, 0);
-    let buffer = node.rusd_buffer(&mut os, 0xb300, false, true).unwrap();
-    assert!(buffer.shadow);
-    assert!(os.events.iter().any(|e| e.starts_with("os alloc-pages 2 ")));
-    // a buffer of the other kind is not handed out for the GPU
-    assert_eq!(
-        node.rusd_buffer(&mut os, 0xb300, false, false),
-        Err(status::INVALID_STATE)
-    );
-    let (result, top) = run(
-        &mut node,
-        &mut os,
-        &call(owner, escape::RM_ALLOC),
-        &[0u8; 0x30],
-        &mut Vec::new(),
-    );
-    assert_eq!((result, word(&top, 40)), (0, 0));
-    let client = word(&top, 8);
-    let mut alloc = |parent: u32, class: u32, params: &[u8]| {
-        let mut request = [0u8; 0x30];
-        request[0..4].copy_from_slice(&client.to_le_bytes());
-        request[4..8].copy_from_slice(&parent.to_le_bytes());
-        request[12..16].copy_from_slice(&class.to_le_bytes());
-        request[16..24].copy_from_slice(&0x1000u64.to_le_bytes());
-        let (result, top) = run(
-            &mut node,
-            &mut os,
-            &call(owner, escape::RM_ALLOC),
-            &request,
-            &mut params.to_vec(),
-        );
-        assert_eq!((result, word(&top, 40)), (0, 0));
-        word(&top, 8)
-    };
-    let mut device = [0u8; 56];
-    device[4..8].copy_from_slice(&client.to_le_bytes());
-    device[48] = 2;
-    let device = alloc(client, 0x80, &device);
-    let subdevice = alloc(device, 0x2080, &[0; 4]);
-    let r580_object = (client, alloc(subdevice, rusd::CLASS, &[0; 8]));
-    assert_eq!(node.classes.rusd.mapped_shadows().count(), 0);
-    let object = node
-        .classes
-        .memory
-        .find(r580_object.0, r580_object.1)
-        .unwrap();
-    assert!(!matches!(object.backing, Backing::System { pages, .. } if pages == buffer.pages));
-    assert_eq!(
-        node.classes.rusd.object_gpu(r580_object.0, r580_object.1),
-        None
     );
 }

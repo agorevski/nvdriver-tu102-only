@@ -6183,8 +6183,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_close(node: *mut Node, owner: u64) -> i32 {
                 &mut *ptr::addr_of_mut!(LIVE_ENGINES),
                 owner,
             ) as i32;
-            // the RUSD objects of the closed clients drop out of what GSP-RM polls
-            crate::gsp_route::rusd_reconcile(&mut *node);
             drop(fast_sync_guard);
             #[cfg(not(feature = "host"))]
             crate::uvm_interface_ffi::notify_backing_retirement();
@@ -6689,7 +6687,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_gpu_release(node: *mut Node, minor: u32) ->
             // nvdriver's device trees of a GA10x GPU went: their GSP-RM mirrors go too
             if freed > 0 {
                 crate::gsp_route::sync_gpu(&mut *node, gpu_id);
-                crate::gsp_route::rusd_reconcile(&mut *node);
             }
             freed > 0
         } else {
@@ -6914,22 +6911,6 @@ pub unsafe extern "C" fn nv_rs_gpu_nice_has_tracked(node: *mut Node) -> bool {
         }
         let tbl = &(&*node).gpu_nice;
         tbl.active_tsg_count() > 0 || tbl.active_pid_count() > 0
-    }
-}
-
-/// Copies what GSP-RM 580 wrote into the mapped 620-layout RUSD shadows (`gsp_route::rusd_refresh`); returns the
-/// delay in ms before the next call, 0 when no shadow is mapped.
-///
-/// # Safety
-/// `node` was initialized; caller holds `nv_rs_rmapi_lock`.
-#[cfg(not(nv_rs_edu_guest))]
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn nv_rs_rusd_refresh(node: *mut Node) -> u32 {
-    unsafe {
-        if !valid(node) {
-            return 0;
-        }
-        crate::gsp_route::rusd_refresh(&mut *node)
     }
 }
 

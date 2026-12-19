@@ -198,8 +198,6 @@ struct ExportedObject {
     high_priority: bool,
     entry: crate::rmapi::gpu::Entry,
     mem: Option<memory::Object>,
-    /// The export's own reference to an RUSD object (`rusd::Table::add_export_ref`).
-    rusd_ref: Option<(u32, u32)>,
 }
 
 /// One GPU a `/dev/nvidiactl` file attached (`NV_ESC_ATTACH_GPUS_TO_FD`), by GPU ID (not by instance, which a later
@@ -1325,15 +1323,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 rollback(self);
                 return status::INSUFFICIENT_RESOURCES;
             }
-        }
-        // a copy of a 0xde object is another reference to it (its controls act on the same poll state)
-        let st = self
-            .classes
-            .rusd
-            .add_alias(src_client, src_handle, obj.client, obj.handle);
-        if st != status::OK {
-            rollback(self);
-            return st;
         }
         if src_entry.kind == Kind::SemaphoreSurface && src_entry.instance != 0 {
             self.classes.inc_semsurf_ref(src_entry.instance);
@@ -5908,9 +5897,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         engine: &mut dyn Engine,
         exp: &ExportedObject,
     ) {
-        if let Some((c, h)) = exp.rusd_ref {
-            classes.rusd.remove_object(c, h);
-        }
         if let Some(ref mem) = exp.mem {
             classes.unpin_and_release_backing(os, engine, mem.gpu, mem.size, mem.backing);
         }
@@ -5959,17 +5945,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 return status::INSUFFICIENT_RESOURCES;
             }
         }
-        let rusd_ref = match self.classes.rusd.add_export_ref(client, h_object) {
-            Ok(r) => r,
-            Err(st) => {
-                if let Some(mem_obj) = mem {
-                    self.classes
-                        .memory
-                        .unpin_export(mem_obj.gpu, mem_obj.backing);
-                }
-                return st;
-            }
-        };
         if let Some(ref old_exp) = self.exports.slots[slot_idx] {
             Self::release_exported_object(&mut self.classes, os, engine, old_exp);
         }
@@ -5981,7 +5956,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             high_priority,
             entry,
             mem,
-            rusd_ref,
         });
         status::OK
     }
@@ -6076,25 +6050,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
                 let _ = self.server.free(caller, obj.client, obj.handle, &mut bound);
                 return Err(status::INSUFFICIENT_RESOURCES);
             }
-        }
-        // an imported 0xde object is another reference to the exported one, as a `NV_ESC_RM_DUP_OBJECT` copy is,
-        // reached through the export's own reference (the exported handle may be gone or reused by now)
-        let st = match exp.rusd_ref {
-            Some((c, h)) => self.classes.rusd.add_alias(c, h, obj.client, obj.handle),
-            None => status::OK,
-        };
-        if st != status::OK {
-            let mut no_os = NoOs;
-            let mut no_eng = NoEngine;
-            let mut bound = Bound {
-                classes: &mut self.classes,
-                gpus: &mut self.gpus,
-                os: &mut no_os,
-                engine: &mut no_eng,
-                nested: &mut [],
-            };
-            let _ = self.server.free(caller, obj.client, obj.handle, &mut bound);
-            return Err(st);
         }
         if dup_entry.kind == Kind::SemaphoreSurface && dup_entry.instance != 0 {
             self.classes.inc_semsurf_ref(dup_entry.instance);
@@ -6770,28 +6725,21 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         self.detach_with(&mut NoOs, gpu_id)
     }
 
-    /// `gpuCreateRusdMemory_IMPL`'s buffer for `gpu` (`rmapi::rusd`): one zeroed system-memory range GSP-RM and
-    /// userspace share without a sync (`OsMemory::alloc_shared_data`),
-    /// made once and kept while the GPU is listed (GSP-RM restarts relink the same buffer). `tesla` is the GPU's
-    /// `bIsTesla` branding, which sets the default poll interval; `shadow` makes it a GSP-RM 580 buffer behind a
-    /// 620-layout shadow (`rusd::SHADOW_PAGES`).
+    /// `gpuCreateRusdMemory_IMPL`'s buffer for `gpu` (`rmapi::rusd`): one zeroed system-memory range GSP-RM writes
+    /// (`OsMemory::alloc_shared_data`), made once and kept while the GPU is listed (GSP-RM restarts relink the same
+    /// buffer). `tesla` is the GPU's `bIsTesla` branding, which sets the default poll interval.
     pub fn rusd_buffer(
         &mut self,
         os: &mut dyn OsMemory,
         gpu: u32,
         tesla: bool,
-        shadow: bool,
     ) -> Result<rusd::Buffer, NvStatus> {
         if let Some(b) = self.classes.rusd.buffer(gpu) {
-            return if b.shadow == shadow {
-                Ok(b)
-            } else {
-                Err(status::INVALID_STATE)
-            };
+            return Ok(b);
         }
-        let count = rusd::buffer_pages(shadow);
+        let count = rusd::buffer_pages();
         let pages = os.alloc_shared_data(gpu, count)?;
-        if let Err(st) = self.classes.rusd.add_buffer(gpu, pages, tesla, shadow) {
+        if let Err(st) = self.classes.rusd.add_buffer(gpu, pages, tesla) {
             os.free_pages(gpu, pages, count, true, 0);
             return Err(st);
         }
@@ -6824,7 +6772,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             pte_kind: 0,
         };
         if !self.classes.memory.has_backing_ref(gpu, backing) {
-            os.free_pages(gpu, b.pages, rusd::buffer_pages(b.shadow), true, 0);
+            os.free_pages(gpu, b.pages, rusd::buffer_pages(), true, 0);
         }
     }
 
