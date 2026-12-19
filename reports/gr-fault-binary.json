@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "valid_cases": 256,
+  "malformed_index_cases": 144,
+  "unicast_stride": "0x5e8",
+  "scope": "Original040797 packing and041138 recording plus041124 per-GPU unicast selection instructions. GPU index and diagnostics mocked; no GPU/GR reset or context allocation. Original invalid indices still mutate latest valid/info before asserting; safe Rust rejects malformed snapshots before recording."
+}

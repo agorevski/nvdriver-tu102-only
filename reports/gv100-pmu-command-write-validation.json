@@ -1,0 +1,65 @@
+{
+  "scope": "GV100 legacy PMU command payload staging through the serialized Falcon DMEM port",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_index": "reports/gv100-pmu-command-write-rea/index.json",
+  "rea_original_symbols": {
+    "_nv028452rm": "ev_88df9e1e596189f6a83eeea99fe86b4e276e269791da9fbc1b985af4a2ff46e7",
+    "_nv028457rm": "ev_76168cf80e74389edc527ba2e3e01cc451461f27efe214c65bd2a983050b2e0f",
+    "_nv028630rm": "ev_e3d01659640a108059b2ffe7223ecf690185bfca864adee7a0faf787d9f7e374",
+    "_nv013394rm": "ev_8cfe26f74a40f670e47aedc0eea84be0a1cbfb6c5d1643d76df2347ccc8aaf9e",
+    "_nv013400rm": "ev_6d3b26641dbf139a426c4d252bdbe2a7b9dc10e37c24503a4c69f24f87e93f22",
+    "_nv013412rm": "ev_12df98a2c322a2fd5aa11a900a2f675fd18dd68ab045e3370caf44133fa6277c",
+    "_nv013405rm": "ev_f8d302773e646ec4e6e71b2742ebe373040699dd00d803dca7337b67ef09184d",
+    "_nv013384rm": "ev_4e644ab25bdb3c6e191f47feedf04e71b3ed73dee04930ff3750f8326c3aacb9"
+  },
+  "implemented": [
+    "Validate a payload against the exact start and span of one live 32-byte-block reservation. Reject adjacent allocations, continuation starts and released spans before any DMEM access.",
+    "The shared port setup selects the protected region, rejects boundary crossings, and chooses auto-increment mode. Writes preserve unrelated high bytes in a partial final word. Protected reads and writes check Falcon status in the original order.",
+    "The Linux BAR0 adapter stages the payload under the per-device port lock using the runtime state of that mailbox boot epoch. A staging result leaves the reservation owned by the command transaction."
+  ],
+  "verification": {
+    "workspace_tests_passed": 506,
+    "strict_clippy_and_format_passed": true,
+    "original_instruction_read_cases": 120,
+    "original_instruction_write_cases": 120,
+    "instruction_trace_sha256": {
+      "target/pmu-dmem-original.txt": "e850b29972e5c6ea6446686e4e65d8bf8596327aff41e81cb736c135cee5ee63",
+      "target/pmu-dmem-write-original.txt": "f9c46807000b8e1ade467289c8ed480360e2a7a279372bb6a102db801be03727"
+    },
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 72,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "module_sha256": "94be687212c1f6c56594e9dbe38fe36fcc74a169f83089065224e30e26a7dfe4",
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu/pmu_command_memory.rs": "232cfed41a96ae482a5980d6d34b6c223e008b7abea5ae5896728ad8957f1837",
+    "src/nvidia/src/gpu/pmu_dmem.rs": "7dc888fc618fc65adad747ba0fd611544133bee275cdd47bc49c44938a830a35",
+    "src/nvidia/src/gpu/pmu_dmem_tests.rs": "a77b14f678ddeb20fed1590c7a9b8b761b0b46acf280fecaa344f7a9903cd690",
+    "src/nvidia/kernel/pci.rs": "4eec1b3c0c86005118f5e058f039fe14a9316873b268d7ab36e6250f36b7753c",
+    "src/nvidia/kernel/codegen_audit.rs": "790da2245c06645522316bbea13d9e65decb8da4e3ddc73d12979b0b9179adf6",
+    "src/nvidia/Makefile": "473833e9e9d5ffcf6849eb94221a50391bb2fc3a3248fc079175ac60c4b8e825",
+    "tests/pci-mock/ffi.rs": "7a5e6aeebdca13991ad9453efdc10838d37b2010cc94c8b8ea77a0879f2a1f25",
+    "tools/check_pmu_command_memory_binary.py": "4756dc40b4f33aaa1d5805d19d2a2d4ae9a8fd51e0141010d2a03a7d9e0e93cd",
+    "tools/check_native_codegen.py": "c099a28cc6afeda8ba809c9c84695d6bc11a345b6c940ac812c215cbc3ab64f0"
+  },
+  "reports": [
+    "reports/gv100-pmu-command-write-original.log",
+    "reports/gv100-pmu-command-write-differential.log",
+    "reports/gv100-pmu-command-write-host.log",
+    "reports/gv100-pmu-command-write-pci.log",
+    "reports/gv100-pmu-command-write-codegen.json",
+    "reports/gv100-pmu-command-write-module.log",
+    "reports/gv100-pmu-command-write-live-control.json"
+  ],
+  "publication_followup": [
+    "The original _nv013394rm reads head then tail, aligns request length to four bytes, reserves a byte before tail and subtracts the rewind reservation at the end of the queue. Head and tail callbacks and arithmetic are recorded in REA.",
+    "_nv013400rm takes the write transaction, samples the head again as its working position, and dispatches the rewind callback when required. _nv013412rm obtains the marker through the layout callback and uses the queue push helper before resetting the working position. Recover the concrete marker and the GV100 cursor provider before wiring publication."
+  ],
+  "limits": [
+    "The differential harness executes original CPU instructions against simulated BAR0. The C/Rust fixture models a mailbox boot and observes the staging writes. Neither ran on PMU hardware.",
+    "The normal module build and empty-target smoke validate the diagnostic module. The command staging adapter is retained by the explicit audit root and host fixture. Live first-open, command sequence ownership, rewind and cursor publication, and firmware reply retirement remain pending."
+  ]
+}

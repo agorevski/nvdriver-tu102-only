@@ -1,0 +1,40 @@
+{
+  "executable": "/usr/bin/sudo",
+  "arguments": [
+    "-n",
+    "/usr/bin/perf",
+    "record",
+    "--per-thread",
+    "-T",
+    "-o",
+    "/home/geodd/nvidia-driver-rs/reports/original-live-timer-init/perf.data",
+    "-e",
+    "mem:0xffffffffc20bfe30:x",
+    "-e",
+    "mem:0xffffffffc1ae70d0:x",
+    "-e",
+    "mem:0xffffffffc256e9a0:x",
+    "-e",
+    "mem:0xffffffffc256f2b0:x",
+    "--intr-regs=AX,DI,SI,DX,CX",
+    "-c",
+    "1",
+    "-m",
+    "512",
+    "--max-size",
+    "32M",
+    "--",
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello",
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin",
+    "0000:1a:00.0",
+    "317735713"
+  ],
+  "working_directory": "/home/geodd/nvidia-driver-rs",
+  "timeout_ms": 45000,
+  "idle_timeout_ms": 30000,
+  "finalization_ms": 2000,
+  "limits": {
+    "output_bytes": 12000
+  },
+  "settle_ms": 100
+}

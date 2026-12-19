@@ -1,0 +1,43 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "decoder_reference": "Python zlib raw DEFLATE; not original decoder execution",
+  "records": [
+    {
+      "bundle": "0x11401d8",
+      "tag": "0x23",
+      "descriptor": "0x1153d60",
+      "decoded_size": 768,
+      "word4": 303,
+      "flags": 11,
+      "storage": "0x1bff960",
+      "storage_symbols": [],
+      "enclosing_storage_symbols": [],
+      "stored_bytes": 303,
+      "consumed": 295,
+      "decoded_sha256": "f21f1cfbb8fffa8067685314367fc4c50f3f84dd99eda7c19db4292d9269b9d9",
+      "storage_sha256": "915b865b03c81a41f2682fbcea0788127a408972186ad2eabab39db59f6840a4",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/sec2-580/11401d8-23.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/sec2-580/11401d8-23.decoded",
+      "head": "d000400000fe0400bda47e10fd00f80289000000989e09989d0af912989b12b6"
+    },
+    {
+      "bundle": "0x11401d8",
+      "tag": "0x12",
+      "descriptor": "0x1153d78",
+      "decoded_size": 24,
+      "word4": 24,
+      "flags": 2,
+      "storage": "0x1bff930",
+      "storage_symbols": [],
+      "enclosing_storage_symbols": [],
+      "stored_bytes": 24,
+      "consumed": 24,
+      "decoded_sha256": "3196d0c5e8817736651f0d888951d4f7aca10dfa4dedd908bac760e8c3335faf",
+      "storage_sha256": "3196d0c5e8817736651f0d888951d4f7aca10dfa4dedd908bac760e8c3335faf",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/sec2-580/11401d8-12.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/sec2-580/11401d8-12.decoded",
+      "head": "fd0000000000000000000000000200000002000000010000"
+    }
+  ],
+  "physical_gpu_access": false
+}

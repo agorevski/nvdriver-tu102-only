@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "fresh_REA_records": [
+    {
+      "name": "_nv006069rm",
+      "address": "ram:0x06cb2a10",
+      "evidence_id": "ev_de65e83c35beffa20115d719362d6ddd941fd0b74e3ce5a8357f9778d4a443e7",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv006069rm.rea.json",
+      "sha256": "2f2ae153483d76fa2f4c9e01e29ea8e25f41706298ac91bcef1d7084f57bb956"
+    },
+    {
+      "name": "_nv006448rm",
+      "address": "ram:0x06cb2760",
+      "evidence_id": "ev_218792b6f9715493273091640beb21652a31abf04a583046ef60cc4ac539888f",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv006448rm.rea.json",
+      "sha256": "db9c7d59b9b41e3bfc9e4449d51e8e5002113ce88ec6c326ba12fbc46c63e0c0"
+    },
+    {
+      "name": "_nv005674rm",
+      "address": "ram:0x06cb26c0",
+      "evidence_id": "ev_cc02742039115f01b267d9beedb4cdf37e3e2c7880d98c603651122a7e7ec9c9",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv005674rm.rea.json",
+      "sha256": "b55e495117841497beebad6ac326601f3153929095493d806930667a5ac33780"
+    },
+    {
+      "name": "_nv005865rm",
+      "address": "ram:0x06cae680",
+      "evidence_id": "ev_608fb50e9c348dcc417a9b5563b3dcb30cc147a73c3178a04f3d2ec9ac963f53",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv005865rm.rea.json",
+      "sha256": "4298da9e746a049c28e2d03c70b73316f18b7bad0eabd1aa2627c3cf77eba135"
+    },
+    {
+      "name": "_nv005866rm",
+      "address": "ram:0x06cac370",
+      "evidence_id": "ev_095943adf411e113d57324987e551c81883e9144ac782146f8dd6c910558c81a",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv005866rm.rea.json",
+      "sha256": "8f47df64d69a644007d35e366c9964382c902b2b43b5846b54adc7e29609dcb1"
+    },
+    {
+      "name": "_nv005867rm",
+      "address": "ram:0x06cab740",
+      "evidence_id": "ev_f489aaebc8ee5ee76a81ef3a4768e9791e89e68581ed78a39f17d3c7bd93035e",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv005867rm.rea.json",
+      "sha256": "f24b2fa3bb059769cbd43d0a463ed014330aa40c50b4818040b00509405ac04a"
+    },
+    {
+      "name": "_nv005774rm",
+      "address": "ram:0x06cb1a90",
+      "evidence_id": "ev_becc6b32567c5f2b1264027a950ff63acf0faab023ec8c73a51cfa7c3bf23cd0",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv005774rm.rea.json",
+      "sha256": "49a8b4b50449ff3746f3ccb5311d5ea1c603ed672eed0e43ba223ac0f7a1849e"
+    },
+    {
+      "name": "_nv021132rm",
+      "address": "ram:0x06cb19a0",
+      "evidence_id": "ev_211b5bd96c69c9353c6672dd50a838317745de81c838f183cb2ca54c6dedf3a8",
+      "file": "reports/gpu-gv100-clockmanager-rea/_nv021132rm.rea.json",
+      "sha256": "2386fd1c9dd8ca941b30c6be2aa89963541b6699f8e8065b583af259760dfc92"
+    }
+  ],
+  "implementation_sha256": {
+    "src/nvidia/src/gpu/gv100_load.rs": "cf720781ae849c40f4d6fcb4ce407b46a66f44d8abda17af6f1d2626afae740f",
+    "tools/gpu_gv100_clockmanager_rea.py": "9b964623195b957221ba372113c3fe1e1cf657acb8e648a867afabe59d30fc7f",
+    "tools/gpu_gv100_clockmanager_bindings_eval.c": "fd05dd6a68fd1c7d82a3f3673994e2808bdce5af476ad633df6b74bdc322e84d",
+    "reports/gpu-gv100-clockmanager-bindings.txt": "019bccfb467130cfa018e9c4fff1ac1f88b82222538e9f5f276947b42398f6a4",
+    "reports/gpu-gv100-clockmanager.txt": "eab883c795a408b7bfb5fe01d22f73bc1609f7d9a51d6efce3866536a4fca237"
+  },
+  "gpu_module_tests_passed": 50,
+  "strict_workspace_clippy_passed": true,
+  "selected_clockmanager_callback": "_nv021132rm return-only",
+  "unselected_neighbor_not_copied": "_nv021131rm MMIO137c00",
+  "remaining_complex_child_variants": 4,
+  "physical_gpu_access_performed": false,
+  "hardware_boot_proven": false,
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false,
+  "followup": "reports/gpu-gv100-error-init-validation.json"
+}

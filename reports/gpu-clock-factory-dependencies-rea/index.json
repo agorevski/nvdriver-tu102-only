@@ -1,0 +1,38 @@
+[
+  {
+    "name": "_nv044886rm",
+    "address": "ram:0x065f7f10",
+    "evidence_id": "ev_e440ad1445922e47448477aadaa76faffd0f90ef37397aafe1c0d29a8457ef7d",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv044886rm.rea.json"
+  },
+  {
+    "name": "_nv020418rm",
+    "address": "ram:0x062f6ba0",
+    "evidence_id": "ev_03e055e360eb028041fd098c158acc49262a44b9e0137f45441a6bb0812f761d",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv020418rm.rea.json"
+  },
+  {
+    "name": "_nv045098rm",
+    "address": "ram:0x065de2d0",
+    "evidence_id": "ev_c9e9285465baffee519c169ec7ba737f243d571c2cbfbb64bbb9b8503aed6499",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv045098rm.rea.json"
+  },
+  {
+    "name": "_nv029006rm",
+    "address": "ram:0x06700760",
+    "evidence_id": "ev_e014608c5556f34c8b621e88f8085916ca2a0908cda0efc7d57c4e6aecb6a047",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv029006rm.rea.json"
+  },
+  {
+    "name": "_nv029045rm",
+    "address": "ram:0x067005a0",
+    "evidence_id": "ev_1db61f35b0418cabbfb468067860537a4ff92db70deffeb028977f1e1c809ac3",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv029045rm.rea.json"
+  },
+  {
+    "name": "_nv029047rm",
+    "address": "ram:0x066fd700",
+    "evidence_id": "ev_fd329fd3128da3b95c51fe5c8842c2ce89ab96bdb0031e44c4b4ca3b44f7d37d",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-factory-dependencies-rea/_nv029047rm.rea.json"
+  }
+]

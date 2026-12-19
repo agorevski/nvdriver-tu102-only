@@ -1,0 +1,74 @@
+[
+  {
+    "name": "_nv006600rm",
+    "address": "ram:0x06d3c680",
+    "evidence_id": "ev_a24b2f86f46a8a0dffc4da97a0d14dd385091aa673e69bd61abc90cf30d1f44e",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv006600rm.rea.json"
+  },
+  {
+    "name": "_nv005935rm",
+    "address": "ram:0x06d39900",
+    "evidence_id": "ev_ec2aa5ab6559046e3aac2dc2dd389f402485cae20cd51629458993ee8a33ac35",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv005935rm.rea.json"
+  },
+  {
+    "name": "_nv005925rm",
+    "address": "ram:0x06d37190",
+    "evidence_id": "ev_1f42788d41cdd4d9fe4cc89a25c0896fe0b1423238fbf6c6c733f6cb6948b61e",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv005925rm.rea.json"
+  },
+  {
+    "name": "_nv005936rm",
+    "address": "ram:0x06d30e10",
+    "evidence_id": "ev_53c0d39818264ff6a56197d57f676ac3d48252864b15233613ea5b5eb2fd1306",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv005936rm.rea.json"
+  },
+  {
+    "name": "_nv043988rm",
+    "address": "ram:0x0665a970",
+    "evidence_id": "ev_26420121d1d93ab7945ba1eb4536bb4595cdda436f3a0a61dee379e35a1efb7e",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv043988rm.rea.json"
+  },
+  {
+    "name": "_nv043995rm",
+    "address": "ram:0x0663e880",
+    "evidence_id": "ev_4937c6c9b4c7628c5553840936b987c5c32eb765385cab0b730f3830195830dd",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv043995rm.rea.json"
+  },
+  {
+    "name": "_nv044068rm",
+    "address": "ram:0x06d395c0",
+    "evidence_id": "ev_6a7bbf24994cbfe759fa6b7d0a47ff803740b8a7a058fd4b39dfafd4172526ac",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv044068rm.rea.json"
+  },
+  {
+    "name": "_nv043812rm",
+    "address": "ram:0x06d3be00",
+    "evidence_id": "ev_65884713813bb8834fcab3803ae576a986c7db61d5189f8b026d682631576038",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv043812rm.rea.json"
+  },
+  {
+    "name": "_nv041622rm",
+    "address": "ram:0x06632030",
+    "evidence_id": "ev_c59a8496b6a4e02cd50662bb93cc41cea1147d5d67f40f86973ae3c8c2cb4598",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv041622rm.rea.json"
+  },
+  {
+    "name": "_nv041679rm",
+    "address": "ram:0x06633820",
+    "evidence_id": "ev_3764620457c178b7d93f6b15a730c4416670b0f8aee929f917c710d6920995a1",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv041679rm.rea.json"
+  },
+  {
+    "name": "_nv044084rm",
+    "address": "ram:0x0664dc30",
+    "evidence_id": "ev_f279cd6014c3e89d2da7da262912df612584ea51e08e4c5a19a6087cb9050696",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv044084rm.rea.json"
+  },
+  {
+    "name": "_nv043992rm",
+    "address": "ram:0x06d3bd90",
+    "evidence_id": "ev_557b257c56bd23b507ad058933ab5debd86c40632c3974569afd5cb8cf71063c",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-vram-selected-rea/_nv043992rm.rea.json"
+  }
+]

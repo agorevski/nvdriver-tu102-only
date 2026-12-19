@@ -1,0 +1,1188 @@
+[    0.000000] Linux version 5.15.0-204-generic (buildd@lcy02-amd64-043) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #214-Ubuntu SMP Fri Nov 6 00:52:52 UTC 2026 (Ubuntu 5.15.0-204.214-generic 5.15.224)
+[    0.000000] Command line: console=ttyS0 rdinit=/init panic=-1 nokaslr pci=realloc
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000007ffdffff] usable
+[    0.000000] BIOS-e820: [mem 0x000000007ffe0000-0x000000007fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000b0000000-0x00000000bfffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fed1c000-0x00000000fed1ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000017fffffff] usable
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.15.0-1 04/01/2014
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000000] kvm-clock: cpu 0, msr 4601001, primary cpu clock
+[    0.000004] kvm-clock: using sched offset of 2172582746 cycles
+[    0.000009] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000015] tsc: Detected 2100.104 MHz processor
+[    0.000399] last_pfn = 0x180000 max_arch_pfn = 0x400000000
+[    0.000447] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000460] last_pfn = 0x7ffe0 max_arch_pfn = 0x400000000
+[    0.007982] found SMP MP-table at [mem 0x000f5b90-0x000f5b9f]
+[    0.008008] Using GB pages for direct mapping
+[    0.008211] RAMDISK: [mem 0x7fe8e000-0x7ffdffff]
+[    0.008222] ACPI: Early table checksum verification disabled
+[    0.008234] ACPI: RSDP 0x00000000000F59C0 000014 (v00 BOCHS )
+[    0.008238] ACPI: RSDT 0x000000007FFE241C 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008250] ACPI: FACP 0x000000007FFE21FC 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008258] ACPI: DSDT 0x000000007FFE0040 0021BC (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008263] ACPI: FACS 0x000000007FFE0000 000040
+[    0.008266] ACPI: APIC 0x000000007FFE22F0 000090 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008270] ACPI: HPET 0x000000007FFE2380 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008274] ACPI: MCFG 0x000000007FFE23B8 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008278] ACPI: WAET 0x000000007FFE23F4 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008281] ACPI: Reserving FACP table memory at [mem 0x7ffe21fc-0x7ffe22ef]
+[    0.008283] ACPI: Reserving DSDT table memory at [mem 0x7ffe0040-0x7ffe21fb]
+[    0.008284] ACPI: Reserving FACS table memory at [mem 0x7ffe0000-0x7ffe003f]
+[    0.008285] ACPI: Reserving APIC table memory at [mem 0x7ffe22f0-0x7ffe237f]
+[    0.008286] ACPI: Reserving HPET table memory at [mem 0x7ffe2380-0x7ffe23b7]
+[    0.008287] ACPI: Reserving MCFG table memory at [mem 0x7ffe23b8-0x7ffe23f3]
+[    0.008288] ACPI: Reserving WAET table memory at [mem 0x7ffe23f4-0x7ffe241b]
+[    0.009047] No NUMA configuration found
+[    0.009048] Faking a node at [mem 0x0000000000000000-0x000000017fffffff]
+[    0.009057] NODE_DATA(0) allocated [mem 0x17ffd4000-0x17fffdfff]
+[    0.009371] Zone ranges:
+[    0.009372]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.009374]   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+[    0.009375]   Normal   [mem 0x0000000100000000-0x000000017fffffff]
+[    0.009377]   Device   empty
+[    0.009378] Movable zone start for each node
+[    0.009380] Early memory node ranges
+[    0.009381]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.009382]   node   0: [mem 0x0000000000100000-0x000000007ffdffff]
+[    0.009383]   node   0: [mem 0x0000000100000000-0x000000017fffffff]
+[    0.009385] Initmem setup node 0 [mem 0x0000000000001000-0x000000017fffffff]
+[    0.009392] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.009427] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.017014] On node 0, zone Normal: 32 pages in unavailable ranges
+[    0.018123] ACPI: PM-Timer IO Port: 0x608
+[    0.018143] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.018181] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.018185] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.018187] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.018189] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.018193] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.018194] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.018198] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.018199] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.018203] TSC deadline timer available
+[    0.018205] smpboot: Allowing 4 CPUs, 0 hotplug CPUs
+[    0.018222] kvm-guest: KVM setup pv remote TLB flush
+[    0.018226] kvm-guest: setup PV sched yield
+[    0.018245] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.018247] PM: hibernation: Registered nosave memory: [mem 0x0009f000-0x000fffff]
+[    0.018249] PM: hibernation: Registered nosave memory: [mem 0x7ffe0000-0xffffffff]
+[    0.018251] [mem 0xc0000000-0xfed1bfff] available for PCI devices
+[    0.018252] Booting paravirtualized kernel on KVM
+[    0.018257] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645519600211568 ns
+[    0.018263] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.018684] percpu: Embedded 62 pages/cpu s217088 r8192 d28672 u524288
+[    0.018720] kvm-guest: setup async PF for cpu 0
+[    0.018725] kvm-guest: stealtime: cpu 0, msr 17bc34080
+[    0.018729] kvm-guest: PV spinlocks enabled
+[    0.018731] PV qspinlock hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.018741] Built 1 zonelists, mobility grouping on.  Total pages: 1031904
+[    0.018743] Policy zone: Normal
+[    0.018744] Kernel command line: console=ttyS0 rdinit=/init panic=-1 nokaslr pci=realloc
+[    0.018803] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.019387] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.019680] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.019757] mem auto-init: stack:off, heap alloc:on, heap free:off
+[    0.042664] Memory: 3994920K/4193784K available (16393K kernel code, 4404K rwdata, 11016K rodata, 3300K init, 18760K bss, 198608K reserved, 0K cma-reserved)
+[    0.042934] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.042951] Kernel/User page tables isolation: enabled
+[    0.042995] ftrace: allocating 50966 entries in 200 pages
+[    0.069053] ftrace: allocated 200 pages with 3 groups
+[    0.069197] rcu: Hierarchical RCU implementation.
+[    0.069198] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=4.
+[    0.069200] 	Rude variant of Tasks RCU enabled.
+[    0.069201] 	Tracing variant of Tasks RCU enabled.
+[    0.069202] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.069203] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.073340] NR_IRQS: 524544, nr_irqs: 456, preallocated irqs: 16
+[    0.073491] random: crng init done
+[    0.073655] Console: colour *CGA 80x25
+[    0.230481] printk: console [ttyS0] enabled
+[    0.231445] ACPI: Core revision 20210730
+[    0.232534] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.234741] APIC: Switch to symmetric I/O mode setup
+[    0.236183] x2apic enabled
+[    0.237106] Switched APIC routing to physical x2apic.
+[    0.238276] kvm-guest: setup PV IPIs
+[    0.240286] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.241687] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x1e4592a6453, max_idle_ns: 440795207711 ns
+[    0.244132] Calibrating delay loop (skipped) preset value.. 4200.20 BogoMIPS (lpj=8400416)
+[    0.246137] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.248206] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.249459] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.250860] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.252133] Spectre V2 : Spectre BHI mitigation: SW BHB clearing on vm exit
+[    0.253770] Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall
+[    0.256130] Spectre V2 : Mitigation: IBRS
+[    0.257072] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.258981] RETBleed: Mitigation: IBRS
+[    0.260131] Spectre V2 : mitigation: Enabling conditional Indirect Branch Prediction Barrier
+[    0.262100] Speculative Store Bypass: Mitigation: Speculative Store Bypass disabled via prctl and seccomp
+[    0.264134] MDS: Mitigation: Clear CPU buffers
+[    0.265166] TAA: Mitigation: Clear CPU buffers
+[    0.266217] MMIO Stale Data: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.268130] GDS: Unknown: Dependent on hypervisor status
+[    0.269377] active return thunk: its_return_thunk
+[    0.270501] ITS: Mitigation: Aligned branch/return thunks
+[    0.272215] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.274039] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.276130] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.277595] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.279239] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.280130] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.281654] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.283095] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.284130] x86/fpu: Supporting XSAVE feature 0x200: 'Protection Keys User registers'
+[    0.285918] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.288130] x86/fpu: xstate_offset[3]:  832, xstate_sizes[3]:   64
+[    0.289584] x86/fpu: xstate_offset[4]:  896, xstate_sizes[4]:   64
+[    0.290967] x86/fpu: xstate_offset[5]:  960, xstate_sizes[5]:   64
+[    0.292130] x86/fpu: xstate_offset[6]: 1024, xstate_sizes[6]:  512
+[    0.293538] x86/fpu: xstate_offset[7]: 1536, xstate_sizes[7]: 1024
+[    0.294894] x86/fpu: xstate_offset[9]: 2560, xstate_sizes[9]:    8
+[    0.296130] x86/fpu: Enabled xstate features 0x2ff, context size is 2568 bytes, using 'compacted' format.
+[    0.334734] Freeing SMP alternatives memory: 44K
+[    0.335805] pid_max: default: 32768 minimum: 301
+[    0.336155] LSM: Security Framework initializing
+[    0.337226] landlock: Up and running.
+[    0.338069] Yama: becoming mindful.
+[    0.338893] AppArmor: AppArmor initialized
+[    0.340200] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.341898] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.344611] smpboot: CPU0: Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz (family: 0x6, model: 0x55, stepping: 0x4)
+[    0.347096] Performance Events: Skylake events, full-width counters, Intel PMU driver.
+[    0.348134] ... version:                2
+[    0.349053] ... bit width:              48
+[    0.349981] ... generic registers:      4
+[    0.350871] ... value mask:             0000ffffffffffff
+[    0.352040] ... max period:             00007fffffffffff
+[    0.352132] ... fixed-purpose events:   3
+[    0.353047] ... event mask:             000000070000000f
+[    0.354312] signal: max sigframe size: 3632
+[    0.355277] rcu: Hierarchical SRCU implementation.
+[    0.356771] smp: Bringing up secondary CPUs ...
+[    0.357990] x86: Booting SMP configuration:
+[    0.358894] .... node  #0, CPUs:      #1
+[    0.162646] kvm-clock: cpu 1, msr 4601041, secondary cpu clock
+[    0.363028] kvm-guest: setup async PF for cpu 1
+[    0.364129] kvm-guest: stealtime: cpu 1, msr 17bcb4080
+[    0.372414]  #2
+[    0.162646] kvm-clock: cpu 2, msr 4601081, secondary cpu clock
+[    0.377893] kvm-guest: setup async PF for cpu 2
+[    0.380129] kvm-guest: stealtime: cpu 2, msr 17bd34080
+[    0.388325]  #3
+[    0.162646] kvm-clock: cpu 3, msr 46010c1, secondary cpu clock
+[    0.392779] kvm-guest: setup async PF for cpu 3
+[    0.396129] kvm-guest: stealtime: cpu 3, msr 17bdb4080
+[    0.404277] smp: Brought up 1 node, 4 CPUs
+[    0.405245] smpboot: Max logical packages: 1
+[    0.406260] smpboot: Total of 4 processors activated (16800.83 BogoMIPS)
+[    0.408688] devtmpfs: initialized
+[    0.408974] x86/mm: Memory block size: 128MB
+[    0.410440] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.412147] futex hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.413745] pinctrl core: initialized pinctrl subsystem
+[    0.415102] PM: RTC time: 10:40:04, date: 2026-11-26
+[    0.416444] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.418018] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.419969] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.420235] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.422012] audit: initializing netlink subsys (disabled)
+[    0.423239] audit: type=2000 audit(1795689605.044:1): state=initialized audit_enabled=0 res=1
+[    0.423239] thermal_sys: Registered thermal governor 'fair_share'
+[    0.424135] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.425509] thermal_sys: Registered thermal governor 'step_wise'
+[    0.426841] thermal_sys: Registered thermal governor 'user_space'
+[    0.428132] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.429556] cpuidle: using governor ladder
+[    0.431945] cpuidle: using governor menu
+[    0.432246] ACPI: bus type PCI registered
+[    0.433180] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    0.434805] PCI: MMCONFIG for domain 0000 [bus 00-ff] at [mem 0xb0000000-0xbfffffff] (base 0xb0000000)
+[    0.436133] PCI: MMCONFIG at [mem 0xb0000000-0xbfffffff] reserved in E820
+[    0.437674] PCI: Using configuration type 1 for base access
+[    0.440551] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.442521] HugeTLB registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.444133] HugeTLB registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.448396] ACPI: Added _OSI(Module Device)
+[    0.452143] ACPI: Added _OSI(Processor Device)
+[    0.455639] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.460141] ACPI: Added _OSI(Linux-Dell-Video)
+[    0.463621] ACPI: Added _OSI(Linux-Lenovo-NV-HDMI-Audio)
+[    0.468140] ACPI: Added _OSI(Linux-HPI-Hybrid-Graphics)
+[    0.478993] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.488343] ACPI: Interpreter enabled
+[    0.489232] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.490237] ACPI: Using IOAPIC for interrupt routing
+[    0.491422] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.492163] PCI: Using E820 reservations for host bridge windows
+[    0.493675] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    0.497420] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.498860] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI EDR HPX-Type3]
+[    0.500260] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR DPC]
+[    0.502112] acpi PNP0A08:00: _OSC: OS now controls [SHPCHotplug PME AER PCIeCapability]
+[    0.504111] PCI host bridge to bus 0000:00
+[    0.504132] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.505684] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.507252] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.508132] pci_bus 0000:00: root bus resource [mem 0x80000000-0xafffffff window]
+[    0.509815] pci_bus 0000:00: root bus resource [mem 0xc0000000-0xfebfffff window]
+[    0.511543] pci_bus 0000:00: root bus resource [mem 0x800000000-0x1800007fff window]
+[    0.512132] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.513509] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000
+[    0.516057] pci 0000:00:01.0: [1b36:000c] type 01 class 0x060400
+[    0.524287] pci 0000:00:01.0: reg 0x10: [mem 0xfe000000-0xfe000fff]
+[    0.534088] pci 0000:00:02.0: [1af4:1009] type 00 class 0x000200
+[    0.536978] pci 0000:00:02.0: reg 0x10: [io  0xc080-0xc09f]
+[    0.538202] pci 0000:00:02.0: reg 0x14: [mem 0xfe001000-0xfe001fff]
+[    0.539610] pci 0000:00:02.0: reg 0x20: [mem 0x1800000000-0x1800003fff 64bit pref]
+[    0.541633] pci 0000:00:03.0: [1af4:1009] type 00 class 0x000200
+[    0.544148] pci 0000:00:03.0: reg 0x10: [io  0xc000-0xc03f]
+[    0.545378] pci 0000:00:03.0: reg 0x14: [mem 0xfe002000-0xfe002fff]
+[    0.546793] pci 0000:00:03.0: reg 0x20: [mem 0x1800004000-0x1800007fff 64bit pref]
+[    0.557327] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100
+[    0.559269] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    0.560521] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601
+[    0.563343] pci 0000:00:1f.2: reg 0x20: [io  0xc0a0-0xc0bf]
+[    0.564146] pci 0000:00:1f.2: reg 0x24: [mem 0xfe003000-0xfe003fff]
+[    0.566086] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500
+[    0.568196] pci 0000:00:1f.3: reg 0x20: [io  0x0700-0x073f]
+[    0.570546] acpiphp: Slot [0] registered
+[    0.571673] pci 0000:01:00.0: [10de:1db5] type 00 class 0x030200
+[    0.580484] pci 0000:01:00.0: reg 0x10: [mem 0xfd000000-0xfdffffff]
+[    0.581893] pci 0000:01:00.0: reg 0x14: [mem 0x800000000-0xfffffffff 64bit pref]
+[    0.583571] pci 0000:01:00.0: reg 0x1c: [mem 0x1000000000-0x1001ffffff 64bit pref]
+[    0.584270] pci 0000:01:00.0: Max Payload Size set to 128 (was 256, max 256)
+[    0.586161] pci 0000:01:00.0: Enabling HDA controller
+[    0.600303] pci 0000:00:01.0: PCI bridge to [bus 01]
+[    0.601464] pci 0000:00:01.0:   bridge window [mem 0xfd000000-0xfdffffff]
+[    0.603032] pci 0000:00:01.0:   bridge window [mem 0x800000000-0x17ffffffff 64bit pref]
+[    0.605135] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.606571] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.607995] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.608280] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.609721] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    0.611121] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    0.616427] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    0.618276] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    0.619633] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    0.620145] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    0.621459] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    0.622754] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    0.624123] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    0.624142] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    0.625494] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    0.626903] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    0.628692] iommu: Default domain type: Translated 
+[    0.629384] iommu: DMA domain TLB invalidation policy: lazy mode 
+[    0.632223] SCSI subsystem initialized
+[    0.633049] vgaarb: loaded
+[    0.633049] ACPI: bus type USB registered
+[    0.633691] usbcore: registered new interface driver usbfs
+[    0.636221] usbcore: registered new interface driver hub
+[    0.637411] usbcore: registered new device driver usb
+[    0.638576] pps_core: LinuxPPS API ver. 1 registered
+[    0.639662] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.640135] PTP clock support registered
+[    0.641046] EDAC MC: Ver: 3.0.0
+[    0.641108] NetLabel: Initializing
+[    0.641187] NetLabel:  domain hash size = 128
+[    0.644133] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.645430] NetLabel:  unlabeled traffic allowed by default
+[    0.646659] PCI: Using ACPI for IRQ routing
+[    0.819021] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.820132] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.826367] clocksource: Switched to clocksource kvm-clock
+[    0.845832] VFS: Disk quotas dquot_6.6.0
+[    0.846723] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.848434] AppArmor: AppArmor Filesystem Enabled
+[    0.849527] pnp: PnP ACPI init
+[    0.850364] system 00:04: [mem 0xb0000000-0xbfffffff window] has been reserved
+[    0.852318] pnp: PnP ACPI: found 5 devices
+[    0.862417] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.864445] NET: Registered PF_INET protocol family
+[    0.865789] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.869139] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    0.872162] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.873936] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.875846] TCP bind hash table entries: 32768 (order: 7, 524288 bytes, linear)
+[    0.877526] TCP: Hash tables configured (established 32768 bind 32768)
+[    0.879096] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+[    0.880764] UDP hash table entries: 2048 (order: 4, 65536 bytes, linear)
+[    0.882260] UDP-Lite hash table entries: 2048 (order: 4, 65536 bytes, linear)
+[    0.883847] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.885151] NET: Registered PF_XDP protocol family
+[    0.886209] pci_bus 0000:00: max bus depth: 1 pci_try_num: 2
+[    0.887446] pci 0000:00:01.0: BAR 13: assigned [io  0x1000-0x1fff]
+[    0.888834] pci 0000:00:01.0: PCI bridge to [bus 01]
+[    0.889953] pci 0000:00:01.0:   bridge window [io  0x1000-0x1fff]
+[    0.892089] pci 0000:00:01.0:   bridge window [mem 0xfd000000-0xfdffffff]
+[    1.220495] pci 0000:00:01.0:   bridge window [mem 0x800000000-0x17ffffffff 64bit pref]
+[    2.615745] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    2.617162] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    2.618527] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    2.620059] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    2.621604] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    2.623116] pci_bus 0000:00: resource 9 [mem 0x800000000-0x1800007fff window]
+[    2.624705] pci_bus 0000:01: resource 0 [io  0x1000-0x1fff]
+[    2.625943] pci_bus 0000:01: resource 1 [mem 0xfd000000-0xfdffffff]
+[    2.627318] pci_bus 0000:01: resource 2 [mem 0x800000000-0x17ffffffff 64bit pref]
+[    2.630153] PCI: CLS 32 bytes, default 64
+[    2.633436] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    2.633818] Trying to unpack rootfs image as initramfs...
+[    2.638461] software IO TLB: mapped [mem 0x000000007be8e000-0x000000007fe8e000] (64MB)
+[    2.649069] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x1e4592a6453, max_idle_ns: 440795207711 ns
+[    2.658977] Initialise system trusted keyrings
+[    2.662705] Key type blacklist registered
+[    2.666198] workingset: timestamp_bits=36 max_order=20 bucket_order=0
+[    2.676056] zbud: loaded
+[    2.679088] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    2.684225] fuse: init (API version 7.34)
+[    2.688228] integrity: Platform Keyring initialized
+[    2.696324] Freeing initrd memory: 1352K
+[    2.712767] Key type asymmetric registered
+[    2.715088] Asymmetric key parser 'x509' registered
+[    2.717858] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 243)
+[    2.722303] io scheduler mq-deadline registered
+[    2.726408] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    2.732247] pcieport 0000:00:01.0: PME: Signaling with IRQ 24
+[    2.736272] pcieport 0000:00:01.0: AER: enabled with IRQ 24
+[    2.740399] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[    2.744168] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    2.748081] ACPI: button: Power Button [PWRF]
+[    2.751770] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    2.757555] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    2.762965] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    2.796394] 00:02: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    2.802621] Linux agpgart interface v0.103
+[    2.807645] loop: module loaded
+[    2.809407] tun: Universal TUN/TAP device driver, 1.6
+[    2.811414] PPP generic driver version 2.4.2
+[    2.813325] VFIO - User Level meta-driver version: 0.3
+[    2.815566] ehci_hcd: USB 2.0 'Enhanced' Host Controller (EHCI) Driver
+[    2.818029] ehci-pci: EHCI PCI platform driver
+[    2.819733] ehci-platform: EHCI generic platform driver
+[    2.821718] ohci_hcd: USB 1.1 'Open' Host Controller (OHCI) Driver
+[    2.824082] ohci-pci: OHCI PCI platform driver
+[    2.825780] ohci-platform: OHCI generic platform driver
+[    2.827769] uhci_hcd: USB Universal Host Controller Interface driver
+[    2.830258] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.834904] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.836796] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.838990] mousedev: PS/2 mouse device common for all mice
+[    2.841948] rtc_cmos 00:03: RTC can wake from S4
+[    2.842567] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.848391] rtc_cmos 00:03: registered as rtc0
+[    2.853259] rtc_cmos 00:03: setting system clock to 2026-11-26T10:40:12 UTC (1795689612)
+[    2.859790] rtc_cmos 00:03: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    2.865765] i2c_dev: i2c /dev entries driver
+[    2.869218] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    2.878748] device-mapper: uevent: version 1.0.3
+[    2.882699] device-mapper: ioctl: 4.45.0-ioctl (2021-03-22) initialised: dm-devel@redhat.com
+[    2.889278] intel_pstate: CPU model not supported
+[    2.893470] ledtrig-cpu: registered to indicate activity on CPUs
+[    2.898402] drop_monitor: Initializing network drop monitor service
+[    2.903884] NET: Registered PF_INET6 protocol family
+[    2.910262] Segment Routing with IPv6
+[    2.912723] In-situ OAM (IOAM) with IPv6
+[    2.915364] NET: Registered PF_PACKET protocol family
+[    2.918888] Key type dns_resolver registered
+[    2.922853] No MBM correction factor available
+[    2.925811] IPI shorthand broadcast: enabled
+[    2.928666] sched_clock: Marking stable (2769972553, 158646157)->(8356596503, -5427977793)
+[    2.934424] registered taskstats version 1
+[    2.937710] Loading compiled-in X.509 certificates
+[    2.942483] Loaded X.509 cert 'Build time autogenerated kernel key: 21ab406e8c813651c83eeab1ec69cb2f0fd9595b'
+[    2.949501] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    2.956265] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    2.961949] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    2.967685] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    2.971902] blacklist: Loading compiled-in revocation X.509 certificates
+[    2.974535] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    2.978300] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    2.982289] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    2.986407] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    2.990396] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    2.994476] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    2.998556] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    3.002639] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    3.007378] zswap: loaded using pool lzo/zbud
+[    3.009913] Key type .fscrypt registered
+[    3.011440] Key type fscrypt-provisioning registered
+[    3.014343] Key type encrypted registered
+[    3.015917] AppArmor: AppArmor sha1 policy hashing enabled
+[    3.018023] ima: No TPM chip found, activating TPM-bypass!
+[    3.020140] Loading compiled-in module X.509 certificates
+[    3.022936] Loaded X.509 cert 'Build time autogenerated kernel key: 21ab406e8c813651c83eeab1ec69cb2f0fd9595b'
+[    3.026707] ima: Allocated hash algorithm: sha1
+[    3.028470] ima: No architecture policies found
+[    3.030219] evm: Initialising EVM extended attributes:
+[    3.032207] evm: security.selinux
+[    3.033489] evm: security.SMACK64
+[    3.034782] evm: security.SMACK64EXEC
+[    3.036201] evm: security.SMACK64TRANSMUTE
+[    3.037773] evm: security.SMACK64MMAP
+[    3.039199] evm: security.apparmor
+[    3.040519] evm: security.ima
+[    3.041670] evm: security.capability
+[    3.043061] evm: HMAC attrs: 0x1
+[    3.044849] PM:   Magic number: 2:179:680
+[    3.047254] RAS: Correctable Errors collector initialized.
+[    3.049397] clk: Disabling unused clocks
+[    3.053565] Freeing unused decrypted memory: 2036K
+[    3.057638] Freeing unused kernel image (initmem) memory: 3300K
+[    3.060105] Write protecting the kernel read-only data: 30720k
+[    3.065215] Freeing unused kernel image (text/rodata gap) memory: 2036K
+[    3.068498] Freeing unused kernel image (rodata/data gap) memory: 1272K
+[    3.143491] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.145954] x86/mm: Checking user space page tables
+[    3.217737] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    3.220216] Run /init as init process
+NV_RS_VFIO_BOOT_OK
+[    3.306968] FS-Cache: Loaded
+[    3.318366] 9pnet: Installing 9P2000 support
+[    3.337560] 9p: Installing v9fs 9p2000 file system support
+[    3.342640] FS-Cache: Netfs '9p' registered for caching
+NV_RS_VFIO_PCI_DEVICES:
+total 0
+drwxr-xr-x    2 0        0                0 Nov 26 10:40 .
+drwxr-xr-x    5 0        0                0 Nov 26 10:40 ..
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:00.0 -> ../../../devices/pci0000:00/0000:00:00.0
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:01.0 -> ../../../devices/pci0000:00/0000:00:01.0
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:02.0 -> ../../../devices/pci0000:00/0000:00:02.0
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:03.0 -> ../../../devices/pci0000:00/0000:00:03.0
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:1f.0 -> ../../../devices/pci0000:00/0000:00:1f.0
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:1f.2 -> ../../../devices/pci0000:00/0000:00:1f.2
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:00:1f.3 -> ../../../devices/pci0000:00/0000:00:1f.3
+lrwxrwxrwx    1 0        0                0 Nov 26 10:40 0000:01:00.0 -> ../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0
+NV_RS_VFIO_FOUND_GPU 0000:01:00.0 vendor=0x10de device=0x1db5 index=0
+[    3.457692] nvidia_rs: loading out-of-tree module taints kernel.
+[    3.465538] nvidia_rs: module verification failed: signature and/or required key missing - tainting kernel
+[    3.490798] nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; engine initialization and CUDA unavailable
+[    3.498962] nvidia_rs: /dev/nvidia-rsctl protocol 2; GPU/CUDA unsupported
+NV_RS_VFIO_INSMOD_OK 0000:01:00.0
+NV_RS_VFIO_RUN_START
+[    3.788735] nvidia_rs 0000:01:00.0: bringup note 44490001 00000001
+[    3.923010] nvidia_rs 0000:01:00.0: bringup note 44490001 00000002
+[    3.944158] nvidia_rs 0000:01:00.0: bringup note 44490004 00000000
+[    3.946474] nvidia_rs 0000:01:00.0: bringup note 44490002 00000002
+[    3.948800] nvidia_rs 0000:01:00.0: bringup note 44490003 0000020a
+[    3.951142] nvidia_rs 0000:01:00.0: bringup note 4d430003 00000000
+[    3.953474] nvidia_rs 0000:01:00.0: bringup note 4d430004 1fecdff1
+[    3.955804] nvidia_rs 0000:01:00.0: bringup note 4d430001 00000000
+[    3.958132] nvidia_rs 0000:01:00.0: bringup note 544d0001 00000000
+[    3.960470] nvidia_rs 0000:01:00.0: bringup note 42320018 030200a1
+[    3.962842] nvidia_rs 0000:01:00.0: bringup note 42320010 0000020a
+[    3.965163] nvidia_rs 0000:01:00.0: bringup note 42320011 00001000
+[    3.967489] nvidia_rs 0000:01:00.0: bringup note 42320012 40002061
+[    3.969813] nvidia_rs 0000:01:00.0: bringup note 42320013 40001800
+[    3.972142] nvidia_rs 0000:01:00.0: bringup note 42320014 00001000
+[    3.974478] nvidia_rs 0000:01:00.0: bringup note 42320015 000001ff
+[    3.976885] nvidia_rs 0000:01:00.0: bringup note 42320016 401c0002
+[    3.979215] nvidia_rs 0000:01:00.0: bringup note 42320017 00000010
+[    3.981540] nvidia_rs 0000:01:00.0: bringup note 42320020 0a090fff
+[    3.983884] nvidia_rs 0000:01:00.0: bringup note 42320021 007fffa0
+[    3.986209] nvidia_rs 0000:01:00.0: bringup note 42320022 00060000
+[    3.988545] nvidia_rs 0000:01:00.0: bringup note 42320023 007fdfa0
+[    3.990871] nvidia_rs 0000:01:00.0: bringup note 42320024 007fdf90
+[    3.993211] nvidia_rs 0000:01:00.0: bringup note 42320025 007fdf80
+[    3.995545] nvidia_rs 0000:01:00.0: bringup note 42320026 007fdf7f
+[    3.997875] nvidia_rs 0000:01:00.0: bringup note 42320027 007fdf7e
+[    4.000217] nvidia_rs 0000:01:00.0: bringup note 42320028 007fde80
+[    4.002556] nvidia_rs 0000:01:00.0: bringup note 42320029 007f99a0
+[    4.004920] nvidia_rs 0000:01:00.0: bringup note 42320001 00010000
+[    4.022206] nvidia_rs 0000:01:00.0: bringup note 42320001 00020000
+[    4.024640] nvidia_rs 0000:01:00.0: bringup note 42320001 00030000
+[    4.026988] nvidia_rs 0000:01:00.0: bringup note 42320002 c07fffa1
+[    4.029386] nvidia_rs 0000:01:00.0: bringup note 42320003 7fffa302
+[    4.031729] nvidia_rs 0000:01:00.0: bringup note 42320003 00000000
+[    4.034093] nvidia_rs 0000:01:00.0: bringup note 42320004 7fffa302
+[    4.036451] nvidia_rs 0000:01:00.0: bringup note 42320004 00000000
+[    4.038876] nvidia_rs 0000:01:00.0: bringup note 42320005 50000056
+[    4.041232] nvidia_rs 0000:01:00.0: bringup note 4e44000f 1fecdff1
+[    4.043622] nvidia_rs 0000:01:00.0: bringup note 4e44000e 140000a1
+[    4.046067] nvidia_rs 0000:01:00.0: bringup note 4e440003 00000041
+[    4.048435] nvidia_rs 0000:01:00.0: bringup note 4e440004 0000000f
+[    4.050825] nvidia_rs 0000:01:00.0: bringup note 4e440040 00000000
+[    4.053202] nvidia_rs 0000:01:00.0: bringup note 4e440041 00000400
+[    4.055567] nvidia_rs 0000:01:00.0: bringup note 4e440042 00000000
+[    4.057932] nvidia_rs 0000:01:00.0: bringup note 4e440043 00000001
+[    4.060301] nvidia_rs 0000:01:00.0: bringup note 4e440044 00000002
+[    4.062695] nvidia_rs 0000:01:00.0: bringup note 4e440010 1ffff000
+[    4.065066] nvidia_rs 0000:01:00.0: bringup note 4e440011 00000001
+[    4.067439] nvidia_rs 0000:01:00.0: bringup note 4e440012 0000002a
+[    4.069811] nvidia_rs 0000:01:00.0: bringup note 4e440005 00000001
+[    4.072681] nvidia_rs 0000:01:00.0: bringup note 4e440006 01146eb0
+[    4.075065] nvidia_rs 0000:01:00.0: bringup note 4e440007 000e2318
+[    4.077437] nvidia_rs 0000:01:00.0: bringup note 4e440008 00000000
+[    4.079812] nvidia_rs 0000:01:00.0: bringup note 4e440014 1ffff000
+[    4.082182] nvidia_rs 0000:01:00.0: bringup note 4e440015 00000001
+[    4.084563] nvidia_rs 0000:01:00.0: bringup note 4e440016 0000002a
+[    4.086938] nvidia_rs 0000:01:00.0: bringup note 4e440100 207fffff
+[    4.089313] nvidia_rs 0000:01:00.0: bringup note 4e440101 00000000
+[    4.091687] nvidia_rs 0000:01:00.0: bringup note 4e440102 00000001
+[    4.094060] nvidia_rs 0000:01:00.0: bringup note 4e440103 00000000
+[    4.096442] nvidia_rs 0000:01:00.0: bringup note 4e440104 00000004
+[    4.098817] nvidia_rs 0000:01:00.0: bringup note 4e440105 996b1136
+[    4.101190] nvidia_rs 0000:01:00.0: bringup note 4e440106 00000007
+[    4.103565] nvidia_rs 0000:01:00.0: bringup note 4e440107 00000110
+[    4.105938] nvidia_rs 0000:01:00.0: bringup note 4e440108 1fecdff1
+[    4.108320] nvidia_rs 0000:01:00.0: bringup note 4e440180 00000001
+[    4.110697] nvidia_rs 0000:01:00.0: bringup note 4e440181 00000009
+[    4.113072] nvidia_rs 0000:01:00.0: bringup note 4e440009 00000010
+[    4.115447] nvidia_rs 0000:01:00.0: bringup note 4e44000a 00000010
+[    4.117820] nvidia_rs 0000:01:00.0: bringup note 4e44000b 0000003e
+[    4.120200] nvidia_rs 0000:01:00.0: bringup note 4e44000c 00000000
+[    4.122566] nvidia_rs 0000:01:00.0: bringup note 4e44000d 00010360
+[    4.124972] nvidia_rs 0000:01:00.0: bringup note 4e440020 00000000
+[    4.127349] nvidia_rs 0000:01:00.0: bringup note 4e440021 00000001
+[    4.129723] nvidia_rs 0000:01:00.0: bringup note 4e440022 1fecdff1
+[    4.132105] nvidia_rs 0000:01:00.0: bringup note 4e440001 00050000
+[    4.134474] nvidia_rs 0000:01:00.0: bringup note 41430007 007fde80
+[    4.136855] nvidia_rs 0000:01:00.0: bringup note 41430008 007fdda0
+[    4.139231] nvidia_rs 0000:01:00.0: bringup note 41430026 007fdf7e
+[    4.141605] nvidia_rs 0000:01:00.0: bringup note 41430009 007fdb98
+[    4.143989] nvidia_rs 0000:01:00.0: bringup note 46490003 1fecdff1
+[    4.146364] nvidia_rs 0000:01:00.0: bringup note 46490004 00000000
+[    4.148834] nvidia_rs 0000:01:00.0: bringup note 46490006 00001000
+[    4.151212] nvidia_rs 0000:01:00.0: bringup note 46490100 007fdb70
+[    4.153588] nvidia_rs 0000:01:00.0: bringup note 46490106 007fdb30
+[    4.155967] nvidia_rs 0000:01:00.0: bringup note 46490101 007fdaf0
+[    4.158334] nvidia_rs 0000:01:00.0: bringup note 46490103 007fdab0
+[    4.160717] nvidia_rs 0000:01:00.0: bringup note 46490102 007fda70
+[    4.163094] nvidia_rs 0000:01:00.0: bringup note 46490104 007fda30
+[    4.165469] nvidia_rs 0000:01:00.0: bringup note 46490107 007fd9f0
+[    4.167845] nvidia_rs 0000:01:00.0: bringup note 46490108 007fd9b0
+[    4.170217] nvidia_rs 0000:01:00.0: bringup note 46490109 007fd970
+[    4.172599] nvidia_rs 0000:01:00.0: bringup note 46490105 007fd930
+[    4.174977] nvidia_rs 0000:01:00.0: bringup note 4649010a 007fd8f0
+[    4.177351] nvidia_rs 0000:01:00.0: bringup note 4649010b 007fd8b0
+[    4.179727] nvidia_rs 0000:01:00.0: bringup note 4649010c 007fd870
+[    4.182102] nvidia_rs 0000:01:00.0: bringup note 46490005 000f0d0e
+[    4.184483] nvidia_rs 0000:01:00.0: bringup note 46490007 803fffff
+[    4.186860] nvidia_rs 0000:01:00.0: bringup note 46490008 003d0900
+[    4.189235] nvidia_rs 0000:01:00.0: bringup note 46490009 00000000
+[    4.191794] nvidia_rs 0000:01:00.0: bringup note 4649000a 00000000
+[    4.194164] nvidia_rs 0000:01:00.0: bringup note 4649000f 00000000
+[    4.196543] nvidia_rs 0000:01:00.0: bringup note 4649000b 7fffffff
+[    4.198917] nvidia_rs 0000:01:00.0: bringup note 4649000c 0000000f
+[    4.201304] nvidia_rs 0000:01:00.0: bringup note 46490200 00100507
+[    4.203678] nvidia_rs 0000:01:00.0: bringup note 46490201 1fecdff1
+[    4.206058] nvidia_rs 0000:01:00.0: bringup note 46490205 0000000c
+[    4.208441] nvidia_rs 0000:01:00.0: bringup note 46490206 000039a0
+[    4.210815] nvidia_rs 0000:01:00.0: bringup note 46490207 effffeff
+[    4.213188] nvidia_rs 0000:01:00.0: bringup note 46490208 00000000
+[    4.215563] nvidia_rs 0000:01:00.0: bringup note 46490209 80003c00
+[    4.217938] nvidia_rs 0000:01:00.0: bringup note 4649000d 00000000
+[    4.220319] nvidia_rs 0000:01:00.0: bringup note 46490300 61810101
+[    4.222696] nvidia_rs 0000:01:00.0: bringup note 46490301 80000000
+[    4.224183] nvidia_rs 0000:01:00.0: bringup note 46490302 40000000
+[    4.225579] nvidia_rs 0000:01:00.0: bringup note 46490303 00000000
+[    4.226959] nvidia_rs 0000:01:00.0: bringup note 46490304 00000000
+[    4.228338] nvidia_rs 0000:01:00.0: bringup note 46490305 00001fff
+[    4.229774] nvidia_rs 0000:01:00.0: bringup note 46490306 800f4240
+[    4.231261] nvidia_rs 0000:01:00.0: bringup note 46490307 803fffff
+[    4.232702] nvidia_rs 0000:01:00.0: bringup note 46490308 10000000
+[    4.234096] nvidia_rs 0000:01:00.0: bringup note 46490309 00002800
+[    4.235469] nvidia_rs 0000:01:00.0: bringup note 4649030a 00004042
+[    4.236873] nvidia_rs 0000:01:00.0: bringup note 4649030b 00000000
+[    4.238247] nvidia_rs 0000:01:00.0: bringup note 4649030c effff6ff
+[    4.239646] nvidia_rs 0000:01:00.0: bringup note 4649030d 000f4240
+[    4.241154] nvidia_rs 0000:01:00.0: bringup note 4649030e effff6ff
+[    4.242587] nvidia_rs 0000:01:00.0: bringup note 4649030f 8000001f
+[    4.243958] nvidia_rs 0000:01:00.0: bringup note 46490310 000f4240
+[    4.245334] nvidia_rs 0000:01:00.0: bringup note 46490311 007fd870
+[    4.246727] nvidia_rs 0000:01:00.0: bringup note 46490312 00c00000
+[    4.248099] nvidia_rs 0000:01:00.0: bringup note 46490313 1fecdff1
+[    4.249470] nvidia_rs 0000:01:00.0: bringup note 41430003 00000003
+[    4.250906] nvidia_rs 0000:01:00.0: bringup note 41430006 00000001
+[    4.252328] nvidia_rs 0000:01:00.0: bringup note 41430005 0000001c
+[    4.254375] nvidia_rs 0000:01:00.0: bringup note 4e440040 00000000
+[    4.255762] nvidia_rs 0000:01:00.0: bringup note 4e440041 00000400
+[    4.257133] nvidia_rs 0000:01:00.0: bringup note 4e440042 00000000
+[    4.258487] nvidia_rs 0000:01:00.0: bringup note 4e440043 00000001
+[    4.259847] nvidia_rs 0000:01:00.0: bringup note 4e440044 00000002
+[    4.261212] nvidia_rs 0000:01:00.0: bringup note 4143000b 00100507
+[    4.275081] nvidia_rs 0000:01:00.0: bringup note 504d0006 00010000
+[    4.276496] nvidia_rs 0000:01:00.0: bringup note 504d0007 00000000
+[    4.277961] nvidia_rs 0000:01:00.0: bringup note 504d0008 00005e00
+[    4.279335] nvidia_rs 0000:01:00.0: bringup note 504d0009 02498436
+[    4.280755] nvidia_rs 0000:01:00.0: bringup note 504d000a 018e6cc3
+[    4.282178] nvidia_rs 0000:01:00.0: bringup note 4143000c 00100507
+[    4.283554] nvidia_rs 0000:01:00.0: bringup note 4143000f 00000000
+[    4.284970] nvidia_rs 0000:01:00.0: bringup note 41430027 00000010
+[    4.286370] nvidia_rs 0000:01:00.0: bringup note 41430028 00003000
+[    4.287725] nvidia_rs 0000:01:00.0: bringup note 41430029 0000008c
+[    4.289159] nvidia_rs 0000:01:00.0: bringup note 4143002a 10005045
+[    4.290519] nvidia_rs 0000:01:00.0: bringup note 4143002b 22082045
+[    4.640059] nvidia_rs 0000:01:00.0: bringup note 41430024 007fdf79
+[    4.642147] nvidia_rs 0000:01:00.0: bringup note 41430025 007fdf78
+[    4.661552] nvidia_rs 0000:01:00.0: bringup note 41430030 00000000
+[    4.662903] nvidia_rs 0000:01:00.0: bringup note 41430023 00000010
+[    4.664248] nvidia_rs 0000:01:00.0: bringup note 41430020 00000000
+[    4.665584] nvidia_rs 0000:01:00.0: bringup note 41430021 00000000
+[    4.666930] nvidia_rs 0000:01:00.0: bringup note 41430022 00000050
+[    4.668280] nvidia_rs 0000:01:00.0: bringup note 4143002d 0000008c
+[    4.669616] nvidia_rs 0000:01:00.0: bringup note 4143002e 22082045
+[    4.670964] nvidia_rs 0000:01:00.0: bringup note 41430010 080000c0
+[    4.672321] nvidia_rs 0000:01:00.0: bringup note 41430011 080000c1
+[    4.673666] nvidia_rs 0000:01:00.0: bringup note 41430012 07fde802
+[    4.675009] nvidia_rs 0000:01:00.0: bringup note 41430013 07fdf403
+[    4.676369] nvidia_rs 0000:01:00.0: bringup note 41430014 1ffffe04
+[    4.677718] nvidia_rs 0000:01:00.0: bringup note 41430015 00000005
+[    4.679099] nvidia_rs 0000:01:00.0: bringup note 41430032 00000001
+[    4.680513] nvidia_rs 0000:01:00.0: bringup note 504d0010 00000040
+[    4.682026] nvidia_rs 0000:01:00.0: bringup note 504d0011 00000000
+[    4.752420] nvidia_rs 0000:01:00.0: bringup note 504d0012 00000000
+[    4.753893] nvidia_rs 0000:01:00.0: bringup note 504d0013 00004cb8
+[    4.755244] nvidia_rs 0000:01:00.0: bringup note 504d0014 00004d00
+[    4.756611] nvidia_rs 0000:01:00.0: bringup note 47520004 1fecdff1
+[    4.757964] nvidia_rs 0000:01:00.0: bringup note 47520005 00000004
+[    4.760913] nvidia_rs 0000:01:00.0: bringup note 4752000f 00000a90
+[    5.015283] nvidia_rs 0000:01:00.0: bringup note 47520020 0000e400
+[    5.016685] nvidia_rs 0000:01:00.0: bringup note 47520021 00011800
+[    5.018067] nvidia_rs 0000:01:00.0: bringup note 47520022 000001b0
+[    5.019429] nvidia_rs 0000:01:00.0: bringup note 47520008 00021a33
+[    5.020835] nvidia_rs 0000:01:00.0: bringup note 47520009 00200000
+[    5.022192] nvidia_rs 0000:01:00.0: bringup note 47520010 007fdf80
+[    5.023538] nvidia_rs 0000:01:00.0: bringup note 47520011 007fdf90
+[    5.024939] nvidia_rs 0000:01:00.0: bringup note 47520006 08070606
+[    5.026487] nvidia_rs 0000:01:00.0: bringup note 47520007 00000000
+[    5.028017] nvidia_rs 0000:01:00.0: bringup note 4752001e 00010040
+[    5.029417] nvidia_rs 0000:01:00.0: bringup note 4752000b 00676777
+[    5.030770] nvidia_rs 0000:01:00.0: bringup note 4752000c 7e7f7f7f
+[    5.032141] nvidia_rs 0000:01:00.0: bringup note 4752000d 00007e7f
+[    5.033531] nvidia_rs 0000:01:00.0: bringup note 4752000e 00032812
+[    5.034887] nvidia_rs 0000:01:00.0: bringup note 4752000a 00000000
+[    5.037264] nvidia_rs 0000:01:00.0: bringup note 47520012 00000000
+[    5.038609] nvidia_rs 0000:01:00.0: bringup note 47520013 00000000
+[    5.039978] nvidia_rs 0000:01:00.0: bringup note 47520014 00000fff
+[    5.041380] nvidia_rs 0000:01:00.0: bringup note 47520015 00000040
+[    5.042726] nvidia_rs 0000:01:00.0: bringup note 47520016 0000015d
+[    5.044086] nvidia_rs 0000:01:00.0: bringup note 47520017 00000500
+[    5.045474] nvidia_rs 0000:01:00.0: bringup note 47520018 00000000
+[    5.046835] nvidia_rs 0000:01:00.0: bringup note 47520023 00000000
+[    5.048217] nvidia_rs 0000:01:00.0: bringup note 47520019 00000007
+[    5.049601] nvidia_rs 0000:01:00.0: bringup note 47520100 00000000
+[    5.050951] nvidia_rs 0000:01:00.0: bringup note 47520101 00208001
+[    5.052318] nvidia_rs 0000:01:00.0: bringup note 47520102 07fdf800
+[    5.053703] nvidia_rs 0000:01:00.0: bringup note 47520103 07fdf900
+[    5.055045] nvidia_rs 0000:01:00.0: bringup note 47520104 00000000
+[    5.056422] nvidia_rs 0000:01:00.0: bringup note 47520105 00000000
+[    5.057815] nvidia_rs 0000:01:00.0: bringup note 47520106 00000000
+[    5.059169] nvidia_rs 0000:01:00.0: bringup note 47520107 10001000
+[    5.060549] nvidia_rs 0000:01:00.0: bringup note 47520108 10091009
+[    5.061927] nvidia_rs 0000:01:00.0: bringup note 47520109 00000000
+[    5.063325] nvidia_rs 0000:01:00.0: bringup note 4752010a 00000000
+[    5.064727] nvidia_rs 0000:01:00.0: bringup note 4752010b 00000000
+[    5.066100] nvidia_rs 0000:01:00.0: bringup note 4752010c 00000010
+[    5.067500] nvidia_rs 0000:01:00.0: bringup note 4752010d 00000000
+[    5.068902] nvidia_rs 0000:01:00.0: bringup note 4752010e 00000010
+[    5.070277] nvidia_rs 0000:01:00.0: bringup note 4752010f 00000007
+[    5.071633] nvidia_rs 0000:01:00.0: bringup note 47520110 0003f100
+[    5.073048] nvidia_rs 0000:01:00.0: bringup note 47520111 00000000
+[    5.074394] nvidia_rs 0000:01:00.0: bringup note 47520112 70070080
+[    5.075745] nvidia_rs 0000:01:00.0: bringup note 47520113 00000000
+[    5.077197] nvidia_rs 0000:01:00.0: bringup note 47520200 00010001
+[    5.078625] nvidia_rs 0000:01:00.0: bringup note 47520201 00000000
+[    5.080068] nvidia_rs 0000:01:00.0: bringup note 47520202 003901f3
+[    5.081465] nvidia_rs 0000:01:00.0: bringup note 47520203 030001bf
+[    5.082867] nvidia_rs 0000:01:00.0: bringup note 47520204 ffffffff
+[    5.084275] nvidia_rs 0000:01:00.0: bringup note 47520205 00000000
+[    5.085668] nvidia_rs 0000:01:00.0: bringup note 47520206 00000000
+[    5.087069] nvidia_rs 0000:01:00.0: bringup note 47520207 00000002
+[    5.088470] nvidia_rs 0000:01:00.0: bringup note 47520208 000e0002
+[    5.089861] nvidia_rs 0000:01:00.0: bringup note 47520209 00020000
+[    5.091260] nvidia_rs 0000:01:00.0: bringup note 4752020a 07fdf800
+[    5.092660] nvidia_rs 0000:01:00.0: bringup note 4752020b 07fdf900
+[    5.094062] nvidia_rs 0000:01:00.0: bringup note 4752020c 00000001
+[    5.095463] nvidia_rs 0000:01:00.0: bringup note 4752020d 00020000
+[    5.096861] nvidia_rs 0000:01:00.0: bringup note 4752020e 07fdf800
+[    5.098259] nvidia_rs 0000:01:00.0: bringup note 4752020f 07fdf900
+[    5.099657] nvidia_rs 0000:01:00.0: bringup note 47520210 00000307
+[    5.101055] nvidia_rs 0000:01:00.0: bringup note 47520211 40040028
+[    5.102452] nvidia_rs 0000:01:00.0: bringup note 47520212 00033334
+[    5.103851] nvidia_rs 0000:01:00.0: bringup note 47520213 00033334
+[    5.105253] nvidia_rs 0000:01:00.0: bringup note 47520214 00777777
+[    5.106603] nvidia_rs 0000:01:00.0: bringup note 47520215 03000000
+[    5.107953] nvidia_rs 0000:01:00.0: bringup note 47520216 0000000f
+[    5.109291] nvidia_rs 0000:01:00.0: bringup note 47520217 00000000
+[    5.110626] nvidia_rs 0000:01:00.0: bringup note 47520218 00000000
+[    5.111971] nvidia_rs 0000:01:00.0: bringup note 47520219 1fecdff1
+[    5.113573] nvidia_rs 0000:01:00.0: bringup note 504d0015 00004000
+[    5.114917] nvidia_rs 0000:01:00.0: bringup note 504d0018 007fdf7d
+[    5.117296] nvidia_rs 0000:01:00.0: bringup note 504d0019 00008000
+[    5.118671] nvidia_rs 0000:01:00.0: bringup note 504d0016 00004208
+[    5.120086] nvidia_rs 0000:01:00.0: bringup note 504d0017 0000420a
+[    5.121453] nvidia_rs 0000:01:00.0: bringup note 504d001b 00083d60
+[    5.122799] nvidia_rs 0000:01:00.0: bringup note 504d001c 00000000
+[    5.124162] nvidia_rs 0000:01:00.0: bringup note 504d0020 00000000
+[    5.125501] nvidia_rs 0000:01:00.0: bringup note 504d0021 00000002
+[    5.126854] nvidia_rs 0000:01:00.0: bringup note 504d0022 202fbf00
+[    5.128208] nvidia_rs 0000:01:00.0: bringup note 504d0023 00000000
+[    5.129595] nvidia_rs 0000:01:00.0: bringup note 504d0024 00010001
+[    5.130924] nvidia_rs 0000:01:00.0: bringup note 504d0025 00000000
+[    5.132295] nvidia_rs 0000:01:00.0: bringup note 504d0100 00003c0f
+[    5.133625] nvidia_rs 0000:01:00.0: bringup note 504d0101 00000f00
+[    5.134959] nvidia_rs 0000:01:00.0: bringup note 504d0102 00380000
+[    5.136291] nvidia_rs 0000:01:00.0: bringup note 504d0103 48ed0000
+[    5.137624] nvidia_rs 0000:01:00.0: bringup note 504d0104 cf577500
+[    5.138952] nvidia_rs 0000:01:00.0: bringup note 504d0105 00000000
+[    5.140277] nvidia_rs 0000:01:00.0: bringup note 504d0106 00000000
+[    5.141621] nvidia_rs 0000:01:00.0: bringup note 504d0107 00000000
+[    5.143079] nvidia_rs 0000:01:00.0: bringup note 504d0108 08000000
+[    5.144587] nvidia_rs 0000:01:00.0: bringup note 504d0109 00001d74
+[    5.146084] nvidia_rs 0000:01:00.0: bringup note 504d010a 00000201
+[    5.147561] nvidia_rs 0000:01:00.0: bringup note 504d010b 00000000
+[    5.149024] nvidia_rs 0000:01:00.0: bringup note 504d010c 00000000
+[    5.150491] nvidia_rs 0000:01:00.0: bringup note 504d010d 00000000
+[    5.151975] nvidia_rs 0000:01:00.0: bringup note 504d010e 00000000
+[    5.153424] nvidia_rs 0000:01:00.0: bringup note 504d0026 00001d74
+[    5.155311] nvidia_rs 0000:01:00.0: bringup note 504d0037 00000000
+[    5.156770] nvidia_rs 0000:01:00.0: bringup note 504d0040 00000000
+[    5.158436] nvidia_rs 0000:01:00.0: bringup note 504d0032 00000000
+[    5.159902] nvidia_rs 0000:01:00.0: bringup note 504d0046 00000000
+[    5.164868] nvidia_rs 0000:01:00.0: bringup note 504d0033 00000000
+[    5.166381] nvidia_rs 0000:01:00.0: bringup note 504d0047 00000000
+[    5.168113] nvidia_rs 0000:01:00.0: bringup note 504d0050 00111800
+[    5.169575] nvidia_rs 0000:01:00.0: bringup note 504d0051 000f0c00
+[    5.171065] nvidia_rs 0000:01:00.0: bringup note 504d0052 0000b300
+[    5.172513] nvidia_rs 0000:01:00.0: bringup note 504d0053 00140e00
+[    5.173876] nvidia_rs 0000:01:00.0: bringup note 504d0054 001c2000
+[    5.175201] nvidia_rs 0000:01:00.0: bringup note 504d0055 00942c80
+[    5.176532] nvidia_rs 0000:01:00.0: bringup note 504d0056 00020000
+[    5.177859] nvidia_rs 0000:01:00.0: bringup note 504d0057 00000000
+[    5.179191] nvidia_rs 0000:01:00.0: bringup note 504d0058 00005000
+[    5.180524] nvidia_rs 0000:01:00.0: bringup note 504d0059 00000000
+[    5.181852] nvidia_rs 0000:01:00.0: bringup note 504d0041 00000000
+[    5.183186] nvidia_rs 0000:01:00.0: bringup note 504d0042 00000001
+[    5.184513] nvidia_rs 0000:01:00.0: bringup note 504d0043 00000000
+[    5.185835] nvidia_rs 0000:01:00.0: bringup note 504d0044 0000000f
+[    5.187168] nvidia_rs 0000:01:00.0: bringup note 504d0045 00000410
+[    5.190215] nvidia_rs 0000:01:00.0: bringup note 42310007 00000200
+[    5.240853] nvidia_rs 0000:01:00.0: bringup note 474f0001 00000000
+[    5.242276] nvidia_rs 0000:01:00.0: bringup note 474f0002 00000007
+[    5.243678] nvidia_rs 0000:01:00.0: bringup note 474f0003 00000001
+[    5.245075] nvidia_rs 0000:01:00.0: bringup note 474f0004 00000000
+[    5.256173] uvm_bridge: RegisterGpu -> st=0x0
+[    5.275414] uvm_bridge: MemoryAllocSys(vas=0x1002, len=0x1000000) -> st=0x0 va=0x100000000
+[    5.277447] uvm_bridge: MemoryAllocSys(vas=0x1002, len=0x1000) -> st=0x0 va=0x101000000
+[    5.279701] uvm_bridge: ChannelAllocate(tsg=0x1004, ch=0x1006, rl=6, chid=64) -> st=0x0
+[    5.287147] uvm_bridge: ChannelAllocate(tsg=0x1004, ch=0x1007, rl=6, chid=65) -> st=0x0
+[    5.295096] uvm_bridge: ChannelAllocate(tsg=0x1008, ch=0x1009, rl=7, chid=66) -> st=0x0
+[    5.303104] uvm_bridge: ChannelAllocate(tsg=0x1008, ch=0x100a, rl=7, chid=67) -> st=0x0
+[    5.311123] uvm_bridge: ChannelAllocate(tsg=0x100b, ch=0x100c, rl=8, chid=68) -> st=0x0
+[    5.319103] uvm_bridge: ChannelAllocate(tsg=0x100b, ch=0x100d, rl=8, chid=69) -> st=0x0
+[    5.327118] uvm_bridge: ChannelAllocate(tsg=0x100e, ch=0x100f, rl=9, chid=70) -> st=0x0
+[    5.335103] uvm_bridge: ChannelAllocate(tsg=0x100e, ch=0x1010, rl=9, chid=71) -> st=0x0
+[    5.343095] uvm_bridge: ChannelAllocate(tsg=0x1011, ch=0x1012, rl=10, chid=72) -> st=0x0
+[    5.351104] uvm_bridge: ChannelAllocate(tsg=0x1011, ch=0x1013, rl=10, chid=73) -> st=0x0
+[    5.359098] uvm_bridge: ChannelAllocate(tsg=0x1014, ch=0x1015, rl=11, chid=74) -> st=0x0
+[    5.367104] uvm_bridge: ChannelAllocate(tsg=0x1014, ch=0x1016, rl=11, chid=75) -> st=0x0
+[    5.375096] uvm_bridge: ChannelAllocate(tsg=0x1017, ch=0x1018, rl=12, chid=76) -> st=0x0
+[    5.383104] uvm_bridge: ChannelAllocate(tsg=0x1017, ch=0x1019, rl=12, chid=77) -> st=0x0
+[    5.390781] uvm_bridge: SetPageDirectory(vas=0x1002, phys=0x400000000, n=4, vid=1) -> st=0x0
+[    5.395821] uvm_bridge: DupAddressSpace(dev=0x1001, cli=0xc1d00001, vas=0x5c000007) -> st=0x0 h=0x101a
+[    5.398005] uvm_bridge: SetPageDirectory(vas=0x101a, phys=0x400001000, n=4, vid=1) -> st=0x0
+[    5.401875] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00000c) -> st=0x0 dup=0x101b sys=0 sz=0x400000 phys=0x0
+[    5.404584] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101b, off=0x0, sz=0x400000) -> st=0x0 w=1024 r=0
+[    5.408197] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00000f) -> st=0x0 dup=0x101c sys=0 sz=0x200000 phys=0x400000
+[    5.410970] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101c, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.413341] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000010) -> st=0x0 dup=0x101d sys=0 sz=0x200000 phys=0x600000
+[    5.415998] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101d, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.418832] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000011) -> st=0x0 dup=0x101e sys=0 sz=0x200000 phys=0x800000
+[    5.421544] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101e, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.425642] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000015) -> st=0x0 dup=0x101f sys=0 sz=0x200000 phys=0xa00000
+[    5.428391] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101f, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.443137] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000017) -> st=0x0 dup=0x1020 sys=1 sz=0x3000000 phys=0x0
+[    5.445998] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1020, off=0x0, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    5.450179] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00001d) -> st=0x0 dup=0x1021 sys=1 sz=0x200000 phys=0x0
+[    5.452794] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1021, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.850314] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00001a) -> st=0x0 h=0x1022 inst=0x7fc10c000 rl=0 chid=0 ctx=0x7fbff3000/0x111800
+[    5.853319] uvm_bridge: GetChannelResourcePtes(vas=0x101a, desc=0x7fbff3000, off=0x0, sz=0x112000) -> st=0x0 w=274 r=0
+[    5.905297] uvm_bridge: BindChannelResources(ch=0x1022, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    5.907271] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000020) -> st=0x0 h=0x1023 inst=0x7fc10b000 rl=0 chid=1 ctx=0x7fbff3000/0x111800
+[    5.958918] uvm_bridge: BindChannelResources(ch=0x1023, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    5.960787] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000024) -> st=0x0 h=0x1024 inst=0x7fc10a000 rl=0 chid=2 ctx=0x7fbff3000/0x111800
+[    6.012607] uvm_bridge: BindChannelResources(ch=0x1024, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.014594] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000028) -> st=0x0 h=0x1025 inst=0x7fc109000 rl=0 chid=3 ctx=0x7fbff3000/0x111800
+[    6.066821] uvm_bridge: BindChannelResources(ch=0x1025, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.068695] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00002c) -> st=0x0 h=0x1026 inst=0x7fc108000 rl=0 chid=4 ctx=0x7fbff3000/0x111800
+[    6.120293] uvm_bridge: BindChannelResources(ch=0x1026, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.122164] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000030) -> st=0x0 h=0x1027 inst=0x7fc107000 rl=0 chid=5 ctx=0x7fbff3000/0x111800
+[    6.173721] uvm_bridge: BindChannelResources(ch=0x1027, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.175652] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000034) -> st=0x0 h=0x1028 inst=0x7fc106000 rl=0 chid=6 ctx=0x7fbff3000/0x111800
+[    6.227522] uvm_bridge: BindChannelResources(ch=0x1028, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.229532] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000038) -> st=0x0 h=0x1029 inst=0x7fc105000 rl=0 chid=7 ctx=0x7fbff3000/0x111800
+[    6.281434] uvm_bridge: BindChannelResources(ch=0x1029, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.675828] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00003e) -> st=0x0 h=0x102a inst=0x7fbfe8000 rl=6 chid=8 ctx=0x0/0x0
+[    6.678555] uvm_bridge: BindChannelResources(ch=0x102a, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.680285] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000041) -> st=0x0 h=0x102b inst=0x7fbfe7000 rl=6 chid=9 ctx=0x0/0x0
+[    6.682984] uvm_bridge: BindChannelResources(ch=0x102b, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.684694] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000044) -> st=0x0 h=0x102c inst=0x7fbfe6000 rl=6 chid=10 ctx=0x0/0x0
+[    6.687405] uvm_bridge: BindChannelResources(ch=0x102c, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.689130] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000047) -> st=0x0 h=0x102d inst=0x7fbfe5000 rl=6 chid=11 ctx=0x0/0x0
+[    6.691836] uvm_bridge: BindChannelResources(ch=0x102d, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.084986] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00004c) -> st=0x0 h=0x102e inst=0x7fbed0000 rl=7 chid=12 ctx=0x0/0x0
+[    7.087763] uvm_bridge: BindChannelResources(ch=0x102e, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.089550] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00004f) -> st=0x0 h=0x102f inst=0x7fbecf000 rl=7 chid=13 ctx=0x0/0x0
+[    7.092284] uvm_bridge: BindChannelResources(ch=0x102f, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.094076] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000052) -> st=0x0 h=0x1030 inst=0x7fbece000 rl=7 chid=14 ctx=0x0/0x0
+[    7.096805] uvm_bridge: BindChannelResources(ch=0x1030, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.098522] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000055) -> st=0x0 h=0x1031 inst=0x7fbecd000 rl=7 chid=15 ctx=0x0/0x0
+[    7.101309] uvm_bridge: BindChannelResources(ch=0x1031, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.103829] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000058) -> st=0x0 dup=0x1032 sys=1 sz=0x200000 phys=0x0
+[    7.106388] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1032, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.110475] nvidia_rs: rt 0x20801702 gr_st=0x0 eng=0x10003000 ctx=0x807fc10c
+[    8.113439] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005a) -> st=0x0 dup=0x1033 sys=0 sz=0x200000 phys=0xc00000
+[    8.116209] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1033, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.120585] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005c) -> st=0x0 dup=0x1034 sys=1 sz=0x200000 phys=0x0
+[    8.123140] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1034, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.126819] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005e) -> st=0x0 dup=0x1035 sys=1 sz=0x200000 phys=0x0
+[    8.129380] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1035, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.131661] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000060) -> st=0x0 dup=0x1036 sys=0 sz=0x200000 phys=0xe00000
+[    8.134274] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1036, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.140146] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000062) -> st=0x0 dup=0x1037 sys=0 sz=0x200000 phys=0x1000000
+[    8.142881] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1037, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.148121] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000064) -> st=0x0 dup=0x1038 sys=1 sz=0x200000 phys=0x0
+[    8.150738] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1038, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.153112] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000066) -> st=0x0 dup=0x1039 sys=0 sz=0x200000 phys=0x1200000
+[    8.155746] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1039, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.160449] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000069) -> st=0x0 dup=0x103a sys=1 sz=0x200000 phys=0x0
+[    8.162979] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103a, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.167788] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006b) -> st=0x0 dup=0x103b sys=1 sz=0x200000 phys=0x0
+[    8.170348] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103b, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.179146] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006d) -> st=0x0 dup=0x103c sys=0 sz=0x200000 phys=0x1400000
+[    8.188342] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103c, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.198724] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006f) -> st=0x0 dup=0x103d sys=0 sz=0x200000 phys=0x1600000
+[    8.207927] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103d, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.218027] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000071) -> st=0x0 dup=0x103e sys=1 sz=0x200000 phys=0x0
+[    8.226100] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103e, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.289935] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000073) -> st=0x0 dup=0x103f sys=0 sz=0x200000 phys=0x1800000
+[    8.294833] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103f, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.306063] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000075) -> st=0x0 dup=0x1040 sys=1 sz=0x200000 phys=0x0
+[    8.310398] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1040, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.315933] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000078) -> st=0x0 dup=0x1041 sys=1 sz=0x369000 phys=0x0
+[    8.320276] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1041, off=0x0, sz=0x369000) -> st=0x0 w=873 r=0
+[    8.324509] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00007a) -> st=0x0 dup=0x1042 sys=0 sz=0x1e00000 phys=0x1a00000
+[    8.329155] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1042, off=0x0, sz=0x1e00000) -> st=0x0 w=7680 r=0
+[    8.333143] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00007c) -> st=0x0 dup=0x1043 sys=0 sz=0x200000 phys=0x3800000
+[    8.337594] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1043, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.346794] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000082) -> st=0x0 dup=0x1044 sys=0 sz=0xfa00000 phys=0x3a00000
+[    8.352267] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x0, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.356264] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x3000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.360445] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x6000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.364617] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x9000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.368786] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0xc000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.372911] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0xf000000, sz=0xa00000) -> st=0x0 w=2560 r=0
+[    8.391597] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000084) -> st=0x0 dup=0x1045 sys=0 sz=0x200000 phys=0x13400000
+[    8.396160] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1045, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+{"passed":true,"driver_api_version":13000,"seed":42,"verified_words":64,"context_destroyed":true}
+NATIVE_HELLO_RC=0
+[    5.351104] uvm_bridge: ChannelAllocate(tsg=0x1011, ch=0x1013, rl=10, chid=73) -> st=0x0
+[    5.359098] uvm_bridge: ChannelAllocate(tsg=0x1014, ch=0x1015, rl=11, chid=74) -> st=0x0
+[    5.367104] uvm_bridge: ChannelAllocate(tsg=0x1014, ch=0x1016, rl=11, chid=75) -> st=0x0
+[    5.375096] uvm_bridge: ChannelAllocate(tsg=0x1017, ch=0x1018, rl=12, chid=76) -> st=0x0
+[    5.383104] uvm_bridge: ChannelAllocate(tsg=0x1017, ch=0x1019, rl=12, chid=77) -> st=0x0
+[    5.390781] uvm_bridge: SetPageDirectory(vas=0x1002, phys=0x400000000, n=4, vid=1) -> st=0x0
+[    5.395821] uvm_bridge: DupAddressSpace(dev=0x1001, cli=0xc1d00001, vas=0x5c000007) -> st=0x0 h=0x101a
+[    5.398005] uvm_bridge: SetPageDirectory(vas=0x101a, phys=0x400001000, n=4, vid=1) -> st=0x0
+[    5.401875] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00000c) -> st=0x0 dup=0x101b sys=0 sz=0x400000 phys=0x0
+[    5.404584] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101b, off=0x0, sz=0x400000) -> st=0x0 w=1024 r=0
+[    5.408197] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00000f) -> st=0x0 dup=0x101c sys=0 sz=0x200000 phys=0x400000
+[    5.410970] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101c, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.413341] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000010) -> st=0x0 dup=0x101d sys=0 sz=0x200000 phys=0x600000
+[    5.415998] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101d, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.418832] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000011) -> st=0x0 dup=0x101e sys=0 sz=0x200000 phys=0x800000
+[    5.421544] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101e, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.425642] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000015) -> st=0x0 dup=0x101f sys=0 sz=0x200000 phys=0xa00000
+[    5.428391] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x101f, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.443137] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000017) -> st=0x0 dup=0x1020 sys=1 sz=0x3000000 phys=0x0
+[    5.445998] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1020, off=0x0, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    5.450179] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00001d) -> st=0x0 dup=0x1021 sys=1 sz=0x200000 phys=0x0
+[    5.452794] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1021, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    5.850314] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00001a) -> st=0x0 h=0x1022 inst=0x7fc10c000 rl=0 chid=0 ctx=0x7fbff3000/0x111800
+[    5.853319] uvm_bridge: GetChannelResourcePtes(vas=0x101a, desc=0x7fbff3000, off=0x0, sz=0x112000) -> st=0x0 w=274 r=0
+[    5.905297] uvm_bridge: BindChannelResources(ch=0x1022, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    5.907271] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000020) -> st=0x0 h=0x1023 inst=0x7fc10b000 rl=0 chid=1 ctx=0x7fbff3000/0x111800
+[    5.958918] uvm_bridge: BindChannelResources(ch=0x1023, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    5.960787] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000024) -> st=0x0 h=0x1024 inst=0x7fc10a000 rl=0 chid=2 ctx=0x7fbff3000/0x111800
+[    6.012607] uvm_bridge: BindChannelResources(ch=0x1024, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.014594] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000028) -> st=0x0 h=0x1025 inst=0x7fc109000 rl=0 chid=3 ctx=0x7fbff3000/0x111800
+[    6.066821] uvm_bridge: BindChannelResources(ch=0x1025, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.068695] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00002c) -> st=0x0 h=0x1026 inst=0x7fc108000 rl=0 chid=4 ctx=0x7fbff3000/0x111800
+[    6.120293] uvm_bridge: BindChannelResources(ch=0x1026, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.122164] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000030) -> st=0x0 h=0x1027 inst=0x7fc107000 rl=0 chid=5 ctx=0x7fbff3000/0x111800
+[    6.173721] uvm_bridge: BindChannelResources(ch=0x1027, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.175652] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000034) -> st=0x0 h=0x1028 inst=0x7fc106000 rl=0 chid=6 ctx=0x7fbff3000/0x111800
+[    6.227522] uvm_bridge: BindChannelResources(ch=0x1028, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.229532] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000038) -> st=0x0 h=0x1029 inst=0x7fc105000 rl=0 chid=7 ctx=0x7fbff3000/0x111800
+[    6.281434] uvm_bridge: BindChannelResources(ch=0x1029, cnt=1, id=0, va=0x203600000) -> st=0x0
+[    6.675828] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00003e) -> st=0x0 h=0x102a inst=0x7fbfe8000 rl=6 chid=8 ctx=0x0/0x0
+[    6.678555] uvm_bridge: BindChannelResources(ch=0x102a, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.680285] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000041) -> st=0x0 h=0x102b inst=0x7fbfe7000 rl=6 chid=9 ctx=0x0/0x0
+[    6.682984] uvm_bridge: BindChannelResources(ch=0x102b, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.684694] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000044) -> st=0x0 h=0x102c inst=0x7fbfe6000 rl=6 chid=10 ctx=0x0/0x0
+[    6.687405] uvm_bridge: BindChannelResources(ch=0x102c, cnt=0, id=0, va=0x0) -> st=0x0
+[    6.689130] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000047) -> st=0x0 h=0x102d inst=0x7fbfe5000 rl=6 chid=11 ctx=0x0/0x0
+[    6.691836] uvm_bridge: BindChannelResources(ch=0x102d, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.084986] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00004c) -> st=0x0 h=0x102e inst=0x7fbed0000 rl=7 chid=12 ctx=0x0/0x0
+[    7.087763] uvm_bridge: BindChannelResources(ch=0x102e, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.089550] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c00004f) -> st=0x0 h=0x102f inst=0x7fbecf000 rl=7 chid=13 ctx=0x0/0x0
+[    7.092284] uvm_bridge: BindChannelResources(ch=0x102f, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.094076] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000052) -> st=0x0 h=0x1030 inst=0x7fbece000 rl=7 chid=14 ctx=0x0/0x0
+[    7.096805] uvm_bridge: BindChannelResources(ch=0x1030, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.098522] uvm_bridge: RetainChannel(vas=0x101a, cli=0xc1d00001, ch=0x5c000055) -> st=0x0 h=0x1031 inst=0x7fbecd000 rl=7 chid=15 ctx=0x0/0x0
+[    7.101309] uvm_bridge: BindChannelResources(ch=0x1031, cnt=0, id=0, va=0x0) -> st=0x0
+[    7.103829] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000058) -> st=0x0 dup=0x1032 sys=1 sz=0x200000 phys=0x0
+[    7.106388] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1032, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.113439] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005a) -> st=0x0 dup=0x1033 sys=0 sz=0x200000 phys=0xc00000
+[    8.116209] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1033, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.120585] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005c) -> st=0x0 dup=0x1034 sys=1 sz=0x200000 phys=0x0
+[    8.123140] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1034, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.126819] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00005e) -> st=0x0 dup=0x1035 sys=1 sz=0x200000 phys=0x0
+[    8.129380] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1035, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.131661] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000060) -> st=0x0 dup=0x1036 sys=0 sz=0x200000 phys=0xe00000
+[    8.134274] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1036, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.140146] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000062) -> st=0x0 dup=0x1037 sys=0 sz=0x200000 phys=0x1000000
+[    8.142881] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1037, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.148121] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000064) -> st=0x0 dup=0x1038 sys=1 sz=0x200000 phys=0x0
+[    8.150738] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1038, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.153112] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000066) -> st=0x0 dup=0x1039 sys=0 sz=0x200000 phys=0x1200000
+[    8.155746] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1039, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.160449] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000069) -> st=0x0 dup=0x103a sys=1 sz=0x200000 phys=0x0
+[    8.162979] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103a, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.167788] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006b) -> st=0x0 dup=0x103b sys=1 sz=0x200000 phys=0x0
+[    8.170348] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103b, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.179146] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006d) -> st=0x0 dup=0x103c sys=0 sz=0x200000 phys=0x1400000
+[    8.188342] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103c, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.198724] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00006f) -> st=0x0 dup=0x103d sys=0 sz=0x200000 phys=0x1600000
+[    8.207927] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103d, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.218027] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000071) -> st=0x0 dup=0x103e sys=1 sz=0x200000 phys=0x0
+[    8.226100] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103e, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.289935] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000073) -> st=0x0 dup=0x103f sys=0 sz=0x200000 phys=0x1800000
+[    8.294833] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x103f, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.306063] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000075) -> st=0x0 dup=0x1040 sys=1 sz=0x200000 phys=0x0
+[    8.310398] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1040, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.315933] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000078) -> st=0x0 dup=0x1041 sys=1 sz=0x369000 phys=0x0
+[    8.320276] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1041, off=0x0, sz=0x369000) -> st=0x0 w=873 r=0
+[    8.324509] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00007a) -> st=0x0 dup=0x1042 sys=0 sz=0x1e00000 phys=0x1a00000
+[    8.329155] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1042, off=0x0, sz=0x1e00000) -> st=0x0 w=7680 r=0
+[    8.333143] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c00007c) -> st=0x0 dup=0x1043 sys=0 sz=0x200000 phys=0x3800000
+[    8.337594] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1043, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+[    8.346794] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000082) -> st=0x0 dup=0x1044 sys=0 sz=0xfa00000 phys=0x3a00000
+[    8.352267] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x0, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.356264] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x3000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.360445] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x6000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.364617] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0x9000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.368786] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0xc000000, sz=0x3000000) -> st=0x0 w=12288 r=0
+[    8.372911] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1044, off=0xf000000, sz=0xa00000) -> st=0x0 w=2560 r=0
+[    8.391597] uvm_bridge: DupMemory(dev=0x1001, cli=0xc1d00001, mem=0x5c000084) -> st=0x0 dup=0x1045 sys=0 sz=0x200000 phys=0x13400000
+[    8.396160] uvm_bridge: GetExternalAllocPtes(vas=0x101a, dup=0x1045, off=0x0, sz=0x200000) -> st=0x0 w=512 r=0
+NV_RS_VFIO_RUN_END rc=0
+[    9.591227] nvidia_rs 0000:01:00.0: bringup note 504d0062 00000000
+[    9.592585] nvidia_rs 0000:01:00.0: bringup note 504d0200 00000060
+[    9.593928] nvidia_rs 0000:01:00.0: bringup note 504d0201 00000000
+[    9.595264] nvidia_rs 0000:01:00.0: bringup note 504d0202 0000387d
+[    9.596612] nvidia_rs 0000:01:00.0: bringup note 504d0203 00010072
+[    9.597943] nvidia_rs 0000:01:00.0: bringup note 504d0204 00000000
+[    9.599292] nvidia_rs 0000:01:00.0: bringup note 504d0205 00000000
+[    9.600635] nvidia_rs 0000:01:00.0: bringup note 504d0206 00000005
+[    9.601969] nvidia_rs 0000:01:00.0: bringup note 504d0207 00000005
+[    9.603311] nvidia_rs 0000:01:00.0: bringup note 504d0208 00000000
+[    9.604648] nvidia_rs 0000:01:00.0: bringup note 504d0209 00000004
+[    9.605980] nvidia_rs 0000:01:00.0: bringup note 504d020a 407fdf7e
+[    9.607314] nvidia_rs 0000:01:00.0: bringup note 504d020b 00000060
+[    9.608665] nvidia_rs 0000:01:00.0: bringup note 504d020c 00000040
+[    9.609990] nvidia_rs 0000:01:00.0: bringup note 504d020d 000030fe
+[    9.611336] nvidia_rs 0000:01:00.0: bringup note 504d020e 00000001
+[    9.612681] nvidia_rs 0000:01:00.0: bringup note 504d020f 00000000
+[    9.614020] nvidia_rs 0000:01:00.0: bringup note 504d0210 00000007
+[    9.615352] nvidia_rs 0000:01:00.0: bringup note 504d0211 000000ff
+[    9.616688] nvidia_rs 0000:01:00.0: bringup note 504d0212 00000060
+[    9.618032] nvidia_rs 0000:01:00.0: bringup note 504d0213 00000000
+[    9.619383] nvidia_rs 0000:01:00.0: bringup note 504d0214 00000002
+[    9.620789] nvidia_rs 0000:01:00.0: bringup note 504d0215 000000ff
+[    9.622204] nvidia_rs 0000:01:00.0: bringup note 504d0216 00000001
+[    9.623569] nvidia_rs 0000:01:00.0: bringup note 504d0217 00000000
+[    9.624917] nvidia_rs 0000:01:00.0: bringup note 504d0218 000e0002
+[    9.626260] nvidia_rs 0000:01:00.0: bringup note 504d0219 00000060
+[    9.627617] nvidia_rs 0000:01:00.0: bringup note 504d021a 00000002
+[    9.628977] nvidia_rs 0000:01:00.0: bringup note 504d021b 000000ff
+[    9.630312] nvidia_rs 0000:01:00.0: bringup note 504d021c 50008100
+[    9.631657] nvidia_rs 0000:01:00.0: bringup note 504d021d 1fecdff1
+[    9.633012] nvidia_rs 0000:01:00.0: bringup note 504d0070 00000000
+[    9.634370] nvidia_rs 0000:01:00.0: bringup note 4752001a 00000000
+[    9.635713] nvidia_rs 0000:01:00.0: bringup note 4752001b 00000008
+[    9.637052] nvidia_rs 0000:01:00.0: bringup note 4752001c 00000089
+[    9.638388] nvidia_rs 0000:01:00.0: bringup note 47520300 00000000
+[    9.639768] nvidia_rs 0000:01:00.0: bringup note 47520301 00000000
+[    9.641211] nvidia_rs 0000:01:00.0: bringup note 47520302 00000000
+[    9.642580] nvidia_rs 0000:01:00.0: bringup note 47520303 00000000
+[    9.643948] nvidia_rs 0000:01:00.0: bringup note 47520304 00000000
+[    9.645342] nvidia_rs 0000:01:00.0: bringup note 47520305 00000000
+[    9.646691] nvidia_rs 0000:01:00.0: bringup note 47520306 00000000
+[    9.648051] nvidia_rs 0000:01:00.0: bringup note 47520307 00000000
+[    9.649436] nvidia_rs 0000:01:00.0: bringup note 47520308 00000000
+[    9.650826] nvidia_rs 0000:01:00.0: bringup note 47520309 00000000
+[    9.652217] nvidia_rs 0000:01:00.0: bringup note 4752030a 00000000
+[    9.653599] nvidia_rs 0000:01:00.0: bringup note 4752030b 00000000
+[    9.654943] nvidia_rs 0000:01:00.0: bringup note 4752030c 00000000
+[    9.656336] nvidia_rs 0000:01:00.0: bringup note 4752030d 00000000
+[    9.657712] nvidia_rs 0000:01:00.0: bringup note 4752030e 00000000
+[    9.659055] nvidia_rs 0000:01:00.0: bringup note 4752030f 1fec9ff1
+[    9.660431] nvidia_rs 0000:01:00.0: bringup note 47520001 00070000
+[    9.661807] nvidia_rs 0000:01:00.0: bringup note 504d0071 00000000
+[    9.663274] nvidia_rs 0000:01:00.0: bringup note 504d0073 00000000
+[    9.664845] nvidia_rs 0000:01:00.0: bringup note 504d0060 0f011403
+[    9.666189] nvidia_rs 0000:01:00.0: bringup note 504d0061 00060010
+[    9.667882] nvidia_rs 0000:01:00.0: bringup note 504d0076 00000000
+[    9.669222] nvidia_rs 0000:01:00.0: bringup note 504d0072 00000003
+[    9.670550] nvidia_rs 0000:01:00.0: bringup note 504d0062 00000001
+[    9.671960] nvidia_rs 0000:01:00.0: bringup note 504d0075 0000003f
+[    9.673351] nvidia_rs 0000:01:00.0: bringup note 504d0004 000001ff
+[    9.674724] nvidia_rs 0000:01:00.0: bringup note 504d0300 00000060
+[    9.676116] nvidia_rs 0000:01:00.0: bringup note 504d0301 00000000
+[    9.677457] nvidia_rs 0000:01:00.0: bringup note 504d0302 00000025
+[    9.678803] nvidia_rs 0000:01:00.0: bringup note 504d0303 00000000
+[    9.680212] nvidia_rs 0000:01:00.0: bringup note 504d0304 00000007
+[    9.681549] nvidia_rs 0000:01:00.0: bringup note 504d0305 00000007
+[    9.682897] nvidia_rs 0000:01:00.0: bringup note 504d0306 00000001
+[    9.684249] nvidia_rs 0000:01:00.0: bringup note 504d0307 407fdf7e
+[    9.685605] nvidia_rs 0000:01:00.0: bringup note 504d0308 00000000
+[    9.686958] nvidia_rs 0000:01:00.0: bringup note 504d0309 00000060
+[    9.688314] nvidia_rs 0000:01:00.0: bringup note 504d030a 00000001
+[    9.689641] nvidia_rs 0000:01:00.0: bringup note 504d030b 00000000
+[    9.690982] nvidia_rs 0000:01:00.0: bringup note 504d030c 00000060
+[    9.692333] nvidia_rs 0000:01:00.0: bringup note 504d030d 00000060
+[    9.693667] nvidia_rs 0000:01:00.0: bringup note 504d030e 50000100
+[    9.695022] nvidia_rs 0000:01:00.0: bringup note 504d030f 1fec9ff1
+[    9.696379] nvidia_rs 0000:01:00.0: bringup note 504d0001 00090000
+[    9.697856] nvidia_rs 0000:01:00.0: bringup note 4143000a 0004cb80
+[    9.699221] nvidia_rs 0000:01:00.0: bringup note 41430070 00000000
+[    9.700551] nvidia_rs 0000:01:00.0: bringup note 41430071 0004cf60
+[    9.702056] nvidia_rs 0000:01:00.0: bringup note 41430040 00000000
+[    9.703378] nvidia_rs 0000:01:00.0: bringup note 41430041 00000000
+[    9.704696] nvidia_rs 0000:01:00.0: bringup note 41430042 00000010
+[    9.706072] nvidia_rs 0000:01:00.0: bringup note 41430050 08000000
+[    9.707504] nvidia_rs 0000:01:00.0: bringup note 41430051 08000001
+[    9.708900] nvidia_rs 0000:01:00.0: bringup note 41430052 00fffe02
+[    9.710238] nvidia_rs 0000:01:00.0: bringup note 41430053 00000003
+[    9.711560] nvidia_rs 0000:01:00.0: bringup note 41430054 1ffffe04
+[    9.712884] nvidia_rs 0000:01:00.0: bringup note 41430055 00000005
+[    9.714208] nvidia_rs 0000:01:00.0: bringup note 41430072 00000007
+[    9.715536] nvidia_rs 0000:01:00.0: bringup note 4143000d 00100507
+[    9.716865] nvidia_rs 0000:01:00.0: bringup note 41430073 00000000
+[    9.718178] nvidia_rs 0000:01:00.0: bringup note 41430001 00080000
+[    9.719507] nvidia_rs 0000:01:00.0: bringup note 464900d0 14451000
+[    9.720833] nvidia_rs 0000:01:00.0: bringup note 4649000e 00000000
+[    9.722151] nvidia_rs 0000:01:00.0: bringup note 46490010 00000001
+[    9.723480] nvidia_rs 0000:01:00.0: bringup note 46490400 40000000
+[    9.724805] nvidia_rs 0000:01:00.0: bringup note 46490401 00000000
+[    9.726124] nvidia_rs 0000:01:00.0: bringup note 46490402 00000000
+[    9.727443] nvidia_rs 0000:01:00.0: bringup note 46490403 00001fc1
+[    9.728763] nvidia_rs 0000:01:00.0: bringup note 46490404 0000fffe
+[    9.730195] nvidia_rs 0000:01:00.0: bringup note 46490405 00000000
+[    9.731642] nvidia_rs 0000:01:00.0: bringup note 46490001 00060000
+[    9.733001] nvidia_rs 0000:01:00.0: bringup note 504d0077 00000000
+[    9.734319] nvidia_rs 0000:01:00.0: bringup note 42320006 00000000
+[    9.735658] nvidia_rs 0000:01:00.0: bringup note 41430076 00000000
+NV_RS_VFIO_RMMOD_OK
+[    9.627617] nvidia_rs 0000:01:00.0: bringup note 504d021a 00000002
+[    9.628977] nvidia_rs 0000:01:00.0: bringup note 504d021b 000000ff
+[    9.630312] nvidia_rs 0000:01:00.0: bringup note 504d021c 50008100
+[    9.631657] nvidia_rs 0000:01:00.0: bringup note 504d021d 1fecdff1
+[    9.633012] nvidia_rs 0000:01:00.0: bringup note 504d0070 00000000
+[    9.634370] nvidia_rs 0000:01:00.0: bringup note 4752001a 00000000
+[    9.635713] nvidia_rs 0000:01:00.0: bringup note 4752001b 00000008
+[    9.637052] nvidia_rs 0000:01:00.0: bringup note 4752001c 00000089
+[    9.638388] nvidia_rs 0000:01:00.0: bringup note 47520300 00000000
+[    9.639768] nvidia_rs 0000:01:00.0: bringup note 47520301 00000000
+[    9.641211] nvidia_rs 0000:01:00.0: bringup note 47520302 00000000
+[    9.642580] nvidia_rs 0000:01:00.0: bringup note 47520303 00000000
+[    9.643948] nvidia_rs 0000:01:00.0: bringup note 47520304 00000000
+[    9.645342] nvidia_rs 0000:01:00.0: bringup note 47520305 00000000
+[    9.646691] nvidia_rs 0000:01:00.0: bringup note 47520306 00000000
+[    9.648051] nvidia_rs 0000:01:00.0: bringup note 47520307 00000000
+[    9.649436] nvidia_rs 0000:01:00.0: bringup note 47520308 00000000
+[    9.650826] nvidia_rs 0000:01:00.0: bringup note 47520309 00000000
+[    9.652217] nvidia_rs 0000:01:00.0: bringup note 4752030a 00000000
+[    9.653599] nvidia_rs 0000:01:00.0: bringup note 4752030b 00000000
+[    9.654943] nvidia_rs 0000:01:00.0: bringup note 4752030c 00000000
+[    9.656336] nvidia_rs 0000:01:00.0: bringup note 4752030d 00000000
+[    9.657712] nvidia_rs 0000:01:00.0: bringup note 4752030e 00000000
+[    9.659055] nvidia_rs 0000:01:00.0: bringup note 4752030f 1fec9ff1
+[    9.660431] nvidia_rs 0000:01:00.0: bringup note 47520001 00070000
+[    9.661807] nvidia_rs 0000:01:00.0: bringup note 504d0071 00000000
+[    9.663274] nvidia_rs 0000:01:00.0: bringup note 504d0073 00000000
+[    9.664845] nvidia_rs 0000:01:00.0: bringup note 504d0060 0f011403
+[    9.666189] nvidia_rs 0000:01:00.0: bringup note 504d0061 00060010
+[    9.667882] nvidia_rs 0000:01:00.0: bringup note 504d0076 00000000
+[    9.669222] nvidia_rs 0000:01:00.0: bringup note 504d0072 00000003
+[    9.670550] nvidia_rs 0000:01:00.0: bringup note 504d0062 00000001
+[    9.671960] nvidia_rs 0000:01:00.0: bringup note 504d0075 0000003f
+[    9.673351] nvidia_rs 0000:01:00.0: bringup note 504d0004 000001ff
+[    9.674724] nvidia_rs 0000:01:00.0: bringup note 504d0300 00000060
+[    9.676116] nvidia_rs 0000:01:00.0: bringup note 504d0301 00000000
+[    9.677457] nvidia_rs 0000:01:00.0: bringup note 504d0302 00000025
+[    9.678803] nvidia_rs 0000:01:00.0: bringup note 504d0303 00000000
+[    9.680212] nvidia_rs 0000:01:00.0: bringup note 504d0304 00000007
+[    9.681549] nvidia_rs 0000:01:00.0: bringup note 504d0305 00000007
+[    9.682897] nvidia_rs 0000:01:00.0: bringup note 504d0306 00000001
+[    9.684249] nvidia_rs 0000:01:00.0: bringup note 504d0307 407fdf7e
+[    9.685605] nvidia_rs 0000:01:00.0: bringup note 504d0308 00000000
+[    9.686958] nvidia_rs 0000:01:00.0: bringup note 504d0309 00000060
+[    9.688314] nvidia_rs 0000:01:00.0: bringup note 504d030a 00000001
+[    9.689641] nvidia_rs 0000:01:00.0: bringup note 504d030b 00000000
+[    9.690982] nvidia_rs 0000:01:00.0: bringup note 504d030c 00000060
+[    9.692333] nvidia_rs 0000:01:00.0: bringup note 504d030d 00000060
+[    9.693667] nvidia_rs 0000:01:00.0: bringup note 504d030e 50000100
+[    9.695022] nvidia_rs 0000:01:00.0: bringup note 504d030f 1fec9ff1
+[    9.696379] nvidia_rs 0000:01:00.0: bringup note 504d0001 00090000
+[    9.697856] nvidia_rs 0000:01:00.0: bringup note 4143000a 0004cb80
+[    9.699221] nvidia_rs 0000:01:00.0: bringup note 41430070 00000000
+[    9.700551] nvidia_rs 0000:01:00.0: bringup note 41430071 0004cf60
+[    9.702056] nvidia_rs 0000:01:00.0: bringup note 41430040 00000000
+[    9.703378] nvidia_rs 0000:01:00.0: bringup note 41430041 00000000
+[    9.704696] nvidia_rs 0000:01:00.0: bringup note 41430042 00000010
+[    9.706072] nvidia_rs 0000:01:00.0: bringup note 41430050 08000000
+[    9.707504] nvidia_rs 0000:01:00.0: bringup note 41430051 08000001
+[    9.708900] nvidia_rs 0000:01:00.0: bringup note 41430052 00fffe02
+[    9.710238] nvidia_rs 0000:01:00.0: bringup note 41430053 00000003
+[    9.711560] nvidia_rs 0000:01:00.0: bringup note 41430054 1ffffe04
+[    9.712884] nvidia_rs 0000:01:00.0: bringup note 41430055 00000005
+[    9.714208] nvidia_rs 0000:01:00.0: bringup note 41430072 00000007
+[    9.715536] nvidia_rs 0000:01:00.0: bringup note 4143000d 00100507
+[    9.716865] nvidia_rs 0000:01:00.0: bringup note 41430073 00000000
+[    9.718178] nvidia_rs 0000:01:00.0: bringup note 41430001 00080000
+[    9.719507] nvidia_rs 0000:01:00.0: bringup note 464900d0 14451000
+[    9.720833] nvidia_rs 0000:01:00.0: bringup note 4649000e 00000000
+[    9.722151] nvidia_rs 0000:01:00.0: bringup note 46490010 00000001
+[    9.723480] nvidia_rs 0000:01:00.0: bringup note 46490400 40000000
+[    9.724805] nvidia_rs 0000:01:00.0: bringup note 46490401 00000000
+[    9.726124] nvidia_rs 0000:01:00.0: bringup note 46490402 00000000
+[    9.727443] nvidia_rs 0000:01:00.0: bringup note 46490403 00001fc1
+[    9.728763] nvidia_rs 0000:01:00.0: bringup note 46490404 0000fffe
+[    9.730195] nvidia_rs 0000:01:00.0: bringup note 46490405 00000000
+[    9.731642] nvidia_rs 0000:01:00.0: bringup note 46490001 00060000
+[    9.733001] nvidia_rs 0000:01:00.0: bringup note 504d0077 00000000
+[    9.734319] nvidia_rs 0000:01:00.0: bringup note 42320006 00000000
+[    9.735658] nvidia_rs 0000:01:00.0: bringup note 41430076 00000000
+[    9.935087] ACPI: PM: Preparing to enter system sleep state S5
+[    9.937588] reboot: Power down

@@ -1,0 +1,17 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "actual_root_architecture_constructions": 2,
+  "logical_base": 604176384,
+  "initial_patterns": [
+    0,
+    165
+  ],
+  "canonical_image_sha256": "a3d848c63bcb6069a696b3ee4cd577068350513c756dc50312399c5b17350daa",
+  "selected_factors": [
+    20,
+    0,
+    0,
+    0
+  ],
+  "physical_gpu_access": false
+}

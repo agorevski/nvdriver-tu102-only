@@ -1,0 +1,49 @@
+{
+  "scope": "Replacement-image policy000893 transitive BIT/DCB CPU algorithm; not final winning-source selection",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": {
+    "existing_parent": "reports/gpu-pf-rom-capture-rea/_nv000893rm.rea.json",
+    "new_children": "reports/gpu-pf-rom-patch-rea/index.json"
+  },
+  "implemented": {
+    "BIT_gate": "rom_bit::check_versions original000891; initial formatted12byte read failure propagates37 or disabled6d; entrywidth6/8 selected by token stride; stride<6 returns40; B/i token version0..2 accepted; full22/11byte payload reads required; first pair upper16 versions compared, lower16 ignored; later failures normalizedffff",
+    "DCB_header": "rom_dcb::parse_header original000066; versions40..42 use length-selected23/25/27/35-byte layouts,43 requires53byte layout; exact60byte output/zeroing/unchangedunsupported behavior and status ordering",
+    "DCB_gate": "rom_dcb::check_signature original000071; signature4edcbdcb required. Parserfailure clears present primary510/DCB17c metadata and returnsffff; parsed wrong signature returnsffff without clearing",
+    "parent": "rom_patch::verify_replacement original000893: validatorflags27, BITscan with prioroffset preserved/changed exactly, BITcontent gate, selected DCB offset callback108 or100 with fallback only on56, ignored boundsfailed byte read zero, conditionalDCBsignature policy, metadata sideeffects preserved",
+    "image_ownership": "Rust takes a temporary immutable candidate view and never assigns the owning image pointer/length; original unconditional restoration is achieved by not mutating that owner binding. Persistent BIT/DCB metadata changes remain explicit State fields. No candidate byte mutation occurs in this gate.",
+    "kernel": "Owned/removal-gated PromSnapshot methods check_bit_versions and verify_replacement use actual core path with mandatory OffsetLookup services; all owner storage remains retained by GPU lease"
+  },
+  "validation": {
+    "BITcases": 111,
+    "DCBcases": 202,
+    "replacementcases": 72,
+    "new_original_instruction_cases": 385,
+    "original_parent_assertions": "Every case verifies original ownerpointer and length restored, oldimage/candidatebytes unchanged, persistentBIT+510+17c metadata, callbackstatus and callorder",
+    "focused_ROM_tests": 16,
+    "strict_workspace_clippy": "passed -D warnings",
+    "host_bridge": "reports/gpu-pf-rom-capture-host-tests.log: realGPUlease + actualCROMbuffer contains validROM/BIT/DCB, passes complete snapshot replacement gate with explicit legacy offset service; removal rejects replacement before service invocation",
+    "test_log": "reports/gpu-pf-rom-patch-tests.log"
+  },
+  "required_offset_services": {
+    "legacy100": "original GPU+20d0 object+f8 method+100, GPU+DCBowner+out-offset ABI",
+    "bit108": "same selected object method+108, object+BIToffset+out-offset ABI",
+    "status_policy": "10856 falls back100. Other108failures propagate, all100failures propagate. No defaultsuccess service or physical provider supplied.",
+    "remaining": "Actual selected callback target implementation/ownership must be recovered before invoking productionconstructor."
+  },
+  "remaining_constructor_dependencies": [
+    "Conditional winning-source/firmware/ACPI/platform/cache priority and source owner protocol",
+    "_nv059879 candidate-byte transformation including060161 helper algorithm",
+    "Actual DCB offset lookup callback binding/algorithm",
+    "Integrate alreadyrecovered cachehandoff into actual global registry/owner/module teardown",
+    "VBIOS+260 original059886 FWsecurity allocation/copy/map/unmap lifecycle"
+  ],
+  "limits": [
+    "Original object+50 CPU-read gate must be enabled for parent replacement subset; disabled scanning can leave unchecked scratch, not fabricated into deterministic success",
+    "Both original primary VBIOS and DCB metadata objects are required in header/signature subset",
+    "Original raw version-byte OOB is explicit RustSafetyBounds",
+    "No pf::Images promotion, GPUreadiness, physicalhardwareaccess, or kernelioctl dispatch",
+    "Parent Lookup service is narrow offset discovery only; CPU constructor policy is implemented directly rather than delegated as a whole",
+    "Production unused Rust stages remain dead-stripped until owningconstructor is implemented; host fixture generates and executes actual code",
+    "Debug log strings/order are not reproduced"
+  ]
+}

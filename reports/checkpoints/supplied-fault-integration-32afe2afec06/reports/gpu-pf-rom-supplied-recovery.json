@@ -1,0 +1,53 @@
+{
+  "scope": "Actual GV100 supplied-image acquisition prefix through selected-tail boundary; generic owned candidate feeds existing complete tail/cache/FW path. Other source leaves remain explicit dependencies.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-supplied-rea/index.json",
+  "prehook": {
+    "class": "PMU base classf3d722/_nv003199 (17e8bytes); GV100 table concreteclass5dfed5/_nv003200(18e8bytes). Concrete006347->006725->005744->005743 initializes embeddedPMU base and006035 HALbinder.",
+    "selected": "Original006035 ChipHal35 PMU300=_nv052404rm, exactNV_OK no-op. Otherchips may select052405 MMIO1400 write/poll; that body is not defaulted tosuccess or enabledhere.",
+    "binding_evidence": "reports/gpu-pf-rom-prehook-bindings.json:64originalpurebinder cases; wholeprefix oracle executesactualselected052404 andcounts it.",
+    "ownership_limit": "Kernel owning factory must supply actual GPU2120/Pmu presence and retained graph. This stage does not instantiate a real PMU object or infer its live existence from boot identity."
+  },
+  "implemented": {
+    "core": "src/nvidia/src/gpu/rom_acquire.rs::supplied executes real supportedprefix algorithm with storage-owned temporary, exactdiagnostics/sourcepolicy, and private Selected<S> constructor-proof for this source-prioritypath only.",
+    "startup": "Exact059975 capacity80000, zeroFDC..124b andinitializeeight source diagnostics to34; actualselectedPMUprehook has no effects; already-owned earlyreturn happensbefore sourcepolicy/allocation, stillretainsstartupdiagnostic effects.",
+    "policy": "Execute existing actual060180/parent1728/929 policy before allocation. Allocate80000 evenwhenprovidedbytes exist. Largerprovidedlength freesinitialtemporarythenreallocates exactnewsize; allocationfailure setsfd8=5 andreturnsNV51.",
+    "priority": "ActualGPU994 platform-managed mode pauses at registryblob beforeusing suppliedbytes. Missing/emptyprovidedinput runs selectedGV100 platform2b0(false)/source288(NV56) semantics then pauses atactualconditionalGPUdescriptorparse orcachelookup, withoutinventedsourcefallback.",
+    "provided": "Copyallinputbytes, sourceFDC=3, run actualprefixnormalize thenCPUdescriptorparser/reuse. ParserNV25 clearscurrentprimaryvisibility butdoesNOTdiscardthe suppliedfallback: originalflag55 isunconditionally1. Preserveparse/normalize statuses anddiagnostic1248.",
+    "length": "Preliminary016399 changes object2f0 butnotlocalsuppliedlength. Selectedtemporary retainsoriginalprovidedlength; later063cd770 restoresit. NVGI528byteinput strips16byteprefix, retains512validbytes+16zero trailingbytes throughcache/FW.",
+    "gate": "IfactualGPU90f=true andGPU991/VBIOS2c5/GPU929 allfalse, suppliedimage wins without000893 evenafterparserNV25. Otherwise execute actualselected000893, includingafterparsererror; gate0 selects, nonzero pausesatACPI withsuppliedfallbackretained. Selected is sourcechoice, notan inventedvalidation/readinessclaim.",
+    "unresolved": "Attempt::Need identifies exactrequiredOSsource leaf (RegistryBlob,GpuDescriptorParse,CacheLookup,Acpi{fallback_supplied:true}) andretains itsCPUtemporary/storagecontext. Need/Status/AlreadyOwned/Safety cannot beconverted intoSelected.",
+    "generic_kernel": "unsafeOwnedCandidate trait in kernel/rom.rs andPipeline<I=PromSnapshot>/PrepareFailure<I=PromSnapshot> in kernel/rom_fw.rs preserveexistingdefaultPROM API andretainedfailureownership. RootdefaultPrepareFailure bound remains; existingCABI unmodified.",
+    "supplied_kernel": "kernel/rom_acquire.rs Attempt::supplied derivesadmittedidentity, requiresactualruntime/graph/policy andsuppliedinput, holdsactualGpuLease/operationguard, usesactualLinuxRomStorage Cbufferallocation. Only coreprivateSelected yieldsSuppliedCandidate. Storage dropsbeforeGPU/module token. RemovalreturnsFailure withretainedAttempt; source-state/safety decisions stayinspectable.",
+    "full_path": "Actual SuppliedCandidate enters same genericPipeline::prepare/finish_selected_tail: registrywrites, exacttail/cache/FWcopy andtemporaryfree. Fullsource temporaryfree doesnotlosecachepublication orFWcleanup ownership. No broaderImages/HardwareReady publication."
+  },
+  "validation": {
+    "whole_original_prefix_cases": 80,
+    "oracle": "reports/gpu-pf-rom-supplied-oracle.json",
+    "tool": "tools/generate_pf_rom_supplied_oracle.py",
+    "check": "passed deterministic--check; reports/gpu-pf-rom-supplied-check.log. It neverrewritesRustfixtures oncheck andsavesfreshJSONevidencebeforeanydriftrejection.",
+    "execution": "Full actual059933 entry through063cd770 selectedtailboundary, normalterminalstatus, orfirstunimplementedsourceleaf. Actualcapacitygetter,PMU/VBIOS/DCB binders/callbacks,060180,normalize/parse/DCBgate all execute. PureCPUallocation/copy/free/zero,logs,NVOCidentity andboot1580 value intercepted.",
+    "compared": "Decision/actualpausedleaf andstatus, exactallocationrequests/capacity, everyactivecandidatebyte viaFNV1a64, source/diagnostic1248, BIT/primary/DCB/fd8/sourceinitialization, prehookexecution, currentprimaryvisibility, ignoredintermediateNVstatuses andsuppliedACPI fallbackpresence. Everycorecase dropsitsreturnedtemporaryandasserts noresourcesremain.",
+    "cases": "PMUabsent/present; already-ownedearlyreturn; initialization/cached929values;994registrypriority;90f/991/2c5/929 conditionalgates;92b/2c7; null/nonnull-empty/good/checksum-bad/DCB-bad/BIT-missing/signature-bad/large/NVGIprovidedbytes; existingdescriptorreuse; initial/reallocationfailure; crossproductlegacy/forcegate/imagekinds.",
+    "core_tests": 2,
+    "core_log": "reports/gpu-pf-rom-supplied-core-tests.log",
+    "host_log": "reports/gpu-pf-rom-supplied-host-tests.log",
+    "kernel_host": "RealGpuLease+operationmutex+CCPUbuffer+actualgenericRustFWpipeline+actualCCache/FW adapters. Provided512andNVGI528 paths becomeprivateSelected, execute exacttail withmandatoryregistrywrites source3, copyallbytes intoactualSYSUCbacking, freemax-sizedtemporary, closeFWowner andreleasecache. Registry-first andbadchecksumACPI-pending paths rejectselectedconversion andretain/freecandidateownership. ExistingPROM/WBfailure/removal/43Cassertion fixture stillpasses.",
+    "old_prom_regression": "passed reports/gpu-pf-rom-supplied-capture-regression.log; selectivefixture emitsunusedinternalhelper warnings butfunctionaltestpasses.",
+    "strict_core_clippy": "passed reports/gpu-pf-rom-supplied-clippy.log",
+    "owned_format": "passed reports/gpu-pf-rom-supplied-format.log",
+    "workspace_fmt": "Lastglobalcheck blockedonlybyconcurrentoutside-scope clock_registry.rs1120/1234 formatting; parentnotified, noeditsmade there.",
+    "root_module_vm": "Commonimports/buildchecks andrealLinuxFWVMcheckpoint areparent-owned. This phase invokesnophysicalNVIDIAdevice.",
+    "negative_check": "passed in-memory fixture-read mismatch: nonzero drift rejection, authenticfixtureSHAunchanged, JSONevidence refreshed; reports/gpu-pf-rom-supplied-check-negative.log"
+  },
+  "limits": [
+    "Actualglobal sourcefactory mustprovidePMU/display/objectlifetime,policy flags,oldimage ownership andsource input. KernelGpu stilldoesnotresolve thefullfactory; unsafehelpers do notderive these factsfrombootidentityalone.",
+    "Registryblob/firmware/ACPI/PROM/legacyphysical sources and conditionalcache source-resumption remainincomplete. Need retainsownedstorage butdoesnotexecute anopaque wholeconstructor orfabricatewinner.",
+    "SourceSelected proof meansoriginalprioritypath reached tail, notchecksumvalidation, finalpf::Images, hardware readiness or CUDAparity. Originalignoredparse/gatestatus behavior isretained.",
+    "Linux CPUbuffer adapter supports<=512KiB. Corelargerprovided reallocation isoriginal-differentialtested withVecstorage; realLinuxlargerallocation returnsNV51 explicitlyratherthansilentlytruncating.",
+    "OriginalCPUallocator backingisnotassumedinitialized. Oracle supplieszeroedtemporary fordeterministicsparecapacity; comparisons coveractivecandidatebytes only, withoriginalexplicitzeroedvacatedprefix tailexercised.",
+    "Bounds/descriptorcapacity/OSread failures areexplicit safetydecisions retainingactualownership andarenot fabricatedoriginalNVstatus parity. Storage-sizedaccessors usecheckedbounds, noout-of-range slicingpanic.",
+    "Globalcache/refrelease,fullconstructorfailure/destructorpolicy anddeviceconsumerquiescence remainowningprotocolobligations; noautosuccess/automaticdanglingtemporarypointerexposure.",
+    "OnlyactualGV100PFsoftwareHAL subsetimplemented. Otherbindingobservations areevidence, notallhardwarematrixsupport. NoGPUbinding/replacement/nativeNVIDIAexecution."
+  ]
+}

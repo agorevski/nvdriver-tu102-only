@@ -1,0 +1,12 @@
+{
+  "whole_payload_substring_matches": [
+    {
+      "tag": "0x23",
+      "file": "/lib/firmware/nvidia/gv100/acr/bl.bin",
+      "offset": 512,
+      "bytes": 768
+    }
+  ],
+  "tested_installed_files": 20,
+  "signature_or_abi_compatibility_proven": false
+}

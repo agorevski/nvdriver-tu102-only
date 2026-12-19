@@ -1,0 +1,6 @@
+# Standalone RM<->UVM symbol bridge module for stock nvidia-uvm.ko conformance.
+# Kept separate from nvidia_rs.ko so nvidia_rs.ko can load side-by-side with
+# stock nvidia.ko during Dual-GPU Parity runs without colliding on the global
+# EXPORT_SYMBOL(nvUvmInterface*) namespace.
+obj-m += nvidia_rs_uvm_bridge.o
+nvidia_rs_uvm_bridge-y := uvm_bridge.o

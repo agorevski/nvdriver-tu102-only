@@ -1,0 +1,67 @@
+{
+  "scope": "Linux per-device first-open path through the retained CPU adapter graph and timeout configuration",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_index": "reports/gv100-first-open-rea/index.json",
+  "source_references": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv.c": "359a50f7dc840c0d7adc40388313391cfcaa55598982a4745622887e9423e005",
+    "/home/geodd/open-gpu-kernel-modules/kernel-open/nvidia/nv.c": "4120f5782645c0e100dabe8a1cf3e5d6c886edb3a3e374643ce642236e05c981"
+  },
+  "linux_misc_source": "https://raw.githubusercontent.com/torvalds/linux/v5.15/drivers/char/misc.c",
+  "implemented": [
+    "After explicit BDF binding and prepared-owner publication, register a root-only per-device node at /dev/nvidia-rs-<BDF>. The Linux VFS open invokes the Rust entry using the exact generation-tagged PCI owner key.",
+    "Hold a temporary D0 power reference before entering the RM DEVICE_INIT thread state. Take the ordinary RM API mutex and the per-GPU operation mutex. Construct the retained CPU graph and configure the timeout using the same thread entry. Unwind the temporary locks, thread entry and power reference at return.",
+    "On removal, mark the owner removed and deregister its node before discarding the registry key or driver lifetime reference. Linux misc_open and misc_deregister serialize in-flight open against deregistration."
+  ],
+  "verification": {
+    "workspace_tests_passed": 510,
+    "strict_clippy_and_format_passed": true,
+    "kernel_audit_roots": 75,
+    "module_build_passed": true,
+    "module_sha256": "6dc532c82c3b9e9af86ddbcdf43f4add3b011e840ac94d64f82b41e09950e361",
+    "guest_module_sha256": "38148e8d435c2c97c75cbb3a8a8675783eb558a0c505568cf97609a923a4df7a",
+    "guest_configurations_passed": 4,
+    "guest_outer_assertions_each": 142,
+    "guest_first_open_assertions_each": 8,
+    "guest_result_gate_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The selected node returns EOPNOTSUPP after CPU initialization because the hardware engine phase remains unavailable. It registers no CUDA-compatible file. PCI binding is still explicit and no physical NVIDIA device was bound.",
+    "Production owns the original-order power-before-RM entry boundary. The persistent/drained branches, pre-RM IRQ install, platform notifications and original RM API lock policy beyond this ordinary path remain unfinished.",
+    "The QEMU EDU fixture executes real Linux VFS open and detach with an explicitly seeded GV100 profile. It confirms a fresh CPU graph becomes configured, reopen keeps the owner, power and thread references unwind, and removal deletes the node. It does not execute NVIDIA firmware or CUDA."
+  ],
+  "tested_sources_sha256": {
+    "kernel-open/nvidia/gpu_owner.c": "414f26e5c22ad636bf0d9756f1da4b9df433968f874754e83e9d3ba3d6e335ed",
+    "kernel-open/nvidia/gpu_owner.h": "66c2abadaffa438a4457809a84a4dca36163bc6772ca4ab5c914e5373cacc2c9",
+    "kernel-open/nvidia/gpu_bridge.h": "d2abdd84fe2026f782932d4d5d190648332a316498aa1de644fe3ff253ffeec2",
+    "kernel-open/nvidia/pci_driver.c": "634764dbe2083cc9069fb9cd41b05e6c6b66d9955822821e52c506cd0627ef8f",
+    "src/nvidia/kernel/gpu.rs": "8dd9fc722a0cd6aee6c948b87051ff71b9f11496056f95735e3c347742090947",
+    "src/nvidia/kernel/adapter_start.rs": "b3f013486e56ea3984b75abc75c9140c204db2f4010e0124b5ba91c49f8ae08e",
+    "src/nvidia/Makefile": "512d6bf2367f5ce3b3ffb049ed66a20675f9c52e8acef0c9a93e07de13fcd269",
+    "tools/vm/build_guest_test.sh": "acfb70fca5f074388d6043fd9d16f856e4314169ff1d61a5927c0e594e2e7d7b",
+    "tools/vm/guest_results.py": "d7df6bb7516158f2d57d523ca8c735d67017078b4d4b1cb41574b4b02777b0bc",
+    "tests/vm/test_result_gate.py": "f090fae77439b92f093d6f17ac4fbf56cc4b43d54200c73636c80ebc8930ac24",
+    "tests/vm/edu_adapter_test.c": "848c3ccb894cc3c171a170d5f955c3fcf43b5a1ef3542468334fac899ef11629",
+    "tests/vm/rust_backing.rs": "0fc07b69c224cb4a180684094173fa155df928b9ae8d6f783823070894e7f202"
+  },
+  "reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json",
+    "reports/gv100-first-open-host.log",
+    "reports/gv100-first-open-module.log",
+    "reports/gv100-first-open-codegen.json",
+    "reports/gv100-first-open-guest-build.log",
+    "reports/gv100-first-open-qemu.log",
+    "reports/gv100-first-open-qemu-iommu.log",
+    "reports/gv100-first-open-result-gate.log",
+    "reports/gv100-first-open-live-control.json"
+  ],
+  "reproduction": [
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sh tools/vm/build_guest_test.sh && sh tools/vm/build_initramfs.sh",
+    "python3 tools/vm/run_guest.py && python3 tools/vm/run_guest.py --iommu",
+    "python3 tests/vm/test_result_gate.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

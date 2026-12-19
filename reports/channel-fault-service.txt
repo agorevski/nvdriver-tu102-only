@@ -1,0 +1,80 @@
+Selected GV100 non-replayable fault ownership checkpoint
+
+Production: src/nvidia/src/mmu/fault_ring.rs, exported as mmu::fault_ring.
+This implements owned mapped-ring plus bounded copied-packet state. The backing
+remains inside the owner through errors. It has mandatory DMA header/payload
+barriers, interrupt clear, packet clearing, store barriers and GET publication
+operations; none has a success default. No Linux hardware-ring implementation
+or real IRQ installation is supplied by this checkpoint. The integrating DMA
+backing must retain active DMA resources on Drop and implement real coherence.
+
+The supported policy is explicitly physical PF monolithic, nonpolling,
+NON-replayable ring with no client shadow. Client shadows, VF/kernel-only/GSP,
+polling-for-valid, disabled/inactive interrupt setup and overflow reset policy
+are not silently reduced to an empty/successful ring. Unsupported routes are
+rejected before touching the backing. Constructor arguments cached GET and
+wrap generation are actual caller-owned state, not invented zero defaults.
+
+Original evidence:
+reports/channel-fault-service-rea/index.json captures fresh REA complete
+_nv040673rm, _nv013955rm, _nv040917rm, original queue empty/pop helpers and
+KernelGmmu callback constructor. reports/channel-fault-handlers-rea/index.json
+captures the selected _nv040826rm packet handler, _nv040867rm notification and
+original queue push. The shipped artifact hash is retained in the oracle JSON.
+Selected +0x410/+0x418 are _nv040826rm/_nv040867rm on the normal branch, with
+separate alternate paths visible in the constructor; these are not universal
+hardware-matrix assignments.
+
+Observed original transfer:
+_nv040673rm serializes with shadow lock, reads valid bit31 in DWORD7 of each
+32-byte packet, classifies RM/client routing (nonfatal/replayable bits, CE range
+and PBDMA IDs), groups copies via _nv013955rm, wraps with generation increment,
+then clears copied hardware packets, store-fences, sets fatal pending, fences
+again, publishes GET and updates cached GET. No-valid-packet path still writes
+unchanged GET after clearing the pulse interrupt, enabling re-evaluation.
+RM shadow queue full returns NV0x51; copy failure does not clear HW packets or
+advance cached GET. Some earlier copied software packets can remain queued.
+
+Rust selected path copies into its fixed-capacity owned queue, never exposes
+backing mutable access, retains partial shadow copies on backend/full failure,
+blocks a second transfer or dispatch after failed transfer, and exposes retained
+packet diagnostics. It preserves copy-before-clear, clear-before-store-fences,
+pending-before-GET and successful-GET-before-cached-GET advancement. It does
+not call a transfer error successful/drained, including an uncertain GET write.
+Capacity is explicit ShadowFull, not a fabricated original allocator status.
+It performs per-packet copies rather than original grouped queue pushes, and
+its generation/error observation in partial-capacity cases is not claimed full
+original-failure equivalence. Backend failures are added fail-retaining states;
+the original HAL often has void-returning operations.
+
+Original deferred service:
+_nv040917rm requires a nonnull RM shadow (else0x3d), pops a packet before the
++0x410 handler, stops immediately on handler error and invokes +0x418 only after
+the queue empties. Its notify boolean is false for initially empty queue and
+true after at least one successfully handled packet. Notification errors are
+returned. Rust additionally retains a failed popped packet, prevents automatic
+retry with potentially duplicated channel/reset side effects, and leaves later
+queued packets untouched. Notification failure retains the handled-work state;
+retry is an explicit process call. The local pending flag is not cleared here:
+actual IRQ acknowledgement belongs to the enclosing fault/IRQ lifecycle.
+
+_nv040826rm itself still depends on fault decode+0x2e8, exception formatting
++0x2c0, channel/RC action+0x420 and special engine fault reset paths. Mandatory
+Deferred handle/notify methods keep these dependencies visible: no production
+implementation pretends they succeeded. Original _nv028339rm logs a deferred
+error and returns zero on its stable-pointer branch; that behavior does not
+prove successful deferred work and is not used as fault recovery evidence.
+
+Validation:
+Six Rust tests check wrapped packet order, DMA operation order, unchanged-GET
+retrigger, partial shadow retention, backend failures across every operation,
+failed deferred packet retention, route rejection and original-derived outcome
+vectors. tools/check_fault_deferred_binary.py independently executes original
+_nv040917rm plus queue empty/pop machine instructions in isolated Unicorn:
+7 cases include empty/two/wrapped/first-error/second-error/notify-error/missing
+queue. OS memcpy/memset/logging and handler/notify are deterministic mocks;
+no native driver code, real channel recovery or physical GPU executes. Six
+applicable vectors are generated into fault_deferred_vectors.rs and compared
+against Rust statuses, remaining counts, notification calls and failed-packet
+ownership. Missing queue is constructor-rejected in Rust. Packet contents and
+per-HW-memory-operation behavior are not claimed original whole-function parity.

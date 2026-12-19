@@ -1,0 +1,23 @@
+{
+  "source_sha256": "6997a3f7d9f025bcc556643b6e1d60367226d1db188167cce5a92b840d61731a",
+  "original_input_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "literal_functions": [
+    "_nv012119rm",
+    "_nv012121rm",
+    "_nv012120rm"
+  ],
+  "vector_count": 8192,
+  "flags_range": [
+    0,
+    511
+  ],
+  "saved_low2_each": [
+    0,
+    3
+  ],
+  "generated_sha256": "7cda015974722853759c31ce9e44bcdccadf24aec1c750e777d2f7ba94e4dd81",
+  "original_machine_code_executed": false,
+  "physical_access": false,
+  "alarm_vector_count": 1152,
+  "alarm_generated_sha256": "bf3041274aa7d23137652ace3964882d8d5717a7d53409ad924751052bd9184d"
+}

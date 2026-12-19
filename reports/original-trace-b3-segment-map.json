@@ -1,0 +1,5213 @@
+{
+ "scope": "Attribution of the original 580.178.04 driver's register transcript for one Tesla V100 (0000:b3:00.0), from its first access to the end of the capture. Boundaries and attributions are analysis; counts are recomputed from the inputs by tools/map_trace_segments.py. Pseudocode is inferred decompiler output: matched_pseudocode means the register use agrees with it, not that the function was observed executing.",
+ "inputs": {
+  "transcript": "target/trace/b3-bar0.txt",
+  "transcript_sha256": "348f232f9604a06b86b9d8574e6a3883e4cecc2e727ee3cf25aa593d76c055be",
+  "transcript_lines": 185956,
+  "first_line": 198,
+  "full_trace_used_for_other_bars": true,
+  "symbol_map_checked": true
+ },
+ "confidence_values": {
+  "verified_disassembly": "earlier work compared the body with the original instructions; the lines equal its accesses",
+  "matched_pseudocode": "access sequence or register set matched against inferred pseudocode",
+  "inferred_register_meaning": "register meaning and stage position only"
+ },
+ "block_label_notes": [
+  "Block names are those of tools/analyze_mmiotrace.py so counts agree with HANDOFF.md. Three of its ranges are mislabelled for a GV100 and the descriptions use the meaning instead:",
+  "0x9a0000-0x9fffff is listed as PNVLINK; the accesses are FBPA broadcast registers (0x9a0xxx) and the FB Falcon at 0x9a4000. NVLINK itself is the IOCTRL block at 0xa00000.",
+  "0x120000-0x12ffff is listed as PLTCG; the accesses are the PRI hub (0x12006c, 0x12004c, 0x122454, 0x12xx2c error words).",
+  "0x130000-0x17ffff is listed as PCLOCK/PTRIM; 0x140000-0x17ffff are the 16 LTC instances and their broadcast copy at 0x17e000. 0x00e000 (PPWR/I2C) holds the ROM serial-bypass control 0xe208 here; the bit-banged I2C ports are in PGPIO at 0xd014+0x20*port.",
+  "0x800000 onward is listed as USERD/PFIFO-CH: 0x800000+8*chid is the channel table, 0x810080/0x810084 the usermode time and 0x810090 the doorbell. 0x8f0a2x/0x8f0e2x are accessed like the PFB fault interrupt and fault buffer registers at 0x100a2x/0x100e2x."
+ ],
+ "stage_boundaries": {
+  "pre_stage": [
+   198,
+   37295
+  ],
+  "PreInit": [
+   37296,
+   47966
+  ],
+  "Init": [
+   47967,
+   138793
+  ],
+  "between_Init_and_Load": [
+   138794,
+   138802
+  ],
+  "PreLoad": [
+   138803,
+   138824
+  ],
+  "Load": [
+   138825,
+   165441
+  ],
+  "PostLoad": [
+   165442,
+   167361
+  ],
+  "first_open_tail": [
+   167362,
+   169463
+  ],
+  "later_RM_API": [
+   169464,
+   185956
+  ],
+  "basis": "PreInit to Init: nine OBJCE PreInit writes are the last PreInit work in engine order and BIF registers follow. Init to Load: the MC StateLoad sequence at 139243 and the KernelMc write at 139248 fix the Load order; PCIe programming (OBJBIF, first in load order) starts at 138825 and the PreLoad-shaped writes precede it. Load to PostLoad and the end of PostLoad are inferred from the BAR1 bind and the interrupt self-test and are the least certain boundaries."
+ },
+ "segments": [
+  {
+   "id": 1,
+   "first_line": 198,
+   "last_line": 205,
+   "time_first": 217479.879356,
+   "time_last": 217479.889015,
+   "seconds": 0.009659,
+   "stage": "pre-stage of first open (_nv000790rm, RmInitAdapter)",
+   "engine": "OS layer / BIF",
+   "description": "PCI device-control rewrite (0x88080 twice), 0x88114, one fuse and two PBUS 0x1580 reads before the ROM is read.",
+   "confidence": "inferred_register_meaning",
+   "basis": "position before the first PROM read; no body matched",
+   "original_symbols": [],
+   "reads": {
+    "PCFG": 3,
+    "PBUS": 2,
+    "PFUSE": 1
+   },
+   "writes": {
+    "PCFG": 2
+   },
+   "read_total": 6,
+   "write_total": 2,
+   "most_written": [
+    "088080x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 2,
+   "first_line": 206,
+   "last_line": 24753,
+   "time_first": 217479.889143,
+   "time_last": 217480.962329,
+   "seconds": 1.073186,
+   "stage": "pre-stage of first open (_nv000790rm, RmInitAdapter)",
+   "engine": "VBIOS (GPU+20c8 child)",
+   "description": "VBIOS image read through PROM 0x300000-0x340600, one 32-bit word at a time, re-reading PMC_BOOT_0 after every all-ones word; ends with header probes at 0x33e8xx/0x33f8xx/0x3405ex.",
+   "confidence": "matched_pseudocode",
+   "basis": "PROM word order equals the Rust ROM source probe, which cites the original bodies",
+   "original_symbols": [
+    "_nv054392rm",
+    "_nv059939rm",
+    "_nv060125rm"
+   ],
+   "reads": {
+    "PROM": 24366,
+    "PMC": 172,
+    "PBUS": 1
+   },
+   "writes": {},
+   "read_total": 24539,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [
+    {
+     "line": 3240,
+     "text": "Lost 920 events."
+    },
+    {
+     "line": 4849,
+     "text": "Lost 2576 events."
+    },
+    {
+     "line": 9230,
+     "text": "Lost 1288 events."
+    },
+    {
+     "line": 10117,
+     "text": "Lost 1564 events."
+    },
+    {
+     "line": 10118,
+     "text": "Lost 1472 events."
+    },
+    {
+     "line": 10119,
+     "text": "Lost 90528 events."
+    },
+    {
+     "line": 22208,
+     "text": "Lost 736 events."
+    },
+    {
+     "line": 24752,
+     "text": "Lost 1380 events."
+    },
+    {
+     "line": 24753,
+     "text": "Lost 89884 events."
+    }
+   ],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/rom_prom.rs",
+     "gpu/rom_acquire.rs",
+     "gpu/rom_source.rs",
+     "gpu/rom_validate.rs"
+    ],
+    "note": "ROM acquisition chain exists in core; not compared line by line here",
+    "symbols_cited_in_core": {
+     "_nv059939rm": [
+      "gpu/rom_descriptors.rs",
+      "gpu/rom_prom.rs"
+     ],
+     "_nv060125rm": [
+      "gpu/rom_descriptors.rs",
+      "gpu/rom_prom.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "first_line": 24754,
+   "last_line": 37219,
+   "time_first": 217481.756231,
+   "time_last": 217481.824934,
+   "seconds": 0.068703,
+   "stage": "pre-stage of first open (_nv000790rm, RmInitAdapter)",
+   "engine": "PMU (legacy boot wait)",
+   "description": "12,463 polls of PMU IRQSTAT 0x10a100 until bit 4 is set (0.32 s).",
+   "confidence": "matched_pseudocode",
+   "basis": "poll loop equals the legacy PMU readiness wait already reproduced in core",
+   "original_symbols": [],
+   "reads": {
+    "PPMU": 12463
+   },
+   "writes": {},
+   "read_total": 12463,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [
+    {
+     "line": 31010,
+     "text": "Lost 1012 events."
+    },
+    {
+     "line": 32625,
+     "text": "Lost 5612 events."
+    },
+    {
+     "line": 34810,
+     "text": "Lost 1748 events."
+    }
+   ],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/pmu_wait.rs"
+    ],
+    "note": "see reports/gv100-pmu-wait-validation.json",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 4,
+   "first_line": 37220,
+   "last_line": 37278,
+   "time_first": 217481.824937,
+   "time_last": 217482.07628,
+   "seconds": 0.251343,
+   "stage": "pre-stage of first open (_nv000790rm, RmInitAdapter)",
+   "engine": "PMU (legacy boot wait)",
+   "description": "PMU IRQSCLR=0x10, PBUS 0x1594, then two DMEM reads through port 0 (0x10a1c0/0x10a1c4) at 0x1b20 (16 words, first 0x50414d44) and 0x1ba0 (36 words).",
+   "confidence": "matched_pseudocode",
+   "basis": "DMEM port protocol equals the core bootstrap DMEM reader",
+   "original_symbols": [],
+   "reads": {
+    "PPMU": 55,
+    "PBUS": 1
+   },
+   "writes": {
+    "PPMU": 3
+   },
+   "read_total": 56,
+   "write_total": 3,
+   "most_written": [
+    "10a1c0x2",
+    "10a004x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/pmu_dmem.rs",
+     "gpu/pmu_init.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 5,
+   "first_line": 37279,
+   "last_line": 37295,
+   "time_first": 217482.076289,
+   "time_last": 217482.076331,
+   "seconds": 4.2e-05,
+   "stage": "pre-stage of first open (_nv000790rm, RmInitAdapter)",
+   "engine": "OBJMC / OBJBUS / OBJTMR",
+   "description": "First-open engine reset: bus master off, PMC_ENABLE 0x42000020/0x42001120/0xbfffffff, bus master on, PBUS 0x1140=0x8c0001fe, then timer time 0x9410/0x9400.",
+   "confidence": "verified_disassembly",
+   "basis": "given: _nv043609rm, _nv018640rm and timer init (reports/gpu-mc-reset-validation.json)",
+   "original_symbols": [
+    "_nv043609rm",
+    "_nv018640rm",
+    "_nv059661rm"
+   ],
+   "reads": {
+    "PMC": 4,
+    "PCFG": 2,
+    "PTIMER": 2,
+    "PBUS": 1
+   },
+   "writes": {
+    "PMC": 3,
+    "PCFG": 2,
+    "PTIMER": 2,
+    "PBUS": 1
+   },
+   "read_total": 9,
+   "write_total": 8,
+   "most_written": [
+    "000200x3",
+    "088004x2",
+    "001140x1",
+    "009410x1",
+    "009400x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/mc_reset.rs",
+     "gpu/bus_stage.rs",
+     "gpu/timer/init.rs"
+    ],
+    "note": "ran on hardware at level 3",
+    "symbols_cited_in_core": {
+     "_nv043609rm": [
+      "gpu/mc_reset.rs"
+     ],
+     "_nv018640rm": [
+      "gpu/bus_stage.rs",
+      "gpu/mc_reset.rs"
+     ],
+     "_nv059661rm": [
+      "gpu/timer/init.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "first_line": 37296,
+   "last_line": 37311,
+   "time_first": 217482.076366,
+   "time_last": 217482.077254,
+   "seconds": 0.000888,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "GPU object (PF PreInit wrapper)",
+   "description": "PCI subsystem id, PTOP 0x2240c/0x22400, 0x1074 and six fuse words, each fuse read preceded by a read of 0x1373a0.",
+   "confidence": "inferred_register_meaning",
+   "basis": "read-only identification; fuse guard reader _nv039060rm is the only constant match",
+   "original_symbols": [
+    "_nv039060rm",
+    "_nv031221rm"
+   ],
+   "reads": {
+    "PCLOCK/PTRIM": 6,
+    "PFUSE": 6,
+    "PTOP": 2,
+    "PCFG": 1,
+    "PBUS": 1
+   },
+   "writes": {},
+   "read_total": 16,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/base_pre_init.rs"
+    ],
+    "note": "base pass exists; the PF wrapper steps do not",
+    "symbols_cited_in_core": {
+     "_nv031221rm": [
+      "gpu/base_pre_init.rs",
+      "gpu/gv100.rs",
+      "gpu/pf.rs",
+      "gpu/stage.rs",
+      "gpu.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "first_line": 37312,
+   "last_line": 37375,
+   "time_first": 217482.078181,
+   "time_last": 217482.07836,
+   "seconds": 0.000179,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "GPU object (device info table)",
+   "description": "PTOP device-info table 0x22700-0x227fc, 64 words.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x22700 is read only by _nv047218rm in the pseudocode",
+   "original_symbols": [
+    "_nv047218rm"
+   ],
+   "reads": {
+    "PTOP": 64
+   },
+   "writes": {},
+   "read_total": 64,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/engine_discovery.rs"
+    ],
+    "note": "decodes a supplied table; no reader of 0x22700 in core",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 8,
+   "first_line": 37376,
+   "last_line": 37434,
+   "time_first": 217482.078364,
+   "time_last": 217482.078565,
+   "seconds": 0.000201,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJMC engine-enable helper (caller not established)",
+   "description": "PMC_ENABLE read and rewrite of the same value 0x1fecdff1, then 57 reads of the IOCTRL discovery words at 0xa00000-0xa000d8.",
+   "confidence": "inferred_register_meaning",
+   "basis": "task brief lists line 37377 as MC load; the MC StateLoad sequence itself is at 139243. Same-value PMC rewrites recur before every CE PreInit write (47931-47966)",
+   "original_symbols": [
+    "_nv041568rm"
+   ],
+   "reads": {
+    "IOCTRL": 57,
+    "PMC": 1
+   },
+   "writes": {
+    "PMC": 1
+   },
+   "read_total": 58,
+   "write_total": 1,
+   "most_written": [
+    "000200x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/mc_load.rs"
+    ],
+    "note": "leaf cited there; this caller is not implemented",
+    "symbols_cited_in_core": {
+     "_nv041568rm": [
+      "gpu/mc_load.rs",
+      "gpu/nvdec_hs_run.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 9,
+   "first_line": 37435,
+   "last_line": 37518,
+   "time_first": 217482.078589,
+   "time_last": 217482.078856,
+   "seconds": 0.000267,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "KernelFifo engine info (lazy)",
+   "description": "PFIFO 0x2004, the 14-entry PBDMA map 0x2390-0x23c4, and a second pass over the PTOP device-info table.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x2390 only in _nv027760rm, 0x2004 in _nv027828rm/_nv040335rm, 0x22700 in _nv047218rm",
+   "original_symbols": [
+    "_nv027760rm",
+    "_nv027828rm",
+    "_nv047218rm"
+   ],
+   "reads": {
+    "PTOP": 64,
+    "PFIFO": 17,
+    "PCLOCK/PTRIM": 1,
+    "PFUSE": 1,
+    "PMC": 1
+   },
+   "writes": {},
+   "read_total": 84,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/engine_discovery.rs",
+     "mmu/engine_cache.rs"
+    ],
+    "note": "table decode only",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 10,
+   "first_line": 37519,
+   "last_line": 37525,
+   "time_first": 217482.078873,
+   "time_last": 217482.078888,
+   "seconds": 1.5e-05,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJFIFO+1a0 -> OBJBUS+260",
+   "description": "PRI-fault probe of register 0x2634: two reads of PBUS 0x1100, write 0x1100=8, two reads, read 0x2634, read 0x1100. This is the writer of line 37521.",
+   "confidence": "matched_pseudocode",
+   "basis": "seven accesses equal _nv018588rm(gpu, bus, 0x2634) statement by statement; _nv028103rm (OBJFIFO HAL +1a0) is the only caller passing 0x2634",
+   "original_symbols": [
+    "_nv028103rm",
+    "_nv018588rm"
+   ],
+   "reads": {
+    "PBUS": 5,
+    "PFIFO": 1
+   },
+   "writes": {
+    "PBUS": 1
+   },
+   "read_total": 6,
+   "write_total": 1,
+   "most_written": [
+    "001100x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 11,
+   "first_line": 37526,
+   "last_line": 37590,
+   "time_first": 217482.079659,
+   "time_last": 217482.088094,
+   "seconds": 0.008435,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "MemorySystem / KernelMemorySystem / MemoryManager PreInitLocked",
+   "description": "Read-only probing: PTOP 0x2243c, fuses, PPRIV 0x12006c, PFB 0x100ce0/0x100b18/0x100b14/0x100a0c, FBPA 0x9a0590/0x9a0470/0x9a050c/0x9a016c, 0x118fb0, 0x205e4, FECS 0x409660, LTC 0x17e27c/0x17e000/0x17e3f4/0x17e480, 16 fuse words 0x21c00.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning; 0x120074 is in the MemorySystem PreInitLocked call tree",
+   "original_symbols": [
+    "_nv041679rm",
+    "_nv045118rm"
+   ],
+   "reads": {
+    "PCLOCK/PTRIM": 25,
+    "PFUSE": 20,
+    "PLTCG": 7,
+    "PNVLINK": 5,
+    "PFB": 4,
+    "PTOP": 1,
+    "PFBPA": 1,
+    "PTHERM": 1,
+    "FECS": 1
+   },
+   "writes": {},
+   "read_total": 65,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/vram.rs"
+    ],
+    "note": "FB range decode only",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 12,
+   "first_line": 37591,
+   "last_line": 37596,
+   "time_first": 217482.088096,
+   "time_last": 217482.088109,
+   "seconds": 1.3e-05,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "KernelGmmu+368",
+   "description": "Fault-buffer size registers: 0x100e34 and 0x100e48 read, rewritten, read back.",
+   "confidence": "verified_disassembly",
+   "basis": "given: _nv040937rm (reports/gpu-gmmu-fault-buffer-size-validation.json)",
+   "original_symbols": [
+    "_nv040937rm"
+   ],
+   "reads": {
+    "PFB": 4
+   },
+   "writes": {
+    "PFB": 2
+   },
+   "read_total": 4,
+   "write_total": 2,
+   "most_written": [
+    "100e34x1",
+    "100e48x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/gmmu_fault_buffer_size.rs"
+    ],
+    "note": "verified, not wired",
+    "symbols_cited_in_core": {
+     "_nv040937rm": [
+      "gpu/gmmu_fault_buffer_size.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 13,
+   "first_line": 37597,
+   "last_line": 37609,
+   "time_first": 217482.088112,
+   "time_last": 217482.088244,
+   "seconds": 0.000132,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJBUS / KernelBus PreInitLocked",
+   "description": "Reads of 0x2008, 0x104028, PPRIV 0x120070/0x120078, PTOP 0x22430/38/34, PCI 0x8860c/0x88610, PBUS 0x1708, 0x10100c and PMC_ENABLE twice.",
+   "confidence": "matched_pseudocode",
+   "basis": "_nv018541rm (OBJBUS+300) reads 0x120070 and discards it; the rest is by position",
+   "original_symbols": [
+    "_nv018656rm",
+    "_nv018541rm"
+   ],
+   "reads": {
+    "PTOP": 3,
+    "PLTCG": 2,
+    "PCFG": 2,
+    "PMC": 2,
+    "PFIFO": 1,
+    "PCOPY": 1,
+    "PBUS": 1,
+    "PSTRAPS": 1
+   },
+   "writes": {},
+   "read_total": 13,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/bus_stage.rs"
+    ],
+    "note": "OBJBUS bodies only",
+    "symbols_cited_in_core": {
+     "_nv018656rm": [
+      "gpu/bus_stage.rs"
+     ],
+     "_nv018541rm": [
+      "gpu/bus_stage.rs",
+      "gpu/clock_gating_providers.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 14,
+   "first_line": 37610,
+   "last_line": 37712,
+   "time_first": 217482.088247,
+   "time_last": 217482.08844,
+   "seconds": 0.000193,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "Graphics PreInitLocked",
+   "description": "Clock-gating table loads: 54 writes of the first family, 49 of the second (PGRAPH, FECS, GPCCS, PTRIM 0x13c8xx).",
+   "confidence": "verified_disassembly",
+   "basis": "given: _nv033505rm (reports/gpu-clock-gating-validation.json)",
+   "original_symbols": [
+    "_nv033505rm"
+   ],
+   "reads": {},
+   "writes": {
+    "PGRAPH": 91,
+    "FECS": 4,
+    "GPCCS": 4,
+    "PCLOCK/PTRIM": 4
+   },
+   "read_total": 0,
+   "write_total": 103,
+   "most_written": [
+    "4041f0x1",
+    "409890x1",
+    "4098b0x1",
+    "407000x1",
+    "405bf0x1",
+    "4078c0x1",
+    "406000x1",
+    "405860x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/clock_gating.rs",
+     "gpu/clock_gating_tables.rs"
+    ],
+    "note": "verified, not wired",
+    "symbols_cited_in_core": {
+     "_nv033505rm": [
+      "gpu/clock_gating.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 15,
+   "first_line": 37713,
+   "last_line": 37722,
+   "time_first": 217482.088445,
+   "time_last": 217482.088469,
+   "seconds": 2.4e-05,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJACR+150",
+   "description": "One fuse word, then WPR region read through index register 0x100cd4 (indices 2, 3, 0, 1).",
+   "confidence": "verified_disassembly",
+   "basis": "given: _nv016745rm (reports/gpu-acr-wpr-region-validation.json)",
+   "original_symbols": [
+    "_nv016745rm"
+   ],
+   "reads": {
+    "PFB": 4,
+    "PCLOCK/PTRIM": 1,
+    "PFUSE": 1
+   },
+   "writes": {
+    "PFB": 4
+   },
+   "read_total": 6,
+   "write_total": 4,
+   "most_written": [
+    "100cd4x4"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/acr_wpr_region.rs"
+    ],
+    "note": "verified, not wired",
+    "symbols_cited_in_core": {
+     "_nv016745rm": [
+      "gpu/acr_wpr_region.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 16,
+   "first_line": 37723,
+   "last_line": 47930,
+   "time_first": 217482.088477,
+   "time_last": 217482.238516,
+   "seconds": 0.150039,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJINFOROM PreInitLocked",
+   "description": "InfoROM file system at ROM 0x41000 (signature 'JFFS'): header probes, then 128-byte blocks read through PROM with the ROM serial-bypass bit 0xe208[0] cleared before and set after each block; PBUS 0x1724 (reads back 0x6800e208) is read before each toggle. Objects seen: ROM, IMG, OBD, OEM, ECC, NVL, BBX, PBL, EEN, PPO, OCT. These are the '1,010 I2C writes': every write to 0xe208 before the first PRAMIN write is this toggle (most of them in this segment, the rest in the later InfoROM object reads); none is I2C.",
+   "confidence": "matched_pseudocode",
+   "basis": "0xe208 write (param&1 | old&~1) is _nv051775rm (Pmgr+218); 0x1724 read is _nv018565rm (OBJBUS+2f8). The owning stage is by position between ACR and CE in engine order",
+   "original_symbols": [
+    "_nv051775rm",
+    "_nv018565rm",
+    "_nv051772rm",
+    "_nv051764rm"
+   ],
+   "reads": {
+    "PROM": 4959,
+    "PPWR/I2C": 2863,
+    "PBUS": 954,
+    "PMC": 477
+   },
+   "writes": {
+    "PPWR/I2C": 954
+   },
+   "read_total": 9253,
+   "write_total": 954,
+   "most_written": [
+    "00e208x954"
+   ],
+   "lost_markers": [
+    {
+     "line": 47930,
+     "text": "Lost 63020 events."
+    }
+   ],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 17,
+   "first_line": 47931,
+   "last_line": 47966,
+   "time_first": 217482.633827,
+   "time_last": 217482.633941,
+   "seconds": 0.000114,
+   "stage": "PreInit (_nv031503rm -> _nv031221rm -> _nv031220rm)",
+   "engine": "OBJCE x9 PreInitLocked",
+   "description": "Nine times: PMC_ENABLE read and same-value rewrite, then read and rewrite of 0x104414+0x80*i (value 0xa). Preceded by a 63,020-event loss.",
+   "confidence": "inferred_register_meaning",
+   "basis": "nine instances match the nine OBJCE objects with a non-default PreInitLocked slot",
+   "original_symbols": [],
+   "reads": {
+    "PMC": 9,
+    "PCOPY": 9
+   },
+   "writes": {
+    "PMC": 9,
+    "PCOPY": 9
+   },
+   "read_total": 18,
+   "write_total": 18,
+   "most_written": [
+    "000200x9",
+    "104414x1",
+    "104494x1",
+    "104514x1",
+    "104594x1",
+    "104614x1",
+    "104694x1",
+    "104714x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 18,
+   "first_line": 47967,
+   "last_line": 47979,
+   "time_first": 217482.636858,
+   "time_last": 217482.637117,
+   "seconds": 0.000259,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "OBJBIF / KernelBif InitLocked",
+   "description": "XVE 0x8c1c0, PCI 0x88088/0x88488, one fuse, writes 0x88030=0, 0x8800c=0xf800 and the device-control rewrite 0x88080.",
+   "confidence": "inferred_register_meaning",
+   "basis": "first engines in Init order; register meaning",
+   "original_symbols": [],
+   "reads": {
+    "PCFG": 6,
+    "PXVE": 1,
+    "PCLOCK/PTRIM": 1,
+    "PFUSE": 1
+   },
+   "writes": {
+    "PCFG": 4
+   },
+   "read_total": 9,
+   "write_total": 4,
+   "most_written": [
+    "088080x2",
+    "088030x1",
+    "08800cx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gv100_link.rs",
+     "gpu/kernel_mc.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 19,
+   "first_line": 47980,
+   "last_line": 48032,
+   "time_first": 217482.637262,
+   "time_last": 217482.63784,
+   "seconds": 0.000578,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "ClockManager InitUnlocked/InitLocked",
+   "description": "Read-only clock discovery: 0x137f20-0x137f2c, fuses 0x2162c-0x21668, 0x136e90, nine PLL words (0x1e0214.., 0x136414/e14/614), straps 0x101000.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning",
+   "original_symbols": [],
+   "reads": {
+    "PCLOCK/PTRIM": 31,
+    "PFUSE": 15,
+    "PNVENC": 6,
+    "PSTRAPS": 1
+   },
+   "writes": {},
+   "read_total": 53,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/clock_inputs.rs",
+     "gpu/clock_registry.rs"
+    ],
+    "note": "clock object model exists; provider binding not traced",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 20,
+   "first_line": 48033,
+   "last_line": 48046,
+   "time_first": 217482.637934,
+   "time_last": 217482.637969,
+   "seconds": 3.5e-05,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr InitLocked (DPAUX pads)",
+   "description": "Seven read/rewrite pairs of 0xd97c+0x50*i.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning; 0xd97c readers are _nv026313rm/_nv026307rm/_nv026193rm",
+   "original_symbols": [
+    "_nv026313rm"
+   ],
+   "reads": {
+    "PGPIO": 7
+   },
+   "writes": {
+    "PGPIO": 7
+   },
+   "read_total": 7,
+   "write_total": 7,
+   "most_written": [
+    "00d97cx1",
+    "00d9ccx1",
+    "00da1cx1",
+    "00da6cx1",
+    "00dabcx1",
+    "00db0cx1",
+    "00db5cx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 21,
+   "first_line": 48047,
+   "last_line": 48160,
+   "time_first": 217482.638039,
+   "time_last": 217482.638472,
+   "seconds": 0.000433,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr InitLocked (InfoROM object)",
+   "description": "Three reads of the 128-byte InfoROM block at ROM 0x48a90 (object 'PPO'), with bypass toggles.",
+   "confidence": "matched_pseudocode",
+   "basis": "same block reader as the InfoROM PreInit segment",
+   "original_symbols": [
+    "_nv051775rm",
+    "_nv018565rm"
+   ],
+   "reads": {
+    "PROM": 84,
+    "PPWR/I2C": 18,
+    "PBUS": 6
+   },
+   "writes": {
+    "PPWR/I2C": 6
+   },
+   "read_total": 108,
+   "write_total": 6,
+   "most_written": [
+    "00e208x6"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 22,
+   "first_line": 48161,
+   "last_line": 48181,
+   "time_first": 217482.638486,
+   "time_last": 217482.639027,
+   "seconds": 0.000541,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr InitLocked (I2C port reset)",
+   "description": "0x13718c read, 0xdc28=0, then for nine ports a read of 0xd7a0+4*i and a write of 7 (SCL and SDA released) to 0xd014+0x20*i.",
+   "confidence": "matched_pseudocode",
+   "basis": "0xd014+0x20*port is used by the bit-bang functions _nv014307rm.._nv014324rm, _nv036690rm, _nv048183rm; exact body not selected",
+   "original_symbols": [
+    "_nv036630rm",
+    "_nv036712rm"
+   ],
+   "reads": {
+    "PGPIO": 10,
+    "PCLOCK/PTRIM": 1
+   },
+   "writes": {
+    "PGPIO": 10
+   },
+   "read_total": 11,
+   "write_total": 10,
+   "most_written": [
+    "00dc28x1",
+    "00d014x1",
+    "00d034x1",
+    "00d074x1",
+    "00d094x1",
+    "00d0b4x1",
+    "00d0d4x1",
+    "00d0f4x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 23,
+   "first_line": 48182,
+   "last_line": 48184,
+   "time_first": 217482.639782,
+   "time_last": 217482.639785,
+   "seconds": 3e-06,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "OBJTMR InitLocked",
+   "description": "Timer control 0x9430 read, time written high word 0x9410 then low word 0x9400.",
+   "confidence": "matched_pseudocode",
+   "basis": "same three accesses as the verified time-programming body used at line 37293",
+   "original_symbols": [
+    "_nv059663rm",
+    "_nv059661rm"
+   ],
+   "reads": {
+    "PTIMER": 1
+   },
+   "writes": {
+    "PTIMER": 2
+   },
+   "read_total": 1,
+   "write_total": 2,
+   "most_written": [
+    "009410x1",
+    "009400x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/timer/init.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv059663rm": [
+      "gpu/timer/init.rs"
+     ],
+     "_nv059661rm": [
+      "gpu/timer/init.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 24,
+   "first_line": 48185,
+   "last_line": 48245,
+   "time_first": 217482.639796,
+   "time_last": 217482.639957,
+   "seconds": 0.000161,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr/Therm (GPIO table programming)",
+   "description": "GPIO output-control registers 0xd634/0xd63c/0xd64c/0xd680/0xd684/0xd610/0xd790/0xd798 rewritten with their current values, each batch latched with 0xd604=1; seven DPAUX words 0xd964+0x50*i cleared and restored to 0x07d000fa; 0xdc08/0xdc88 cleared.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning; 0xd604 appears in _nv030035rm/_nv047980rm, 0xd798 in _nv051576rm (Pmgr+208)",
+   "original_symbols": [
+    "_nv051576rm",
+    "_nv030035rm",
+    "_nv047980rm"
+   ],
+   "reads": {
+    "PGPIO": 26
+   },
+   "writes": {
+    "PGPIO": 35
+   },
+   "read_total": 26,
+   "write_total": 35,
+   "most_written": [
+    "00d604x6",
+    "00d634x2",
+    "00d63cx2",
+    "00d64cx2",
+    "00d680x2",
+    "00d684x2",
+    "00d964x2",
+    "00d9b4x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 25,
+   "first_line": 48246,
+   "last_line": 48311,
+   "time_first": 217482.639961,
+   "time_last": 217482.640179,
+   "seconds": 0.000218,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr (hardware mutexes)",
+   "description": "Two PTHERM reads, then all 16 PMGR mutexes acquired: read 0xdf08+4*i, read id from 0xdf00 (0xcc..0xdb), write it to 0xdf08+4*i, read back.",
+   "confidence": "matched_pseudocode",
+   "basis": "_nv051596rm (Pmgr+288) reads 0xdf08+4*i, _nv051590rm (Pmgr+290) is the only 0xdf00 user",
+   "original_symbols": [
+    "_nv051590rm",
+    "_nv051596rm"
+   ],
+   "reads": {
+    "PGPIO": 48,
+    "PTHERM": 2
+   },
+   "writes": {
+    "PGPIO": 16
+   },
+   "read_total": 50,
+   "write_total": 16,
+   "most_written": [
+    "00df08x1",
+    "00df0cx1",
+    "00df10x1",
+    "00df14x1",
+    "00df18x1",
+    "00df1cx1",
+    "00df20x1",
+    "00df24x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 26,
+   "first_line": 48312,
+   "last_line": 48471,
+   "time_first": 217482.640183,
+   "time_last": 217482.640599,
+   "seconds": 0.000416,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "I2C (bit-banged, port 0)",
+   "description": "Port 0 transaction on 0xd014: START, byte 0x02, ninth clock, STOP, timed with NV_USERMODE_TIME 0x810080/0x810084. The only real I2C traffic in the transcript.",
+   "confidence": "inferred_register_meaning",
+   "basis": "decoded from SCL/SDA levels; body not selected",
+   "original_symbols": [
+    "_nv014321rm"
+   ],
+   "reads": {
+    "USERD/PFIFO-CH": 106,
+    "PGPIO": 22
+   },
+   "writes": {
+    "PGPIO": 32
+   },
+   "read_total": 128,
+   "write_total": 32,
+   "most_written": [
+    "00d014x32"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 27,
+   "first_line": 48472,
+   "last_line": 73722,
+   "time_first": 217482.640601,
+   "time_last": 217482.710738,
+   "seconds": 0.070137,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "I2C (bit-banged, ports 1 and 3-8)",
+   "description": "Each of seven ports gets 7 written twice and is then polled about 600 times for 10 ms (always reads 7: sense bits low) before the driver gives up. Almost all of the 4,205 PGPIO reads and 21,032 usermode timer reads of this segment are that polling.",
+   "confidence": "inferred_register_meaning",
+   "basis": "decoded from the poll pattern; body not selected",
+   "original_symbols": [
+    "_nv014321rm"
+   ],
+   "reads": {
+    "USERD/PFIFO-CH": 21032,
+    "PGPIO": 4205
+   },
+   "writes": {
+    "PGPIO": 14
+   },
+   "read_total": 25237,
+   "write_total": 14,
+   "most_written": [
+    "00d034x2",
+    "00d074x2",
+    "00d094x2",
+    "00d0b4x2",
+    "00d0d4x2",
+    "00d0f4x2",
+    "00d114x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 28,
+   "first_line": 73723,
+   "last_line": 73786,
+   "time_first": 217482.927904,
+   "time_last": 217482.928088,
+   "seconds": 0.000184,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Pmgr (hardware mutexes)",
+   "description": "All 16 PMGR mutexes released: 0xdf08+4*i cleared, id written back to 0xdf04.",
+   "confidence": "matched_pseudocode",
+   "basis": "_nv051598rm (Pmgr+298) is the 0xdf04 release leaf",
+   "original_symbols": [
+    "_nv051598rm"
+   ],
+   "reads": {
+    "PGPIO": 32
+   },
+   "writes": {
+    "PGPIO": 32
+   },
+   "read_total": 32,
+   "write_total": 32,
+   "most_written": [
+    "00df04x16",
+    "00df08x1",
+    "00df0cx1",
+    "00df10x1",
+    "00df14x1",
+    "00df18x1",
+    "00df1cx1",
+    "00df20x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 29,
+   "first_line": 73787,
+   "last_line": 73825,
+   "time_first": 217482.928131,
+   "time_last": 217482.928674,
+   "seconds": 0.000543,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "Therm+1f8",
+   "description": "Twelve indexed reads: 0x206d4 low nibble set to 0..5 (twice each), data from 0x206e4; then 0x204a0, 0x118fb0, 0x205e4.",
+   "confidence": "matched_pseudocode",
+   "basis": "_nv058958rm writes 0x206d4 as (old & ~0xf) | index",
+   "original_symbols": [
+    "_nv058958rm"
+   ],
+   "reads": {
+    "PTHERM": 26,
+    "PFBPA": 1
+   },
+   "writes": {
+    "PTHERM": 12
+   },
+   "read_total": 27,
+   "write_total": 12,
+   "most_written": [
+    "0206d4x12"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 30,
+   "first_line": 73826,
+   "last_line": 73937,
+   "time_first": 217482.928937,
+   "time_last": 217482.929301,
+   "seconds": 0.000364,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "MemorySystem InitUnlocked/InitLocked",
+   "description": "LTC 0x17e2b0 and 0x17e2bc rewritten, PMC_ENABLE written 0x3ffcdffd (reads back 0x1fecdff1), PFB 0x100c80 rewritten, FBPA 0x9a0388 pulsed and 0x9a0478-0x9a048c/0x9a0474 programmed, 24 fuse words, per-LTC 0x140480+0x2000*i, PFB 0x100c10 rewritten. The nine 'PNVLINK' writes of the block table are these FBPA writes.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x100c10 writers are _nv041625rm/_nv041661rm/_nv041665rm; 0x100c80 has 26 users; rest by meaning",
+   "original_symbols": [
+    "_nv041661rm"
+   ],
+   "reads": {
+    "PCLOCK/PTRIM": 44,
+    "PFUSE": 25,
+    "PTOP": 11,
+    "PNVLINK": 8,
+    "PLTCG": 5,
+    "PFB": 2,
+    "PMC": 1,
+    "PFBPA": 1,
+    "PTHERM": 1
+   },
+   "writes": {
+    "PNVLINK": 9,
+    "PCLOCK/PTRIM": 2,
+    "PFB": 2,
+    "PMC": 1
+   },
+   "read_total": 98,
+   "write_total": 14,
+   "most_written": [
+    "9a0388x2",
+    "17e2b0x1",
+    "000200x1",
+    "100c80x1",
+    "9a0478x1",
+    "9a047cx1",
+    "9a0480x1",
+    "9a0484x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 31,
+   "first_line": 73938,
+   "last_line": 74913,
+   "time_first": 217482.929337,
+   "time_last": 217482.949024,
+   "seconds": 0.019687,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "MemoryManager InitLocked",
+   "description": "InfoROM object 'PBL' (retired-page list) read twice: 12 blocks at ROM 0x46410-0x469fc.",
+   "confidence": "inferred_register_meaning",
+   "basis": "object name and position after MemorySystem",
+   "original_symbols": [
+    "_nv051775rm"
+   ],
+   "reads": {
+    "PROM": 700,
+    "PPWR/I2C": 150,
+    "PBUS": 50,
+    "PMC": 26
+   },
+   "writes": {
+    "PPWR/I2C": 50
+   },
+   "read_total": 926,
+   "write_total": 50,
+   "most_written": [
+    "00e208x50"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 32,
+   "first_line": 74914,
+   "last_line": 91312,
+   "time_first": 217482.94904,
+   "time_last": 217483.013718,
+   "seconds": 0.064678,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus / KernelGmmu InitLocked (buffer zero fill)",
+   "description": "0x2008, 0x104028, PFB 0x100b20/b14/b18/b24 read; PRAMIN window moved to 0x7fdf90000 and 64 KiB zero-filled (16,384 words); window restored to 0x7fff0. The address reappears as 0x100ccc = 0x7fdf900 (MMU debug read buffer by register meaning).",
+   "confidence": "matched_pseudocode",
+   "basis": "0x1700 window writers are _nv039556rm/_nv039656rm (value = base >> 16)",
+   "original_symbols": [
+    "_nv039556rm",
+    "_nv039656rm"
+   ],
+   "reads": {
+    "PBUS": 5,
+    "PFB": 4,
+    "PFIFO": 1,
+    "PCOPY": 1
+   },
+   "writes": {
+    "PRAMIN": 16384,
+    "PBUS": 4
+   },
+   "read_total": 11,
+   "write_total": 16388,
+   "most_written": [
+    "001700x4",
+    "700000x1",
+    "700004x1",
+    "700008x1",
+    "70000cx1",
+    "700010x1",
+    "700014x1",
+    "700018x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/pramin.rs"
+    ],
+    "note": "window protocol exists (cites 039507); no caller that zero-fills these ranges",
+    "symbols_cited_in_core": {
+     "_nv039556rm": [
+      "mmu/bar2_setup.rs",
+      "mmu/pramin.rs"
+     ],
+     "_nv039656rm": [
+      "mmu/bar2_setup.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 33,
+   "first_line": 91313,
+   "last_line": 107704,
+   "time_first": 217483.105025,
+   "time_last": 217483.135349,
+   "seconds": 0.030324,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus / KernelGmmu InitLocked (buffer zero fill)",
+   "description": "Window to 0x7fdf80000, second 64 KiB zero fill, window restored. The address reappears as 0x100cc8 = 0x7fdf800 (MMU debug write buffer by register meaning).",
+   "confidence": "matched_pseudocode",
+   "basis": "as above",
+   "original_symbols": [
+    "_nv039556rm",
+    "_nv039656rm"
+   ],
+   "reads": {
+    "PBUS": 4
+   },
+   "writes": {
+    "PRAMIN": 16384,
+    "PBUS": 4
+   },
+   "read_total": 4,
+   "write_total": 16388,
+   "most_written": [
+    "001700x4",
+    "700000x1",
+    "700004x1",
+    "700008x1",
+    "70000cx1",
+    "700010x1",
+    "700014x1",
+    "700018x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/pramin.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv039556rm": [
+      "mmu/bar2_setup.rs",
+      "mmu/pramin.rs"
+     ],
+     "_nv039656rm": [
+      "mmu/bar2_setup.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 34,
+   "first_line": 107705,
+   "last_line": 107727,
+   "time_first": 217483.220059,
+   "time_last": 217483.220276,
+   "seconds": 0.000217,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelGmmu (called during BAR2 setup)",
+   "description": "Fault-buffer registers again: 0x100e48 rewritten once, 0x100e34 twice; seven fuse words 0x2125c-0x21274.",
+   "confidence": "matched_pseudocode",
+   "basis": "same registers as _nv040937rm/_nv040889rm/_nv040989rm; which of them is not established",
+   "original_symbols": [
+    "_nv040937rm",
+    "_nv040989rm"
+   ],
+   "reads": {
+    "PCLOCK/PTRIM": 7,
+    "PFUSE": 7,
+    "PFB": 6
+   },
+   "writes": {
+    "PFB": 3
+   },
+   "read_total": 20,
+   "write_total": 3,
+   "most_written": [
+    "100e34x2",
+    "100e48x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gmmu_fault_buffer_size.rs",
+     "mmu/fault_setup.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv040937rm": [
+      "gpu/gmmu_fault_buffer_size.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 35,
+   "first_line": 107728,
+   "last_line": 108829,
+   "time_first": 217483.220627,
+   "time_last": 217483.222816,
+   "seconds": 0.002189,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus InitLocked (BAR2 page directory)",
+   "description": "Window to 0x7fffa0000. Page directory page 0x7fffa2000 zero-filled (1,024 words). BAR2 instance block at 0x7fffa1000: address limit 0x208/0x20c = 0x0a090fff/0, then page directory base high 0x204 = 7, low 0x200 = 0xfffa2c00. Directory chain: 0x7fffa2000[0] = 0x7fffa302, 0x7fffa3000[0] = 0x7fffa402, 0x7fffa4000[0] = 0x7fffa502, then 16 dual entries at 0x7fffa5000 pointing at page tables 0x7fffa6000 onward.",
+   "confidence": "matched_pseudocode",
+   "basis": "PDB words equal mmu/ramin.rs encode_pdb (video aperture, version 2, 64K big page) written high then low; directory entries are (address >> 12) << 8 | 2",
+   "original_symbols": [],
+   "reads": {
+    "PBUS": 2
+   },
+   "writes": {
+    "PRAMIN": 1098,
+    "PBUS": 2
+   },
+   "read_total": 2,
+   "write_total": 1100,
+   "most_written": [
+    "001700x2",
+    "702000x2",
+    "702004x2",
+    "702008x1",
+    "70200cx1",
+    "702010x1",
+    "702014x1",
+    "702018x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/ramin.rs",
+     "mmu/bar2.rs",
+     "mmu/table_store.rs"
+    ],
+    "note": "encoders exist for unpublished CPU-owned memory; nothing writes them through PRAMIN",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 36,
+   "first_line": 108830,
+   "last_line": 138309,
+   "time_first": 217483.222823,
+   "time_last": 217483.474329,
+   "seconds": 0.251506,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus InitLocked (BAR2 page tables)",
+   "description": "Page tables 0x7fffa6000-0x7ffff6488 filled with 8-byte entries of value 8 (invalid, volatile): 41,105 entries, one per 4 KiB of the 0xa091000-byte BAR2 address space. Two loss markers fall inside: the second (828) equals its missing words exactly, the first (52,164) is 260 more than the 51,904 words missing from the address range.",
+   "confidence": "matched_pseudocode",
+   "basis": "address span / 8 equals (limit + 1) / 4096; table_store.rs has the same sparse entry",
+   "original_symbols": [],
+   "reads": {},
+   "writes": {
+    "PRAMIN": 29478
+   },
+   "read_total": 0,
+   "write_total": 29478,
+   "most_written": [
+    "706000x1",
+    "706004x1",
+    "706008x1",
+    "70600cx1",
+    "706010x1",
+    "706014x1",
+    "706018x1",
+    "70601cx1"
+   ],
+   "lost_markers": [
+    {
+     "line": 113897,
+     "text": "Lost 52164 events."
+    },
+    {
+     "line": 114752,
+     "text": "Lost 828 events."
+    }
+   ],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/table_store.rs"
+    ],
+    "note": "sparsify_4k exists for owned backing only",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 37,
+   "first_line": 138310,
+   "last_line": 138315,
+   "time_first": 217483.474334,
+   "time_last": 217483.474346,
+   "seconds": 1.2e-05,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus InitLocked (BAR2 bind)",
+   "description": "Window restored, NV_PBUS_BAR2_BLOCK 0x1714 = 0xc07fffa1 (virtual mode, instance block 0x7fffa1000), bind status 0x1710 read.",
+   "confidence": "matched_pseudocode",
+   "basis": "value equals mmu/bar2.rs encode_bind (cites original 039307); writer _nv039307rm",
+   "original_symbols": [
+    "_nv039307rm"
+   ],
+   "reads": {
+    "PBUS": 3
+   },
+   "writes": {
+    "PBUS": 3
+   },
+   "read_total": 3,
+   "write_total": 3,
+   "most_written": [
+    "001700x2",
+    "001714x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/bar2.rs"
+    ],
+    "note": "encoder only; no register write path",
+    "symbols_cited_in_core": {
+     "_nv039307rm": [
+      "mmu/bar2_setup.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 38,
+   "first_line": 138316,
+   "last_line": 138495,
+   "time_first": 217483.474353,
+   "time_last": 217483.474704,
+   "seconds": 0.000351,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus InitLocked (page-table self map)",
+   "description": "85 valid entries written at 0x7fffadd50-0x7fffadff8 mapping BAR2 offsets 0xfaa000-0xfff000 to the page-table pages 0x7fffa2000-0x7ffff6000; last entry read back; window restored.",
+   "confidence": "matched_pseudocode",
+   "basis": "entry value (address >> 12) << 8 | 1; entry index gives the BAR2 offset",
+   "original_symbols": [],
+   "reads": {
+    "PBUS": 4,
+    "PRAMIN": 2
+   },
+   "writes": {
+    "PRAMIN": 170,
+    "PBUS": 4
+   },
+   "read_total": 6,
+   "write_total": 174,
+   "most_written": [
+    "001700x4",
+    "70dd50x1",
+    "70dd54x1",
+    "70dd58x1",
+    "70dd5cx1",
+    "70dd60x1",
+    "70dd64x1",
+    "70dd68x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/table_store.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 39,
+   "first_line": 138496,
+   "last_line": 138514,
+   "time_first": 217483.474708,
+   "time_last": 217483.852161,
+   "seconds": 0.377453,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus (flush + TLB invalidate)",
+   "description": "Flush 0x70000=1 and invalidate (0x100cb8 = 0x7fffa20, 0x100cec = 0, 0x100cbc = 0x80000005, each bracketed by reads of 0x100c80), three invalidates.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x100cb8/0x100cec writers _nv040941rm/_nv040943rm, 0x100cbc _nv040663rm/_nv040665rm, flush _nv018613rm",
+   "original_symbols": [
+    "_nv040941rm",
+    "_nv040663rm",
+    "_nv018613rm"
+   ],
+   "reads": {
+    "PFB": 6,
+    "PFLUSH": 2
+   },
+   "writes": {
+    "PFB": 9,
+    "PFLUSH": 2
+   },
+   "read_total": 8,
+   "write_total": 11,
+   "most_written": [
+    "100cb8x3",
+    "100cecx3",
+    "100cbcx3",
+    "070000x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "mmu/rm_tlb.rs"
+    ],
+    "note": "selected RM invalidate and flush",
+    "symbols_cited_in_core": {
+     "_nv040941rm": [
+      "mmu/bar2_setup.rs",
+      "mmu/rm_tlb.rs"
+     ],
+     "_nv040663rm": [
+      "mmu/bar2_setup.rs"
+     ],
+     "_nv018613rm": [
+      "mmu/bar2_setup.rs",
+      "mmu/rm_tlb.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 1
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 40,
+   "first_line": 138515,
+   "last_line": 138650,
+   "time_first": 217483.852164,
+   "time_last": 217483.852602,
+   "seconds": 0.000438,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "KernelBus InitLocked (BAR2 verification)",
+   "description": "Pattern 0xabcdabcd written through PRAMIN at 0x7fdf7e000 and read back, LTC broadcast 0x17e2a4/0x17e2a0 written with all 16 LTCs read after each, the pattern rewritten as 0xabcdabdd for four words. In the full trace the same words appear through BAR2 offset 0: BAR2 offset 0 maps 0x7fdf7e000.",
+   "confidence": "inferred_register_meaning",
+   "basis": "pattern test seen from both apertures; body not selected",
+   "original_symbols": [],
+   "reads": {
+    "PCLOCK/PTRIM": 96,
+    "PBUS": 10,
+    "PRAMIN": 7,
+    "PLTCG": 3
+   },
+   "writes": {
+    "PBUS": 8,
+    "PRAMIN": 6,
+    "PCLOCK/PTRIM": 6
+   },
+   "read_total": 116,
+   "write_total": 20,
+   "most_written": [
+    "001700x8",
+    "70e000x3",
+    "17e2a4x3",
+    "17e2a0x3",
+    "70e004x1",
+    "70e008x1",
+    "70e00cx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 4,
+     "BAR2 R": 7
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 41,
+   "first_line": 138651,
+   "last_line": 138667,
+   "time_first": 217483.852646,
+   "time_last": 217501.742885,
+   "seconds": 17.890239,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "engines after KernelBus in Init order (not separated)",
+   "description": "18.5 s with only three TLB invalidates in BAR0. The full trace shows BAR2 byte-wide zero fills here: 4 KiB at offset 0, then 0x2000-0x102000 (1 MiB) twice (the first recorded only from 0xc97b5), then 0x2000-0x9a00. 1,065,268 events were lost in this interval.",
+   "confidence": "inferred_register_meaning",
+   "basis": "BAR2 offsets and widths from the full trace; the engines (OBJFBFLCN, Graphics, OBJLSFM, OBJACR, PMU and others) are by Init order only",
+   "original_symbols": [],
+   "reads": {
+    "PFB": 6
+   },
+   "writes": {
+    "PFB": 9
+   },
+   "read_total": 6,
+   "write_total": 9,
+   "most_written": [
+    "100cb8x3",
+    "100cecx3",
+    "100cbcx3"
+   ],
+   "lost_markers": [
+    {
+     "line": 138656,
+     "text": "Lost 1045396 events."
+    },
+    {
+     "line": 138662,
+     "text": "Lost 19872 events."
+    }
+   ],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 1295531,
+     "BAR2 R": 6
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x0-0x1000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0xc97b5-0x102000",
+      "bytes": 231499,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2000-0xd3a8a",
+      "bytes": 858762,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0xd882a-0x102000",
+      "bytes": 169942,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2000-0x9a00",
+      "bytes": 31232,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 42,
+   "first_line": 138668,
+   "last_line": 138781,
+   "time_first": 217501.981032,
+   "time_last": 217501.981476,
+   "seconds": 0.000444,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "late Init engine (not established)",
+   "description": "InfoROM object 'OCT' block at ROM 0x48b10 read three times.",
+   "confidence": "inferred_register_meaning",
+   "basis": "position",
+   "original_symbols": [
+    "_nv051775rm"
+   ],
+   "reads": {
+    "PROM": 84,
+    "PPWR/I2C": 18,
+    "PBUS": 6
+   },
+   "writes": {
+    "PPWR/I2C": 6
+   },
+   "read_total": 108,
+   "write_total": 6,
+   "most_written": [
+    "00e208x6"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 43,
+   "first_line": 138782,
+   "last_line": 138793,
+   "time_first": 217501.98149,
+   "time_last": 217502.853563,
+   "seconds": 0.872073,
+   "stage": "Init (_nv031501rm -> _nv031215rm)",
+   "engine": "OBJBSP, OBJMSENC x3, KernelFifo/OBJFIFO InitLocked",
+   "description": "Read-only: fuses 0x21d68/0x21500, NVDEC 0x85304, 0x21644, fuse 0x21610 three times, PFIFO 0x2008.",
+   "confidence": "inferred_register_meaning",
+   "basis": "three identical fuse reads match the three OBJMSENC objects; 0x2008 is in the OBJFIFO InitLocked call tree",
+   "original_symbols": [],
+   "reads": {
+    "PFUSE": 6,
+    "PCLOCK/PTRIM": 4,
+    "PNVDEC": 1,
+    "PFIFO": 1
+   },
+   "writes": {},
+   "read_total": 12,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 44,
+   "first_line": 138794,
+   "last_line": 138802,
+   "time_first": 217502.853577,
+   "time_last": 217502.861784,
+   "seconds": 0.008207,
+   "stage": "between Init and Load",
+   "engine": "GPU stage wrapper / Intr",
+   "description": "Timer interrupt 0x9100=1 and enable 0x9140=1, GPIO interrupt 0xdc60=0xffffffff and 0xdc68=0x07777777, PCI 0x88704=0, two GPIO reads.",
+   "confidence": "inferred_register_meaning",
+   "basis": "position between the last Init reads and the PreLoad writes",
+   "original_symbols": [
+    "_nv059639rm",
+    "_nv026165rm"
+   ],
+   "reads": {
+    "PGPIO": 2,
+    "PTIMER": 1,
+    "PCFG": 1
+   },
+   "writes": {
+    "PTIMER": 2,
+    "PGPIO": 2,
+    "PCFG": 1
+   },
+   "read_total": 4,
+   "write_total": 5,
+   "most_written": [
+    "009100x1",
+    "009140x1",
+    "00dc60x1",
+    "00dc68x1",
+    "088704x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv059639rm": [
+      "gpu/timer/interrupt.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 45,
+   "first_line": 138803,
+   "last_line": 138824,
+   "time_first": 217502.868312,
+   "time_last": 217502.882562,
+   "seconds": 0.01425,
+   "stage": "PreLoad (inside _nv031217rm)",
+   "engine": "KernelMemorySystem, Lpwr/GCX, OBJCE x9 PreLoad",
+   "description": "0x100c10 rewritten; 0x104204=0x40 and 0x104200=0xc242; nine read/rewrite pairs of 0x104414+0x80*i.",
+   "confidence": "inferred_register_meaning",
+   "basis": "order matches the PreLoad slots in load order (17, 31/32, 46-54)",
+   "original_symbols": [
+    "_nv041661rm"
+   ],
+   "reads": {
+    "PCOPY": 9,
+    "PFB": 1
+   },
+   "writes": {
+    "PCOPY": 11,
+    "PFB": 1
+   },
+   "read_total": 10,
+   "write_total": 12,
+   "most_written": [
+    "100c10x1",
+    "104204x1",
+    "104200x1",
+    "104414x1",
+    "104494x1",
+    "104514x1",
+    "104594x1",
+    "104614x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 46,
+   "first_line": 138825,
+   "last_line": 138917,
+   "time_first": 217502.892149,
+   "time_last": 217502.892791,
+   "seconds": 0.000642,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJBIF Load",
+   "description": "PCIe/XVE programming: AER masks 0x8814c/0x88150/0x88154, 0x8d900 and 0x884b8 clears, 0x8c300, 0x8841c, 0x8c040, 0x8b940, 0x8c384, 0x88708, 0x88484, 0x88080, 0x884e8, 0x8d328, 0x137450, 0x8e008, 0x88658, 0x8d324, 0x88088/0x8a088, 0x8d100, 0x88144, 0x8e000, 0x8b8c0, 0x88a20, 0x8b800.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x8d900 users _nv017119rm..; 0x8841c in _nv017281rm (power policy callback cited by gv100_power.rs)",
+   "original_symbols": [
+    "_nv017632rm",
+    "_nv017281rm",
+    "_nv017282rm"
+   ],
+   "reads": {
+    "PCFG": 21,
+    "PXVE": 21,
+    "PCLOCK/PTRIM": 9,
+    "PFUSE": 2,
+    "PTOP": 1,
+    "PMC": 1
+   },
+   "writes": {
+    "PCFG": 21,
+    "PXVE": 16,
+    "PCLOCK/PTRIM": 1
+   },
+   "read_total": 55,
+   "write_total": 38,
+   "most_written": [
+    "08d900x4",
+    "0884b8x4",
+    "08841cx3",
+    "08814cx2",
+    "088484x2",
+    "088658x2",
+    "08c300x1",
+    "08c040x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gv100_load.rs",
+     "gpu/gv100_power.rs",
+     "gpu/gv100_aspm.rs",
+     "gpu/gv100_l1ss.rs",
+     "gpu/gv100_error_init.rs"
+    ],
+    "note": "ordered StateLoad core exists; children are caller-supplied",
+    "symbols_cited_in_core": {
+     "_nv017632rm": [
+      "gpu/gv100_load.rs"
+     ],
+     "_nv017281rm": [
+      "gpu/gv100_power.rs"
+     ],
+     "_nv017282rm": [
+      "gpu/gv100_power.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 47,
+   "first_line": 138918,
+   "last_line": 139242,
+   "time_first": 217502.892794,
+   "time_last": 217502.893724,
+   "seconds": 0.00093,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "KernelBif Load (config save)",
+   "description": "PCI configuration space read out for function 0 (0x88000-0x88a68) and function 1 (0x8a000-0x8a748): 325 reads.",
+   "confidence": "inferred_register_meaning",
+   "basis": "public kbifStateLoad_IMPL ends with kbifSavePcieConfigRegisters_HAL",
+   "original_symbols": [],
+   "reads": {
+    "PCFG": 244,
+    "PXVE": 79,
+    "PMC": 2
+   },
+   "writes": {},
+   "read_total": 325,
+   "write_total": 0,
+   "most_written": [],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 48,
+   "first_line": 139243,
+   "last_line": 139246,
+   "time_first": 217502.998161,
+   "time_last": 217502.998171,
+   "seconds": 1e-05,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJMC Load",
+   "description": "PMC_ENABLE read, written 0xffffffff, read back 0x5fecdff1, written 0x1fecdff1.",
+   "confidence": "matched_pseudocode",
+   "basis": "equals gpu/mc_load.rs (class body _nv043630rm, HAL _nv043573rm), which was compared with the original instructions (reports/gpu-mc-load-original.json)",
+   "original_symbols": [
+    "_nv043630rm",
+    "_nv043573rm"
+   ],
+   "reads": {
+    "PMC": 2
+   },
+   "writes": {
+    "PMC": 2
+   },
+   "read_total": 2,
+   "write_total": 2,
+   "most_written": [
+    "000200x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/mc_load.rs"
+    ],
+    "note": "ran on hardware",
+    "symbols_cited_in_core": {
+     "_nv043630rm": [
+      "gpu/mc_load.rs"
+     ],
+     "_nv043573rm": [
+      "gpu/mc_load.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 49,
+   "first_line": 139247,
+   "last_line": 139249,
+   "time_first": 217502.998549,
+   "time_last": 217503.000424,
+   "seconds": 0.001875,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "KernelMc Load, Intr/Therm",
+   "description": "PCI word 0x8800c written 0xf800 (latency timer bits 15:11); 0x206b8 = 8.",
+   "confidence": "matched_pseudocode",
+   "basis": "kernel_mc.rs: StateLoad _nv041565rm writes bits 15:11 of configuration word 0xc; 0x206b8 by meaning",
+   "original_symbols": [
+    "_nv041565rm"
+   ],
+   "reads": {
+    "PCFG": 1
+   },
+   "writes": {
+    "PCFG": 1,
+    "PTHERM": 1
+   },
+   "read_total": 1,
+   "write_total": 2,
+   "most_written": [
+    "08800cx1",
+    "0206b8x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/kernel_mc.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv041565rm": [
+      "gpu/kernel_mc.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 50,
+   "first_line": 139250,
+   "last_line": 139259,
+   "time_first": 217503.00044,
+   "time_last": 217503.000461,
+   "seconds": 2.1e-05,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJTMR Load",
+   "description": "Timer interrupt 0x9100=2, enable 0x9140=3, alarm 0x9428 scheduled from the usermode time.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x9100 writers _nv059639rm/_nv059651rm; StateLoad is 059665 per gpu/timer/load.rs",
+   "original_symbols": [
+    "_nv059665rm",
+    "_nv059639rm"
+   ],
+   "reads": {
+    "USERD/PFIFO-CH": 6,
+    "PTIMER": 1
+   },
+   "writes": {
+    "PTIMER": 3
+   },
+   "read_total": 7,
+   "write_total": 3,
+   "most_written": [
+    "009100x1",
+    "009140x1",
+    "009428x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/timer/load.rs",
+     "gpu/timer/alarm.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv059639rm": [
+      "gpu/timer/interrupt.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 51,
+   "first_line": 139260,
+   "last_line": 139278,
+   "time_first": 217503.000465,
+   "time_last": 217503.016212,
+   "seconds": 0.015747,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "Therm, MemorySystem Load",
+   "description": "PTHERM 0x20474/0x20714, 0x1180fc/0x1180f4, WPR information through index register 0x100cd0 (0, 1, 2), 0x21644, PMU 0x10ac08.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x100cd0 users _nv045156rm/_nv046005rm",
+   "original_symbols": [
+    "_nv046005rm"
+   ],
+   "reads": {
+    "PTHERM": 4,
+    "USERD/PFIFO-CH": 3,
+    "PFBPA": 3,
+    "PFB": 3,
+    "PFUSE": 2,
+    "PPMU": 1
+   },
+   "writes": {
+    "PFB": 3
+   },
+   "read_total": 16,
+   "write_total": 3,
+   "most_written": [
+    "100cd0x3"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 52,
+   "first_line": 139279,
+   "last_line": 140308,
+   "time_first": 217503.016217,
+   "time_last": 217503.026024,
+   "seconds": 0.009807,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "MemorySystem Load (NVDEC Falcon, memory scrubber by inference)",
+   "description": "NVDEC Falcon reset through PMC bit 15, then IMEM 256 bytes at 0, IMEM 3,328 bytes secure at 0x100, DMEM 256 bytes, BOOTVEC 0, CPUCTL start, 21 polls until halt. The 992 'NVDEC' writes are this load.",
+   "confidence": "inferred_register_meaning",
+   "basis": "IMEM total 3,584 bytes equals the pack record of decoded size 3584 (tag 0x23); the scrubber role is inferred from the Falcon and the position inside MemorySystem Load",
+   "original_symbols": [],
+   "reads": {
+    "PNVDEC": 30,
+    "PMC": 6
+   },
+   "writes": {
+    "PNVDEC": 992,
+    "PMC": 2
+   },
+   "read_total": 36,
+   "write_total": 994,
+   "most_written": [
+    "084184x896",
+    "0841c4x64",
+    "084188x14",
+    "084014x2",
+    "000200x2",
+    "084180x2",
+    "084040x1",
+    "084084x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/falcon_imem.rs",
+     "gpu/firmware_pack.rs"
+    ],
+    "note": "IMEM word transfer exists; no NVDEC launch parent",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 53,
+   "first_line": 140309,
+   "last_line": 140404,
+   "time_first": 217503.026026,
+   "time_last": 217503.026305,
+   "seconds": 0.000279,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "MemorySystem / KernelMemorySystem Load",
+   "description": "WPR information again, 0x100cd8 = 2 then 3, LTC 0x17e39c, FB clock-gating tables (0x100d10.., 0x1facb0, 0x9a0000, 0x17e030.., 0x13c824..), per-LTC reads, 0x17e2bc, FBPA 0x9a0584, FBHUB copies 0x1fac80/0x1facc4/0x1facc8/0x1faccc of PFB 0x100c80 and of the MMU debug buffer registers 0x100cc4/0x100cc8/0x100ccc.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x100cd8 writer _nv044383rm, 0x1facc8 writer _nv046031rm",
+   "original_symbols": [
+    "_nv044383rm",
+    "_nv046031rm"
+   ],
+   "reads": {
+    "PCLOCK/PTRIM": 38,
+    "PFB": 10,
+    "PLTCG": 5,
+    "PNVLINK": 5,
+    "PNVENC": 3,
+    "PFUSE": 2
+   },
+   "writes": {
+    "PFB": 12,
+    "PCLOCK/PTRIM": 12,
+    "PNVENC": 6,
+    "PNVLINK": 3
+   },
+   "read_total": 63,
+   "write_total": 33,
+   "most_written": [
+    "100cd0x3",
+    "100cd8x2",
+    "17e39cx1",
+    "100d10x1",
+    "100d30x1",
+    "100d3cx1",
+    "100d48x1",
+    "100c98x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv044383rm": [
+      "gpu/nvdec_hs_run.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 54,
+   "first_line": 140405,
+   "last_line": 140552,
+   "time_first": 217503.027533,
+   "time_last": 217503.036285,
+   "seconds": 0.008752,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "Nvlink / KernelNvlink Load",
+   "description": "PBUS 0x15f8, IOCTRL 0xa00000 block: six links probed and configured (0xa00240.., 0xa00144 per-link pulses, 0xa10018+0x8000*i, 0xa16494+0x8000*i), 0x15f8 restored.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register block",
+   "original_symbols": [],
+   "reads": {
+    "IOCTRL": 75,
+    "PNVENC": 4,
+    "PGPIO": 2,
+    "PBUS": 2,
+    "PCLOCK/PTRIM": 2
+   },
+   "writes": {
+    "IOCTRL": 59,
+    "PBUS": 2,
+    "PCLOCK/PTRIM": 2
+   },
+   "read_total": 85,
+   "write_total": 63,
+   "most_written": [
+    "a00144x12",
+    "a00140x6",
+    "0015f8x2",
+    "1371c4x2",
+    "a00240x1",
+    "a00254x1",
+    "a00268x1",
+    "a0027cx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 55,
+   "first_line": 140553,
+   "last_line": 140572,
+   "time_first": 217503.036291,
+   "time_last": 217503.04016,
+   "seconds": 0.003869,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "KernelGmmu Load",
+   "description": "0x10ecc0, fault interrupt enables 0x100a2c (three writes), invalidate, fault buffer 0x100e28 = 0, 0x100e24 = 0x2000000, 0x100e34 rewritten then enabled (0xe0002061).",
+   "confidence": "matched_pseudocode",
+   "basis": "0x100e24 writer _nv040986rm; 0x100a2c writers _nv040697rm/_nv040700rm",
+   "original_symbols": [
+    "_nv040986rm",
+    "_nv040697rm"
+   ],
+   "reads": {
+    "PFB": 8,
+    "IOCTRL": 1
+   },
+   "writes": {
+    "PFB": 10,
+    "PPMU": 1
+   },
+   "read_total": 9,
+   "write_total": 11,
+   "most_written": [
+    "100a2cx3",
+    "100e34x2",
+    "10ecc0x1",
+    "100cb8x1",
+    "100cecx1",
+    "100cbcx1",
+    "100e28x1",
+    "100e24x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/fault_setup.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 1
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 56,
+   "first_line": 140573,
+   "last_line": 140590,
+   "time_first": 217503.040546,
+   "time_last": 217503.041711,
+   "seconds": 0.001165,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJBUS Load",
+   "description": "0x1140 = 0x8c0001fe, 0x1c00 = 0x42, 0x1c04 = 0, 0x1900-0x191c cleared, 0x1100 read, 0x1140 again, 0x9080, 0x88714, fuse, 0x1598.",
+   "confidence": "matched_pseudocode",
+   "basis": "bus_stage.rs: StateLoad _nv018654rm with OBJBUS+220 _nv018640rm",
+   "original_symbols": [
+    "_nv018654rm",
+    "_nv018640rm"
+   ],
+   "reads": {
+    "PBUS": 2,
+    "PTIMER": 1,
+    "PCFG": 1,
+    "PCLOCK/PTRIM": 1,
+    "PFUSE": 1
+   },
+   "writes": {
+    "PBUS": 12
+   },
+   "read_total": 6,
+   "write_total": 12,
+   "most_written": [
+    "001140x2",
+    "001c00x1",
+    "001c04x1",
+    "001900x1",
+    "001904x1",
+    "001908x1",
+    "00190cx1",
+    "001910x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/bus_stage.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv018654rm": [
+      "gpu/bus_stage.rs"
+     ],
+     "_nv018640rm": [
+      "gpu/bus_stage.rs",
+      "gpu/mc_reset.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 57,
+   "first_line": 140591,
+   "last_line": 140620,
+   "time_first": 217503.041714,
+   "time_last": 217504.576282,
+   "seconds": 1.534568,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "KernelBus, OBJLSFM, OBJACR Load (prelude)",
+   "description": "PMU 0x10a100/0x10ac08/0x10a108 and SEC2 0x87108 reads between TLB invalidates. In the full trace the WPR image is copied through BAR2 during this interval: five 32-bit copies at offsets 0x3000 (230,144 bytes), 0x3c000 (17,408), 0x41000 (34,816), 0x4a000 (288,512) and 0x91000 (204,544), then 0x2078 = 0xffffffff.",
+   "confidence": "inferred_register_meaning",
+   "basis": "BAR2 copy sizes from the full trace; the live-init report places LSFM image construction and the ACR WPR gather here",
+   "original_symbols": [
+    "_nv016741rm",
+    "_nv016753rm",
+    "_nv043236rm",
+    "_nv027605rm",
+    "_nv029864rm"
+   ],
+   "reads": {
+    "PPMU": 19,
+    "PFB": 4,
+    "PSEC": 1
+   },
+   "writes": {
+    "PFB": 6
+   },
+   "read_total": 24,
+   "write_total": 6,
+   "most_written": [
+    "100cb8x2",
+    "100cecx2",
+    "100cbcx2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/acr_image.rs",
+     "gpu/wpr_shadow.rs",
+     "gpu/lsf_image.rs",
+     "gpu/lsf_entry.rs"
+    ],
+    "note": "image assembly and shadow selection exist; real VRAM and mapping are caller leaves",
+    "symbols_cited_in_core": {
+     "_nv029864rm": [
+      "gpu/lsf_entry.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 3,
+     "BAR2 W": 193857
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3000-0x3b300",
+      "bytes": 230144,
+      "access_width": 4,
+      "content": "data"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3c000-0x40400",
+      "bytes": 17408,
+      "access_width": 4,
+      "content": "data"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x41000-0x49800",
+      "bytes": 34816,
+      "access_width": 4,
+      "content": "data"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x4a000-0x90700",
+      "bytes": 288512,
+      "access_width": 4,
+      "content": "data"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x91000-0xc2f00",
+      "bytes": 204544,
+      "access_width": 4,
+      "content": "data"
+     }
+    ]
+   }
+  },
+  {
+   "id": 58,
+   "first_line": 140621,
+   "last_line": 140633,
+   "time_first": 217504.576322,
+   "time_last": 217504.576358,
+   "seconds": 3.6e-05,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJACR Load -> early OBJFIFO Load",
+   "description": "Bus master off, PMC_ENABLE bit 8 (host) pulsed, bus master on, 0x1140, 0x9080, 0x88714, BAR1 base 0x88014/0x88018, 0x12d0 = 0x2800.",
+   "confidence": "matched_pseudocode",
+   "basis": "reset shape of _nv043609rm with the host engine; 0x12d0 writer _nv017752rm; the live-init report places _nv028309rm -> _nv028308rm inside the ACR bootstrap",
+   "original_symbols": [
+    "_nv028309rm",
+    "_nv028308rm",
+    "_nv017752rm"
+   ],
+   "reads": {
+    "PCFG": 4,
+    "PMC": 1,
+    "PBUS": 1,
+    "PTIMER": 1
+   },
+   "writes": {
+    "PCFG": 2,
+    "PMC": 2,
+    "PBUS": 2
+   },
+   "read_total": 7,
+   "write_total": 6,
+   "most_written": [
+    "088004x2",
+    "000200x2",
+    "001140x1",
+    "0012d0x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/mc_reset.rs",
+     "fifo/reset.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv017752rm": [
+      "fifo/init.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 59,
+   "first_line": 140634,
+   "last_line": 140934,
+   "time_first": 217504.576361,
+   "time_last": 217504.577035,
+   "seconds": 0.000674,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "early OBJFIFO Load (FIFO setup)",
+   "description": "0x2528, interrupts 0x2100/0x2140; 14 PBDMAs: 0x4013c+0x2000*i masked, 0x40108/0x4010c/0x40148/0x4014c; 0x26e0/0x26ec; 13 runlists: engine status read, 0x2630 bit set, base 0x2270 and submit 0x2274 written twice, preempt 0x2638; 0x2a0c; runlists re-enabled one bit at a time; 0x2a04; PBDMA timeouts 0x4012c+0x2000*i = 0xffff then 0xf4240; 0x2254 = 0x10000000. About 260 writes.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x2270/0x2274 writer _nv028203rm, 0x2638 _nv027673rm/_nv028063rm, 0x2a0c _nv027656rm.., 0x4012c _nv027665rm/_nv027667rm, 0x40108 _nv028346rm, 0x2254 _nv040417rm",
+   "original_symbols": [
+    "_nv028308rm",
+    "_nv028203rm",
+    "_nv027673rm",
+    "_nv027665rm",
+    "_nv040417rm"
+   ],
+   "reads": {
+    "PFIFO": 76,
+    "PPBDMA": 14
+   },
+   "writes": {
+    "PFIFO": 113,
+    "PPBDMA": 98
+   },
+   "read_total": 90,
+   "write_total": 211,
+   "most_written": [
+    "002630x30",
+    "002270x30",
+    "002274x30",
+    "002638x15",
+    "04012cx2",
+    "04212cx2",
+    "04412cx2",
+    "04612cx2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "fifo/init.rs",
+     "fifo/reset.rs",
+     "fifo/context.rs",
+     "fifo.rs"
+    ],
+    "note": "selected FIFO initialization leaves exist; the enclosing engine graph does not",
+    "symbols_cited_in_core": {
+     "_nv028203rm": [
+      "fifo/context.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 1
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 60,
+   "first_line": 140935,
+   "last_line": 141022,
+   "time_first": 217504.577338,
+   "time_last": 217504.829305,
+   "seconds": 0.251967,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJACR Load (CE utility channel)",
+   "description": "Invalidates for a second page directory (0x100cb8 = 0x7fdf7d0), channel 0 bound (0x800000 = 0x807fdf77, enable 0x800004), runlist 6 submitted with two entries (0x2270 = 0x7fdf76, 0x2274 = 0x600002), usermode doorbell 0x810090 = 0, channel disabled, 0x2634, fault buffer get/put read, channel unbound, 0x2254 = 0, FIFO interrupts and 0x2528 off.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x800000 writers _nv027684rm/_nv027719rm, doorbell _nv040437rm; the live-init report names the CE utility FIFO path _nv016753rm -> .. -> _nv028064rm",
+   "original_symbols": [
+    "_nv016753rm",
+    "_nv027684rm",
+    "_nv040437rm",
+    "_nv044027rm"
+   ],
+   "reads": {
+    "PFB": 26,
+    "PFIFO": 7,
+    "USERD/PFIFO-CH": 3,
+    "PFLUSH": 2,
+    "PMC": 1,
+    "PGRAPH": 1
+   },
+   "writes": {
+    "PFB": 33,
+    "PFIFO": 8,
+    "USERD/PFIFO-CH": 5,
+    "PFLUSH": 2
+   },
+   "read_total": 40,
+   "write_total": 48,
+   "most_written": [
+    "100cb8x11",
+    "100cecx11",
+    "100cbcx11",
+    "070000x2",
+    "800000x2",
+    "800004x2",
+    "002270x1",
+    "002274x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/wpr_shadow.rs",
+     "fifo.rs"
+    ],
+    "note": "wpr_shadow implements the CPU-shadow branch, not this CE route",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 27574,
+     "BAR2 R": 104
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2000-0x3000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3000-0x4000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x4000-0x5000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x5000-0x6000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x6000-0x7000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x7000-0x7200",
+      "bytes": 512,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x8000-0x9000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x8000-0x8200",
+      "bytes": 512,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x6000-0x6368",
+      "bytes": 872,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x6000-0x6368",
+      "bytes": 872,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 61,
+   "first_line": 141023,
+   "last_line": 141316,
+   "time_first": 217504.829315,
+   "time_last": 217505.120537,
+   "seconds": 0.291222,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJACR Load -> SEC2 (HS ACR launch)",
+   "description": "SEC2 engine reset 0x873c0 pulsed three times with PMC bit 14, Falcon interrupts masked, invalidates for the Falcon address space (0x100cb8 = 0x7fdf770), ITFEN, 0x87604, instance pointer 0x87054 = 0x407fdf78, 0x87090, 0x870a4, DMEM 84 bytes (boot descriptor), IMEM 512 bytes at 0xfe00 (boot loader), mailbox 0 = 0xfe, BOOTVEC 0xfd00, CPUCTL start.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x873c0 is only in _nv055862rm; falcon_boot.rs describes this parent (_nv028470rm) and falcon_imem.rs the IMEM transfer (_nv028579rm/_nv028523rm); IMEM size equals the 512-byte pack records",
+   "original_symbols": [
+    "_nv028470rm",
+    "_nv028579rm",
+    "_nv028523rm",
+    "_nv055862rm"
+   ],
+   "reads": {
+    "PSEC": 60,
+    "PFB": 15,
+    "PMC": 11,
+    "PFLUSH": 2,
+    "PCLOCK/PTRIM": 1
+   },
+   "writes": {
+    "PSEC": 179,
+    "PFB": 21,
+    "PMC": 3,
+    "PFLUSH": 2
+   },
+   "read_total": 89,
+   "write_total": 205,
+   "most_written": [
+    "087184x128",
+    "0871c4x21",
+    "100cb8x7",
+    "100cecx7",
+    "100cbcx7",
+    "0873c0x6",
+    "087040x6",
+    "000200x3"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/falcon_boot.rs",
+     "gpu/falcon_imem.rs",
+     "gpu/acr_image.rs"
+    ],
+    "note": "parent and IMEM leaf exist; providers missing",
+    "symbols_cited_in_core": {
+     "_nv028470rm": [
+      "gpu/falcon_boot.rs"
+     ],
+     "_nv028579rm": [
+      "gpu/falcon_imem.rs"
+     ],
+     "_nv028523rm": [
+      "gpu/nvdec_hs_run.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 21,
+     "BAR2 W": 24611
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2000-0x3000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3000-0x4000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x4000-0x5000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x5000-0x6000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x6000-0x7000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x7000-0x8000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 62,
+   "first_line": 141317,
+   "last_line": 147277,
+   "time_first": 217505.12054,
+   "time_last": 217505.188268,
+   "seconds": 0.067728,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJACR Load -> SEC2 (HS ACR run)",
+   "description": "5,922 polls of SEC2 CPUCTL until halted (0.07 s), interrupt clear, invalidate, mailboxes read (both 0), then WPR region read twice through 0x100cd4: start index 2 = 0x7fde802, end index 3 = 0x7fdf403, plus indices 4, 5, 0, 1.",
+   "confidence": "matched_pseudocode",
+   "basis": "wait is the tail of _nv028470rm; WPR read equals _nv016745rm's index protocol",
+   "original_symbols": [
+    "_nv028470rm",
+    "_nv016745rm"
+   ],
+   "reads": {
+    "PSEC": 5925,
+    "PFB": 14,
+    "PFLUSH": 2,
+    "PLTCG": 1
+   },
+   "writes": {
+    "PFB": 15,
+    "PSEC": 2,
+    "PFLUSH": 2
+   },
+   "read_total": 5942,
+   "write_total": 19,
+   "most_written": [
+    "100cd4x12",
+    "087004x2",
+    "070000x2",
+    "100cb8x1",
+    "100cecx1",
+    "100cbcx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/falcon_boot.rs",
+     "gpu/acr_wpr_region.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv028470rm": [
+      "gpu/falcon_boot.rs"
+     ],
+     "_nv016745rm": [
+      "gpu/acr_wpr_region.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 120,
+     "BAR2 R": 7
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 63,
+   "first_line": 147278,
+   "last_line": 147456,
+   "time_first": 217505.793183,
+   "time_last": 217506.073113,
+   "seconds": 0.27993,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "PMU Load (LS PMU start)",
+   "description": "PMU reset 0x10a3c0 twice, interrupts, invalidates, ITFEN, instance pointer 0x10a480 = 0x407fdf7e, 0x10ae00-0x10ae10, DMEM 48 bytes of arguments at 0xffd0, BOOTVEC 0x5e00, CPUCTL 0x52 then alias start, 0x10a080.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x10a480 writer _nv052277rm, 0x10ae00 _nv051924rm/_nv051927rm",
+   "original_symbols": [
+    "_nv052277rm",
+    "_nv051924rm"
+   ],
+   "reads": {
+    "PPMU": 46,
+    "PFB": 23,
+    "PFLUSH": 7,
+    "PCLOCK/PTRIM": 3,
+    "PLTCG": 2,
+    "PMC": 2,
+    "PPWR/I2C": 2,
+    "PBUS": 1,
+    "PFUSE": 1
+   },
+   "writes": {
+    "PPMU": 55,
+    "PFB": 30,
+    "PFLUSH": 7
+   },
+   "read_total": 87,
+   "write_total": 92,
+   "most_written": [
+    "10a1c4x12",
+    "100cb8x10",
+    "100cecx10",
+    "100cbcx10",
+    "070000x7",
+    "10a014x4",
+    "10a134x3",
+    "10aa74x3"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/pmu_reset.rs",
+     "gpu/pmu_dmem.rs"
+    ],
+    "note": "legacy PMU pieces only",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 28,
+     "BAR2 W": 24742
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2000-0x3000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3000-0x4000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x4000-0x5000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x5000-0x6000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x6000-0x7000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x7000-0x8000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 64,
+   "first_line": 147457,
+   "last_line": 147573,
+   "time_first": 217506.256856,
+   "time_last": 217506.324692,
+   "seconds": 0.067836,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJFBFLCN Load",
+   "description": "FB Falcon at 0x9a4000: reset, DMEM 56 bytes, 16 DMA transfers 0x3e00-0x4d00 through 0x9a4110-0x9a411c, BOOTVEC 0x3e00, start. The remaining 'PNVLINK' writes are this Falcon.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x9a4100 is only in _nv027284rm",
+   "original_symbols": [
+    "_nv027284rm"
+   ],
+   "reads": {
+    "PNVLINK": 31,
+    "PFB": 2
+   },
+   "writes": {
+    "PNVLINK": 81,
+    "PFB": 3
+   },
+   "read_total": 33,
+   "write_total": 84,
+   "most_written": [
+    "9a4114x16",
+    "9a411cx16",
+    "9a4118x16",
+    "9a41c4x14",
+    "9a4040x3",
+    "9a4100x2",
+    "9a407cx1",
+    "9a4014x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 2
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 65,
+   "first_line": 147574,
+   "last_line": 156713,
+   "time_first": 217506.325984,
+   "time_last": 217513.749869,
+   "seconds": 7.423885,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "PMU, Lpwr, Perf and other PMU clients (not separated)",
+   "description": "PMU INIT message, then a command/reply stream on the DMEM queues (command head 0x10a804, message tail 0x10a4cc, interrupt clear 0x10a004 = 0x40) with interrupt-status polling (0x0, 0x100, 0x9100, 0x100a20) between replies; mutex words 0x10a504-0x10a57c; timer alarms. Includes a 4.9 s wait; the full trace has 1.09 million byte-wide BAR2 zero writes here, in descending fragments between offsets 0x1b2b0 and 0x1ee190.",
+   "confidence": "matched_pseudocode",
+   "basis": "queue protocol equals the core PMU transport modules",
+   "original_symbols": [
+    "_nv051847rm"
+   ],
+   "reads": {
+    "PMC": 3998,
+    "PTIMER": 2014,
+    "PFB": 1999,
+    "PPMU": 894,
+    "USERD/PFIFO-CH": 48,
+    "PTHERM": 3,
+    "PNVLINK": 2,
+    "PBUS": 1,
+    "PPWR/I2C": 1
+   },
+   "writes": {
+    "PPMU": 163,
+    "PTIMER": 17
+   },
+   "read_total": 8960,
+   "write_total": 180,
+   "most_written": [
+    "10a4ccx45",
+    "10a004x43",
+    "10a804x41",
+    "009100x8",
+    "009428x6",
+    "009140x3",
+    "10a504x2",
+    "10a50cx2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/pmu_init.rs",
+     "gpu/pmu_post_init.rs",
+     "gpu/pmu_queue.rs",
+     "gpu/pmu_reply.rs",
+     "gpu/pmu_sequence.rs",
+     "gpu/pmu_irq.rs",
+     "gpu/pmu_command_memory.rs",
+     "fifo/lpwr/mutex.rs"
+    ],
+    "note": "transport only; the command payloads of the clients are not implemented",
+    "symbols_cited_in_core": {
+     "_nv051847rm": [
+      "gpu/pmu_post_init.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 1091201,
+     "BAR2 R": 249
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1d9130-0x1e1540",
+      "bytes": 33808,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1c8200-0x1d9130",
+      "bytes": 69424,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1aa3b0-0x1c8200",
+      "bytes": 122448,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1622a0-0x1aa3b0",
+      "bytes": 295184,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x236e0-0x238f0",
+      "bytes": 528,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x230d0-0x236e0",
+      "bytes": 1552,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1b2b0-0x230d0",
+      "bytes": 32288,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x283b0-0x2b5f0",
+      "bytes": 12864,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x23cf0-0x283b0",
+      "bytes": 18112,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x4ba60-0x4be70",
+      "bytes": 1040,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1ecb50-0x1ed360",
+      "bytes": 2064,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x1ed770-0x1ee190",
+      "bytes": 2592,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 66,
+   "first_line": 156714,
+   "last_line": 158348,
+   "time_first": 217516.052116,
+   "time_last": 217516.451038,
+   "seconds": 0.398922,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "Graphics / KernelGraphics Load",
+   "description": "GR engine initialization: 0x400500, 0x4188xx, MMU debug buffer addresses 0x100cc4-0x100ccc copied to 0x1facc4-0x1faccc and 0x4188b0-0x4188b8, interrupt and exception enables 0x400080-0x400148, 0x404000, then netlist register lists and a second pass of the clock-gating tables. About 1,000 writes in the PGRAPH/FECS/GPCCS blocks and 274 in the PTRIM block. FECS is not started here.",
+   "confidence": "matched_pseudocode",
+   "basis": "live-init report places GR StateLoad _nv033665rm here; clock-gating tail repeats the values of _nv033505rm",
+   "original_symbols": [
+    "_nv033665rm",
+    "_nv033664rm",
+    "_nv033505rm"
+   ],
+   "reads": {
+    "PGRAPH": 186,
+    "PCLOCK/PTRIM": 90,
+    "PLTCG": 32,
+    "PFIFO": 14,
+    "FECS": 12,
+    "PMC": 8,
+    "PFB": 7,
+    "USERD/PFIFO-CH": 6
+   },
+   "writes": {
+    "PGRAPH": 989,
+    "PCLOCK/PTRIM": 274,
+    "FECS": 6,
+    "GPCCS": 5,
+    "PFB": 3,
+    "PNVENC": 3
+   },
+   "read_total": 355,
+   "write_total": 1280,
+   "most_written": [
+    "17e338x90",
+    "17e33cx30",
+    "17e340x30",
+    "17e344x30",
+    "17e348x30",
+    "17e34cx30",
+    "17e204x30",
+    "419cf4x9"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gr_load.rs",
+     "gpu/gr_netlist.rs",
+     "gpu/clock_gating.rs"
+    ],
+    "note": "load parent exists; its large child is a caller leaf",
+    "symbols_cited_in_core": {
+     "_nv033505rm": [
+      "gpu/clock_gating.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 67,
+   "first_line": 158349,
+   "last_line": 164712,
+   "time_first": 217516.451798,
+   "time_last": 217519.99893,
+   "seconds": 3.547132,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "PMU clients (not separated)",
+   "description": "Second PMU command/reply stream, same protocol.",
+   "confidence": "matched_pseudocode",
+   "basis": "as the first stream",
+   "original_symbols": [],
+   "reads": {
+    "PPMU": 3960,
+    "PMC": 836,
+    "PTIMER": 442,
+    "PFB": 418,
+    "USERD/PFIFO-CH": 93,
+    "PTHERM": 5
+   },
+   "writes": {
+    "PPMU": 594,
+    "PTIMER": 16
+   },
+   "read_total": 5754,
+   "write_total": 610,
+   "most_written": [
+    "10a804x198",
+    "10a4ccx198",
+    "10a004x198",
+    "009100x9",
+    "009428x7"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "implemented",
+    "modules": [
+     "gpu/pmu_queue.rs",
+     "gpu/pmu_reply.rs"
+    ],
+    "note": "transport only",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 16381,
+     "BAR2 R": 202
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 68,
+   "first_line": 164713,
+   "last_line": 164730,
+   "time_first": 217520.401711,
+   "time_last": 217520.402649,
+   "seconds": 0.000938,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJBSP Load",
+   "description": "NVDEC interrupt mask 0x84014, two fuse reads, 0x85320-0x85330, 0x84134, 0x84674; two timer alarm writes.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register block and load position 43",
+   "original_symbols": [],
+   "reads": {
+    "USERD/PFIFO-CH": 6,
+    "PFUSE": 2
+   },
+   "writes": {
+    "PNVDEC": 8,
+    "PTIMER": 2
+   },
+   "read_total": 8,
+   "write_total": 10,
+   "most_written": [
+    "009428x2",
+    "084014x1",
+    "085320x1",
+    "084134x1",
+    "085324x1",
+    "085328x1",
+    "08532cx1",
+    "085330x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 69,
+   "first_line": 164731,
+   "last_line": 164941,
+   "time_first": 217520.408128,
+   "time_last": 217520.408741,
+   "seconds": 0.000613,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJCE / KernelCE Load",
+   "description": "Runlists of the copy engines reprogrammed (0x2630, 0x2270/0x2274, 0x2638), CE words 0x104034-0x104060 written and read back, runlists re-enabled.",
+   "confidence": "matched_pseudocode",
+   "basis": "runlist writer _nv028203rm",
+   "original_symbols": [
+    "_nv028203rm"
+   ],
+   "reads": {
+    "PCOPY": 92,
+    "PFIFO": 44
+   },
+   "writes": {
+    "PFIFO": 62,
+    "PCOPY": 13
+   },
+   "read_total": 136,
+   "write_total": 75,
+   "most_written": [
+    "002270x18",
+    "002274x18",
+    "002630x17",
+    "002638x9",
+    "104034x2",
+    "104038x2",
+    "104040x1",
+    "104044x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv028203rm": [
+      "fifo/context.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 70,
+   "first_line": 164942,
+   "last_line": 164965,
+   "time_first": 217520.424266,
+   "time_last": 217520.425184,
+   "seconds": 0.000918,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJMSENC x3 Load",
+   "description": "Three NVENC instances (0x1c8000, 0x1cc000, 0x1d0000): interrupt mask, 0xf20/0xf24, 0x134, 0x874, 0x1200-0x1208.",
+   "confidence": "inferred_register_meaning",
+   "basis": "three identical groups",
+   "original_symbols": [],
+   "reads": {},
+   "writes": {
+    "PNVENC": 24
+   },
+   "read_total": 0,
+   "write_total": 24,
+   "most_written": [
+    "1c8014x1",
+    "1c8f20x1",
+    "1c8134x1",
+    "1c8874x1",
+    "1c8f24x1",
+    "1c9200x1",
+    "1c9204x1",
+    "1c9208x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 71,
+   "first_line": 164966,
+   "last_line": 165083,
+   "time_first": 217520.425564,
+   "time_last": 217520.448525,
+   "seconds": 0.022961,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "OBJSEC2 Load (LS SEC2 start)",
+   "description": "SEC2 ITFEN, interrupt mask, two PMU replies, DMEM 84 bytes of arguments, mailbox 0 = 1, alias start 0x87130 = 2, 0x87080, 0x87134, 0x87674, 0x8783c.",
+   "confidence": "inferred_register_meaning",
+   "basis": "Falcon register meaning",
+   "original_symbols": [],
+   "reads": {
+    "PPMU": 45,
+    "USERD/PFIFO-CH": 15,
+    "PSEC": 6,
+    "PTIMER": 5,
+    "PMC": 4,
+    "PFB": 2
+   },
+   "writes": {
+    "PSEC": 33,
+    "PPMU": 6,
+    "PTIMER": 2
+   },
+   "read_total": 77,
+   "write_total": 41,
+   "most_written": [
+    "0871c4x21",
+    "087048x2",
+    "10a804x2",
+    "10a4ccx2",
+    "10a004x2",
+    "087014x1",
+    "009100x1",
+    "009428x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/falcon_boot.rs"
+    ],
+    "note": "HS launch only",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 2
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 72,
+   "first_line": 165084,
+   "last_line": 165427,
+   "time_first": 217520.449348,
+   "time_last": 217520.452346,
+   "seconds": 0.002998,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "KernelFifo / OBJFIFO Load",
+   "description": "Host reset through PMC bit 8 and the same FIFO setup as the early load, then interrupt leaves 0x244018.., 0x246018.., 0x248018 = 0xffffffff and 0x24a124 = 1.",
+   "confidence": "matched_pseudocode",
+   "basis": "same writers as the early load; 0x248018/0x24a124 writer _nv019298rm",
+   "original_symbols": [
+    "_nv028309rm",
+    "_nv028308rm",
+    "_nv019298rm"
+   ],
+   "reads": {
+    "PFIFO": 76,
+    "PPBDMA": 14,
+    "PCFG": 4,
+    "PMC": 1,
+    "PBUS": 1,
+    "PTIMER": 1
+   },
+   "writes": {
+    "PFIFO": 112,
+    "PPBDMA": 98,
+    "PNVENC": 31,
+    "PCFG": 2,
+    "PMC": 2,
+    "PBUS": 2
+   },
+   "read_total": 97,
+   "write_total": 247,
+   "most_written": [
+    "002630x30",
+    "002270x30",
+    "002274x30",
+    "002638x15",
+    "088004x2",
+    "000200x2",
+    "04012cx2",
+    "04212cx2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "fifo/init.rs",
+     "fifo/reset.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 73,
+   "first_line": 165428,
+   "last_line": 165441,
+   "time_first": 217520.468539,
+   "time_last": 217520.54251,
+   "seconds": 0.073971,
+   "stage": "Load (_nv031502rm -> _nv031217rm)",
+   "engine": "Load tail (stage wrapper)",
+   "description": "PCI words 0x88624-0x8863c written, 0x8841c and 0x88000 read, PPRIV 0x122454 read (returns 0x8f0a20), 0x8f0a3c toggled 3 -> 2 -> 3. From here on the fault interrupt and fault buffer registers are accessed at 0x8f0a2x/0x8f0e2x instead of 0x100a2x/0x100e2x.",
+   "confidence": "inferred_register_meaning",
+   "basis": "0x122454 reader _nv029430rm; meaning of the 0x8f0000 alias not established",
+   "original_symbols": [
+    "_nv029430rm"
+   ],
+   "reads": {
+    "USERD/PFIFO-CH": 5,
+    "PCFG": 2,
+    "PLTCG": 1
+   },
+   "writes": {
+    "PCFG": 4,
+    "USERD/PFIFO-CH": 2
+   },
+   "read_total": 8,
+   "write_total": 6,
+   "most_written": [
+    "8f0a3cx2",
+    "088624x1",
+    "08862cx1",
+    "088634x1",
+    "08863cx1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 1
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 74,
+   "first_line": 165442,
+   "last_line": 166379,
+   "time_first": 217520.543691,
+   "time_last": 217521.284691,
+   "seconds": 0.741,
+   "stage": "PostLoad (_nv031219rm)",
+   "engine": "KernelBus PostLoad and following engines",
+   "description": "Invalidates, BAR1 bind 0x1704 = 0x807fffa0 (instance block 0x7fffa0000), FB Falcon interrupt, PMU commands, 0x10e07c/0x10e17c/0x1200a8 cleared, long fuse sweeps, per-FBPA reads 0x500c30+0x8000*i.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x1704 writer _nv039290rm",
+   "original_symbols": [
+    "_nv039290rm"
+   ],
+   "reads": {
+    "PPMU": 333,
+    "USERD/PFIFO-CH": 218,
+    "PMC": 99,
+    "PCLOCK/PTRIM": 59,
+    "PTIMER": 50,
+    "PFUSE": 37,
+    "PGRAPH": 19,
+    "PFB": 8,
+    "PNVLINK": 4,
+    "PLTCG": 2,
+    "PFLUSH": 1,
+    "PBUS": 1,
+    "PTHERM": 1
+   },
+   "writes": {
+    "PPMU": 56,
+    "USERD/PFIFO-CH": 32,
+    "PFB": 12,
+    "PTIMER": 2,
+    "PFLUSH": 1,
+    "PBUS": 1,
+    "PNVLINK": 1,
+    "PLTCG": 1
+   },
+   "read_total": 832,
+   "write_total": 106,
+   "most_written": [
+    "10a4ccx20",
+    "10a804x19",
+    "10a004x14",
+    "100cb8x4",
+    "100cecx4",
+    "100cbcx4",
+    "900050x2",
+    "904050x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "mmu/bar2.rs"
+    ],
+    "note": "BAR2 only; no BAR1 bind",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 12323,
+     "BAR2 R": 33
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x250000-0x251000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x251000-0x252000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x252000-0x253000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 75,
+   "first_line": 166380,
+   "last_line": 167097,
+   "time_first": 217521.284726,
+   "time_last": 217521.31572,
+   "seconds": 0.030994,
+   "stage": "PostLoad (_nv031219rm)",
+   "engine": "KernelGraphics PostLoad (FECS/GPCCS start)",
+   "description": "FECS interrupts and 0x409a20 prepared, PMU command and reply, FECS started (0x409130 = 2), another PMU exchange, GPCCS started (0x41a130 = 2), FECS ready wait on 0x409800, then mailbox methods through 0x409500/0x409504: 0x21 (data 0x3fffffff), 0x10 -> 0x111800, 0x16 -> 0xf0c00, 0x25 -> 0xb300, 0x1a -> 0x140e00.",
+   "confidence": "matched_pseudocode",
+   "basis": "mailbox protocol equals gpu/fecs_mailbox.rs (033685/031747/055403)",
+   "original_symbols": [
+    "_nv055403rm",
+    "_nv033685rm",
+    "_nv031747rm"
+   ],
+   "reads": {
+    "PMC": 286,
+    "PTIMER": 143,
+    "USERD/PFIFO-CH": 143,
+    "PPMU": 49,
+    "FECS": 40,
+    "PCLOCK/PTRIM": 17,
+    "GPCCS": 3,
+    "PLTCG": 1
+   },
+   "writes": {
+    "FECS": 25,
+    "PPMU": 7,
+    "GPCCS": 4
+   },
+   "read_total": 682,
+   "write_total": 36,
+   "most_written": [
+    "409800x5",
+    "409500x5",
+    "409504x5",
+    "10a4ccx3",
+    "10a804x2",
+    "10a004x2",
+    "409044x1",
+    "409014x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/fecs_mailbox.rs"
+    ],
+    "note": "mailbox primitives exist; the PMU bootstrap command does not",
+    "symbols_cited_in_core": {
+     "_nv055403rm": [
+      "gpu/fecs_mailbox.rs"
+     ],
+     "_nv031747rm": [
+      "gpu/fecs_mailbox.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 3
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 76,
+   "first_line": 167098,
+   "last_line": 167361,
+   "time_first": 217521.34687,
+   "time_last": 217522.81299,
+   "seconds": 1.46612,
+   "stage": "PostLoad (_nv031219rm)",
+   "engine": "kernel channels (owner not established)",
+   "description": "Channel-time PBDMA timeout 0x2254 = 0x107ffdf0, invalidates for new address spaces, channel 0 bound (0x800000 = 0x807fdf66) on runlist 6, channel 1 bound (0x800008 = 0x807fdb96), runlist 6 resubmitted with four entries, doorbell 0x810090 = 1 twice.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning; candidates are the MemoryManager scrubber and KernelCE channels",
+   "original_symbols": [
+    "_nv027684rm",
+    "_nv040437rm"
+   ],
+   "reads": {
+    "PFB": 80,
+    "PFLUSH": 14,
+    "USERD/PFIFO-CH": 12,
+    "PMC": 4,
+    "PFIFO": 4,
+    "PCOPY": 2,
+    "PTIMER": 2
+   },
+   "writes": {
+    "PFB": 120,
+    "PFLUSH": 14,
+    "PFIFO": 6,
+    "USERD/PFIFO-CH": 6
+   },
+   "read_total": 118,
+   "write_total": 146,
+   "most_written": [
+    "100cb8x40",
+    "100cecx40",
+    "100cbcx40",
+    "070000x14",
+    "002270x2",
+    "002274x2",
+    "810090x2",
+    "002254x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 123,
+     "BAR2 W": 69641,
+     "BAR1 W": 2
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x253000-0x254000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x254f00-0x255000",
+      "bytes": 256,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x255e00-0x255f00",
+      "bytes": 256,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x256000-0x257000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x257000-0x258000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x258000-0x259000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x259000-0x25a000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x25a000-0x25b000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x25b000-0x25c000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x25c000-0x25d000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x25df00-0x25e000",
+      "bytes": 256,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x25e000-0x25f000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 77,
+   "first_line": 167362,
+   "last_line": 167836,
+   "time_first": 217523.265747,
+   "time_last": 217525.237947,
+   "seconds": 1.9722,
+   "stage": "after StateLoad, still first open (_nv000790rm tail)",
+   "engine": "Nvlink (link bring-up after StateLoad)",
+   "description": "Fuses, 0x88700, interrupt enables dropped (0x180/0x160/0x184), then 462 IOCTRL accesses over 2.4 s: six links trained.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register block; position after the last PostLoad work",
+   "original_symbols": [],
+   "reads": {
+    "IOCTRL": 189,
+    "PCLOCK/PTRIM": 3,
+    "PFUSE": 3,
+    "PCFG": 1
+   },
+   "writes": {
+    "IOCTRL": 273,
+    "PMC": 5,
+    "PCFG": 1
+   },
+   "read_total": 196,
+   "write_total": 279,
+   "most_written": [
+    "a13140x12",
+    "a1b140x10",
+    "a23140x8",
+    "a13150x6",
+    "a13154x6",
+    "a10050x6",
+    "a10054x6",
+    "a10058x6"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 78,
+   "first_line": 167837,
+   "last_line": 168759,
+   "time_first": 217525.238034,
+   "time_last": 217525.305756,
+   "seconds": 0.067722,
+   "stage": "after StateLoad, still first open (_nv000790rm tail)",
+   "engine": "repeated engine reprogramming (cause not established)",
+   "description": "FBHUB mirrors rewritten, then four repetitions of the CE/MSENC load shape: runlist reprogramming, CE words 0x104034-0x104060, NVENC interrupt masks.",
+   "confidence": "inferred_register_meaning",
+   "basis": "same shape as the CE and MSENC Load segments",
+   "original_symbols": [
+    "_nv028203rm"
+   ],
+   "reads": {
+    "PCOPY": 368,
+    "PFIFO": 160,
+    "PNVENC": 32,
+    "PFB": 16,
+    "PCLOCK/PTRIM": 6,
+    "PFUSE": 6
+   },
+   "writes": {
+    "PFIFO": 224,
+    "PCOPY": 52,
+    "PMC": 43,
+    "PNVENC": 16
+   },
+   "read_total": 588,
+   "write_total": 335,
+   "most_written": [
+    "002630x64",
+    "002270x64",
+    "002274x64",
+    "002638x32",
+    "000180x18",
+    "000160x18",
+    "104034x8",
+    "104038x8"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv028203rm": [
+      "fifo/context.rs"
+     ]
+    }
+   }
+  },
+  {
+   "id": 79,
+   "first_line": 168760,
+   "last_line": 169004,
+   "time_first": 217525.305793,
+   "time_last": 217525.393155,
+   "seconds": 0.087362,
+   "stage": "after StateLoad, still first open (_nv000790rm tail)",
+   "engine": "fuse poll",
+   "description": "Interrupts masked, then 120 read pairs of 0x1373a0 and fuse 0x21204.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning",
+   "original_symbols": [],
+   "reads": {
+    "PCLOCK/PTRIM": 120,
+    "PFUSE": 120
+   },
+   "writes": {
+    "PMC": 5
+   },
+   "read_total": 240,
+   "write_total": 5,
+   "most_written": [
+    "000180x2",
+    "000160x2",
+    "000184x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   }
+  },
+  {
+   "id": 80,
+   "first_line": 169005,
+   "last_line": 169463,
+   "time_first": 217525.393839,
+   "time_last": 217526.599663,
+   "seconds": 1.205824,
+   "stage": "after StateLoad, still first open (_nv000790rm tail)",
+   "engine": "interrupt self-test, lock interrupt masking, SEC2 INIT message",
+   "description": "Software interrupt 0x1a0 = 1 raised and observed in 0x100, then the per-lock interrupt mask pairs that dominate the rest of the transcript (0x8f0a34/0x8f0a2c with 0x180/0x160/0x164), timer service, PRI error registers 0x12xx2c read and 0x12004c = 2, SEC2 message queue 0x87a30-0x87ac4 drained, first invalidates for page directory 0x7fdb950.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x1a0 writers _nv037520rm/_nv037765rm; public RmInitAdapter runs osVerifySystemEnvironment after RmInitNvDevice",
+   "original_symbols": [
+    "_nv037520rm",
+    "_nv053043rm"
+   ],
+   "reads": {
+    "PFB": 46,
+    "PLTCG": 38,
+    "PSEC": 35,
+    "USERD/PFIFO-CH": 23,
+    "PFLUSH": 18,
+    "PMC": 9,
+    "PTIMER": 5,
+    "PFIFO": 4,
+    "PTHERM": 1,
+    "PCOPY": 1
+   },
+   "writes": {
+    "PMC": 114,
+    "PFB": 69,
+    "USERD/PFIFO-CH": 60,
+    "PFLUSH": 18,
+    "PSEC": 10,
+    "PCFG": 3,
+    "PTIMER": 3,
+    "PFIFO": 1,
+    "PLTCG": 1
+   },
+   "read_total": 180,
+   "write_total": 279,
+   "most_written": [
+    "000180x46",
+    "000160x46",
+    "8f0a2cx36",
+    "8f0a34x23",
+    "100cb8x23",
+    "100cecx23",
+    "100cbcx23",
+    "070000x18"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gv100_stall.rs",
+     "gpu/gv100_nonstall.rs"
+    ],
+    "note": "PMC mask routes only",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 66,
+     "BAR2 W": 27642
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2aa000-0x2ab000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ab000-0x2ac000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ac000-0x2ad000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ad000-0x2ae000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ae000-0x2af000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2af000-0x2b0000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2af000-0x2af200",
+      "bytes": 512,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2b0000-0x2b0200",
+      "bytes": 512,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2b1f00-0x2b2000",
+      "bytes": 256,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2aec00-0x2af000",
+      "bytes": 1024,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2b2e00-0x2b2f00",
+      "bytes": 256,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 81,
+   "first_line": 169464,
+   "last_line": 177468,
+   "time_first": 217533.82823,
+   "time_last": 217534.08868,
+   "seconds": 0.26045,
+   "stage": "later RM API / channel work",
+   "engine": "Graphics golden context (first GR channel)",
+   "description": "After a 7.2 s gap with no BAR0 access: runlist 0 disabled and preempted, GR reset 0x404170, FECS/GPCCS 0x88c, FECS methods, then about 5,450 PGRAPH-block writes of context and bundle initialization, 0x404488/0x40448c bundle loads, FECS context save methods on instance 0x7fdb90000.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning; channel 2 is bound to the same instance right after",
+   "original_symbols": [],
+   "reads": {
+    "PGRAPH": 2338,
+    "FECS": 61,
+    "PFIFO": 43,
+    "USERD/PFIFO-CH": 15,
+    "PFB": 14,
+    "PFLUSH": 11,
+    "PMC": 11,
+    "GPCCS": 4
+   },
+   "writes": {
+    "PGRAPH": 5455,
+    "PFB": 21,
+    "PFLUSH": 11,
+    "FECS": 10,
+    "PFIFO": 9,
+    "GPCCS": 2
+   },
+   "read_total": 2497,
+   "write_total": 5508,
+   "most_written": [
+    "400200x2303",
+    "404488x1539",
+    "40448cx239",
+    "400204x222",
+    "070000x11",
+    "100cb8x7",
+    "100cecx7",
+    "100cbcx7"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gr_netlist.rs",
+     "gpu/gr_images.rs",
+     "gpu/fecs_mailbox.rs"
+    ],
+    "note": "netlist decode only",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 20096,
+     "BAR2 R": 40,
+     "BAR1 W": 1
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3b3000-0x3b4000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ae100-0x2aeb90",
+      "bytes": 2704,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ae100-0x2aeb90",
+      "bytes": 2704,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ae100-0x2aeb90",
+      "bytes": 2704,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x2ae100-0x2aeb90",
+      "bytes": 2704,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x3b3000-0x3b4000",
+      "bytes": 4096,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  },
+  {
+   "id": 82,
+   "first_line": 177469,
+   "last_line": 177779,
+   "time_first": 217534.088697,
+   "time_last": 217534.091397,
+   "seconds": 0.0027,
+   "stage": "later RM API / channel work",
+   "engine": "kernel CE channel 1 work",
+   "description": "Doorbell 0x810090 = 1 written 274 times with FECS status reads between; the full trace has 273 BAR1 writes in the same interval (USERD updates by inference).",
+   "confidence": "inferred_register_meaning",
+   "basis": "channel id from the doorbell value; purpose not established",
+   "original_symbols": [
+    "_nv040437rm"
+   ],
+   "reads": {
+    "FECS": 27,
+    "PMC": 2,
+    "PTIMER": 1,
+    "USERD/PFIFO-CH": 1
+   },
+   "writes": {
+    "USERD/PFIFO-CH": 274,
+    "FECS": 6
+   },
+   "read_total": 31,
+   "write_total": 280,
+   "most_written": [
+    "810090x274",
+    "409840x2",
+    "409500x2",
+    "409504x2"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "none",
+    "modules": [],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR1 W": 273,
+     "BAR2 W": 24,
+     "BAR2 R": 5
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 83,
+   "first_line": 177780,
+   "last_line": 177800,
+   "time_first": 217534.0914,
+   "time_last": 217534.116748,
+   "seconds": 0.025348,
+   "stage": "later RM API / channel work",
+   "engine": "GR channel 2 bind and first submissions",
+   "description": "FECS current context 0x409b00, channel 2 bound (0x800010 = 0x807fdb90, enable), invalidate, runlist 0 submitted with two entries (0x2270 = 0x7fdb50, 0x2274 = 2), doorbell 0x810090 = 2 twice.",
+   "confidence": "matched_pseudocode",
+   "basis": "0x800000+8*chid writers _nv027684rm/_nv027719rm, runlist _nv028203rm, doorbell _nv040437rm",
+   "original_symbols": [
+    "_nv027684rm",
+    "_nv028203rm",
+    "_nv040437rm"
+   ],
+   "reads": {
+    "USERD/PFIFO-CH": 5,
+    "FECS": 4,
+    "PFB": 2
+   },
+   "writes": {
+    "USERD/PFIFO-CH": 4,
+    "PFB": 3,
+    "PFIFO": 2,
+    "FECS": 1
+   },
+   "read_total": 11,
+   "write_total": 10,
+   "most_written": [
+    "810090x2",
+    "409b00x1",
+    "800010x1",
+    "800014x1",
+    "100cb8x1",
+    "100cecx1",
+    "100cbcx1",
+    "002270x1"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "fifo/context.rs",
+     "fifo.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {
+     "_nv028203rm": [
+      "fifo/context.rs"
+     ]
+    }
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 W": 10,
+     "BAR2 R": 4,
+     "BAR1 W": 2,
+     "BAR1 R": 1
+    },
+    "runs": []
+   }
+  },
+  {
+   "id": 84,
+   "first_line": 177801,
+   "last_line": 185956,
+   "time_first": 217534.121983,
+   "time_last": 217539.793981,
+   "seconds": 5.671998,
+   "stage": "later RM API / channel work",
+   "engine": "lock interrupt masking, timer and PMU service until the capture stopped",
+   "description": "No further engine programming: about 730 mask/unmask cycles (0x8f0a2c/0x8f0a34, 0x180/0x160/0x164), timer alarms, eight PMU exchanges, PCI 0x88704. Channel work in this period goes through BAR1 (USERD), which this transcript does not contain.",
+   "confidence": "inferred_register_meaning",
+   "basis": "register meaning",
+   "original_symbols": [],
+   "reads": {
+    "PCOPY": 278,
+    "PPMU": 149,
+    "USERD/PFIFO-CH": 129,
+    "PMC": 54,
+    "PTIMER": 42,
+    "PCLOCK/PTRIM": 41,
+    "PFUSE": 40,
+    "IOCTRL": 30,
+    "PCFG": 28,
+    "PNVENC": 12,
+    "PTHERM": 11,
+    "PTOP": 6,
+    "PLTCG": 2
+   },
+   "writes": {
+    "PMC": 4373,
+    "USERD/PFIFO-CH": 2917,
+    "PPMU": 23,
+    "PTIMER": 14,
+    "PCFG": 7
+   },
+   "read_total": 822,
+   "write_total": 7334,
+   "most_written": [
+    "8f0a2cx1818",
+    "000180x1818",
+    "000160x1818",
+    "8f0a34x1092",
+    "000164x737",
+    "009100x8",
+    "10a804x8",
+    "10a4ccx8"
+   ],
+   "lost_markers": [],
+   "rust": {
+    "status": "partial",
+    "modules": [
+     "gpu/gv100_stall.rs",
+     "gpu/pmu_queue.rs"
+    ],
+    "note": "",
+    "symbols_cited_in_core": {}
+   },
+   "other_bars": {
+    "counts": {
+     "BAR2 R": 28,
+     "BAR2 W": 81905
+    },
+    "runs": [
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     },
+     {
+      "bar": "BAR2",
+      "kind": "W",
+      "offsets": "0x45d30-0x49d20",
+      "bytes": 16368,
+      "access_width": 1,
+      "content": "zero"
+     }
+    ]
+   }
+  }
+ ],
+ "derived": {
+  "rom_bypass_writes_0xe208": {
+   "lines_37296_to_74924": 1010,
+   "whole_transcript": 1016
+  },
+  "i2c_bit_bang": [
+   {
+    "port": 0,
+    "register": "0xd014",
+    "writes": 32,
+    "reads": 22,
+    "seconds": 0.000416,
+    "clocked": "S000000100P"
+   },
+   {
+    "port": 1,
+    "register": "0xd034",
+    "writes": 2,
+    "reads": 596,
+    "seconds": 0.010016,
+    "clocked": ""
+   },
+   {
+    "port": 3,
+    "register": "0xd074",
+    "writes": 2,
+    "reads": 601,
+    "seconds": 0.010005,
+    "clocked": ""
+   },
+   {
+    "port": 4,
+    "register": "0xd094",
+    "writes": 2,
+    "reads": 602,
+    "seconds": 0.010014,
+    "clocked": ""
+   },
+   {
+    "port": 5,
+    "register": "0xd0b4",
+    "writes": 2,
+    "reads": 602,
+    "seconds": 0.010015,
+    "clocked": ""
+   },
+   {
+    "port": 6,
+    "register": "0xd0d4",
+    "writes": 2,
+    "reads": 601,
+    "seconds": 0.010005,
+    "clocked": ""
+   },
+   {
+    "port": 7,
+    "register": "0xd0f4",
+    "writes": 2,
+    "reads": 601,
+    "seconds": 0.010008,
+    "clocked": ""
+   },
+   {
+    "port": 8,
+    "register": "0xd114",
+    "writes": 2,
+    "reads": 602,
+    "seconds": 0.010008,
+    "clocked": ""
+   }
+  ],
+  "pramin_write_words": 63520,
+  "pramin_runs_of_16_words_or_more": [
+   {
+    "first_line": 74925,
+    "last_line": 91308,
+    "physical": "0x7fdf90000-0x7fdfa0000",
+    "words": 16384,
+    "content": "zero"
+   },
+   {
+    "first_line": 91317,
+    "last_line": 107700,
+    "physical": "0x7fdf80000-0x7fdf90000",
+    "words": 16384,
+    "content": "zero"
+   },
+   {
+    "first_line": 107732,
+    "last_line": 108755,
+    "physical": "0x7fffa2000-0x7fffa3000",
+    "words": 1024,
+    "content": "zero"
+   },
+   {
+    "first_line": 108766,
+    "last_line": 108829,
+    "physical": "0x7fffa5000-0x7fffa5100",
+    "words": 64,
+    "content": "0x0x48 0x7fffa602x1"
+   },
+   {
+    "first_line": 108830,
+    "last_line": 113896,
+    "physical": "0x7fffa6000-0x7fffaaf2c",
+    "words": 5067,
+    "content": "0x8x2534 0x0x2533"
+   },
+   {
+    "first_line": 113898,
+    "last_line": 113966,
+    "physical": "0x7fffaaf2c-0x7fffab040",
+    "words": 69,
+    "content": "0x0x35 0x8x34"
+   },
+   {
+    "first_line": 113967,
+    "last_line": 114751,
+    "physical": "0x7fffddb40-0x7fffde784",
+    "words": 785,
+    "content": "0x8x393 0x0x392"
+   },
+   {
+    "first_line": 114753,
+    "last_line": 114795,
+    "physical": "0x7fffde784-0x7fffde830",
+    "words": 43,
+    "content": "0x0x22 0x8x21"
+   },
+   {
+    "first_line": 114796,
+    "last_line": 138309,
+    "physical": "0x7fffdf520-0x7ffff6488",
+    "words": 23514,
+    "content": "0x8x11757 0x0x11757"
+   },
+   {
+    "first_line": 138320,
+    "last_line": 138489,
+    "physical": "0x7fffadd50-0x7fffadff8",
+    "words": 170,
+    "content": "0x0x85 0x7fffa201x1"
+   }
+  ],
+  "bar2_page_table_entries": {
+   "address_span": "0x7fffa6000-0x7ffff6488",
+   "entries_in_span": 41105,
+   "address_limit": "0xa090fff",
+   "pages_under_limit": 41105,
+   "recorded_words": 29478,
+   "words_missing_from_span": 52732,
+   "lost_events_inside": 52992
+  },
+  "falcon_loads": [
+   {
+    "falcon": "NVDEC",
+    "memory": "IMEM",
+    "first_line": 139309,
+    "last_line": 139372,
+    "bytes": 256,
+    "control": "0x1000000"
+   },
+   {
+    "falcon": "NVDEC",
+    "memory": "IMEM",
+    "first_line": 139375,
+    "last_line": 140218,
+    "bytes": 3328,
+    "control": "0x11000100"
+   },
+   {
+    "falcon": "NVDEC",
+    "memory": "DMEM",
+    "first_line": 140220,
+    "last_line": 140283,
+    "bytes": 256,
+    "control": "0x1000000"
+   },
+   {
+    "falcon": "SEC2",
+    "memory": "DMEM",
+    "first_line": 141160,
+    "last_line": 141180,
+    "bytes": 84,
+    "control": "0x1000000"
+   },
+   {
+    "falcon": "SEC2",
+    "memory": "IMEM",
+    "first_line": 141184,
+    "last_line": 141312,
+    "bytes": 512,
+    "control": "0x100fe00"
+   },
+   {
+    "falcon": "PMU",
+    "memory": "DMEM",
+    "first_line": 147435,
+    "last_line": 147446,
+    "bytes": 48,
+    "control": "0x100ffd0"
+   },
+   {
+    "falcon": "FBFLCN",
+    "memory": "DMEM",
+    "first_line": 147480,
+    "last_line": 147493,
+    "bytes": 56,
+    "control": "0x1000000"
+   },
+   {
+    "falcon": "SEC2",
+    "memory": "DMEM",
+    "first_line": 165053,
+    "last_line": 165073,
+    "bytes": 84,
+    "control": "0x1000000"
+   }
+  ],
+  "falcon_starts": [
+   {
+    "falcon": "NVDEC",
+    "line": 140286,
+    "register": "CPUCTL"
+   },
+   {
+    "falcon": "SEC2",
+    "line": 141316,
+    "register": "CPUCTL"
+   },
+   {
+    "falcon": "PMU",
+    "line": 147449,
+    "register": "CPUCTL"
+   },
+   {
+    "falcon": "PMU",
+    "line": 147451,
+    "register": "CPUCTL_ALIAS"
+   },
+   {
+    "falcon": "FBFLCN",
+    "line": 147569,
+    "register": "CPUCTL"
+   },
+   {
+    "falcon": "SEC2",
+    "line": 165076,
+    "register": "CPUCTL_ALIAS"
+   },
+   {
+    "falcon": "FECS",
+    "line": 166425,
+    "register": "CPUCTL_ALIAS"
+   },
+   {
+    "falcon": "GPCCS",
+    "line": 167025,
+    "register": "CPUCTL_ALIAS"
+   }
+  ],
+  "firmware_pack_comparison": {
+   "nvdec_imem_bytes": 3584,
+   "pack_has_record_of_that_size": true,
+   "sec2_boot_loader_imem_bytes": 512,
+   "pack_has_record_of_that_size_too": true,
+   "wpr_image_copies_through_bar2_bytes": [
+    230144,
+    17408,
+    34816,
+    288512,
+    204544
+   ],
+   "largest_pack_record_bytes": 288512,
+   "note": "The five BAR2 copies are far larger than any record of gv100.fw except the 126,472-byte netlist; they are assembled images (LS ucode with headers), and two of them exceed everything in the pack, so the PMU and SEC2 LS images are not explained by the pack records listed in reports/gv100-firmware-pack.json."
+  }
+ },
+ "lost_event_gaps": [
+  {
+   "lines": "3240-34810 (twelve markers)",
+   "effect": "inside the VBIOS read and the PMU poll; both are uniform streams, nothing structural is missing"
+  },
+  {
+   "lines": "47930",
+   "lost": 63020,
+   "effect": "0.4 s between the last InfoROM block and the CE PreInit writes. Content unknown: the rest of the InfoROM read and any PreInit work of the engines between OBJINFOROM and OBJCE in engine order."
+  },
+  {
+   "lines": "113897, 114752",
+   "lost": 52992,
+   "effect": "inside the page-table fill; 52,732 words are missing from the address span, 260 fewer than the events lost, so at most a few hundred other events are missing"
+  },
+  {
+   "lines": "138656, 138662",
+   "lost": 1065268,
+   "effect": "18.5 s of Init after BAR2 came up. The second marker (19,872) equals the bytes missing from the second 1 MiB BAR2 zero fill. If the first fill also started at 0x2000, the first marker exceeds its missing bytes by about 228,000 events, so register accesses of the engines initialised here (Graphics, LSFM, ACR, PMU among them) may be missing from the transcript."
+  }
+ ],
+ "surprises": [
+  "The 1,010 'I2C' writes are ROM serial-bypass toggles around InfoROM block reads. Real I2C is 46 writes of bit-banging in PGPIO: one one-byte probe on port 0 and seven ports that never see the bus idle.",
+  "Line 37521 (0x1100 = 8) is the PRI-fault probe _nv018588rm called through OBJFIFO+1a0 with register 0x2634.",
+  "The MC StateLoad sequence of gpu/mc_load.rs is at lines 139243-139246. Line 37377 is a same-value PMC_ENABLE rewrite of a different shape, repeated before each CE PreInit write.",
+  "A Falcon image is loaded and run on NVDEC during MemorySystem Load, before any ACR work.",
+  "FIFO is brought up twice: once inside the ACR bootstrap for a copy-engine channel that is kicked once and torn down, and again at its own Load position.",
+  "FECS and GPCCS are started in PostLoad after PMU command/reply pairs, not during Graphics Load.",
+  "The 4,545 PMC writes after the first SEC2 write are interrupt mask/unmask pairs around lock acquisition, not engine control.",
+  "After PPRIV 0x122454 returns 0x8f0a20 the driver uses 0x8f0a2x/0x8f0e2x for the fault interrupt and fault buffer registers.",
+  "BAR2 carries the heavy data: 2.9 million BAR1/BAR2 accesses in the full trace, including byte-wide zero fills that took 18 s under mmiotrace, and the five WPR image copies."
+ ],
+ "minimum_compute_path": {
+  "label": "Assessment, not evidence. It ranks segments by what the registers do; no reduced sequence has been run on hardware and dependencies inside the firmware are unknown.",
+  "plausibly_required": [
+   {
+    "what": "engine reset, bus and timer (37279-37295), MC Load (139243), OBJBUS Load (140573)",
+    "why": "PMC enables every engine used later; the PRI timeout value and timer are read by every wait loop",
+    "confidence": "high"
+   },
+   {
+    "what": "BAR2 instance block, page tables, bind and invalidate (107728-138514)",
+    "why": "every later structure (WPR image, instance blocks, runlists, context buffers) is written through BAR2; the PRAMIN volume is two 64 KiB buffer zero fills plus the sparse fill of 41,105 entries and would shrink with a smaller address limit",
+    "confidence": "high"
+   },
+   {
+    "what": "KernelGmmu fault buffer and interrupt enables (37591, 107705, 140553)",
+    "why": "needed for fault reporting rather than for a first channel; cheap",
+    "confidence": "medium"
+   },
+   {
+    "what": "WPR image build through BAR2, SEC2 reset and HS ACR launch (140591-147277)",
+    "why": "FECS and GPCCS only start from images the ACR has authenticated into WPR",
+    "confidence": "high"
+   },
+   {
+    "what": "CE utility channel inside the ACR bootstrap (140621-141022)",
+    "why": "the original used the copy engine for the WPR shadow copy; core wpr_shadow.rs implements the registry-selected CPU branch, which would avoid this early FIFO bring-up",
+    "confidence": "medium (the CPU branch has not been run on hardware)"
+   },
+   {
+    "what": "LS PMU start and at least the PMU exchanges that bootstrap FECS/GPCCS (147278, 166380)",
+    "why": "FECS and GPCCS were started right after PMU command/reply pairs, so the falcon bootstrap request goes through the PMU on this chip",
+    "confidence": "medium"
+   },
+   {
+    "what": "FIFO setup (140634 shape, repeated at 165084), runlist submit, channel table, doorbell",
+    "why": "channel scheduling",
+    "confidence": "high"
+   },
+   {
+    "what": "GR engine init (156714), FECS mailbox queries (166380), golden context (169464)",
+    "why": "a compute class needs a GR context; 5,095 PGRAPH writes are the golden context",
+    "confidence": "high"
+   },
+   {
+    "what": "BAR1 bind (165464)",
+    "why": "USERD is reached through BAR1",
+    "confidence": "high"
+   },
+   {
+    "what": "MemorySystem Init/Load FB programming (73826, 140309)",
+    "why": "rewrites of values the registers already hold, plus copies of the MMU debug buffer addresses into FBHUB and GR; the copies may matter, the rewrites probably not",
+    "confidence": "low"
+   }
+  ],
+  "plausibly_peripheral": [
+   {
+    "what": "InfoROM reads (37723, 48047, 73938, 138668)",
+    "why": "read-only inventory, ECC and retired-page data; skipping loses page retirement, not execution",
+    "confidence": "high"
+   },
+   {
+    "what": "GPIO, DPAUX, PMGR mutexes, bit-banged I2C (48033-73786)",
+    "why": "board peripherals; seven of eight I2C ports time out on this board",
+    "confidence": "high"
+   },
+   {
+    "what": "NVLINK (37376 reads, 140405, 167362)",
+    "why": "peer links between GPUs",
+    "confidence": "high"
+   },
+   {
+    "what": "NVDEC, NVENC, copy-engine engine loads (164713-164965, 167837)",
+    "why": "other engines; the copy engine matters only if the CE shadow route is kept",
+    "confidence": "medium"
+   },
+   {
+    "what": "NVDEC Falcon run in MemorySystem Load (139279)",
+    "why": "looks like a memory scrubber; a cold board may need it before WPR can be set up, so this one is uncertain",
+    "confidence": "low"
+   },
+   {
+    "what": "PCIe/AER/ASPM programming and config save (138825-139242)",
+    "why": "link policy",
+    "confidence": "high"
+   },
+   {
+    "what": "FB Falcon (147457), most PMU client traffic (147574, 158349), Therm reads",
+    "why": "memory training support, power, thermal and clock management; the GPU was already posted by the VBIOS",
+    "confidence": "medium"
+   },
+   {
+    "what": "clock-gating tables (37610, 140309, 156714 tail)",
+    "why": "power saving",
+    "confidence": "medium"
+   }
+  ]
+ },
+ "problems": []
+}

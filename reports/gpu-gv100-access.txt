@@ -1,0 +1,71 @@
+GV100 training access validator _nv031156
+========================================
+Original580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Six fresh REA original instruction Evidence records retained in gpu-gv100-access-rea/
+with actual IDs and exported bundle. No real GPU register access was performed.
+
+Selected HAL dependency
+-----------------------
+The original HAL binder _nv005978 reads GPU+0x80 arch index and GPU+0x88 RM index.
+Source-derived symbolic evaluation at GV1000x23 / corrected monolithic RM HALindex2 proves GPU+0x2c8
+selects _nv031157. That original function returns0. The evaluator and output are
+retained as tools/gpu_gv100_access_bindings_eval.c and
+reports/gpu-gv100-access-bindings.txt. This executes inferred pointer-selection
+arithmetic with symbolic address stubs, not original RM machine code.
+
+Exact validator implementation
+------------------------------
+New gpu::gv100::load::access::validate replaces the opaque validation backend hook
+with actual software-state decisions. The original checked argument is0 in the
+training wrapper, the optional output pointer is null, and the GV100 HAL hook
+returns0 without register access. The implementation returns executed statuses:
+* GPU+0x917, nonzero WORD at+0x918, or GPU+0x926: status0x10, before other checks.
+* Otherwise !GPU+0x915: status0x0f.
+* Otherwise (GPU dword+0x908 &0xffff00)==0: success.
+* Otherwise GPU dword+0x69e4==1: success.
+* Otherwise GPU+0x69e4==3 performs the original existing-PCI lookup; success
+  authorizes access. A false result falls through to subsequent predicates.
+* GPU+0x963, peer object GPU->+0x2430 byte+0x100, GPU+0x949, or GPU+0x90c
+  authorizes access. Without any authorizer, return0x11.
+The original second test of byte+0x918 is dead after the prior WORD+0x918==0 test.
+The reference object property is read from an explicitly provided trusted snapshot.
+Software validation does not replace PCI ownership, mapping or MMIO checks.
+
+OS PCI primitive, not an opaque validator
+-----------------------------------------
+Original _nv030949 decodes packed GPU+0xd70 into domain(high32), bus(bits15:8),
+slot(bits7:0), function0 and calls _nv049766. That function first attempts the
+existing GPU cache for function0, otherwise os_pci_init_handle; a nonnull handle
+is true. LoadIo now requires pci_function_present(PciAddress)->Result<bool,NvStatus>
+for this precise existing-device query. It has no default and must inspect the
+supplied address. No arbitrary software-status return hook remains.
+Unavailable backend support is an outer error and stops; it is not false or
+an executed optional NOT_SUPPORTED. The call occurs before later authorizers,
+even if one of those would permit access, preserving original operation order.
+
+Bounded original state decoding
+-------------------------------
+AccessInputs::decode_original_layout decodes the exact original GPU offsets,
+including the full little-endian word at0x918 and dword at0x69e4. It preserves
+all relevant bytes of the packed PCI address. If original pointer slot0x2430
+is nonzero, a peer snapshot covering offset0x100 is required; no snapshot is
+silently invented. Raw pointers are inspected for nullness, never dereferenced.
+Short/unknown input fails with INVALID_ARGUMENT. There is no all-false Default.
+The caller still needs actual initialized software-state producers; this cannot
+be inferred solely from a PCI device ID. This is the selected GV100 path only.
+
+Validation and limits
+---------------------
+43 GPU tests passed, including three new tests covering every authorizer,
+lost/disabled status precedence, high byte of the lost-state word, required OS
+lookup order, unavailable OS service, unknown peer rejection, bounded reads,
+and exact packed-address decoding. Strict workspace Clippy passed after the concurrent generated MMU-vector lint
+was resolved.
+Six complex BIF child variants, configured timer service and this conditional
+OS PCI primitive remain required for full integration. GPU boot, recovery,
+CUDA and hardware-matrix parity have not been proven on hardware.
+
+HAL selection correction: prior RM HALindex0 evaluator labels were wrong.
+PF monolithic runtime3 maps to index2 in the ORIGINAL constructor. See
+gpu-gv100-hal-audit.txt; base passes are not complete physical GPU phases.

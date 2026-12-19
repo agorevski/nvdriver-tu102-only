@@ -1,0 +1,32 @@
+[
+  {
+    "name": "_nv059933rm",
+    "address": "ram:0x063cce80",
+    "evidence_id": "ev_bad8da27c28763edc462ce0ec7a3be6f0e48825b7d5b997c810b8c1b44ea3e74",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059933rm.rea.json"
+  },
+  {
+    "name": "_nv000306rm",
+    "address": "ram:0x063c90f0",
+    "evidence_id": "ev_87c3be0ece4d4c669e981add152ae4e0d2cddcaa59a956dc3c29558dec1d28e3",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv000306rm.rea.json"
+  },
+  {
+    "name": "_nv049576rm",
+    "address": "ram:0x06ed1d10",
+    "evidence_id": "ev_cfedf68add5548f183a73e7df4d33cc0c701ef4b7ba517cba02d0627d7a08276",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv049576rm.rea.json"
+  },
+  {
+    "name": "_nv059509rm",
+    "address": "ram:0x067547a0",
+    "evidence_id": "ev_6b9a201b35f5869f5d1b354888a38dbd36657054b69be331713b651c18ddf1ef",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059509rm.rea.json"
+  },
+  {
+    "name": "_nv059505rm",
+    "address": "ram:0x06754960",
+    "evidence_id": "ev_53cfcc0bd26f86ca6492de20d9451753c0050c7c736fb2478c860c749383cf81",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059505rm.rea.json"
+  }
+]

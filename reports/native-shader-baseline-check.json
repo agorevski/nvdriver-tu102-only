@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "baseline_cubin_sha256": "2da2fe78337788e5c8103837255d3dd79fe248ae26a3d4f51b5f3e6e05ccb7ac",
+  "code_sha256": "9e6e520eb021378e8cba3b99bcce763dc8a1bd72e36668c1391e940f39e3c71d",
+  "code_bytes": 256,
+  "constant0_bytes": 368,
+  "registers": 8,
+  "scope": "Exact shader bytes from recorded original-driver execution. No replacement QMD, firmware, initialization or physical GPU execution is established by this check."
+}

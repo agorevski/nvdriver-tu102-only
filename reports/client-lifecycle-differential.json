@@ -1,0 +1,57 @@
+{
+  "scope": "Bounded software client lifecycle differential against original580.178.04 and loadedRustcontrolmodule. Handle values/pointers differ and are not compared as constants. Does not establishGPUorallRMparity.",
+  "passed": true,
+  "comparisons": [
+    {
+      "case": "create_root_output_parameter",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "free_unknown_object",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "same_file_unknown_control",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "other_file_same_process_unknown_control",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "same_file_root_class_query",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "other_file_root_class_query",
+      "original_status": 35,
+      "rust_status": 35,
+      "matched": true
+    },
+    {
+      "case": "free_root_unused_parent",
+      "original_status": 0,
+      "rust_status": 0,
+      "matched": true
+    },
+    {
+      "case": "double_free_root",
+      "original_status": 51,
+      "rust_status": 51,
+      "matched": true
+    }
+  ],
+  "original_cleanup": [],
+  "rust_cleanup": [],
+  "rust_module_unloaded": true
+}

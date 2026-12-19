@@ -1,0 +1,11 @@
+Diff in /home/geodd/nvidia-driver-rs/src/nvidia/src/lib.rs:3:
+ 
+ pub mod channels;
+ pub mod compute;
+-pub mod fifo;
+ pub mod controls;
+ pub mod events;
++pub mod fifo;
+ pub mod hardware;
+ pub mod memory;
+ pub mod resources;

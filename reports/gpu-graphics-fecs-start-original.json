@@ -1,0 +1,34 @@
+{
+ "original": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+ "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "entry": "_nv033633rm(gpu, graphics); _nv033671rm(gpu, graphics, flags); _nv033668rm(gpu, graphics, 0); _nv033666rm(gpu, graphics)",
+ "row_format": {
+  "S": "label | GPU bytes 90e 4de2 4de4 e00 52fc 92d | GPU+1e18 | Graphics bytes 15b1 15b2 15b3 15c0 160c 45f4 159e | GRinfo words 0 4 c 14 18 1c 20 28 2c 40 154 530 550 | Graphics+c78 | GPU+420 of 14 17 1c 1e 25 2f | KernelFifo+170 | status of Graphics+10e0 | Lpwr present, control +e0, +1820, Lpwr+27c | status | GRinfo+154.. (ten sizes) | GRinfo c 14 18 1c 20 28 afterwards | GRinfo+4f0, FECS+1f8, KernelGraphics+1a9 | events",
+  "U": "case | flags | FECS+1f8 | GRinfo+154 | status | both afterwards | events",
+  "P": "pre: flags, status, GRinfo+12c..+150 before and after, events; post: Graphics+15ab, PMC enable word, status, OBJMC slots +150/+158/+190, events",
+  "K": "KernelFifo+44d | +3c0 before | argument | result | +3c0 after | Graphics+15ce | events",
+  "C": "GRinfo words | GPU+420 constants | KernelFifo+170 | Graphics+15c0 | Graphics slot bodies | other slot bodies | the Lpwr control object's dwords +e0, +1820..+182c and Lpwr bytes +27c, +248"
+ },
+ "events": "r/w register access; start = Graphics+10e0; ts:interval:flags = _nv059509rm; tc:line:status = _nv059505rm; y = yield; wt = _nv033180rm; rep:kind:tag = _nv027616rm; dump = Graphics+530; A:line, S:status:line = the assertion and status reports; pg*: Lpwr control functions",
+ "cases": 243,
+ "cases_by_kind": {
+  "C": 1,
+  "K": 25,
+  "S": 164,
+  "P": 5,
+  "U": 48
+ },
+ "oracle": "target/gpu-stage/original-graphics-fecs-start.txt",
+ "oracle_sha256": "8c32c5dd6ca0bc55544ab44e1452a4a78a358b3e6fc341df3513477c902ac734",
+ "transcript_lines": [
+  [
+   166380,
+   166381
+  ],
+  [
+   167029,
+   167097
+  ]
+ ],
+ "scope": "Original instructions in emulator memory. No hardware executed."
+}

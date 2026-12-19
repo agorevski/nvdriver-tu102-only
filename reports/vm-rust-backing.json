@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "guest_cases": 4,
+  "Rust_backing_checks_each": 20,
+  "outer_adapter_checks_each": 64,
+  "modes": [
+    "MSI/direct",
+    "INTx/direct",
+    "MSI/IOMMU",
+    "INTx/IOMMU"
+  ],
+  "largest_fixed_function_stack_bound": 776,
+  "actual_Linux_DMA_API_executed": true,
+  "OS_DMA_calls_mocked": false,
+  "hardware": "QEMU EDU emulated PCI device1234:11e8; no NVIDIA hardware bound",
+  "NVIDIA_GPU_execution_validated": false,
+  "GMMU_root_activated": false,
+  "required_flags_record": "reports/vm-rust-object-validation.json",
+  "sources": {
+    "tests/vm/rust_backing.rs": "fd6570af564f637e62025bf1b8f14c3ebc4ea73bd164d17e162f3a9f0cde9c04",
+    "tests/vm/edu_adapter_test.c": "a10bb4be232c0860590767b3bb8008e663960400d5f3388c4f607f847086e4cc",
+    "tools/vm/build_guest_test.sh": "df97e86c673443c277302f20d8772a24573815e89a366dcecbbc7928fe280576",
+    "tools/vm/run_guest.py": "8cdf58298c5103b47922e16c1ac4a4d5a8bf8b6c9d9faaa53faf1f9584b87da4",
+    "tools/vm/verify_rust_guest.py": "6ae5392cbd7fc88d0b4491a9557d421326fafc6dacc13c1410af842aee236fce",
+    "src/nvidia/kernel/dma.rs": "e5db0a067b629a9bf73e74b8dc67520dc574c41a8816da443c0c5dc035adcb71",
+    "src/nvidia/kernel/page_tables.rs": "44a3729355404dd6b74760bc6fc5fd37b39276c790df5ad226a9636ff23be1a2",
+    "src/nvidia/src/dma.rs": "8243c8db7df8fb1427c2f234b932a78ee6cd0a8744527f76eff101deb1ca7499",
+    "src/nvidia/src/mmu/table_store.rs": "ed59ae2c8aa41c02671c2b7fa27810a2aba52536b80d8bec0e215db3abbebb96"
+  },
+  "reports": {
+    "reports/vm-adapter-validation.json": "4b4976e1a759b529345e31febfc07c82236b9b58f5f46b4da67bceda73b51296",
+    "reports/vm-adapter-iommu-validation.json": "f4487cddde9c07ae4f2bc27e58388e03ea39bbe53a8c2fa51364e8e61cf9afe8",
+    "reports/vm-rust-object-validation.json": "cab68da1f09e2fdc7efd69828e4348488dae073b04a3365738f71891ead1a4f3",
+    "reports/vm-adapter-serial.log": "222759430243f75439a79d464237d7f71c167483605e11925923270d782ec371",
+    "reports/vm-adapter-iommu-serial.log": "432947ed479275252e3c25c19bc500b51377495c6aa66e7774e55b49e3d67efd"
+  }
+}

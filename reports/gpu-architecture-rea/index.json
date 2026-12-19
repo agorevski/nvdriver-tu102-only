@@ -1,0 +1,56 @@
+[
+  {
+    "name": "_nv031399rm",
+    "address": "ram:0x061a8460",
+    "evidence_id": "ev_b9235e185b11a7b3acca56bdd23536bd16fbe8355db4d4ed789ce67bbf4836df",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031399rm.rea.json"
+  },
+  {
+    "name": "_nv006506rm",
+    "address": "ram:0x06d6df40",
+    "evidence_id": "ev_57d1ee2666ad17174ab882cd18e7bef988ce1ee3282e47c9a21612e150f97ead",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv006506rm.rea.json"
+  },
+  {
+    "name": "_nv003322rm",
+    "address": "ram:0x06d6dea0",
+    "evidence_id": "ev_b121bdd1bf40d0fb474dd7db5f5ac63f6c7842388819e2f0b26db84baa20bc25",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv003322rm.rea.json"
+  },
+  {
+    "name": "_nv031300rm",
+    "address": "ram:0x0674ee30",
+    "evidence_id": "ev_6623028b1168f68b0d1346d2515a7ccba1b97d62ee17a6979f3b305999ca4246",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031300rm.rea.json"
+  },
+  {
+    "name": "_nv005882rm",
+    "address": "ram:0x06d6dcc0",
+    "evidence_id": "ev_d6c32a09bc9e6fc203481ec51b0f2a15da4d261e0ef3cafa9bb6be15804c6d9b",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv005882rm.rea.json"
+  },
+  {
+    "name": "_nv031306rm",
+    "address": "ram:0x06764ae0",
+    "evidence_id": "ev_9c3d8e38f3176fa9ae78e00823b2113da12ee937721db3729dcf0479d0ad7c92",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031306rm.rea.json"
+  },
+  {
+    "name": "_nv031301rm",
+    "address": "ram:0x06d6dc80",
+    "evidence_id": "ev_7443a7446efa70b5bacc2ac7451193b7e7ccc0feb536cec8dc063184ecd8f798",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031301rm.rea.json"
+  },
+  {
+    "name": "_nv031308rm",
+    "address": "ram:0x06d6dca0",
+    "evidence_id": "ev_4e8fac6cd4dfbe4f27b70ff8a55346ac16d70d7651e6dda9392740bfe83d084c",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031308rm.rea.json"
+  },
+  {
+    "name": "_nv031310rm",
+    "address": "ram:0x06d6de80",
+    "evidence_id": "ev_263bab8b144e2d731f4f807e39d431750bc57858a5c2a39013c1cd929a7b5213",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-architecture-rea/_nv031310rm.rea.json"
+  }
+]

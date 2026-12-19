@@ -1,0 +1,132 @@
+Corrected original runtime/HAL selection audit
+==============================================
+Target580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+No GPU hardware access was ever executed. Earlier tests validate fixture
+algorithms, not runtime-mode selection on hardware. This audit explicitly
+supersedes earlier RMindex0-as-monolithic labels and incomplete phase claims.
+
+Original construction assignment, not public-enum inference
+-----------------------------------------------------------
+Fresh original _nv031364 selects runtime value from attachment flags, hardware
+BOOT4 virtualization fields and firmware policy. On its non-VF legacy physical
+branch it stores3. Its firmware-request branch compares chip architecture from
+BOOT42 with0x16; legacy GV1000x14 follows the legacy3/virtual1 selection rather
+than forcing firmware/kernel-only2. The physical predicate must still actually
+hold; no host BOOT4 observation was made in this work. For modern supported
+firmware/client modes, runtime2 remains a distinct valid path, not monolithic.
+
+Original _nv031364 passes that stored runtime as argument8 to _nv006647.
+_nv006647 passes it into _nv005722. _nv005722 stores GPU+0x80 -> embedded
+GpuHalspecOwner at+0x38, GPU+0x88 -> embedded RmHalspecOwner at+0x50, and calls
+_nv005758 for the latter. _nv005758 forwards the runtime to _nv006055 at its
++0x10 field. ORIGINAL _nv006055 explicitly stores:
+ runtime1 -> RM HALindex0; runtime2 -> index1; runtime3 -> index2.
+Unknown values leave original storage unchanged; Rust's new explicit
+RuntimeVariant decoder rejects unknown values rather than treating zero as VF.
+The exact580 public names VF/PF_KERNEL_ONLY/PF_MONOLITHIC corroborate these
+original numeric branches but were not used as the sole mapping evidence.
+
+RuntimeVariant::{Vf,PfKernelOnly,PfMonolithic} preserves all three explicit
+routes in the API. PF monolithic runtime3/HAL2 constants in gv100.rs are scoped
+to that mode; they do not force RM2 for GSP or other hardware architectures.
+
+Immutable full GPU comparison
+-----------------------------
+The evaluator now executes all FOUR original pointer setters _nv005978,
+_nv005980,_nv005982,_nv005984, with symbolic callee stubs and preserved inferred
+selector arithmetic. It retains268 assigned method slots for EACH RM HAL
+index0/1/2, with chip HAL0x23 fixed. Full output and84 VF-to-PF changed slots are
+in gpu-gv100-hal-audit-bindings.txt and -diff.json; their hashes are in validation.
+This is source-derived binding evaluation, not original machine-code execution.
+Four fresh setter records and original _nv005825 field-init evidence support
+the comparison; field init does not replace the audited method slots.
+
+Invalid earlier selected-PF claims
+---------------------------------
+* RM HALindex0 was VF, not monolithic. Corrected old GPU/BIF evaluators now use2,
+  and their prior RM0 outputs are retained separately with prior-rm0 suffix.
+* GPU+0xa0 is _nv030235 for PF monolithic, not VF _nv030234. The PF callback
+  allocates/initializes additional software state; generic construction has no
+  concrete physical implementation yet.
+* GPU+0xb0 is _nv031221, not base _nv031220.
+* GPU+0xb8 is _nv031218, not base _nv031217.
+* GPU+0x200 is _nv030428(return3), not VF _nv030427(return1). The L1SS upstream
+  PCIe predicate must use3 for this corrected PF selection.
+* Other84 changed GPU slots, including physical destroy/unload/policy hooks,
+  remain explicitly listed. They cannot be borrowed from the VF evaluation.
+
+Reaffirmed earlier implementations and binding-specific limits
+-------------------------------------------------------------
+GPU+0x2c8 remains _nv031157(return0) in all three compared modes. The complete
+software access-validator algorithm therefore remains applicable with actual
+mode-appropriate state. GPU configuration208/210/218/220/228/230/238/240/248/
+250/258/260 assignments remain identical, as do order/presence getters2d8/2e0
+(_nv030434/_nv030452:100 order records/75 presence classes). Physical configuration
+window mappings were recovered from the selected underlying callbacks, not
+from the changed bus-type constant. Register routing/ownership remains required.
+
+All236 BIF object callback fields were re-evaluated at RMindex2. Only object
+field+0x1a0 changes (_nv017071 -> _nv017070). It is NOT the primary class vtable
+StateInit slot+0x1a0, and it is not called by the implemented BIF core operations.
+Its nontrivial physical implementation remains required wherever future work
+uses it. All implemented BIF power, link, Load-core, and selected +0x808
+operations retain their previously recovered callees under corrected PF mode.
+
+VBIOS _nv006018 and FUSE _nv005974 function-table setters take chip HAL only;
+there is no RM selector argument in their pointer-selection logic. Their exact
+chip0x23 method bindings are unchanged: VBIOS first base-engine PreInit predicate
+_nv059948 returnsfalse; FUSE118/130 select _nv029006/_nv029061. Actual initialized
+provider state and route selection still require their constructors.
+ClockManager _nv005865/866/867 also select by chipHAL only; original field init
+_nv005774 does not override callback1e8, so its _nv021132 return-only selection
+is unchanged. These facts do not validate provider construction or whole GPU boot.
+
+Critical full monolithic wrapper audit (control flow translated; children required)
+------------------------------------------------------------------------
+Original _nv031221 StatePreInit has this order:
+  GPU+0x688 callback;
+  optional _nv030826 when GPU+0x6d2a;
+  _nv031055, whose nonzero status is fatal before the base pass;
+  VBIOS+0x58c / global CPU-signature policy, conditionally setting GPU+0x984/985;
+  base _nv031220 engine PreInit pass.
+Thus the first-engine VBIOS no-op claim concerns only the BASE pass; important
+full-PF work occurs before it. No wrapper may be replaced by that no-op.
+
+Original _nv031218 StateLoad has additional ordered work:
+  GPU+0x6a8 admission query; NOT_SUPPORTED is allowed, blocked flag returns0xb;
+  require GPU+0x915 and !GPU+0x918, otherwise0xf;
+  _nv054331 / GPU+0x914 and VBIOS2cf/2d0/2d2 policy select required engine
+  GPU->1ec0 callback+c68, plus VBIOS1a0/248/250 operations and GPU+0x8b8;
+  if GPU+0x6df0==0 clear GPU+0x6e00/+0x6e10;
+  base _nv031217 engine Load pass, whose failure is fatal;
+  _nv030828; GPU+0x140 (PF selected _nv030846); _nv030852;
+  update GPU+0x9ad from original board-ID table;
+  optional _nv050291/_nv050526 for GPU2068 subsidiary state;
+  _nv000080 board operation; GPU+0x5e8 callback;
+  preserve original first-error diagnostics at GPU+0x6990/+0x6994.
+Executed optional statuses and fatal/diagnostic statuses differ in this wrapper;
+unknown operations must remain mandatory backend failures, never completed stubs.
+
+These wrappers and their real prerequisites are NOT implemented as complete
+hardware operations. Existing Rust constructor/readiness boundaries remain
+false for real hardware; no base-pass result can establish physical Ready.
+This audit establishes conditional selector provenance and the missing wrapper
+requirements, not full parity or observed hardware runtime selection.
+
+Evidence status
+---------------
+15 fresh focused records cover original runtime construction, all four GPU
+setters, full wrapper bodies, changed bus-type and BIF callback bodies. Prior
+fresh class binder records and raw class metadata support unchanged FUSE/VBIOS/
+ClockManager comparisons. Central full hardware verification must remain false.
+HAL selector mapping/conditional PF binding comparison is reconciled; full
+monolithic wrappers, transitive operations and hardware execution remain gaps.
+
+PF control-flow implementation follow-up
+---------------------------------------
+The corrected _nv031221/_nv031218 control flow is now translated in gpu/pf.rs,
+with required typed children and explicit availability failures. See
+gpu-pf-wrappers.txt and gpu-pf-wrappers-validation.json. Full transitive physical
+implementation and hardware execution are still incomplete; the central full
+hardware/HAL-runtime verification gate remains false.

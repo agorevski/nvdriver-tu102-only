@@ -1,0 +1,31 @@
+Thread deadline policy and Linux current context
+
+Implemented _nv016370 initialization, _nv016369 node checks, _nv059470
+current-node checking, _nv059492 reset and _nv059494 yield policy. Current-node
+lookup is required as an executed Lookup result and never fabricated. Missing
+service errors remain outer errors; actual lookup NV failures remain statuses.
+
+Initialization preserves first entry time across resets, applies the exact
+500ms interrupt/DPC policy, explicit overrides and >=60000ms device-init floor,
+sets the next CPU yield two seconds after a second clock sample, and selects
+elapsed deadlines versus remaining delay counts. Arithmetic wraps like the
+original instructions. Invalid clock mode retains earlier field updates without
+publishing the timeout-initialized bit. Compute GPU mask selects the matching
+deadline. GPU attachment/reset checks precede clock/elapsed updates. Expiry
+retains TIMEOUT even after a successful reset; assertions and logging require
+real services. Yield ignores actual lookup errors, but never service absence.
+
+Six focused tests and 512 unchanged matching-public-C vectors pass. They cover
+initialization and reset state, deadline selection, mode/status precedence,
+unavailable lookup/scheduling, first-entry preservation and partial init.
+Original code was not executed on physical hardware.
+
+The Linux context adapter reproduces installer os_get_current_thread: PID in
+process context, zero in interrupt context. It captures CPU under preemption
+disabling, without acquiring a task reference. MSI/INTx and direct/IOMMU guest
+tests exercised the Rust process path and the C hardirq path, with clean unload.
+The matching-public and original-installer function bodies compare identically.
+
+RM node registry/cache ownership and entry/exit lifetime remain unimplemented.
+A copied PID is not a substitute for that lifetime. GPU runtime binding and
+physical GPU readiness remain unavailable. See gpu-thread-timeout-validation.json.

@@ -1,0 +1,31 @@
+{
+  "reviewer": "/root/mmu_integration",
+  "scope": "Read-only ownership/concurrency review of admitted ordinary task owner, not complete driver audit",
+  "findings": [
+    {
+      "bug": "current lookup called a sleepability-checking task comparator under IRQ-saving spinlock, rejecting every lookup",
+      "fix": "Separate pre-lock process-context validation from identity-only task comparison under lock",
+      "verification": "Host fixture simulates held-lock atomicity; actual Linux guest snapshot/timeout/callback methods pass using real spinlocks."
+    },
+    {
+      "finding": "Immutable header and separate UnsafeCell link/payload access avoid whole-node mutable aliases after publication",
+      "status": "No further concrete lifetime/UAF defect found in admitted scope by reviewer."
+    },
+    {
+      "finding": "Snapshot flags should be documented as entry-time state",
+      "status": "Documented on Snapshot.flags."
+    }
+  ],
+  "recommended_checks_completed": [
+    "Multi-task concurrent lookup/timeout and unlink",
+    "Task/module/storage pin balance on failure and successful close",
+    "Head/middle/tail callback cancellation and stale-capability rejection",
+    "FIFO callback current lookup before unlink",
+    "Wrong current-task/context rejection",
+    "Real Linux IRQ-saving lock current/Entry methods"
+  ],
+  "limits": [
+    "Ordinary sleepable process-context owner only. ISR/per-CPU/per-GPU routing, deferred GPU work016371, runtime global overrides and original callback ABI are not implemented by this owner.",
+    "Original PRINT_INFO/CHECK_TIMEOUT_AT_FREE/ASSERT_ON_FAILED_LOOKUP setup modes return NOT_SUPPORTED at owner construction until actual diagnostic/assertion services exist. Timeout-operation diagnostics remain mandatory in supplied Services."
+  ]
+}

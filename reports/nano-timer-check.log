@@ -1,0 +1,143 @@
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo fmt --all -- --check
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo clippy --workspace --all-targets -- -D warnings
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.52s
+cd /home/geodd/nvidia-driver-rs && python3 tools/generate_hardware.py --check
+hardware tables verified:1128products,449IDs,1388blacklist records,113chip tuples
+cd /home/geodd/nvidia-driver-rs && python3 tools/generate_gpfifo_oracle.py --check
+120 GPFIFO C-oracle cases verified
+cd /home/geodd/nvidia-driver-rs && python3 tools/generate_timeout_oracle.py --check
+{
+  "cases": 2304,
+  "original_source": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/gpu_timeout.c",
+  "source_sha256": "4f70b20095f7a8bffc8b94693fe009860d8ed2e0ef931e1c5129bd644a07213e",
+  "header_sha256": "28c6392cb62b7487d6019dec3091b748ba6c9a6f3981bd33b559bf4352eeccd6",
+  "functions_sha256": "d80c8926317785a40ac0630ddb5f8e6e77ff36434e35e586034f2c7594592d5b",
+  "vectors_sha256": "21a69d741990eb4fdffc9563578163ac90bbaa8ccea75b3f6fd4bdd2b69c47c1",
+  "test_service_sha256": "90b049de9881d6c91d08e8ff4ea6a2cf30763fc1363fd79aab57e864b8afc687",
+  "compiler_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_flags": [
+    "-std=c11",
+    "-Werror",
+    "-Wno-error=cpp"
+  ],
+  "limitations": [
+    "Clock/thread services are test inputs, not original RM execution.",
+    "Applicable original binary paths were independently inspected through REA.",
+    "This oracle compares status/state, not logging or physical GPU timing."
+  ]
+}
+cd /home/geodd/nvidia-driver-rs && python3 tools/generate_thread_timeout_oracle.py --check
+{
+  "cases": 512,
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/core/thread_state.c",
+  "source_sha256": "acd6592fc7219db8a92c88797ccbd74d50af2352f81c55f766a321dafce6e909",
+  "extracted_functions_sha256": "d12f12ce7f5d76871a00e859d2a20b84f73095c6f8eea3e8144f3432ff0bf8f0",
+  "vectors_sha256": "648431d42547554730e143242ad368cd9f7a3063443649f8b02a6042559faca1",
+  "test_service_sha256": {
+    "tests/oracles/thread-timeout-shim.h": "db3cb2ea60acf97c156f122e57d14b2d085d3484d32a9250d47e7c0ed843ddea",
+    "tests/oracles/timeout-shim.h": "90b049de9881d6c91d08e8ff4ea6a2cf30763fc1363fd79aab57e864b8afc687"
+  },
+  "compiler_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_flags": [
+    "-std=c11",
+    "-Werror"
+  ],
+  "limitations": [
+    "Unchanged matching public policy functions with mocked clock/current-node/logging services.",
+    "No original RM code or physical GPU is executed.",
+    "Independent REA checks corroborate the proprietary node policy."
+  ]
+}
+cd /home/geodd/nvidia-driver-rs && tools/generate_pf_board_ids.py --check
+Original PF board policy verified: 314 entries
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_binary.py --check
+148 original instruction-emulated timer vectors
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_low_binary.py --check
+24 original low timer vectors
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_delay_binary.py --check
+44 original timer delay vectors
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_bindings_binary.py
+0x180 _nv059553rm
+0x188 _nv059623rm
+0x190 _nv059661rm
+0x198 _nv059631rm
+0x1a0 _nv059635rm
+0x1a8 _nv059639rm
+0x1b0 _nv059586rm
+0x1b8 _nv059597rm
+0x1c0 _nv059609rm
+0x1c8 _nv059606rm
+0x1d0 _nv059583rm
+0x1d8 _nv059593rm
+0x1e0 _nv059642rm
+0x1e8 _nv059571rm
+0x1f0 _nv059646rm
+0x1f8 _nv059648rm
+0x200 _nv059651rm
+0x208 _nv059576rm
+0x210 _nv059655rm
+0x218 _nv059604rm
+0x220 _nv059602rm
+0x228 _nv059615rm
+0x230 _nv059591rm
+0x238 _nv059589rm
+0x240 _nv059573rm
+25 original instruction-emulated GV100 bindings verified
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_aspm_oracle.py --check
+Original C policy oracle: 8192 vectors verified
+Original C alarm oracle: 1152 vectors verified
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_register_policy_oracle.py --check
+Original register-policy oracle: 3072 cases; hash c297735531cc554d
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_check_lpwr108.py --check
+Original GV100 Lpwr child+108:3 RM bindings+9 other-chip counterexamples; exact ENDBR64/RET bytes verified
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_clock_pool_oracle.py --check
+Original clock-pool reset oracle:576 cases;ae6450fcc77bbf18
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_clock_objects_oracle.py --check
+Original clock-object deactivation oracle:8704 cases;aa66a37085a99fd6
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_clock_object_metadata.py --check
+Original clock-object metadata:18deactivation+3header identities,35self-linked templates
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_owned_clock_templates.py --check
+Original owned clock templates:35headers,020711/020712bindings
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_clock_factory_binary.py --check
+256 original fullfactory instructions executed; actual48helper graph placements verified
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/gpu_generate_clock_level_program.py --check
+26 variables 7971 exprs 4755 ops calls {'_nv020158rm': 0, '_memory_engine_query': 1, '_nv044886rm': 2, '_nv047869rm': 3, '_nv046745rm': 4, '_nv045098rm': 5, '_nv020418rm': 6, '_nv020712rm': 7, '_nv020711rm': 8}
+cd /home/geodd/nvidia-driver-rs && python3 tools/gpu_generate_clock_owned_oracle.py --check
+Original clock-native constructor helpers oracle:512 cases;90ae69f847f0f925
+cd /home/geodd/nvidia-driver-rs && python3 tools/gpu_generate_clock_factory_oracle.py --check
+Original clock-020155 lifecycle oracle:1536 cases;9d51dc4bb69132e1
+cd /home/geodd/nvidia-driver-rs && python3 tools/gpu_generate_clock_cache_data.py --check
+Original020153cache:74address stores,66byteD clears; record66 address untouched
+cd /home/geodd/nvidia-driver-rs && python3 tools/gpu_generate_clock_cache_oracle.py --check
+Original clock-base cache prefix oracle:4488 cases;81d1e216243226cd
+cd /home/geodd/nvidia-driver-rs && python3 tools/gpu_generate_clock_inputs_oracle.py --check
+Original clock-factory dependency oracle:53616 cases;42bd03e2129303e2
+cd /home/geodd/nvidia-driver-rs && python3 tools/generate_host_time_oracle.py --check
+400 original Linux OS delay/schedule vectors
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_host_time_bindings.py
+13 original RM/OS thunk cases
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_thread_registration_binary.py --check
+288 original ordinary-thread registration scenarios
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_init_binary.py --check
+2175 original timer init cases; static init/load bindings verified
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_gpu_timer_interrupt_binary.py --check
+84 original timer interrupt cases
+cd /home/geodd/nvidia-driver-rs && python3 tools/check_system_time_source.py
+35 original/adapter system-time conversion cases
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/generate_pf_rom_fwcopy_oracle.py --check
+116 original FWsecurity copy cases
+Rust vectors match: src/nvidia/src/gpu/rom_fw_vectors.rs
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/generate_pf_rom_tail_oracle.py --check
+29 whole selected-candidate tail cases
+Rust vectors match: src/nvidia/src/gpu/rom_tail_vectors.rs
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/generate_pf_rom_source_oracle.py --check
+226 original source-policy cases
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/generate_pf_rom_supplied_oracle.py --check
+80 original supplied-image prefix cases
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_fault_backing_binary.py --check
+20 original fault backing cases passed (empty acknowledgement,15 GET,4 whole-packet clears)
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_fault_default_size_binary.py --check
+160 original default-size cases passed
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.local/opt/rea-python/bin/python tools/check_channel_bindings_binary.py
+49 original instruction-emulated GV100 bindings verified

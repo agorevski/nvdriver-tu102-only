@@ -1,0 +1,23 @@
+{
+  "implemented": [
+    "GV100 invalidate-all method encoder",
+    "32-byte original root-control wire encoder",
+    "mandatory root/channel backend contract",
+    "failure-retaining pending completion token"
+  ],
+  "C_oracle_vectors": 450,
+  "focused_Rust_tests": 6,
+  "fresh_REA_indexes": [
+    "reports/page-root-rea/index.json",
+    "reports/page-root-migration-rea/index.json"
+  ],
+  "hardware_execution": false,
+  "root_installed": false,
+  "completion_backend_implemented": false,
+  "remaining": [
+    "root/channel-instance migration HAL",
+    "owned GPU channel and GPU-VA mapped submission resources",
+    "real semaphore completion and faults/timeouts"
+  ],
+  "details": "reports/gv100-page-root.txt"
+}

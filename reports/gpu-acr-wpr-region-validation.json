@@ -1,0 +1,50 @@
+{
+ "scope": "GV100 OBJACR function at +150 (_nv016745rm), trace lines 37714 to 37721",
+ "evidence_category": "instruction emulation",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "implemented": [
+  "Core gpu::acr_wpr_region::read_region(&mut S, region) -> Result<Result<Region { start, end, third, fourth }, NvStatus>, NvStatus>: after _nv031156rm(gpu, 0, 0) succeeds and the region is 1 or 2 (count from OBJACR+148, the constant body _nv016916rm), writes index 2*region, 2*region+1, 0 and 1 to 0x100cd4, reading the register after each. Start and end are the data (bits 31:4) times 0x1000; end gets 0x1ffff added unless it is below start, in which case start becomes 0. The last two values are the region's nibble of the index 0 and index 1 data."
+ ],
+ "verification": {
+  "original_cases": 4081,
+  "cases_by_path": {
+   "read": 4051,
+   "refused": 30
+  },
+  "oracle_sha256": "13dea046f36d265bfdcd92117d5f4ae0bbaa90d9bba6b25be20dfd0be31d0c56",
+  "oracle_regenerates_identically": true,
+  "original_functions_executed": [
+   "_nv005947rm",
+   "_nv016745rm",
+   "_nv016916rm"
+  ],
+  "binder_selected_slots": {
+   "OBJACR+0x148": "_nv016916rm",
+   "OBJACR+0x150": "_nv016745rm"
+  },
+  "fixture_supplied": [
+   "_nv053907rm",
+   "_nv053912rm",
+   "_nv047869rm",
+   "_nv031156rm"
+  ],
+  "physical_trace_reproduced": "Region 1 with reads fffe02, 3, 8000000, 8000001 gives W 2, R, W 3, R, W 0, R, W 1, R on 0x100cd4 in the original instructions and in the Rust unit test; the stored values are start 0, end 0, nibbles 0 and 0.",
+  "tests_passed": 3,
+  "workspace_tests_passed": 564,
+  "strict_clippy_and_format_passed": true
+ },
+ "limits": [
+  "The caller and why region 1 is asked were not established.",
+  "The two reads before line 37714 (0x1373a0, 0x21434) are presumed to belong to _nv031156rm or the caller; not checked.",
+  "The module name says WPR after the usual meaning of this indexed register; the name is not confirmed by a header in the reference tree.",
+  "Null output pointers (the original logs e5f295a/28a0000 and returns 0x1f) are not modelled; the Rust returns the values.",
+  "Production first open does not call this; the kernel module is unchanged."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/acr_wpr_region.rs": "3ecbd2d95d764c26468c560ae43f005d176635aa936385aeacc706bfd6d9717d",
+  "tools/check_gpu_acr_wpr_region_binary.py": "1d8511f658c64f8e79f0ff15ddebfc440c91f257d2d386e08c484d4a0111f66b"
+ },
+ "reports": [
+  "reports/gpu-acr-wpr-region-original.json"
+ ]
+}

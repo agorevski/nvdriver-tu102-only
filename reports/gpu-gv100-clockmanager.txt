@@ -1,0 +1,34 @@
+GV100 ClockManager BIF StateLoad callback binding
+================================================
+Original580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Eight fresh original REA instruction records and exported bundle retained under
+gpu-gv100-clockmanager-rea/. No hardware access was performed.
+
+GPU+0x2058 maps to classbcadd3 ClockManager in original _nv030521 (previous fresh
+access evidence). Original GV100 presence metadata has this same class ID,
+object size0x1ec8 and class-info _nv002891. Its creator adapter _nv006069 calls
+_nv006448, which allocates/zeros0x1ec8, invokes _nv005674 to set the class tables,
+constructs EngState/base state, then initializes fields with _nv005774.
+_nv005674 calls _nv005865/_nv005866/_nv005867 HAL function-table setters.
+
+Symbolic evaluation of all three original setters at HAL index0x23 selects
+ClockManager+0x1e8=_nv021132. The actual original _nv021132 body only returns.
+The neighboring _nv021131 would modify BAR0+0x137c00, but is NOT the selected
+GV100 callback. No such register sequence was copied into this driver.
+The retained evaluator tools/gpu_gv100_clockmanager_bindings_eval.c uses symbolic
+address stubs and inferred C pointer-selection arithmetic; it does not execute
+original RM machine code. Output is gpu-gv100-clockmanager-bindings.txt.
+Fresh _nv005774 evidence confirms field initialization does not replace+0x1e8.
+
+The parent _nv017632 formerly delegated GPU2058+1e8 to an unimplemented backend
+variant. Both absent-engine and present-engine(selected return-only) branches
+have no operation here, so the RequiredCall::Engine2058_1e8 variant and its
+unnecessary presence input are removed. This is an evidence-proven original
+no-op; it is not an unavailable callback reported as completed.
+Five complex parent variants remain, plus their actual OS/timer prerequisites.
+
+Latest GPU suite50 tests passes, including seven concurrent root timeout tests;
+strict workspace Clippy passes. Existing parent operation-order and missing-child
+tests cover the remaining five required complex variants. No complete GPU boot,
+CUDA, hardware recovery or full-matrix parity is claimed.

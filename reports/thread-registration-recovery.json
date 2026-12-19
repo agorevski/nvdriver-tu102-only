@@ -1,0 +1,100 @@
+{
+  "status": "ordinary_registration_and_teardown_recovered_not_yet_owned_Rust_registry",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_instruction_scenarios": 288,
+  "original_oracle": "reports/thread-registration-original.json",
+  "REA": [
+    {
+      "name": "_nv016372rm",
+      "address": "ram:0x0617ab60",
+      "evidence_id": "ev_7c8615a4809f9599ed7e83d685bb269a132d554df3c0bc85f8d9342885e86627",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-rea/_nv016372rm.rea.json"
+    },
+    {
+      "name": "_nv059482rm",
+      "address": "ram:0x0617b3e0",
+      "evidence_id": "ev_425c4673871aea3e8c9f8f871ad33976e92b526778af9f4a18d3daaf2380aa6e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-rea/_nv059482rm.rea.json"
+    },
+    {
+      "name": "_nv059490rm",
+      "address": "ram:0x0617b740",
+      "evidence_id": "ev_0e0740505d7978500309ff697f07814256bc58c329e8255b48c61670e738da46",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-rea/_nv059490rm.rea.json"
+    },
+    {
+      "name": "_nv059478rm",
+      "address": "ram:0x0617ae90",
+      "evidence_id": "ev_73dc4cc624f9428c16eb7cefa5b26ff2b47f2d92a1023458779acdb616cda397",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-rea/_nv059478rm.rea.json"
+    },
+    {
+      "name": "_nv059473rm",
+      "address": "ram:0x0617bc50",
+      "evidence_id": "ev_80771b9f69c117f0f1fc63f14cf484224842d1919a153c76dcc674a8d7b7028e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-free-rea/_nv059473rm.rea.json"
+    },
+    {
+      "name": "_nv016373rm",
+      "address": "ram:0x0617ab00",
+      "evidence_id": "ev_d236a799a690fd975301e75d6efeab5e34a9a31d2f9ea3f4da0714d9f3705e04",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-free-rea/_nv016373rm.rea.json"
+    },
+    {
+      "name": "_nv059466rm",
+      "address": "ram:0x06179b80",
+      "evidence_id": "ev_95053ff55040682016a52555d5b14671cd87e817407ea7de6deff2244b2c017f",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-free-rea/_nv059466rm.rea.json"
+    },
+    {
+      "name": "_nv059467rm",
+      "address": "ram:0x06179b90",
+      "evidence_id": "ev_ac0280a70f7b75f3f2df1769a2607b6c007caa180991de0090c87289440a4d6a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/thread-registry-free-rea/_nv059467rm.rea.json"
+    }
+  ],
+  "confirmed_registration": [
+    "Timeout initialization failure does not prevent ordinary registration; TIMEOUT_INITED remains clear.",
+    "Sequence increment wraps at u32 and occurs before identity/map errors.",
+    "Duplicate map insertion zeroes new node thread ID and leaves valid false; it does not push a nested current node.",
+    "Only successful insertion publishes valid, advances the eight-entry trace, and executes the selected priority-allocation callback.",
+    "The selected priority-allocation body is exactly ENDBR64;RET and runs without interception; it does not allocate state in this artifact.",
+    "Identity errors and CPU range failure happen after callback-list and timeout initialization."
+  ],
+  "teardown_static_evidence": [
+    "059473 asserts invalid ordinary flags but continues when the assertion returns. Disabled tracking skips cleanup.",
+    "Ordinary invalid node with threadID0 returns before callbacks; exclusive flags can bypass that guard.",
+    "Free callbacks run FIFO and each entry is removed after callback execution; list destroy precedes pending-work processing.",
+    "Nonzero workmask with lockless flag clear invokes016371 deferred GPU work, not merely node deallocation.",
+    "CHECK_TIMEOUT_AT_FREE calls016369 with null GPU; existing recovered node policy returnsINVALID_STATE, and original free emits assertion then continues when it returns.",
+    "Map find/remove is spinlocked; valid is cleared only on the found-entry path. Missing entry is diagnosed, not silently treated as equivalent success.",
+    "Unlock precedes printing/selected priorityfree and optional heap deallocation.",
+    "Selected059466/059467 priority allocation/free bodies are both ENDBR64;RET in this exact ELF, not unresolved allocation dependencies."
+  ],
+  "remaining_implementation": [
+    "Pinned actual node/callback-list storage and explicit entry/exit ownership; PID snapshot alone is not registry ownership.",
+    "Actual synchronized ordinary map insertion/lookup/removal with duplicate behavior, sequence and trace publication ordering.",
+    "Owned FIFO callback dispatch and incomplete-registration unwind; original partial side effects must be preserved.",
+    "Deferred GPU work016371 services and exact locked/lockless/perGPUISR ownership routes.",
+    "Real kernel consumer integration with configured original timeout database and diagnostics; never synthesize Lookup::Found for an absent entry."
+  ],
+  "limits": [
+    "288 scenarios execute original registration+timeout initialization only; teardown ordering is REA static evidence and is not yet dynamically validated.",
+    "OS identity, maps/lists, synchronization and diagnostics are intercepted; no real kernel registry/hardware/CUDA execution.",
+    "A full Rust thread-state registry is not implemented or claimed by this report."
+  ],
+  "reproduce": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_thread_registration_binary.py"
+  ],
+  "source_snapshot_sha256": {
+    "tools/check_thread_registration_binary.py": "4b9fbc4d2bd13bea75702c6e311ba9bc18b66a2660cf025a768e33751d0a135c",
+    "tools/thread_registry_rea.py": "05be7e71d92d6a44d2661c8bc3fc901b7f1fe60be92d03900397b3837495cade",
+    "Makefile": "3c09cf8cf5c42a9b06ef74eaf542c6d10cbb1cdafe2367fd5463aa07d794e2fc"
+  },
+  "validation": {
+    "original_oracle_exit_code": 0,
+    "python_compile_exit_code": 0,
+    "make_check_exit_code": 0,
+    "log": "reports/thread-registration-check.log"
+  }
+}

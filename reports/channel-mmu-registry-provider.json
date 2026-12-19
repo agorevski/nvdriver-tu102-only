@@ -1,0 +1,11 @@
+{
+  "status": "real-early-MMU-registry-supplier-complete-not-FB-or-hardware-ready",
+  "first_completed_call": "040666 osReadRegistryDword via Linux Base and actual constructed SYS OBJPFM NBSI",
+  "next_missing": "initialized GPU memory-size owner at GPU1ed0+820 for040636; class mapping pending",
+  "original_nbsi_reads": 108,
+  "original_hashes": 9,
+  "original_constructor_registry_cases": 160,
+  "original_page_policy_cases": 216,
+  "physical_gpu_access": false,
+  "details": "reports/channel-mmu-registry-provider.txt"
+}

@@ -1,0 +1,28 @@
+{
+  "read_only": true,
+  "installed_perf_version": "5.15.222",
+  "reference_source_release": "Linuxstablev5.15.222",
+  "sources": [
+    {
+      "file": "analysis/perf-source-v5.15.222/builtin-script.c",
+      "url": "https://github.com/gregkh/linux/blob/v5.15.222/tools/perf/builtin-script.c",
+      "sha256": "4858171fc1117682f860278b77cf52dd377e64604eba29b7b9199af299011e3b"
+    },
+    {
+      "file": "analysis/perf-source-v5.15.222/intel-pt.c",
+      "url": "https://github.com/gregkh/linux/blob/v5.15.222/tools/perf/util/intel-pt.c",
+      "sha256": "badd53823317ef03ec1930d7dbf62a3cb834b40f998ff80cf8a886b66411c2f3"
+    },
+    {
+      "file": "analysis/perf-source-v5.15.222/machine.c",
+      "url": "https://github.com/gregkh/linux/blob/v5.15.222/tools/perf/util/machine.c",
+      "sha256": "8c32bdc162db523536d2fe4783714a790d98d5612c42ecd4e368e1ca502914bf"
+    },
+    {
+      "file": "analysis/perf-source-v5.15.222/symbol.c",
+      "url": "https://github.com/gregkh/linux/blob/v5.15.222/tools/perf/util/symbol.c",
+      "sha256": "8a41b90df3e1449a52ce265efc2aea16164f3a5532d985b0ea22975118aa1af3"
+    }
+  ],
+  "no_tracing_changes": true
+}

@@ -1,0 +1,87 @@
+Owned channel instance search and selected RC preparation checkpoint
+
+Production: mmu/fault_channels.rs; EngineCache Owner gains read-only gpu getter.
+Channels<T,N> owns actual caller-supplied channel resource objects T alongside
+per-GPU instance descriptor/GFID and runlist metadata. It never allocates,
+programs or schedules a channel. Descriptors must come from the actual owned
+channel/instance mapping, including device-visible AT_GPU address. Constructor
+GPU identity is required; insertion returns resource ownership on all errors.
+Opaque registry/slot/generation tokens prevent foreign-cache and stale-slot
+removal. Borrowed recovery provides exclusive access to the retained resource.
+Dropping that borrow does not complete recovery; prepared/failed entries cannot
+be removed. No reset-complete API or production reset success is supplied.
+As with other safe resource wrappers, the actual resource T must itself retain
+active hardware resources on Drop; this CPU registry cannot make an arbitrary
+kernel allocation safe. Real allocation/IRQ/scheduling lifecycle is pending.
+
+Fresh original lookup evidence (channel-fault-lookup-rea/index.json):
+040248 selects the per-GPU instance descriptor, verifies real channel GFID,
+obtains AT_GPU=1/offset0 address, maps memdesc address space to instance aperture
+via040815 and compares via043846. Aperture2 and3 normalize to3 on both sides;
+video0 stays distinct. Exact device-visible address and GFID must match.
+Fault aperture1 or other invalid value returns0x1e; exhausted channel iterator
+returns0x21. Channels::lookup implements this observed matching policy. An
+absent per-GPU descriptor is not registered in the Rust registry. Original040248
+has additional global access/context gate031390/031391 and dynamic iterator/
+memdesc translation operations; their actual ownership remains an integrating
+prerequisite. No name or boolean interpretation of that global gate is guessed.
+
+Differential lookup validation:
+tools/check_fault_channel_lookup_binary.py executes original040248 search,
+040815 aperture mapping,039988 GFID getter and043846 comparison instructions.
+11 cases exercise coherent/noncoherent normalization, vidmem distinction,
+invalid aperture, address mismatch, GFID mismatch and skipped absent descriptor.
+Real iterator, temporary descriptor and device-address translation are mocked;
+AT_GPU/offset arguments are asserted. These are not real DMA mapping tests.
+Generated Rust vectors compare original status and selected resource identity.
+Original duplicate descriptor state selects first match; Rust rejects duplicate
+normalized keys at insertion and enforces4KiB alignment. Those are explicit
+owned-state restrictions, not observed whole-function duplicate parity.
+
+Selected040912->040907 preparation:
+The actual selected monolithic service resolves a real channel via040248,
+gets its descriptor from the channel's runlist using039984/engine-table lookup,
+then translates descriptor column0 to RC column5. It creates a61-bit mask with
+that RC-engine bit, ORs actual RC HAL+550 fault-engine mask and sets bit6. It
+stores descriptor at RC+888,mask+890,zero state+898 and retains an88-byte channel
+exception before GR/RC recovery work. Column5 is the original RC-engine field,
+not column6 reset ID. Rust prepare resolves descriptor/RC-engine from the
+borrowed actual GPU EngineCache publication, checks GPU-scoped mask/fault ID,
+forms the exact61-bit union and retains parsed fault+exception+pending state.
+It returns an owned recovery borrow, not NV_OK for fault servicing. Failed
+recovery retains exception and channel resources against removal/retry.
+The RC fault-mask input must be a real selected HAL result; no implementation
+here invents an empty or universal engine mask. Values beyond61bits/RC-engine
+range are rejected. A mask identity or GPU ID is software scoping, not proof
+of hardware access authority.
+
+Differential preparation validation:
+tools/check_fault_rc_prepare_binary.py executes original040907 prefix only,
+stopping at first channel exception retention before GR selection or recovery.
+24 combinations of2descriptors,4RC bit IDs and3fault masks capture actual mask,
+RC descriptor/state fields, lookup selector and ordering. Getters, selected
+fault-mask callback and61-bit bitvector primitives use explicit deterministic
+mocks. This proves original call arguments/field assembly; it does not prove
+original bitvector primitive instructions, global RC serialization, cancelled
+fault contexts or reset completion. Rust's merged mask compares all24 vectors.
+
+Five Rust tests pass: original lookup vectors; foreign/stale token rejection;
+normalized duplicate prevention; retained owned resource/exception on failure;
+wrong-GPU or mismatched fault mask and missing engine rejection before mutation;
+original preparation mask vectors. Final validation passes cargo fmt --all -- --check, strict workspace all-target
+Clippy and all309 workspace tests (302core+7others). Earlier transient GPU ROM
+lint failures were fixed by the owning agent before final validation.
+
+
+Remaining concrete execution dependencies:
+Actual channel creation/registration and per-GPU instance descriptor translation;
+original global FIFO/access/RC locks and traversal lifetime; actual RC fault mask
+HAL and active fault-source cancellation; publication to the live RC object;
+GR instance select/restore, GR context fault/exception metadata, and channel RC
+028158 disable/preempt/reset/notification protocol. Kernel-only control paths
+900105/906f0102 and remote translation wrapper040910 remain unsupported here.
+Linux fault ring backing/IRQ lifecycle, overflow/reset/error cleanup and actual
+service/poison/event Actions implementations also remain required. Prepared
+metadata is not a driver ready or reset complete state. Original028339 ignored
+deferred-error behavior remains separate from drain proof; raw cache selector17
+inactive-lane gap remains explicit and unchanged.

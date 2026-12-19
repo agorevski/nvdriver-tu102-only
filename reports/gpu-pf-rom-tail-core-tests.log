@@ -1,0 +1,10 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.10s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test gpu::rom_tail::tests::descriptor_order_size_and_safety_failure_preserve_staging ... ok
+test gpu::rom_tail::tests::complete_original_tail_statuses_bytes_metadata_cache_and_firmware_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 354 filtered out; finished in 0.00s
+

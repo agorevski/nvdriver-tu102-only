@@ -1,0 +1,32 @@
+{
+  "subject_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence_indexes": [
+    "device-constructors-rea/index.json",
+    "subdevice-constructor-rea/index.json"
+  ],
+  "mapping": {
+    "Device": "class-info _nv002907rm + 0x10 -> dynamic _nv006083rm -> wrapper _nv006462rm -> constructor _nv022139rm",
+    "Subdevice": "class-info _nv003269rm + 0x10 -> dynamic _nv006405rm -> wrapper _nv006783rm -> bases _nv003425rm -> constructor _nv057381rm"
+  },
+  "recovered_contracts": [
+    "Device optional 56-byte params: device ID@0, share@4, target client@8, target device@12, flags@16, VA size@24, start@32, limit@40, mode@48. Padding is not interpreted.",
+    "Reserved internal VA bounds ignored unless flags&0x800; enabled bounds reject zero limit or limit<start before GPU selection.",
+    "Absent device instance returns0x22; disabled0x1f; absent primaryGPU0x40. Closed constructor additionally checks SLI/reset state (including0x62) beyond open-source implementation.",
+    "Bare-metal multiple Device refs to one instance permitted. Virtual duplicate in same client returns0x1a. First-reference flag affects host client RPC creation.",
+    "Client-share lookup must authenticate access using original secInfo; caller-provided root is not an OS identity. Device initialization precedes accessibility check0x1b/fullchipreset0x10; failures tear down device and sharing references.",
+    "Subdevice optional4-byte ID defaults0. Validate global ID and group membership before checking per-client, per-parent duplicate (0x1a). Register GPU reference, initialize notifier actions/memory, then required virtual/fw RPC.",
+    "Original generated wrapper destroys base state on constructor failure. Successful software metadata publication must follow all provider construction work."
+  ],
+  "implemented": "device_resources.rs decodes parameters, gates readiness, tracks per-client device/subdevice refs, enforces duplicate scopes, resolves provider cookies, retains failed destruction for retry; PerFileRm owns publication and child-first teardown. Backend requests now contain resolved hNew/hParent before constructor invocation.",
+  "validation": {
+    "core_library_tests": 132,
+    "new_device_resource_tests": 6,
+    "clippy": "passed -D warnings"
+  },
+  "limitations": [
+    "No real DeviceProvider installed: default kernel File remains NoHardware. PCI Prepared is not GPU Ready.",
+    "GPU selection/access, SLI/reset checks, client sharing/VA creation, notifications, registration and GSP/vGPU RPC are provider obligations, not implemented successes.",
+    "Provider mock tests verify ownership/failure semantics only, not original GPU runtime parity.",
+    "Fixed capacities remain explicit partial implementation; no claim of full device lifecycle or CUDA parity."
+  ]
+}

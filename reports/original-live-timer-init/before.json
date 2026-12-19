@@ -1,0 +1,24 @@
+{
+  "symbols": {
+    "_nv059507rm": "0xffffffffc20bfe30",
+    "_nv059487rm": "0xffffffffc1ae70d0",
+    "_nv059564rm": "0xffffffffc256f2b0",
+    "_nv059665rm": "0xffffffffc256e9a0"
+  },
+  "sha256": {
+    "/lib/modules/5.15.0-202-generic/updates/dkms/nvidia.ko": "50a766abdcc0f1a006f03d9dc1319f2b48de356800ca56662baaadc964bfd05c",
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello": "47815ac177e93efd888ca8bccc3b47f5e73c01b4518ac9cd2217912eb12f2df6",
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin": "2da2fe78337788e5c8103837255d3dd79fe248ae26a3d4f51b5f3e6e05ccb7ac"
+  },
+  "bindings": {
+    "0000:89:00.0": "nvidia",
+    "0000:88:00.0": "nvidia",
+    "0000:1b:00.0": "nvidia",
+    "0000:3e:00.0": "nvidia",
+    "0000:1a:00.0": "nvidia",
+    "0000:3d:00.0": "nvidia",
+    "0000:b3:00.0": "nvidia",
+    "0000:b2:00.0": "nvidia"
+  },
+  "claim": "Function-entry attempts in calling workload threads, not return statuses or IRQ/deferred workers."
+}

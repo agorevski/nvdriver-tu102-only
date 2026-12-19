@@ -1,0 +1,199 @@
+//! Actual constructed SYS OBJPFM/NBSI owner for early engine registry reads.
+//! Per-GPU table-init invalidates this prefix; no absent-hardware inference.
+use crate::{pf_software::PfSoftware, registry::NbsiRegistry};
+use core::{
+    ffi::c_void,
+    mem,
+    num::NonZeroU64,
+    ptr::{self, NonNull},
+    sync::atomic::{AtomicU32, AtomicU8, Ordering},
+};
+use nv_rs_abi::NvStatus;
+use nv_rs_core::mmu::{
+    init::{Key, RegistryRead},
+    nbsi_prefix,
+};
+unsafe extern "C" {
+    fn nv_rs_clock_store_process_context() -> bool;
+    fn nv_rs_clock_store_alloc(bytes: usize) -> *mut c_void;
+}
+struct Stored {
+    references: AtomicU32,
+    logical: NonZeroU64,
+    image: [u8; nbsi_prefix::BYTES],
+    phases: [AtomicU8; 32],
+}
+pub struct SystemPlatform {
+    pointer: Option<NonNull<Stored>>,
+}
+pub struct PlatformReference {
+    pointer: NonNull<Stored>,
+}
+// Image is immutable; only counts and per-GPU monotonic phase gates change.
+unsafe impl Send for PlatformReference {}
+unsafe impl Sync for PlatformReference {}
+impl SystemPlatform {
+    pub fn construct(logical: NonZeroU64) -> Result<Self, i32> {
+        if !unsafe { nv_rs_clock_store_process_context() } {
+            return Err(-11);
+        }
+        let pointer = NonNull::new(
+            unsafe { nv_rs_clock_store_alloc(mem::size_of::<Stored>()) }.cast::<Stored>(),
+        )
+        .ok_or(-12)?;
+        unsafe {
+            let raw = pointer.as_ptr();
+            // Field initialization avoids a large temporary kernel-stack object.
+            for offset in 0..mem::size_of::<Stored>() {
+                raw.cast::<u8>().add(offset).write(core::hint::black_box(0));
+            }
+            ptr::addr_of_mut!((*raw).references).write(AtomicU32::new(1));
+            ptr::addr_of_mut!((*raw).logical).write(logical);
+            for index in 0..32 {
+                ptr::addr_of_mut!((*raw).phases)
+                    .cast::<AtomicU8>()
+                    .add(index)
+                    .write(AtomicU8::new(0));
+            }
+            nbsi_prefix::initialize(&mut *ptr::addr_of_mut!((*raw).image));
+        }
+        Ok(Self {
+            pointer: Some(pointer),
+        })
+    }
+    pub fn reference(&self) -> Result<PlatformReference, i32> {
+        let pointer = self.pointer.ok_or(-19)?;
+        unsafe {
+            pointer
+                .as_ref()
+                .references
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                    if n > 0 {
+                        n.checked_add(1)
+                    } else {
+                        None
+                    }
+                })
+        }
+        .map_err(|_| -75)?;
+        Ok(PlatformReference { pointer })
+    }
+    /// Caller holds the actual system/per-GPU initialization serialization. Call
+    /// BEFORE any ACPI/ROM table discovery or driver-table publication. There is
+    /// no reset-to-prefix operation after errors: actual later state is required.
+    pub fn begin_table_initialization(&mut self, index: u32) -> Result<(), i32> {
+        let pointer = self.pointer.ok_or(-19)?;
+        let phase = unsafe { pointer.as_ref().phases.get(index as usize) }.ok_or(-22)?;
+        phase
+            .compare_exchange(0, 1, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| -16)?;
+        Ok(())
+    }
+    pub fn close(&mut self) -> Result<(), i32> {
+        crate::system_os::release(&mut self.pointer, |stored| &stored.references)
+    }
+}
+impl PlatformReference {
+    pub fn logical_base(&self) -> NonZeroU64 {
+        unsafe { self.pointer.as_ref().logical }
+    }
+    pub fn try_clone(&self) -> Result<Self, i32> {
+        unsafe {
+            self.pointer
+                .as_ref()
+                .references
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                    if n > 1 {
+                        n.checked_add(1)
+                    } else {
+                        None
+                    }
+                })
+        }
+        .map_err(|_| -75)?;
+        Ok(Self {
+            pointer: self.pointer,
+        })
+    }
+    pub fn with_initial_image<R>(&self, read: impl FnOnce(&[u8; nbsi_prefix::BYTES]) -> R) -> R {
+        read(unsafe { &self.pointer.as_ref().image })
+    }
+}
+impl PlatformReference {
+    pub fn read_initial(&self, parent: &PfSoftware, key: &[u8]) -> Result<RegistryRead, NvStatus> {
+        self.read_initial_leaf(parent, key, true)
+    }
+    /// Constructed-table029338 leaf for the actual string wrapper046529.
+    /// That wrapper has no DWORD's90b PM rejection. The caller still executes
+    /// its real string buffer/length validation before entering this leaf.
+    pub fn read_initial_string(
+        &self,
+        parent: &PfSoftware,
+        key: &[u8],
+    ) -> Result<RegistryRead, NvStatus> {
+        self.read_initial_leaf(parent, key, false)
+    }
+    fn read_initial_leaf(
+        &self,
+        parent: &PfSoftware,
+        key: &[u8],
+        check_pm: bool,
+    ) -> Result<RegistryRead, NvStatus> {
+        let (index, pm) = parent
+            .with_image(|image| {
+                (
+                    u32::from_le_bytes(image[0xc9c..0xca0].try_into().unwrap()),
+                    image[0x90b] != 0,
+                )
+            })
+            .map_err(|_| NvStatus(0x40))?;
+        // The actual system OBJPFM is global, shared by all constructed GPU parents.
+        let stored = unsafe { self.pointer.as_ref() };
+        if index < 32 && stored.phases[index as usize].load(Ordering::Acquire) != 0 {
+            return Err(NvStatus(0x40));
+        }
+        let result = nbsi_prefix::read_initial(&stored.image, index, pm && check_pm, key)?;
+        if index < 32 && stored.phases[index as usize].load(Ordering::Acquire) != 0 {
+            return Err(NvStatus(0x40));
+        }
+        Ok(result)
+    }
+}
+impl NbsiRegistry for PlatformReference {
+    fn read_nbsi(&mut self, parent: &PfSoftware, key: Key) -> Result<RegistryRead, NvStatus> {
+        self.read_initial(parent, key.name().as_bytes())
+    }
+}
+impl crate::registry::NbsiStringRegistry for PlatformReference {
+    fn read_string_nbsi(
+        &mut self,
+        parent: &PfSoftware,
+        key: &core::ffi::CStr,
+        buffer: &mut [u8],
+        bytes: &mut u32,
+    ) -> Result<NvStatus, NvStatus> {
+        //046529 permits zero requested bytes; its constructed-table leaf does
+        // not touch destination/length. Bounds remain a Rust ownership guard.
+        if *bytes as usize > buffer.len() {
+            return Err(NvStatus::INVALID_ARGUMENT);
+        }
+        self.read_initial_string(parent, key.to_bytes())
+            .map(|read| read.status)
+    }
+}
+impl Drop for PlatformReference {
+    fn drop(&mut self) {
+        let old = unsafe {
+            self.pointer
+                .as_ref()
+                .references
+                .fetch_sub(1, Ordering::Release)
+        };
+        debug_assert!(old > 1);
+    }
+}
+impl Drop for SystemPlatform {
+    fn drop(&mut self) {
+        let _ = self.close();
+    }
+}

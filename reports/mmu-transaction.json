@@ -1,0 +1,30 @@
+{
+  "scope": "CPU-side MMU transaction state machine and abstract DMA ownership/visibility contract; not hardware activation or original-error-path equivalence",
+  "unit_tests": 13,
+  "transaction_tests": 7,
+  "original_C_PTE_vectors": 1366,
+  "original_C_PDE_vectors": 16,
+  "strict_clippy_passed": true,
+  "source_ordering": {
+    "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_mmu.c",
+    "sha256": "61dcbb1826e6104452d82d319b5b8c810e328e6a606f619e0efaa273d162bdea",
+    "locations": [
+      1248,
+      1330,
+      2099
+    ]
+  },
+  "files": {
+    "src/nvidia/src/mmu.rs": "7661c9c27b650dd258381b9a64d4439731997fcafdd3310e1718e471dc7c91ae",
+    "src/nvidia/src/mmu/transaction.rs": "6cbaaceb587ea6b51bd496db2d7a5dee53259bbf25fdd26bc78ebe32db4e0ff9",
+    "src/nvidia/src/mmu/tests.rs": "88dec3ccbbd809b6737f4ad76b1c28489729a97c5a170c8cbe2c1b5cde3ec2fa"
+  },
+  "hardware_implementation": false,
+  "unknowns": [
+    "Concrete DMA/IOMMU allocation and sync",
+    "HAL-specific TLB push/completion",
+    "Backing lifetime and cross-device fault/reset integration",
+    "Exact original recovery behavior for all errors"
+  ],
+  "guest_followup": "reports/vm-rust-backing.json records actual Linux DMA API execution on QEMU EDU; no NVIDIA GPU validation"
+}

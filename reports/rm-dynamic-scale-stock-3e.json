@@ -1,0 +1,16 @@
+{
+  "passed": false,
+  "bdf": "0000:b3:00.0",
+  "elapsed_ms": 14889.9,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": false,
+  "suite_result": {
+    "passed": false,
+    "failed_call": "cuInit(0)",
+    "status": 100
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-serial.log"
+}

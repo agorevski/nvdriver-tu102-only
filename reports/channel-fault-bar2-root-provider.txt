@@ -1,0 +1,138 @@
+Selected GV100 full-board format/instance and actual BAR2 bind provider
+
+Production checkpoint, before fault producer/IRQ activation:
+- mmu/bar2.rs Formats is an owned selected format factory. It applies actual
+  original040785 version support to1/2/3, initializes both040762 full49-bit
+  hierarchies, and selects newest present family plus actual040786/MMU498 big-
+  page setting using040755 semantics (zero falls back to64K). An unsupported
+  actual setting returns unavailable; a boot ID is not used as a format object.
+  Serialized144-byte native metadata and actual RAMIN bytes are independently
+  checked against original whole instructions.
+- HiddenDemand requires BOTH actual fault byte counts, every partition demand
+  and actual FIFO fault-method bytes, with the original individual/final4KiB
+  rounding. BoardPlan requires actual owned visible/hidden ranges and matching
+  prior VA limit. It rejects overlap, insufficient demand or unrepresentable
+  inputs before hardware activity. It never creates an aperture equal merely
+  to one small fault allocation. Actual policy/discovery provenance remains an
+  unsafe caller requirement; this does not query absent FIFO objects itself.
+- TableStore/UnpublishedRoot support actual4KiB sparse reservations (invalid,
+  volatile =>8). Full-board initialization reserves and sparsifies EVERY page
+  of BOTH windows before replacing target fault leaves. Mapping can replace
+  known sparse8; it cannot overwrite a live mapping. Failed partial writes
+  restore sparse bytes; unmapping an already sparse leaf is NotMapped.
+- FaultBar2.prepare_instance builds an actual LinuxDma-backed4KiB instance with
+  original039298 VA limit, high-before-low PDB, version2 and64K/128K big-page
+  fields. It uses the actual coherent root DMA address, coherent sysmem target
+  and explicit GPU-volatile placement. This is an implemented supported sysmem
+  placement, not a claim to recreate the closed default VRAM placement policy.
+  Full CPU publication fence and actual DMA synchronization precede freeze.
+  Root and instance backing pins remain owned together with the fault target.
+
+Actual bind path:
+FaultBar2.issue_bind uses THIS owner's actual LockedGpuRegisters and actual
+instance DMA address; it cannot operate on the prototype-only small mapping.
+The complete board plan, actual instance and both pin sets are required. The
+operation guard remains held across issuance, fence and polling on the acquiring
+process task. No success callback substitutes for the write or status read.
+Virtual word is original039307:
+ 0xc0000000 | ((instance_aperture&3)<<28) | ((instance_address>>12)&0x0fffffff)
+The kernel coherent instance uses aperture2. Physical mode is explicit recovery/
+retirement and writes0x40000000; it is not an automatic replay of failed virtual
+setup. Core encoder admits only aligned<=40-bit instance addresses rather than
+silently reproducing native truncation. This pointer width is independent of
+49-bit GPU VA,58-bit sysmem page-format capacity and per-device DMA mask.
+
+After write0x1714, the existing actual C full mb runs through a retained coherent
+mapping. It is stronger than original CPU WC sfence and does not prove GPU work
+complete. No C DMA ABI change was needed. begin_bind_wait requires a real same-
+GPU timeout/thread/journal Io and Session; there is no default production timeout
+provider. That provider executes under the held operation guard and must not
+recursively acquire it. Native reset917/918word/926 skips return an explicit
+ResetSkipped state, not bind completion or readiness. Otherwise original default
+TimeoutSet executes. Each poll reads0x1710 first: bits0xc clear wins even over
+prior clock expiry. Busy+priorNV65 returns Timeout; otherwise actual timeoutCheck
+(line15d8) runs. Executed non65 statuses, including40, continue as original.
+Independent poll budget exhaustion is SafetyCap, never manufactured NV65.
+The selected original spin049819 is exact ENDBR64/RET, so no delay is invented.
+
+An uncertain write, read/service failure or timeout retains the operation guard,
+all root/instance/target allocations, PCI/GPU/module leases and progress. It cannot
+be automatically polled/reissued as if fresh. Explicit recovery may release only
+the CPU guard while every memory pin stays held. Physical bind is an explicit
+unsafe recovery request. Only observing bind-status clear completes that bind
+operation; it does not drain earlier BAR2 requests, invalidate TLB, stop fault
+producers/IRQs, initialize CPU-visible scratch mapping or authorize free. Ordinary
+cleanup remains blocked by pins. Unsafe thaw still requires all hardware root/
+walk/translation/producer references removed AND requests completed. No virtual
+root/producer/CUDA-ready boolean is fabricated from this event.
+
+Original provenance:
+Fresh REA channel-fault-bar2-root-rea captures040785,040762,040755,040786,
+039566,039455,039317,039298. root-callbacks-rea captures012117 PDE update,
+012113 sparse fill and039476 VA-limit writer. Actual callback table029065 is
+56bytes with six actual methods and one null entry; callbacks012117/012113 match
+matching580 public bar2_walk.c. UpdatePde clears its temporary entry and fills
+only present sublevels: unused big half0 and no invented NO_ATS bit; sparse small
+PTE8 follows closed format-family template. Full49-bit hierarchy is fixed by
+selected040762, not guessed from aperture size. ADR_LIMIT_HI is a full32-bit
+field in exact GP100 header, so plan VA range is bounded by49-bit format, not an
+invented40-bit address limit. The40-bit bound applies only to bind instance PTR.
+KernelBus selected bind418=039307, VA-limit writer420=039476 and BAR2 instance
+writer430=039298 are checked by the original pure setter oracle, now59 bindings
+plus closed GV100 sysmem-fault GPU-uncached byte468=1.
+
+Independent original validation:
+- check_bar2_root_binary.py --check:238 whole-original cases (10 version support,
+ 4 complete144-byte levels,80 initialized default getter,144 complete16-byte
+ BAR2 instance records across apertures/volatility/big-page/address/VA limits).
+ Real rodata version table is used. Only owned address/aperture/volatility getter
+ inputs are modeled for instance records. Generated vectors are consumed by Rust.
+- check_bar2_bind_binary.py --check:288 whole039307 cases cover virtual/physical,
+ all three apertures, low/high instance addresses, reset917/918highword/926,
+ empty/busy/expiry/ignored40/unrelated status bits. MMIO, WCflush and timeout
+ services are explicit models. Generated words are compared by core encoder;
+24 selected coherent virtual traces feed actual Rust/C provider tests, comparing
+ register reads/status outcomes, reset-not-complete distinction and timeout
+ ordering. Native logging is observed in oracle but kernel diagnostic emission
+ is not wired here; these are scoped outcomes, not full logging-side-effect parity.
+ Both tools deterministically check report+fixtures without rewriting on --check.
+
+Validation at this checkpoint:
+- tools/test_dma_bridge.sh:4330 actual C assertions and27 actual Rust/C tests pass.
+ Added whole-board tests verify516 sparse pages for a2MiB fixture plus full
+ hidden demand, exact coherent RAMIN bytes for0/64K/128K settings, root+instance
+ pins, failure cleanup and no small-map fallback when full-range capacity fails.
+ A separate32MiB visible-window case reserves EVERY visible and hidden page,
+ maps80 fault pages and holds23 real allocations (21 table nodes,target,instance).
+ These are configured host fixtures, not measurements of a physical board.
+- Bind tests use real KernelGpu/GpuLease, operation lock, LinuxDma and C adapter,
+ with MMIO hardware behavior modeled in the C dispatch. The C fixture refuses
+ bind status reads before the actual full barrier or without the operation lock.
+ Timeout, reset skip, uncertain write and foreign Session retain all memory/module
+ pins; explicit physical retirement and proven-unused thaw permit cleanup.
+- Core BAR24 tests consume526 original cases; additional sparse rollback test
+ validates old sparse bytes after partial write and refuses discarding live PTE.
+ Workspace strict Clippy passes. Host fixture strict Clippy passes with existing
+ page_tables large owning-error allowance. Owned Rust formatting passes.
+ Parent owns production build/object and actual Linux VM regressions. Larger
+ table capacities such as N32 still need guest frame/codegen validation, not just
+ host tests. DMA context currently supports64 slots; larger board demands fail
+ retaining state rather than truncating or silently narrowing their windows.
+
+Remaining actual execution dependencies:
+Actual full-board visible/hidden policy and FIFO/partition contributions must be
+assembled from their real owners; actual initialized big-page policy, runtime ID,
+register route and same-GPU timeout/thread/journal provider must be supplied.
+No optional/default services replace missing providers. Initial setup requires
+all other BAR2 users absent/quiesced; existing mappings must be preserved/rebuilt
+before replacing their root. GC6/preserved/bootstrap-VRAM/root migration paths
+are not substituted by this new coherent-memory initial setup.
+The actual original040843 RM TLB path and bus sysmembar/flush completion remain
+required after table updates. CPU-visible scratch/overfetch WAR and every other
+BAR2 client mapping must be established before allowing CPU-visible requests.
+Fault base/size-enable/interrupt programming, Linux IRQ routing/install/sync,
+channel/TSG/GR/RC/scheduling/binding/notification services remain required.
+No physical NVIDIA GPU or original-driver-owned device is touched. This provides
+actual installed-root operations ready for admitted ownership/provider assembly;
+it does not claim hardware-proven BAR2/TLB/DMA drain, active faults, submissions,
+CUDA or complete closed-driver/hardware-matrix parity.

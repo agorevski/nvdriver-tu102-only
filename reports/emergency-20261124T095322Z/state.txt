@@ -1,0 +1,12 @@
+tainted: 12801
+uptime: 3302.00 207537.61
+--- tasks in uninterruptible sleep
+3432 (native-hello) D 3379 3379 3379 0 -1 4195332 665 0 0 0 0 748 0 0 20 0 1 0 7
+3458 (nv_queue) D 2 0 0 0 -1 2129984 0 0 0 0 0 144 0 0 20 0 1 0 72175 0 0 184467
+--- PID 1 kernel stack
+[<0>] ep_poll+0x2bb/0x380
+[<0>] do_epoll_wait+0xba/0xe0
+[<0>] __x64_sys_epoll_wait+0x60/0x100
+[<0>] x64_sys_call+0xfab/0x1fa0
+[<0>] do_syscall_64+0x5e/0xb0
+[<0>] entry_SYSCALL_64_after_hwframe+0x6c/0xd6

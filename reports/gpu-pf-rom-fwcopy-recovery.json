@@ -1,0 +1,52 @@
+{
+  "scope": "Recovered winning-ROM firmware security copy VBIOS+260, with exact CPU policy and owned Linux SYS contiguous cached/uncached adapter; no final image-source publication",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-fwcopy-rea/index.json",
+  "original": {
+    "selected_body": "_nv059886rm @06432d70 invokes _nv043742rm placement; VBIOS image base2e8, length2f0, descriptor1720",
+    "placement": "GPU+530c bits5:4:0/2 -> SYS1 UNCACHED1;1 -> SYS1 CACHED0;3 -> FBMEM2 WRITECOMBINED2",
+    "ordering": "Missing image first returns3d, even with existing descriptor. Nonnull image with existing descriptor returns0 without recreating or changing placement; size0 is not a missing pointer.",
+    "construction": "memdescCreate(sizeu32,alignment0,physicallyContiguous=true,addressSpace,cache,flags0); allocTag+a0=3d(FW SEC LIC command); allocate; CPU map(offset0,size,type1,flags3); exact byte copy; unmap.",
+    "failures": "create/allocate/map failure calls free then destroy, clears descriptor, returnsffff. Success preserves descriptor for owner teardown. Original cleanup is void; retryable Linux failures are explicitly additional safety behavior."
+  },
+  "implemented": {
+    "core": "src/nvidia/src/gpu/rom_fw.rs: exact placement/status/parameter/order; descriptor and mapping ownership, staged cleanup retries, no false existing-success after failed cleanup",
+    "linux": "kernel-open/nvidia/rom_fw_adapter.[ch]: allocated metadata, alloc_pages contiguous physical pages, set_memory_uc for actual cache1, PFN adjacency and present/PAT cache-bit checks on every backing page, DMA_TO_DEVICE streaming mapping, exact CPU ownership/copy/sync/unmap, DMA mask/alignment/removal rejection before publication, WB restore plus verified WB before physical free.",
+    "ownership": "PCI ref and negotiated DMA-mask lease belong to C context. Kernel Pipeline owns original PromSnapshot plus independent GpuLease/module token; actual operation guard serializes create/copy with removal. Owner/descriptor/PCI/module survive failures until close retry. Source buffer remains retained separately and returned only after successful close.",
+    "kernel_composition": "src/nvidia/kernel/rom_fw.rs Pipeline::prepare/copy_image/info/close/into_candidate composes actual raw owned source with narrow C services; candidate mutation blocked while a copy exists. No raw CPU/PCI accessor escapes. Consumer quiescence is required before unsafe close.",
+    "failure_retention": "UC setup may partially change attributes; restoration flag set before call. WB failure keeps pages; mapping/address errors keep tracked DMA map for exact unmap. Retry retains completed cleanup stages. C allocation verified flag published only after all DMA validation; failed allocation cannot be CPU-mapped or returned through info."
+  },
+  "validation": {
+    "original_cpu_cases": 116,
+    "oracle": "reports/gpu-pf-rom-fwcopy-oracle.json",
+    "oracle_scope": "Runs actual original059886 and043742; intercepts narrow descriptor/OS leaves and compares status, exact create/map args, tag, every-byte FNV projection, and full operation order. Not an independent implementation of original memory allocator or actual GPU access.",
+    "core_tests": 2,
+    "core_log": "reports/gpu-pf-rom-fwcopy-core-tests.log",
+    "actual_rust_c_host_fixture": "tools/test_rom_fw_bridge.sh; reports/gpu-pf-rom-fwcopy-host-tests.log",
+    "direct_c_assertions": 37,
+    "host_cases": [
+      "actual GpuLease with real owned PromSnapshot and C descriptor/DMA adapter",
+      "default SYS UC byte identity/tag/cache/physical audit and CPU/device sync",
+      "existing descriptor shortcut preserves allocation despite changed route",
+      "cached SYS route does not set UC",
+      "FBMEM explicit unsupported without resource publication",
+      "allocation/partial UC/DMA map/cache audit/metadata/address-mask failures",
+      "WB failure retains full owner until retry; failed cleanup blocks false existing success",
+      "mismatched PCI rejected before allocation with full owner recoverable",
+      "removal denies info/copy; cleanup still succeeds and final GPU storage/module release waits for last owner"
+    ],
+    "host_model_limits": "OS allocation/PFN/PAT/DMA primitives are mocked; actual C implementation and actual Rust ownership code execute. Does not prove real Linux cache attributes/physical contiguity.",
+    "production_c_compile": "Exact Linux5.15.0-202 generic headers: reports/gpu-pf-rom-fwcopy-kernel-compile.log; module integration is parent-owned",
+    "workspace_format": "passed cargo fmt --all --check at checkpoint",
+    "strict_compile": "host C -Wall -Wextra -Werror; Rust -D warnings",
+    "actual_linux_vm": "Pending parent integration; adapter itself verifies every PFN/PAT page and WB before free, but isolated VM execution is required before backend validation claim"
+  },
+  "required_remaining": [
+    "Actual owning constructor must select original winning source and eligibility/runtime, carry recovered patch/DCB/cache effects, and supply actual GPU+530c placement policy; no default route or raw candidate -> final pf::Images promotion.",
+    "Actual negotiated allocation alignment/mask and module context are unsafe owning-factory prerequisites. Host4KiB alignment is a fixture, not recovered universal policy.",
+    "Linux backend supports SYS contiguous cached/uncached positive sizes up to512KiB. FBMEM/WC, zero-sized descriptor, other allocation regimes explicitly unsupported; no coherent-cache0 substitution for default UC.",
+    "All device consumers must be quiescent before freeing the firmware copy; operation/removal mutex alone is not engine quiescence.",
+    "Explicit close is mandatory; discarding an unclosed owner intentionally retains resources/module pin rather than freeing unsafe UC or live DMA memory.",
+    "No physical NVIDIA access, binding, driver replacement, engine programming, CUDA operation, other-hardware matrix or full driver parity established by this stage."
+  ]
+}

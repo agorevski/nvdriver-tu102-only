@@ -1,0 +1,51 @@
+DMA ownership manager
+
+src/nvidia/src/dma.rs provides a no_std, allocation-free manager owning one
+per-device backend. It does not acquire PCI devices or perform DMA itself.
+
+Lifecycle
+- Allocate backing, validate returned metadata and map through backend.
+- Check DMA address/length against negotiated mask, alignment, maximum segment
+  length and segment boundary. These constraints are separate from PTE field
+  capacity. Zero DMA address remains valid; opaque token zero is reserved.
+- Acquire independent GPU-mapping and in-flight-work pins. Both block freeing.
+  Pin release must follow actual unmapping/completion, not CPU submission alone.
+- Unmap before release. Unmap failure retains backing and mapping; release
+  failure retains backing after mapping removal. Retrying release does not
+  issue a second unmap. Allocation cleanup failure returns an explicit handle.
+- Shutdown returns the whole manager when cleanup fails, preserving ownership
+  and handles for retry. Dropping without shutdown may leak resources; it
+  intentionally does not implicitly free resources still referenced by GPU.
+
+Security/ownership
+Handles carry manager identity, slot and monotonic generation. A handle or
+noncopy pin from another manager cannot unmap/free an allocation. Wrong-manager
+unpin returns its pin to allow correct-owner retry. Overflow fails before a
+counter mutation; stale/recycled handles are rejected. Backend tokens must be
+unique among live resources and validated by the actual Linux adapter.
+
+Synchronization
+All CPU/device synchronization calls carry backing and DMA mapping identity,
+checked offset and length. The adapter decides required cache operations from
+allocation coherence and DMA direction; the manager never assumes numeric
+address equality means coherence. No raw CPU address is dereferenced in Rust.
+
+Linux adapter integration contract
+Relevant installed5.15header include/linux/dma-mapping.h exposes streaming
+map/unmap at327/339, sync operations at119/121 and349/356, coherent allocation/
+free at420/427 and mask negotiation at447. A coherent backend must not map
+already-coherent backing a second time: map returns its existing DMA identity,
+unmap transitions ownership logically, and release calls dma_free_coherent.
+A streaming backend must check dma_mapping_error and preserve DMA direction.
+The negotiated device mask and actual segment parameters constrain manager
+construction; host physical/virtual addresses must not replace DMA addresses.
+A scatter/gather allocation needs a segment-aware adapter; this manager models
+one contiguous DMA segment per allocation and rejects boundary crossings.
+
+Validation
+Ten Rust tests pass: mapping/work pins; foreign handles and pins; unmap failure;
+release failure without repeated unmap; invalid DMA map cleanup retention;
+failed map plus failed release; sync bounds; counter/generation overflow;
+shutdown ownership retention; invalid constraints/requests before allocation.
+Strict Clippy passes. These are CPU backend tests, not physical DMA or GPU tests.
+Actual Linux DMA adapter and full hardware execution remain separate work.

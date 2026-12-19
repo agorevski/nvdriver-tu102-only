@@ -1,0 +1,21 @@
+warning: function `DMA_close_failure_keeps_instance_after_all_CPU_children_closed` should have a snake case name
+   --> tests/device-software/owned.rs:368:4
+    |
+368 | fn DMA_close_failure_keeps_instance_after_all_CPU_children_closed() {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `dma_close_failure_keeps_instance_after_all_cpu_children_closed`
+    |
+    = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: 1 warning emitted
+
+
+running 6 tests
+test DMA_close_failure_keeps_instance_after_all_CPU_children_closed ... ok
+test cleanup_retries_after_children_and_dma_have_already_closed ... ok
+test distinct_installed_graphs_and_real_scoped_timeout_identity ... ok
+test every_cpu_allocation_failure_retains_until_original_owner_cleanup ... ok
+test partial_constructor_keeps_instance_through_repeated_close_failure_and_other_device ... ok
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

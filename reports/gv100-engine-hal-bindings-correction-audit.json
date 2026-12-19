@@ -1,0 +1,161 @@
+{
+ "date": "2026-11-19",
+ "categories": {
+  "a": "unaffected: its own oracle executed the real routine with the caller's arguments, or the value it used did not change",
+  "b": "affected and wrong",
+  "b0": "a harness passed wrong arguments to a binder or initializer, but its oracle is byte-identical with the right ones",
+  "c": "unknown"
+ },
+ "method": "(1) every harness that reads reports/gv100-engine-hal-bindings.json was rerun against the corrected report and its oracle compared byte for byte; (2) every call of a creation-family routine in tools/*.py (92 parsed, 14 read by hand) was compared with the argument convention traced from the routine's real caller; (3) the repository was searched for each changed offset next to its class name, for the relocated slot functions, and for comments citing a property initializer.",
+ "items": [
+  {
+   "where": "tools/check_gpu_clock_gating_binary.py, tools/check_gpu_fifo_load_binary.py, tools/check_gpu_mc_reset_binary.py",
+   "uses": "hal_slots of the report",
+   "category": "a",
+   "evidence": "rerun against the corrected report: target/gpu-stage/original-clock-gating.txt 34ba44d2..., original-fifo-load.txt f5ad2894..., original-mc-reset.txt 5ec81af7... unchanged"
+  },
+  {
+   "where": "tools/check_gpu_bus_stage_binary.py, src/nvidia/src/gpu/bus_stage.rs (OBJBUS+460, +461, +467, +469)",
+   "uses": "runs only the binder _nv005953rm (chip owner in rsi, correct) and sweeps the four property bytes as inputs; it never ran _nv005812rm. The comments 'The GV100 property binder stores 0' rest on the report",
+   "category": "a",
+   "evidence": "_nv005812rm with its real arguments (object, RM, chip) stores 0 to +460..+469; the only new store is +50 = 0. Oracle 17929365... not regenerated"
+  },
+  {
+   "where": "tools/check_gpu_bar2_setup_binary.py (level 4 oracle)",
+   "uses": "ran _nv005997rm on OBJBUS+0 instead of the sub-object OBJBUS+e8; reads KernelBus, KernelGmmu, OBJBUS slots from the report",
+   "category": "b0",
+   "fixed": true,
+   "evidence": "oracle a1071cf7... before and after; 30821 transcript accesses still match; compare_original_bar2_setup and reproduce_physical_v100_transcript pass"
+  },
+  {
+   "where": "tools/check_gpu_nvdec_hs_run_binary.py (level 5 oracle)",
+   "uses": "ran _nv005997rm on OBJBSP+0 instead of +120 and _nv006034rm on PMU+0 instead of +108",
+   "category": "b0",
+   "fixed": true,
+   "evidence": "oracle 89e22c4f... before and after; compare_original_nvdec_hs_run passes"
+  },
+  {
+   "where": "tools/check_gpu_nvdec_hs_inputs_binary.py",
+   "uses": "asserted property_binders == [_nv005811rm]; runs the creator and constructor itself as (chip, RM), which is the real order for OBJBSP",
+   "category": "a",
+   "fixed": true,
+   "evidence": "assertion widened and three report values now cross-checked; oracle 30899cca... before and after"
+  },
+  {
+   "where": "tools/check_gpu_lsfm_mask_binary.py, tools/check_gpu_wpr_blob_binary.py (src/nvidia/src/gpu/lsfm_mask.rs, wpr_blob.rs)",
+   "uses": "ran the PMU property initializer _nv005852rm and the OBJLSFM one _nv005835rm as (chip, RM); both take (RM, chip). With the wrong order PMU+42b = 1 and PMU+50 = 0 were not stored; the OBJLSFM stores are the same either way",
+   "category": "b0",
+   "fixed": true,
+   "evidence": "oracles 42aeaba1... and d7dbd387... and the 0xc1000-byte image before and after; compare_original_lsfm_mask, compare_original_wpr_blob, gv100_blob_equals_the_original_and_the_trace pass"
+  },
+  {
+   "where": "tools/check_gpu_clock_gating_providers_binary.py, src/nvidia/src/gpu/clock_gating_providers.rs (Graphics+1596, GPU+921, GPU+92d)",
+   "uses": "ran the Graphics property initializer _nv005782rm as (chip, RM) to read Graphics+1596",
+   "category": "b0",
+   "fixed": true,
+   "evidence": "Graphics+1596 is 0 with either order; oracle c6045b16... before and after; compare_original_clock_gating_providers passes. GPU+921 and +92d are 0 in the report's new GPU property table"
+  },
+  {
+   "where": "tools/generate_pf_rom_prom_oracle.py, tools/generate_pf_rom_acpi_history_oracle.py",
+   "uses": "ran the KernelBif binder _nv005901rm as (RM, chip); it takes (chip, RM). Eleven KernelBif slots (+190, +1d0, +1e0, +210, +278, +280, +2a0, +2c0, +2c8, +2d8, +318) were bound to the wrong body in these two harnesses only",
+   "category": "b0",
+   "fixed": true,
+   "evidence": "--check passes with the right order: src/nvidia/src/gpu/rom_prom_vectors.rs and rom_acpi_history_vectors.rs regenerate identically; the two oracle reports are unchanged"
+  },
+  {
+   "where": "tools/check_gpu_memory_placement_binary.py (src/nvidia/src/mmu/placement.rs; another agent's files)",
+   "uses": "runs _nv005813rm (OBJCE) and _nv005822rm (OBJGMMU) as (chip, RM); both take (RM, chip). OBJCE+45b, +45d, +45e are then 0 instead of 1",
+   "category": "b0",
+   "fixed": false,
+   "evidence": "a scratch copy with the right order produces a byte-identical oracle (11427 cases). Line 507-508: call(binder, target, CHIP, RM)"
+  },
+  {
+   "where": "tools/check_gpu_graphics_load_binary.py (src/nvidia/src/gpu/gr_load*.rs; another agent's files, edited during this work)",
+   "uses": "already runs _nv005782rm, _nv005822rm, _nv005812rm RM-first and treats Graphics+15c9 as set. It still runs the parent-class binder _nv005997rm on the object itself for Graphics, MemorySystem, OBJGMMU and OBJBUS; the caller passes +100, +100, +e8 and +e8",
+   "category": "c",
+   "fixed": false,
+   "evidence": "not rerun here. In the BAR2 and NVDEC harnesses the same mistake had no effect"
+  },
+  {
+   "where": "analysis/closed-driver-580/first-open-spine.md line 517 and reports/gv100-engine-call-trees.json",
+   "uses": "OBJDPAUX InitLocked through HAL +320 was given as _nv026426rm; it is _nv026428rm, and StateDestroy +330 is _nv026423rm, not _nv026422rm",
+   "category": "b",
+   "fixed": true,
+   "evidence": "call trees regenerated; the dossier gets an appended correction section. No Rust code implements OBJDPAUX"
+  },
+  {
+   "where": "reports/gv100-hal-stub-bodies.json, reports/gv100-engine-call-trees.json",
+   "uses": "derived from the report",
+   "category": "b",
+   "fixed": true,
+   "evidence": "regenerated: 4811 slots, 2516 constant or empty (was 4305 / 2320); stage trees of Graphics, MemorySystem, KernelNvlink, OBJDPAUX, the PMU class and five others changed"
+  },
+  {
+   "where": "HANDOFF.md 'Where to resume' (4,059 slots, 591 properties, 246 GPU slots, 2,320 of 4,305 stub slots)",
+   "uses": "counts of the earlier revision",
+   "category": "b",
+   "fixed": false,
+   "evidence": "now 4,487 class slots, 269 GPU slots, 55 OBJVBIOS slots; 2,516 of 4,811 stub slots. HANDOFF.md is not mine to edit"
+  },
+  {
+   "where": "src/nvidia/src/gpu/gr_load_sequence.rs, reports/gpu-graphics-load-validation.json, analysis/closed-driver-580/graphics.md",
+   "uses": "Graphics+15c9 and the corrected Graphics values",
+   "category": "a",
+   "evidence": "they state the corrected values (+158f, +1590, +159b, +15c0, +15c1, +15c9, +15cc, +15df = 1), which this report now reproduces"
+  },
+  {
+   "where": "comments citing a property initializer: mmu/placement.rs (OBJUVM+220), gpu/acr_inputs.rs (Lpwr+234, MemorySystem+8ccf, OBJVBIOS+2d8), gpu/nvdec_hs_run.rs and nvdec_hs_inputs.rs (OBJBSP+50, +423), gpu/lsfm_mask.rs (PMU+435, OBJSEC2+512, OBJLSFM+190, OBJACR+380..+392), fifo/load.rs (OBJFIFO+7c4), kernel/adapter_start.rs (OBJTMR+24e), kernel/fifo_bringup.rs (Lpwr+271), kernel/nvdec_bringup.rs (OBJLSFM, OBJSEC2+50)",
+   "uses": "property values",
+   "category": "a",
+   "evidence": "none of these bytes differs between the two revisions"
+  },
+  {
+   "where": "OBJCE, Nvlink, KernelNvlink, Pmgr, OBJVOLT, GCX, Therm changed properties; Nvlink and KernelNvlink changed slots",
+   "uses": "no Rust module, harness or dossier cites these offsets",
+   "category": "a",
+   "evidence": "repository search by class and offset"
+  },
+  {
+   "where": "harnesses that build a PMU object without running _nv005852rm",
+   "uses": "PMU+42b is 1 after the real initializer; such a harness leaves it 0 unless it sweeps it",
+   "category": "c",
+   "fixed": false,
+   "evidence": "tools/check_gpu_pmu_ls_start_binary.py (another agent's) runs the initializer RM-first and records +42b; no other reader of +42b was found"
+  }
+ ],
+ "hardware_runs": {
+  "statement": "None of the hardware runs on 0000:b3:00.0 (levels 1 to 6) used a value that changes.",
+  "levels": [
+   {
+    "level": 1,
+    "body": "MC load",
+    "check": "OBJMC binder _nv006001rm takes the chip owner in rsi; OBJMC slots unchanged, one constructor store (+50 = 0) added"
+   },
+   {
+    "level": 2,
+    "body": "timer init",
+    "check": "OBJTMR _nv006016rm and _nv005844rm are (chip, RM) and their stores are unchanged; only the five parent-class slots moved from +10..+30 to +f8..+118. The timer harness never ran that binder, so its oracle path calls none of them"
+   },
+   {
+    "level": 3,
+    "body": "engine reset with bus slot +220",
+    "check": "OBJBUS+220 and every OBJMC slot unchanged; MC reset oracle identical against the corrected report"
+   },
+   {
+    "level": 4,
+    "body": "BAR2 setup",
+    "check": "KernelBus, KernelGmmu, MemoryManager, KernelMemorySystem unchanged; BAR2 oracle identical after the harness correction"
+   },
+   {
+    "level": 5,
+    "body": "NVDEC HS run",
+    "check": "NVDEC inputs, HS run, WPR image and LSFM mask oracles identical after the harness corrections"
+   },
+   {
+    "level": 6,
+    "body": "FIFO load",
+    "check": "KernelFifo and OBJFIFO unchanged; FIFO load oracle identical against the corrected report"
+   }
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "checks": 65,
+      "rust_backing_checks": 35,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 2,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    },
+    {
+      "checks": 65,
+      "rust_backing_checks": 35,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 4,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    },
+    {
+      "checks": 65,
+      "rust_backing_checks": 35,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 2,
+      "iommu_dma_domain": true,
+      "gpu_parity": false
+    },
+    {
+      "checks": 65,
+      "rust_backing_checks": 35,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 4,
+      "iommu_dma_domain": true,
+      "gpu_parity": false
+    }
+  ],
+  "scope": "Actual Rust LinuxDma instance coherent backing and CPU-only sysmem fence in QEMU EDU; no NVIDIA root/channel installation",
+  "reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json",
+    "reports/vm-rust-object-validation.json"
+  ],
+  "module_sha256": "9afaa8ddfb2dd608a50c17a23e094d5ec3a3a68ccbe343b9f9e91995a002ff17",
+  "largest_conservative_function_stack_bytes": 776,
+  "production_flags_changed": false,
+  "GPU_completion_implemented": false,
+  "source_hashes": {
+    "tests/vm/rust_backing.rs": "d8dafbf945f04ab98081c6888e1c4f8fabce249ba2792acb41e26e1be52f083c",
+    "src/nvidia/kernel/instance.rs": "3824572611b107c4a2ff6e28fb97c0d067a25eccd8d10c59767039842d915157",
+    "src/nvidia/src/mmu/instance.rs": "49e3b484e8873c266463671351a4714e2bbf3cd6441389a394e659b5eeed7efc",
+    "kernel-open/nvidia/dma_adapter.c": "06ec6e94a39860af25e1e4f1cdbd093c022f4fa4172ec8b171e6e5e411aa480b"
+  }
+}

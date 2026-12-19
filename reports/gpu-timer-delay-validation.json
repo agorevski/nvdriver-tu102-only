@@ -1,0 +1,104 @@
+{
+  "status": "selected_GPU_low_time_and_delay_algorithms_implemented_and_integrated",
+  "scope": "Selected GV100 PF-monolithic OBJTMR low-word sampling and GPU busy-delay; no physical GPU execution or initialized timer ownership",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA": [
+    {
+      "name": "_nv059553rm",
+      "address": "ram:0x06c036f0",
+      "evidence_id": "ev_ca0c54e394bd62a8f3bcd4edd1e5c33ba00545cf0dd08cb0fb4942a8f9004a7f",
+      "file": "reports/gpu-timer-delay-rea/_nv059553rm.rea.json",
+      "sha256": "ed3088719a26422191a743b733f16c6cf1cdc2f8a6fae98334029023b1964b16"
+    },
+    {
+      "name": "_nv059598rm",
+      "address": "ram:0x06c04540",
+      "evidence_id": "ev_1f9de37fbd9ba1c22e91fd2a2c967d694c7368da55be2a178cbdcee96052f7cd",
+      "file": "reports/gpu-timer-delay-rea/_nv059598rm.rea.json",
+      "sha256": "c5d33a3128be115eb88146a1255298aae2404676c52032c8aabc272ef20cb9e9"
+    },
+    {
+      "name": "_nv059599rm",
+      "address": "ram:0x06c045b0",
+      "evidence_id": "ev_80a9e5e6a19a5e14fb118baa30166e9ae94151a2392e156bb17ed7594535702f",
+      "file": "reports/gpu-timer-delay-rea/_nv059599rm.rea.json",
+      "sha256": "45fd05e69a591359c2502aec8d200a82739675cf256deea960e541195d1fcfc1"
+    },
+    {
+      "name": "_nv059578rm",
+      "address": "ram:0x06c01e80",
+      "evidence_id": "ev_b1e6b32582cae742be61b76b24ab6c6d7100a05f6a93301b8e445ea3dd1780c4",
+      "file": "reports/gpu-timer-delay-rea/_nv059578rm.rea.json",
+      "sha256": "445ad847f32c41c6e294c295fe0215b5daf913699c1f57e7314c01be93c6546f"
+    },
+    {
+      "name": "_nv049819rm",
+      "address": "ram:0x06ecf5b0",
+      "evidence_id": "ev_f795258e4f1fc226372fa5442b513146b8241b2795ce4cb1c588ef6e951821b2",
+      "file": "reports/gpu-timer-delay-rea/_nv049819rm.rea.json",
+      "sha256": "e3bde0862f0c0d259650ae36886ecaafd30539a971241957792ebc117e76d462"
+    }
+  ],
+  "source_snapshot_sha256": {
+    "src/nvidia/src/gpu/timer.rs": "5da5825a538f8f69f0ee8dd8dadd9d021c37f296ef9c563bc5b5ee6f89eda689",
+    "src/nvidia/src/gpu/timer_tests.rs": "e43b423cf1d9bb74f006ad6b777ec34c424bf1762779fb75984a631fe9c04859",
+    "src/nvidia/src/gpu/timer_low_oracle_vectors.rs": "2cddc8f7c04826827e80c060afeea49bc138d25cfa7b1de74afe0bce9376d05f",
+    "src/nvidia/src/gpu/timer/delay.rs": "d0d808fefe12bc3fc8f448ce68f2f5f62235a8459debf8d68d1337904b1883b9",
+    "src/nvidia/src/gpu/timer/delay_tests.rs": "0d169107967ed6144b3696e7b5cf916212f3b3663fa66261f666ae8adb9fdc4a",
+    "src/nvidia/src/gpu/timer/delay_oracle_vectors.rs": "e24bd08cb8b87ce26ce87ccff4cbe8a025869d9e2d52eceed33ccc1c5df94ab6",
+    "tools/check_gpu_timer_delay_binary.py": "94136038b04cbc3fadace29006772fe2fb6e85966a2a421c2e1dd11627f08682",
+    "tools/check_gpu_timer_low_binary.py": "1982fc84d2c8a325e7a69f16a0f7a6d8ebfc034e119c229a51bbd5bfb5def679",
+    "tools/gpu_timer_delay_rea.py": "1b7c08a9f84e496b671bb8bbc4e9c3a9c781233945354fac9ad7376dd52c80bc"
+  },
+  "implemented": [
+    "Low getter059598 uses selected raw lowread; nonzero lowfive bits warn then execute full059597 reader including actual recovery. It does not mask invalid values into a plausible timestamp.",
+    "Original059553 initial GPU lookup and lost/reset precedence: missing/detached/LOWbyte918 returns0xf before reset917/fullword918/reset926 returns0x10.",
+    "Simulation duration>100000ns clamps to100000ns; requestedtrace payload retains original request. Zero returns after entrytrace and before exittrace. Above50000000ns diagnoses without inventing OS sleep/yield.",
+    "Requests<12000ns compare wrapping32bit lowdifference; longer requests compare full timestamp to wrapping64bit deadline. Microsecond guard arithmetic wraps32bit before division as original.",
+    "Original counter predicates and eventual cessation of attachment checks/counter increments are preserved. Proven return-only049819 does not invent a scheduler yield.",
+    "Completion condition is evaluated before attached checking, including observed timer completion coincident with detach. This matches original control order; it does not authorize later GPU work.",
+    "Borrowed Service binds delay to actual low/full readers and locked timer state with required GPU-state/diagnostic/recovery services, same GPU owner and per-read/per-delay bounds.",
+    "Unavailable services, failed sampling, recovery unavailability and independent finite bounds are errors, never original success or fabricated elapsed-time expiry."
+  ],
+  "validation": {
+    "wide_time_original_instruction_cases": 148,
+    "low_getter_original_instruction_cases": 24,
+    "delay_original_instruction_cases": 44,
+    "focused_timer_tests": 7,
+    "focused_test_log": "reports/gpu-timer-delay-tests.log",
+    "strict_clippy_log": "reports/gpu-timer-delay-clippy.log",
+    "make_check": "passed reports/build-current-check.log",
+    "workspace_tests": 242,
+    "workspace_test_log": "reports/build-current-tests.log",
+    "module_build": "passed reports/build-current-module.log",
+    "tested_module_sha256": "a3f42898fa9b55d97f8421224de01048cdf94044a080e4a84d2f202c808d904a",
+    "module_object_checks": "reports/kernel-object-validation.json",
+    "live_control_checks": 116,
+    "live_software_differential_cases": 42,
+    "module_unloaded": true,
+    "physical_NVIDIA_bindings_unchanged": true
+  },
+  "oracles": [
+    "reports/gpu-timer-binary-oracle.json",
+    "reports/gpu-timer-low-binary.json",
+    "reports/gpu-timer-delay-binary.json",
+    "reports/gpu-timer-bindings-binary.json"
+  ],
+  "remaining": [
+    "Actual initialized retained GPU/timer owner and concrete physical RegisterIo/lock/lifetime backend.",
+    "Selected recovery StateInitLocked and StateLoad transitive operations, journal/thread ownership and full timeout::Io adapter.",
+    "Timer interrupts, alarm programming, de-duplicated owned callback scheduling/cancellation and removal/recovery lifecycle.",
+    "Physical validation and complete applicable architecture/runtime coverage. No operational GPU or CUDA execution is established."
+  ],
+  "limits": [
+    "Original instructions run only in isolated Unicorn memory, never as native target code. This is not observed GPU execution.",
+    "Low oracle includes actual original low/full-read control flow with MMIO/diagnostics/recovery mocked. Delay oracle intercepts actual time methods/GPU lookup/logging while executing original delay body.",
+    "Timing values are controlled dependencies; no claim about real nanosecond accuracy, deadlines under load, power policy or interrupts.",
+    "End-to-end Service integration tests execute actual Rust sampling+delay algorithms against scripted registers and a test GPU owner; no production hardware owner is claimed.",
+    "Original delay request is u32 nanoseconds; wider service callers must validate representability before adapting it.",
+    "Safety bounds intentionally add a checked failure outcome for otherwise unbounded/stuck original loops."
+  ],
+  "physical_GPU_execution": false,
+  "CUDA_supported": false,
+  "full_driver_parity": false
+}

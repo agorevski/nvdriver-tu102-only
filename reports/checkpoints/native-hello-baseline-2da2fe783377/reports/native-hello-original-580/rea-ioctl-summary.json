@@ -1,0 +1,629 @@
+{
+  "evidence_id": "ev_ec9a9c5c6d1d72c8c59b4b821bcf5eb4efbe702f48a26d742f6391449d60161c",
+  "capture_sha256": "516dd7538372f8f01663c736422ca8aaa6d59a30de823c57d92d8f4f453a95ce",
+  "instrumentation_sha256": "ddbb4a0d2b88b12c52ed56e23cb5b5ba37a2fed989df744b103319246961499b",
+  "captured_workload_passed": true,
+  "observed_workload": {
+    "passed": true,
+    "driver_api_version": 13000,
+    "seed": 317735713,
+    "verified_words": 64,
+    "context_destroyed": true
+  },
+  "actual_cuda_module": [
+    {
+      "kind": "cuda_module",
+      "path": "/usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04"
+    }
+  ],
+  "cuda_calls": [
+    {
+      "kind": "cuda_leave",
+      "sequence": 735,
+      "tid": 439296,
+      "name": "cuInit",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 737,
+      "tid": 439296,
+      "name": "cuDeviceGetByPCIBusId",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1213,
+      "tid": 439296,
+      "name": "cuCtxCreate_v2",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1215,
+      "tid": 439296,
+      "name": "cuModuleLoad",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1221,
+      "tid": 439296,
+      "name": "cuMemAlloc_v2",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1223,
+      "tid": 439296,
+      "name": "cuMemsetD8_v2",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1225,
+      "tid": 439296,
+      "name": "cuLaunchKernel",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1227,
+      "tid": 439296,
+      "name": "cuCtxSynchronize",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1229,
+      "tid": 439296,
+      "name": "cuMemcpyDtoH_v2",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1234,
+      "tid": 439296,
+      "name": "cuMemFree_v2",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1236,
+      "tid": 439296,
+      "name": "cuModuleUnload",
+      "result": 0
+    },
+    {
+      "kind": "cuda_leave",
+      "sequence": 1510,
+      "tid": 439296,
+      "name": "cuCtxDestroy_v2",
+      "result": 0
+    }
+  ],
+  "device_ioctls": 1487,
+  "ioctls_by_synchronous_api": {
+    "cuInit": 734,
+    "cuCtxCreate_v2": 474,
+    "cuMemAlloc_v2": 4,
+    "cuMemFree_v2": 3,
+    "cuCtxDestroy_v2": 272
+  },
+  "resource_classes": [
+    {
+      "class": "0x0",
+      "observed_allocations": 2
+    },
+    {
+      "class": "0xcb33",
+      "observed_allocations": 1
+    },
+    {
+      "class": "0x80",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0x2080",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0x2081",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0xc361",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0x90e6",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0x90f1",
+      "observed_allocations": 16
+    },
+    {
+      "class": "0x50a0",
+      "observed_allocations": 1
+    },
+    {
+      "class": "0x503c",
+      "observed_allocations": 1
+    },
+    {
+      "class": "0x40",
+      "observed_allocations": 16
+    },
+    {
+      "class": "0xa06c",
+      "observed_allocations": 7
+    },
+    {
+      "class": "0x9067",
+      "observed_allocations": 1
+    },
+    {
+      "class": "0x3e",
+      "observed_allocations": 38
+    },
+    {
+      "class": "0xc36f",
+      "observed_allocations": 32
+    },
+    {
+      "class": "0xc3c0",
+      "observed_allocations": 8
+    },
+    {
+      "class": "0xc3b5",
+      "observed_allocations": 32
+    },
+    {
+      "class": "0x79",
+      "observed_allocations": 11
+    },
+    {
+      "class": "0x83de",
+      "observed_allocations": 1
+    }
+  ],
+  "control_commands": [
+    {
+      "command": "0x101",
+      "observed_calls": 1
+    },
+    {
+      "command": "0xd04",
+      "observed_calls": 2
+    },
+    {
+      "command": "0x1f0",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x214",
+      "observed_calls": 1
+    },
+    {
+      "command": "0xa04",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x215",
+      "observed_calls": 8
+    },
+    {
+      "command": "0xcb330101",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x288",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x205",
+      "observed_calls": 16
+    },
+    {
+      "command": "0x201",
+      "observed_calls": 16
+    },
+    {
+      "command": "0x202",
+      "observed_calls": 80
+    },
+    {
+      "command": "0x801402",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x800292",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x800280",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20801303",
+      "observed_calls": 40
+    },
+    {
+      "command": "0x2080014a",
+      "observed_calls": 16
+    },
+    {
+      "command": "0x800289",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20810108",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20800102",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20801701",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20801823",
+      "observed_calls": 16
+    },
+    {
+      "command": "0x20801801",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20801803",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x2080182a",
+      "observed_calls": 36
+    },
+    {
+      "command": "0x2080012f",
+      "observed_calls": 10
+    },
+    {
+      "command": "0x20800170",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20800119",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x27b",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20801201",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x2080122a",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x2080122b",
+      "observed_calls": 48
+    },
+    {
+      "command": "0x20801227",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20802a0a",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20800195",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x2080121b",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20803801",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x801307",
+      "observed_calls": 8
+    },
+    {
+      "command": "0xd01",
+      "observed_calls": 55
+    },
+    {
+      "command": "0x90e60101",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20803601",
+      "observed_calls": 9
+    },
+    {
+      "command": "0x20800111",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20800110",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20800131",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20808159",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x136",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x2080220c",
+      "observed_calls": 15
+    },
+    {
+      "command": "0x20802210",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x13a",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x20808162",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x20803002",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x2080182b",
+      "observed_calls": 8
+    },
+    {
+      "command": "0x216",
+      "observed_calls": 7
+    },
+    {
+      "command": "0x503c0102",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x20800145",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x80170d",
+      "observed_calls": 32
+    },
+    {
+      "command": "0x906f0101",
+      "observed_calls": 40
+    },
+    {
+      "command": "0xc36f0108",
+      "observed_calls": 32
+    },
+    {
+      "command": "0x20801218",
+      "observed_calls": 8
+    },
+    {
+      "command": "0xa06c0101",
+      "observed_calls": 7
+    },
+    {
+      "command": "0x2080200a",
+      "observed_calls": 2
+    },
+    {
+      "command": "0x83de0309",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x20801210",
+      "observed_calls": 1
+    },
+    {
+      "command": "0xa06c0103",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x801909",
+      "observed_calls": 2
+    },
+    {
+      "command": "0x503c0104",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x503c0105",
+      "observed_calls": 1
+    },
+    {
+      "command": "0xa06c0105",
+      "observed_calls": 1
+    },
+    {
+      "command": "0x20800146",
+      "observed_calls": 1
+    }
+  ],
+  "device_allocations": [
+    {
+      "sequence": 35,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c10200005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "000000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c10200005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "000000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 101,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c10900005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "010000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c10900005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "010000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 169,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c11000005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "020000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c11000005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "020000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 239,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c11700005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "030000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c11700005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "030000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 311,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c11e00005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "040000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c11e00005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "040000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 385,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c12500005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "050000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c12500005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "050000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 461,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c12c00005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "060000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c12c00005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "060000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    },
+    {
+      "sequence": 539,
+      "fd": 8,
+      "path": "/dev/nvidiactl",
+      "request": 3224389163,
+      "number": 43,
+      "declared_size": 48,
+      "captured_size": 48,
+      "tid": 439296,
+      "synchronous_api": "cuInit",
+      "before": "2307d0c12307d0c13300005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_size_source": "exact580 resource class metadata",
+      "nested_declared_size": 0,
+      "nested_captured_size": 56,
+      "nested_before": "070000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000",
+      "result": 0,
+      "after": "2307d0c12307d0c13300005c8000000060ebc5d8fd7f0000000000000000000000000000000000000000000000000000",
+      "nested_after": "070000002307d0c1000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000"
+    }
+  ],
+  "full_replacement_parity_proven": false,
+  "limits": [
+    "This capture runs the original proprietary driver; it is not replacement execution.",
+    "Observed probes include other boards and optional operations, even with CUDA visibility restricted.",
+    "Synchronous API labels identify intercepted calls on the same thread, not arbitrary worker causality.",
+    "Only libc ioctl is intercepted; zero observed ioctls does not rule out direct syscalls.",
+    "No GPU pushbuffer, MMIO or doorbell writes were captured by this instrumentation.",
+    "NV0080/NV2080 zero-size wire parameters use exact580 metadata-inferred56/4-byte capture lengths.",
+    "Other zero-size implicit payloads remain uncaptured; payloads are capped at4096 bytes."
+  ]
+}

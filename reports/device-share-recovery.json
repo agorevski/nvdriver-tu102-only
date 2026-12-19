@@ -1,0 +1,30 @@
+{
+  "scope": "Recovered Device client-share initialization and lazy VA ownership; no real GPU services installed",
+  "original_object_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_rea_index": "device-share-rea/index.json",
+  "functions": {
+    "_nv022272rm": "Save lazy state, flags8+zeroVA size rejection (previous fresh Device evidence)",
+    "_nv022267rm": "Default VAS getter: initialize only when absent",
+    "_nv022268rm": "Global retain / private plan+create / foreign root+retain",
+    "_nv022271rm": "Release initialized VA reference and clear"
+  },
+  "implemented": [
+    "SavedShare plus core constructor ordering: foreign security validation before flags8/zero-size failure; DeviceResources saves validated share state before GPU hardware construction.",
+    "RM client validation strict clientOSInfo priority even for kernel, then kernel privilege bypass, then effective process token check/status propagation.",
+    "Linux token rule from exact os.c: matching EUID OR PID; invalid pointers0x3d, mismatch0x23.",
+    "VA flag translation, VA limit=size-1 only when enabled, restricted bounds, big-page conflict deferred until private VA initialization; class0/absent rejected0x57.",
+    "Lazy global refs, new private VA ownership, foreign-client lookup and first matching instance; uninitialized non-concrete share chains rejected; initialized chains retain references.",
+    "Failure of retaining foreign VA preserves independently initialized root; failed release preserves source entry/ref for retry."
+  ],
+  "evidence_limits": [
+    "Linux token/RmClient security implementation is exact-version source-derived, not yet mapped independently to proprietary function symbols.",
+    "Fresh REA confirms lazy VA decisions and fields in proprietary driver; host fixtures exercise Rust ownership with mock narrow services, not real GPU page tables.",
+    "ShareTable is not installed in production kernel RM backend: actual GPU/OS references must be provided. Kernel remains NoHardware.",
+    "Bounded registry capacity and first matching fixed-table slot are partial implementations pending original resource-iterator ordering proof for multiple same-instance refs."
+  ],
+  "validation": {
+    "new_tests": 10,
+    "workspace_log": "device-share-workspace-test.log",
+    "clippy": "--workspace --all-targets -D warnings"
+  }
+}

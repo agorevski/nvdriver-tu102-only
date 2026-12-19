@@ -1,0 +1,43 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "reused_matching_fresh_REA_wrapper_records": 13,
+  "new_deactivation_bodies": [
+    "021081",
+    "021083",
+    "021086",
+    "021091",
+    "021092",
+    "021093"
+  ],
+  "translated_deactivation_bodies": 18,
+  "additional_header_function_identities_not_implemented": [
+    "020586",
+    "020592",
+    "021059"
+  ],
+  "original_C_cases": 8704,
+  "original_C_hash": "aa66a37085a99fd6",
+  "template_headers_verified": 35,
+  "unknown_recovered_template_deactivation_identities": [],
+  "focused_tests": 13,
+  "workspace_tests_passed": 298,
+  "core_tests_passed": 291,
+  "strict_workspace_all_target_clippy_passed": true,
+  "fmt_passed": true,
+  "owned_production_registry_available": false,
+  "complete_active37slot_selection_verified": false,
+  "actual_020158_diagnostic_service_available": false,
+  "all_original_clock_methods_implemented": false,
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "selection_limits": "081/083 assigned by selectedGV100factory020153. Other original template/factory bodies not claimed activeGV100 without construction.",
+  "files_sha256": {
+    "src/nvidia/src/gpu/clock_objects.rs": "138847fd496bfaf16865f1121fe279e4fae69b22e0c4fd476786f21075adceb8",
+    "src/nvidia/src/gpu/clock_object_methods.rs": "3b53dc87e8d4a7f923f50af844ed7c4fd6d6d1be012097c83cb138987c5e497f",
+    "src/nvidia/src/gpu/clock_objects_oracle.rs": "a67ae9c7a99bbc748f9c4c0717499eed5c2fcbee976779f6370fb40418659b43",
+    "tools/gpu_clock_objects_oracle.c": "7f4a23fb33b70ea878d5304b90dad1cdbf7b7cb1f2d0d141cff11fd7f9cc0c5f",
+    "tools/gpu_generate_clock_objects_oracle.py": "70a76c5acefa96c862bea39f4ff9410e1ab3d020d1ec30e9bccb48905df12a9c",
+    "tools/gpu_generate_clock_object_metadata.py": "527f666ded881269c6bfcfcdca278fff6d4b5ea9f70fb4b83a1cbc9fbf181c89"
+  }
+}

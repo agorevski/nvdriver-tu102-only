@@ -1,0 +1,31 @@
+{
+  "scope": "Concrete Linux coherent DMA boundary compiled against5.15; host C and Rust/FFI tests use mocked OS calls, no real DMA",
+  "C_assertions_passed": 4298,
+  "Rust_actual_C_bridge_tests_passed": 1,
+  "Linux_kernel_object_compile_passed": true,
+  "global_cross_context_tokens_checked": true,
+  "real_device_DMA_tested": false,
+  "real_GPU_execution_tested": false,
+  "files": {
+    "kernel-open/nvidia/dma_adapter.c": "a58706243edd37f0f8aca487a16439405d1c186d3aaccf4a2dbe2903e65b773a",
+    "kernel-open/nvidia/dma_adapter.h": "aa6fb173634fa9237d1deeefc159f643c3db9aab7c837794e884ca6db1906337",
+    "src/nvidia/kernel/dma.rs": "e5db0a067b629a9bf73e74b8dc67520dc574c41a8816da443c0c5dc035adcb71",
+    "tests/dma-mock/fixture.c": "77c36c7b11b36917636f9a8e4e9f9294abb272ef5eb4c65d825d817a8a2fb044",
+    "tests/dma-mock/ffi.c": "bd5b8fe82d8f67e0e5e875bd0b21bb292196b7948cf8b55104f9bb7d6f4d4be7",
+    "tests/dma-mock/ffi.rs": "7723ae877b431aa5105db33457ed85c2bc7179151b00f3a332f49f9af72e4028",
+    "tests/dma-mock/dma_mock.h": "d90a79acf2b48dd568e2ef8220dc17db01a7914b5ce9677111f16ad4e3d8590b",
+    "tests/dma-mock/linux/types.h": "7d1160e7a0ee27b8af935972bb95c21c97bcf173ba969a4a96b5ade9e541282b",
+    "tools/test_dma_bridge.sh": "089636e59dd877c423fd20578ff5d722bc851185e2eb39b7edb85a144e252231",
+    "src/nvidia/src/dma.rs": "8243c8db7df8fb1427c2f234b932a78ee6cd0a8744527f76eff101deb1ca7499"
+  },
+  "limits": [
+    "64slots/context",
+    "16MiB/allocation",
+    "coherent DMA only",
+    "device close lifetime externally serialized",
+    "GPU quiescence must precede pin release"
+  ],
+  "CPU_backing_copy": "Opaque manager-issued permit requires zero GPU mapping/in-flight pins; actual C read/write bounded copies tested",
+  "actual_DMA_address_mock": "Distinct DMA identities per mock allocation now exercise real hierarchy pointer encoding.",
+  "guest_followup": "reports/vm-rust-backing.json records actual Linux DMA API execution on QEMU EDU; no NVIDIA GPU validation"
+}

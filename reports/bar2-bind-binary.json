@@ -1,0 +1,9211 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 3221225728,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3221225728,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3221225728
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 3758096640,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3758096640,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3758096640
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 4026532096,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 1048576,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4026532096,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4026532096
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 3222274048,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 0,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3222274048,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3222274048
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 3759144960,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 2,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 3759144960,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          3759144960
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 1073741824,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": false,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 1073741824,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          1073741824
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          0
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 101,
+      "word": 4027580416,
+      "reads": 2,
+      "check_count": 1,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          101
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "diagnostic"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 3,
+      "check_count": 2,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          12
+        ],
+        [
+          "check",
+          64
+        ],
+        [
+          "spin"
+        ],
+        [
+          "read",
+          5904,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 0,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 1,
+      "check_count": 0,
+      "set_count": 1,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ],
+        [
+          "set"
+        ],
+        [
+          "read",
+          5904,
+          16
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 1,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 2,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        0
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        0
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        0
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12
+      ],
+      "checks": [
+        101
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        12,
+        12,
+        0
+      ],
+      "checks": [
+        64,
+        64
+      ],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    },
+    {
+      "address": 4294967296,
+      "aperture": 3,
+      "virtual": true,
+      "reset": 4,
+      "statuses": [
+        16
+      ],
+      "checks": [],
+      "expected": 0,
+      "word": 4027580416,
+      "reads": 0,
+      "check_count": 0,
+      "set_count": 0,
+      "events": [
+        [
+          "write",
+          5908,
+          4027580416
+        ],
+        [
+          "fence"
+        ]
+      ]
+    }
+  ],
+  "scope": "Whole original039307 bind instructions. Instance address/aperture, MMIO, CPU WCflush and timeout callbacks explicitly modeled. Original049819 provenENDBR64/RET. No native execution, actual GPU bind/TLB/data-drain or physical memory test."
+}

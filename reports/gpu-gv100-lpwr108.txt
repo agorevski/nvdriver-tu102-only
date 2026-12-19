@@ -1,0 +1,63 @@
+GV100 Lpwr child+108 binding: original selected no-op, not security programming
+
+Target580.178.04 RM SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Eleven fresh isolated saved-Program REA records are retained in
+reports/gpu-gv100-lpwr108-rea/ and gpu-gv100-lpwr108-owner-rea/.
+Both sessions close/reset and retain evidence bundles. No physical accesses.
+
+Identity correction: earlier descriptive KernelGsp/security names for GPU22c8
+and child11d8 were incorrect. Original030241 explicitly calls
+030244(gpu,class112230,instance0,gpu+22c8). Original class metadata003037 is
+(size1230,class112230); exact public generated eng_desc identifies112230=Lpwr.
+Constructor006581 establishes that metadata/vtable. Original .rela.rodata
+4dc5160 points003037; at+f0 (4dc5250) points StateInit042751. This original
+initializer creates child11d8 via006445 and calls021619. Child metadata002888
+is(size13910,class8ae552). Its public class name is unresolved; the production
+API now uses owner_22c8,child_11d8,child_183 without inventing subsystem names.
+The preceding offsets/snapshot decoding were correct despite wrong names.
+
+006445 invokes005862 on the real construction HAL owner, then005773. This
+binder's chipHAL0x23 path has family1 and low selector3. Its child+108 is
+019295 for each RM index0/1/2 (runtime1VF/2PF_KERNEL_ONLY/3PF_MONOLITHIC).
+Fresh evidence ev_2e7f8a524f15b0e22810fa31d95af55e47becf565637aad5c098ff94eb143147
+shows019295 exactly ENDBR64;RET. Original ELF function bytes independently
+match f30f1efac3. No state changes, register writes or status result occur.
+Nearby019288 writes884ec under a different chip HAL; it must not be used for
+GV100 merely because it is the neighboring nonempty callback.
+
+Production replaces RequiredCall::Security108 with explicit selected
+register_policy::child_callback_108, a return-only method receiving owned
+mutable state. Original BIF conditional bif977 && actual child-present is
+retained. No backend availability is fabricated; this exact selected original
+method has no service dependencies. Shared policy fields remain mutable in
+LoadState.register_policy for real owned state synchronization across engine
+operations. The selected108 itself does not change byte183 or GPU policy.
+
+Independent validation: gpu_gv100_lpwr108_bindings_eval.c contains the full
+literal inferred original005862 setter with isolated address-only callbacks.
+gpu_check_lpwr108.py compiles it, evaluates all3 RM routes for GV100 plus
+9other-chip counterexamples (chip34->019288,3d->019290,3c->019294 for each RM).
+This detects a blanket return-only selection across chip variants. The script
+also checks exact original owner/child metadata, vtable relocations, and the
+selected original method bytes. --check is deterministic and does not rewrite
+the report. These are original C/static-byte comparisons, not original
+constructor/machine-code execution or a hardware observation.
+
+Parent sequencing test checks884e8 then88658 then8e000 writes, with no884ec
+write and no opaque child calls in the empty clock-pool case. The redundant
+unavailable-Security108 test was removed when that obligation was disproven;
+the nonempty ClockManagerPoolReset availability test remains. Existing3072
+original-C register-policy cases pass unchanged after neutral name correction.
+
+Remaining opaque RequiredCall: ClockManagerPoolReset for actual nonempty owned
+ClockManager pool. Other real service obligations remain: upstream PCI policy
+writer ownership, actual GPU time/alarm queue/lifetime, actual constructed
+Lpwr/child and GPU input state, transitive engines/PF wrappers and hardware
+recovery/validation. No full Lpwr subsystem, full engine bringup, full hardware
+matrix validation, CUDA execution or whole-driver parity is claimed here.
+
+Subsequent pool checkpoint: gpu-clock-pool.txt translates021074/109/101
+state/reset order and removes opaque RequiredCall. The actual populated-pool
+object methods, child/template state and owned registry remain mandatory;
+this is not a claim that every ClockManager callback or hardware path works.

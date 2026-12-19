@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv030241rm",
+    "address": "ram:0x06742d30",
+    "evidence_id": "ev_7a5cfeedf305996e29849916759f2724737ba5e6079a8d0f5824131ff70c55ec",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-gv100-lpwr108-owner-rea/_nv030241rm.rea.json"
+  },
+  {
+    "name": "_nv030244rm",
+    "address": "ram:0x06742a60",
+    "evidence_id": "ev_89ad3cee89ade8df19228f745fec3bee484b0654f676ee36edf6e7cc1e4ed5e3",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-gv100-lpwr108-owner-rea/_nv030244rm.rea.json"
+  },
+  {
+    "name": "_nv006581rm",
+    "address": "ram:0x06de1e00",
+    "evidence_id": "ev_6e169bcbcffb62d40f9f25f7094608009ceae7890025d58de7a652893d2162bf",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-gv100-lpwr108-owner-rea/_nv006581rm.rea.json"
+  }
+]

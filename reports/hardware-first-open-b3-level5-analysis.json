@@ -1,0 +1,29 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261119T044258Z.json",
+ "run_log": "reports/post-reboot-20261119T044258Z.log",
+ "module_sha256": "26f602f692dbee8b01d0450b3b33a66c9596d18be6c244aed966210def924d9b",
+ "guest_module_sha256": "4b3b93e0df79c8ba444bae15bec8de7468daeaf14a407828b852b8c9563c36cd",
+ "firmware_container_sha256": "949c532b... (80 records; full value in the run report)",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 5,
+ "validation_list": "passed before the run with tools/validate_all.sh: fmt, clippy, 590 workspace tests, host fixture scripts, make modules, codegen audits, guest and guest --iommu, result gate, live smoke",
+ "results": {
+  "levels_1_to_4": "as in the level 4 run",
+  "inputs": "FIFO lookup from the hardware engine table gave engine index 0x41 and reset bit 15; LSFM mask computed as 0 with fuse word 0x21434 = 1; predicate true; bundle 0x1146eb0, tags 0x23/0x18/0xe",
+  "run": "executed status 0; CPUCTL 0x10 before start and 0x10 after the halt wait (59 polls); the three VPR words read 0x1ffff000, 0x1, 0x2a before and after, as in the original trace",
+  "cleanup": "NVDEC returned to reset state (status 0), PMC enable 0x1fecdff1 before the final restore",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after"
+ },
+ "differences_from_original_trace": {
+  "0x10ac08": "read 0x2 where the trace shows 0x0; bit 20, the only bit the code tests, is clear in both",
+  "0x8410c first read": "0x7 where the trace shows 0x3; it settled to 0x1 as in the trace. Both differences are presumed to come from the different state the hardware is in when this path starts; that is an inference.",
+  "halt polls": "59 against about 21; timing dependent"
+ },
+ "limitations": [
+  "The purpose of the image is inferred; the only observable effects checked are the halt and the unchanged VPR words.",
+  "Presence of the NVDEC, SEC2, ACR, LSFM and PMU objects is taken from the traced board, not derived from a constructed child table.",
+  "max_imem_words and max_vpr_index_writes are this project's bounds."
+ ]
+}

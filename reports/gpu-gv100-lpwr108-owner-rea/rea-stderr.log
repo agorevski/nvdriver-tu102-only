@@ -1,0 +1,5 @@
+{"level":30,"time":1794905081775,"application":"rea","mode":"mcp","layer":"server","tool":"open_binary","durationMs":2335.96,"status":"ok","msg":"MCP tool execution completed"}
+{"level":30,"time":1794905098105,"application":"rea","mode":"mcp","layer":"server","tool":"read_function_instructions","durationMs":15941.91,"status":"ok","msg":"MCP tool execution completed"}
+{"level":30,"time":1794905098156,"application":"rea","mode":"mcp","layer":"server","tool":"read_function_instructions","durationMs":15.52,"status":"ok","msg":"MCP tool execution completed"}
+{"level":30,"time":1794905098187,"application":"rea","mode":"mcp","layer":"server","tool":"read_function_instructions","durationMs":16.94,"status":"ok","msg":"MCP tool execution completed"}
+{"level":30,"time":1794905098651,"application":"rea","mode":"mcp","layer":"server","tool":"close_binary","durationMs":455.63,"status":"ok","msg":"MCP tool execution completed"}

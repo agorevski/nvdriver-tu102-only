@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "actual_C_vectors": 1366,
+  "source_hashes_verified": true,
+  "compiler": "cc -std=c11 -Wall -Werror -O2",
+  "execution": "Own extracted pure C encoder functions only; no target driver code executed",
+  "actual_C_PDE_vectors": 16
+}

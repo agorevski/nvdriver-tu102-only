@@ -1,0 +1,62 @@
+{
+  "status": "node_policy_implemented_context_adapter_guest_validated",
+  "fresh_REA": [
+    {
+      "file": "reports/gpu-thread-timeout-rea/_nv016369rm.rea.json",
+      "evidence_id": "ev_f5796234454ca7064a1313637dac636c9d57c12d87e004780a13b326a0cae2ba",
+      "sha256": "b662e6e10330ed9c55b0cf02f6b5ce980e3c173fc340a31815b533ef9aeff88b"
+    },
+    {
+      "file": "reports/gpu-thread-timeout-rea/_nv059478rm.rea.json",
+      "evidence_id": "ev_73dc4cc624f9428c16eb7cefa5b26ff2b47f2d92a1023458779acdb616cda397",
+      "sha256": "390c002308a848a1099d444b2d43ee8baa49649b1266e6c445ac3d9ddd196e4f"
+    },
+    {
+      "file": "reports/gpu-thread-timeout-init-rea/_nv016370rm.rea.json",
+      "evidence_id": "ev_1bad83bd2d906d9fabaff401aa4f059edb2b7d966170b430f013b38ef6a705e0",
+      "sha256": "73d5222f197d6f44c48bb31601586d87a9bb37065b30a0109ee83c36fbf2dff0"
+    },
+    {
+      "file": "reports/gpu-thread-timeout-init-rea/_nv059492rm.rea.json",
+      "evidence_id": "ev_ba642eedd0b81cc0f5e9436e3baee3f14f3db3fc1e4057495eb4d6826ef420d9",
+      "sha256": "495fdbc07277fe8e2f325aeceff48c83ca5be8ceae77b6463c71e924b0527943"
+    }
+  ],
+  "policy_tests_passed": 6,
+  "unchanged_public_C_vectors": 512,
+  "oracle": "reports/gpu-thread-timeout-oracle.json",
+  "OS_source_comparison": "reports/linux-os-function-source-comparison.json",
+  "OS_relocations": "reports/gpu-thread-os-relocations.json",
+  "guest_reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json"
+  ],
+  "guest_thread_checks": [
+    "Rust process-context PID nonzero and interrupt flag zero",
+    "C hardirq context has threadID0 and interrupt flag1, checked after IRQ synchronization"
+  ],
+  "source_sha256": {
+    "src/nvidia/src/gpu/thread_timeout.rs": "9ecf3c0db50152cb4a8c54d84d14eca0491ba1c52394e265189461f54c0113e7",
+    "src/nvidia/src/gpu/thread_timeout_tests.rs": "c16c0d5c06d40011a0da05afe9e1b2854a102cdf2c75c7e32da340ca536ef531",
+    "src/nvidia/kernel/thread.rs": "485d457e8a3d5c72eb49424efc138c1b9df19ce06a59605cf0f60dc3e1698c21",
+    "kernel-open/nvidia/thread_adapter.c": "e64251c9e1f504f53216af857f55ddbe0bbd56fe3eba0b25d31b99ece7b075d1",
+    "kernel-open/nvidia/thread_adapter.h": "9555a8394fe85adbab90afa16719d8da69e478db5eedf777799c1b63a02aefc8",
+    "tools/generate_thread_timeout_oracle.py": "fad54359c19d069be22293ddd45fc512a1822b44ecb3708fdcf31b37f8863bf5",
+    "tests/oracles/thread-timeout-shim.h": "db3cb2ea60acf97c156f122e57d14b2d085d3484d32a9250d47e7c0ed843ddea",
+    "tests/oracles/thread-timeout-vectors.rs": "648431d42547554730e143242ad368cd9f7a3063443649f8b02a6042559faca1",
+    "tests/vm/rust_backing.rs": "17fb38c2810d05c0c640b486b1c0f09bf9ae9ed1d7eb3e45aedf9ca98d839e37",
+    "tests/vm/edu_adapter_test.c": "b24ec8d39c8792ee77c68a9ec93971e293e41c95acb091c3709d1bc1304d8aae"
+  },
+  "limitations": [
+    "Original RM machine code was inspected, not executed by these policy tests.",
+    "Clock/current-node/assertion/logging services in C oracle are controlled test inputs.",
+    "Reset during a node check requires the same current GPU/thread owner to remain held; typed exclusive Node access preserves that contract.",
+    "OS context is a snapshot, not a task reference or guard against PID reuse.",
+    "Actual RM registry/cache lifetime, entry/exit ownership and GPU policy integration remain absent.",
+    "No NVIDIA GPU initialization, channel submission or CUDA execution is claimed."
+  ],
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false,
+  "followup": "reports/gpu-gv100-l1ss-validation.json"
+}

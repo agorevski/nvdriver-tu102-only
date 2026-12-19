@@ -1,0 +1,94 @@
+Selected owned028131 channel/group/FIFO stage
+
+Production: mmu/group_recovery.rs. Runtime owns ordered groups, sibling kernel
+channel resources and the actual selected user/client scope's user resources.
+Opaque GroupKey prevents foreign graph references; trigger membership is required.
+Services::validate_context receives the actual owned triggering channel and
+its group, so it must validate original RC active FIFO-channel identity and
+GPU/FIFO/access locks. No fabricated empty sibling set is acknowledged. Real
+resource-server enumeration/scope selection and kernel construction remain
+required; capacity errors return the unconsumed resource. Fixed-capacity graph
+storage has not been instantiated as a kernel driver runtime in this checkpoint.
+
+Completed control/state operations:
+- Original040361 policy guards use actual917/918/926/52f3/52f2 fields and guarded
+  runlist map lookup. No default route or invented global ready state is used.
+- Original028060 disables original group use or suspends its scheduling engine,
+  then marks the selected user scope faulted. Actual4ddf/RC289 skip predicate
+  can omit siblings while still performing that initial stage.
+- Selected FIFO+368 is027719: actual RegisterIo writes zero at0x800000+chid*8,
+  then clears owned per-GPU flags bit0. Original028132 writes forced state1.
+  Captured saved binding/context and subdevice mask are passed to required real
+ 019368 rewrite service; it owns actual resource lookup/PDB/RAMFC operations.
+- Scheduling021457 reference/state transitions and actual timeout/event/yield
+  ordering are implemented. A state3 reply wins already-executed expiry0x65,
+  exactly as original; unavailable wait/event service stops with retained state.
+  PollBudget is a distinct execution safety bound, never a fabricated timeout.
+- Channel preemption021390/013344 and group commands012953 use defined120-byte
+  packet fields with actual pinned AT_GPU RAMFC/userd addresses/apertures. The
+  original callback address/context words96..111 are represented by an explicit
+  GroupTransition completion requirement. Actual transport must lower these to
+  a real pinned callback/context, never transmit zero placeholder addresses.
+  No asynchronous callback may retain borrowed pointers into the movable graph.
+- Resume021443 preserves exact reference decrement/state4-before-submit and
+  state1-after-success mutations. Re-entry after issue or unavailable failure
+  is blocked, and actual channel/group/user owners remain in Runtime.
+- The original reuses the final sibling's group for route choice/preemption,
+  while final enable/resume targets the triggering group. Both are preserved.
+- Selected FIFO+2c8 is028125's proven empty return0 body.028126's0x262c runlist
+  write is an alternate implementation and is not inserted into this selection.
+35 original pure-vtable relocation/instruction bindings prove these selections.
+
+Executed status fidelity:
+Group-use, raw scheduling submit and full binding rewrite return
+Result<executed NvStatus, unavailable NvStatus>. Known executed errors preserve
+original028131 continuation/outer issue return. They are retained in Statuses
+(initial, preempt, resume, enable) and each member's binding_status. In particular,
+the actual resume INVALID_STATE in a direct-trigger/engine-final-sibling case
+is recorded/ignored; it no longer becomes an invented outer failure. Executed
+pause expiry/send errors, PDB errors, preempt errors, and resume send errors also
+continue as original, with original counter/field side effects. Unavailable or
+foreign owners/services stop and retain objects/partial effects. Phase::Issued
+means the selected outer issue function returned, not reset or drained success.
+Diagnostic journal fields do not claim exact kernel log-string/runtime parity;
+actual diagnostic delivery belongs to concrete service/provider integration.
+
+Original evidence and validation:
+channel-fault-group-rea/index.json:027719/027718,028125/028126,028060,028132,
+019368,028266,021390,021443. channel-fault-scheduling-rea/index.json:
+039864/013344/021457/012953/028268. channel-fault-group-policy-rea/index.json:
+040361/028267. Complete REA evidence IDs, assembly and coverage limits retained.
+Getter030544 selects GPU+22d8 (root fallback), the OBJFIFO recovery object.
+Prior reports' RC+100/+2c0 shorthand refers to this OBJFIFO recovery vtable;
+actual RC subsystem state is separate at GPU+2100.
+
+tools/check_group_recovery_binary.py executes whole original028131/028060,
+selected027719/028125,028132, real routing and scheduling/message helpers.
+192 cases span both group routes, source skip, timeout/clear behavior, both GPU
+lanes and actual executed failures of group-use, PDB rewrite and command10/4/12.
+Register calls, actual iterator/casts, group-use internals, PDB body, GPU map,
+AT_GPU descriptors and scheduler submission/replies/clock are explicit mocks.
+No native driver or physical GPU executes. Tests compare original ordering,
+member flags/forced state, scheduler counters/state, outer return and three
+unique message fixtures. All initialized message bytes compare after the two
+relocated callback/context words are converted to their explicit completion
+kind; this is semantic pointer relocation handling, not a waiver of arbitrary
+fields. Real transport completion lowering remains unimplemented.
+Seven focused Rust tests include unavailable failure retention, executed status
+continuation, actual-reply wait behavior and source-derived packet comparisons.
+The final shared workspace test passes352 tests (345core+7others), and strict
+workspace Clippy passes. Owned files are formatted; the last global fmt command
+encountered unrelated in-progress ROM descriptor formatting, left to that owner.
+
+Remaining concrete execution dependencies:
+Real group/channel/resource-server graph construction and iterator snapshot locks;
+live original RC active FIFO-channel ownership; native direct028266/028267
+multi-GPU set-in-use operations; real019368 resource lookup/PDB/RAMFC rewrite,
+cache/flush/shadow/context prerequisites; actual scheduler021450 transport,
+012955 completion dispatch and pinned callback lifetimes; actual event/IRQ and
+thread timeout/yield services; actual diagnostic delivery. These are mandatory
+Services methods or factory requirements, with no production success provider.
+Actual OBJFIFO+100 GR/engine operations and full RC recovery remain required.
+No physical-GPU reset, submission, CUDA or complete hardware-matrix proof is
+claimed. Known ignored child errors remain issue evidence, not drain proof.
+Raw engine selector17 inactive-lane gap remains explicit and unchanged.

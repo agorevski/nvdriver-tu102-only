@@ -1,0 +1,140 @@
+{
+  "scope": "GV100 PCI register snapshot to published FIFO cache to software stall routes",
+  "original": {
+    "artifact": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+    "sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+    "saved_ghidra_symbols": [
+      {
+        "name": "_nv013838rm",
+        "ELF_st_value": 7985376,
+        "ELF_size": 437,
+        "mapped_entry": "0690d0f0",
+        "decompiler_output": "functions/07/074b41dd1b25c5e7__nv013838rm.c"
+      },
+      {
+        "name": "_nv037599rm",
+        "ELF_st_value": 12888704,
+        "ELF_size": 7,
+        "mapped_entry": "06dba290",
+        "decompiler_output": "functions/96/969ea2e5177698e4__nv037599rm.c"
+      },
+      {
+        "name": "_nv037634rm",
+        "ELF_st_value": 12888816,
+        "ELF_size": 7,
+        "mapped_entry": "06dba300",
+        "decompiler_output": "functions/b8/b8bba6a937e52296__nv037634rm.c"
+      },
+      {
+        "name": "_nv040256rm",
+        "ELF_st_value": 5359520,
+        "ELF_size": 220,
+        "mapped_entry": "0668bfb0",
+        "decompiler_output": "functions/60/607d00b9d58dab41__nv040256rm.c"
+      },
+      {
+        "name": "_nv040331rm",
+        "ELF_st_value": 5307536,
+        "ELF_size": 123,
+        "mapped_entry": "0667f4a0",
+        "decompiler_output": "functions/e9/e97191f36757907b__nv040331rm.c"
+      },
+      {
+        "name": "_nv037659rm",
+        "ELF_st_value": 7987520,
+        "ELF_size": 1664,
+        "mapped_entry": "0690d950",
+        "decompiler_output": "functions/84/84c69264ac324f2d__nv037659rm.c"
+      },
+      {
+        "name": "_nv046382rm",
+        "ELF_st_value": 8154688,
+        "ELF_size": 194,
+        "mapped_entry": "06936650",
+        "decompiler_output": "functions/c1/c17e8a81985381a9__nv046382rm.c"
+      },
+      {
+        "name": "_nv005787rm",
+        "ELF_st_value": 12888960,
+        "ELF_size": 516,
+        "mapped_entry": "06dba390",
+        "decompiler_output": "functions/57/57004c0f89084f66__nv005787rm.c"
+      },
+      {
+        "name": "_nv018368rm",
+        "ELF_st_value": 1233200,
+        "ELF_size": 194,
+        "mapped_entry": "0629c940",
+        "decompiler_output": "functions/95/9531b132db252629__nv018368rm.c"
+      },
+      {
+        "name": "_nv040255rm",
+        "ELF_st_value": 5350784,
+        "ELF_size": 604,
+        "mapped_entry": "06689d90",
+        "decompiler_output": "functions/92/928412a690047610__nv040255rm.c"
+      },
+      {
+        "name": "_nv027760rm",
+        "ELF_st_value": 5526384,
+        "ELF_size": 2110,
+        "mapped_entry": "066b4b80",
+        "decompiler_output": "functions/bd/bdca68c76ed596a2__nv027760rm.c"
+      },
+      {
+        "name": "_nv055768rm",
+        "ELF_st_value": 10824800,
+        "ELF_size": 194,
+        "mapped_entry": "06bc2470",
+        "decompiler_output": "functions/8b/8b425f56188fdbfb__nv055768rm.c"
+      },
+      {
+        "name": "_nv032987rm",
+        "ELF_st_value": 6542192,
+        "ELF_size": 194,
+        "mapped_entry": "067acb80",
+        "decompiler_output": "functions/09/095eaa019c760dfe__nv032987rm.c"
+      }
+    ],
+    "existing_fixtures": [
+      "reports/engine-discovery-binary.json",
+      "reports/engine-cache.json",
+      "reports/gv100-stall-routes-original.json"
+    ]
+  },
+  "findings": [
+    "_nv040331rm initializes through the FIFO cache fast path then reads KernelFifo+0x33c. _nv027760rm increments this count only for accepted hardware metadata rows. The synthesized SOFTWARE entry is excluded.",
+    "_nv037659rm uses the initialized count and KernelFifo+0x1b8 index lookups for columns 8 and 0. Column 8 is the engine ID and column 0 identifies the object for provider dispatch.",
+    "GV100 property setup selects Intr+0x1569 true and Intr+0x3f1 false. _nv013838rm calls the per-engine stall provider. Selected cache-backed providers request column 7 by their own descriptor and add the zero GV100 stall base from Intr+0x160 (_nv037599rm).",
+    "Linux production codegen exercises the real locked BAR adapter. Topology scratch is supplied by the caller and populated in place, avoiding aggregate return copies and indirect compiler memory calls."
+  ],
+  "verification": {
+    "workspace_tests_passed": 478,
+    "new_end_to_end_case_mmio_fixture": true,
+    "new_end_to_end_compares_fields_from_original_constructor_output": true,
+    "previous_original_instruction_stall_and_route_cases_rerun": 1584,
+    "production_module_build": true,
+    "codegen_audit_roots": 48,
+    "empty_target_load_unload_unchanged_original_bindings": 8
+  },
+  "limits": [
+    "The fixture supplies mock PTOP/PBDMA MMIO and models two cache-backed provider bindings. It does not execute original or replacement MMIO on a physical NVIDIA device.",
+    "The future production first-open owner must provide the same-GPU power/access contract, retained cache and scratch, and actual descriptor-to-engine bindings. The per-engine providers, IRQ dispatch and CUDA are still pending."
+  ],
+  "sha256": {
+    "src/nvidia/src/mmu/engine_discovery.rs": "cfcd6c57cda1e14cc6bf40523d10bc2d7c83ff9589eab17c7202b664e4719309",
+    "src/nvidia/src/mmu/engine_cache.rs": "0f379d705c90d1f5e1626747082eae1516057ff2af3d460cb3a82cac72b559ab",
+    "src/nvidia/src/mmu/engine_cache_vectors.rs": "a389eced0f8489bdcaced4e11724431f47c8d666388cab5422cc7d0354b67657",
+    "src/nvidia/src/gpu/gv100_stall_routes.rs": "3ea4948ad603bebc80f4a1ececd46d8921290d9cccf34a802dcbc303ac341b41",
+    "src/nvidia/kernel/codegen_audit.rs": "b91776bc9b8502533a4b2b28d783397b0f063c559cddc179753b191154814c9c",
+    "src/nvidia/Makefile": "be3e03c5ae1142963a7d4d0bffd7ccd6bd81badbfaf507b8de3a870dd88ff02e",
+    "tools/check_native_codegen.py": "97f69c245c77e5749d4bf701d09fe45fd6887856ae9b6a64bc23bb39d42b4885",
+    "reports/gv100-topology-irq-host.log": "d69116cc548ceba6a25107b7696bc6402fe393a5bbb9cfb74e22d4b4356f0684",
+    "reports/gv100-topology-irq-codegen.json": "2fae14877dc2908d55ca35990228741ea558d8deedd5c9cf8a7edaf792ea1139",
+    "reports/gv100-topology-irq-module.log": "a16ad8db9d9e73a1c663dada5df44a675dbded9da6017121f051f4a25550637b",
+    "reports/gv100-topology-irq-live-control.json": "1ed0717a4ad267dadbfb3760e1b1b24c8259a5f3ab1a2407241fa65ecba9773f",
+    "reports/gv100-topology-irq-differential.log": "11c0bbeb46797bf335532acc11f4c66c9092a580338ba7993c24853a34dd660a",
+    "kernel-open/nvidia_rs.ko": "5cfb5ea0b107596eed651069e04edbd5366ae077c4726c51a1fe253f8bd51070",
+    "target/codegen/audit.o": "6a10d574d20f390369143e95b9c6e3f75d593415f38a46e52575533d75f9b869"
+  }
+}

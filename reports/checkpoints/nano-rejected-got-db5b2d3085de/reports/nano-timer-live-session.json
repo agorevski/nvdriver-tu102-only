@@ -1,0 +1,82 @@
+{
+  "scope": "Live isolated control tests with empty pci_target. No GPU binding or DMA activation.",
+  "module_sha256": "db5b2d3085de1d4daa0e63170d0fc9ce39079d0c268ee4aa4137d4a1b3486195",
+  "pci_before": {
+    "0000:89:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:88:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1b:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3e:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1a:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3d:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b3:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b2:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    }
+  },
+  "runs": [
+    {
+      "command": "insmod",
+      "exit_code": 1,
+      "stderr": "insmod: ERROR: could not insert module /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko: Invalid module format\n"
+    }
+  ],
+  "error": "Command '['insmod', '/home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko']' returned non-zero exit status 1.",
+  "pci_after": {
+    "0000:89:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:88:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1b:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3e:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1a:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3d:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b3:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b2:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    }
+  },
+  "module_unloaded": true,
+  "passed": false
+}

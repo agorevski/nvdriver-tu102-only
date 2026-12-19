@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "bdf": "0000:3e:00.0",
+  "bdfs": [
+    "0000:3e:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 23887.6,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "rc": 0,
+    "model": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+    "cuda_devices": [
+      "0.06.344.341 I common_perf_print:    graphs reused =         62"
+    ],
+    "output_len": 324,
+    "output_digest": "8b37b2fb5d2a89a6",
+    "output_text": "- GPUs accelerate matrix multiplication because they have a faster instruction set than CPUs.\n- GPUs have a faster instruction set than CPUs because they have a faster instruction set.\n- GPUs have a faster instruction set than CPUs because they have a faster instruction set.\n\nThis is a concise way to explain the difference"
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-0000_3e_00_0-rust.log"
+}

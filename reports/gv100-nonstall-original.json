@@ -1,0 +1,20 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "bindings": {
+    "0x118": "_nv037625rm",
+    "0x120": "_nv037734rm",
+    "0x138": "_nv037713rm",
+    "0x300": "_nv037779rm"
+  },
+  "ptimer_bindings": {
+    "0x1e8": "_nv059571rm",
+    "0x1a8": "_nv059639rm",
+    "0x208": "_nv059576rm",
+    "0x200": "_nv059651rm"
+  },
+  "nonstall_cases": 88,
+  "ptimer_cases": 8,
+  "scope": "Original binder, PMC1 sample and dispatch loops, and legacy PTIMER condition/acknowledgment. MMIO, deferred source service, diagnostics and timer spin-lock leaves are fixture-supplied."
+}

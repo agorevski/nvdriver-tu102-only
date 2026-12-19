@@ -1,0 +1,22 @@
+{
+  "command": [
+    "perf",
+    "script",
+    "-i",
+    "reports/original-live-init-pt-3/perf.data",
+    "--itrace=be",
+    "--ns",
+    "-F",
+    "comm,pid,tid,time,ip,sym,symoff,addr,dso,flags",
+    "--kallsyms",
+    "reports/original-live-init-pt-3/runtime-code/kallsyms",
+    "--time",
+    "142449.82445,142449.8259"
+  ],
+  "exit_code": -13,
+  "stop": "line_limit",
+  "output_lines": 10000,
+  "instruction_errors": 0,
+  "elapsed_seconds": 0.1969915369991213,
+  "scope": "Bounded decoder observation only. A size-limited source capture, interrupted/error decode or limited requested time cannot establish absent events."
+}

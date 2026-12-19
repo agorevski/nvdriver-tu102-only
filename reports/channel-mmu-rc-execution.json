@@ -1,0 +1,90 @@
+{
+  "scope": "Owned selected053812/053822 issue protocol, no hardware reset/completion proof",
+  "evidence": [
+    {
+      "name": "_nv053812rm",
+      "address": "ram:0x06ba0cd0",
+      "evidence_id": "ev_bad4b877a65b200001a43351def36cc98140dca4eb58591a5dee993d129de352",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053812rm.rea.json"
+    },
+    {
+      "name": "_nv032736rm",
+      "address": "ram:0x067a9bf0",
+      "evidence_id": "ev_efdbcf42831b6540c941063510f013b0afb617d982d3998a340de5faeffeff79",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032736rm.rea.json"
+    },
+    {
+      "name": "_nv032737rm",
+      "address": "ram:0x0679fe90",
+      "evidence_id": "ev_bc0296e15aacf34f38e21454cfc345f05c8b112b2e4470c3a0ad246c93ef347b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032737rm.rea.json"
+    },
+    {
+      "name": "_nv053822rm",
+      "address": "ram:0x06ba0af0",
+      "evidence_id": "ev_50d3d89140c653cc6d7276347fb1a781b37b5132f400e697c5e6c60ac3860355",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053822rm.rea.json"
+    },
+    {
+      "name": "_nv017882rm",
+      "address": "ram:0x06c661f0",
+      "evidence_id": "ev_f9e55e4efb5680ee711b0aa8ea3516abbdf5a9ed55c9419dcd3733e8d63e29b0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mask-ops-rea/_nv017882rm.rea.json"
+    },
+    {
+      "name": "_nv017903rm",
+      "address": "ram:0x06c66470",
+      "evidence_id": "ev_71a377656293f48849c63be7c1f0a71f099c3feb30ae10af1e7a0ceb512cc584",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mask-ops-rea/_nv017903rm.rea.json"
+    },
+    {
+      "name": "_nv017894rm",
+      "address": "ram:0x06c66330",
+      "evidence_id": "ev_c4db6a0f2ca271b48c764d046093a97fddbaa760b6b6f128034ac22991a94846",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mask-ops-rea/_nv017894rm.rea.json"
+    },
+    {
+      "name": "_nv017898rm",
+      "address": "ram:0x06c65fc0",
+      "evidence_id": "ev_cf5ddb73772dbf2054e2bda8ea3f4bf9ea691154ab15196fe70d9967a95609e1",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mask-ops-rea/_nv017898rm.rea.json"
+    },
+    {
+      "name": "_nv028131rm",
+      "address": "ram:0x066bb400",
+      "evidence_id": "ev_b051d6aae6c1c9170e7d405729a02158ab2fb489913b69c04546cb026011b699",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mask-ops-rea/_nv028131rm.rea.json"
+    }
+  ],
+  "oracle": "mmu-rc-sequence-binary.json",
+  "original_cases": 288,
+  "focused_tests": 9,
+  "validation": {
+    "workspace_tests": 352,
+    "core_tests": 345,
+    "strict_clippy": true,
+    "owned_fmt": true,
+    "global_fmt": "other-owner ROM edits in progress"
+  },
+  "remaining": [
+    "Actual RC+100 GR/engine HAL",
+    "Actual ordered RC engine object/context factory",
+    "Original global/access/RC/thread/GR synchronization",
+    "Actual saved GR selection and recovery timeout",
+    "Concrete028131 group/sibling/scheduling recovery",
+    "Alternate RC+2c0 engine reset",
+    "Linux fault-ring/IRQ lifecycle and outer event handling"
+  ],
+  "explicit_parity_gaps": [
+    "Real owner/provider/HAL construction still required",
+    "Diagnostic delivery/kernel log text not proven",
+    "Raw cache selector17 inactive-lane gap"
+  ],
+  "executed_status_fidelity": [
+    "select/restore continue with actual certified usable scope",
+    "unsafe/unavailable scope retains optional known status and owners",
+    "bit6 executed NV status recorded/ignored",
+    "executed engine lookup failure logged/skipped",
+    "unhandled void-diagnostic path retained in Issued.unhandled"
+  ]
+}

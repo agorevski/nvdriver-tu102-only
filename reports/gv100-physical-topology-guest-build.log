@@ -1,0 +1,51 @@
+warning: variable does not need to be mutable
+   --> tests/vm/rust_backing.rs:484:21
+    |
+484 |             Err((_, mut backend)) => {
+    |                     ----^^^^^^^
+    |                     |
+    |                     help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> tests/vm/rust_backing.rs:524:21
+    |
+524 |             Err((_, mut backend)) => {
+    |                     ----^^^^^^^
+    |                     |
+    |                     help: remove this `mut`
+
+warning: 2 warnings emitted
+
+make: Entering directory '/usr/src/linux-headers-5.15.0-202-generic'
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/edu_adapter_test.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/pci_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/dma_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/irq_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/clock_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nano_timer_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/event_work_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/rom_buffer.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/rom_cpu_test.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/scheduling_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/thread_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/thread_state_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/rom_fw_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/rom_fw_test.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/fault_word_test.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/gpu_owner.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/gpu_close_fault.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/memory_copy.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/clock_store_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/registry_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/software_manager_adapter.o
+  RUSTOBJ /home/geodd/nvidia-driver-rs/target/vm-module/rust_backing.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/page_table_oracle.o
+  LD [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.o
+  MODPOST /home/geodd/nvidia-driver-rs/target/vm-module/Module.symvers
+  LD [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko
+  BTF [M] /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko
+Skipping BTF generation for /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko due to unavailability of vmlinux
+make: Leaving directory '/usr/src/linux-headers-5.15.0-202-generic'
+Guest Rust object validation: {'no_unsupported_GOT_relocations': True, 'no_SIMD_x87_registers': True, 'no_Rust_unwind_sections': True, 'bounded_fixed_function_stack': True, 'no_dynamic_RSP_subtraction': True, 'entrypoint_present': True} maxframe= 888

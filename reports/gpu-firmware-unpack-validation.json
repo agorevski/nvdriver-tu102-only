@@ -1,0 +1,22 @@
+{
+  "production_source_sha256": "414ba45d7e6b75007b5444df2d65fda6b2e32f5499254055c00115ab819e602f",
+  "independent_zlib_cases": 48,
+  "actual_original_descriptor_cases": 28,
+  "each_valid_case_checks": [
+    "exact decoded bytes",
+    "untouched allocation padding",
+    "bounded consumed bytes",
+    "three truncation cuts rejected",
+    "output budget rejected"
+  ],
+  "physical_gpu_access": false,
+  "signature_authentication": false,
+  "original_decoder_execution": false,
+  "original_signature_instruction_cases": 80,
+  "original_debug_read_instruction_cases": 36,
+  "source_sha256": {
+    "src/nvidia/src/gpu/firmware_unpack.rs": "414ba45d7e6b75007b5444df2d65fda6b2e32f5499254055c00115ab819e602f",
+    "src/nvidia/src/gpu/firmware_signature.rs": "0b3cc1c453ff61a402dbfa6450dff61c7241ef5d5fcdb0976a18fd480d68aaeb",
+    "src/nvidia/kernel/firmware.rs": "6a4b33220cdde02c3c59043b950539c7eb3bde129ab15a3ae66a02f87f314497"
+  }
+}

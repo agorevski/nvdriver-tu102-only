@@ -1,0 +1,14 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "function": "_nv052303rm(gpu, PMU+c20) with _nv052288rm, _nv052284rm, _nv052215rm",
+  "cases": 69,
+  "oracle": "target/gpu-stage/original-pmu-unbind.txt",
+  "oracle_sha256": "0933b486c645d552530e22b08d0f6b0e424229de5a7ec268555e22b2be5b7fda",
+  "statuses": [
+    "0",
+    "56",
+    "65"
+  ]
+}

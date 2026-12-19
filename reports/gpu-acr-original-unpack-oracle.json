@@ -1,0 +1,803 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x24",
+      "status": 0,
+      "decoded_sha256": "bf85f87029c8d1cdd4b7c375fbbab30728faabd32d1cae8b99ec330c81361d9b",
+      "allocations": 7,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x26",
+      "status": 0,
+      "decoded_sha256": "f3c80a6f9e5628e82a4432fc1f5611f99ce9158c6a75c0aa311e463ffae98d5c",
+      "allocations": 7,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x19",
+      "status": 0,
+      "decoded_sha256": "c224a9458073cea5fe097c95d4c8854c02ec46a7e43619094a55a9542164c0ba",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x1a",
+      "status": 0,
+      "decoded_sha256": "c224a9458073cea5fe097c95d4c8854c02ec46a7e43619094a55a9542164c0ba",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x3d",
+      "status": 0,
+      "decoded_sha256": "4ce0ac98198c0b14e04acc45fc905b93a6b71f4d976f2ba909dba8b28d69dfe8",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x39",
+      "status": 0,
+      "decoded_sha256": "2faefc16c09f60c60b498b3170abe19cb9dab9dc01e002f87d292edf2c2c683a",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x3b",
+      "status": 0,
+      "decoded_sha256": "a13daacdf10cfb38efc1855d577fb869cc10884c77bd11cb05c1621f9549530c",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x3a",
+      "status": 0,
+      "decoded_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141350",
+      "tag": "0x24",
+      "status": 0,
+      "decoded_sha256": "a648ed3d99469afccbe2a95511b03bfee7998ac7e05edb4678d2e2aa315ef537",
+      "allocations": 8,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141350",
+      "tag": "0x26",
+      "status": 0,
+      "decoded_sha256": "47ad00b8cf61cd80f83b582bdf6b7a2811920d815cff81b87cfddcb28b7a5eb1",
+      "allocations": 8,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141350",
+      "tag": "0x19",
+      "status": 0,
+      "decoded_sha256": "cbae7b3075d3b0ea5287c351cda9dac16878ee159eef41fad5adb3a97484c2f3",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141350",
+      "tag": "0x1a",
+      "status": 0,
+      "decoded_sha256": "cbae7b3075d3b0ea5287c351cda9dac16878ee159eef41fad5adb3a97484c2f3",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141058",
+      "tag": "0x3d",
+      "status": 0,
+      "decoded_sha256": "ab351954cbf3d99e01fa2192ec2637823477c411eaf47715e386c82e755aad4f",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141058",
+      "tag": "0x39",
+      "status": 0,
+      "decoded_sha256": "d606c2dd1d15ceff0bb463e08f6a34318a2dcc4ce607d836c551ad3aca47de42",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141058",
+      "tag": "0x3b",
+      "status": 0,
+      "decoded_sha256": "14c032f8a32a4eca24a373ec749d886b1e3cc1dc58aa6b4d68cc7a4910817949",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141058",
+      "tag": "0x3a",
+      "status": 0,
+      "decoded_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x23",
+      "status": 0,
+      "decoded_sha256": "3819c5443fd0cb9afee569df06d950ed0d601e49c1b12f91669c28572ec771b3",
+      "allocations": 49,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x18",
+      "status": 0,
+      "decoded_sha256": "21bf30456e01893b67be33e0cf3e60ccc16052b79f9e4c01c684850f418d6758",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x3d",
+      "status": 0,
+      "decoded_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x39",
+      "status": 0,
+      "decoded_sha256": "b5413362cf6b61eeab9476030577378856826b4ba5727a98429a3a68ddae3d35",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x3b",
+      "status": 0,
+      "decoded_sha256": "a3c729545fc089b247cca2d8e9e893f0b22a53c91af9934eaa8973172c308763",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1141ea0",
+      "tag": "0x3a",
+      "status": 0,
+      "decoded_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1140830",
+      "tag": "0x23",
+      "status": 0,
+      "decoded_sha256": "06ee5ea80dacb84ff15c5551801acb27c4d62615304f5db598f591078915a648",
+      "allocations": 44,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x1140830",
+      "tag": "0x18",
+      "status": 0,
+      "decoded_sha256": "621753dfbd42dddc784489f965be7849cff862ad4050826305cf7526cc9b7cef",
+      "allocations": 109,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv028371rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11407a0",
+      "tag": "0x3d",
+      "status": 0,
+      "decoded_sha256": "403c7540d4c81cb843d2ef79fcced76455c398b732ed2d19e6e7c7300de99bb1",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11407a0",
+      "tag": "0x39",
+      "status": 0,
+      "decoded_sha256": "98a6b719af6960c49b6787c6629ea826ab516d8efd321ce2e1447aabfafa9ad8",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11407a0",
+      "tag": "0x3b",
+      "status": 0,
+      "decoded_sha256": "51e1401137c9cf97f846ae47cca95b66cf1fe8ff9670a86acc3aadbaf8046591",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11407a0",
+      "tag": "0x3a",
+      "status": 0,
+      "decoded_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    }
+  ],
+  "physical_gpu_access": false,
+  "signature_authentication": false
+}

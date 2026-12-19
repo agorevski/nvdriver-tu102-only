@@ -1,0 +1,26 @@
+{
+  "command": [
+    "perf",
+    "script",
+    "-i",
+    "reports/original-live-init-pt-3/perf.data",
+    "--itrace=ce",
+    "--ns",
+    "-F",
+    "comm,pid,tid,time,ip,sym,symoff,addr,dso,flags",
+    "--kallsyms",
+    "reports/original-live-init-pt-3/runtime-code/kallsyms",
+    "-S",
+    "_nv000790rm,_nv030241rm,_nv033663rm,_nv033665rm,_nv016741rm,_nv016753rm,_nv028470rm,_nv043236rm,_nv043182rm,_nv027605rm,_nv029864rm,_nv033231rm,_nv033300rm,_nv055403rm,_nv028309rm,_nv028308rm,_nv043609rm",
+    "--time",
+    "142449.250,142449.270"
+  ],
+  "exit_code": 0,
+  "stop": null,
+  "output_lines": 216,
+  "trace_errors": 0,
+  "error_codes": {},
+  "instruction_mismatch_errors": 0,
+  "elapsed_seconds": 0.26099608099320903,
+  "scope": "Bounded decoder observation only. A size-limited source capture, interrupted/error decode or limited requested time cannot establish absent events."
+}

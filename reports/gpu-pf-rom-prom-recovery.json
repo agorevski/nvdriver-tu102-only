@@ -1,0 +1,113 @@
+{
+  "scope": "GV100 PF monolithic actual NeedProm continuation into the existing private selected-candidate constructor tail",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": [
+    {
+      "name": "_nv059933rm",
+      "address": "ram:0x063cce80",
+      "evidence_id": "ev_bad8da27c28763edc462ce0ec7a3be6f0e48825b7d5b997c810b8c1b44ea3e74",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv059933rm.rea.json"
+    },
+    {
+      "name": "_nv060125rm",
+      "address": "ram:0x063c8340",
+      "evidence_id": "ev_e4a8eed1388e2ca2bb416cd16c88aadc53be79fb5f78cfd40f61e1c4aac675e7",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv060125rm.rea.json"
+    },
+    {
+      "name": "_nv054392rm",
+      "address": "ram:0x063c7df0",
+      "evidence_id": "ev_c995d0fc9c0b5660ac1f06ce088dc84f0b693c0df405e0e2ac14518e48edab01",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv054392rm.rea.json"
+    },
+    {
+      "name": "_nv059939rm",
+      "address": "ram:0x0642bc50",
+      "evidence_id": "ev_a65ed19829676b461bbf1a7275ecc339ae317920f878239fa7cb624f7beefede",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv059939rm.rea.json"
+    },
+    {
+      "name": "_nv060447rm",
+      "address": "ram:0x061e31a0",
+      "evidence_id": "ev_bd303d03cb7688750c640d23e051d17de9957f6971d388ceab9f3bb870426a66",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv060447rm.rea.json"
+    },
+    {
+      "name": "_nv005901rm",
+      "address": "ram:0x06c924d0",
+      "evidence_id": "ev_97ef5ac4d625358aba2a97bbbced5708e8d399f438b6306d95dbfb72c702a56e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv005901rm.rea.json"
+    },
+    {
+      "name": "_nv039154rm",
+      "address": "ram:0x062946e0",
+      "evidence_id": "ev_5bfd7e09fc5ed5a8715b58666d5aabac2d2ee347a7755b25627b15ef453c3ff1",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv039154rm.rea.json"
+    },
+    {
+      "name": "_nv049612rm",
+      "address": "ram:0x06ed0a80",
+      "evidence_id": "ev_7c4ef18d53b016bed9a0d1302661bc5b93606ff05e780c10ee81b904b3ee930f",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv049612rm.rea.json"
+    },
+    {
+      "name": "_nv049610rm",
+      "address": "ram:0x06ed09e0",
+      "evidence_id": "ev_8b44eca848f4558c7b5faecbccdfc825897539c4810db0f9e01ee523183cdcb2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv049610rm.rea.json"
+    },
+    {
+      "name": "_nv030477rm",
+      "address": "ram:0x0674ee50",
+      "evidence_id": "ev_4d099e3c5f0a24902c7529b447e792022e6f095c43043712404ed520a7b25b41",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv030477rm.rea.json"
+    },
+    {
+      "name": "_nv006538rm",
+      "address": "ram:0x06c94e00",
+      "evidence_id": "ev_7521ac93f223395b64998ed03c619945dab1da83f8dc0af163e7121a37395b51",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-prom-rea/_nv006538rm.rea.json"
+    }
+  ],
+  "implementation": {
+    "physical_probe": "rom_prom::Reader implements selected source3 formatted054392 using one or two aligned32 reads, actual unconditional0/4/8 reads in059939, NVGI1/2 and RFRD3 status/alignment behavior, fresh060125 metadata read ordering/checksum/NPDE/descriptor construction. Existing list and actualGPU921 bypass remain before probing.",
+    "pci_shadow": "Fresh006538/005901 evidence identifies KernelBif route; original selected005901 runtimeHAL2/chipHAL35 sets+228=039154. Original039154 returns88000/1000. Whole-prefix oracle executes actual060447 with shadow enabled and actual039154 before each raw049612. This range cannot intersect300000..380000; production reuses actual owned aligned RegisterIo rather than inventing a config/BAR route.",
+    "acquisition": "Private Attempt::resume_prom accepts only NeedProm. It uses final descriptor relative_offset+bytes or original constructor capacity, performs a separate actual header/base check, then captures directly into its existing owned allocation with PromSelection::capture_range. There is no second CPU allocation, external snapshot input, winner flag or opaque whole-constructor callback.",
+    "validation_priority": "Actual059839 validation uses flags21, owning packedPCI/platform92b and all88 PROM diagnostic bytes. Success alone setsFDC/source7 and clears10e8. Legacy90f with no991/2c5/929 bypasses replacement gate; otherwise actual selected000893 executes and gate failure retains source7 fallback beforeACPI. Invalid PROM goesACPI without fallback in forced/ordinary path, or explicit LegacyPhysical in legacy/no-force path.",
+    "kernel_ownership": "Existing kernel Attempt retains LinuxRomBuffer before GpuLease; runtime is captured at initial construction. resume_prom checks private priority before taking its actual same-GPU operation mutex, validates boot identity, derives selection from admitted tuple/runtime, performs probe/copy under one operation guard and rechecks removal. Partial IO/safety errors retain Attempt/allocation/module pin and deny Selected.",
+    "tail": "Only actual successful source priority can create Candidate source7; same generic Pipeline then runs recovered parse/normalization/BIT/transform/DCB/checksum/security-size/cache/FW steps. No automatic pf::Images/readiness publication."
+  },
+  "validation": {
+    "original_prefix_cases": 31,
+    "original_formatted_cases": 24,
+    "original_base_cases": 9,
+    "original_scope": "Isolated Unicorn execution of original ELF instructions, actual GPIO and KernelBif binders/eligibility/060447/raw049612/030477/060125/059939/059839/000893. Only formatted053907 physical reads and CPU OS services/logs/identity/mutex leaves are intercepted; raw copy reads the original mapping backed by isolated RAM. No native target execution or physical access.",
+    "compared": "Private selected/ACPI/legacy next branch; fallback flag; sourceID; candidate length and whole-byte FNV; all88 source diagnostics; descriptor diagnostic; BIT/primary/DCB mutations; complete ordered aligned-read count/FNV. Candidate bytes are actual raw-copy extent, distinct from the original next ACPI probe capacity reset.",
+    "cases": "Direct and NVGI images, valid/invalid signature/checksum/DCB/BIT; ordinary versus legacy/forced policy; existing descriptors and GPU921 bypass with existing descriptors. Formatted reads widths1/2/4 at offsets0..7 including cross-word access. NVGI1/2/3, invalid version, invalidRFRD, unaligned base and non-NVGI getter statuses.",
+    "core": "36 focused ROM tests pass, including four new test functions; reports/gpu-pf-rom-prom-core-tests.log",
+    "kernel_c": "Actual Rust kernel modules + real C allocation/FW adapters with mocked PCI register reads: direct/NVGI512 and full512KiB GPU921-bypass cold-source acquisition, no extra constructor allocation, source7 private selection and full existing tail/cache/SYSUC FW copy/cleanup. First metadata-read and mid-copy faults retain allocation/lease and unlock; wrong source priority reads nothing. reports/gpu-pf-rom-prom-host-tests.log",
+    "regression": "Existing standalone PROM capture fixture passes; strict workspace Clippy and scoped formatting pass. No common/module/VM checks claimed here; parent owns those.",
+    "deterministic_check": "tools/generate_pf_rom_prom_oracle.py --check passed without rewriting vectors; negative in-memory read mismatch correctly rejected, authentic fixture SHA unchanged. reports/gpu-pf-rom-prom-check.log and gpu-pf-rom-prom-negative-check.log"
+  },
+  "files": [
+    "src/nvidia/src/gpu/rom_prom.rs",
+    "src/nvidia/src/gpu/rom_prom_vectors.rs",
+    "src/nvidia/src/gpu/rom.rs",
+    "src/nvidia/src/gpu/rom_acquire.rs",
+    "src/nvidia/src/gpu/rom_descriptors.rs",
+    "src/nvidia/kernel/rom_acquire.rs",
+    "tests/dma-mock/rom_capture.c",
+    "tests/rom-fw-mock/fixture.rs",
+    "tools/generate_pf_rom_prom_oracle.py",
+    "tools/investigate_pf_rom_prom_rea.py"
+  ],
+  "remaining": [
+    "No actual full source object factory/global registry/cache producer graph is installed. Runtime, GPIO ownership/selection, KernelBif route and actualGPU921/state/policy must come from the real serialized owning factory; unsafe kernel helper does not infer these from chip identity.",
+    "Platform994 typed registry blob still outranks supplied/cache/PROM and remains NeedRegistryBlob. Conditional GPU descriptor, ACPI and legacy physical0xc0000 providers/continuations remain explicit needs. ResumeProm cannot bypass them.",
+    "Physical path remains aligned32 and <=512KiB aperture; original byte-tail and larger physical regimes are not silently substituted. Generic CPU source/cache storage still accepts representable u32 sizes independently.",
+    "Bounded N descriptor capacity, checked address arithmetic, nonprogressing lists and OS/MMIO errors are explicit retained Rust safety errors, not invented original NVstatus parity.",
+    "Original full-prefix vectors use <=512-byte successful copies. Complete512KiB fallback copy is exercised by actual Rust/C host fixture, not yet an original instruction differential vector (the earlier global instruction-hook budget was insufficient). Multi-image physical read ordering also needs expanded original vectors beyond current single-image cases.",
+    "New PROM path has no physical NVIDIA execution or dedicated Linux VM PROM hardware model. Actual register-access/removal/operation lifetime infrastructure is exercised elsewhere by parent; no hardware_ready/CUDA/all-card parity claim.",
+    "FNV covers complete ordered read projections and active bytes but is noncryptographic; source and ABI proof remain scoped to these tested inputs."
+  ]
+}

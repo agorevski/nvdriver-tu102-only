@@ -1,0 +1,141 @@
+{
+  "status": "owned_register_backend_CPU_and_EDU_validated",
+  "scope": "GPU storage/module/transitive PCI lifetime for process-context MMIO, not engine readiness, initialized HAL state or physical NVIDIA access",
+  "implementation": [
+    "Unsafe GpuLease::register_io clones an owned GPU/module lease. GpuRegisters implements core RegisterIo, retaining GPU storage and transitive PCI resources through each read/write.",
+    "No raw PCI or escaping LinuxPci lease is exposed. Original GPU cleanup owner and DMA context retain PCI until every GPU lease drains.",
+    "GPU removed/closed state is checked before entering C. Existing in-flight C MMIO/removal synchronization remains the actual PCI adapter mutex contract.",
+    "Read/write return actual errno at the native layer; RegisterIo maps errors toGENERIC0xffff like the existing LinuxPci backend. Full original error parity is not claimed.",
+    "Drop releases its GPU/module lease; final removed-owner cleanup retains the existing delayed-retry protocol. No readiness flag is set.",
+    "Production Rust source supplies the access factory for future HAL backends. No active physical GPU constructor uses this backend yet; actual guard execution is host-fixture and guest evidence."
+  ],
+  "source_snapshot_sha256": {
+    "src/nvidia/kernel/gpu.rs": "6ad42bb85316db7102b1724f7e31a854cd798e79160e5508aa770b2e7221e134",
+    "kernel-open/nvidia/gpu_owner.c": "ec113471d7d64b83af9a9ee3e04b726b45ec562a8bad1187bb68bbf2a4c40365",
+    "kernel-open/nvidia/pci_adapter.c": "37b02c06158be2fbb6a7461d75dfd1e2a9431c00aa0c519bcc160d1ba59a0e5b",
+    "tests/dma-mock/ffi.rs": "60f39a8ac283491bcd1f4b2df7f072d5c94e0f3b49c4cf7f24306786fa949399",
+    "tests/dma-mock/ffi.c": "315daf463f80104e80d396e913387f163ba637507d11f25c5bc44e4d0afc3458",
+    "tools/test_dma_bridge.sh": "3a9412872a5793f1ccf00cdeffe779fd3baa4c66ecb0f6b2f3a969195e0dd18b",
+    "tests/vm/rust_backing.rs": "827725c7ec23917c19ed8f87226364f409490a32d06279f65b538dff9d2f8210",
+    "tests/vm/edu_adapter_test.c": "5c49b5389fe4e79059559ed80b74528479ea3a22ac3218b93c70a405397e9f5a",
+    "tools/vm/build_guest_test.sh": "df8330b6f1fd2fffbaedb1ec17a275b8aa6cd6aa4dbe6ad62984f11a4a165b1d",
+    "tools/vm/guest_results.py": "aa432ccbb5052a2cecb932b1d18ad454cb1c5fae17b8492c78f8a7d36a822a67",
+    "tests/vm/test_result_gate.py": "ed88cec1e3b0dbca01f50bb1dc37c108f44f27a671cb5e3313484461420411da"
+  },
+  "source_snapshot_limit": "Current root-owned source checkpoint; guest and production binary identities are recorded separately. No retroactive claim that this is a complete build-input manifest.",
+  "validation": {
+    "host_GPU_DMA_Rust_tests": 7,
+    "new_register_owner_test": "register_owner_retains_gpu_module_and_pci_and_blocks_removed_access",
+    "host_log": "reports/gpu-register-access-host.log",
+    "full_host_adapters_log": "reports/build-current-host-adapters.log",
+    "host_MMIO_limit": "New host fixture mocks MMIO dispatch; actual C PCI adapter MMIO is exercised in guest.",
+    "guest_cases": [
+      {
+        "report": "reports/vm-adapter-validation.json",
+        "results": [
+          {
+            "checks": 85,
+            "rust_backing_checks": 35,
+            "gpu_cleanup_retries": 1,
+            "gpu_register_checks": 11,
+            "dma_poll_reads": 16,
+            "dma_roundtrip_bytes": 64,
+            "irq_mode": 2,
+            "iommu_dma_domain": false,
+            "gpu_parity": false
+          },
+          {
+            "checks": 85,
+            "rust_backing_checks": 35,
+            "gpu_cleanup_retries": 1,
+            "gpu_register_checks": 11,
+            "dma_poll_reads": 16,
+            "dma_roundtrip_bytes": 64,
+            "irq_mode": 4,
+            "iommu_dma_domain": false,
+            "gpu_parity": false
+          }
+        ],
+        "artifacts": {
+          "target/vm/vmlinuz": "d820688f039cb28deea210c1c75eb377437ba832ddd415460b79b88d4bb02761",
+          "target/vm/initramfs.cpio.gz": "5e44edc85fd4e91d467f67f5b48f82aa8928ef1e46de050f17f3cbb9321907ef",
+          "target/vm-module/nv_rs_edu_test.ko": "feebd1faa2a29a968dee887c08c78d60469f1701c72744e21c2d8e986ed3b900"
+        }
+      },
+      {
+        "report": "reports/vm-adapter-iommu-validation.json",
+        "results": [
+          {
+            "checks": 85,
+            "rust_backing_checks": 35,
+            "gpu_cleanup_retries": 1,
+            "gpu_register_checks": 11,
+            "dma_poll_reads": 16,
+            "dma_roundtrip_bytes": 64,
+            "irq_mode": 2,
+            "iommu_dma_domain": true,
+            "gpu_parity": false
+          },
+          {
+            "checks": 85,
+            "rust_backing_checks": 35,
+            "gpu_cleanup_retries": 1,
+            "gpu_register_checks": 11,
+            "dma_poll_reads": 16,
+            "dma_roundtrip_bytes": 64,
+            "irq_mode": 4,
+            "iommu_dma_domain": true,
+            "gpu_parity": false
+          }
+        ],
+        "artifacts": {
+          "target/vm/vmlinuz": "d820688f039cb28deea210c1c75eb377437ba832ddd415460b79b88d4bb02761",
+          "target/vm/initramfs.cpio.gz": "5e44edc85fd4e91d467f67f5b48f82aa8928ef1e46de050f17f3cbb9321907ef",
+          "target/vm-module/nv_rs_edu_test.ko": "feebd1faa2a29a968dee887c08c78d60469f1701c72744e21c2d8e986ed3b900"
+        }
+      }
+    ],
+    "guest_module_codegen": "reports/vm-rust-object-validation.json",
+    "guest_codegen_largest_fixed_frame": 776,
+    "workspace_tests": 250,
+    "workspace_log": "reports/build-current-tests.log",
+    "production_module_sha256": "db3892d79be5640fe49f064cf5999d9a714fa2879cfa66022d4f2cbb613260bf",
+    "production_object_checks": "reports/kernel-object-validation.json",
+    "live_control_checks": 116,
+    "software_differential_cases": 42,
+    "live_module_unloaded": true,
+    "physical_NVIDIA_bindings_unchanged": true,
+    "VM_negative_gate_test": "tests/vm/test_result_gate.py passes: missing register coverage/polling/retry, incomplete or inflated unique count, wrong domain/IRQ, false GPU parity and missing unload rejected",
+    "make_check": "passed reports/build-current-check.log"
+  },
+  "guest_experiment": [
+    "Synthetic V100 metadata prepares GPU lifetime state on EDU. No host PCI device is passed through.",
+    "Acquire GpuRegisters, read/write only documented EDU inversion register4.",
+    "Mark GPU removed before C PCI mark; Rust guard refuses read/write while a direct C owner read still succeeds, isolating the GPU removed gate.",
+    "Remove driver owner, close SystemMemory, drop the separate GPU lease: register owner still retains state and cleanup has not begun.",
+    "Drop final register owner with one injected DMA-context-close failure; delayed retry executes and queue teardown/module unload succeeds."
+  ],
+  "test_counter_correction": {
+    "finding": "Legacy checks counter included each variable DMA-status poll and was scheduling-dependent;88/99-style observations were raw predicate evaluations, not distinct assertion sites.",
+    "fix": "Every status read still panics on error. Count successful status-access assertion once per transfer and report actual polling reads separately.",
+    "fixed_path": {
+      "probe": 29,
+      "transfers": 22,
+      "GPU_lifetime_including_register_owner": 34,
+      "total": 85
+    },
+    "acceptance": "Exactly85 distinct assertions, at least35 Rust checks,11 register-owner checks, at least2 polling reads and1 cleanup retry for each of4 IRQ/IOMMU cases. This replaces the former timing-sensitive metric.",
+    "investigation_log": "reports/gpu-register-access-vm.log (retained initial fixed-counter gate mismatch, superseded by successful direct/IOMMU reports)"
+  },
+  "contracts_and_remaining": [
+    "Unsafe constructor requires actual physical HAL selection, process context, operation/access policy locks and valid register-sequence/DMA/IRQ state. The guard grants lifetime, not those operational capabilities.",
+    "Final Drop must remain in active VFS/probe/removal or exit-joined worker module context. Non-Send/non-Sync is insufficient on its own to prove context.",
+    "Actual hardware must be quiesced before removal. A removed check is not a quiescence or hotplug protocol.",
+    "Production GPU constructor/backend wiring, initialized timer/engine policy and physical validation remain required.",
+    "Persistent cleanup failure can retain resources/block teardown; one injected finite failure does not prove recovery from permanent hardware failure.",
+    "No GPU execution, CUDA support, original register timing/error parity or full hardware support is established."
+  ],
+  "GPU_execution": false,
+  "CUDA_supported": false,
+  "full_parity": false
+}

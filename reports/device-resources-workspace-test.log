@@ -1,0 +1,189 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-abi/aef440380133d238/out/nv_rs_abi-aef440380133d238)
+
+running 2 tests
+test tests::native_layouts ... ok
+test tests::malformed_lengths_and_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 132 tests
+test channels::tests::architecture_privilege_differs ... ok
+test channels::tests::methods_validate ... ok
+test channels::tests::reject_truncation_and_segment_crossing ... ok
+test controls::tests::invalid_policy_pairs_do_not_hide_status ... ok
+test controls::policy_tests::original_bits_and_unknown_fallback ... ok
+test controls::tests::licensing_widening_and_preserved_bytes ... ok
+test controls::tests::predicate_family_boundaries ... ok
+test device_resources::tests::defaults_and_reserved_ranges_match_original ... ok
+test device_resources::tests::duplicate_subdevice_is_per_parent_and_virtual_device_is_per_client ... ok
+test device_resources::tests::failed_destroy_retains_tree_for_retry ... ok
+test device_resources::tests::prepared_gpu_and_failed_security_do_not_publish_objects ... ok
+test dma::tests::foreign_handles_and_pins_do_not_cross_device ... ok
+test device_resources::tests::stale_cookies_and_invalid_group_cannot_acquire_resources ... ok
+test device_resources::tests::tree_passes_resolved_ids_and_destroys_children_first ... ok
+test dma::tests::invalid_constraints_and_requests_allocate_nothing ... ok
+test dma::tests::generation_and_pin_overflow_fail_without_mutation ... ok
+test dma::tests::invalid_dma_mapping_is_cleaned_or_retained_explicitly ... ok
+test dma::tests::mapping_and_inflight_pins_block_free ... ok
+test dma::tests::mapping_failure_and_cleanup_failure_keep_allocation_token ... ok
+test dma::tests::release_failure_retains_unmapped_backing_and_never_reunmaps ... ok
+test dma::tests::shutdown_failure_returns_live_manager ... ok
+test dma::tests::synchronization_checks_subranges_and_calls_even_for_adapter_policy ... ok
+test dma::tests::unmap_failure_retains_mapping_and_backing ... ok
+test events::tests::callback_can_race_free_and_close_without_destroying_pins ... ok
+test events::tests::cross_instance_handles_and_pin_cannot_alias ... ok
+test events::tests::deferred_free_and_generation_prevent_stale_reuse ... ok
+test events::tests::duplicate_key_crosses_files_and_underflow_does_not_mutate ... ok
+test events::tests::ordinary_release_cannot_consume_posting_pin ... ok
+test events::tests::overflow_is_transactional_and_exhausted_generations_retire ... ok
+test events::tests::references_and_two_posts_drain_independently ... ok
+test gpu::bringup::tests::fatal_failure_stops_later_engines ... ok
+test gpu::bringup::tests::hal_order_and_optional_engines ... ok
+test gpu::bringup::tests::unavailable_locked_or_unlocked_callback_is_never_optional_skip ... ok
+test gpu::bringup::tests::lock_failures_cannot_publish ... ok
+test gpu::gv100::bif_tests::original_read_order_and_retained_software_state ... ok
+test gpu::gv100::bif_tests::read_failure_stops_and_never_writes ... ok
+test gpu::gv100::bif_tests::rmw_preserves_unrelated_bits ... ok
+test gpu::gv100::load::tests::access_decoder_checks_optional_peer_and_preserves_packed_address ... ok
+test gpu::gv100::load::tests::access_os_query_order_and_unavailability_are_preserved ... ok
+test gpu::gv100::load::tests::access_status_precedence_and_all_software_authorizations ... ok
+test gpu::gv100::load::tests::branch_predicates_publish_95e_969_and_program_both_children ... ok
+test gpu::gv100::load::tests::eleven_link_retries_keep_target_and_failure_restores_saved_register ... ok
+test gpu::gv100::load::tests::link_access_unavailable_modes_and_safety_expiry_are_distinct ... ok
+test gpu::gv100::load::tests::capability_skip_group_requirements_and_late_register_programming ... ok
+test gpu::gv100::load::tests::parent_required_order_and_ignored_executed_child_statuses ... ok
+test gpu::gv100::load::tests::fatal_configuration_errors_map_to_original_parent_status ... ok
+test gpu::gv100::load::tests::link_training_success_orders_three_phases_and_restores_controls ... ok
+test gpu::gv100::load::tests::platform_detection_and_both_substate_latency_branches ... ok
+test gpu::gv100::power::tests::bounded_original_layout_and_option_rom_device_id_decoding ... ok
+test gpu::gv100::load::tests::timing_poll_order_success_actual_expiry_and_safety_exhaustion_are_distinct ... ok
+test gpu::gv100::load::tests::link_mode_and_lane_masks_match_original_table_for_all_selected_modes ... ok
+test gpu::gv100::load::tests::unavailable_required_child_never_advances_or_returns_success ... ok
+test gpu::gv100::power::tests::disabled_exact_provider_and_register_order ... ok
+test gpu::gv100::power::tests::final_speed_mapping_preserves_all_unrelated_bits ... ok
+test gpu::gv100::power::tests::fuse_failures_and_capabilities_disable_only_verified_modes ... ok
+test gpu::gv100::power::tests::mode_a_and_write_elision_do_not_elide_unconditional_writes ... ok
+test gpu::gv100::power::tests::link_type_priority_and_bif_disable_flags ... ok
+test gpu::gv100::power::tests::mode_b_has_two_distinct_8c2c0_updates_and_preserves_other_bits ... ok
+test gpu::gv100::power::tests::override_bypasses_device_id_and_retains_exact_software_side_effects ... ok
+test gpu::gv100::power::tests::physical_fuse_provider_mapping_mask_and_suppression ... ok
+test gpu::gv100::power::tests::every_register_failure_stops_without_followup_or_false_success ... ok
+test gpu::gv100::power::tests::unavailable_fuse_backend_does_not_become_consumed_provider_failure ... ok
+test gpu::gv100::power::tests::platform_and_device_id_predicate_boundaries ... ok
+test gpu::gv100::tests::unload_destroy_reverse_instances_and_terminal_vbios ... ok
+test gpu::gv100::tests::polymorphic_metadata_and_instance_boundaries ... ok
+test gpu::gv100::tests::original_table_bounds_and_first_engine ... ok
+test gpu::registers::tests::exact_mapping_and_dword_rounding ... ok
+test gpu::registers::tests::suppressed_function_and_backend_errors ... ok
+test gpu::registers::tests::invalid_offsets_no_io_statuses_differ ... ok
+test gpu::tests::construction_is_not_readiness ... ok
+test gpu::tests::every_failure_rolls_back_completed_bases ... ok
+test gpu::tests::readiness_shutdown_and_reuse ... ok
+test gpu::tests::tokens_are_registry_owned ... ok
+test hardware::tests::blacklist_and_class ... ok
+test hardware::tests::firmware_fallback ... ok
+test hardware::tests::register_order_and_rejection ... ok
+test hardware::tests::wrapper_overrides ... ok
+test hardware::tests::policy_boundaries ... ok
+test inventory::tests::complete_entries_tail_and_unassigned_fields ... ok
+test inventory::tests::empty_driver_is_not_the_product_matrix ... ok
+test memory::tests::alignment_holes_and_reuse ... ok
+test memory::tests::cross_space_tokens_cannot_release_another_reservation ... ok
+test inventory::tests::excluded_counts_for_capacity_and_zero_before_failure ... ok
+test memory::tests::failures_do_not_reserve ... ok
+test memory::tests::independent_page_sizes ... ok
+test mmu::gv100::tests::barriers_and_ack_change_with_gpu_property ... ok
+test mmu::gv100::tests::failed_completion_retains_submission_and_never_marks_complete ... ok
+test mmu::gv100::tests::invalid_commands_do_not_mutate_output ... ok
+test mmu::gv100::tests::none_membar_has_no_false_completion_words ... ok
+test mmu::gv100::tests::root_control_matches_explicit_wrapper_fields ... ok
+test mmu::gv100::tests::exact_shipped_c_method_vectors ... ok
+test hardware::tests::tuples_require_factory ... ok
+test mmu::table_store::tests::capacity_and_architecture_fail_without_dangling_links ... ok
+test mmu::table_store::tests::bottom_up_published_tree_and_adjacent_mapping ... ok
+test mmu::table_store::tests::cleanup_failure_blocks_root_and_retains_allocations ... ok
+test mmu::table_store::tests::pin_set_identity_prevents_foreign_and_empty_thaw ... ok
+test mmu::table_store::tests::valid_va_and_address_boundaries_reject_before_allocating ... ok
+test mmu::table_store::tests::shutdown_failure_cannot_resume_table_editing ... ok
+test mmu::tests::inherited_encoders ... ok
+test mmu::tests::invalid_bits_alignment_width ... ok
+test mmu::tests::plan_and_rollback ... ok
+test mmu::tests::volta_pde_actual_c ... ok
+test mmu::tests::volta_software_walk ... ok
+test mmu::transaction::tests::dma_ranges_use_actual_mask_not_pte_encoding_capacity ... ok
+test mmu::table_store::tests::rollback_each_partial_write_and_free_created_backing ... ok
+test mmu::transaction::tests::failure_at_each_publication_stage_blocks_new_updates ... ok
+test mmu::transaction::tests::first_write_failure_is_unpublished_and_reusable ... ok
+test mmu::transaction::tests::malformed_plan_never_writes ... ok
+test mmu::transaction::tests::partial_write_and_recovery_failure_remain_pinned ... ok
+test mmu::transaction::tests::preparation_failure_precedes_any_page_store ... ok
+test mmu::transaction::tests::successful_commit_orders_visibility_and_completion ... ok
+test resources::tests::known_legacy_sizes_and_null_policy ... ok
+test rm::tests::failed_construct_and_capacity_do_not_publish ... ok
+test rm::tests::child_before_parent_and_destroy_retry ... ok
+test rm::tests::free_ignores_unused_parent_argument_like_original_wrapper ... ok
+test resources::tests::all_classes_unique ... ok
+test rm::tests::parent_class_duplicates_and_missing_control ... ok
+test mmu::tests::actual_c_differential ... ok
+test transport::tests::alloc_class_size_status_and_padding ... ok
+test rm::tests::original_software_client_contracts ... ok
+test rm::tests::root_output_parameter_and_exhaustion ... ok
+test rm::tests::original_control_error_ordering_and_preserved_output ... ok
+test transport::tests::free_preserves_backend_failure_and_rejects_nested ... ok
+test rm::tests::roots_are_file_owned_and_not_gpu_success ... ok
+test transport::tests::control_dual_status_and_malformed_buffers ... ok
+test rm::tests::requested_client_id_and_failed_parent_reservation_rollback ... ok
+test transport::tests::legacy_allocation_maps_status_and_implicit_params_without_rights ... ok
+test transport::tests::null_control_bypasses_backend_and_unreadable_parameters ... ok
+test transport::tests::null_required_missing_copy_and_overflow ... ok
+test transport::tests::unsupported_flags_rights_and_unknown_class_do_not_call_backend ... ok
+test memory::tests::exhaustive_small_arena_matches_page_bitmap ... ok
+test hardware::tests::matrix_specificity_and_scope ... ok
+
+test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 1 test
+test shipped_c_header_oracle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 2 tests
+test recorded_policy_queries ... ok
+test recorded_allocation_wrappers_and_nested_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 1 test
+test original_software_control_trace ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 1 test
+test all_recorded_buffers_with_recorded_backend ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nv_rs_abi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nv_rs_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

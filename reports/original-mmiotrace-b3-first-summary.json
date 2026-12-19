@@ -1,0 +1,1360 @@
+{
+ "pci": "0000:b3:00.0",
+ "trace": "reports/original-mmiotrace-b3-first/mmiotrace.txt",
+ "bars": [
+  "BAR0 0xec000000-0xecffffff",
+  "BAR1 0x39a000000000-0x39a7ffffffff",
+  "BAR3 0x39a800000000-0x39a801ffffff"
+ ],
+ "phases": {
+  "nv_rs unbind 0000:b3:00.0": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "nv_rs bind 0000:b3:00.0": {
+   "reads": {
+    "PMC": 6
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "nv_rs workload start": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 184184 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 785220 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 372692 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 357512 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 660652 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 5796 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 460 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 276 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 920 events.": {
+   "reads": {
+    "PROM": 1607,
+    "PMC": 1
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1104 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1472 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2944 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 552 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1012 events.": {
+   "reads": {
+    "PPMU": 1614
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2116 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 736 events.": {
+   "reads": {
+    "PROM": 2465,
+    "PMC": 77,
+    "PBUS": 1
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 368 events.": {
+   "reads": {
+    "PCFG": 3,
+    "PFUSE": 1,
+    "PBUS": 2,
+    "PROM": 3033,
+    "PMC": 1
+   },
+   "writes": {
+    "PCFG": 2
+   },
+   "block_first_write_order": [
+    "PCFG"
+   ],
+   "first_writes": {
+    "PCFG": [
+     "088080=00002937",
+     "088080=00002937"
+    ]
+   },
+   "other_bars": {}
+  },
+  "Lost 1840 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1748 events.": {
+   "reads": {
+    "PPMU": 2464,
+    "PBUS": 963,
+    "PCFG": 5,
+    "PMC": 485,
+    "PTIMER": 2,
+    "PTOP": 134,
+    "PCLOCK/PTRIM": 33,
+    "PFUSE": 28,
+    "IOCTRL": 57,
+    "PFIFO": 19,
+    "PLTCG": 9,
+    "PFB": 12,
+    "PNVLINK": 5,
+    "PFBPA": 1,
+    "PTHERM": 1,
+    "FECS": 1,
+    "PCOPY": 1,
+    "PSTRAPS": 1,
+    "PROM": 4959,
+    "PPWR/I2C": 2863
+   },
+   "writes": {
+    "PPMU": 3,
+    "PCFG": 2,
+    "PMC": 4,
+    "PBUS": 2,
+    "PTIMER": 2,
+    "PFB": 6,
+    "PGRAPH": 91,
+    "FECS": 4,
+    "GPCCS": 4,
+    "PCLOCK/PTRIM": 4,
+    "PPWR/I2C": 954
+   },
+   "block_first_write_order": [
+    "PPMU",
+    "PCFG",
+    "PMC",
+    "PBUS",
+    "PTIMER",
+    "PFB",
+    "PGRAPH",
+    "FECS",
+    "GPCCS",
+    "PCLOCK/PTRIM",
+    "PPWR/I2C"
+   ],
+   "first_writes": {
+    "PPMU": [
+     "10a004=00000010",
+     "10a1c0=02001b20",
+     "10a1c0=02001ba0"
+    ],
+    "PCFG": [
+     "088004=00100502",
+     "088004=00100506"
+    ],
+    "PMC": [
+     "000200=42000020",
+     "000200=42001120",
+     "000200=bfffffff",
+     "000200=1fecdff1"
+    ],
+    "PBUS": [
+     "001140=8c0001fe",
+     "001100=00000008"
+    ],
+    "PTIMER": [
+     "009410=18e93132",
+     "009400=479dff60"
+    ],
+    "PFB": [
+     "100e34=60002061",
+     "100e48=40001800",
+     "100cd4=00000002",
+     "100cd4=00000003",
+     "100cd4=00000000",
+     "100cd4=00000001"
+    ],
+    "PGRAPH": [
+     "4041f0=0000c646",
+     "407000=4000c242",
+     "405bf0=0000c444",
+     "4078c0=00004242",
+     "406000=0000c444",
+     "405860=0000c242",
+     "40590c=0000c444",
+     "408040=00000404",
+     "408810=0000c242",
+     "408a80=0000c242",
+     "4089a8=0000c242",
+     "418c70=0000c444"
+    ],
+    "FECS": [
+     "409890=0000007f",
+     "4098b0=0000007f",
+     "40917c=00020008",
+     "409894=00000000"
+    ],
+    "GPCCS": [
+     "41a890=0000427f",
+     "41a8b0=0000007f",
+     "41a17c=00020008",
+     "41a894=00000000"
+    ],
+    "PCLOCK/PTRIM": [
+     "13c820=0001004a",
+     "13dc04=0001004a",
+     "13c920=0000004a",
+     "13cbe0=00000042"
+    ],
+    "PPWR/I2C": [
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01"
+    ]
+   },
+   "other_bars": {}
+  },
+  "Lost 828 events.": {
+   "reads": {
+    "PBUS": 17,
+    "PRAMIN": 9,
+    "PFLUSH": 2,
+    "PFB": 8,
+    "PLTCG": 3,
+    "PCLOCK/PTRIM": 96
+   },
+   "writes": {
+    "PRAMIN": 23733,
+    "PBUS": 15,
+    "PFLUSH": 2,
+    "PFB": 12,
+    "PCLOCK/PTRIM": 6
+   },
+   "block_first_write_order": [
+    "PRAMIN",
+    "PBUS",
+    "PFLUSH",
+    "PFB",
+    "PCLOCK/PTRIM"
+   ],
+   "first_writes": {
+    "PRAMIN": [
+     "73e784=00000000",
+     "73e788=00000008",
+     "73e78c=00000000",
+     "73e790=00000008",
+     "73e794=00000000",
+     "73e798=00000008",
+     "73e79c=00000000",
+     "73e7a0=00000008",
+     "73e7a4=00000000",
+     "73e7a8=00000008",
+     "73e7ac=00000000",
+     "73e7b0=00000008"
+    ],
+    "PBUS": [
+     "001700=0007fff0",
+     "001700=0007fff0",
+     "001714=c07fffa1",
+     "001700=0007fffa",
+     "001700=0007fffa",
+     "001700=0007fff0",
+     "001700=0007fff0",
+     "001700=0007fdf7",
+     "001700=0007fdf7",
+     "001700=0007fff0",
+     "001700=0007fff0",
+     "001700=0007fdf7"
+    ],
+    "PFLUSH": [
+     "070000=00000001",
+     "070000=00000001"
+    ],
+    "PFB": [
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005",
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005",
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005",
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005"
+    ],
+    "PCLOCK/PTRIM": [
+     "17e2a4=70010301",
+     "17e2a0=70000301",
+     "17e2a4=70010301",
+     "17e2a0=70000301",
+     "17e2a4=70010301",
+     "17e2a0=70000301"
+    ]
+   },
+   "other_bars": {
+    "BAR3 R": 9,
+    "BAR3 W": 4100
+   }
+  },
+  "Lost 2760 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1196 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2852 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 3680 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 184 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2024 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 53728 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 92 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 4600 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 3404 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 4416 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2392 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 15548 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1006296 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 381892 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 264040 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 33672 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 24564 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 794880 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 959468 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 483644 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 271676 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 382076 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1018164 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 607568 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 570768 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 593492 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 39468 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1380 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 4140 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 62836 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 25668 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1288 events.": {
+   "reads": {
+    "PROM": 811,
+    "PMC": 75
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 92000 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1047972 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 963148 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 258428 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 578956 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 70104 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2300 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 2576 events.": {
+   "reads": {
+    "PROM": 4374,
+    "PMC": 6
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 1564 events.": {
+   "reads": {},
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 90528 events.": {
+   "reads": {
+    "PROM": 12076,
+    "PMC": 12
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 89884 events.": {
+   "reads": {
+    "PPMU": 6256
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 5612 events.": {
+   "reads": {
+    "PPMU": 2184
+   },
+   "writes": {},
+   "block_first_write_order": [],
+   "first_writes": {},
+   "other_bars": {}
+  },
+  "Lost 63020 events.": {
+   "reads": {
+    "PMC": 36,
+    "PCOPY": 10,
+    "PXVE": 1,
+    "PCFG": 6,
+    "PCLOCK/PTRIM": 84,
+    "PFUSE": 48,
+    "PNVENC": 6,
+    "PSTRAPS": 1,
+    "PGPIO": 4350,
+    "PBUS": 67,
+    "PPWR/I2C": 168,
+    "PROM": 784,
+    "PTIMER": 1,
+    "PTHERM": 29,
+    "USERD/PFIFO-CH": 21138,
+    "PFBPA": 2,
+    "PFB": 12,
+    "PLTCG": 5,
+    "PNVLINK": 8,
+    "PTOP": 11,
+    "PFIFO": 1
+   },
+   "writes": {
+    "PMC": 10,
+    "PCOPY": 9,
+    "PCFG": 4,
+    "PGPIO": 146,
+    "PPWR/I2C": 56,
+    "PTIMER": 2,
+    "PTHERM": 12,
+    "PCLOCK/PTRIM": 2,
+    "PFB": 5,
+    "PNVLINK": 9,
+    "PBUS": 10,
+    "PRAMIN": 38933
+   },
+   "block_first_write_order": [
+    "PMC",
+    "PCOPY",
+    "PCFG",
+    "PGPIO",
+    "PPWR/I2C",
+    "PTIMER",
+    "PTHERM",
+    "PCLOCK/PTRIM",
+    "PFB",
+    "PNVLINK",
+    "PBUS",
+    "PRAMIN"
+   ],
+   "first_writes": {
+    "PMC": [
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=3ffcdffd"
+    ],
+    "PCOPY": [
+     "104414=0000000a",
+     "104494=0000000a",
+     "104514=0000000a",
+     "104594=0000000a",
+     "104614=0000000a",
+     "104694=0000000a",
+     "104714=0000000a",
+     "104794=0000000a",
+     "104814=0000000a"
+    ],
+    "PCFG": [
+     "088030=00000000",
+     "08800c=0000f800",
+     "088080=00002937",
+     "088080=00002937"
+    ],
+    "PGPIO": [
+     "00d97c=00000001",
+     "00d9cc=00000001",
+     "00da1c=00000001",
+     "00da6c=00000001",
+     "00dabc=00000001",
+     "00db0c=00000001",
+     "00db5c=00000001",
+     "00dc28=00000000",
+     "00d014=00000007",
+     "00d034=00000007",
+     "00d074=00000007",
+     "00d094=00000007"
+    ],
+    "PPWR/I2C": [
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01"
+    ],
+    "PTIMER": [
+     "009410=18e93132",
+     "009400=69339ba8"
+    ],
+    "PTHERM": [
+     "0206d4=00000200",
+     "0206d4=00000200",
+     "0206d4=00000201",
+     "0206d4=00000201",
+     "0206d4=00000202",
+     "0206d4=00000202",
+     "0206d4=00000203",
+     "0206d4=00000203",
+     "0206d4=00000204",
+     "0206d4=00000204",
+     "0206d4=00000205",
+     "0206d4=00000205"
+    ],
+    "PCLOCK/PTRIM": [
+     "17e2b0=e3000eff",
+     "17e2bc=090d0a07"
+    ],
+    "PFB": [
+     "100c80=00208001",
+     "100c10=005fbf50",
+     "100e48=40001800",
+     "100e34=60002061",
+     "100e34=60002061"
+    ],
+    "PNVLINK": [
+     "9a0388=81000100",
+     "9a0388=80000000",
+     "9a0478=00060006",
+     "9a047c=00060006",
+     "9a0480=00000000",
+     "9a0484=00000000",
+     "9a0488=00000000",
+     "9a048c=00000000",
+     "9a0474=00000003"
+    ],
+    "PBUS": [
+     "001700=0007fdf9",
+     "001700=0007fdf9",
+     "001700=0007fff0",
+     "001700=0007fff0",
+     "001700=0007fdf8",
+     "001700=0007fdf8",
+     "001700=0007fff0",
+     "001700=0007fff0",
+     "001700=0007fffa",
+     "001700=0007fffa"
+    ],
+    "PRAMIN": [
+     "700000=00000000",
+     "700004=00000000",
+     "700008=00000000",
+     "70000c=00000000",
+     "700010=00000000",
+     "700014=00000000",
+     "700018=00000000",
+     "70001c=00000000",
+     "700020=00000000",
+     "700024=00000000",
+     "700028=00000000",
+     "70002c=00000000"
+    ]
+   },
+   "other_bars": {}
+  },
+  "Lost 52164 events.": {
+   "reads": {},
+   "writes": {
+    "PRAMIN": 854
+   },
+   "block_first_write_order": [
+    "PRAMIN"
+   ],
+   "first_writes": {
+    "PRAMIN": [
+     "70af2c=00000000",
+     "70af30=00000008",
+     "70af34=00000000",
+     "70af38=00000008",
+     "70af3c=00000000",
+     "70af40=00000008",
+     "70af44=00000000",
+     "70af48=00000008",
+     "70af4c=00000000",
+     "70af50=00000008",
+     "70af54=00000000",
+     "70af58=00000008"
+    ]
+   },
+   "other_bars": {}
+  },
+  "Lost 1045396 events.": {
+   "reads": {
+    "PFB": 2
+   },
+   "writes": {
+    "PFB": 3
+   },
+   "block_first_write_order": [
+    "PFB"
+   ],
+   "first_writes": {
+    "PFB": [
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005"
+    ]
+   },
+   "other_bars": {
+    "BAR3 W": 1090225,
+    "BAR3 R": 2
+   }
+  },
+  "Lost 19872 events.": {
+   "reads": {
+    "PFB": 2700,
+    "PBUS": 15,
+    "PPWR/I2C": 21,
+    "PROM": 84,
+    "PFUSE": 222,
+    "PCLOCK/PTRIM": 394,
+    "PNVDEC": 31,
+    "PFIFO": 429,
+    "PTIMER": 2709,
+    "PCFG": 307,
+    "PGPIO": 4,
+    "PCOPY": 750,
+    "PXVE": 100,
+    "PTOP": 7,
+    "PMC": 5338,
+    "USERD/PFIFO-CH": 731,
+    "PTHERM": 25,
+    "PFBPA": 3,
+    "PPMU": 5496,
+    "PLTCG": 84,
+    "PNVLINK": 42,
+    "PNVENC": 51,
+    "IOCTRL": 295,
+    "PSEC": 6027,
+    "PPBDMA": 28,
+    "PFLUSH": 57,
+    "PGRAPH": 2544,
+    "FECS": 144,
+    "GPCCS": 7
+   },
+   "writes": {
+    "PFB": 365,
+    "PPWR/I2C": 6,
+    "PTIMER": 61,
+    "PGPIO": 2,
+    "PCFG": 42,
+    "PCOPY": 76,
+    "PXVE": 16,
+    "PCLOCK/PTRIM": 289,
+    "PMC": 4551,
+    "PTHERM": 1,
+    "PNVDEC": 1000,
+    "PNVENC": 80,
+    "PNVLINK": 85,
+    "PBUS": 19,
+    "IOCTRL": 332,
+    "PPMU": 905,
+    "PFIFO": 537,
+    "PPBDMA": 196,
+    "PFLUSH": 57,
+    "USERD/PFIFO-CH": 3300,
+    "PSEC": 224,
+    "PGRAPH": 6444,
+    "GPCCS": 11,
+    "FECS": 48,
+    "PLTCG": 2
+   },
+   "block_first_write_order": [
+    "PFB",
+    "PPWR/I2C",
+    "PTIMER",
+    "PGPIO",
+    "PCFG",
+    "PCOPY",
+    "PXVE",
+    "PCLOCK/PTRIM",
+    "PMC",
+    "PTHERM",
+    "PNVDEC",
+    "PNVENC",
+    "PNVLINK",
+    "PBUS",
+    "IOCTRL",
+    "PPMU",
+    "PFIFO",
+    "PPBDMA",
+    "PFLUSH",
+    "USERD/PFIFO-CH",
+    "PSEC",
+    "PGRAPH",
+    "GPCCS",
+    "FECS",
+    "PLTCG"
+   ],
+   "first_writes": {
+    "PFB": [
+     "100cb8=07fffa20",
+     "100cec=00000000",
+     "100cbc=80000005",
+     "100c10=005fbf50",
+     "100cd0=00000000",
+     "100cd0=00000001",
+     "100cd0=00000002",
+     "100cd0=00000000",
+     "100cd0=00000001",
+     "100cd0=00000002",
+     "100cd8=00000002",
+     "100cd8=00000003"
+    ],
+    "PPWR/I2C": [
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01",
+     "00e208=00000a00",
+     "00e208=00000a01"
+    ],
+    "PTIMER": [
+     "009100=00000001",
+     "009140=00000001",
+     "009100=00000002",
+     "009140=00000003",
+     "009428=3b9a92e0",
+     "009100=00000002",
+     "009100=00000002",
+     "009140=00000003",
+     "009428=3b9a8e80",
+     "009428=3b9a3000",
+     "009100=00000001",
+     "009100=00000002"
+    ],
+    "PGPIO": [
+     "00dc60=ffffffff",
+     "00dc68=07777777"
+    ],
+    "PCFG": [
+     "088704=00000000",
+     "08814c=8800001b",
+     "0884b8=00000040",
+     "0884b8=00000080",
+     "0884b8=00000100",
+     "0884b8=00000200",
+     "08841c=00b40500",
+     "088708=0001e0ed",
+     "088484=0000011b",
+     "088484=0000011b",
+     "08841c=00b40500",
+     "088080=00002937"
+    ],
+    "PCOPY": [
+     "104204=00000040",
+     "104200=0000c242",
+     "104414=0000000a",
+     "104494=0000000a",
+     "104514=0000000a",
+     "104594=0000000a",
+     "104614=0000000a",
+     "104694=0000000a",
+     "104714=0000000a",
+     "104794=0000000a",
+     "104814=0000000a",
+     "104034=00000000"
+    ],
+    "PXVE": [
+     "08d900=00000003",
+     "08d900=00000010",
+     "08d900=00000080",
+     "08d900=00000020",
+     "08c300=040a00c0",
+     "08c040=80005800",
+     "08b940=00ef80c2",
+     "08c384=fc000035",
+     "08d328=01010000",
+     "08e008=00000108",
+     "08d324=03d0900e",
+     "08a088=11030103"
+    ],
+    "PCLOCK/PTRIM": [
+     "137450=0000032a",
+     "17e39c=4c030010",
+     "17e030=00000044",
+     "17e040=00000044",
+     "17e3e0=00000044",
+     "17e3c8=00000044",
+     "17e050=00000000",
+     "17e35c=00000000",
+     "13c824=00000000",
+     "13dc08=00000000",
+     "13c924=00000000",
+     "13cbe4=00000000"
+    ],
+    "PMC": [
+     "000200=ffffffff",
+     "000200=1fecdff1",
+     "000200=1fec5ff1",
+     "000200=1fecdff1",
+     "000200=1fecdef1",
+     "000200=1fecdff1",
+     "000200=1fecdff1",
+     "000200=1fec9ff1",
+     "000200=1fecdff1",
+     "000200=1fecdef1",
+     "000200=1fecdff1",
+     "000180=00000000"
+    ],
+    "PTHERM": [
+     "0206b8=00000008"
+    ],
+    "PNVDEC": [
+     "084014=ffffffff",
+     "084040=00000000",
+     "084084=140000a1",
+     "085320=00000042",
+     "084134=00020008",
+     "085324=00000000",
+     "085328=00003fff",
+     "08532c=00800000",
+     "085330=ffff000e",
+     "084674=00000000",
+     "084014=ffffffff",
+     "084624=00000190"
+    ],
+    "PNVENC": [
+     "1facb0=00004242",
+     "1facb4=00000000",
+     "1fac80=00208001",
+     "1facc4=00020000",
+     "1facc8=07fdf800",
+     "1faccc=07fdf900",
+     "1facc8=07fdf800",
+     "1faccc=07fdf900",
+     "1facc4=00020000",
+     "1c8014=ffffffff",
+     "1c8f20=0000c042",
+     "1c8134=00020008"
+    ],
+    "PNVLINK": [
+     "9a0000=00000043",
+     "9a0280=00000000",
+     "9a0584=04004000",
+     "9a407c=00000001",
+     "9a4100=00000008",
+     "9a4040=00000000",
+     "9a4014=ffffffff",
+     "9a4040=00000000",
+     "9a4084=140000a1",
+     "9a4010=0000ffd2",
+     "9a401c=0000fff2",
+     "9a41c0=01000000"
+    ],
+    "PBUS": [
+     "0015f8=88888800",
+     "0015f8=bbbbbbfc",
+     "001140=8c0001fe",
+     "001c00=00000042",
+     "001c04=00000000",
+     "001900=00000000",
+     "001904=00000000",
+     "001908=00000000",
+     "00190c=00000000",
+     "001910=00000000",
+     "001914=00000000",
+     "001918=00000000"
+    ],
+    "IOCTRL": [
+     "a00240=0000001f",
+     "a00254=0000000f",
+     "a00268=0000000f",
+     "a0027c=0000000f",
+     "a00290=0000000f",
+     "a002a4=0000000f",
+     "a00220=0000000f",
+     "a044b0=00000003",
+     "a0681c=00000000",
+     "a06818=0000000f",
+     "a00148=00000000",
+     "a00144=8000003e"
+    ],
+    "PPMU": [
+     "10ecc0=ffffffff",
+     "10a014=0000ffff",
+     "10a3c0=00000000",
+     "10a040=00000000",
+     "10a134=00020008",
+     "10aa74=00000000",
+     "10ae74=00000000",
+     "10aa70=00000045",
+     "10a014=0000ffff",
+     "10a01c=ff81ff52",
+     "10a010=000000f3",
+     "10a014=0000ffff"
+    ],
+    "PFIFO": [
+     "002528=80000000",
+     "002100=ffffffff",
+     "002140=7fffffff",
+     "0026e0=0000c242",
+     "0026ec=00000000",
+     "002630=00000001",
+     "002270=007fdb70",
+     "002274=00000000",
+     "002270=007fdb70",
+     "002274=00000000",
+     "002638=00000001",
+     "002630=00000001"
+    ],
+    "PPBDMA": [
+     "04013c=effff6ff",
+     "040108=ffffffff",
+     "04010c=fffff7ff",
+     "040148=ffffffff",
+     "04014c=ffffffff",
+     "04213c=effff6ff",
+     "042108=ffffffff",
+     "04210c=fffff7ff",
+     "042148=ffffffff",
+     "04214c=ffffffff",
+     "04413c=effff6ff",
+     "044108=ffffffff"
+    ],
+    "PFLUSH": [
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001",
+     "070000=00000001"
+    ],
+    "USERD/PFIFO-CH": [
+     "800000=807fdf77",
+     "800004=11000400",
+     "810090=00000000",
+     "800004=00000803",
+     "800000=00000000",
+     "8f0a3c=00000002",
+     "8f0a3c=00000003",
+     "900050=ff000410",
+     "904050=ff000410",
+     "908050=ff000410",
+     "90c050=ff000410",
+     "910050=ff000410"
+    ],
+    "PSEC": [
+     "0873c0=00000001",
+     "0873c0=00000000",
+     "087040=00000000",
+     "087040=00000000",
+     "087084=140000a1",
+     "087014=ffffffff",
+     "0873c0=00000001",
+     "0873c0=00000000",
+     "087040=00000000",
+     "0873c0=00000001",
+     "0873c0=00000000",
+     "087040=00000000"
+    ],
+    "PGRAPH": [
+     "400500=00000000",
+     "418880=00000001",
+     "418890=00000000",
+     "418894=00000000",
+     "4188b4=07fdf800",
+     "4188b8=07fdf900",
+     "4188b0=00020000",
+     "40880c=00000000",
+     "408910=00000000",
+     "408984=00000000",
+     "400080=00300bd2",
+     "400088=fe07bfe7"
+    ],
+    "GPCCS": [
+     "41a8a0=00000000",
+     "41a890=0000427f",
+     "41a8b0=0000007f",
+     "41a17c=00020008",
+     "41a894=00000000",
+     "41a010=0000ffd2",
+     "41a01c=0000fff2",
+     "41a130=00000002",
+     "41a048=00000003",
+     "41a88c=00000010",
+     "41a88c=00000000"
+    ],
+    "FECS": [
+     "409044=00000000",
+     "409c24=000e0002",
+     "409890=0000007f",
+     "4098b0=0000007f",
+     "40917c=00020008",
+     "409894=00000000",
+     "409044=00000000",
+     "409014=ffffffff",
+     "409840=ffffffff",
+     "40910c=00000000",
+     "409a20=80000002",
+     "409010=0000ffd2"
+    ],
+    "PLTCG": [
+     "1200a8=00000000",
+     "12004c=00000002"
+    ]
+   },
+   "other_bars": {
+    "BAR3 W": 1791337,
+    "BAR3 R": 926,
+    "BAR1 W": 278,
+    "BAR1 R": 1
+   }
+  }
+ }
+}

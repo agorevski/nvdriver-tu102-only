@@ -1,0 +1,33 @@
+{
+  "scope": "Cold PCI IRQ vector selection, allocation and handler rollback",
+  "original_sha256": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv.c": "359a50f7dc840c0d7adc40388313391cfcaa55598982a4745622887e9423e005",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-msi.c": "444917fc7855970c64c6d3f81e2ba71a7a2f062add6e24f27e6e24ca97b3a913",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv-msi.h": "c596313553eeb72b056fc87097ca588d90ac2ade024aaed80931ce8bb27c4685"
+  },
+  "original_functions": [
+    "nv_start_device",
+    "nv_init_msi",
+    "nv_init_msix",
+    "nv_pci_enable_msix"
+  ],
+  "verified": {
+    "host_cases": 17,
+    "qemu_msi_and_intx_modes": 4,
+    "production_module_static_gate": true
+  },
+  "limits": [
+    "MSI-X, including fallback after allocation error, was exercised in host fixtures. QEMU exercised Linux MSI and INTx with explicit fixture policy.",
+    "Physical capability and RM MSI-X admission providers, NVIDIA interrupt callbacks and the production device-open caller remain outstanding.",
+    "Original persistent-state and SoC branches are outside the cold PCI implementation."
+  ],
+  "sha256": {
+    "kernel-open/nvidia/irq_adapter.c": "e0d27d70a40b71f3efc2f87404dfc5c655086016c4d42effc08c7dc4ff80b999",
+    "kernel-open/nvidia/irq_adapter.h": "625eaa977ecc73fceb30e1b40d58f42f13f4501109f77e7f90943d981ab3e70a",
+    "src/nvidia/kernel/irq.rs": "5d8a072445da1a0bdbae8665aa0c7d5959621166275561fcac989270ca00776e",
+    "kernel-open/nvidia_rs.ko": "9849ccb0e66f6aded5c57e101fe98ae72c488472102e23d2c8f7b56988ece07d",
+    "target/vm-module/nv_rs_edu_test.ko": "0d0639689d1eef5188815727cd8be52c903b3a84ffc8bd25b7c7e3e4e8477019",
+    "reports/vm-adapter-validation.json": "c430ff5da63f0b682fdbe43e65c189bbd7dfb20080bb547e76a512f1a448d397",
+    "reports/vm-adapter-iommu-validation.json": "4a23430098f45398ae56822cfcea5fb2eaf7bb55752e89b8d15f79a7848fa6d2"
+  }
+}

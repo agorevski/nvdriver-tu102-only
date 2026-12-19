@@ -1,0 +1,304 @@
+//! Linux coherent DMA backend for core::dma::Manager. Context creation requires
+//! a valid owned PCI lease; no adapter is constructed from a userspace address.
+use core::{ffi::c_void, ptr::NonNull};
+use nv_rs_core::dma::{Backend, BackendError, Backing, DeviceMapping};
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct RawBacking {
+    token: u64,
+    cpu_token: u64,
+    bytes: u64,
+    alignment: u64,
+    coherent: u32,
+    reserved: u32,
+}
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct RawMapping {
+    token: u64,
+    address: u64,
+    bytes: u64,
+}
+extern "C" {
+    fn nv_rs_dma_read_word(
+        ctx: *mut c_void,
+        b: *const RawBacking,
+        m: *const RawMapping,
+        offset: u64,
+        value: *mut u32,
+    ) -> i32;
+    fn nv_rs_dma_write_word(
+        ctx: *mut c_void,
+        b: *const RawBacking,
+        m: *const RawMapping,
+        offset: u64,
+        value: u32,
+    ) -> i32;
+    fn nv_rs_dma_flush_sysmem(context: *mut c_void, backing: *const RawBacking) -> i32;
+
+    fn nv_rs_dma_context_create(pci: *mut c_void, bits: u32, result: *mut *mut c_void) -> i32;
+    fn nv_rs_dma_read(
+        ctx: *mut c_void,
+        backing: *const RawBacking,
+        offset: u64,
+        destination: *mut u8,
+        bytes: u64,
+    ) -> i32;
+    fn nv_rs_dma_write(
+        ctx: *mut c_void,
+        backing: *const RawBacking,
+        offset: u64,
+        source: *const u8,
+        bytes: u64,
+    ) -> i32;
+    fn nv_rs_dma_context_close(ctx: *mut c_void) -> i32;
+    fn nv_rs_dma_allocate(
+        ctx: *mut c_void,
+        bytes: u64,
+        alignment: u64,
+        result: *mut RawBacking,
+    ) -> i32;
+    fn nv_rs_dma_map(ctx: *mut c_void, backing: *const RawBacking, result: *mut RawMapping) -> i32;
+    fn nv_rs_dma_unmap(
+        ctx: *mut c_void,
+        backing: *const RawBacking,
+        mapping: *const RawMapping,
+    ) -> i32;
+    fn nv_rs_dma_release(ctx: *mut c_void, backing: *const RawBacking) -> i32;
+    fn nv_rs_dma_sync_device(
+        ctx: *mut c_void,
+        backing: *const RawBacking,
+        mapping: *const RawMapping,
+        offset: u64,
+        bytes: u64,
+    ) -> i32;
+    fn nv_rs_dma_sync_cpu(
+        ctx: *mut c_void,
+        backing: *const RawBacking,
+        mapping: *const RawMapping,
+        offset: u64,
+        bytes: u64,
+    ) -> i32;
+}
+fn status(code: i32) -> Result<(), BackendError> {
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(BackendError(code))
+    }
+}
+fn backing(b: &Backing) -> RawBacking {
+    RawBacking {
+        token: b.token,
+        cpu_token: b.cpu_token,
+        bytes: b.bytes,
+        alignment: b.alignment,
+        coherent: u32::from(b.coherent),
+        reserved: 0,
+    }
+}
+fn mapping(m: &DeviceMapping) -> RawMapping {
+    RawMapping {
+        token: m.token,
+        address: m.address,
+        bytes: m.bytes,
+    }
+}
+/// Owns a C context holding its PCI lease. Use Manager::shutdown, then close.
+/// No Drop cleanup: outstanding mappings must not be freed implicitly.
+pub struct LinuxDma {
+    context: Option<NonNull<c_void>>,
+}
+pub struct CloseFailure {
+    pub error: BackendError,
+    pub backend: LinuxDma,
+}
+impl LinuxDma {
+    /// # Safety
+    /// `pci` must be a live driver-owned nv_rs_pci lease, with negotiated DMA mask,
+    /// serialized against concurrent removal/configuration. It is never a GPU
+    /// currently bound to another driver. C acquires its own lease reference.
+    /// The caller separately keeps this module's code alive until close (GPU
+    /// lease, active driver callback, or exit-joined owner); PCI krefs do not.
+    pub unsafe fn from_owned_pci(pci: *mut c_void, bits: u32) -> Result<Self, BackendError> {
+        if pci.is_null() {
+            return Err(BackendError(-22));
+        }
+        let mut raw = core::ptr::null_mut();
+        status(nv_rs_dma_context_create(pci, bits, &mut raw))?;
+        Ok(Self {
+            context: Some(NonNull::new(raw).ok_or(BackendError(-5))?),
+        })
+    }
+    /// # Safety
+    /// Caller must establish exclusive CPU ownership of the range or a verified
+    /// GPU-coherent protocol. No concurrent device writes may race this copy;
+    /// CPU/device barriers alone do not drain in-flight work.
+    pub unsafe fn read_backing(
+        &mut self,
+        b: &Backing,
+        offset: u64,
+        destination: &mut [u8],
+    ) -> Result<(), BackendError> {
+        status(nv_rs_dma_read(
+            self.context()?,
+            &backing(b),
+            offset,
+            destination.as_mut_ptr(),
+            destination.len() as u64,
+        ))
+    }
+    /// # Safety
+    /// No GPU walker/engine may read or write the range concurrently unless an
+    /// architecture-specific publication protocol proves the transition safe.
+    /// Keep backing pinned throughout and complete required TLB work afterward.
+    pub unsafe fn write_backing(
+        &mut self,
+        b: &Backing,
+        offset: u64,
+        source: &[u8],
+    ) -> Result<(), BackendError> {
+        status(nv_rs_dma_write(
+            self.context()?,
+            &backing(b),
+            offset,
+            source.as_ptr(),
+            source.len() as u64,
+        ))
+    }
+    /// Single aligned device-shared coherent word access, without a DMA barrier.
+    /// # Safety
+    /// Caller retains the mapping and establishes a device-specific ownership
+    /// protocol. It must issue an acquire barrier after a valid header and a
+    /// release barrier before publishing consumption; the mutex is not DMA sync.
+    /// These operations sleep and are not usable in hardirq context.
+    pub unsafe fn read_shared_word(
+        &mut self,
+        b: &Backing,
+        m: &DeviceMapping,
+        offset: u64,
+    ) -> Result<u32, BackendError> {
+        let mut value = 0;
+        status(nv_rs_dma_read_word(
+            self.context()?,
+            &backing(b),
+            &mapping(m),
+            offset,
+            &mut value,
+        ))?;
+        Ok(value)
+    }
+    /// # Safety
+    /// Same device protocol and retained mapping requirements as read_shared_word.
+    /// The producer must no longer access this word until consumer publication.
+    pub unsafe fn write_shared_word(
+        &mut self,
+        b: &Backing,
+        m: &DeviceMapping,
+        offset: u64,
+        value: u32,
+    ) -> Result<(), BackendError> {
+        status(nv_rs_dma_write_word(
+            self.context()?,
+            &backing(b),
+            &mapping(m),
+            offset,
+            value,
+        ))
+    }
+    fn context(&self) -> Result<*mut c_void, BackendError> {
+        self.context.map(NonNull::as_ptr).ok_or(BackendError(-19))
+    }
+    pub fn close_in_place(&mut self) -> Result<(), BackendError> {
+        let context = self.context()?;
+        status(unsafe { nv_rs_dma_context_close(context) })?;
+        self.context = None;
+        Ok(())
+    }
+    pub fn close(mut self) -> Result<(), CloseFailure> {
+        match self.close_in_place() {
+            Ok(()) => Ok(()),
+            Err(error) => Err(CloseFailure {
+                error,
+                backend: self,
+            }),
+        }
+    }
+}
+impl Backend for LinuxDma {
+    fn allocate(&mut self, bytes: u64, alignment: u64) -> Result<Backing, BackendError> {
+        let mut raw = RawBacking::default();
+        status(unsafe { nv_rs_dma_allocate(self.context()?, bytes, alignment, &mut raw) })?;
+        Ok(Backing {
+            token: raw.token,
+            cpu_token: raw.cpu_token,
+            bytes: raw.bytes,
+            alignment: raw.alignment,
+            coherent: raw.coherent == 1,
+        })
+    }
+    fn map(&mut self, b: &Backing) -> Result<DeviceMapping, BackendError> {
+        let mut raw = RawMapping::default();
+        status(unsafe { nv_rs_dma_map(self.context()?, &backing(b), &mut raw) })?;
+        Ok(DeviceMapping {
+            token: raw.token,
+            address: raw.address,
+            bytes: raw.bytes,
+        })
+    }
+    fn sync_for_device(
+        &mut self,
+        b: &Backing,
+        m: &DeviceMapping,
+        o: u64,
+        n: u64,
+    ) -> Result<(), BackendError> {
+        status(unsafe { nv_rs_dma_sync_device(self.context()?, &backing(b), &mapping(m), o, n) })
+    }
+    fn sync_for_cpu(
+        &mut self,
+        b: &Backing,
+        m: &DeviceMapping,
+        o: u64,
+        n: u64,
+    ) -> Result<(), BackendError> {
+        status(unsafe { nv_rs_dma_sync_cpu(self.context()?, &backing(b), &mapping(m), o, n) })
+    }
+    fn unmap(&mut self, b: &Backing, m: &DeviceMapping) -> Result<(), BackendError> {
+        status(unsafe { nv_rs_dma_unmap(self.context()?, &backing(b), &mapping(m)) })
+    }
+    fn release(&mut self, b: &Backing) -> Result<(), BackendError> {
+        status(unsafe { nv_rs_dma_release(self.context()?, &backing(b)) })
+    }
+}
+const _: () = assert!(core::mem::size_of::<RawBacking>() == 40);
+const _: () = assert!(core::mem::size_of::<RawMapping>() == 24);
+
+impl nv_rs_core::dma::CpuAccessBackend for LinuxDma {
+    fn read_cpu(
+        &mut self,
+        access: nv_rs_core::dma::CpuAccess<'_>,
+        offset: u64,
+        destination: &mut [u8],
+    ) -> Result<(), BackendError> {
+        // Manager alone constructs this permit after checking both pin counts.
+        unsafe { self.read_backing(access.backing(), offset, destination) }
+    }
+    fn write_cpu(
+        &mut self,
+        access: nv_rs_core::dma::CpuAccess<'_>,
+        offset: u64,
+        source: &[u8],
+    ) -> Result<(), BackendError> {
+        unsafe { self.write_backing(access.backing(), offset, source) }
+    }
+}
+
+impl nv_rs_core::dma::SystemMemoryBackend for LinuxDma {
+    fn flush_system_memory(
+        &mut self,
+        access: nv_rs_core::dma::CpuAccess<'_>,
+    ) -> Result<(), BackendError> {
+        status(unsafe { nv_rs_dma_flush_sysmem(self.context()?, &backing(access.backing())) })
+    }
+}

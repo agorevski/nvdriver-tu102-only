@@ -1,0 +1,63 @@
+Actual coherent backing for unpublished GPU page tables
+
+Files
+src/nvidia/src/mmu/table_store.rs
+src/nvidia/kernel/page_tables.rs
+Tests use tools/test_dma_bridge.sh and the actual Rust/C DMA adapter source.
+
+TableStore owns a dedicated DMA manager. It allocates and zeroes page-table
+backing, constructs a49-bit hierarchy, and reads/writes actual coherent backing
+through manager-issued CPU ownership permits. Allocation identities are opaque;
+DMA addresses come from the backend, never host pointers. The Linux wrapper
+retains the entire root on failed construction/close so cleanup can be retried.
+
+The currently implemented builder supports4KiB leaves for Pascal, Volta,
+Turing and Ampere. Their relevant49-bit PDE hierarchy is inherited from the
+exact source; leaf encoders select the architecture-specific format. Root,
+three directory levels and leaf table use4096byte allocations. Root uses4
+entries, intermediate directories512, the dual directory256paired entries,
+and the leaf512entries. Dual entries select the small half at+8bytes.
+Volta+ ATS policy is explicit: NO_ATS is set at PDE depth2 when enabled;
+Pascal does not use that Volta field. Unsupported architectures fail before
+any backing is allocated. This does not claim support for all page sizes or
+57-bit Hopper/Blackwell table construction.
+
+Child backing is zeroed before parents are linked. Mapping writes the leaf,
+then parent links bottom-up. A checked journal restores even the failing
+word (a backend may have partially copied bytes) on error. Newly allocated
+backing is released only after links are restored. A restoration/cleanup
+failure preserves every remaining token, blocks root exposure and further
+editing, and supports explicit recovery. Unmapping retains empty directories;
+full cleanup occurs at explicit shutdown.
+
+These trees remain unpublished to hardware. freeze pins all backing and
+blocks editing. Pins are bound to the originating tree and must remain until
+GPU root references, page walks, invalidates and work complete. The Linux
+wrapper's thaw operation is unsafe and requires actual GPU quiescence. No
+root-install, TLB invalidate or completion callback is implemented as a fake
+success. The separate MMU transaction Publication trait still needs a real
+channel/TLB backend before a live tree can be modified safely.
+
+Validation
+Seven core tests cover bottom-up linking, adjacent mappings, overlap, unmap,
+partial write failures at every construction stage, rollback cleanup failure,
+capacity, unsupported architecture, invalid VA/PA, and pin-set identity.
+Together with earlier MMU tests20tests pass, including1366actual C encoder
+vectors and16PDE vectors. Strict coreClippy passes.
+
+The Rust-to-C mock fixture now builds a small GV100 root using LinuxDma's
+real FFI and actual C DMA adapter with mocked OS allocation. All five hierarchy
+words are read back through actual copied backing and compared with a C
+oracle evaluated from the shipped Volta hwref macros, including ATS depth2.
+The fixture validates frozen-edit rejection, frozen-close ownership retention,
+unmap, cleanup, and unsupported Hopper root construction/cleanup.
+This fixture is CPU/mock execution, not GPU page-walker or physical DMA proof.
+
+Remaining
+Concrete GPU VA-space ownership and root installation; initialized hardware
+and real channel/TLB publication; large/mixed pages;57-bit hierarchy formats;
+page-table reclamation; SG/VRAM/peer backing; fault/reset/concurrent GPU tests.
+
+A failed shutdown enters Closing and cannot resume mappings or recovery. Only
+a retry of shutdown may consume the retained ownership, preventing stale node
+metadata from being reused after part of the hierarchy was already freed.

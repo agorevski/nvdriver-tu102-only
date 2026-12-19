@@ -1,0 +1,25 @@
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+error: items after a test module
+   --> src/nvidia/src/gpu/clock_level.rs:538:1
+    |
+538 | mod tests {
+    | ^^^^^^^^^
+...
+923 | pub(crate) fn original_header(address: u64) -> Option<[u64; 8]> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+929 | pub(crate) fn noop_address() -> u64 {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+932 | pub(crate) fn fixed_addresses() -> [u64; 3] {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+940 | pub(crate) fn known_node_header(address: u64) -> bool {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `nv-rs-core` (lib test) due to 1 previous error

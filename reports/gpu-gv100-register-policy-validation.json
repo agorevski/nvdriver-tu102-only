@@ -1,0 +1,38 @@
+{
+  "target_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA_records": 7,
+  "oracle_cases": 3072,
+  "oracle_hash": "c297735531cc554d",
+  "rust_focused_tests": 4,
+  "GPU_tests_passed": 103,
+  "workspace_tests_passed": 246,
+  "core_tests_passed": 239,
+  "checks": [
+    "cargo test --workspace --quiet",
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "tools/gpu_generate_register_policy_oracle.py --check"
+  ],
+  "files_sha256": {
+    "src/nvidia/src/gpu/gv100_register_policy.rs": "997cea897d477e426465b6567b71a67dc8c962cdd6c162aad528d4036bc101b7",
+    "src/nvidia/src/gpu/gv100_register_policy_oracle.rs": "53d1a2cd127ca1b1a3e3fe52c5b222592322ab52623e54eb55fb19e96474c84d",
+    "src/nvidia/src/gpu/gv100_load.rs": "6da44a0481ac4be0aeb00827502c9f3801b359e4e58a6d263c899c53dba14539",
+    "tools/gpu_register_policy_oracle.c": "cde39b1e33742068ac826d51051d6b68aabc7562e97f392e00b0a4c69be1ed18",
+    "tools/gpu_generate_register_policy_oracle.py": "40ddd6b8b12be1b8b25c6f08b03fb0781c0eda3b6a90909a7c21e2b17bb9edd0"
+  },
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "external_providers_still_required": [
+    "owned upstream PCI writer",
+    "owned alarm scheduler and current GPU time",
+    "actual constructor Lpwr/child policy object state"
+  ],
+  "scope": "Only two mandatory GV100 BIF physical register-policy regions0/8b000; other generated regions/proxy writes remain outside API.",
+  "superseded_by": "gpu-gv100-lpwr108-validation.json",
+  "remaining_required_children_at_that_checkpoint": [
+    "Security108",
+    "ClockManagerPoolReset"
+  ],
+  "historical_identity_correction": "Original descriptive KernelGsp/security names were wrong. Owner is Lpwr112230; childclass8ae552 name unresolved."
+}

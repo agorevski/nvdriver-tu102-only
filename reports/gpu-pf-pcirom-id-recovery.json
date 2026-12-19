@@ -1,0 +1,62 @@
+{
+  "scope": "Selected GV100 PF GPU+8b8 ROM/device-ID check translated into concrete PF Load logic",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_rea": "gpu-pf-pcirom-id-rea/index.json",
+  "bindings": {
+    "gpu_8b8": "_nv030207rm",
+    "device_id_getter": "_nv060058rm",
+    "owned_formatted_read": "_nv060179rm -> GPU ancestor/typecast -> _nv000068rm",
+    "format_size": "_nv000069rm",
+    "word_parser": "_nv000070rm"
+  },
+  "semantic_identity": "GPU+cee is the PCI device ID, high word of packed vendor/device+cec. Existing board_id_cee field name is retained with precise documentation. The VBIOS lookup reads the PCI expansion-ROM/PCIR device-ID layout, not a board SKU.",
+  "observed_format": {
+    "rom_pointer_word": 24,
+    "device_word_relative_to_pointer": 6,
+    "format_rodata_offset": "0x4c4a437",
+    "format_bytes_hex": "7700",
+    "format": "w, a little-endian16-bit word zero-extended into32-bit scratch"
+  },
+  "implemented": [
+    "Replaced broad Call::Gpu8b8 delegation with required retained image views and concrete parsing/comparison before BaseLoad.",
+    "Use primary GPU+20c8 data+2e8/length+2f0 when object present; alternate GPU+20d0 data+130/length+138 only when primary absent. A present empty primary does not fall back.",
+    "Read word at0x18, then word at that pointer+6. Each range error yields zero as original formatter does; ignored first-read status does not prevent the second read. Thus a short image may resolve word6, and an empty image resolves0.",
+    "Compare16-bit device IDs. Match returnsNV_OK; mismatch returnsINVALID_STATE0x40 and emits mismatch diagnostic. Parent completes subsequent initialization and latches first-error category0x14 at end, preserving its original diagnostic/nonfatal behavior. Base-load fatal errors retain their original precedence.",
+    "Read-disabled owner flag, absent views, missing current VBIOS or unavailable ownership service stop incomplete processing rather than fabricate a device ID."
+  ],
+  "ownership_requirements": [
+    "Io::pcirom_images must retain the actual requested VBIOS owner, owning GPU/image allocation and exact declared-length slices throughout comparison. No borrowed foreign-driver/sysfs image or guessed PCI ID.",
+    "Actual ROM capture, GPU/firmware allocation, image validation/loading and provider binding remain unimplemented hardware services; kernel hardware_ready stays false."
+  ],
+  "validation": {
+    "focused_pf_tests": 25,
+    "original_instruction_cases": 540,
+    "original_functions_executed": [
+      "_nv030207rm",
+      "_nv060058rm",
+      "_nv060179rm",
+      "_nv000068rm",
+      "_nv000069rm",
+      "_nv000070rm"
+    ],
+    "oracle": "gpu-pf-pcirom-oracle.json",
+    "focused_log": "gpu-pf-pcirom-id-tests.log",
+    "workspace_log": "gpu-pf-pcirom-id-workspace-tests.log",
+    "clippy": "workspace --all-targets -D warnings passed",
+    "format": "passed",
+    "vectors_sha256": "c4912c010fb3fbeb5bc4ec14a559c4d90572ae4b9f1effbf5c2ee431b4f15220",
+    "workspace_core_tests": 256
+  },
+  "oracle_interceptions": [
+    "Already-owned NVOC ancestor/typecast resolution",
+    "Pure RAM memset used for range-error scratch zeroing",
+    "Logging only; no device access"
+  ],
+  "remaining_limits": [
+    "Missing/disabled image paths leave original getter scratch uninitialized. They are excluded from deterministic parity vectors; Rust returns explicit underlying ownership/feature errors instead of reproducing unspecified scratch contents.",
+    "Original formatter debug-range log text/events are not mirrored by this narrow parser; tested parity covers deterministic returned IDs/status and parent mismatch/error behavior.",
+    "540 cases cover primary/fallback precedence, empty/truncated buffers, pointer0/0x10/0x20/0xffff, maximum16-bit pointer without wrapping, zero/V100/ffff IDs, overlap and mismatch. They prove no hardware/firmware acquisition or CUDA readiness.",
+    "Full generic formatted-reader grammar beyond the required w format is not implemented."
+  ],
+  "primary_layout_reference": "https://uefi.org/specs/UEFI/2.11/14_Protocols_PCI_Bus_Support.html"
+}

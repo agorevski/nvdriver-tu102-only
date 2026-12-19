@@ -1,0 +1,73 @@
+GV100 page-root replacement, invalidate-all and completion investigation
+
+Implemented src/nvidia/src/mmu/gv100.rs with exact C06F invalidate-all method
+encoding, hshub-dependent post-invalidate GPU membars and requested GPU/SYS
+membar, the original 32-byte 0x801813 control wire request, and a mandatory
+RootBackend contract. PendingTlb retains an outstanding submission through a
+failed wait. No implementation installs a GPU root or reports GPU completion.
+
+450 vectors execute original shipped uvm_hal_pascal_host_tlb_invalidate_all,
+uvm_hal_pascal_host_membar_gpu and _sys C functions against shipped C06F/B06F
+headers. The small callback shim reproduces uvm_hal_tlb_invalidate_membar's
+NONE short circuit, hshub GPU-barrier loop and final requested barrier; it does
+not execute the original HAL object's callback plumbing. Generation command:
+python3 tools/check_gv100_tlb_oracle.py
+Six Rust tests cover all vectors, invalid-input output preservation, wire fields,
+and completion-failure token retention. Source hashes: gv100-tlb-oracle.json.
+
+Exact-version source findings
+- uvm_hal.c host dispatch: Volta inherits Pascal tlb_invalidate_all; only the
+  VA-specific method is overridden on Volta. This code is explicitly GV100.
+- uvm_pascal_host.c:48-94: PDB 4K alignment, one-PDB invalidation, aperture video
+  or coherent sysmem, depth level=5-depth, globally acknowledged when a membar
+  follows, method operation=9. uvm_hal.c:924 adds the required GPU-property-driven
+  hshub barriers and final requested membar. Unknown hshub count is not guessed.
+- uvm_gpu.c:1300 onward passes page_to_phys for sysmem into original root control
+  and receives the descriptor DMA address back. Linux DMA IOVA and CPU physical
+  address must not be interchanged. The existing UnpublishedRoot DMA address is
+  valid for its own Linux allocation; it is not blindly an original RM input.
+- reference exact580 nv_gpu_ops.c:8788 onward sets ALL_CHANNELS, channel0,
+  subDeviceId=index+1, aperture flag, VASpace and PASID, then obtains the installed
+  descriptor DMA address through the VASpace HAL after successful RM control.
+- ctrl0080dma.h 0x801813 documents idle/unscheduled channels during replacement,
+  internal PDE preservation and SHARED_MANAGEMENT. It is not a direct PDB MMIO
+  register API. GPU VA-space migration in gpu_vaspace.c:3029 onward reserves and
+  preserves internal entries, retains the old root on first replacement, flushes
+  old-root accesses, clips walker copy/fill to internally managed ranges,
+  migrates level-instance/channel state, restores callbacks and rolls state back
+  on failure. The clipping callbacks must not be relabeled as hardware PDB writes.
+
+Fresh proprietary REA evidence
+reports/page-root-rea/index.json and page-root-migration-rea/index.json contain
+original mapped function entries and evidence IDs. The latter analyze
+_nv022168rm (device DMA root-control handler), _nv034568rm (root migration),
+_nv034570rm (unset/revoke). The former analyze exported set/unset wrappers and
+_nv046861rm/_nv046867rm implementations. Saved evidence bundles retain complete
+REA analysis. These support the public source correspondence, not a claim that
+the proprietary kernel binary has been executed by this investigation.
+
+Exact completion/submission findings
+uvm_channel.c:984-1015 writes GPFIFO entry, performs mb() ordering all push/GPFIFO
+writes and prior reads, then calls host write_gpu_put. uvm_channel_end_push:1492
+increments the 64-bit tracking sequence and emits a GPU semaphore release with
+its low 32 bits. uvm_channel_tracking_semaphore_release:1053 resets skip/GPU
+membar flags so this release uses SYS ordering. GV100's Volta CE release in
+uvm_volta_ce.c:50 emits SET_SEMAPHORE_A/B/PAYLOAD and LAUNCH_DMA with flush and
+one-word release, after validating that the GPU virtual semaphore target is
+mapped. uvm_push_end_and_wait ends the push then waits for its tracker entry;
+a successful GPPUT/MMIO or copied method buffer alone never proves completion.
+uvm_gpu_semaphore.c:726 reconstructs 64-bit completion from the GPU-written low
+32-bit payload, accounts for wrap, bounds jumps, and orders publication of the
+completed sequence with a memory barrier. This requires a real channel, mapped
+semaphore, progress/error handling and bounded polling; none is replaced with
+a success-returning stub here.
+
+Remaining execution dependencies
+Need actual initialized VASpace/root-level-instance migration and channel
+instance/PDB update HAL; owned scheduled/unscheduled channel transitions;
+GPU-virtual mapped pushbuffer/GPFIFO/semaphore plus precise doorbell transport;
+validated channel submission, actual semaphore observation, timeouts/faults,
+and teardown after failed or pending GPU work. RootBackend has mandatory methods
+for these operations and no success defaults. UnpublishedRoot remains
+unpublished. No hardware was accessed, no installed NVIDIA driver changed,
+and no CUDA/readiness or other-architecture parity claim is made.

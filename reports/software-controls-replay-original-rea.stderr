@@ -1,0 +1,4 @@
+{"rea_progress":{"phase":"prepare","completed":0,"total":null,"message":"elapsed_ms=0 frames=0 samples=0 interactions=0","sequence":1}}
+{"rea_progress":{"phase":"running","completed":0,"total":null,"message":"elapsed_ms=430 frames=0 samples=0 interactions=0","sequence":2}}
+{"rea_progress":{"phase":"settling","completed":4,"total":null,"message":"elapsed_ms=646 frames=3 samples=1 interactions=0","sequence":3}}
+{"rea_progress":{"phase":"cleanup","completed":4,"total":null,"message":"elapsed_ms=1052 frames=3 samples=1 interactions=0 disposition=exited owned_process_group=cleaned terminal_renderer=cleaned temporary_root=cleaned","terminal":true,"sequence":4}}

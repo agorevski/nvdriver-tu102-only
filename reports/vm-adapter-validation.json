@@ -1,0 +1,46 @@
+{
+  "passed": false,
+  "validation_errors": [
+    "cannot launch EDU guest: [Errno 2] No such file or directory: 'qemu-system-x86_64'",
+    "expected one MSI and one INTx result"
+  ],
+  "exit_code": null,
+  "timeout": false,
+  "guest_results": [],
+  "command": [
+    "qemu-system-x86_64",
+    "-machine",
+    "q35,accel=kvm",
+    "-cpu",
+    "host",
+    "-m",
+    "1024",
+    "-smp",
+    "2",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-device",
+    "edu,addr=01.0,dma_mask=4294967295",
+    "-kernel",
+    "/home/algore/GIT/agorevski/nvdriver/target/vm/edu-vmlinuz",
+    "-initrd",
+    "/home/algore/GIT/agorevski/nvdriver/target/vm/initramfs.cpio.gz",
+    "-append",
+    "console=ttyS0 rdinit=/init panic=-1 nokaslr ignore_loglevel printk.devkmsg=on"
+  ],
+  "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and Rust-backed unpublished GV100-format page tables and coherent instance blocks in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
+  "inputs": {
+    "target/vm/edu-vmlinuz": "83c9ad01c3198d234cdf451e416bb10f969c369b04855be1b5bcf9133b0c13cd",
+    "target/vm/initramfs.cpio.gz": "76e9a348768468ad119b7c73f8257e52550481563911153c2affe733a3408ac3",
+    "target/vm-module/nv_rs_edu_test.ko": "168bfb062f1e0c7374add403d5270c62504ada42bf6facf775011eb7dc738395"
+  },
+  "specification": "https://www.qemu.org/docs/master/specs/edu.html"
+}

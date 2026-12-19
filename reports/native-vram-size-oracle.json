@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "function": "_nv041679rm",
+  "cases": 2048,
+  "scope": "Original isolated machine instructions for every field combination. GPU read is a synthetic register value; no physicalGPU access, initializedmemory ownership or allocator proof."
+}

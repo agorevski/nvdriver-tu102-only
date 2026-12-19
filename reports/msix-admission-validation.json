@@ -1,0 +1,54 @@
+{
+  "scope": "Cold PCI MSI-X admission selector and GFW gate",
+  "original_artifact": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_symbols": [
+    {
+      "name": "_nv031457rm",
+      "ELF_st_value": 253216,
+      "ELF_size": 93,
+      "mapped_entry": "061ad530",
+      "decompiler_output": "functions/59/5990c874a083ea2d__nv031457rm.c"
+    },
+    {
+      "name": "_nv036616rm",
+      "ELF_st_value": 816256,
+      "ELF_size": 18,
+      "mapped_entry": "06236c90",
+      "decompiler_output": "functions/7d/7dfe73350630957e__nv036616rm.c"
+    },
+    {
+      "name": "_nv030942rm",
+      "ELF_st_value": 6217024,
+      "ELF_size": 244,
+      "mapped_entry": "0675d550",
+      "decompiler_output": "functions/f3/f34deb528f4d3d33__nv030942rm.c"
+    },
+    {
+      "name": "rm_is_msix_allowed",
+      "ELF_st_value": 14217088,
+      "ELF_size": 204,
+      "mapped_entry": "06efe790",
+      "decompiler_output": "functions/76/76fec259e3af014b_rm_is_msix_allowed.c"
+    }
+  ],
+  "evidence": "Saved Ghidra exports corroborated by original ELF disassembly of the selector and gate and matching public 580 source.",
+  "checks": {
+    "focused_core_tests": 2,
+    "host_irq_regression_cases": 17,
+    "production_module_static_gate": true
+  },
+  "limits": [
+    "The Rust gate is exercised using a modeled BAR and clock. Physical Linux MSI-X execution remains outstanding.",
+    "The caller must supply the original hypervisor classification, startup registry input and a powered device. The per-device Linux open path and hardware interrupt callbacks remain outstanding.",
+    "The normal module build checks compilation. It does not invoke ColdPciPolicy::resolve."
+  ],
+  "sha256": {
+    "kernel-open/nvidia_rs.ko": "a50ba4c9537b2f073bf5df096ed4b6af0c37f29cbee9936032e6f9d4058e45e2",
+    "src/nvidia/src/gpu/msix.rs": "f3bbd22c2a950817764242f1155620634f5c87b9a731b313dbc4daa916c9e043",
+    "src/nvidia/kernel/irq.rs": "a22fc4ff19ed9fd1ed5998d81e68858a0e926a1fde6785ed6e8e8d9b3231d443",
+    "kernel-open/nvidia/irq_adapter.c": "b65e1b279e14e5490e4ddc2ffa3f5a7232f8f025d1e5405be354b0007dd7a7ba",
+    "reports/msix-admission-tests.log": "528cf30eca95fbbd4d00b69a6ad2afbb7ac2d5b7fdbc2f5caf0d050d1f6f959e",
+    "reports/msix-admission-module.log": "c56f91f570ee9ab155c2668fa01fc6878ff07e8b3e85a3811a7639b258b75f19"
+  }
+}

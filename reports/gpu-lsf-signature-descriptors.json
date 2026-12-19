@@ -1,0 +1,67 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "records": [
+    {
+      "descriptor": "0x1148cd8",
+      "decoded_size": 192,
+      "stored_bytes": 192,
+      "flags": 2,
+      "word20": 0,
+      "storage": "0x4b1fb20",
+      "decoded_sha256": "9c83b4ce54fcabedca64b276cc4a0ed370bbd132feb597ee8405063d63761fba",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1148cd8.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1148cd8.decoded",
+      "head": "351223f3c0a7eec338cf72b3cd09adb15a049092a591b7de461e0ed4cb6db6b67559fb4a4bc5d031d3ce4d0d542ec46f42592e0e9920b16711354f0bec05f6340100000001000000020000000100000003000000000000000000000000000000"
+    },
+    {
+      "descriptor": "0x1148e10",
+      "decoded_size": 192,
+      "stored_bytes": 192,
+      "flags": 2,
+      "word20": 0,
+      "storage": "0x4b1a840",
+      "decoded_sha256": "8e95558e22c8ed2f348b9eefbf92955dd827cdd2f7bcc470f546500358de05b4",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1148e10.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1148e10.decoded",
+      "head": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000020000000000000000000000000000000000000000000000"
+    },
+    {
+      "descriptor": "0x1149e90",
+      "decoded_size": 192,
+      "stored_bytes": 192,
+      "flags": 2,
+      "word20": 0,
+      "storage": "0x4adb560",
+      "decoded_sha256": "d7e329909878904d94cd028eebce13d090064b568a5f4c77d3010f60c0f73a75",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1149e90.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1149e90.decoded",
+      "head": "bc38ed921e2afd6a069a349a9604e06674c3dac9445afff72260245abd87c3eb888ea446b841e7a871ac4edf9a99e1c4fde0f9e2cbc80541388d69cea21a91340100000001000000030000000100000003000000000000000000000000000000"
+    },
+    {
+      "descriptor": "0x1149410",
+      "decoded_size": 24,
+      "stored_bytes": 24,
+      "flags": 2,
+      "word20": 0,
+      "storage": "0x4af3a80",
+      "decoded_sha256": "a420f4209c34cf183c7b747410390041beaa81a7a30ac7b0cbd91e9d8b2c27fe",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1149410.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/1149410.decoded",
+      "head": "7e0000000000000000000000000100000001000000010000"
+    },
+    {
+      "descriptor": "0x114a568",
+      "decoded_size": 24,
+      "stored_bytes": 24,
+      "flags": 2,
+      "word20": 0,
+      "storage": "0x4aaf740",
+      "decoded_sha256": "8dfd044c4ebd59782df05899d29447161e388adfa935e1d1bfe5b516b14d23ae",
+      "packed_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/114a568.packed",
+      "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/lsf-580/114a568.decoded",
+      "head": "340000000000000000000000000100000001000000010000"
+    }
+  ],
+  "runtime_id_assignment_proven": false,
+  "physical_gpu_access": false
+}

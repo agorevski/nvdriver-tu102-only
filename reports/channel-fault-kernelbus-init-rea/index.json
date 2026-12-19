@@ -1,0 +1,14 @@
+[
+  {
+    "name": "_nv005790rm",
+    "address": "ram:0x06ca1d20",
+    "evidence_id": "ev_4db678e6c0c3c0e051adb361e0fd9722a879a6285bdd23551cb3df3f5548e673",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-kernelbus-init-rea/_nv005790rm.rea.json"
+  },
+  {
+    "name": "_nv005718rm",
+    "address": "ram:0x06e135f0",
+    "evidence_id": "ev_ac74019213af5e86ff57ec03092eed8641118788a7494aee67059477cb8b4a28",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-kernelbus-init-rea/_nv005718rm.rea.json"
+  }
+]

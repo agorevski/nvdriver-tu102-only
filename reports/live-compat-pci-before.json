@@ -1,0 +1,34 @@
+{
+  "0000:89:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:88:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:1b:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:3e:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:1a:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:3d:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:b3:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  },
+  "0000:b2:00.0": {
+    "driver": "nvidia",
+    "device": "0x1db5"
+  }
+}

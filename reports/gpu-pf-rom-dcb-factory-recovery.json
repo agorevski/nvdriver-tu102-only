@@ -1,0 +1,49 @@
+{
+  "scope": "Actual selected OBJDCB offset factory and backed GV100 PF replacement path, no offset/default callback substitution",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": {
+    "REA": "reports/gpu-pf-rom-dcb-factory-rea/index.json",
+    "existing_physical_class_presence": "src/nvidia/src/gpu/gv100_data.rs: OBJDCB classf931d4 descriptor003092, concreteclassf931d4, bytesb58",
+    "constructor_oracle": "reports/gpu-pf-rom-dcb-factory-oracle.json",
+    "legacy_oracle": "reports/gpu-pf-rom-dcb-offset-oracle.json",
+    "selected_gate_oracle": "reports/gpu-pf-rom-dcb-selected-oracle.json"
+  },
+  "provenance": {
+    "descriptor": "003092 classIDf931d4,bytesb58; createwrapper006252 tailcalls006631",
+    "constructor": "006631 binds object+f8=self, realHALbinder005958, realpropertyinitializer005815",
+    "GV100_binding": "chip-HAL35 binds+100=021800,+108=021799. RM-HAL2 setsCPUreadgate50=0; chip35 sets12c0,12d0,12e1. Thus initialselectedconstructorpolicy useslegacy callback, and itsBITcallbackis actual INVALID_STATE40 (not NOT_SUPPORTED56).",
+    "legacy": "021800 ->000056 primaryobjectfirst, alternateonlywhenprimaryobjectabsent; nullimagebase returns offset0 and success; rawLEwordat0x36 otherwise. It ignores declaredlength, so backing must be retained independently.",
+    "not_a_false_match": "OBJVBIOS+100059997/+108060124 have differentABI/semantics; those superficial offset matches were rejected."
+  },
+  "implemented": {
+    "factory": "coregpu/rom_dcb_factory.rs Gv100PfFactory privatelyconstructed from admittedrawarch14/impl0 andactualPfMonolithic runtime; onlysoftwarebinding, no hardware/readiness promise",
+    "source_selection": "ImageView MissingObject/NullImage/Bytes preserves objectpresence priority; primarynullnever fallsback",
+    "complete_selected_gate": "factory.verify_replacement supplies actual selectedlegacy lookup and actualBIT40 method to recovered000893 ordering. No caller-selected offset/status callback in this path.",
+    "safe_errors": "OffsetLookup now distinguishes originalStatus from explicitSafety; legacyunbackedbytes returnSafetyBounds ratherthan fabricateNVstatus. Existing72stubbedparentdifferentials still pass.",
+    "kernel": "PromSnapshot.verify_selected_dcb derives actual immutablebootidentity throughGPUlease, requiresactualruntime/metadata/factorypreconditions, retainsimageallocation/removalavailability and invokes realselectedCPUcode.",
+    "actual_callbackorder": "Observed wrapper delegates only realfactorymethods and matches originalcalltrace; it doesnot supply lookupoffsets/statuses."
+  },
+  "validation": {
+    "original_constructor_bindings": 288,
+    "original_source_priority_cases": 27,
+    "full_actual_selected_replacement_cases": 38,
+    "new_original_cases": 353,
+    "core_tests": 3,
+    "focused_ROM_tests": 22,
+    "test_log": "reports/gpu-pf-rom-dcb-factory-tests.log",
+    "Linux_fixture": "reports/gpu-pf-rom-capture-host-tests.log: actualGPUlease+ownedCROMbuffer withword36 pointingvalidDCB, realselectedfactorygatepasses; VFfactoryrejected explicitly",
+    "strict_workspace_clippy": "passed -D warnings",
+    "workspace_fmt": "passed"
+  },
+  "limits": [
+    "Currentphysicalfactorysubset only GV100PF monolithic; originalother287constructorbindingobservations are not Rusthardware-support claims",
+    "Constructororacle supplies NVOC class/parent/base bookkeeping and allocation; actualHAL/policy instructions execute, but completeNVOC lifecycle/globalregistry/childpublication is not integrated",
+    "Initialconstructorproperty12d policy must still be the actualowningDCBstate; laterpolicyoverrides cannot be guessed frombootidentity",
+    "ParentVBIOS CPUreadgate mustpermit access; originaldisabledscratch behavior remains outsidebackedsubset",
+    "No physicalGPUaccess, finalpf::Images publication or driverreadyclaim",
+    "Actualregisterroute for previouslyimplementedtransform, fullconditionalwinning-source/cacheglobalownership and FWsecuritycopy260 remain required",
+    "RustrawlegacyOOB is SafetyBounds; originalrawgetter is unchecked",
+    "Debug diagnosticlog/assert output is not mirrored; fullselectedGV100path doesnotinvoke unsupportedBITcallback",
+    "UnusedinternalRustCPUstages remain deadstripped fromproduction until actualconstructorintegration; realkernel/Ctypes are compiled/executed in hostfixture"
+  ]
+}

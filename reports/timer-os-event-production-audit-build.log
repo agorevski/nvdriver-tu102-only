@@ -1,0 +1,27 @@
+make: Entering directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+/home/geodd/.cargo/bin/rustc --edition=2021 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -C embed-bitcode=yes --crate-type=staticlib -C lto=fat --crate-name nv_rs_os_event_audit /home/geodd/nvidia-driver-rs/tests/vm/rust_backing.rs --extern nv_rs_abi=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_abi.rlib --extern nv_rs_core=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_core.rlib -L dependency=/home/geodd/nvidia-driver-rs/kernel-open/nvidia -o /home/geodd/nvidia-driver-rs/target/codegen/os-event-production.a
+warning: variable does not need to be mutable
+   --> /home/geodd/nvidia-driver-rs/tests/vm/rust_backing.rs:441:21
+    |
+441 |             Err((_, mut backend)) => {
+    |                     ----^^^^^^^
+    |                     |
+    |                     help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> /home/geodd/nvidia-driver-rs/tests/vm/rust_backing.rs:481:21
+    |
+481 |             Err((_, mut backend)) => {
+    |                     ----^^^^^^^
+    |                     |
+    |                     help: remove this `mut`
+
+warning: 2 warnings emitted
+
+ld -r --gc-sections --whole-archive /home/geodd/nvidia-driver-rs/target/codegen/os-event-production.a --no-whole-archive -u vm_os_event -o /home/geodd/nvidia-driver-rs/target/codegen/os-event-production.o
+objcopy --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table /home/geodd/nvidia-driver-rs/target/codegen/os-event-production.o
+cd /home/geodd/nvidia-driver-rs && python3 tools/check_native_codegen.py --object target/codegen/os-event-production.o --report reports/timer-os-event-production-codegen.json --entrypoint vm_os_event --scope 'Compile-only real Linux OS-event wrapper exercise with the QEMU one-event test dispatch under unchanged utils.mk production flags; no guest memcpy/memset lowering overrides. This tests one concrete OS-only callback type, not an RM list/dispatch provider or GPU readiness. Per-function stack is not a call-chain bound. Object never loaded.'
+{"passed": true, "checks": {"actual_constructor_and_payload_roots_present": true, "no_unsupported_GOT_relocations": true, "no_SIMD_x87_registers": true, "bounded_fixed_function_stack": true, "no_dynamic_RSP_subtraction": true, "no_unwind_sections": true}, "largest_functions": [["vm_os_event", 392], ["<nv_rs_os_event_audit::timer_event::Source>::create::<nv_rs_os_event_audit::timer_event_test::Counter>", 104], ["nv_rs_os_event_audit::timer_event::deferred::<nv_rs_os_event_audit::timer_event_test::Counter>", 88], ["<nv_rs_os_event_audit::timer_event::Event<nv_rs_os_event_audit::timer_event_test::Counter>>::close", 88]]}
+make: Leaving directory '/home/geodd/nvidia-driver-rs/src/nvidia'

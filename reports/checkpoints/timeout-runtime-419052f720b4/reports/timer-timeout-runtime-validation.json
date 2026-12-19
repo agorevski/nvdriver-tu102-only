@@ -1,0 +1,44 @@
+{
+  "scope": "CPU timeout configuration adapter; hardware bindings unchanged",
+  "rust_c_integration_tests": 6,
+  "pf_software_regression_tests": 6,
+  "strict_clippy": "passed",
+  "rustfmt": "passed",
+  "identity_lifetime_negative_compile": "passed",
+  "production_identity_provider": "required, not implemented",
+  "physical_gpu_access": false,
+  "engine_readiness": false,
+  "analysis": "reports/timer-timeout-runtime-analysis.txt",
+  "evidence": [
+    "reports/timer-timeout-provenance.json",
+    "reports/timeout-config-validation.json",
+    "reports/timer-timeout-registry-wrapper-rea",
+    "reports/timer-timeout-vgx-analysis.txt"
+  ],
+  "files": [
+    {
+      "path": "src/nvidia/kernel/timeout_runtime.rs",
+      "sha256": "0e0d90ce5e8790b49ef386f0e3e2f8fbd9b4bda67ddbe53c94f479e7209b5070"
+    },
+    {
+      "path": "src/nvidia/kernel/pf_software.rs",
+      "sha256": "18082d9e98169e976a2b16f8257ba00744e2a38193022b6c868f0a076425a7fd"
+    },
+    {
+      "path": "src/nvidia/kernel/registry.rs",
+      "sha256": "00e727660275fe19fa82e3bfbc1422364136571abada8c5c7b15ba1bb5420ab8"
+    },
+    {
+      "path": "tests/timeout-runtime/fixture.rs",
+      "sha256": "50b53f60e0b4057a130048126c9b55aa12b44b253f6ed1fab190d7352dc8dce3"
+    },
+    {
+      "path": "tests/timeout-runtime/ffi.c",
+      "sha256": "d358d98cb930dfdaa0a1c29445bd1a1e1dde049a77b5d2887e39589d9d8bcd6a"
+    },
+    {
+      "path": "tools/test_timeout_runtime.sh",
+      "sha256": "2d3eb272b704073d8db69dd285b7fffd14974f9dfe6a3d5ffcb696ab7821c10f"
+    }
+  ]
+}

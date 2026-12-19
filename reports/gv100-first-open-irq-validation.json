@@ -1,0 +1,68 @@
+{
+  "scope": "GV100 guarded Linux cold IRQ registration before RM first-open initialization",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_index": "reports/gv100-first-open-irq-rea/index.json",
+  "related_evidence": [
+    "reports/cold-msi-policy-validation.json",
+    "reports/gv100-first-open-validation.json"
+  ],
+  "implemented": [
+    "The first-open owner selects the actual GV100 physical profile under D0 and checks the stall/non-stall enable readback at BAR0 0x140 and 0x144 before requesting Linux interrupts.",
+    "Cold registration uses the existing EnableMSI and physical capabilities policy. MSI-X, MSI and INTx fallback remain in the same C allocator. It installs Linux handlers before entering the RM thread and API scope. Failure or the current unfinished RM stage joins and releases the unarmed handlers and vectors before dropping the D0 power reference.",
+    "An unbound registration cannot arm. HAL binding publishes complete callbacks after their mask hook succeeds, with release/acquire ordering at arm/dispatch. The C mock verifies rejection before bind, mask failure, successful bind/dispatch, and partial request rollback.",
+    "The QEMU fixture checks the expected IRQ mode and an actual installed IRQ action from inside opens, then verifies that MSI capability state, IRQ number, and prior IRQ-action state are restored after each rejected open."
+  ],
+  "verification": {
+    "workspace_tests_passed": 510,
+    "strict_clippy_and_format_passed": true,
+    "irq_mock_cases": 20,
+    "device_software_host_checks": 7,
+    "kernel_audit_roots": 75,
+    "module_build_passed": true,
+    "module_sha256": "dcc167228cc34560cf42700cb5bc114eeae17e7514b1dfc45d1b3e02a94777dd",
+    "guest_module_sha256": "ceb70c1fe4a880abd0053be2cbe280aa0893d9c09a0c19d161420a2546243ed7",
+    "guest_configurations_passed": 4,
+    "guest_outer_assertions_each": 144,
+    "guest_result_gate_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The production gate returns busy when any GV100 PMC source is still enabled. Explicit hardware masking and recovery for such a device remain pending.",
+    "EDU does not expose NVIDIA PMC registers. The guest uses an explicit synthetic GV100 profile and verifies Linux MSI/INTx ownership and cleanup. Host mocks cover MSI-X allocation logic and binding, while physical MSI-X is unverified.",
+    "The RM phase still does not bind real chip HAL interrupt handlers or publish engine readiness. Cold registration is released on the current EOPNOTSUPP path. No physical NVIDIA device was bound or ran CUDA through the Rust driver."
+  ],
+  "tested_sources_sha256": {
+    "kernel-open/nvidia/irq_adapter.c": "adee6732900e29f26006253121fc4d46c32e15eb8bbbf19c1735b9312adef0ef",
+    "kernel-open/nvidia/irq_adapter.h": "5f1905b342353877894fdbe0bb2ad3ee5cb42b454f2f1977dfa2a1337d890867",
+    "src/nvidia/kernel/irq.rs": "a7a64a61bf6329a4485b0b12d998ab6a559f08ccab7025023c1a227606d482f4",
+    "src/nvidia/kernel/device_software.rs": "529239aebceec47ab39dccf69f7331de3c08cb84d7bfcea74d8e36e5c9228931",
+    "src/nvidia/kernel/adapter_start.rs": "f1f95bf83f896a4765156cbcccc073b000060e480767f95a285c24aab7494435",
+    "tests/irq-mock/test.c": "5128b96a0ae1d5b70039d2a57af0139e0a0d0409bbe3acf153bc6f737e031a40",
+    "tests/irq-mock/irq_mock.h": "7239dfdd4eae80306c9f4904e5867921beae1625c0ddad6618ad37a932bfb523",
+    "tools/check_irq_mock.sh": "7110d25c62997e07995d0fd0389e2b8d1e41c283fadadcdba9dacbc7b7505ceb",
+    "tests/vm/edu_adapter_test.c": "b24f64010f839074ee1bce701b1f2f7165440d423ed25b8fc9e9f7a8dec4dcfc",
+    "tools/vm/guest_results.py": "4bd6ffb1977c50850f268937d6e863070af7d2ed195725c21cbfa200522e8566",
+    "tests/vm/test_result_gate.py": "8c6571f1a959fc4f64b922f0c64a6aac1c1cab7fa2331f35f188dc8df7b062c2"
+  },
+  "reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json",
+    "reports/gv100-first-open-irq-host.log",
+    "reports/gv100-first-open-irq-module.log",
+    "reports/gv100-first-open-irq-codegen.json",
+    "reports/gv100-first-open-irq-guest-build.log",
+    "reports/gv100-first-open-irq-qemu.log",
+    "reports/gv100-first-open-irq-qemu-iommu.log",
+    "reports/gv100-first-open-irq-result-gate.log",
+    "reports/gv100-first-open-irq-live-control.json"
+  ],
+  "reproduction": [
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sh tools/check_irq_mock.sh",
+    "sh tools/vm/build_guest_test.sh && sh tools/vm/build_initramfs.sh",
+    "python3 tools/vm/run_guest.py && python3 tools/vm/run_guest.py --iommu",
+    "python3 tests/vm/test_result_gate.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

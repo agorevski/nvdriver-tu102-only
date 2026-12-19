@@ -1,0 +1,60 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "scope": "selected core scheduling/alarm/countdown algorithm; no real owner/MMIO admission",
+  "core_file": "src/nvidia/src/gpu/timer/alarm.rs",
+  "public_api": [
+    "State::from_owner/progress/unavailable",
+    "Io mandatoryliveflags/GPUaccess/write/time/pending/diagnostics",
+    "schedule(io,state,deadline)->Result<ScheduleReceipt,NvStatus>",
+    "program_alarm(io,state,deadline,write_flags)->Result<AlarmReceipt,NvStatus>",
+    "program_countdown(io,state,delta,write_flags)->Result<ExecutedStatus,NvStatus>"
+  ],
+  "fresh_rea_records": 3,
+  "fresh_rea_index": "reports/timer-alarm-rea/index.json",
+  "reused_rea_indexes": [
+    "reports/timer-load-selected-rea/index.json",
+    "reports/timer-load-hal-rea/index.json",
+    "reports/timer-alarm-lock-rea/index.json"
+  ],
+  "whole_original_cases": 125,
+  "original_bodies": [
+    "016384",
+    "059642",
+    "059655",
+    "030927",
+    "059578",
+    "059579"
+  ],
+  "scripted_boundaries": [
+    "owner lookup/cast049086/005245",
+    "selectedrawclockmethod+1b8",
+    "selectedpendingmethod+1e8",
+    "053912MMIOwrite",
+    "diagnostics047869"
+  ],
+  "native_time_error_cases": 22,
+  "unavailable_service_boundary_injections": 2448,
+  "rust_focused_tests": 3,
+  "strict_isolated_clippy": true,
+  "original_check_pass": true,
+  "generated_vector_check_pass": true,
+  "maximum_original_writes": 24,
+  "source_hashes": {
+    "src/nvidia/src/gpu/timer/alarm.rs": "dfee7e0a9d32415a64f4c5ffb5764e37f52c34570cd89a927eb35028a949f7bc",
+    "tests/timer-alarm/owned.rs": "4169fba34bf054105cf1e2d72b10459a8606e55cf1ba97d8b0319615af26a426",
+    "tests/timer-alarm/vectors.rs": "2b2e56ff99f3b458acafb94485722611466faa2c6e4939d9685836b8bf430131",
+    "tools/timer-alarm-oracle.py": "ad0b305f937835b94b3dde52899ffe51aa1a77f47e636bdb626e3db5f327410c",
+    "tools/timer-alarm-vectors.py": "f4c1ed61d6f23991c6144f18d7394e4f93c649e1edb7d700202bf4cc276a9f3d",
+    "tools/timer-alarm-test.sh": "e1250f10e16a998a648284573bc134bde259ee0aa554b42ab9dc1e93b50fa305"
+  },
+  "unavailable_failures_quarantined": true,
+  "physical_gpu_access": false,
+  "hardware_ready": false,
+  "remaining": [
+    "actualGPU/timer objectidentity/lifetime+live stateflag owner",
+    "actual059578 time-read provider andcorrectexecutedoutput/status ownership",
+    "sameowner physicalMMIO/registerpolicy+pending provider",
+    "retained failure recovery andactualIRQ/callback delivery",
+    "productionkernel StateLoad/recovery wiring andvalidation"
+  ]
+}

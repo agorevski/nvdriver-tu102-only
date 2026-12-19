@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "vectors": 400,
+  "source_sha256": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv-time.h": "8cab9d031d19aedd54ecb6dc0fc307eb46f31fb8d2bb3892428ca551ae666558",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/os-interface.c": "e3790661e17cbb0bbb427a034e716f792241de8d1945361da0a77ccd0fd2fee9"
+  },
+  "functions": [
+    "unchanged nv_sleep_us",
+    "unchanged os_schedule",
+    "RM nanosecond argument conversion modeled from _nv049597 instructions"
+  ],
+  "scope": "Compiled shipped Linux source with context, busy-delay, scheduler and diagnostic recorder mocks. No actual delay/sleep or GPU execution."
+}

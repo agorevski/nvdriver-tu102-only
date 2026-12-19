@@ -1,0 +1,45 @@
+{
+  "scope": "Selected GV100 PF stall routes, both translations, and pending register composition",
+  "original_evidence": "reports/gv100-stall-routes-original.json",
+  "original_functions": {
+    "initializer": "_nv037667rm invokes _nv037657rm with build flags 3",
+    "fixed_routes": "_nv037647rm appends 15 rows from .rodata+0x4d3bf60 on flag bit 1",
+    "dynamic_routes": "_nv037665rm invokes _nv037659rm. _nv030608rm selects GPU+0x22d0 topology. Count is _nv040331rm. Class/engine lookup uses topology slot +0x1b8 selectors 0 and 8. _nv013840rm dispatches per-engine route providers. Final PMC mask uses stall vector at row+0xc when the leaf tree flag is clear and the vector is valid.",
+    "conversion": [
+      "_nv037524rm",
+      "_nv037523rm"
+    ],
+    "pending": "_nv037628rm reads PMC0 (0x100), converts the sample to engine bits"
+  },
+  "verification": {
+    "original_instruction_conversion_cases_matching_rust": 432,
+    "dynamic_rows_in_oracle": "explicit fixture rows",
+    "focused_unit_tests": 4,
+    "core_clippy": true,
+    "workspace_rustfmt": true,
+    "production_module_build": true,
+    "compile_only_locked_pending_backend": true,
+    "empty_target_live_control_unchanged_original_bindings": 8
+  },
+  "limits": [
+    "Live creation of per-engine routes from the GPU topology and engine objects is outstanding.",
+    "Pending conversion is raw. The live handler still needs GPU liveness, extended/auxiliary routes, device serialization and interrupt acknowledgment.",
+    "Original tests run CPU instructions in Unicorn around host-supplied route storage; no production GPU or DMA operations executed."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/gv100_stall_routes.rs": "a4f3e7d32c8e36d4b14fdcdc379ac6ed1115fd8ecc2e0d873af479348b248892",
+    "src/nvidia/src/gpu/gv100.rs": "5ff35ea1111194e22194a4a1d1913802c1c6a744ff3bc0a96806e00f0efe2c24",
+    "src/nvidia/kernel/codegen_audit.rs": "c4c4b292328e31faab9611acb0b293323498efb1603e60e7d21b999e226f28aa",
+    "src/nvidia/Makefile": "8ba10792b2bbfc63ccc67ad00497a687320c2e09a24f4e853064267bcb1293fd",
+    "tools/check_gv100_stall_routes_binary.py": "5d0f6cf0637a947dd665806bb9d253012fcbe89dfda9d9335d1d157df074eb0d",
+    "tools/check_native_codegen.py": "0442c3b79616ceb69265967a99324f8c773ce927327ed9eaaad49a23cdf49da6",
+    "target/gv100-stall/original-routes.txt": "5eb230b113bb1e526efa6573e19028ae9e482ad657eea86f60db06b4edb2c206",
+    "reports/gv100-stall-routes-original.json": "3af519bd66403617f708fc5666f3fb41c8e7011d05a88c2fa82969865868ff66",
+    "reports/gv100-stall-routes-differential.log": "ae0b6bdcfd349a7b2850271fa824ce08902da7eac492185ed0a9b371aebaa435",
+    "reports/gv100-stall-routes-host.log": "212c1a7db80a1a8a393b8292ffdc42ab26c769e9ed44e8c2a57ad32a25683f03",
+    "reports/gv100-stall-routes-module.log": "09b53fa9a3630c3a7e25e87be57fb58218609b7d345853b36e4b0fc9c12ba590",
+    "reports/gv100-stall-routes-codegen.json": "ae58d76c101b70fd3c9a658b4da08719e29962bf02658b8620170d4739177324",
+    "reports/gv100-stall-routes-live-control.json": "266b46b5ff3dc1c3635f065715bbbfb1c7c41ffa1dad6e58dbd675344b053400",
+    "kernel-open/nvidia_rs.ko": "5cfb5ea0b107596eed651069e04edbd5366ae077c4726c51a1fe253f8bd51070"
+  }
+}

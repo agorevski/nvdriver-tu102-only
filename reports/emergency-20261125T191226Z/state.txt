@@ -1,0 +1,10 @@
+tainted: 12289
+uptime: 44887.62 2845937.65
+--- tasks in uninterruptible sleep
+--- PID 1 kernel stack
+[<0>] ep_poll+0x2bb/0x380
+[<0>] do_epoll_wait+0xba/0xe0
+[<0>] __x64_sys_epoll_wait+0x60/0x100
+[<0>] x64_sys_call+0xfab/0x1fa0
+[<0>] do_syscall_64+0x5e/0xb0
+[<0>] entry_SYSCALL_64_after_hwframe+0x6c/0xd6

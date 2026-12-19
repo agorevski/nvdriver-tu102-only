@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "vectors": 576,
+  "source_hashes": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/mmu/arch/pascal/kern_gmmu_gp100.c": "3586fc5f07146aa6c89aa53339e95706d96244cf6b602af575677e4ff4e0c38b",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/mmu/arch/volta/kern_gmmu_gv100.c": "cf511440a5ba24f13541bc502c995731459ce339c5b50c81aea76ee1cc4bfe12",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/common/inc/swref/published/pascal/gp100/dev_ram.h": "02f9182c0fdc926553600ad2191c8385b0ed6c9a036045aa27bd24ab870c0003",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/common/inc/swref/published/volta/gv100/dev_ram.h": "4bf142fbd4fdefa85d90f6050fcb17eca37be75a767e7e7b8be88e1087d8462d"
+  },
+  "executed": "Original PDB HAL functions with descriptor/property lookup mocks; no driver/GPU execution"
+}

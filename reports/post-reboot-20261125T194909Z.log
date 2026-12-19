@@ -1,0 +1,19 @@
+post-reboot check 20261125T194909Z kernel 5.15.0-204-generic
+uptime 2104s, taint 12289
+tracer nop
+0000:1a:00.0 driver=nvidia
+0000:1b:00.0 driver=nvidia
+0000:3d:00.0 driver=nvidia
+0000:3e:00.0 driver=nvidia
+0000:88:00.0 driver=nvidia
+0000:89:00.0 driver=nvidia
+0000:b2:00.0 driver=nvidia
+0000:b3:00.0 driver=nvidia
+00000000:1A:00.0, 0
+00000000:1B:00.0, 0
+00000000:3D:00.0, 0
+00000000:3E:00.0, 0
+00000000:88:00.0, 0
+00000000:89:00.0, 0
+00000000:B2:00.0, 0
+00000000:B3:00.0, 0

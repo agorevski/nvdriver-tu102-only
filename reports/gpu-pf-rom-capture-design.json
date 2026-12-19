@@ -1,0 +1,42 @@
+{
+  "scope": "Linux-owned raw PROM snapshot prerequisite; not validated VBIOS source publication",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": "reports/gpu-pf-rom-capture-rea/index.json",
+  "recovered": {
+    "constructor": "_nv059933rm @063cce80",
+    "already_owned": "nonzero VBIOS+2e8 returns success without reacquisition",
+    "sources": "supplied image, optional platform mapping, named firmware images, checksum-checked cached image, PROM, ACPI _ROM, legacy physical0xc0000; ordering is conditional on policy and validation, not a fixed fallback list",
+    "gv100_vbios_capacity": "_nv059975rm returns0x80000",
+    "gv100_vbios_source288": "_nv059908rm returns0x56",
+    "gv100_platform_source2b0": "_nv060087rm returnsfalse",
+    "prom_read": "_nv054392rm source3 reads BAR0+0x300000 after GPU+20f0 +198 eligibility callback; acquisition _nv059933rm reads aligned dwords and separate byte tail via _nv049612rm/_nv049610rm",
+    "eligibility": "_nv006045rm chipHal35 +198=_nv057325rm returns1; independently executed64 assignment cases",
+    "acpi": "_nv000306rm uses <=4096byte requests through _nv049576rm->nv_acpi_rom_method",
+    "not_original_path": "No pci_map_rom call found in shipped Linux adapter/source; not substituted"
+  },
+  "interface": {
+    "core": "gpu::rom::PromSelection physical GV100 PF subset; aligned bounded raw prefix capture through required RegisterIo",
+    "kernel": "unsafe PromSnapshot::capture_selected_prom(&GpuLease,RuntimeVariant,bytes); actual admitted identity comes from lease, factory/runtime/source/access policy remain unsafe owning-factory preconditions",
+    "storage": "C kvzalloc/kvfree CPU buffer only; no DMA, mapping, external fallback or source publication",
+    "synchronization": "clone lease and take production operation mutex; all source reads/remove check inside mutex; guard unlock precedes final lease release; partial failure drops buffer before owner; immutable snapshot availability checks current owner identity",
+    "removal": "snapshot lease retains GPU/module resources; removed GPU rejects new capture/bytes availability. Returned borrowed bytes remain immutable historical data even if removal starts immediately after availability check."
+  },
+  "limits": [
+    "No physical NVIDIA access, binding or readiness claim",
+    "Not complete constructor source priority, checksum/signature validation, image normalization, firmware/ACPI/legacy capture or byte-tail access",
+    "Actual factory runtime and winning-source selection not present in KernelGpu, therefore unsafe API cannot be called from normal ioctl/probe yet",
+    "Engine producer stop/quiescence remains an external protocol prerequisite; operation mutex proves lifetime/drain only",
+    "Snapshot never implements pf::Io::pcirom_images automatically: raw captured bytes are not validated VBIOS primary"
+  ],
+  "validation": {
+    "core_tests": 3,
+    "real_lease_host_fixture": "reports/gpu-pf-rom-capture-host-tests.log",
+    "original_binding_oracle": "reports/gpu-pf-rom-prom-bindings.json:64 cases",
+    "original_read_oracle": "reports/gpu-pf-rom-read-oracle.json:7 cases",
+    "fresh_rea_functions": 11,
+    "workspace_clippy": "passed -D warnings",
+    "workspace_fmt": "passed",
+    "kernel_integration": "rom module typechecked in production crate; C adapter Kbuild-integrated; no dispatch/callsite until source factory and validator exist",
+    "production_codegen_limit": "Unused Rust snapshot currently dead-stripped by production link; actual snapshot code is generated/executed by real-lease host fixture. No claim retained production exports."
+  }
+}

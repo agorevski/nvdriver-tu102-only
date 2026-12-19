@@ -1,0 +1,33 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "selected_020155_owned_software_bridge": true,
+  "actual_full_020153_producers": true,
+  "executed_object_and_node_journal": true,
+  "iterative_caller_owned_callback_frames": true,
+  "failure_quarantine": true,
+  "actual_original_parent_executions": 144,
+  "fresh_eight_level_initializations": 72,
+  "concrete_borrowed_region_image_comparisons": 18,
+  "focused_registry_tests": 8,
+  "strict_core_alltarget_clippy": "pass",
+  "fmt": "pass",
+  "clock1300_semantics": "PllSettleTime scalar, not an object header",
+  "kernel_actual_clock_owner_bound": false,
+  "physical_gpu_execution": false,
+  "hardware_ready": false,
+  "all_architecture_variants": false,
+  "sources_sha256": {
+    "src/nvidia/src/gpu/clock_registry.rs": "2007dc7ca7ea1e4c389eb49897d4944c1702efcb5e106157903e7752377b77e3",
+    "src/nvidia/src/gpu/clock_factory.rs": "21da45ddcac7e327e0615e7078c82cc237de20d3f29399bfd614201dcf21e496",
+    "src/nvidia/src/gpu/clock_level.rs": "4fdd71a8fdd774a146f344939f1bb36a3a56d45902d07785a4215c74ea001064",
+    "src/nvidia/src/gpu/clock_level_program.rs": "e2ad6f9f966446fddc6aa4c297ffb99c628d41419bbf2b4451ef3c3a4d698ff1",
+    "src/nvidia/src/gpu/clock_level_memory.rs": "622dfad284349d0383aa954bdcb0d9145a37fe5a82441e1b076a555fc837f065",
+    "src/nvidia/src/gpu/clock_owned.rs": "8b9c003a916b60febba4475ad15065cd940e26486ed4182c20e730ac5b1e083c",
+    "src/nvidia/src/gpu/clock_registry_original_vectors.rs": "3424a31e66398f6ab7a5916a9c9a140772ac4e285c2a9da117d8db474611b0e0"
+  },
+  "limits": "Scriptedexternalproviders in isolatedoriginalinstructionemulation. Selectedfactory/HAL gates only; otherfactoryvariants and actualkernelphysicalproviders remainmandatory.",
+  "workspace_tests": 381,
+  "core_tests": 374,
+  "other_tests": 7,
+  "regeneration_checks": "pass: full parent original instructions, full constructor AST, parent1536C and nativehelper512C"
+}

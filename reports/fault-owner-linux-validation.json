@@ -1,0 +1,28 @@
+{
+  "status": "fault_backing_and_same_GPU_factory_compiled_and_host_validated",
+  "passed": true,
+  "module_sha256": "e1a1c2f7e44d88225dc982a3386dff69bb3bffbba9af7cc009a35f4b6c4b1bdc",
+  "immutable_checkpoint": "reports/checkpoints/fault-owner-e1a1c2f7e44d",
+  "module_build_log": "reports/fault-owner-module.log",
+  "kernel_clippy_log": "reports/fault-owner-kernel-clippy.log",
+  "kernel_clippy_limit": "Actual host fixture strict warnings, with pre-existing page_tables large-owning-error lint explicitly allowed at invocation; new fault prepare methods have narrow documented ownership-error allowance.",
+  "host_adapter_suite": "reports/fault-owner-all-host.log",
+  "host_C_assertions": 4330,
+  "host_Rust_DMA_tests": 16,
+  "new_factory_tests": 3,
+  "original_fault_cases": 20,
+  "original_HAL_bindings": 38,
+  "live_control_checks": 116,
+  "software_control_comparisons": 42,
+  "physical_NVIDIA_bindings_unchanged": true,
+  "guest_evidence": "reports/fault-words-linux-validation.json",
+  "limits": [
+    "FaultOwner and LinuxFaultRing are compiled private kernel helpers with actual host integration. The production GPU factory does not yet call them, and module link may eliminate unused Rust helper bodies.",
+    "FaultOwner retains real GPU/module lease before any DMA allocation and across partial failures, checks samePCI before Cdereference, gates softremoval, and releases only after actual cleanup succeeds.",
+    "GPU fault base requires a real CPU-invisible BAR2 mapping; raw Linux coherentDMA bus address cannot stand in for that virtual address.",
+    "Producer programming, IRQ source/vector routing and enable, actual GPU/FIFO/shadow serialization, real channel/RC/scheduler providers and proven producer/IRQ/deferred quiescence remain.",
+    "GuestCword evidence and original instruction emulation are scoped separately. Neither demonstrates physical NVIDIA fault handling, CUDA execution or full hardware support."
+  ],
+  "full_driver_complete": false,
+  "CUDA_supported": false
+}

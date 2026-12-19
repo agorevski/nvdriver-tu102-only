@@ -1,0 +1,61 @@
+Linux IRQ ownership adapter
+
+Implemented files: kernel-open/nvidia/irq_adapter.c/.h and
+src/nvidia/kernel/irq.rs. These implement OS vector/handler lifecycle, not a
+GPU ISR or acknowledgment algorithm. No IRQ was registered on an active GPU.
+
+A successful prepare owns one PCI lease and one module reference, allocates
+permitted MSI-X/MSI/INTx vectors and installs all handlers after the supplied
+HAL mask callback succeeds. The maximum is eight vectors, matching the
+580.178.04 NV_RM_MAX_MSIX_LINES definition. Vector capability and mode policy
+must come from the chip HAL and platform. Source priorities are documented
+below; callers choose allowed modes rather than unconditionally enabling MSI-X.
+
+For MSI/MSI-X request_threaded_irq uses IRQF_NO_AUTOEN. Arm enables Linux IRQs,
+publishes handler readiness, then calls HAL unmask. INTx is shared; it cannot
+combine IRQF_SHARED with IRQF_NO_AUTOEN. Its shared line remains available to
+other devices while this driver's handler returns IRQ_NONE until armed. The
+GPU source remains HAL-masked during preparation. Return values reflect the
+actual callback: NONE, HANDLED or WAKE_THREAD; there is no always-handled stub.
+
+Shutdown masks the hardware source, disarms callback entry, synchronizes every
+IRQ, frees handlers and vector allocations, then drops the PCI/module leases.
+A failed mask leaves ownership and live handlers intact for retry. If unmask
+fails and a subsequent mask also fails, the handlers remain enabled because
+hardware may still interrupt. Rust explicit close returns the failure; failed
+Drop retains the C owner and leases. The context and callback code must remain
+valid. An unrecovered owner cannot be allowed to outlive a failed module init;
+its module reference only protects ordinary unload, not failed init teardown.
+
+Callback safety
+Top callbacks run in hardirq context and must not sleep. They must use the
+owning PCI lease's nonsleeping IRQ MMIO accessors, never the mutex-taking normal
+MMIO accessors. The HAL owns interrupt source acknowledgment, register ordering,
+mask flush/completion and synchronization of top/thread shared state. It must
+quiesce work before PCI removal marks the lease removed. No callback implementation
+for NVIDIA GPU engines is supplied by this adapter.
+
+Original source correlation
+- nv.c:1380-1426 selects MSI-X when configured/allowed, otherwise MSI, with
+  legacy fallback, then registers threaded handlers before RM adapter init.
+- nv-msi.c:67-138 caps MSI-X entries, allocates vector data, rolls back failed
+  setup; :141-171 rolls back earlier handlers if a later registration fails.
+- nv-linux.h:1669-1686 uses IRQF_SHARED for legacy only.
+- nv.h:849 sets NV_RM_MAX_MSIX_LINES to8.
+- nv.c:1947 onward calls rm_disable_adapter before free_irq/MSI release.
+- nv.c:2818 onward combines RM/UVM/MMU-fault work, can wake a thread or enqueue
+  unlocked bottom halves, and tracks unhandled MSI IRQs. The original can count
+  an unhandled MSI as handled; that RM policy/statistics are not implemented here.
+- Original MSI-X threaded handlers serialize a shared alternate stack through
+  a mutex. New Rust callbacks must provide their own proven synchronization;
+  this OS adapter alone does not prove equivalent scheduler/locking behavior.
+
+Verification
+The actual Linux5.15 headers compile irq_adapter.o. Twelve mock scenarios compile
+and execute the SAME C source: prepare/arm/close, vector allocation failure,
+partial handler rollback, mask failure, shared INTx behavior, MSI close failure
+and retry, unmask rollback, failed unmask+mask retention, hot removal guard,
+module-reference failure, invalid arguments and unknown callback return values.
+The mocks are not hardware validation. tools/check_irq_mock.sh reproduces them.
+The parent is preparing an isolated QEMU edu device experiment using the same
+adapters; until its evidence exists, no IRQ runtime behavior is claimed here.

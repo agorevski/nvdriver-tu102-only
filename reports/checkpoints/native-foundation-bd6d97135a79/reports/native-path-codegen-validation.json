@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": true,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 824,
+  "largest_functions": [
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_root",
+      824
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_buffers",
+      792
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::map_buffers",
+      584
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::constants",
+      440
+    ],
+    [
+      "nv_rs_codegen_audit::wpr_shadow::audit::gather",
+      344
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::qmd",
+      328
+    ],
+    [
+      "<nv_rs_codegen_audit::shared_bar2::SharedBar2<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::build",
+      312
+    ],
+    [
+      "<nv_rs_codegen_audit::vram::VramOwner>::discover",
+      312
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
+      296
+    ],
+    [
+      "<nv_rs_codegen_audit::firmware::Firmware>::unpack",
+      280
+    ],
+    [
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
+      248
+    ],
+    [
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
+      232
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      216
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::populate",
+      216
+    ],
+    [
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::path",
+      216
+    ],
+    [
+      "<nv_rs_codegen_audit::shared_bar2::Reference<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>> as nv_rs_codegen_audit::fifo_methods::Bar2Mapper>::insert_system_coherent",
+      200
+    ],
+    [
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::close_after_quiescence",
+      200
+    ],
+    [
+      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
+      200
+    ],
+    [
+      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit",
+      184
+    ]
+  ],
+  "object_sha256": "4b6c862e07f8bc924fc730159dce38880b6f59ee04d2e58d64f33ba98e27931f",
+  "undefined_symbols": [
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context",
+    "                 U nv_rs_copy_owned",
+    "                 U nv_rs_dma_allocate",
+    "                 U nv_rs_dma_context_close",
+    "                 U nv_rs_dma_context_create",
+    "                 U nv_rs_dma_flush_sysmem",
+    "                 U nv_rs_dma_map",
+    "                 U nv_rs_dma_read",
+    "                 U nv_rs_dma_release",
+    "                 U nv_rs_dma_sync_cpu",
+    "                 U nv_rs_dma_sync_device",
+    "                 U nv_rs_dma_unmap",
+    "                 U nv_rs_dma_write",
+    "                 U nv_rs_gpu_module_get",
+    "                 U nv_rs_gpu_module_put",
+    "                 U nv_rs_gpu_registry_lock",
+    "                 U nv_rs_gpu_registry_unlock",
+    "                 U nv_rs_pci_read32",
+    "                 U nv_rs_pci_write32",
+    "                 U nv_rs_registry_close",
+    "                 U nv_rs_registry_open",
+    "                 U nv_rs_registry_read"
+  ],
+  "scope": "Compile-only retained production SmallVm prepare/freeze/close and native payload composition/writers plus VRAM owner methods firmware unpack/close, and native WPR policy/gather and selected LSF image construction/headers/boot descriptors and concrete shared BAR2 prepare/close/freeze/bind/retire/reference/insert/remove and its actual fault prepare/default/close/retire, with utils.mk production flags and no guest memcpy/memset threshold overrides. Conservative per-function frame accounting is not a complete call-chain stack proof. This object must never be loaded or executed."
+}

@@ -1,0 +1,15 @@
+{
+  "status": "selected-production-provider-host-validated-not-active",
+  "core": "src/nvidia/src/mmu/rm_tlb.rs",
+  "kernel": "src/nvidia/kernel/fault_bar2.rs",
+  "thread_owner": "src/nvidia/kernel/fault_thread.rs",
+  "original_trace_cases": 120,
+  "original_target_cases": 8,
+  "selected_original_bindings": 65,
+  "actual_c_assertions": 4330,
+  "rust_c_tests": 28,
+  "core_tests": 2,
+  "physical_gpu_access": false,
+  "earliest_production_gap": "pci_driver probe stops at metadata/DMA preparation; missing owned initialized PF runtime dispatcher/supplier",
+  "details": "reports/channel-fault-bar2-tlb-provider.txt"
+}

@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-17",
+  "scope": "Concrete retained canonical GV100 BAR2 root and same-root FIFO method-buffer mapper; CPU staging and actual register protocol, not physical initialization admission",
+  "implementation": {
+    "core": "Externally stored Tree metadata and journal avoid board-sized by-value/stack arrays. Full format2 five-level 49-bit SYS4K tables; bottom-up leaf/parent writes, exact existing encoder formats, partial write rollback and page-release retry. Frozen trees deny CPU edits/free until platform quiescence.",
+    "linux": "LinuxArena owns actual LinuxDma coherent allocations, mappings and stable CPU metadata. All pages stay mapped/owned while frozen. CpuPage proof is private to Tree; no unbounded raw table pointer is exposed.",
+    "canonical_owner": "SharedBar2 consumes an actually default-sized FaultOwner and BoardPlan. Unsafe admission requires actual exclusive initialized physical GV100 root/controller ownership, retirement of prior users/root and full initialized board demand. No global uniqueness or cold-state proof is inferred from BOOT/PCI/capacity. Parent must supply and attach this authority. required_reference(None,...) returns MissingCanonicalRoot; no replacement root is constructed by the consumer.",
+    "mappings": "Reference implements the actual FIFO Bar2Mapper. Every reservation lives in the same full-board sparse hierarchy, avoids the real fault backing, owns a root reference and retains partial insertion progress. Ordinary cached atomic SYS4K method PTEs differ from uncached fault PTEs as original encoders specify. Root close fails while references or mappings remain; method backing stays pinned until removal succeeds. Actual MethodBuffers lazy queue0 mapping is exercised, queue1 stays allocated/unmapped.",
+    "activation": "freeze retains all table/instance backing. issue_bind uses1714 plus actual DMA CPU-write flush; read1710 status precedes expired-status handling, matching selected original bind. Runtime GpuId/session checked. rm_tlb::Invalidate targets actual root physical address; real selected ACK pair, SYS_MEMBARS, current-thread timeout and blocked91e services remain mandatory. Reset skip/unknown/failure does not grant Active. Physical bind+TLB retires only under unsafe full global-consumer quiescence admission; alternatively externally proven complete reset/unbind quiescence retires. No fault producer or IRQ activation occurs here.",
+    "cleanup": "CPU metadata uses atomics plus exclusive state guard; GPU operations reuse borrowed exact-owner LockedGpuRegisters without recursive mutex acquisition. Closing retains explicit retirement proof across backend failures; no backing frees on uncertain hardware state. Drop retains leaked resources if explicit retirement/cleanup cannot finish. Whole-root retirement makes stale PTE storage inaccessible before child DMA unpin.",
+    "live_edits": "Only unpublished staging is implemented. Insertion after freeze/activation returns LiveMappingTransaction dependency. No successful live update/TLB shortcut is supplied."
+  },
+  "evidence": {
+    "reused_REA": [
+      "reports/channel-fault-bar2-root-rea/index.json",
+      "reports/channel-fault-bar2-mapper-rea/index.json",
+      "reports/channel-fault-bar2-tlb-rea/index.json"
+    ],
+    "original_instruction_oracles": [
+      "reports/bar2-bind-binary.json",
+      "reports/bar2-root-binary.json",
+      "reports/bar2-tlb-binary.json"
+    ],
+    "primary_guidance": "Exact580 public GMMU/root/BAR2 source and pinned Nouveau v5.15 full-window sparse hierarchy; user checkout620 is architectural guidance only, not original580 selection proof.",
+    "header_oracle": "Actual C vendor PDE/PTE packing compares all five levels against real allocated DMA addresses. New arena transaction algorithm is independently tested; no claim that its complete allocation strategy is a whole original mapper differential execution.",
+    "host": "tools/test_dma_bridge.sh:4330 existing actual C adapter predicates plus41 Rust/C tests passed. Four new canonical-root tests: full32MiB+hidden construction and same-root cached mappings; bind/TLB/retirement; every22 post-fault DMA allocation failure; actual MethodBuffers lazy queue mapping and remove-before-unpin. Two arena tests include all20 full32MiB allocation failures. No physical MMIO/VRAM/GPU execution.",
+    "core": "3 arena tests passed, including13 partial leaf/parent/zero-store fault positions, full32MiB sparse construction and failed release retry.",
+    "clippy": "Strict workspace Clippy and strict actual Rust/C host-fixture Clippy pass.",
+    "logs": [
+      "reports/shared-bar2-host-tests.log",
+      "reports/shared-bar2-host-clippy.log",
+      "reports/shared-bar2-core-clippy.log",
+      "reports/shared-bar2-arena-core-tests.log"
+    ]
+  },
+  "remaining": [
+    "Root common module/dependency import and exact production retained-function codegen audit for these new methods before any execution. Host compiler tests do not establish kernel codegen compatibility.",
+    "Concrete unique same-GPU initialized controller/global BAR2 admission and actual initialized board plan suppliers; no caller snapshot or unsafe API call proves these physical facts.",
+    "Actual physical hardware/guest execution of selected NVIDIA bind/TLB and full timing/thread suppliers; synthetic host registers model only the scoped protocol.",
+    "Live insertion/removal into an active root with ordered PTE journal, actual invalidate and failure-retained rollback; currently explicit unavailable.",
+    "Fault producer setup/IRQ and global-user lifetime integration; producer remains disabled throughout this owner factory and host tests.",
+    "Broader architecture/hardware matrix, complete original memory policy and full CUDA/driver parity remain incomplete."
+  ],
+  "sha256": {
+    "src/nvidia/src/mmu/arena_tables.rs": "f16d2b7fb11a4da7aea04126710d1497be57c5c6e647c3fe36b0712f7fa98552",
+    "src/nvidia/kernel/bar2_tables.rs": "77ac95b18b83d29c407ebf62ee0006f6f36ae1a9bbd8ee2eaac13404729b1634",
+    "src/nvidia/kernel/shared_bar2.rs": "abf85d5f501136d64129ce8b229ea5a3d08382a21a3062aa91f2b7eae6edabfc",
+    "tests/dma-mock/bar2_tables_ffi.rs": "20df04f979480a4a1cb5b6ed2eb617b7cedb719fe7ef26ff93b0f58b693f3b78",
+    "tests/dma-mock/shared_bar2_ffi.rs": "51764ddd4bdb17cf3af7d7dd21940b3b0787c0942580c2fba0c3a7056d147e40"
+  },
+  "production_codegen_integration": {
+    "evidence": "reports/native-foundation-integration-validation.json",
+    "compile_only": true,
+    "concrete_retained_paths": [
+      "prepare",
+      "close",
+      "freeze",
+      "bind",
+      "retire",
+      "reference",
+      "insert",
+      "remove"
+    ],
+    "fault_register_type": "Gv100Registers<LockedGpuRegisters>",
+    "wait_tlb_real_service_roots": "pending real owned timeout/flush providers",
+    "fault_owner_stable_storage": "New in-place retained CPU storage removes large aggregate memcpy/GOT relocation;42 DMA fixture tests pass including allocation/free/active register retention."
+  },
+  "corrections": [
+    "Initial TLB parent timeout policy corrected in reports/native-shared-bar2-context-recovery.json:040843(0,0x105), each018613FBflush(0,0). Prior leaf oracle did not execute040843 or retain059509 requested/flag arguments, so it is not proof of parent policy."
+  ]
+}

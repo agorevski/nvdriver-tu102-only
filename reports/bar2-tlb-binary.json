@@ -1,0 +1,2656 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 1,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 2,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 3,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 4,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 2,
+      "checks": 1,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          178,
+          0
+        ],
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 2,
+      "status": 101,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          178,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 3,
+      "status": 64,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          178,
+          64
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 4,
+      "status": 101,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          178,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          65536
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040639rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 1,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 2,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 3,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 4,
+      "status": 15,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 2,
+      "checks": 1,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          221,
+          0
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 2,
+      "status": 101,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          221,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 3,
+      "status": 64,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          221,
+          64
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 4,
+      "status": 101,
+      "reads": 1,
+      "checks": 1,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ],
+        [
+          "check",
+          221,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          32768
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 1,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 2,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 3,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv040663rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 4,
+      "status": 16,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "write",
+          1051836,
+          2147483843
+        ],
+        [
+          "read",
+          1051776,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": false,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 1,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ],
+        [
+          "read",
+          458752,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 2,
+      "checks": 1,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "check",
+          675,
+          0
+        ],
+        [
+          "read",
+          458752,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 2,
+      "status": 0,
+      "reads": 2,
+      "checks": 1,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "check",
+          675,
+          101
+        ],
+        [
+          "read",
+          458752,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 3,
+      "status": 0,
+      "reads": 3,
+      "checks": 2,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "check",
+          675,
+          64
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "check",
+          675,
+          64
+        ],
+        [
+          "read",
+          458752,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 0,
+      "attached": true,
+      "trail": 4,
+      "status": 101,
+      "reads": 4,
+      "checks": 1,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "check",
+          675,
+          101
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "diagnostic",
+          "_nv046764rm"
+        ],
+        [
+          "read",
+          458752,
+          3
+        ],
+        [
+          "diagnostic",
+          "_nv047869rm"
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": false,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 1,
+      "attached": true,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": false,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 2,
+      "attached": true,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": false,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 0,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 1,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 2,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 3,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "_nv018613rm",
+      "reset": 4,
+      "attached": true,
+      "trail": 4,
+      "status": 0,
+      "reads": 0,
+      "checks": 0,
+      "events": [
+        [
+          "thread_mark"
+        ],
+        [
+          "set"
+        ],
+        [
+          "write",
+          458752,
+          1
+        ]
+      ]
+    }
+  ],
+  "words": [
+    {
+      "address": 0,
+      "target": 0,
+      "writes": [
+        [
+          "write",
+          1051832,
+          0
+        ],
+        [
+          "write",
+          1051884,
+          0
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 0,
+      "target": 1,
+      "writes": [
+        [
+          "write",
+          1051832,
+          2
+        ],
+        [
+          "write",
+          1051884,
+          0
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 1048576,
+      "target": 0,
+      "writes": [
+        [
+          "write",
+          1051832,
+          4096
+        ],
+        [
+          "write",
+          1051884,
+          0
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 1048576,
+      "target": 1,
+      "writes": [
+        [
+          "write",
+          1051832,
+          4098
+        ],
+        [
+          "write",
+          1051884,
+          0
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 20015998341120,
+      "target": 0,
+      "writes": [
+        [
+          "write",
+          1051832,
+          878082192
+        ],
+        [
+          "write",
+          1051884,
+          18
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 20015998341120,
+      "target": 1,
+      "writes": [
+        [
+          "write",
+          1051832,
+          878082194
+        ],
+        [
+          "write",
+          1051884,
+          18
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 72057594037923840,
+      "target": 0,
+      "writes": [
+        [
+          "write",
+          1051832,
+          4294967280
+        ],
+        [
+          "write",
+          1051884,
+          65535
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    },
+    {
+      "address": 72057594037923840,
+      "target": 1,
+      "writes": [
+        [
+          "write",
+          1051832,
+          4294967282
+        ],
+        [
+          "write",
+          1051884,
+          65535
+        ]
+      ],
+      "command": 2147483841,
+      "flushes": 2
+    }
+  ],
+  "scope": "Whole original639/663/941/947/949/018613 instructions with explicit MMIO/timeout/threadmark/diagnostic models. No wrapper-global-state, actual IRQ or GPU runtime validation."
+}

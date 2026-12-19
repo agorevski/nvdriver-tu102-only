@@ -1,0 +1,38 @@
+{
+ "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "chip_hal": "0x23",
+ "rm_hal": 2,
+ "entry": "_nv033671rm(gpu, graphics, flags) -> _nv033670rm after the original _nv033665rm on the objects of check_gpu_graphics_zbc_binary.py",
+ "gpccs_unload_function": "_nv029887rm",
+ "original_falcon_calls_on_the_emulated_objects": {
+  "events_after_0x409c24": [
+   "r:409048:0",
+   "du:1",
+   "w:409014:ffffffff",
+   "r:48:0",
+   "du:1",
+   "w:14:ffffffff"
+  ],
+  "note": "FECS: _nv027643rm -> +90 of the Falcon (_nv028773rm -> _nv028772rm -> _nv028467rm(.., 0)): read 0x409048, 1 us delay, 0x409014 = 0xffffffff. The second pair (read 0x48, write 0x14) is the same sequence on the GPCCS object, whose register base is 0 here because no Falcon PreInit or Init ran; these events document the call shape only."
+ },
+ "fixture_supplied": [
+  "register values",
+  "time",
+  "_nv027871rm",
+  "_nv027643rm and the GPCCS +88 function (rows U)",
+  "_nv033702rm (rows U)"
+ ],
+ "cases": 174,
+ "cases_by_kind": {
+  "R": 1,
+  "U": 173
+ },
+ "cases_with_nonzero_status": 9,
+ "kinds": {
+  "R": "the unload with the original Falcon functions (not compared)",
+  "U": "_nv033671rm with fixture Falcon functions"
+ },
+ "oracle": "target/gpu-stage/original-graphics-unload.txt",
+ "oracle_sha256": "ae5b125942591c626dd691c4bd8bb68eb25bb6586f6915f95728a1a4ef8e4ef6",
+ "scope": "Original GV100 Graphics StateUnload for instance 0 without MIG, Graphics+45f4 and Graphics+f8 clear. Instruction emulation only: the physical transcript contains no unload. No hardware executed."
+}

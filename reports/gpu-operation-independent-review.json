@@ -1,0 +1,17 @@
+{
+  "scope": "Independent bounded read-only review by /root/mmu_integration of owned operation mutex, GPU/module lifetime, eight-argument private ABI and VM thread references",
+  "finding": "No concrete race, use-after-free, ABI mismatch or ordering defect found under documented contracts.",
+  "reviewed_invariants": [
+    "Acquire clones GPU/module lifetime before sleeping; post-lock removed check rejects acquisitions overtaken by removal.",
+    "Removal keeps driver base through GPU removal mark, operation drain, PCI removal mark and unlock; base release is last owner access.",
+    "LockedGpuRegisters Drop unlocks before automatic field destruction releases the GPU lease that can free mutex owner.",
+    "C/Rust/host/VM prepare signatures agree on all8 arguments and optional lock callbacks are paired.",
+    "Sleepable context, acquiring-task unlock, operation/registry/PCI lock order, lookup/removal serialization and live module execution context are required."
+  ],
+  "review_host_validation": {
+    "C_DMA_checks": 4305,
+    "Rust_GPU_DMA_tests": 8
+  },
+  "review_limit": "Review is not original RM lock hierarchy, hardware quiescence or whole-kernel concurrency proof.",
+  "subsequent_coverage": "The review identified no distinct ordinary acquisition waiter competing with removal in the first guest fixture. Root subsequently added that real two-waiter scenario; all4 IRQ/IOMMU cases pass. Tasks get references before wakeup and are joined."
+}

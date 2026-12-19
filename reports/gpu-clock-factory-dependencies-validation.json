@@ -1,0 +1,22 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "scope": "Direct044886/020418/045098 bodies and concrete cacheadapter",
+  "rea_index": "reports/gpu-clock-factory-dependencies-rea/index.json",
+  "file_sha256": "09db94eeff8970aa56038b078a8713de5d06641d992e1277b018a6854e867141",
+  "validation": {
+    "focused_tests": 4,
+    "original_inferred_c_cases": 53616,
+    "fnv1a64": "42bd03e2129303e2",
+    "workspace_tests": 348,
+    "core_tests": 341,
+    "other_tests": 7,
+    "strict_clippy": "pass",
+    "fmt": "pass",
+    "oracle_regeneration": "pass"
+  },
+  "full020153": false,
+  "physical_gpu_io": false,
+  "kernel_actual_provider_binding": false,
+  "hardware_ready": false,
+  "limits": "Retained original inferred C and callbackrecorders, not original machine execution. Underlying real FUSE118 routing/powerguard/tablefield construction still mandatory."
+}

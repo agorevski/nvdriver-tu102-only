@@ -1,0 +1,22 @@
+{
+  "scope": "Complete original033664 in Unicorn privateRAM; all child services scripted; no GPU access or originalchildimplementation equivalence claimed.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_executions": 576,
+  "actual_function": "_nv033664rm",
+  "events": {
+    "0": "read400500",
+    "1": "write400500",
+    "2": "033468",
+    "3": "033298_initialize1",
+    "4": "047869_error",
+    "5": "046747_error",
+    "6": "027641",
+    "7": "selectedc78_query",
+    "8": "Falcon80",
+    "9": "033505",
+    "10": "selected1428",
+    "11": "selected1438"
+  },
+  "REA_records": "reports/native-gr-load-rea/index.json",
+  "rust_vectors_sha256": "8e8b5ed54a7d88724cf4693162a3dd079a243aeb2c7ed2344b9f7291453528a2"
+}

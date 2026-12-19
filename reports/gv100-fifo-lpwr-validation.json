@@ -1,0 +1,52 @@
+{
+  "scope": "GV100 PF FIFO LPWR gating, mutex reference retry policy and context transport composition",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-context-power-rea/index.json",
+    "reports/gv100-fifo-context-wrapper-validation.json",
+    "reports/original-live-init-pt-3/acr-early-fifo-all-calls.txt"
+  ],
+  "implemented": [
+    "The original PMU/LPWR policy gates use the engine 2 enabled bit or engine 0 enabled with policy bit 1, then the PMU enabled field and per-FIFO held state.",
+    "Mutex slot 6 receives the same token storage across acquisition attempts. The implementation retries executed 0x63 at most 20 times, and on failure rechecks and disables LPWR engines 0 and 2 in order.",
+    "A successful acquire records the provider token. Nested commands do not acquire it again. A failed release retains the same token and can retry release alone.",
+    "The context adapter links the production Rust/C register path to this LPWR logic using a caller-supplied PMU and mutex provider."
+  ],
+  "verification": {
+    "workspace_tests_passed": 495,
+    "original_lpwr_instruction_cases": 36,
+    "original_context_and_wrapper_regressions_passed": true,
+    "strict_workspace_clippy_and_format_passed": true,
+    "host_cross_language_lpwr_context_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 61,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the original LPWR fixtures with tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_LPWR_ORACLE to target/gv100-stall/original-fifo-lpwr.txt and run cargo test --workspace compare_original_fifo_lpwr -- --ignored.",
+    "Run tools/test_pci_bridge.sh, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The oracle executes original FIFO LPWR acquire/release and both policy leaves. Mutex acquire/release and engine-disable primitives are fixture supplied. Their live V100 implementation still needs a selected GPU PMU, mutex register provider and engine transitions.",
+    "The original release clears its FIFO flag after calling the lower release routine. The replacement keeps its token on provider error to allow cleanup.",
+    "The normal module remains byte-identical and has no live IRQ entry to this path. The host fixture uses actual Rust/C software and a modeled PMU and BAR. No replacement hardware or CUDA kernel execution occurred."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "73363e3c9251150a8b294d582bf5662b81159b2b58085bdd4ed5f509d271b2ee",
+    "src/nvidia/src/fifo/lpwr.rs": "54fe3ef450d01fe482f141b6dd2f13c99058cd37416ab94ae73936f15c9a3ad2",
+    "src/nvidia/src/fifo/lpwr_tests.rs": "de948d39b73ea94881b58f58dc931aa7be4b3bf3a693107c6ad266ed0bf923af",
+    "src/nvidia/src/fifo/context.rs": "596e45aa6ba00bee3d28a8e997de24b08d83a939aec9ea4478ebbe76c436e203",
+    "src/nvidia/src/fifo/context_tests.rs": "688bc5efb3406238db39ab46e5bf7f5af4b31a8713ff19741a9516df5f2fa5ce",
+    "src/nvidia/kernel/codegen_audit.rs": "197ee1b0bf074066356dabbc26bbf7f9da9ad4a46d2113777d2caa7c9c1010c1",
+    "tests/pci-mock/ffi.rs": "4cc2d799e629112a329f01d589732213554b79d82b1205497f17b4a4ee9ff9ff",
+    "src/nvidia/Makefile": "78d3f525eb1690389c4649580442a33c19c7b113aecd2c339885e8d0ea7d6fdb",
+    "tools/check_native_codegen.py": "49baf435bce68b81a6f0e7059631ccc3109570426dc95f2bfc4d6b369db61b5e",
+    "tools/check_gv100_nonstall_binary.py": "7a1908e052131abe9cb65fe7feaa0e4228e93c5c397287000fecc817f1aecbdd",
+    "target/gv100-stall/original-fifo-lpwr.txt": "0c0c195d2782b947afec24469723ea884a55655125dfccfb97bb529b1d3737bb",
+    "target/codegen/audit.o": "a2512528db6c881b2c92e69863c2b9d9bcb0307a973ca5c26f9a088f0d3669c7",
+    "kernel-open/nvidia_rs.ko": "c6f0d624c8c982187cef07c3eb226f91a2206490b115f0ce45248bcd5690fccf"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "callsites": [
+    {
+      "function": "_nv040843rm",
+      "start_text_offset": 5928796,
+      "call_text_offset": 5928822,
+      "call_target": "_nv059509rm",
+      "relocation_type": 2,
+      "relocation_addend": -4,
+      "native_bytes": "31d2b905010000488d75284c895500488dbb081e000044894d08e800000000",
+      "instructions": [
+        "5a775c: xor edx, edx",
+        "5a775e: mov ecx, 0x105",
+        "5a7763: lea rsi, [rbp + 0x28]",
+        "5a7767: mov qword ptr [rbp], r10",
+        "5a776b: lea rdi, [rbx + 0x1e08]",
+        "5a7772: mov dword ptr [rbp + 8], r9d",
+        "5a7776: call 0x5a777b"
+      ],
+      "data_pointer": 805314056,
+      "token_pointer": 1073774632,
+      "requested_us": 0,
+      "flags": 261
+    },
+    {
+      "function": "_nv018613rm",
+      "start_text_offset": 1274633,
+      "call_text_offset": 1274644,
+      "call_target": "_nv059509rm",
+      "relocation_type": 2,
+      "relocation_addend": -4,
+      "native_bytes": "31c931d2488d75084889dfe800000000",
+      "instructions": [
+        "137309: xor ecx, ecx",
+        "13730b: xor edx, edx",
+        "13730d: lea rsi, [rbp + 8]",
+        "137311: mov rdi, rbx",
+        "137314: call 0x137319"
+      ],
+      "data_pointer": 805314056,
+      "token_pointer": 1073774600,
+      "requested_us": 0,
+      "flags": 0
+    }
+  ],
+  "scope": "Exact original timeoutSet argument-setup slices through the call boundary only. No whole parent admission/control flow, timeout execution, MMIO or physical hardware claim."
+}

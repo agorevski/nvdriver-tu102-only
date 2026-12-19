@@ -1,0 +1,53 @@
+{
+  "scope": "GV100 engine fallback used when FIFO LPWR mutex acquisition fails",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-lpwr-engine-rea/index.json",
+    "reports/gv100-pmu-queue-route-rea/index.json"
+  ],
+  "implemented": [
+    "The selected original wrapper rechecks the engine mask and mode before release and records separate counters and reason bits for normal and alternate modes.",
+    "The normal path encodes the 20-byte command, waits for firmware state 2, restores the caller context, and flushes deferred events before updating the request counters. An executed post failure leaves the hold reason clear. An acknowledgment arriving during message service still precedes the timeout check in that iteration.",
+    "A transport error is returned separately from an executed firmware error. The engine retains the unavailable state and refuses replay after an uncertain operation."
+  ],
+  "verification": {
+    "workspace_tests_passed": 498,
+    "original_instruction_cases": 80,
+    "strict_workspace_clippy_and_format_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 64,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the fixtures with tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_LPWR_ENGINE_ORACLE to target/gv100-stall/original-fifo-lpwr-engine.txt and run cargo test --workspace compare_original_fifo_lpwr_engine -- --ignored."
+  ],
+  "limits": [
+    "Original instructions execute with modeled GPU state, queue post, message service, engine HAL, timeout and context operations. The hardware path, the watcher-enable branch and indicated lower operations need independent evidence.",
+    "The engine fallback has a compile-only kernel root. The normal diagnostic module has no live engine fallback owner. Firmware queue publication, reply dispatch, allow HAL, scheduler and IRQ wiring still need production integration."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo/lpwr.rs": "8bc6896ffa390d78799ad2b294be7b6ee4a58765c1740520c66ddb481c91fc36",
+    "src/nvidia/src/fifo/lpwr/engine.rs": "9c4dfd57aaa5174581f4d2da0d352c7f292dc7a21fa1f13ad004d6a305a5e3c6",
+    "src/nvidia/src/fifo/lpwr/engine_tests.rs": "335c83ad61659b29faf1b55d3beb90ea7c1ed992f735c50c1b7ef32055d05376",
+    "src/nvidia/kernel/codegen_audit.rs": "50c63c61cefb7f591e7ede5124866ac1e172cb920a6c21496cfc6fe7fd9bd9a4",
+    "src/nvidia/Makefile": "23ed8b8bcceabb31d4e74ebff3abbdb3abed843e10116ebadbc325d5dcb16034",
+    "tools/check_native_codegen.py": "759b41b05eae77b5a54a685276d7ea563b911d3807caa1c8fa9ad32617c42ee9",
+    "tools/check_gv100_nonstall_binary.py": "a470bbd6f4dbc8598c50fcb224a5a0f6bc9c86d264b2ec59eb150009c04f6c6b",
+    "target/gv100-stall/original-fifo-lpwr-engine.txt": "ad237bf934020e6eeb06354ae06f147915e7772e54b1056411b6f0a1de3b1b35",
+    "target/codegen/audit.o": "bf49c158dbeb87507a8709eca535fabb3ca0329a7bff692028725e4207584679",
+    "kernel-open/nvidia_rs.ko": "7d5e0655fe5d6b874adb6d7d205fbb447ad8935d7d8ad97d0cbbc391d7d0db3d"
+  },
+  "next_transport_dependency": {
+    "scope": "Static alternate fixed-slot PMU route. The normal GV100 legacy route is documented in reports/gv100-pmu-command-memory-validation.json.",
+    "route": [
+      "The PMU parent initialization _nv051986rm publishes a command owner at +0xf68. If its +0x56c route flag selects the alternate branch, constructor _nv006747rm makes its command interface the object at base +8.",
+      "The constructor loads .rodata+0x4dcb178 into that interface. Relocation .rodata+0x4dcb1a8 resolves its +0x30 slot to _nv004666rm. The thunk adjusts the object by -8, then calls the primary table +0x60, whose relocation at .rodata+0x4dcb1c0 is _nv052448rm.",
+      "For the asynchronous engine disallow message, _nv052461rm clears header bytes 0xc\u20130xf and sets byte 4 to 0x1b before the selected handler. The handler claims one of 64 host sequence entries and assigns the sequence byte at command offset 3 before publishing through _nv052049rm.",
+      "The transport reads a queue index below 16, writes the payload through the storage object, and publishes the next index modulo 16 only after an executed successful write. Failure and queue-space handling still need analysis of _nv052054rm and the init-supplied storage object.",
+      "The wait path _nv052478rm dispatches selected interrupt sources. Matching the actual acknowledgment requires tracing those sources into the firmware reply handler and engine state update."
+    ]
+  }
+}

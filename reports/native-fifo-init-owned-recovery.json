@@ -1,0 +1,66 @@
+{
+  "scope": "Actual selected GV100 FIFO initialization register leaves, hardware-derived CHID/TSG namespace capacity, and retained guarded kernel bridge. Full FIFO/GR admission not complete.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": [
+    "reports/native-fifo-init-rea/index.json",
+    "reports/native-fifo-bif-rea/index.json",
+    "reports/native-fifo-init-oracle.json",
+    "reports/gpu-clock-owner-audit.json",
+    "reports/native-fifo-mc-accessors-rea/index.json"
+  ],
+  "files_sha256": {
+    "src/nvidia/src/fifo.rs": "5b1f0363c8f3936e2c1a8158a541a46f37e39bd6b7f922cc395672dc4af5bdf3",
+    "src/nvidia/src/fifo/init.rs": "b7bd532bad29ff6b90b9dca94e8e0f2384d1715268950843ca1e5f51f756cf5c",
+    "src/nvidia/src/fifo/init_vectors.rs": "a5f9b5cc2bb9013d5f0a1f20b2b77bdfa79ac95591e45a22258a08d5365c7534",
+    "src/nvidia/kernel/fifo_init.rs": "67fef962ed510bdf50caf66c861c8c3b4b3bb449d26accb96d8096bd3b71dbd8",
+    "tests/rom-fw-mock/fixture.rs": "09a9f745f760b833ed9da6b7167abbbe1e5ef70e28892f1de2bb29df3af3119a",
+    "tests/rom-fw-mock/fixture.c": "de069fc12bd23a9d0dbf8d0def3ea07ad69592cf43e2fc547e0ecb5f6f573ae6",
+    "tests/rom-fw-mock/fifo_methods.rs": "083748d9b35b6902efa0707d3b022e7e199899042dd60ffd5a952ee296132ef0",
+    "tests/dma-mock/rom_capture.c": "e34cc135677634b44f03382c6c4d686feb6ee85960e9d32246a3d0f512018a1b",
+    "tools/generate_native_fifo_init_oracle.py": "c0b1f0d527d0687610d8cddc6952fba66cd1b2ddca5cf0cbbcce99bb7b9cc0fe",
+    "tools/investigate_native_fifo_init_rea.py": "36ca683bbdd7803da48338d0fd49b60fc7674cb59d3e57fde3208b1ce760f09f",
+    "tools/investigate_native_fifo_bif_rea.py": "5de67ca75401e042425bc444b717eb2aee037c5bc93ef24d5c70ccb77a217b37"
+  },
+  "provenance": {
+    "runtime": "005970/005971/005972 actual instructions evaluated chipHAL0x23/runtime2;005912 evaluated same profile",
+    "static_OBJFIFO": "005719 installs .rodata4da5d80; exact relocation table108=027761 construct,110=028307 init,118=028309 load,120=028312 unload,128=028305 postload,130=028310 preunload. HAL pointers and static lifecycle metadata are different.",
+    "KernelFifo": "006550 installs .rodata4da35e0; staticb8=040243 construct,c0=040424 init,c8=040423 destroy,d0=040427 load,d8=040428 unload. Dynamic100/108 no-op leaves do not mean whole StateLoad is no-op.",
+    "capacity": "Selected KernelFifo118040413\u2192040275\u2192actualOBJFIFO1a8027729\u2192BAR0 2008. Whole040227 consumes actual RmNumFifos override on first uncached count; uses same count for channel heaps and TSG bitmap; source explicitly supports this equality.",
+    "bif": "Actual005948/005949/005950 BIF318017752; selectedGPU210031094\u2192218031092 reads DWORD shadow88014/88018, GPU208031264 writes DWORD shadow88000+offset. BIF318 writes12d0=(low>>26)|((high&ff)<<6). Generic callback failure branch52 is tested separately; selected shadow reads return0 after access. No Linux PCI config replacement is used.",
+    "580_guidance": "Matching580 kernel_fifo.c channel-group manager and init.c establish ownership/ordering; public kernel-only source routes count via vGPU/GSP and cannot replace proprietary PF MMIO path.",
+    "user_checkout_guidance": "/home/geodd/open-gpu-kernel-modules620.70.06 kernel_fifo.c434 likewise derives channel groups from actual selected channel count; guidance only, not matching580 authority.",
+    "Nouveau": "Pinnedv5.15 engine/fifo/gv100.c uses4096 in gk104_fifo_new_; cannot substitute for original selected027830 maximum2048 or actual2008 count."
+  },
+  "implemented": [
+    "Exact027874/027982 interrupt masks/W1C/enable order;027979 PBDMA interrupt register RMW and four writes per actual PBDMA",
+    "Exact027660/027665/027667 timeout tail including original later writes overwriting earlier timeout values; selected500/510 no-op bodies recovered",
+    "030171 filtering of genuine owned GPU override entries to inclusive2000..3fff with encoded-address masking, RMW mask/value and original order; explicitly not a reset by itself",
+    "027753 timeslice validation, required engine disable/wait operation, register2a0c write, required re-enable with precise failure order; no default scheduling implementation",
+    "ActualBIF318 body using exact selected BAR0 config-shadow route; backend access failures stop before following writes",
+    "DiscoveredCapacity requires same retained GPU/borrowed operation guard, reads actual2008, clones true lease, moves actual count into unique FIFO namespace; no defaultTSG count or captured capacity",
+    "Kernel first-native ID owner rejects actual capacity>2048 rather than silently clamp; exact core manager policy independently supports tested4096 because original constructor does",
+    "All kernel register operations reuse caller-held same-GPU operation guard; foreign guard rejected before C access; no physical calls or channel publication performed"
+  ],
+  "validation": {
+    "original_instruction_cases": 171,
+    "whole_original_CHID_TSG_constructor_cases": 42,
+    "core_tests": "3 tests pass; exact recorded register sequence and status, whole manager capacity/bitmap tail, every failed PBDMA register access stops following writes",
+    "host": "9 actual Rust/C fixture tests pass, including borrowed-guard capacity\u2192namespace, zero/override0/unsupported4096, foreign guard0access, all15 init access failures, six timeout accesses and three actual shadow-MMIO BIF failure positions",
+    "clippy": "Core all-target strict Clippy and direct actual kernel fixture clippy-driver -Dwarnings pass",
+    "check": "tools/generate_native_fifo_init_oracle.py --check passes without rewriting Rust vectors"
+  },
+  "remaining_ordered_028308_dependencies": [
+    "Actual selected profile/shared-CHRAM runtime and completed KernelFifo static040424/040427 owners, registry lookup and engine metadata; no caller readiness boolean substitutes",
+    "GPU1ea0 OBJMC must exist or original returns56; domain4 reset via028145/043611 selected043609 is now implemented separately (reports/native-fifo-reset-owned-recovery.json), with retained real controller/OS/TMR dependencies still required.",
+    "KernelFifo manager restore iteration uses recovered selectedOBJFIFO608028104 actual success leaf; this does not replace manager allocation/ownership.",
+    "BIF318 is now concrete, but original ignores its executed return status; optionalGPU1fc0+168 callback still requires actual constructor provenance/runtime presence.",
+    "028025 requires real parent interrupt/reset-tree context; concrete660/1d8/128 children now implemented;1d0/668/540/150/140 selected no-op bodies recovered. Conditional Lpwr11d8 child183 false additionally invokes027681\u2192030976 GPU interrupt-tree reset plusGPU5c8; no guessed absence.",
+    "Fresh load (flags bit0 clear) temporarily clears FIFO80d and invokes027753 with actual80c/808; actual registered engine-list027770/027803 disable/preempt/poll/re-enable owners remain required. Failure preserves original mutated80d before any caller recovery.",
+    "Full PBDMA/FIFO/TSG/GR/context/IRQ/removal admission and teardown quiescence are not established by these leaf writes. NativeChannel still cannot publish."
+  ],
+  "boundaries": [
+    "REA/static/original-instruction tests emulate CPU control flow and modeled MMIO/OS leaves, not live GPU behavior",
+    "C model tests genuine Rust GpuLease/LockedGpuRegisters/namespace/C ABI, not Linux hardware register outcomes",
+    "No original-bound device access/binding/driver replacement, no full StateLoad success claim or readiness capability"
+  ]
+}

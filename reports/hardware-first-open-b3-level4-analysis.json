@@ -1,0 +1,29 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of existing runs)",
+ "run_reports": [
+  "reports/hardware-first-open-b3-20261119T030803Z.json (module 7a9134cd...6205959, diagnostic read at the wrong offset)",
+  "reports/hardware-first-open-b3-20261119T031143Z.json"
+ ],
+ "module_sha256": "c0b4c251ec46df52bb1af0bcf5906d2c98be0b2890d54a73e61ce5d55cfd27b9",
+ "guest_module_sha256": "e088be025823cf28234512367fc6ad3899b80b7a15f6603f791cccd86948abd0",
+ "firmware_container_sha256": "e4609de4e540648ac2c008d953229f952c9fdae984fb4dc11a76e0e5afa8d8f3 (loaded, not consumed)",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 4,
+ "validation_list": "passed before the run: fmt, clippy, 579 workspace tests, host fixture scripts, make modules, codegen audits, guest and guest --iommu, result gate, live smoke",
+ "results": {
+  "levels_1_to_3": "as before: reset read-back 0x1fecdff1, MC load 0, timer init 0",
+  "default_window_va_space_commit": "all three stages completed without error (notes 42320001 00010000/00020000/00030000); the bind and invalidate waits were acknowledged by the hardware",
+  "bar2_block_register": "0x1714 read back 0xc07fffa1, equal to the original trace line 138314",
+  "self_map_read": "BAR2 offset 0xfaa000 read 0x7fffa302 / 0x00000000; PRAMIN at 0x7fffa2000 read the same words. 0x7fffa302 is the directory entry for the next directory page 0x7fffa3000, so a read through the BAR2 virtual mapping was translated by the page tables this driver wrote.",
+  "pattern_test": "stopped with Cache(NOT_SUPPORTED) at the first level-2 cache service call, after the PRAMIN store check passed; the test mapping was removed",
+  "teardown": "unbind tail and default window completed; saved 0x1700 restored",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after"
+ },
+ "limitations": [
+  "Placement (reserved base, hidden range, flush and verify pages) is the placement observed from the original on this board, not derived by an implemented allocator; the path refuses other framebuffer sizes.",
+  "The mapping is uncached rather than write-combined.",
+  "The pattern test did not complete: _nv041683rm is not implemented.",
+  "No Falcon, FIFO or graphics code ran. No CUDA work ran through nvidia_rs."
+ ]
+}

@@ -1,0 +1,63 @@
+Selected GV100 same-GPU/module-retained fault-buffer factory
+
+Production: src/nvidia/kernel/fault_owner.rs, composing the existing LinuxDma,
+LinuxFaultRing and GpuLease owners. No hardware fault-buffer or IRQ programming.
+The unsafe prepare method consumes an actual GpuLease (callers may try_clone),
+retains it in ManuallyDrop, checks candidate PCI pointer identity before the
+C bridge can dereference it, validates actual boot-derived architecture0x14 /
+implementation0, then constructs the actual DMA context and coherent backing.
+It rechecks soft-removal after allocation. Any failure returns the complete
+owner, even when only the GPU lease or a partly prepared context exists. There
+is no implicit freeing Drop or module-pin release while DMA ownership remains.
+
+All Backing operations are delegated to the actual Linux backing only after a
+GpuLease identity/removal check. This blocks access during GPU soft removal,
+even before the separate PCI removal mark. Entries remains observational only.
+Activation requires the existing explicit hardware/producer/IRQ/access contract;
+it additionally requires the supplied register authority belong to this GPU.
+The factory's storage/module lease does not manufacture an operation lock, IRQ
+owner, original RM objects or producer quiescence. Same-device removal/access
+serialization remains an unsafe construction/activation precondition.
+
+Unpublished cleanup is safe only for never-activated backing and is refused
+otherwise. Explicit unsafe quiesced cleanup retains the existing producer,
+IRQ/thread/deferred synchronization and device-write completion requirements.
+DMA unmap, allocation release and context close must all succeed before the
+factory drops its GPU/module lease. Failed cleanup retains the lease and the
+remaining cleanup state. Cleanup is permitted after removal; data access is not.
+An actual register owner returned from quiesced close still retains its own
+lease until it is dropped. Leaking/discarding an unclosed factory retains its
+pins and backing intentionally rather than freeing device-accessible resources.
+
+Validation:
+tools/test_dma_bridge.sh passes4330 C assertions and16 actual Rust/C tests.
+Three new factory tests use actual KernelGpu/GpuLease and LinuxDma/C adapter:
+1) actual same-GPU coherent allocation, GPU soft removal before PCI mark, blocked
+   header/ack/address access, retained module/storage pins through failed DMA
+   context close, then cleanup retry and actual GPU cleanup callback success;
+2) foreign candidate pointer rejected before dereference, invalid ring count
+   retaining an actual context+module lease until explicit unpublished cleanup;
+3) active Ring over actual GpuRegisters, a real failed C register dispatch for
+   unsupported fixture GET offset, failed-transfer evidence retention, removal
+   and cleanup retaining the register owner's second GPU/module pin until Drop.
+No fake successful register/GET callback is used by the third case. OS/PCI/MMIO
+are host fixtures; these do not establish actual device initialization or IRQ
+behavior. Production raw coherent word APIs separately passed parent's four
+actual Linux EDU VM modes; this factory stage itself has host validation only.
+Host fixture Clippy -Dwarnings passes with the existing page_tables large-owning-
+error lint explicitly allowed at invocation; factory prepare has a focused
+commented result_large_err allowance because partial owners cannot be dropped.
+Owned Rust formatting checks pass. No physical NVIDIA device is accessed.
+
+check_fault_backing_binary.py now supports --check: it deterministically reruns
+20 original instruction cases and compares both saved report and generated
+Rust vectors, refusing drift without writing either file. The check passes.
+
+Remaining: common module/dependency integration is owned by parent. Actual
+fault-buffer programming with real cached GET/epoch, FB delta/runtime selection,
+IRQ source routing/masking/enabling/installation, stable pinned owner storage,
+GPU/FIFO/shadow serialization and teardown completion proof are still required.
+The real channel/TSG/instance/GR registry, RC mask/+100 services, scheduler and
+binding rewrite/notification dependencies remain unresolved providers. This
+factory does not claim active faults, reset completion, submission, CUDA or full
+hardware-matrix readiness; it is restricted to the selected GV100 preparation.

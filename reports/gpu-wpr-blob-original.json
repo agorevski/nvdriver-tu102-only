@@ -1,0 +1,943 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "function_chain": [
+    "OBJLSFM InitLocked _nv043236rm: clients in the order SEC2, PMU, then the other registered Falcons; _nv043182rm per client (image preparation _nv028614rm, callback +118 _nv043233rm, a 0x1518-byte record with the WPR and LSB headers, pushed at the list head); placement; region request through _nv016949rm",
+    "OBJLSFM Load _nv043238rm: per managed Falcon the function at +118 (_nv028385rm), which takes a sub-descriptor of the region from _nv043186rm",
+    "OBJACR Load _nv016956rm -> OBJACR+128 _nv016931rm -> _nv043215rm(GPU, OBJLSFM, region descriptor): map, per client header, LSB header, boot descriptor (_nv043231rm -> interface +70 _nv028829rm -> _nv028607rm) unless the client has its own descriptor format, image (_nv028571rm); terminator; unmap"
+  ],
+  "setup_functions": [
+    "_nv003365rm",
+    "_nv003555rm",
+    "_nv003585rm",
+    "_nv004065rm",
+    "_nv004071rm",
+    "_nv004445rm",
+    "_nv004459rm",
+    "_nv004680rm",
+    "_nv004690rm",
+    "_nv005245rm",
+    "_nv005693rm",
+    "_nv005713rm",
+    "_nv005718rm",
+    "_nv005720rm",
+    "_nv005724rm",
+    "_nv005726rm",
+    "_nv005728rm",
+    "_nv005734rm",
+    "_nv005735rm",
+    "_nv005738rm",
+    "_nv005743rm",
+    "_nv005744rm",
+    "_nv005752rm",
+    "_nv005777rm",
+    "_nv005781rm",
+    "_nv005809rm",
+    "_nv005811rm",
+    "_nv005835rm",
+    "_nv005840rm",
+    "_nv005852rm",
+    "_nv005875rm",
+    "_nv005876rm",
+    "_nv005879rm",
+    "_nv005947rm",
+    "_nv005951rm",
+    "_nv005952rm",
+    "_nv005980rm",
+    "_nv005982rm",
+    "_nv005997rm",
+    "_nv006000rm",
+    "_nv006010rm",
+    "_nv006011rm",
+    "_nv006032rm",
+    "_nv006034rm",
+    "_nv006035rm",
+    "_nv017871rm",
+    "_nv017874rm",
+    "_nv017875rm",
+    "_nv017879rm",
+    "_nv017881rm",
+    "_nv017883rm",
+    "_nv017897rm",
+    "_nv018399rm",
+    "_nv021629rm",
+    "_nv026764rm",
+    "_nv027356rm",
+    "_nv027357rm",
+    "_nv027627rm",
+    "_nv028412rm",
+    "_nv028533rm",
+    "_nv028792rm",
+    "_nv028851rm",
+    "_nv029623rm",
+    "_nv029624rm",
+    "_nv029877rm",
+    "_nv030167rm",
+    "_nv030179rm",
+    "_nv030823rm",
+    "_nv030868rm",
+    "_nv030932rm",
+    "_nv030933rm",
+    "_nv030951rm",
+    "_nv031281rm",
+    "_nv031521rm",
+    "_nv034616rm",
+    "_nv034617rm",
+    "_nv035890rm",
+    "_nv035891rm",
+    "_nv043743rm",
+    "_nv046468rm",
+    "_nv046934rm",
+    "_nv049082rm",
+    "_nv049765rm",
+    "_nv049786rm",
+    "_nv052061rm",
+    "_nv052063rm",
+    "_nv052162rm",
+    "_nv052488rm",
+    "_nv052687rm",
+    "_nv052695rm",
+    "_nv052701rm",
+    "_nv052705rm",
+    "_nv054293rm",
+    "_nv054304rm",
+    "_nv054318rm",
+    "_nv054319rm",
+    "_nv054330rm",
+    "_nv055607rm",
+    "_nv055612rm",
+    "_nv055614rm",
+    "_nv055626rm",
+    "_nv055747rm",
+    "_nv055749rm",
+    "_nv055801rm",
+    "_nv055903rm",
+    "_nv055920rm",
+    "_nv059713rm",
+    "_nv059714rm",
+    "_nv059715rm",
+    "_nv059716rm"
+  ],
+  "executed_in_the_physical_case": [
+    "_nv000333rm",
+    "_nv003551rm",
+    "_nv003581rm",
+    "_nv004066rm",
+    "_nv004444rm",
+    "_nv004447rm",
+    "_nv004451rm",
+    "_nv004676rm",
+    "_nv004678rm",
+    "_nv004683rm",
+    "_nv016941rm",
+    "_nv016949rm",
+    "_nv017872rm",
+    "_nv017877rm",
+    "_nv017878rm",
+    "_nv017880rm",
+    "_nv018303rm",
+    "_nv018329rm",
+    "_nv018352rm",
+    "_nv027376rm",
+    "_nv027387rm",
+    "_nv027461rm",
+    "_nv027605rm",
+    "_nv028385rm",
+    "_nv028454rm",
+    "_nv028481rm",
+    "_nv028571rm",
+    "_nv028607rm",
+    "_nv028614rm",
+    "_nv028810rm",
+    "_nv028812rm",
+    "_nv028828rm",
+    "_nv028829rm",
+    "_nv029639rm",
+    "_nv029649rm",
+    "_nv029723rm",
+    "_nv029864rm",
+    "_nv030464rm",
+    "_nv031390rm",
+    "_nv031478rm",
+    "_nv043182rm",
+    "_nv043186rm",
+    "_nv043190rm",
+    "_nv043192rm",
+    "_nv043197rm",
+    "_nv043212rm",
+    "_nv043215rm",
+    "_nv043231rm",
+    "_nv043233rm",
+    "_nv043236rm",
+    "_nv043238rm",
+    "_nv043696rm",
+    "_nv043699rm",
+    "_nv043717rm",
+    "_nv043721rm",
+    "_nv044028rm",
+    "_nv044029rm",
+    "_nv046958rm",
+    "_nv046969rm",
+    "_nv052099rm",
+    "_nv052119rm",
+    "_nv052125rm",
+    "_nv052142rm",
+    "_nv052146rm",
+    "_nv052149rm",
+    "_nv052184rm",
+    "_nv052190rm",
+    "_nv052308rm",
+    "_nv053907rm",
+    "_nv054301rm",
+    "_nv055721rm",
+    "_nv055734rm",
+    "_nv055780rm",
+    "_nv055833rm"
+  ],
+  "executed": [
+    "_nv000333rm",
+    "_nv003551rm",
+    "_nv003581rm",
+    "_nv004066rm",
+    "_nv004444rm",
+    "_nv004447rm",
+    "_nv004451rm",
+    "_nv004676rm",
+    "_nv004678rm",
+    "_nv004683rm",
+    "_nv016941rm",
+    "_nv016949rm",
+    "_nv017872rm",
+    "_nv017877rm",
+    "_nv017878rm",
+    "_nv017880rm",
+    "_nv018290rm",
+    "_nv018303rm",
+    "_nv018316rm",
+    "_nv018329rm",
+    "_nv018352rm",
+    "_nv027376rm",
+    "_nv027387rm",
+    "_nv027461rm",
+    "_nv027605rm",
+    "_nv028385rm",
+    "_nv028454rm",
+    "_nv028481rm",
+    "_nv028571rm",
+    "_nv028607rm",
+    "_nv028614rm",
+    "_nv028810rm",
+    "_nv028812rm",
+    "_nv028828rm",
+    "_nv028829rm",
+    "_nv029639rm",
+    "_nv029649rm",
+    "_nv029723rm",
+    "_nv029864rm",
+    "_nv030464rm",
+    "_nv031390rm",
+    "_nv031478rm",
+    "_nv043182rm",
+    "_nv043186rm",
+    "_nv043190rm",
+    "_nv043192rm",
+    "_nv043197rm",
+    "_nv043212rm",
+    "_nv043215rm",
+    "_nv043231rm",
+    "_nv043233rm",
+    "_nv043236rm",
+    "_nv043238rm",
+    "_nv043696rm",
+    "_nv043699rm",
+    "_nv043717rm",
+    "_nv043721rm",
+    "_nv044028rm",
+    "_nv044029rm",
+    "_nv046745rm",
+    "_nv046958rm",
+    "_nv046969rm",
+    "_nv052099rm",
+    "_nv052119rm",
+    "_nv052125rm",
+    "_nv052142rm",
+    "_nv052146rm",
+    "_nv052149rm",
+    "_nv052184rm",
+    "_nv052190rm",
+    "_nv052308rm",
+    "_nv053907rm",
+    "_nv054301rm",
+    "_nv055721rm",
+    "_nv055734rm",
+    "_nv055780rm",
+    "_nv055833rm"
+  ],
+  "executed_note": "Function entries are recorded for the setup, the traced case and the first case of each kind.",
+  "fixture_supplied": [
+    "_nv053907rm",
+    "_nv053912rm",
+    "_nv052687rm",
+    "_nv052701rm",
+    "_nv059714rm",
+    "_nv052705rm",
+    "_nv049786rm",
+    "_nv049765rm",
+    "_nv044028rm",
+    "_nv044029rm",
+    "_nv043717rm",
+    "_nv043696rm",
+    "_nv043699rm",
+    "_nv043721rm",
+    "_nv031390rm",
+    "_nv031478rm",
+    "_nv000333rm",
+    "_nv043743rm",
+    "_nv017883rm",
+    "_nv017897rm",
+    "_nv031521rm",
+    "_nv030258rm",
+    "_nv047869rm",
+    "_nv047868rm",
+    "_nv046745rm",
+    "_nv046747rm",
+    "os_mem_copy",
+    "_nv028792rm (setup only)",
+    "GPU+1e78 object +118",
+    "GPU+20c8 object +270",
+    "PMU+b08 object, vtable +40"
+  ],
+  "stored_by_harness": {
+    "FECS and GPCCS objects": "vtables and self pointers as the creators _nv006485rm and _nv006495rm store them",
+    "FECS +1c8/+1d0/+1d8/+1e0/+1e8, GPCCS +1f8/+1d8/+1e0/+1e8/+1f0": "netlist slot 3 and the code and data regions (ids 1, 0 and 3, 2) of the original netlist descriptor 0x1148528; produced in the driver by the graphics engine",
+    "Falcon objects": "bound with _nv005876rm, attached with _nv021629rm, pointer stored at interface +18 (the steps of _nv028792rm)",
+    "Falcon registration order": "FECS, GPCCS, NVDEC, PMU, SEC2 (from the transcript; see physical_transcript.register_reads)",
+    "GPU children": "2080 OBJBSP, 20c8, 2120 PMU class, 2308 OBJSEC2, 2310 OBJLSFM, 2318 OBJACR, 1e78, 1fb8 Graphics, 1ed0 memory manager",
+    "GPU+0xcac": "0x20",
+    "PMU+0xb08": "service object",
+    "region record +8": "the region's memory descriptor (stored by OBJACR InitLocked)"
+  },
+  "chip_identification": {
+    "GPU+0x9e8": "0x23",
+    "GPU+0xd00": "0x140",
+    "GPU+0xd04": "0x0",
+    "GPU+0xde0": "0x140000a1",
+    "GPU+0xde4": "0x140a1000"
+  },
+  "properties_after_setup": {
+    "OBJSEC2+0x509": 1,
+    "OBJSEC2+0x50f": 0,
+    "OBJSEC2+0x513": 0,
+    "OBJSEC2+0x518": 0,
+    "OBJACR+0x37b": 0,
+    "OBJACR+0x37f": 1,
+    "OBJACR+0x381": 0,
+    "OBJACR+0x387": 0,
+    "OBJACR+0x388": 0,
+    "OBJACR+0x392": 0,
+    "OBJLSFM+0x190": 0,
+    "PMU+0x56c": 0
+  },
+  "falcons_after_configuration": {
+    "FECS": {
+      "+0x3a2": 1,
+      "+0x3a8": 0,
+      "+0x548": "0x0",
+      "+0x560": 0,
+      "+0x5ec": "0x5ee8dc00",
+      "+0x650": 1,
+      "interface +0x13": 1
+    },
+    "GPCCS": {
+      "+0x3a2": 1,
+      "+0x3a8": 0,
+      "+0x548": "0x0",
+      "+0x560": 0,
+      "+0x5ec": "0x4781e800",
+      "+0x650": 1,
+      "interface +0x13": 1
+    },
+    "NVDEC": {
+      "+0x3a2": 1,
+      "+0x3a8": 0,
+      "+0x548": "0x84000",
+      "+0x560": 6,
+      "+0x5ec": "0x8f99e100",
+      "+0x650": 1,
+      "interface +0x13": 1
+    },
+    "PMU": {
+      "+0x3a2": 0,
+      "+0x3a8": 0,
+      "+0x548": "0x10a000",
+      "+0x560": 0,
+      "+0x5ec": "0xf3d72200",
+      "+0x650": 1,
+      "interface +0x13": 1
+    },
+    "SEC2": {
+      "+0x3a2": 1,
+      "+0x3a8": 0,
+      "+0x548": "0x87000",
+      "+0x560": 6,
+      "+0x5ec": "0x28c40800",
+      "+0x650": 1,
+      "interface +0x13": 1
+    }
+  },
+  "netlist_sha256": "80736400866ad5bee2ab5562045eea95be2edf1cae2927f6be88080a12eeefa8",
+  "physical_case": {
+    "inputs": {
+      "base": "0x7fde80000",
+      "r10ac08": "0x0",
+      "r21644": "0x1",
+      "r10a108": "0x400e0100",
+      "r87108": "0x20420100"
+    },
+    "blob_bytes": 790528,
+    "blob_sha256": "7f2d488e69f0222156762555478b31f5a9b255b0706d5129479039d3a817d20b",
+    "blob_file": "target/gpu-stage/original-wpr-blob-gv100.bin",
+    "terminator": {
+      "offset": 120,
+      "value": "0xffffffff"
+    },
+    "region_request": {
+      "id": 1,
+      "bytes": "0xe0000",
+      "alignment": "0x20000",
+      "attributes": [
+        12,
+        12
+      ]
+    },
+    "sub_descriptors_of_load": [
+      [
+        "0x3f000",
+        "0x8900"
+      ],
+      [
+        "0x3a000",
+        "0x4500"
+      ],
+      [
+        "0x1000",
+        "0x38300"
+      ],
+      [
+        "0x48000",
+        "0x46800"
+      ],
+      [
+        "0x8f000",
+        "0x32000"
+      ]
+    ],
+    "layout": [
+      {
+        "client": "NVDEC",
+        "wpr_header": {
+          "offset": 0,
+          "falconID": 4,
+          "lsbOffset": 768,
+          "bootstrapOwner": 7,
+          "bLazyBootstrap": 1,
+          "binVersion": 2,
+          "status": 1
+        },
+        "lsb_header": {
+          "offset": 768,
+          "signature": {
+            "bPrdPresent": 1,
+            "bDbgPresent": 1,
+            "falconId": 4,
+            "bSupportsVersioning": 1,
+            "version": 2,
+            "depMapCount": 0,
+            "sha256_of_192_bytes": "d6dea19a66e7a27ebc5bac267e3f6f2861f8f9bf8db7cc1fe39bfe7d0a5a5a49"
+          },
+          "ucodeOffset": 4096,
+          "ucodeSize": 171520,
+          "dataSize": 58624,
+          "blCodeSize": 1280,
+          "blImemOffset": 0,
+          "blDataOffset": 232960,
+          "blDataSize": 1280,
+          "appCodeOffset": 0,
+          "appCodeSize": 0,
+          "appDataOffset": 0,
+          "appDataSize": 0,
+          "flags": 5
+        },
+        "image": {
+          "offset": 4096,
+          "bytes": 230144,
+          "sha256": "6eab4eae540ca59d6cbed0ac78b803a54bbb6ad781767b3d66085fb411d26c19"
+        },
+        "boot_descriptor": null,
+        "records": {
+          "image": "0x1147220",
+          "nvdec_descriptor": "0x11471f0",
+          "signature": "0x1147610"
+        }
+      },
+      {
+        "client": "GPCCS",
+        "wpr_header": {
+          "offset": 24,
+          "falconID": 3,
+          "lsbOffset": 234240,
+          "bootstrapOwner": 7,
+          "bLazyBootstrap": 1,
+          "binVersion": 3,
+          "status": 1
+        },
+        "lsb_header": {
+          "offset": 234240,
+          "signature": {
+            "bPrdPresent": 1,
+            "bDbgPresent": 1,
+            "falconId": 3,
+            "bSupportsVersioning": 1,
+            "version": 3,
+            "depMapCount": 0,
+            "sha256_of_192_bytes": "d7e329909878904d94cd028eebce13d090064b568a5f4c77d3010f60c0f73a75"
+          },
+          "ucodeOffset": 237568,
+          "ucodeSize": 14848,
+          "dataSize": 2560,
+          "blCodeSize": 256,
+          "blImemOffset": 13312,
+          "blDataOffset": 254976,
+          "blDataSize": 256,
+          "appCodeOffset": 256,
+          "appCodeSize": 14592,
+          "appDataOffset": 14848,
+          "appDataSize": 2560,
+          "flags": 8
+        },
+        "image": {
+          "offset": 237568,
+          "bytes": 17408,
+          "sha256": "f7bf1539fed3a010b4376d23a1fabeb49737d669c9a74a28a13eade651ddbc09"
+        },
+        "boot_descriptor": {
+          "offset": 254976,
+          "bytes": 84,
+          "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000a1ebfd07000000000000000039000000000000000000000000000000daebfd07000000000a00000000000000000000"
+        },
+        "records": {
+          "signature": "0x1149e90"
+        }
+      },
+      {
+        "client": "FECS",
+        "wpr_header": {
+          "offset": 48,
+          "falconID": 2,
+          "lsbOffset": 255232,
+          "bootstrapOwner": 7,
+          "bLazyBootstrap": 1,
+          "binVersion": 3,
+          "status": 1
+        },
+        "lsb_header": {
+          "offset": 255232,
+          "signature": {
+            "bPrdPresent": 1,
+            "bDbgPresent": 1,
+            "falconId": 2,
+            "bSupportsVersioning": 1,
+            "version": 3,
+            "depMapCount": 0,
+            "sha256_of_192_bytes": "9c83b4ce54fcabedca64b276cc4a0ed370bbd132feb597ee8405063d63761fba"
+          },
+          "ucodeOffset": 258048,
+          "ucodeSize": 29696,
+          "dataSize": 5120,
+          "blCodeSize": 256,
+          "blImemOffset": 32256,
+          "blDataOffset": 292864,
+          "blDataSize": 256,
+          "appCodeOffset": 256,
+          "appCodeSize": 29440,
+          "appDataOffset": 29696,
+          "appDataSize": 5120,
+          "flags": 0
+        },
+        "image": {
+          "offset": 258048,
+          "bytes": 34816,
+          "sha256": "8c06923a3d87924dd3945cd2ec4e4e453a44b90ac2d9f3d28ae1b28bb436ea1d"
+        },
+        "boot_descriptor": {
+          "offset": 292864,
+          "bytes": 84,
+          "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000f1ebfd0700000000000000007300000000000000000000000000000064ecfd07000000001400000000000000000000"
+        },
+        "records": {
+          "signature": "0x1148cd8"
+        }
+      },
+      {
+        "client": "PMU",
+        "wpr_header": {
+          "offset": 72,
+          "falconID": 0,
+          "lsbOffset": 293120,
+          "bootstrapOwner": 7,
+          "bLazyBootstrap": 0,
+          "binVersion": 1,
+          "status": 1
+        },
+        "lsb_header": {
+          "offset": 293120,
+          "signature": {
+            "bPrdPresent": 1,
+            "bDbgPresent": 1,
+            "falconId": 0,
+            "bSupportsVersioning": 1,
+            "version": 1,
+            "depMapCount": 0,
+            "sha256_of_192_bytes": "7328894048596649897a5818514c3fbf7ecd6aa60a2af31d90a59a7c7294b1ab"
+          },
+          "ucodeOffset": 294912,
+          "ucodeSize": 179456,
+          "dataSize": 109056,
+          "blCodeSize": 256,
+          "blImemOffset": 24064,
+          "blDataOffset": 583424,
+          "blDataSize": 256,
+          "appCodeOffset": 256,
+          "appCodeSize": 13644,
+          "appDataOffset": 179456,
+          "appDataSize": 11064,
+          "flags": 4
+        },
+        "image": {
+          "offset": 294912,
+          "bytes": 288512,
+          "sha256": "6c58617a8a38cd431f60aed52317f95950d07fdbe52e919314731ecae6921950"
+        },
+        "boot_descriptor": {
+          "offset": 583424,
+          "bytes": 84,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000081ecfd07000000000000004c350000000000000000000000000000003deffd07000000382b000001000000d0ff0000"
+        },
+        "records": {
+          "image": "0x114f6f8",
+          "descriptor": "0x114f6e0",
+          "signature": "0x114b138"
+        }
+      },
+      {
+        "client": "SEC2",
+        "wpr_header": {
+          "offset": 96,
+          "falconID": 7,
+          "lsbOffset": 583680,
+          "bootstrapOwner": 7,
+          "bLazyBootstrap": 1,
+          "binVersion": 3,
+          "status": 1
+        },
+        "lsb_header": {
+          "offset": 583680,
+          "signature": {
+            "bPrdPresent": 1,
+            "bDbgPresent": 1,
+            "falconId": 7,
+            "bSupportsVersioning": 1,
+            "version": 3,
+            "depMapCount": 6,
+            "sha256_of_192_bytes": "9f9e6c8e22d16365c244d55555a532180d034d2c14ce7ecb511baefe13f2a277"
+          },
+          "ucodeOffset": 585728,
+          "ucodeSize": 135680,
+          "dataSize": 68864,
+          "blCodeSize": 512,
+          "blImemOffset": 64768,
+          "blDataOffset": 790272,
+          "blDataSize": 256,
+          "appCodeOffset": 16896,
+          "appCodeSize": 8976,
+          "appDataOffset": 135680,
+          "appDataSize": 22516,
+          "flags": 0
+        },
+        "image": {
+          "offset": 585728,
+          "bytes": 204544,
+          "sha256": "d90e32e1ae69e8b73746591b1511c612a19c76458e3f6971ed79ca93fdb1f772"
+        },
+        "boot_descriptor": {
+          "offset": 790272,
+          "bytes": 84,
+          "hex": "00000000000000000000000000000000000000000000000000000000000000000600000000f2f0fd0700000000400000102300000000000000000000004000000002f3fd07000000f45700000100000088ff0000"
+        },
+        "records": {
+          "image": "0x1153b38",
+          "descriptor": "0x1153b50",
+          "signature": "0x1153b68"
+        }
+      }
+    ],
+    "register_reads": {
+      "InitLocked": [
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x21644=0x1",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0"
+      ],
+      "Load": [],
+      "image_write": [
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10a108=0x400e0100",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x87108=0x20420100"
+      ]
+    },
+    "writes_in_order": [
+      "copy 0x0+24",
+      "copy 0x300+240",
+      "stores 0x1000+230144",
+      "copy 0x18+24",
+      "copy 0x39300+240",
+      "copy 0x3e400+84",
+      "stores 0x3a000+17408",
+      "copy 0x30+24",
+      "copy 0x3e500+240",
+      "copy 0x47800+84",
+      "stores 0x3f000+34816",
+      "copy 0x48+24",
+      "copy 0x47900+240",
+      "copy 0x8e700+84",
+      "stores 0x48000+288512",
+      "copy 0x60+24",
+      "copy 0x8e800+240",
+      "copy 0xc0f00+84",
+      "stores 0x8f000+204544",
+      "stores 0x78+4"
+    ]
+  },
+  "physical_transcript": {
+    "bar2_extract": {
+      "file": "target/trace/b3-bar12-rle.txt",
+      "sha256": "6be25ac2ea4b845eeec6453715b4182d91d37627b105c84b939846c8ebe4bbd6",
+      "lines": [
+        448,
+        194318
+      ],
+      "full_trace_lines": [
+        32454338,
+        32649867
+      ],
+      "copies_without_data": 14,
+      "stored_bytes_with_data": 775428,
+      "order_offsets_and_lengths_equal": true,
+      "stored_data_equal": true,
+      "bytes_never_written_are_zero_in_the_blob": true
+    },
+    "register_reads": {
+      "file": "target/trace/b3-bar0.txt",
+      "lines": [
+        140597,
+        140613
+      ],
+      "sequence": [
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10a108=0x400e0100",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x10ac08=0x0",
+        "0x87108=0x20420100"
+      ],
+      "reproduced_by_original_instructions": true
+    },
+    "sec2_boot_descriptor": {
+      "file": "target/trace/b3-bar0.txt",
+      "lines": [
+        165053,
+        165073
+      ],
+      "equals_blob_descriptor_at": "0x0"
+    },
+    "pmu_argument_offset": {
+      "transcript": "DMEM 0xffd0 (analysis report)",
+      "blob_descriptor_argv": "0xffd0"
+    }
+  },
+  "records_selected": {
+    "FECS r21644=0x0 vb=0": {
+      "signature": "0x1148cd8"
+    },
+    "FECS r21644=0x1 vb=0": {
+      "signature": "0x1148cd8"
+    },
+    "FECS r21644=0x1 vb=1": {
+      "signature": "0x1148cd8"
+    },
+    "FECS r21644=0xfffffffe vb=0": {
+      "signature": "0x1148cd8"
+    },
+    "FECS r21644=0xffffffff vb=0": {
+      "signature": "0x1148cd8"
+    },
+    "GPCCS r21644=0x0 vb=0": {
+      "signature": "0x1149e90"
+    },
+    "GPCCS r21644=0x1 vb=0": {
+      "signature": "0x1149e90"
+    },
+    "GPCCS r21644=0x1 vb=1": {
+      "signature": "0x1149e90"
+    },
+    "GPCCS r21644=0xfffffffe vb=0": {
+      "signature": "0x1149e90"
+    },
+    "GPCCS r21644=0xffffffff vb=0": {
+      "signature": "0x1149e90"
+    },
+    "NVDEC r21644=0x0 vb=0": {
+      "image": "0x1147208",
+      "nvdec_descriptor": "0x11471d8",
+      "signature": "0x1147610"
+    },
+    "NVDEC r21644=0x1 vb=0": {
+      "image": "0x1147220",
+      "nvdec_descriptor": "0x11471f0",
+      "signature": "0x1147610"
+    },
+    "NVDEC r21644=0x1 vb=1": {
+      "image": "0x1147220",
+      "nvdec_descriptor": "0x11471f0",
+      "signature": "0x1147610"
+    },
+    "NVDEC r21644=0xfffffffe vb=0": {
+      "image": "0x1147208",
+      "nvdec_descriptor": "0x11471d8",
+      "signature": "0x1147610"
+    },
+    "NVDEC r21644=0xffffffff vb=0": {
+      "image": "0x1147220",
+      "nvdec_descriptor": "0x11471f0",
+      "signature": "0x1147610"
+    },
+    "PMU r21644=0x0 vb=0": {
+      "image": "0x114f6f8",
+      "descriptor": "0x114f6e0",
+      "signature": "0x114b138"
+    },
+    "PMU r21644=0x1 vb=0": {
+      "image": "0x114f6f8",
+      "descriptor": "0x114f6e0",
+      "signature": "0x114b138"
+    },
+    "PMU r21644=0x1 vb=1": {
+      "image": "0x114f6f8",
+      "descriptor": "0x114f6e0",
+      "signature": "0x114b138"
+    },
+    "PMU r21644=0xfffffffe vb=0": {
+      "image": "0x114f6f8",
+      "descriptor": "0x114f6e0",
+      "signature": "0x114b138"
+    },
+    "PMU r21644=0xffffffff vb=0": {
+      "image": "0x114f6f8",
+      "descriptor": "0x114f6e0",
+      "signature": "0x114b138"
+    },
+    "SEC2 r21644=0x0 vb=0": {
+      "image": "0x1153b38",
+      "descriptor": "0x1153b50",
+      "signature": "0x1153b68"
+    },
+    "SEC2 r21644=0x1 vb=0": {
+      "image": "0x1153b38",
+      "descriptor": "0x1153b50",
+      "signature": "0x1153b68"
+    },
+    "SEC2 r21644=0x1 vb=1": {
+      "image": "0x1153b38",
+      "descriptor": "0x1153b50",
+      "signature": "0x1153b68"
+    },
+    "SEC2 r21644=0xfffffffe vb=0": {
+      "image": "0x1153b38",
+      "descriptor": "0x1153b50",
+      "signature": "0x1153b68"
+    },
+    "SEC2 r21644=0xffffffff vb=0": {
+      "image": "0x1153b38",
+      "descriptor": "0x1153b50",
+      "signature": "0x1153b68"
+    }
+  },
+  "cases": 184,
+  "cases_by_kind": {
+    "traced V100 (V)": 1,
+    "client subsets (S)": 15,
+    "owner and lazy flags (O)": 19,
+    "debug mode and signatures (D)": 24,
+    "addresses and DMEM sizes (A)": 26,
+    "lengths (L)": 48,
+    "descriptor words (P)": 44,
+    "record selection (R)": 4,
+    "failures (F)": 3
+  },
+  "oracle": "target/gpu-stage/original-wpr-blob.txt",
+  "oracle_sha256": "d7dbd387821f1bc0a8b90050ea14080472c9bfa3650d87cbbb7b50e0eef1e553",
+  "scope": "Original GV100 WPR image build with creator- and binder-selected function tables. Register values, the region address and the listed services are fixture-supplied; no hardware executed."
+}

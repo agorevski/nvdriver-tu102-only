@@ -1,0 +1,37 @@
+Linux PCI ownership and MMIO adapter
+
+Implemented PCI leases, BAR0 reservation/mapping and aligned bounds-checked
+readl/writel access. Acquisition refuses a device owned by another driver.
+Removal marks the lease unavailable; OS resources remain held until the last
+DMA/PCI lease drains. Initial 32-bit DMA addressability follows the original
+nv-pci.c probe. DMA-domain mask changes are refused while incompatible DMA
+contexts exist. Bus mastering is a separate explicit operation.
+
+An opt-in PCI driver now calls this bridge. Its pci_target parameter defaults
+to empty, so normal module loading acquires no GPUs. An explicit BDF must pass
+the recovered Rust PCI admission blacklist and packaged product lookup before
+BAR access. Probe reads boot registers only; it neither enables bus mastering
+nor constructs a DMA context, starts engines, uploads firmware or claims CUDA
+readiness. No physical binding has been tested in this implementation.
+
+Source corroboration:
+/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-pci.c
+Original order: PCI admission, enable, validate BAR0, reserve resource, install
+state, conservative DMA mask, chip/HAL selection, remaining BAR setup, master.
+The new lease preserves ownership but does not reproduce every original probe
+stage, modesetting resource, power state or virtualization requirement yet.
+
+Validation:
+44 checks compile the actual production pci_adapter.c against mocked OS APIs.
+They exercise foreign-owner rejection, five acquisition failures and unwind,
+BAR bounds/alignment, removal, lease retention and DMA-mask domain conflicts.
+This is OS-adapter logic verification, not physical MMIO or hotplug evidence.
+Linux5.15 build and modpost succeed. Object verification rejects unsupported
+GOT relocations and oversized Rust kernel stack frames. A new inventory fill
+triggered a GOT-indirect memset; bounded inline zeroing avoids that compiler
+lowering, and the corrected object passes the relocation checks.
+
+The live control module with empty target passed i386 and x86_64 tests and
+unloaded. Snapshots verify all eight original NVIDIA GPU bindings unchanged.
+See live-control-session.json and live-compat32-validation.json. The absence
+of a test PCI binding means BAR0 accesses and DMA remain untested on hardware.

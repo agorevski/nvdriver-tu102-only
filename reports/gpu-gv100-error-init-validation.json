@@ -1,0 +1,143 @@
+{
+  "passed": true,
+  "fresh_REA_records": [
+    {
+      "name": "_nv017188rm",
+      "address": "ram:0x0627bb20",
+      "evidence_id": "ev_a937e4d0f738acff5515769199efcea89ae65f5538e292784215cd0a4b4ddaa6",
+      "file": "reports/gpu-gv100-error-init-rea/_nv017188rm.rea.json",
+      "sha256": "5806d31be0bc3e29c301e47d17aacc46eba46cfe030c668fbb7c65b1b8d278f7"
+    },
+    {
+      "name": "_nv017186rm",
+      "address": "ram:0x06277480",
+      "evidence_id": "ev_56624ec7552acdc57bc5fcafe726635eba509f582e55d9306515eed7194c268f",
+      "file": "reports/gpu-gv100-error-init-rea/_nv017186rm.rea.json",
+      "sha256": "6d13803baa652b96eded7c714b494130c46845a02bfe5005d49dbffe370264ae"
+    },
+    {
+      "name": "_nv017383rm",
+      "address": "ram:0x0627bac0",
+      "evidence_id": "ev_2cd68fc065f92a484fc6aa6205b4c8bd480321f09787ce4128712f44a595e3e7",
+      "file": "reports/gpu-gv100-error-init-rea/_nv017383rm.rea.json",
+      "sha256": "9cca74997e8e71a389233ae92957816fb15be0738c93a59aaeeefd17b9c3c2c2"
+    },
+    {
+      "name": "_nv017182rm",
+      "address": "ram:0x0627bba0",
+      "evidence_id": "ev_3ac790fdbc4f360934caaf56041790074291e204f512419726b2d11019362068",
+      "file": "reports/gpu-gv100-error-init-rea/_nv017182rm.rea.json",
+      "sha256": "c09dfc94c796df85fa5dfa712d6031a5c0201663a944df3030b354e2568c4ba3"
+    },
+    {
+      "name": "_nv017783rm",
+      "address": "ram:0x0627b300",
+      "evidence_id": "ev_d95f3c94a893c09a2a4cc927025dcebaa312f0b08f87e3fc622459a807684045",
+      "file": "reports/gpu-gv100-error-init-rea/_nv017783rm.rea.json",
+      "sha256": "f6a8474d9c18ffc5854e73a8ed01d9fb3c51193b12135256f76f21eddc63b1ee"
+    },
+    {
+      "name": "_nv020163rm",
+      "address": "ram:0x063ad620",
+      "evidence_id": "ev_5fdacfafb7239781c0ed797567139769b3fea789f3be45bd166c6a1547941937",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv020163rm.rea.json",
+      "sha256": "71a88956c65c743637baec4a979a6af6adee5ec637b665a2f874c4b46065bb81"
+    },
+    {
+      "name": "_nv021388rm",
+      "address": "ram:0x063ae410",
+      "evidence_id": "ev_1859e4cc491c34496eb4851e2736e3adb55e5f4a7518ece84204fce63aae4bec",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv021388rm.rea.json",
+      "sha256": "f5f71de9332917705b2c87bf633e38be518b67d32300a77f654d96142f5aa031"
+    },
+    {
+      "name": "_nv020159rm",
+      "address": "ram:0x06392060",
+      "evidence_id": "ev_95cf77e0df548659c9af0bbb53289dc0b4279855bc94470bf876e7100eab58e4",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv020159rm.rea.json",
+      "sha256": "ddf0113289f0d2a8e01be4e2425a010e3e2163d436881dc124dd4a1620924d51"
+    },
+    {
+      "name": "_nv021142rm",
+      "address": "ram:0x063ae180",
+      "evidence_id": "ev_422a4200133dc6f99428bb62efbcbe39b51f3fa3a7d0ba769f9946c40dd6e359",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv021142rm.rea.json",
+      "sha256": "db2fccab61da46a6347ca21b20167d951fc8df27348d7bfdc3ebf49af446f795"
+    },
+    {
+      "name": "_nv021074rm",
+      "address": "ram:0x06346b00",
+      "evidence_id": "ev_0b5f6d7c5372a0fc225d6482bcc0fdec916682c9a8b7022bdfb1ada9583482cc",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv021074rm.rea.json",
+      "sha256": "203695dc97c4e7926a67a9b61afe18e942bc599e83e2016170a3d643fb57a513"
+    },
+    {
+      "name": "_nv021109rm",
+      "address": "ram:0x063480f0",
+      "evidence_id": "ev_e7855287807b20af4e43c18542c024a2a3a66c139d5a4131de94c7d94bbdc24f",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv021109rm.rea.json",
+      "sha256": "5058859f197613e2632e84b256ae34a44502fdd637270043016dbf4ab9adc712"
+    },
+    {
+      "name": "_nv021101rm",
+      "address": "ram:0x06346970",
+      "evidence_id": "ev_039c1b447b3adeeaee9c47405cb1024f177830533487efd7b814e80ddc95168a",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv021101rm.rea.json",
+      "sha256": "8f1bb601c4c03a86200436f1fcc00ca5a0fbd72ebb6c51dabea7b503b40bd586"
+    },
+    {
+      "name": "_nv049819rm",
+      "address": "ram:0x06ecf5b0",
+      "evidence_id": "ev_f795258e4f1fc226372fa5442b513146b8241b2795ce4cb1c588ef6e951821b2",
+      "file": "reports/gpu-gv100-error-clock-rea/_nv049819rm.rea.json",
+      "sha256": "e3bde0862f0c0d259650ae36886ecaafd30539a971241957792ebc117e76d462"
+    },
+    {
+      "name": "_nv031133rm",
+      "address": "ram:0x067779b0",
+      "evidence_id": "ev_d7a533c44496477273d450a5034f08fbc2924e9ab5fd5e5a0d1180c4c67706e4",
+      "file": "reports/gpu-gv100-error-policy-rea/_nv031133rm.rea.json",
+      "sha256": "b2add2899f66807e8e5a22b65f4464fd911ba2ddaedfaab30b9ca2e8b02640ba"
+    },
+    {
+      "name": "_nv031134rm",
+      "address": "ram:0x06777760",
+      "evidence_id": "ev_886b7e7b9d24e3a3b07ce7f60926ed4b0a004b37e1773ceae983b504f25529a2",
+      "file": "reports/gpu-gv100-error-policy-rea/_nv031134rm.rea.json",
+      "sha256": "aa0087997ab970a227c9f8535b93f74cce1b60c0c70d914d5a979abef90a31e4"
+    }
+  ],
+  "implementation_sha256": {
+    "src/nvidia/src/gpu/gv100_error_init.rs": "71ae0617573721db41d7e9b662111d83c4be00d384a3f63384c37b467aa8bcb1",
+    "src/nvidia/src/gpu/gv100_load.rs": "487dada87336ed72879bee7f3caecf6d4ae23e09f7da1f3606ad9e0548151eb2",
+    "tools/gpu_gv100_error_init_rea.py": "879574219dfcbf03453a7b399dac7ad3447b7d8a6234f4e292a9664bc20b9745",
+    "tools/gpu_gv100_error_clock_rea.py": "3392cf9e01d57932d2a347483210e29943056bb39fa22a6e701befc4568def98",
+    "tools/gpu_gv100_error_policy_rea.py": "22d3f4b2880dca4b45a16caa879a5aa20cefd334b80c1fbb8a9e8ef7755b5daf",
+    "tools/gpu_error_policy_table.py": "ddda6d2d7a337d3d78d3698a66bb4ef35f7a66e554bc8867b4cb41a89da24e6e",
+    "tools/gpu_gv100_clockmanager_error_eval.c": "9f45bc53273d71b8baa6f9cc1f876c6fdddec73a628de5d6ee97d821b5bf6ee4",
+    "reports/gpu-gv100-clockmanager-error-bindings.txt": "aef002471680c52218176a5ab172469c643e9a539a6df5f0815e7f26db659366",
+    "reports/gpu-gv100-error-policy-table.json": "0d9b33b6f7131623f9e81202cc234586246acaaaee65a752afb3505ae5fc672d",
+    "reports/gpu-gv100-error-init.txt": "030811973082d8587c4fc715e020ad7d18a5cdeafc7863be0b59421ca156acf8"
+  },
+  "gpu_module_tests_passed": 80,
+  "new_error_init_tests": 6,
+  "strict_workspace_clippy_passed": true,
+  "Nv017188_control_flow_and_register_work_implemented": true,
+  "transitive_clock_pool_cleanup_implemented": false,
+  "remaining_original_BIF_children": [
+    "Nv017073",
+    "Nv030976",
+    "Security108"
+  ],
+  "remaining_required_total": 4,
+  "explicit_nondefault_timeout_request": [
+    20,
+    130
+  ],
+  "software_group10_update_relocation_verified": true,
+  "HAL_variant_selection_verified": false,
+  "conditional_PF_HAL_mapping_reconciled": true,
+  "physical_gpu_access_performed": false,
+  "hardware_boot_proven": false,
+  "followup": "reports/gpu-gv100-aspm-validation.json"
+}

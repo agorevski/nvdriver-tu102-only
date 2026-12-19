@@ -1,0 +1,9 @@
+make -C /home/geodd/nvidia-driver-rs/src/nvidia all
+make[1]: Entering directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+make -C /lib/modules/5.15.0-202-generic/build M=/home/geodd/nvidia-driver-rs/kernel-open modules
+make[1]: Entering directory '/usr/src/linux-headers-5.15.0-202-generic'
+make[1]: Leaving directory '/usr/src/linux-headers-5.15.0-202-generic'
+cd /home/geodd/nvidia-driver-rs && python3 tools/check_kernel_module.py
+{"passed": true, "checks": {"no_unresolved_private_or_Rust_runtime_symbols": true, "no_unsupported_GOT_relocations": true, "no_SIMD_x87_registers": true, "no_Rust_unwind_sections": true, "bounded_fixed_function_stack": true, "no_dynamic_RSP_subtraction": true, "no_RSP_redzone_reference": true, "protocol_exports_present": true, "distinct_diagnostic_module_name": true, "no_PCI_aliases": true}, "largest_stack": 488}

@@ -1,0 +1,15 @@
+
+running 8 tests
+test unresolved_product_cannot_be_replaced_by_a_native_default ... ok
+test actual_named_base_then_owned_nbsi_prefix_without_missing_provider_default ... ok
+test canonical_fields_and_real_current_entry_observe_original_boundaries ... ok
+test canonical_registry_checkpoints_zero_override_and_assert_mutation_are_real ... ok
+test pending_database_publication_failure_survives_operation_drop ... ok
+test persistent_failure_survives_distinct_operation_and_identity_scopes ... ok
+test reset_clock_failure_retains_actual_config_and_owner ... ok
+test second_os_failure_publishes_partial_database_and_quarantines ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Scoped identity compile-fail check passed
+Scoped record compile-fail check passed

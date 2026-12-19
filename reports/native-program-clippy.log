@@ -1,0 +1,14 @@
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+error: manual `!RangeInclusive::contains` implementation
+  --> src/nvidia/src/mmu/vram.rs:90:12
+   |
+90 |         if bytes < 0x200000 || bytes > 1u64 << 40 || partitions == 0 {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `!(0x200000..=1u64 << 40).contains(&bytes)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_range_contains
+   = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: could not compile `nv-rs-core` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `nv-rs-core` (lib test) due to 1 previous error

@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-17",
+  "scope": "Selected GV100 bootstrap framebuffer owner and guarded CPUcopy, with mandatory unsafe physical initialization admission",
+  "production": {
+    "kernel": "src/nvidia/kernel/vram.rs",
+    "factory": "VramOwner::prepare_after_memory_init(GpuLease), returns owner/GPU on failure; actual physicalPF profile validated, actual same-owner GPU/module retention; exactly one heap per physicalGPU is an explicit admission requirement, not enforced by a synthetic globaldevice table",
+    "range_source": "Original selected MemoryManager+340043988\u2192KernelMemorySystem+110041622\u2192041621\u2192selected+108041679; actual100ce0 magnitude[9:4]<<(scale[3:0]+20), ECC30 multiplies15/16; actualMemorySystem+b10044754 uses12006c low5 partition count",
+    "selected_330_328": "Actual005935 setter selects330043812 trueoriginalRET0 and328044068 originalwritesfalse. Unselected043813 top-carveout and043986 FBP sum are NOT used as GV100 provenance. Original043995 also applies128044084 VBIOS/VGA and1d0 selected policy; our conservative bootstrap exclusions are not a complete reconstruction of that policy.",
+    "reservations": "Conservatively exclude256KiB VGAhead and1MiB VBIOS tail from pinnedLinux5.15 Nouveau gf100_ram_ctor, plus both actual original016745 WPR bounds (count2 from actualselectedACR constructor/method); reject active100cd0 index2 bit4 VPR requiring actual signed scrub. Root caller must separately detach console/otherOS framebuffer users and quiesce all priorhardware consumers.",
+    "allocation": "Eight-slot bootstrap heap with exclusive borrowed CPU Slot storage allocated separately from Workspace, initialized fieldwise. Kernel backing is4KiB rounded/aligned for legalwhole-page GPU mappings; logical descriptor bytes remain requested Size, separate from physical_backing_range. Per-heap owner and globally monotonic allocation generation tokens prevent cross-owner/stale use. CPU/GPU pins are mutually exclusive. Not full original heap/matrix/performance parity.",
+    "copy": "HS usage0x82/flags0 and WPR/shadow/backup usage0x16/0x17/0x18 flags4, cache1, contiguous. Actual039507 write and039508 read use64KiB windowbase/1MiB chunks,039556 two1700 RMW stores, write-only selected039387 flags4 PRAMINreadflush, priorwindowbase restored. Kernel refreshes from a serialized actual1700 read for each operation and rejects SYS-target windows; it does not assume its private cache tracks other init users. Logical CPU mappings are owned PRAMIN-access tokens, no exposedCPU pointer/rawDMA-as-VA.",
+    "lifetimes": "CPUmap pins preventfree, GPU pin preventsCPUmap, uncertaincopy retains windowrecovery+mapping+physicalallocation+GPU; no success-on-unavailable; removedGPU cleanup needs explicit actualquiescedretirement to discard unusable selector/windowrestoration state, stillreleases everypin beforefree. Drop leaksretainedowner rather than free liveGPU memory.",
+    "operation_guard": "Ordinary read/copy acquire once. read_with_operation/copy_with_operation reuse a borrowed LockedGpuRegisters only after exactmatches_gpu; host test proves no recursive acquisition and restoration after another serialized VID-window user changes1700. A SYS-target window is refused without physical payload writes."
+  },
+  "evidence": {
+    "REA": [
+      "reports/native-vram-owner-rea/index.json",
+      "reports/native-vram-pramin-rea/index.json",
+      "reports/native-vram-selected-rea/index.json",
+      "reports/native-vram-read-rea/index.json"
+    ],
+    "selection": "reports/channel-bindings-binary.json:78 originalinstruction bindings includingMemoryManager,MemorySystem,KernelMemorySystem,KernelBus390039387; relocation2 text-relative jump targets resolved exactly.",
+    "original_copy": "reports/native-vram-pramin-oracle.json:36 original039507+039556+039394+selected039387 complete traces; actual multiGPU039391 wrapper not emulated",
+    "original_size": "reports/native-vram-size-oracle.json:2048 original041679 vectors(all64magnitude*16scale*2ECC), ignoredregisterbits included",
+    "host": "reports/native-vram-host-tests.log:34 passed tests in actual RustVramOwner/Image/GpuLeaseoperationguard plus C register/device-memory model. Includes full18176B HSimage, WPR exclusion, logical/physical page sizes, pinnedfree/CPU-GPU exclusivity, uncertainwindow recovery, borrowedguard read/write and external-window refresh/SYS-target rejection, explicitquiescedretirement after removal. Existing actualC DMA4330checks included. Not physicalVRAM or actualPCI MMIO execution.",
+    "primary_reference_manifest": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/linux-nouveau-v5.15/vram-extra-manifest.json",
+    "hardware": "No physicalGPU accessed, bound, unbound, reset, or written.",
+    "original_read": "reports/native-vram-pramin-read-oracle.json:36 complete039508+039556+039394 original traces and CPU output bytes. Generated fixtures deterministic--check; initial independent window state pervector, not a wholemultiGPUwrapper parity claim."
+  },
+  "remaining": [
+    "Concrete unique per-GPU factory attachment and actualcompleted devinit/memory-controller initialization, oldhardwarewriter/OSconsole ownership supplier before unsafeadmission; decodedsize is not training/readiness proof",
+    "Actual protectedVRAMWPR/shadow request producers/layout/authentication/firmware/bootstrap and actualFalconVA mapping remain separate; no fakeWPR size or authentication success",
+    "Original fullVRAMreservation/ECCbadpage/page-offlining/dynamiccarveout/graphics/NUMA/mixed-memory/entireboardmatrix semantics not claimed by this selected conservative firstbootheap",
+    "RealLinuxVM/physicalhardwarevalidation of PRAMIN semantics still required; EDU is not an NVIDIA VRAM model",
+    "Retainedproduction codegen audit passed; actualLinux guest/physicalGPU validation, full initializedmemory/uniquefactory admission and complete driver/CUDA parity still required."
+  ],
+  "sha256": {
+    "src/nvidia/kernel/vram.rs": "965f449a1b20dd948eea131ad85851c66a7cfd76cfc7b1406a02b5b70487fd61",
+    "src/nvidia/src/mmu/vram.rs": "1c5a5b27f1e596238d2f42382cc3d0a3c081132a6cfebae26bef95498bb6e577",
+    "src/nvidia/src/mmu/pramin.rs": "a58dd6195c1d921db32c61a05de8e3921fe3c9737a99e2b4ebdca9a3bd3b42e4",
+    "tools/check_vram_pramin_binary.py": "80db66f4b0ed9172749a4f992c61ec0c198abc88968d80493c4df5825321df83",
+    "tools/check_vram_size_binary.py": "74bb3d6d9761e3b0983ccb972a060e699e916e58ee819d67ec9b4aa3ffb7e61b",
+    "tests/dma-mock/vram_ffi.rs": "045423c09c9625588f89854b23cc104b922a214e0fa981a61a53a842dc291bcb",
+    "tests/dma-mock/vram_model.h": "6f656b8243865dd3dd5f30b093ffba83fa02b0c956b0b81fb2fbfae1ada8a305",
+    "tools/check_vram_pramin_read_binary.py": "617ef348dd3666983929ace61cb66321c7c799dae67b354141d796ca39fdfcc4"
+  },
+  "corrections": [
+    "WPR/shadow/backup usage codes are hexadecimal0x16/0x17/0x18, not decimal16/17/18. Initial backend guard and its synthetic fixture used decimal values; actual original-Region integration exposed the mismatch, and both were corrected. HS usage0x82 unchanged."
+  ],
+  "validation": {
+    "codegen": {
+      "report": "reports/native-path-codegen-validation.json",
+      "build_log": "reports/native-vram-codegen-build.log",
+      "passed": true,
+      "retained_vram_method_roots": 11,
+      "largest_fixed_function_frame_bytes": 824,
+      "no_GOT_SIMD_x87_dynamic_RSP_unwind": true,
+      "audit_object_sha256": "a8cb084c1d6a6067ac8d8160785d4c7fe791994da0b3fac4fd350fe322402941",
+      "scope": "Compile-only exactproduction flags unchanged; no guest memcpy thresholds. Individual frames, not a wholecallchain stack proof. Object never loaded/executed."
+    },
+    "workspace_strict_clippy": {
+      "passed": true,
+      "log": "reports/native-vram-clippy.log"
+    },
+    "mmu_lib_tests": {
+      "passed": true,
+      "count": 121,
+      "log": "reports/native-vram-core-tests.log"
+    },
+    "host_tests": {
+      "passed": true,
+      "count": 34,
+      "log": "reports/native-vram-host-tests.log"
+    }
+  }
+}

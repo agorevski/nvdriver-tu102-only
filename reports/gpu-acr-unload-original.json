@@ -1,0 +1,160 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "environment": "tools/check_gpu_acr_load_binary.py executed unchanged up to the end of its traced V100 case (OBJACR InitLocked, OBJLSFM Load, OBJACR Load)",
+  "load_hs_image_sha256": "146bed511dc69e396083bfd3331f34f1083e65e6337f9ec167f6966f3c3493fb",
+  "executed_on_the_default_case": [
+    "_nv004583rm",
+    "_nv016925rm",
+    "_nv016962rm",
+    "_nv016972rm",
+    "_nv028516rm",
+    "_nv028520rm",
+    "_nv030423rm",
+    "_nv030519rm",
+    "_nv030556rm",
+    "_nv030728rm",
+    "_nv030732rm",
+    "_nv030894rm",
+    "_nv030902rm",
+    "_nv030971rm",
+    "_nv030976rm",
+    "_nv030977rm",
+    "_nv031034rm",
+    "_nv031133rm",
+    "_nv031415rm",
+    "_nv041589rm",
+    "_nv051835rm",
+    "_nv051924rm",
+    "_nv051927rm",
+    "_nv052043rm",
+    "_nv052188rm",
+    "_nv052192rm",
+    "_nv052194rm",
+    "_nv052197rm",
+    "_nv052213rm",
+    "_nv052215rm",
+    "_nv052223rm",
+    "_nv052224rm",
+    "_nv052248rm",
+    "_nv052252rm",
+    "_nv052256rm",
+    "_nv052260rm",
+    "_nv052261rm",
+    "_nv052291rm",
+    "_nv052647rm"
+  ],
+  "bindings": {
+    "OBJACR+0x130": "_nv016972rm",
+    "OBJACR+0x150": "_nv016745rm",
+    "OBJACR+0x158": "_nv016730rm",
+    "OBJACR+0x2d0": "_nv016853rm",
+    "OBJACR+0x370": "_nv016945rm",
+    "OBJACR+0x1d0": "_nv016927rm",
+    "PMU+0x278": "_nv051924rm",
+    "PMU+0x280": "_nv051927rm",
+    "PMU+0x2d0": "_nv052261rm",
+    "PMU+0x2e0": "_nv052043rm",
+    "PMU+0x370": "_nv052066rm",
+    "PMU+0x3d8": "_nv052308rm",
+    "PMU+a00+0x48": "_nv052213rm",
+    "PMU+a00+0x58": "_nv052192rm",
+    "PMU+a00+0x60": "_nv052224rm",
+    "PMU+a00+0x68": "_nv052223rm",
+    "PMU+a00+0x70": "_nv052194rm",
+    "PMU+a00+0x78": "_nv052252rm",
+    "PMU+a00+0x80": "_nv052248rm",
+    "PMU+a00+0x88": "_nv052197rm",
+    "PMU+a00+0xa8": "_nv052188rm",
+    "PMU+a00+0xc0": "_nv052215rm",
+    "PMU+a00+0xd0": "_nv052260rm",
+    "PMU+a00+0xd8": "_nv052256rm",
+    "PMU+c20+0x70": "_nv052291rm",
+    "PMU Falcon+0x1a0": "_nv028785rm",
+    "PMU Falcon+0x2a8": "_nv028520rm",
+    "PMU Falcon+0x370": "_nv028766rm",
+    "GPU+0x5c8": "_nv030977rm",
+    "GPU+0x7c0": "_nv030971rm"
+  },
+  "pmu_b08_object": {
+    "class": "_nv003201rm (creator _nv006348rm -> _nv006726rm)",
+    "vtable +0x60": "_nv004583rm -> _nv051835rm (state word +0x80 above 1)"
+  },
+  "bundles": {
+    "unload image (OBJACR+2d0)": "0x1141350",
+    "PMU boot loader (PMU+370)": "0x11432e0"
+  },
+  "image_preparation_events": [
+    "r:10ac08:100000"
+  ],
+  "cases": 171,
+  "cases_by_kind": {
+    "Unload _nv016962rm (U)": 171
+  },
+  "oracle": "target/gpu-stage/original-acr-unload.txt",
+  "oracle_sha256": "ec05ccc1f296559ed03ee92353ebca06e673f537eb583aa55abe33f929128548",
+  "unload_image": {
+    "file": "target/gpu-stage/original-acr-unload-image-gv100.bin",
+    "bytes": 6144,
+    "sha256": "47ad00b8cf61cd80f83b582bdf6b7a2811920d815cff81b87cfddcb28b7a5eb1"
+  },
+  "default_case": {
+    "boot_descriptor_words": [
+      "0",
+      "0",
+      "0",
+      "800",
+      "0",
+      "0",
+      "0",
+      "0",
+      "4",
+      "23456000",
+      "1",
+      "0",
+      "100",
+      "100",
+      "1100",
+      "0",
+      "23457200",
+      "1",
+      "600",
+      "0",
+      "0"
+    ],
+    "boot_loader_words_sha256": "02c12ea5588c4188a954db6f608f50e8a95c12e3c26a00b9c13276d8a939c213",
+    "register_accesses": 227
+  },
+  "physical_transcript": "none: the capture ended before any unload",
+  "first_open_with_a_region_already_set": {
+    "body": "_nv016961rm (OBJACR PreInitLocked, stage thunk _nv004038rm): OBJACR+108 _nv016733rm and +118 _nv016735rm (constant zero), +100 _nv016960rm, then OBJACR+130 _nv016972rm when OBJACR+37b and +391 are clear",
+    "region_1_as_traced": {
+      "transcript_lines": [
+        37715,
+        37722
+      ],
+      "events": [
+        "g6:0",
+        "w:100cd4:2",
+        "r:100cd4:fffe02",
+        "w:100cd4:3",
+        "r:100cd4:3",
+        "w:100cd4:0",
+        "r:100cd4:8000000",
+        "w:100cd4:1",
+        "r:100cd4:8000001"
+      ],
+      "result": "the eight accesses of the transcript lines and nothing else; status 0"
+    },
+    "region_1_set": {
+      "events": 251,
+      "result": "the event list equals the default Unload case: the unlock image runs on the PMU during PreInit; status 0"
+    },
+    "region_1_set_and_the_pmu_never_halts": {
+      "status": "0x65",
+      "result": "the body returns the status of OBJACR+130 (0x65)"
+    }
+  },
+  "scope": "Original GV100 OBJACR Unload after the original Load in one emulated state. Register values, time, the system-memory descriptor and the listed cross-object services are fixture-supplied; no hardware executed."
+}

@@ -1,0 +1,33 @@
+{
+ "scope": "Io::vbios_slot_270 of the NVDEC HS run: the function at +270 of the OBJVBIOS object (class 0x5dc772, GPU+20c8) on a GV100",
+ "evidence_category": "execution of the original binder and of the bound body; no hardware",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "object_creation": "_nv006698rm: binder _nv006018rm(object, chip selector), property initializer _nv005846rm(object, chip, RM)",
+ "binding": {
+  "function": "_nv059896rm",
+  "binder": "_nv006018rm"
+ },
+ "body": {
+  "bytes": 7,
+  "kind": "constant",
+  "eax": "0x0"
+ },
+ "result": "constant 0 for chip HAL 0x23; the body touches no memory. With it, _nv018167rm takes the bundle of OBJBSP+260 and the two `vbios_slot_270 && byte_423` tests of core nvdec_hs_run are false.",
+ "other_variants": "_nv059897rm and _nv059898rm (registers 0x118388 and 0x11838c) and _nv059899rm are bound for other chips only",
+ "tools": [
+  "tools/gpu_engine_hal_bindings.py (new `other_objects` section: 55 slots, 19 properties for OBJVBIOS)",
+  "tools/gpu_hal_stub_bodies.py (includes other_objects)",
+  "tools/check_gpu_lsfm_mask_binary.py case V executes the bound function"
+ ],
+ "core": "gpu::nvdec_hs_inputs::GV100_VBIOS_SLOT_270, checked against case V by gpu::lsfm_mask::tests::compare_original_lsfm_mask",
+ "limits": [
+  "No other store to OBJVBIOS+270 was found in the decompiled functions (search, inferred).",
+  "Presence of the OBJVBIOS object on the board is not derived here."
+ ],
+ "validation": {
+  "commands": "cargo fmt --check; clippy -D warnings; cargo test --workspace (590 passed, 0 failed, 58 ignored); test_device_software, test_software_manager, test_timeout_runtime, test_pf_software, test_dma_bridge, test_pci_bridge; make modules (check_kernel_module passed, largest frame 776); audit-codegen; check_native_codegen; build_guest_test; build_initramfs; run_guest; run_guest --iommu; test_result_gate; run_live_control: all exit status 0",
+  "kernel_open_nvidia_rs_ko_sha256": "26f602f692dbee8b01d0450b3b33a66c9596d18be6c244aed966210def924d9b",
+  "guest_module_sha256": "4b3b93e0df79c8ba444bae15bec8de7468daeaf14a407828b852b8c9563c36cd",
+  "note": "Another agent was editing gpu/wpr_blob.rs, gpu/lsf_entry.rs, gpu/firmware_pack.rs and tools/extract_gv100_firmware.py during this run; the hashes are of the tree as it stood then."
+ }
+}

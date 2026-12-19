@@ -1,0 +1,133 @@
+{
+  "scope": "Partial selected source/evidence/binary checkpoint, not a self-contained build closure or full driver parity.",
+  "files": {
+    "Makefile": {
+      "sha256": "26be2eadb45515699c9b8a285b9baa9f4cef6d078637d0d48a39373876eac719",
+      "bytes": 8243
+    },
+    "kernel-open/nvidia_rs.ko": {
+      "sha256": "963048f9c90eaf79aecc6bdec59b5a8e16126c083412938b1e63890ccb8a876f",
+      "bytes": 2890600
+    },
+    "reports/implementation-status.json": {
+      "sha256": "2154eb6849ea6c659d978a5762a5a6dfbb76d6e818525221155a9ad0549bc261",
+      "bytes": 26799
+    },
+    "reports/native-path-codegen-validation.json": {
+      "sha256": "45be87723920a8eb87dafdcaedd471fe889618b0ed032073eaa8ac019008ad6f",
+      "bytes": 5918
+    },
+    "reports/original-live-timer-init/validation.json": {
+      "sha256": "12a982e98d5a7f76cff2f71456200bee8d3cb060566766d1240bf428e372f076",
+      "bytes": 16406
+    },
+    "reports/parity-ledger.json": {
+      "sha256": "44878de69608c40f7c07b37d7ac04f4b2a66b9515d65f584be75b3019c107a84",
+      "bytes": 24921
+    },
+    "reports/timeout-config-binary.json": {
+      "sha256": "0ea3c7b705625dc6551093deb5f1345b38436e0e2f7d4dd012f86b54772fa1e6",
+      "bytes": 869
+    },
+    "reports/timeout-config-clippy.log": {
+      "sha256": "ee1d3fffa2022e962e63e0dbe4d35c9c198450a20c29fc09030f635dbb38bfcd",
+      "bytes": 72
+    },
+    "reports/timeout-config-fmt.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "reports/timeout-config-guest-build.log": {
+      "sha256": "4a1b809fd110956462e52f84e409e1e8d3379283d717184735a8aafb50ab5915",
+      "bytes": 2956
+    },
+    "reports/timeout-config-kernel-build.log": {
+      "sha256": "e69afb3f585633b7e160061945866985584baf4509e1fadadc2f562562b31bf1",
+      "bytes": 4067
+    },
+    "reports/timeout-config-oracle-check.log": {
+      "sha256": "0ea3c7b705625dc6551093deb5f1345b38436e0e2f7d4dd012f86b54772fa1e6",
+      "bytes": 869
+    },
+    "reports/timeout-config-tests.log": {
+      "sha256": "9397becd2ee2fd844afa5cc6e314cda0308c4b4ce4b17e34744eea29e8b1d8db",
+      "bytes": 2655
+    },
+    "reports/timeout-config-thread-owner-clippy.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "reports/timeout-config-thread-owner-tests.log": {
+      "sha256": "8ccd0fcdd7f2b98fef81f55c589705ae2509dd68a17d7c7647f8446a5267769c",
+      "bytes": 495
+    },
+    "reports/timeout-config-validation.json": {
+      "sha256": "5b2a88af05a86fb0b2439e8712feab271d38c0b5865836d95c5e182c37978b5b",
+      "bytes": 8260
+    },
+    "reports/timeout-config-workspace-tests.log": {
+      "sha256": "40a92da209260258fe08946fcbccdd2697e41015e0c0f08379204ee72af621e8",
+      "bytes": 44689
+    },
+    "reports/timer-timeout-provenance-rea/_nv049687rm.rea.json": {
+      "sha256": "71bfd7c456d37975045a24ac982b27c072a2129f3165ee4b320e9c6ed493abcb",
+      "bytes": 12958
+    },
+    "reports/timer-timeout-provenance-rea/_nv059486rm.rea.json": {
+      "sha256": "cdeb0dd43075aa3f61e52829883a74ef92c6c7d304bd3dd8f85b01352934849e",
+      "bytes": 10420
+    },
+    "reports/timer-timeout-provenance-rea/_nv059487rm.rea.json": {
+      "sha256": "8c37c54cb717d29459d451c186de9dd343c0d436eebb9348bf21cdd00e7cd0d9",
+      "bytes": 13085
+    },
+    "reports/timer-timeout-provenance-rea/_nv059507rm.rea.json": {
+      "sha256": "701f15d4f78526708b768d6aa222e652c1e3b4ef07fca4c6e31c3c1bddc45f87",
+      "bytes": 13135
+    },
+    "reports/vm-adapter-iommu-validation.json": {
+      "sha256": "41c6e0caccf01943e679574bbd8fbae241b9026cf8c597a6543d07f52590b4bb",
+      "bytes": 3131
+    },
+    "reports/vm-adapter-validation.json": {
+      "sha256": "087d4d5a4e80691adb6644a84748a62a5d9334e256e7db8c480480d988bf6221",
+      "bytes": 3040
+    },
+    "src/nvidia/kernel/thread_state.rs": {
+      "sha256": "c0af87749880b3f909ad896d38cf07903c5c30c3c70e9e7f25c081195e8a0bf0",
+      "bytes": 18904
+    },
+    "src/nvidia/src/gpu/thread_timeout.rs": {
+      "sha256": "2b10cd142131601dac06a844245c517229701abdac9e2cc7f53f2cef4269e5d8",
+      "bytes": 8089
+    },
+    "src/nvidia/src/gpu/timeout.rs": {
+      "sha256": "3be1967e12da7ec31513a1c81887ae5f143efbe2b7ef0451446005bce3a8fa43",
+      "bytes": 9215
+    },
+    "src/nvidia/src/gpu/timeout/config.rs": {
+      "sha256": "ae9d558d4120e6757a75d8a7011ee2cd8f76802ea784ca67ffd77f8cf321445b",
+      "bytes": 5259
+    },
+    "src/nvidia/src/gpu/timeout/config/tests.rs": {
+      "sha256": "0ed7d34224a5e59019e85f188f8f2f3c8a8d2db916432320874e0757647e89a0",
+      "bytes": 8160
+    },
+    "src/nvidia/src/gpu/timeout/config/vectors.rs": {
+      "sha256": "e83e199a628d72c8595c2cd28110876ff5d03bec75b465b9af3eecba6d904817",
+      "bytes": 90711
+    },
+    "target/vm-module/nv_rs_edu_test.ko": {
+      "sha256": "8c34beb4ee3225b12af4472dbdfc4a884ff9bc362b757447ad51edc140b311cf",
+      "bytes": 2527216
+    },
+    "tests/thread-state/fixture.rs": {
+      "sha256": "583795b1822a0e214649dc4644a0cab5cfebe2fc06436ef1558396c51e0f4133",
+      "bytes": 13628
+    },
+    "tools/check_timeout_config_binary.py": {
+      "sha256": "78e914b4778c5f74b13d77f5fc956b07c9fce1fa37becc7933a0e7634ee1db72",
+      "bytes": 6234
+    }
+  }
+}

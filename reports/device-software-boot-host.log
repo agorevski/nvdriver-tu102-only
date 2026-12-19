@@ -1,0 +1,12 @@
+
+running 7 tests
+test cleanup_retries_after_children_and_dma_have_already_closed ... ok
+test distinct_installed_graphs_and_real_scoped_timeout_identity ... ok
+test dma_close_failure_keeps_instance_after_all_cpu_children_closed ... ok
+test every_cpu_allocation_failure_retains_until_original_owner_cleanup ... ok
+test factory_samples_current_boot_registers_before_allocating ... ok
+test partial_constructor_keeps_instance_through_repeated_close_failure_and_other_device ... ok
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

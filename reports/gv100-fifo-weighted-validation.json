@@ -1,0 +1,47 @@
+{
+  "scope": "GV100 PF channel-group scheduling selector and software accounting before context switch",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-rotation-rea/index.json",
+    "reports/gv100-fifo-weighted-rea/index.json",
+    "reports/native-fifo-engine-next.json"
+  ],
+  "implemented": [
+    "The shared selector now handles raw policies 0 through 4 and the original default. Policies 2 and 3 select by signed runtime, usage scan, or fallback scan according to the selected group flags.",
+    "The selector preserves eligibility filtering, unsigned usage thresholds, quota flags, normalization, fallback cursor, the extra fallback member at index count, and debt redistribution including its discount and cap.",
+    "The original instruction oracle compares selected index, cursor, per-slot quota/flag/usage/debt and diagnostic codes with affected member IDs."
+  ],
+  "verification": {
+    "workspace_tests_passed": 488,
+    "original_weighted_fixed_default_cases": 1280,
+    "original_round_robin_regression_cases": 312,
+    "strict_workspace_clippy_and_format_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 56,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the original fixtures using tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_FIFO_WEIGHTED_ORACLE to target/gv100-stall/original-fifo-weighted.txt and run cargo test --workspace compare_original_fifo_weighted -- --ignored.",
+    "Run cargo test --workspace, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The oracle executes the original selection and accounting instructions on modeled channel-group and member memory. The logging boundary is intercepted.",
+    "The code-generation build retains the selector but production first-open does not yet publish a live TSG or call it from a hardware interrupt.",
+    "The remaining switch path requires a typed live TSG member/queue owner and original outgoing/incoming context operations _nv015976rm and _nv015977rm, plus the selected _nv028101rm runlist synchronization. Additional physical recovery and CUDA validation remain."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo/timeslice.rs": "f14add131ade118900647740938388f90ac5c1b9afb57557bf5f62ef23194a28",
+    "src/nvidia/src/fifo/timeslice_tests.rs": "8ca36c97eb5277abe27731b44ee41d07650fa441d84ed5e31bd580a3c3e3f5b4",
+    "src/nvidia/kernel/codegen_audit.rs": "04c8d35d89ef25ec7e2de7fd5941f9c756eb496332e3a8e6673fd902dc208d9e",
+    "src/nvidia/Makefile": "80019d4d5eaa31f5e0c956779b03c7c66a93c3c2ade739e1cdcc32b0fdeffeba",
+    "tools/check_native_codegen.py": "8abfdd6b67b35621865f046a4d219ea47fad8848989738e820b2a3a6a64dce75",
+    "tools/check_gv100_nonstall_binary.py": "00c275b30c88a2d4247b89b15baa9ca304a73a263fde676ef3f2940984d193ea",
+    "target/gv100-stall/original-fifo-weighted.txt": "5ec40eba862083dad955f35ac4687c5b3fb2322d75bbf0dbc92d35a318307a27",
+    "target/gv100-stall/original-fifo-rotation.txt": "db1e39451acaa04bf14ff8f2f74bb0facea2406770afaf1a7c59f0035d12de75",
+    "target/codegen/audit.o": "45498fd4de4b24ac92969c91c4799f67613f264590ab41b73d54a0a0d1b2ecd9",
+    "kernel-open/nvidia_rs.ko": "5a005090b9db36d64e5be9e617cdfea0b9b83bf54e7eb6e70710516b15e2328a"
+  }
+}

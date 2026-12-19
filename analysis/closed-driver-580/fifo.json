@@ -1,0 +1,46 @@
+{
+  "target_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip": "GV100 (chip HAL 0x23, RM HAL 2)",
+  "evidence_legend": {"A": "instructions", "D": "pseudocode", "S": "public source", "T": "transcript", "E": "repo oracle", "R": "static table read", "C": "ioctl capture", "I": "inference"},
+  "trace_artifact": "mmiotrace reports the bytes after ModRM for immediate stores with a SIB byte; _nv028351rm writes 0 to RAMFC 0x00 and 0x14 but the extract shows 0x24 and 0x14 [A,T]",
+  "stage_bodies": {
+    "KernelFifo": {"construct": "_nv040243rm", "init_locked": "_nv040424rm", "load": "_nv040425rm (returns 0)", "post_load": "_nv040427rm", "pre_unload": "_nv040428rm", "unload": "_nv040429rm", "destroy": "_nv040423rm"},
+    "OBJFIFO": {"construct": "_nv027761rm", "init_locked": "_nv028307rm", "load": "_nv028309rm -> _nv028308rm", "post_load": "_nv028310rm", "unload": "_nv028312rm", "destroy": "_nv028305rm"}
+  },
+  "objfifo_slots": {
+    "0x118": "_nv027681rm clock gating", "0x128": "_nv027662rm", "0x160": "_nv027753rm ctxsw timeout + runlist stop/restart",
+    "0x190": "_nv028230rm stall service", "0x1d8": "_nv027979rm PBDMA interrupt init", "0x1e0": "_nv028344rm preempt wait",
+    "0x1e8": "_nv028063rm W 0x2638", "0x1f0": "_nv028213rm PBDMA service", "0x2d8": "_nv028277rm 0x2630 enable/disable",
+    "0x2f0": "_nv027760rm engine table", "0x338": "_nv027696rm RAMIN ctx offsets 0x210/0x214", "0x340": "_nv027693rm ctx pointer encode",
+    "0x360": "_nv027684rm bind", "0x368": "_nv027719rm unbind", "0x370": "_nv027712rm channel/TSG preempt", "0x3a0": "_nv027749rm USERD words",
+    "0x3b0": "_nv028192rm runlist submit wrapper", "0x3b8": "_nv028203rm W 0x2270/0x2274", "0x5a0": "_nv028292rm RAMFC TARGET valid bits",
+    "0x630": "_nv027874rm interrupt masks", "0x640": "_nv027660rm", "0x508": "_nv027665rm", "0x518": "_nv027667rm",
+    "0x660": "_nv027982rm", "0x688": "_nv028258rm runlist event", "0x710": "_nv028136rm (nop)", "0x780": "_nv028288rm (nop)"
+  },
+  "kernelfifo_slots": {"0x1b8": "_nv040256rm engine xlate", "0x1c8": "_nv040265rm token", "0x1d8": "_nv040437rm doorbell", "0x208": "_nv040417rm W 0x2254", "0x278": "_nv040364rm W 0x2634", "0x2c8": "_nv040204rm disable", "0x2d0": "_nv040207rm enable"},
+  "named_by_string": {"_nv019334rm": "channelCommitEngineContext_GM107", "_nv028268rm": "fifoSetChannelInUse_GM107"},
+  "classes": {
+    "0xa06c": {"internal": "0x2b5b80", "params": 20, "ctor": "_nv039884rm"},
+    "0x9067": {"internal": "0x1f9af1", "params": 12, "ctor": "_nv040060rm"},
+    "0xc36f": {"internal": "0x5d8d70", "params": 368, "ctor": "_nv039920rm", "object_size": "0x478"},
+    "0xc361": {"internal": "0x6f57ec", "params": 0, "ctor": "_nv059710rm"},
+    "physical_channel": {"internal": "0x781dc9", "object_size": "0x4c8", "ctor": "_nv019338rm"}
+  },
+  "controls": {
+    "0xa06c0101": "_nv039890rm", "0xa06c0102": "_nv039887rm", "0xa06c0103": "_nv039899rm", "0xa06c0105": "_nv039895rm", "0xa06c0201": "_nv039891rm",
+    "0x906f0101": "_nv039929rm", "0x906f0102": "_nv039947rm", "0xa06f0103": "_nv039940rm", "0xa06f0104": "_nv039927rm", "0xa06f0112": "_nv039955rm",
+    "0xa06f0301": "_nv019341rm", "0xa06f0303": "_nv019339rm", "0xc36f0108": "_nv039941rm", "0xc36f0109": "_nv039943rm", "0xc36f010a": "_nv039942rm"
+  },
+  "registers": {
+    "0x2254": "BAR1 USERD base: 0x10000000 | offset >> 12", "0x2270": "runlist base: addr >> 12 | target << 28", "0x2274": "runlist submit: id << 20 | length",
+    "0x2630": "runlist scheduling disable bits", "0x2634": "preempt: 0x01000000 | tsgid", "0x2638": "runlist preempt bits",
+    "0x2a00": "runlist event bits (W1C)", "0x2a04": "(old & 0xc0000000) | 1000000", "0x2a0c": "0x80000000 | ctxsw timeout",
+    "0x800000+8c": "0x80000000 | target << 28 | inst >> 12", "0x800004+8c": "| 0x400 enable, | 0x800 disable", "0x810090": "doorbell = ChID"
+  },
+  "traced_channels": [
+    {"name": "CE lite", "chid": 0, "runlist": 6, "instance": "0x7fdf77000", "userd": "0x7fdf78000", "bind_line": 140982},
+    {"name": "kernel 0", "chid": 0, "runlist": 6, "instance": "0x7fdf66000", "userd": "0x7eee20000", "bind_line": 167231},
+    {"name": "kernel 1", "chid": 1, "runlist": 6, "instance": "0x7fdb96000", "userd": "0x7eee30000", "bind_line": 167328},
+    {"name": "GR", "chid": 2, "runlist": 0, "instance": "0x7fdb90000", "userd": "0x7eee40000", "gr_ctx_va": "0x100132000", "bind_line": 177785}
+  ]
+}

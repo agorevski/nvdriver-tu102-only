@@ -1,0 +1,62 @@
+Original 580.178.04 Linux timeout provider provenance
+
+Read-only REA investigation of the matching proprietary nv-kernel.o_binary.
+No production changes, physical GPU accesses, or new readiness claims. Full
+field/source/evidence map is in timer-timeout-provenance.json; 19 fresh REA
+instruction captures are in timer-timeout-provenance-rea. The report generator
+checks 26 instruction/property assertions against saved evidence and matching580
+source, and does not run the driver.
+
+TIMEOUT_DATA is GPU+1e08. +0/+1 are overridden/scaled booleans; +4 defaultus,
++8 resetus,+c defaultFlags,+10 scale,+18 actual OBJGPU pointer. Original031028
+zeroes computeModeRefCount1e30 before059507. That initializer calls selected Linux
+049687: nonVGX graphics4,000,000us, compute30,000,000us, flagsOSTIMER8; silicon
+scale1, emulation/simulation60. It stores the actual GPU pointer and then executes
+threadStateInitTimeout059487 and reset059492, ignoring their executed statuses.
+These are initialized runtime/OS facts, not facts implied by V100 BOOT identity.
+030185 first compute reference and final decrement reinitialize the defaults.
+Registry overrides are real: RmOverrideInternalTimeoutsMs bit31 forces low24ms;
+otherwise successful nonzero RmDefaultTimeout sets ms, saturating to u32MAXus.
+RmDefaultTimeoutFlags key4 mapsOSTIMER8; key8 mapsOSDELAY16. Mode reinitialization
+calls049687 again and rewrites flags8; do not freeze arbitrary guessed defaults.
+
+Linux startup049808 calls059486(0x87): enabled, timeout enabled, SLI logic,
+exclude sleep time. It zeros interval/mask globals but does not initialize their
+meaningful durations or write timeout_flags. 059487 uses the actual allocated
+GPUinstance atc9c to update the compute mask. Graphics sets noncompute_ms from
+providedus/1000; every call sets compute_ms from fresh perOSus/1000 times GPU1e18,
+and writes providedflags. Initial ordinary GPU therefore yields4000/4000ms;
+compute transition yields compute30000ms and preserves prior noncompute4000ms.
+RmThreadStateSetupFlags successful lookup replaces global setup flags. Actual
+current-thread registration/lookup and deadline initialization remain necessary;
+a missing provider is not an empty node or an absent registry key.
+
+GPU915 means IS_CONNECTED, not initialized or attached. Actual006647 zeroes the
+6e70-byte object; generated005825 sets915=true.917fullchip,918secondarybus,
+919GC6,926secondarybuspending remain zero through construction. Existing PF
+constructor original differential evidence proves this initialization. LostGPU
+031166 sets915false/91dtrue; crashdump000802 temporarily changes/restores these.
+Observed reset methods set917 or918 before/after their actual reset callbacks.
+Those updates must come from the actual same-owner lifecycle and removal/reset
+protocol, never constant reset=false snapshots. A broad grep of052491's second
+argument property mask does NOT prove live GPU reset flags become true.
+
+Actual wait routes:
+- BAR2bind039307: requested0,flags0 -> Linux8 plus USE_THREAD_STATE2 (0xa).
+  Needs actual current-thread timeout node/database, yielding and expiry journal.
+- TLB040843: requested0,flags105 -> Linux10d. Original explicit bypassthread4
+  and bypassyield100 leave a local OS deadline+tick path, with real resetstate
+  and expiry journal. No hardware PTIMER dependency on this exact route. Separate
+  caller thread-reset/flush operations still need real implementations.
+- FECS055403: resets actual currentthread then silicon500000*scaleus,flags0
+  (emulation5000000,simulationflags4). Nonzero interval does not force bit2,
+  but timeoutCheck still consults threadtimeout after localnonexpiry unless4.
+  Real yield/reset/journal/recovery providers remain required.
+
+Native Data+18 is pointer identity. Core GpuId is an owner-registry key for that
+retained runtime object, not PCI BDF/BOOT/hardwareGPUid/truncated pointer. Thread
+compute mask uses allocatedgpuInstance, a separate namespace. OS_TIMER avoids
+GPU timer reads; it does not authorize success defaults for unavailable services.
+Recommended wiring consumes actual PfSoftware/runtime policy, real Linux registry
+outcomes and sameGpuLease, with live owner state and current-thread database.
+No production provider was implemented in this read-only task.

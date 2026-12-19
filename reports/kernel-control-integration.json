@@ -1,0 +1,74 @@
+{
+  "implemented": [
+    "isolated0600miscdevice",
+    "nativeversionstrictrelaxedquery",
+    "OS_event_alloc_free",
+    "one_XFER_envelope",
+    "nested_parameter_copy",
+    "RM_transport_ALLOC_FREE_CONTROL",
+    "per_file_software_root_namespace",
+    "root_free_event_purge",
+    "close_root_cleanup",
+    "valid_static_template_in_place_file_init",
+    "NULL_control_fastpath_before_flags_handle_and_copy",
+    "FREE_missing_child_idempotent_and_invalid_client_status",
+    "NULL_original_runtime_differential_cases"
+  ],
+  "not_implemented": [
+    "GPU/CUDA/UVM/DRM",
+    "hardware_resource_backend",
+    "eventpayloadqueue/signaling",
+    "32bitcompat",
+    "requested_rights_and_serialization"
+  ],
+  "module_loaded": false,
+  "fixtures": {
+    "host_ffi_fixtures_passed": 50,
+    "kernel_loaded": false
+  },
+  "object_validation": {
+    "checks": {
+      "no_unresolved_rust_or_userspace_symbols": true,
+      "no_simd_or_x87_registers": true,
+      "no_kernel_unsupported_got_relocations": true,
+      "no_unwind_sections": true,
+      "no_stack_reservation_above_1024_bytes": true,
+      "no_rsp_redzone_references": true,
+      "rust_protocol_entry_present": true,
+      "rust_event_selftest_present": true,
+      "rust_capabilities_entry_present": true,
+      "distinct_module_name": true,
+      "no_pci_aliases": true
+    },
+    "kernel_vermagic": "5.15.0-202-generic SMP mod_unload modversions",
+    "sha256": {
+      "kernel-open/nvidia/nv-rust.o_binary": "7b3f367ceb618edb8a00168c76452d2131539c456b801bc80c29827fbd8633a2",
+      "kernel-open/nvidia_rs.ko": "c5feea66d209849ea4013dcfe1705dcc6a94a8ddec94a5d4fdbd76675eb97cc5"
+    },
+    "limits": [
+      "Machine-code checks cover this build only.",
+      "Module was not loaded; kernel execution untested.",
+      "Isolated nvidia-rsctl only; no CUDA, GPU initialization, NVIDIA-named node or PCI binding."
+    ]
+  },
+  "resource_limits": {
+    "outer_bytes": 16384,
+    "nested_bytes": 1048576,
+    "objects_per_file": 64,
+    "file_slots": 64,
+    "event_slots": 256
+  },
+  "limitations": [
+    "Nested1MiB limit is adapter allocation policy, not recovered hardware ABI.",
+    "Host fixtures simulate copied regions; actual Linux pagefault/access_ok/scheduler behavior requires live tests.",
+    "No hardware resources can be created by default backend.",
+    "Release failure recovery for future hardware backends requires orphan/retry ownership before enabling those backends."
+  ],
+  "sha256": {
+    "kernel-open/nvidia/diagnostic.c": "b83741772bdd81e880a7356143778c005464dc57cc56c0aa8dbd55a0d3a3255b",
+    "src/nvidia/kernel/lib.rs": "5dbe02adae46853aba525043b22b0581ba06611c885f35d5e0bf0afcd3d8272d",
+    "src/nvidia/kernel/protocol.rs": "e9676457bd13ca61dd0ce05b00da6f0940238c4867fdec69418e0d4ee45004da",
+    "src/nvidia/kernel/host-fixtures.c": "99c92f2d4a8e09fff0d5fbeb30fc3a5421aeeb7c6e4d9f6bb3c23bfa0d62e88a"
+  },
+  "null_control_evidence": "reports/null-control-validation.json"
+}

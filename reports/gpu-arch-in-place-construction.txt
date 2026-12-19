@@ -1,0 +1,58 @@
+Architecture cache production code-generation correction
+
+The actual per-device CPU factory retained ArchitectureRegistry<32>::get_or_create
+and GpuArchOwner::create for the first time in the normal diagnostic object. Its
+old Architecture::construct return value and the subsequent move into heap Inner
+lowered to unsupported memset/memcpy GOT references. That was a real production
+path defect, not a change in the driver's required allocation policy.
+
+Core gpu/gpu_arch.rs now exposes a validated ImageInitializer containing only
+base/key scalar inputs. It emits exactly19 complete eight-byte image words. This
+includes all original zero gaps, factor fields and pointer-label fields; it does
+not rely on pre-zeroed destination storage. The existing core construct API uses
+the same emitter, and its original byte-for-byte constructor reference remains
+unchanged. Coverage added to the focused test starts from dirty0xa5 storage and
+proves every aligned word is overwritten exactly once and the entire resulting
+image equals the complete original constructor output.
+
+Kernel gpu_arch.rs Inner stores actual base/key/image fields directly. After the
+same validation and allocation prerequisites, create initializes each final field
+through its raw field address, and the emitter writes image words directly into
+that allocated destination. No reference to uninitialized Inner/image is formed,
+no padding is read, and no large Architecture temporary is moved. Image words are
+converted from native bytes before unaligned word stores, preserving their exact
+byte sequence. Typed LegacyHal ownership, allocation error behavior, cache keys,
+reference counting, close/retry and root's has_external_references preflight are
+unchanged. Existing public owner/cache and Architecture APIs remain compatible.
+No threshold override, codegen gate, compiler flag or target setting was changed.
+
+Direct production proof
+-----------------------
+tools/test_gpu_arch_codegen.sh builds separate temporary-output ABI/core rlibs
+and a retained static archive using the actual utils.mk flags, target
+x86_64-unknown-none, opt2, panicabort, kernel codemodel, no redzone, frame pointers,
+overflow checking and fatLTO. No guest memcpy/memset thresholds are supplied.
+Five wrappers retain actual ArchitectureRegistry<32> get/create, new, close,
+external-reference preflight, and owned image/key/HAL/method reads. These are real
+production methods, not modeled replacements. The linked audit object is checked
+by the existing unmodified check_native_codegen.py with all five entrypoints.
+
+Result: no GOT relocations, no SIMD/x87, no dynamic stack subtraction, no unwind
+sections. Largest conservative per-function frame88B (get/create); close40B,
+other wrappers8B. Only unresolved symbols are the real process-context and CPU
+allocation/free adapter services. Exact object hash and checks are retained in
+gpu-arch-production-codegen.json; the compiler commands are in the matching log.
+The per-function stack check does not prove full call-chain depth.
+
+Focused validation
+------------------
+Two core architecture tests pass, including exact original image and unavailable
+key/overflow rejection. All six existing PF owner host tests pass, including real
+architecture cache lifetime/shutdown and PF cleanup-failure retention. Strict
+core all-target Clippy, strict PF host-fixture Clippy and focused rustfmt pass.
+No generated original vectors changed and no physical GPU access occurred.
+
+Root owns the broader normal-module/44-root audit rerun, other concurrent CPU
+factory bulk-initialization fixes and common-file integration. This isolated
+report claims the actual architecture path only, not an independently passing
+whole-driver build, initialized GPU, hardware execution or full parity.

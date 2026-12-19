@@ -1,0 +1,49 @@
+{
+  "scope": "Direct BAR0 PTIMER clock and programming provider for GV100 physical PF FIFO deadlines",
+  "original_evidence": [
+    "reports/gpu-timer-validation.json",
+    "reports/timer-load-selected-rea/index.json",
+    "reports/timer-alarm-rea/index.json",
+    "reports/gv100-fifo-deadline-validation.json"
+  ],
+  "implemented": [
+    "The backend uses the original _nv059578rm software admission checks and preserves the all-ones clock output on executed GPU-state errors.",
+    "For admitted direct BAR0 paths it uses the selected _nv059597rm coherent HI/LO/HI sampler with the initialized retry policy and physical/usermode offset selection.",
+    "Deadline alarm and countdown call the recovered physical _nv059642rm and _nv059655rm algorithms, including the alarm pending-bit retry. The direct countdown leaf ignores its alternate input and writes one u32 at 0x9428.",
+    "A low-word retry exhaustion updates the retained error count, reports the actual failing word to the diagnostic handler and returns recovery-required. It does not attempt StateInit/StateLoad from the IRQ path or produce a stable time value."
+  ],
+  "verification": {
+    "workspace_tests_passed": 487,
+    "original_rearm_cases": 32,
+    "original_alarm_and_countdown_cases": 125,
+    "original_clock_vectors": 148,
+    "host_c_pci_checks": 95,
+    "host_cross_language_fifo_and_timer_passed": true,
+    "module_build_passed": true,
+    "codegen_roots": 54,
+    "codegen_max_frame": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_bindings": 8
+  },
+  "limits": [
+    "The host fixture uses emulated BAR0 memory and frame state. It verifies programmed values, access counts and recovery behavior. It does not model real clock rate or interrupt delivery.",
+    "The direct provider requires a pinned D0/BAR lease, serialized initialized policy and IRQ-safe diagnostics. Display and redirected GPU MMIO routes, full thread-state/register-RM policy and physical validation remain separate integration requirements.",
+    "The FIFO/clock service is retained in the compile-only object and exercised in the host fixture. The production first-open worker does not yet register it. The normal module bytes are unchanged from the prior FIFO owner build.",
+    "Actual TSG expiry, timer recovery scheduling, registration and teardown, and CUDA execution on the replacement are unverified."
+  ],
+  "sha256": {
+    "src/nvidia/kernel/timer.rs": "ca29b8d2a689aa642df640a0d11c45b993d8f7363c09cb59e2f2bd37a13535b8",
+    "src/nvidia/kernel/fifo_ids.rs": "7328403ce1887e2738ac9e78a0e62b83169d78cf9523fd3b5d882da090006f62",
+    "src/nvidia/kernel/pci.rs": "0bd685fe6e4513a309c0e1be59bfc889ce315b487cefe448f81ad8c7cbdaca17",
+    "src/nvidia/kernel/codegen_audit.rs": "7b1543a9d6ac815d463b50b2be38fcd8bea7c6e44159b136e6d77085dd7540b7",
+    "src/nvidia/src/gpu/timer.rs": "c5d85a19ee27621d1de9af8c804f7d9527f3a1fb69d5a139969c10feb64a6c5a",
+    "src/nvidia/src/gpu/timer/alarm.rs": "dfee7e0a9d32415a64f4c5ffb5764e37f52c34570cd89a927eb35028a949f7bc",
+    "src/nvidia/src/gpu/timer/interrupt.rs": "1afeefb50e034230aea196d6fa3ab43fd411e4cc2c3880d668abc0b168b4c0c5",
+    "src/nvidia/Makefile": "92d7f23fafaebceef6aef0125a0c6ce35ee914c4a7e630c0e41f4d60f5e0004f",
+    "tools/check_native_codegen.py": "b39689f471358d3d7f597e9d6e4d9874552c593e754a0705f88e7691723edfa1",
+    "tests/pci-mock/ffi.c": "a0256d79ab6b22870846aa7e3e5be6b725b21f582de256e88217e5714f0e5b01",
+    "tests/pci-mock/ffi.rs": "e6e395989901d95fa5401314209b2b21cffd54e104b261d2e1f28e72c3509a11",
+    "target/codegen/audit.o": "f861dc865d8cb1b1551b211b8f09ca604cba418a4987c73ae148168e849d403a",
+    "kernel-open/nvidia_rs.ko": "aad5aca01c8d8846881a3e897fb5dbff4c8fe1d5f89328cc1cb119be4bf69200"
+  }
+}

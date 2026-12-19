@@ -1,0 +1,50 @@
+[
+  {
+    "name": "_nv040986rm",
+    "address": "ram:0x06720d00",
+    "evidence_id": "ev_d9be2d1da08fa0861e1060bf3b713b810b6c21b1f0224de1f3d115354750c48a",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040986rm.rea.json"
+  },
+  {
+    "name": "_nv040937rm",
+    "address": "ram:0x06720b20",
+    "evidence_id": "ev_07d037b0efe5e0a29bc9aa7843d8e4373431eb84b21d4869ba000ce02416c418",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040937rm.rea.json"
+  },
+  {
+    "name": "_nv040729rm",
+    "address": "ram:0x0671a440",
+    "evidence_id": "ev_62a0b5463399ee8d28f25cf4c9ed13d61d275e0c748bafc0f799a6d7a39f15da",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040729rm.rea.json"
+  },
+  {
+    "name": "_nv040740rm",
+    "address": "ram:0x06710c70",
+    "evidence_id": "ev_fd864387564b3941aaab0ed8c71ffb8a4c01eeacd5a703cd05b1b3e523213405",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040740rm.rea.json"
+  },
+  {
+    "name": "_nv040697rm",
+    "address": "ram:0x06720d50",
+    "evidence_id": "ev_17b5a0ae23afad3493c477163e6014d747e235be467e5900843ac9b13cc62be0",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040697rm.rea.json"
+  },
+  {
+    "name": "_nv040700rm",
+    "address": "ram:0x06720eb0",
+    "evidence_id": "ev_346fe3af343db63932c1fc12578c2f3668c66bf07e35f09f33931304802cbfff",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040700rm.rea.json"
+  },
+  {
+    "name": "_nv040711rm",
+    "address": "ram:0x0670e4d0",
+    "evidence_id": "ev_fe5dca1690eb5be24d64b6039b6696fdc49486a6fa7092662faa80d77609d3ec",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040711rm.rea.json"
+  },
+  {
+    "name": "_nv040721rm",
+    "address": "ram:0x0670e600",
+    "evidence_id": "ev_5ff893ef37ca45c3afd43c6232cda194f34d039206d1c9a5481fa76b6855a0d0",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-programming-children-rea/_nv040721rm.rea.json"
+  }
+]

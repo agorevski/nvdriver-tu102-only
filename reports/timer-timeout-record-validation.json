@@ -1,0 +1,24 @@
+{
+  "scope": "persistent timeout Record/scoped Operation refactor",
+  "api": [
+    "Record::new()",
+    "Record::bind(&mut self,&Identity)->Operation",
+    "Operation::initialize(parent,current,hypervisor,services)",
+    "Operation::apply_overrides(parent,base,nbsi,diagnostics)",
+    "Operation::apply_setup_override(parent,current,base,nbsi,diagnostics)",
+    "Operation::with_data(parent,closure)"
+  ],
+  "runtime_tests": 8,
+  "negative_compile_tests": 2,
+  "strict_clippy": "passed",
+  "rustfmt": "passed",
+  "algorithm": "single existing staged implementation moved onto Operation; canonical checkpoints/error publication preserved",
+  "persistent_values": "phase, numeric logical/key identity, partial Defaults/pending Database/errors only; no borrowed pointers, lease, self-reference, State lifetime or reset helper",
+  "production_identity_provider": "owned by root association work; no new implementation in this scope",
+  "owned_files": [
+    "src/nvidia/kernel/timeout_runtime.rs",
+    "tests/timeout-runtime/fixture.rs",
+    "tools/test_timeout_runtime.sh"
+  ],
+  "common_or_hardware_edits": false
+}

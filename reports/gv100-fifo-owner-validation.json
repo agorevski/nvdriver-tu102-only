@@ -1,0 +1,48 @@
+{
+  "scope": "Legacy GV100 PF deadline queue ownership within the Linux FIFO construction and PTIMER service bridge",
+  "original_evidence": [
+    "reports/gv100-ptimer-service-rea/index.json",
+    "reports/gv100-fifo-deadline-rea/index.json",
+    "reports/gv100-fifo-deadline-validation.json"
+  ],
+  "implementation": [
+    "DiscoveredCapacity::into_namespace uses the existing initialized FIFO ID owner factory. Queue metadata initializes in the same kvzalloc object with the same discovered group capacity. No large temporary is placed on the stack.",
+    "The Linux PCI owner has a distinct FIFO raw spinlock. It protects the ID registry and deadline queue while local IRQs are saved. PTIMER checks use the separate timer lock; expiry dispatch runs with both locks released.",
+    "The namespace rejects a foreign PCI owner before PTIMER access. Queue scheduling requires a published channel reservation and uses distinct cancellation and insertion lock intervals. Release cancels a queued entry under the same lock before freeing the ID. Namespace close rejects live references or queued entries."
+  ],
+  "verification": {
+    "workspace_tests_passed": 487,
+    "original_rearm_instruction_cases": 32,
+    "strict_workspace_clippy_and_format_passed": true,
+    "host_c_pci_checks": 95,
+    "host_cross_language_fifo_irq_lifecycle_passed": true,
+    "production_module_passed": true,
+    "audit_roots": 53,
+    "audit_largest_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_bindings": 8
+  },
+  "limits": [
+    "The cross-language host test executes the actual Rust ownership, timer interrupt glue and C BAR/lock adapters with a fake PCI device, clock provider, GPU identity and expiry handler. Fixture memory records the W1C write value. It does not simulate IRQ concurrency or NVIDIA register semantics.",
+    "ID operations now share the FIFO IRQ lock, which also covers the bounded registry scans. IRQ latency and reschedule races have not been timed on a physical device.",
+    "Queued entries are removed before ID release. IRQ/callback drain must also exclude expiry already popped from the queue before calling release_after_gpu_quiescence. The first-open and release coordinators still need to enforce that contract.",
+    "The real PTIMER sample and programming provider, actual TSG expiry work, Linux IRQ registration and full first-open caller remain pending. No NVIDIA GPU executed the replacement or ran CUDA through it."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo/deadline.rs": "12c62b0e989b75ef52e23a01ef15d3c6c4be665114ba9aeb19093b10ed4a3627",
+    "src/nvidia/kernel/fifo_ids.rs": "7328403ce1887e2738ac9e78a0e62b83169d78cf9523fd3b5d882da090006f62",
+    "src/nvidia/kernel/fifo_init.rs": "67fef962ed510bdf50caf66c861c8c3b4b3bb449d26accb96d8096bd3b71dbd8",
+    "src/nvidia/kernel/gpu.rs": "7c38bece057c4fbe7f52665b7d1355dd1b3a41c53ff828177d39959bb5e2335b",
+    "src/nvidia/kernel/pci.rs": "0bd685fe6e4513a309c0e1be59bfc889ce315b487cefe448f81ad8c7cbdaca17",
+    "src/nvidia/kernel/timer.rs": "36aa5e5fbbe5a46b5b9b8820f3e56004de4ad8e909eee0548900080c333ea7a4",
+    "src/nvidia/kernel/codegen_audit.rs": "7cbf54a99ea5736e6f46ab9e15576bc282f29b4c9f1e5ce91ed82373bede6b78",
+    "kernel-open/nvidia/pci_adapter.c": "0ff8462b47f44c25df68a7a3080c096b75a0fbb16921e06b399bff252485e43f",
+    "kernel-open/nvidia/pci_adapter.h": "80c698518838acc6839733d0936dcb1f6b5607888d71e11e8c2e68a0efe71768",
+    "src/nvidia/kernel/pci-fixtures.c": "e22d5ae89839043dc308b5a94d72093070216ea74f868af4ac935bfc659c83c0",
+    "src/nvidia/kernel/pci_mock.h": "9a9527ccf143ae9bd272546cbee46cb108f8e1d3faad981560404cc194048425",
+    "tests/pci-mock/ffi.c": "39894c52e90936e1f61c2c41c65a09505e5db41f83a3c37b92ab3cba36bf6a6b",
+    "tests/pci-mock/ffi.rs": "52201790f0fc3fff54a42f716c70653b86375e499b707ab295af0ba49e323bb9",
+    "target/codegen/audit.o": "ac0fcfe84cd60578ad007736298c4c76915ae1ed238391cde5a8deb21ffdc5e8",
+    "kernel-open/nvidia_rs.ko": "aad5aca01c8d8846881a3e897fb5dbff4c8fe1d5f89328cc1cb119be4bf69200"
+  }
+}

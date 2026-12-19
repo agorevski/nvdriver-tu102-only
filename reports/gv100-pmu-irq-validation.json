@@ -1,0 +1,52 @@
+{
+  "scope": "GV100 legacy Falcon inline interrupt service and retained PMU bootstrap mailbox owner",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-irq-service-rea/index.json",
+    "reports/gv100-pmu-irq-route-rea/index.json"
+  ],
+  "implemented": [
+    "The bound inline handler reads raw status, mask and destination, then tests their intersection. It preserves bit 5, message or mailbox marker, diagnostics, bit 4, source finalization, marker logging and queue recheck order.",
+    "The 0xfeedfeed marker clears the mailbox without dispatching the message or reasserting its IRQ. On the normal message path, a nonempty queue requests a new bit 0x40 interrupt via the SET register 0x10a000. This final write is distinct from the source finalization acknowledgment.",
+    "The Linux wrapper receives the first INIT over the real BAR0 adapter and retains initialized queue and allocator state in the boot-epoch owner. Following messages use the supplied runtime dispatcher on that same state. DMEM receive and queue cursor sampling take the per-device DMEM lock, apart from the source handlers.",
+    "Service failures retain the first error and require recovery before replay. The initialized state remains owned if a later operation fails."
+  ],
+  "verification": {
+    "original_inline_handler_cases": 288,
+    "workspace_tests_passed": 501,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 66,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the transcript with tools/check_pmu_command_memory_binary.py in the REA Python environment.",
+    "Set NV_RS_PMU_IRQ_ORACLE to target/pmu-irq-original.txt and run cargo test --workspace compare_original_pmu_irq_service -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh to verify the Rust/C BAR0 adapter, retained mailbox owner and IRQ reassertion against the modeled device."
+  ],
+  "limits": [
+    "Instruction comparisons execute the original inline service parent and raw Falcon status leaf, with supplied MMIO samples and callback results. The Rust/C fixture models queue memory and callback behavior.",
+    "The wrapper is retained in the kernel code-generation audit. Live first-open/PMU ownership, platform interrupt dispatch, runtime messages, deferred processing, diagnostics and fault source providers still require integration. No physical GPU received the Rust handler."
+  ],
+  "next_dependency": [
+    "The source finalization callback lives at PMU+0xac0 on the embedded object at +0xa00. Trace _nv006737rm and _nv006032rm +0xc0 to confirm the selected 0x10a004 IRQ clear leaf.",
+    "The diagnostic callbacks +0xb58/+0xb60 live on the embedded object built by _nv006735rm and bound by _nv006031rm, at +0x48/+0x50. Verify those selections before installing the real startup handler."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "bc1624a88c99ac2a6d71eb6af13295e9ea48a3219d86d94cb57e820925652a77",
+    "src/nvidia/src/gpu/pmu_irq.rs": "d665d0fd555028b9b9a208706ac6b3a1829265a4591714bd8034d5c39c71cf50",
+    "src/nvidia/src/gpu/pmu_irq_tests.rs": "b0b3fd1ddcdf256dcd9ca30fada2d09db1c78af6f91f81fc95a06437b71ecf61",
+    "src/nvidia/src/gpu/pmu_dmem.rs": "01812b9aa4e8f379fe9285ef1e8c495cca86aa2a6ac541d8903920d34e58a1d2",
+    "src/nvidia/kernel/pci.rs": "7ba8f144ae3beee5589d4c9abb65384a566ac5178b105e127e32812e717cf755",
+    "src/nvidia/kernel/codegen_audit.rs": "5f5120b3d6bbc61b05e5d959a2cac362fbba03c2eac80e5345da9564ddd9ac13",
+    "tests/pci-mock/ffi.rs": "39b711d01df6f3a2a71971736f03a37a291c743dad6d3369884f61ad598748c1",
+    "tests/pci-mock/ffi.c": "5249992c0b91d3a2b65494276893b63b0f0c235e4b10f2962e4089b2306de3be",
+    "tools/check_pmu_command_memory_binary.py": "c22f9d949c694fe6beaff140f20632044b5067dd8f8b2779021b130d63a222ec",
+    "target/pmu-irq-original.txt": "b714615ec4c7cb6fe5ed7cd2dbad4156ca167f13c92849724a96b853da1102af",
+    "target/codegen/audit.o": "c36c72652736f1b8acea316af2af3a5f281ea8d259dd2ff837f69d144823c4a4",
+    "kernel-open/nvidia_rs.ko": "7645962038306df7d97fc3c9581c555eb937027dacecc746667698e5a01571c2"
+  }
+}

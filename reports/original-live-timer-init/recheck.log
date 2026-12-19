@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "original_cuda_passed_64_words_and_destroyed_context": true,
+    "all_28_samples_parsed": true,
+    "function_addresses_match_snapshot": true,
+    "ordered_perf_timestamps": true,
+    "no_reported_loss_or_throttle": true,
+    "eight_distinct_gpu_and_timer_owners": true,
+    "per_owner_default_then_thread_config_then_timer_load": true,
+    "all_observed_data_to_gpu_argument_offsets_match_1e08": true,
+    "all_initial_configs_4s_os_timer_and_load_flags_zero": true,
+    "one_owner_4s_30s_4s_seven_owners_4s": true,
+    "retained_input_hashes_match": true,
+    "eight_original_gpu_bindings_unchanged": true,
+    "runtime_addresses_unchanged": true,
+    "recorded_perf_file_matches": true
+  },
+  "counts": {
+    "_nv059507rm": 10,
+    "_nv059487rm": 10,
+    "_nv059665rm": 8
+  }
+}

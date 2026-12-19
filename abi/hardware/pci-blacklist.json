@@ -1,0 +1,8330 @@
+[
+  {
+    "device": 32,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 40,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 160,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 44,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 41,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 45,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 256,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 257,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 259,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 336,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 337,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 338,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 339,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 1
+  },
+  {
+    "device": 272,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 273,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 275,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 368,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 369,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 370,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 371,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 376,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 378,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 385,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 386,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 387,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 389,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 392,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 394,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 395,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 396,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 512,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 513,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 514,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 515,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 592,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 593,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 594,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 595,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 600,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 601,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 603,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 640,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 641,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 642,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 648,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 649,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 274,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 372,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 373,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 374,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 375,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 377,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 381,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 380,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 390,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 391,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 397,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 646,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 652,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 416,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 496,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 2
+  },
+  {
+    "device": 769,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 770,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 785,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 786,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 788,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 800,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 801,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 802,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 803,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 806,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 807,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 816,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 817,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 818,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 819,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 820,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 833,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 834,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 835,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 836,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 252,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 253,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 254,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 254,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 811,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 831,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 777,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 846,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 776,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 824,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 787,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 815,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 837,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 847,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 790,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 791,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 797,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 798,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 799,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 809,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 841,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 843,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 794,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 795,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 804,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 805,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 808,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 812,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 813,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 839,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 840,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 844,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 250,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 250,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 251,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 251,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 252,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 252,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 253,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 810,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 796,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 3
+  },
+  {
+    "device": 241,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 242,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 243,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 244,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 245,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 245,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 245,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 246,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 248,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 248,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 248,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 248,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 736,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 737,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 738,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 739,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 740,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 576,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 577,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 578,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 581,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 582,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 584,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 585,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 586,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 587,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 588,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 589,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 590,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 591,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 976,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 977,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 978,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 979,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 980,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 981,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 982,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 983,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 984,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 985,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 986,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 987,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 988,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 989,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 990,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 991,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1338,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1339,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1342,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2016,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2017,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2018,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2019,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2020,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2021,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2022,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2023,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2024,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2025,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2026,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2027,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2028,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2029,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2030,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2031,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 144,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 145,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 146,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 147,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 149,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 157,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 656,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 657,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 658,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 659,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 660,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 661,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 668,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 669,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 670,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 671,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 464,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 465,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 466,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 467,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 477,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 478,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 479,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 907,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 912,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 913,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 914,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 915,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 916,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 917,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 926,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 64,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 65,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 66,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 67,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 68,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 69,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 71,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 72,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 78,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 192,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 193,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 194,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 195,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 205,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 206,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 320,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 321,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 322,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 323,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 325,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 327,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 330,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 332,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 333,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 334,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 335,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 352,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 353,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 354,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 355,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 357,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 361,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 362,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 363,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 544,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 545,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 546,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 70,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 529,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 530,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 533,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 536,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 579,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 580,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 583,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1328,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1329,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1330,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1331,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 1343,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 152,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 153,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 156,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 663,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 664,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 665,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 666,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 667,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 468,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 470,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 471,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 472,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 473,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 474,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 475,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 476,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 919,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 920,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 921,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 922,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 923,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 924,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 200,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 201,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 204,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 324,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 326,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 328,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 329,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 356,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 358,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 359,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 360,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 364,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 365,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 552,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 4
+  },
+  {
+    "device": 2112,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2114,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2118,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2119,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2120,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2121,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2122,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2123,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2124,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2125,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2127,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2128,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2129,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2130,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2131,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2132,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2133,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2134,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2135,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2136,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2137,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2138,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2139,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2140,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2141,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2142,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2143,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2144,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2145,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2146,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2147,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2148,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2149,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2150,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2150,
+    "subdevice": 177,
+    "subvendor": 4203,
+    "branch": 5
+  },
+  {
+    "device": 2151,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2152,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2153,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2154,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2156,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2157,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2158,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2159,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2160,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2161,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2162,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2162,
+    "subdevice": 7234,
+    "subvendor": 4163,
+    "branch": 5
+  },
+  {
+    "device": 2163,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2163,
+    "subdevice": 7250,
+    "subvendor": 4163,
+    "branch": 5
+  },
+  {
+    "device": 2164,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2166,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2170,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2173,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2592,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2594,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2595,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2616,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2656,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2658,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2659,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2660,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2661,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2662,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2663,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2664,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2665,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2666,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2668,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2670,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2670,
+    "subdevice": 13831,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2671,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2678,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2680,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3232,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3234,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3235,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3236,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3237,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3239,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3244,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1504,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1505,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1506,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1507,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1508,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1509,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1510,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 1429,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 1679,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 1687,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 1812,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1511,
+    "subdevice": 1859,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1512,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1513,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1514,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1515,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1516,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1517,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1518,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1519,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1520,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1521,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1522,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1523,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1524,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1525,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1526,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1527,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1528,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1529,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1530,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1531,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1532,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1533,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1534,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1535,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 401,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 403,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 404,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 407,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 413,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 414,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1024,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1025,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1026,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1027,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1028,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1029,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1030,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1035,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1036,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1037,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1038,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1039,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1040,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1056,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1057,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1058,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1059,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1060,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1068,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1069,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1070,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1071,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1536,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1537,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1538,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1539,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1541,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1542,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1543,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1553,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1560,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1561,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1562,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1563,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1760,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1761,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1762,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1763,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1764,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1767,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1776,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1791,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1791,
+    "subdevice": 1809,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 2113,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2116,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2117,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2174,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2175,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2208,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2210,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2211,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2212,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2213,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2598,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2599,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2600,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2601,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2602,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2603,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2604,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2605,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2610,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2612,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2613,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2620,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2672,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2672,
+    "subdevice": 13829,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2672,
+    "subdevice": 13847,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2673,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2674,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2675,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2675,
+    "subdevice": 13831,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2675,
+    "subdevice": 13840,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2676,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2676,
+    "subdevice": 36922,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2677,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2677,
+    "subdevice": 13829,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 3,
+    "subvendor": 7165,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 14672,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 14717,
+    "subvendor": 6058,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 14720,
+    "subvendor": 5698,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 32774,
+    "subvendor": 7165,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 37044,
+    "subvendor": 6922,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 43601,
+    "subvendor": 5218,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 43608,
+    "subvendor": 5218,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 44145,
+    "subvendor": 5218,
+    "branch": 5
+  },
+  {
+    "device": 2682,
+    "subdevice": 44162,
+    "subvendor": 5218,
+    "branch": 5
+  },
+  {
+    "device": 2684,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3240,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3241,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3247,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3248,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3249,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 3260,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1031,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1032,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1033,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1034,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1061,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1062,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1063,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1064,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1065,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1066,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1067,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1540,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1544,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1545,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1545,
+    "subdevice": 167,
+    "subvendor": 4203,
+    "branch": 5
+  },
+  {
+    "device": 1546,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1547,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1548,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1549,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1551,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1552,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1554,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1555,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1556,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1557,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1559,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1564,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1565,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1566,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1567,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1568,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1569,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1570,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1571,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1572,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1573,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1574,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1575,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1576,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1577,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1578,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1579,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1580,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1581,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1582,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1582,
+    "subdevice": 1541,
+    "subvendor": 4203,
+    "branch": 5
+  },
+  {
+    "device": 1583,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1584,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1585,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1586,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1587,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1588,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1589,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1590,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1591,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1592,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1593,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1594,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1595,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1596,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1597,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1598,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1599,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1600,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1601,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1602,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1603,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1604,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1605,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1606,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1607,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1608,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1609,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1609,
+    "subdevice": 8237,
+    "subvendor": 4163,
+    "branch": 5
+  },
+  {
+    "device": 1610,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1611,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1612,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1616,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1617,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1618,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1618,
+    "subdevice": 2128,
+    "subvendor": 5421,
+    "branch": 5
+  },
+  {
+    "device": 1619,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1620,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1620,
+    "subdevice": 5282,
+    "subvendor": 4163,
+    "branch": 5
+  },
+  {
+    "device": 1620,
+    "subdevice": 5330,
+    "subvendor": 4163,
+    "branch": 5
+  },
+  {
+    "device": 1621,
+    "subdevice": 1587,
+    "subvendor": 4203,
+    "branch": 5
+  },
+  {
+    "device": 1622,
+    "subdevice": 1683,
+    "subvendor": 4203,
+    "branch": 5
+  },
+  {
+    "device": 1624,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1625,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1626,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1627,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1628,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1631,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1765,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1766,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1772,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1775,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1777,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1771,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1770,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1769,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1768,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1768,
+    "subdevice": 13835,
+    "subvendor": 4156,
+    "branch": 5
+  },
+  {
+    "device": 1784,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1785,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1785,
+    "subdevice": 1549,
+    "subvendor": 4318,
+    "branch": 5
+  },
+  {
+    "device": 1786,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1787,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 1789,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 4288,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 4291,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 4293,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 4312,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 5
+  },
+  {
+    "device": 4079,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 6
+  },
+  {
+    "device": 4082,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 6
+  },
+  {
+    "device": 4543,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 6
+  },
+  {
+    "device": 1728,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1732,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1738,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1741,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1745,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1745,
+    "subdevice": 1905,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1745,
+    "subdevice": 1906,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1746,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1746,
+    "subdevice": 2191,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1752,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1753,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1754,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1756,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1757,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 1907,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2095,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2112,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2114,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2118,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2150,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2311,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1758,
+    "subdevice": 2334,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 1759,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3520,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3524,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3525,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3526,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3533,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3534,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3537,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3538,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3539,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3542,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3544,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3544,
+    "subdevice": 2324,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 3546,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3552,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3553,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3554,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3555,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3556,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3557,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3559,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3560,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1682,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1829,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1832,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1835,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1838,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1875,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 1876,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 8720,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 3561,
+    "subdevice": 14711,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 13914,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 13915,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 13918,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 13920,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3562,
+    "subdevice": 13932,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 3563,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3564,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3565,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3566,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3567,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3568,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3569,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3570,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3571,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3572,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3572,
+    "subdevice": 2386,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 3572,
+    "subdevice": 2387,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 3573,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3574,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3575,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3576,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3577,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3578,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3580,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3618,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3619,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3620,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3632,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3633,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3642,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3643,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3840,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3841,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3842,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 3843,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4038,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4040,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4041,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4045,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4046,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4049,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4050,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4050,
+    "subdevice": 1429,
+    "subvendor": 4136,
+    "branch": 8
+  },
+  {
+    "device": 4050,
+    "subdevice": 1458,
+    "subvendor": 4136,
+    "branch": 8
+  },
+  {
+    "device": 4051,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4052,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4053,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4056,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4057,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4063,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4064,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4065,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4066,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4067,
+    "subdevice": 11030,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4067,
+    "subdevice": 13941,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4067,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4068,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4073,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4074,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4076,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4077,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4078,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4081,
+    "subdevice": 4099,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 4083,
+    "subdevice": 4450,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 4086,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4088,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4089,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4090,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4091,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4092,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4093,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4094,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4095,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4097,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4100,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4101,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4103,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4104,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4106,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4108,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4129,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4130,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4131,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4132,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4134,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4135,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4136,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4137,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4138,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4141,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4154,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4156,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4160,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4162,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4168,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4169,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4170,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 1573,
+    "subvendor": 5963,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 33868,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 33899,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 42533,
+    "subvendor": 5963,
+    "branch": 7
+  },
+  {
+    "device": 4171,
+    "subdevice": 46480,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4172,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4176,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4177,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4178,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4180,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4181,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4182,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4183,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 10993,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13954,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13954,
+    "subvendor": 28762,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13970,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13973,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13992,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13996,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4184,
+    "subdevice": 13997,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4185,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4186,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4187,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4187,
+    "subdevice": 11003,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4187,
+    "subdevice": 12465,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4187,
+    "subdevice": 12531,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4187,
+    "subdevice": 13985,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4220,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4221,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4224,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4225,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4226,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4228,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4230,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4231,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4232,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4233,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4235,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4241,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4241,
+    "subdevice": 2190,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 4241,
+    "subdevice": 2193,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 4241,
+    "subdevice": 2420,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 4241,
+    "subdevice": 2445,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 4244,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4246,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4246,
+    "subdevice": 2321,
+    "subvendor": 4318,
+    "branch": 7
+  },
+  {
+    "device": 4250,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4251,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 131,
+    "subvendor": 5312,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 262,
+    "subvendor": 7083,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 375,
+    "subvendor": 6228,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 384,
+    "subvendor": 6228,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 400,
+    "subvendor": 6228,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 402,
+    "subvendor": 6228,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 448,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 548,
+    "subvendor": 6228,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1357,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1358,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1364,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1367,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1378,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1381,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1384,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1424,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1426,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1428,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1429,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1442,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1457,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1459,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1498,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1502,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1504,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1512,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1524,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1536,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1542,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1551,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1583,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1610,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1612,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1614,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1618,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1619,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1621,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1630,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1634,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1658,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1664,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1670,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1673,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1675,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1677,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1677,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1678,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1681,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1682,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1684,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1709,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1710,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1711,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1712,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1728,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1729,
+    "subvendor": 4136,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1794,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1817,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1829,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1832,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1835,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1838,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1842,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1891,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1907,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1908,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1910,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1914,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1915,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1916,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1917,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1918,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1919,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1921,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1944,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1945,
+    "subvendor": 4121,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1945,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1947,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 1948,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2055,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2081,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2083,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2096,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2099,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2103,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2110,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2113,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2131,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2132,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2133,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2134,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2135,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2136,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2147,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2152,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2153,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2163,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2168,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2171,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2175,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2177,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2181,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2186,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2203,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2337,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2342,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2350,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2351,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2354,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2362,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2364,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2367,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2369,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2373,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2388,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2405,
+    "subvendor": 4133,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2434,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 2435,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 3500,
+    "subvendor": 4187,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 3501,
+    "subvendor": 4187,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 3827,
+    "subvendor": 4187,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4101,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4114,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4115,
+    "subvendor": 7429,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4121,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4144,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4181,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4199,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4242,
+    "subvendor": 5421,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4280,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4317,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4329,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4333,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4374,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4605,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4685,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4717,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 4893,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5117,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5319,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5383,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5549,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5613,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5645,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5693,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5725,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5741,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5837,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5853,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5901,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 5997,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6029,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6045,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6133,
+    "subvendor": 4303,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6383,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6393,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6395,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6397,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 6399,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8413,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8415,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8462,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8498,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8502,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8586,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8634,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8635,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8636,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8698,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8704,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8706,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8714,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8718,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8720,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8722,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8723,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8724,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8728,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8730,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8736,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8762,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8778,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8795,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8797,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8813,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8815,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8826,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8842,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8914,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8921,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 8954,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9002,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9013,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9015,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9018,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9050,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9066,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 9098,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 10991,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 11001,
+    "subvendor": 4156,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 12444,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 12468,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 12471,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 12516,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13851,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13852,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13853,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13910,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13914,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13918,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13921,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13932,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13957,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13958,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13959,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13974,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13979,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13980,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13981,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13982,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13990,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13991,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13993,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 13999,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14000,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14006,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14336,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14337,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14338,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14339,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14340,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14342,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14344,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14349,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14350,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14351,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14353,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14354,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14355,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14358,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14359,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14360,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14362,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14364,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14365,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14593,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14594,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14595,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14596,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14597,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14599,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14608,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14610,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14611,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14613,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 14723,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20481,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20483,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20485,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20493,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20500,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20503,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20505,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20506,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20511,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20517,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20519,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20522,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20523,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20525,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20526,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20527,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20528,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20529,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20529,
+    "subvendor": 7020,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20530,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20531,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20542,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20543,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 20544,
+    "subvendor": 6058,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 21808,
+    "subvendor": 6992,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34197,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34282,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34283,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34284,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34286,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34291,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34318,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34330,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34331,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34344,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34371,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34380,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34386,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34400,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 34401,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 37079,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 37085,
+    "subvendor": 6922,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 39327,
+    "subvendor": 4121,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 43571,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 43682,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 43683,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44210,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44225,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44641,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44645,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44650,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 44657,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 45202,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49365,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49367,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49378,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49379,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49380,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 49421,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 50770,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 50953,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 50961,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 50998,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 50999,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 51013,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 51024,
+    "subvendor": 5197,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64001,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64002,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64003,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64005,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64017,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64019,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64024,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64025,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64033,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64035,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64042,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64050,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64051,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64054,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64056,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64066,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64067,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64069,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64071,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64073,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64088,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64089,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64136,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4416,
+    "subdevice": 64137,
+    "subvendor": 4473,
+    "branch": 7
+  },
+  {
+    "device": 4480,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4483,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4484,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4485,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4485,
+    "subdevice": 4207,
+    "subvendor": 4318,
+    "branch": 8
+  },
+  {
+    "device": 4487,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4488,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4489,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4489,
+    "subdevice": 4212,
+    "subvendor": 4318,
+    "branch": 8
+  },
+  {
+    "device": 4490,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4494,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4495,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4495,
+    "subdevice": 2416,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 4495,
+    "subdevice": 2431,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 4499,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4500,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4501,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4504,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4505,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4505,
+    "subdevice": 53249,
+    "subvendor": 5208,
+    "branch": 8
+  },
+  {
+    "device": 4506,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4509,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4510,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4511,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4512,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4513,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4514,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4515,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4519,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4532,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4534,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4535,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4536,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4538,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4540,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4541,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4542,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4544,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4546,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4547,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4548,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4549,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4550,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4552,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4555,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4576,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4577,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4578,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4579,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4579,
+    "subdevice": 13955,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4602,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4604,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4608,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4609,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4611,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4613,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4614,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4615,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4616,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4624,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4625,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4626,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4627,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4673,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4675,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4676,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4677,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4678,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4679,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4679,
+    "subdevice": 8490,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4679,
+    "subdevice": 8491,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4679,
+    "subdevice": 8492,
+    "subvendor": 4163,
+    "branch": 7
+  },
+  {
+    "device": 4680,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4681,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4683,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4685,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4685,
+    "subdevice": 4300,
+    "subvendor": 5218,
+    "branch": 7
+  },
+  {
+    "device": 4689,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 7
+  },
+  {
+    "device": 4736,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4737,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4738,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4740,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4742,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4743,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4744,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4745,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4747,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4752,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4752,
+    "subdevice": 11002,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4753,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4754,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4754,
+    "subdevice": 13941,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4754,
+    "subdevice": 13948,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4754,
+    "subdevice": 13956,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4755,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 11021,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 11023,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 11040,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 11041,
+    "subvendor": 4156,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 13946,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4757,
+    "subdevice": 13948,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4758,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4760,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 454,
+    "subvendor": 6922,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12475,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12506,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12508,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12509,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12511,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 12567,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13851,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13869,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13870,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13872,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13879,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13979,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13991,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 13999,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4761,
+    "subdevice": 14064,
+    "subvendor": 6058,
+    "branch": 8
+  },
+  {
+    "device": 4762,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4793,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4794,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 8
+  },
+  {
+    "device": 4986,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5052,
+    "subdevice": 4416,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 5053,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5105,
+    "subdevice": 4435,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 5106,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5107,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5168,
+    "subdevice": 4496,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 5623,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5624,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 5625,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 6968,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 6969,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7089,
+    "subdevice": 4515,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7091,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7092,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7216,
+    "subdevice": 4531,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7217,
+    "subdevice": 4891,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7345,
+    "subdevice": 4540,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7347,
+    "subdevice": 4542,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7601,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7601,
+    "subdevice": 4871,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 7603,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7604,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7604,
+    "subdevice": 4870,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 7605,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7605,
+    "subdevice": 4872,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 7606,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7689,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7728,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7728,
+    "subdevice": 4766,
+    "subvendor": 4136,
+    "branch": 0
+  },
+  {
+    "device": 7728,
+    "subdevice": 4766,
+    "subvendor": 4156,
+    "branch": 0
+  },
+  {
+    "device": 7728,
+    "subdevice": 4766,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 7857,
+    "subdevice": 4768,
+    "subvendor": 5571,
+    "branch": 0
+  },
+  {
+    "device": 7860,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7864,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7947,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 8368,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 8373,
+    "subdevice": 5427,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8376,
+    "subdevice": 5505,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8376,
+    "subdevice": 5506,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8370,
+    "subdevice": 5219,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8370,
+    "subdevice": 5247,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8375,
+    "subdevice": 5426,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8377,
+    "subdevice": 5503,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8377,
+    "subdevice": 5504,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8433,
+    "subdevice": 5215,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8585,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7670,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7800,
+    "subdevice": 5080,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 7800,
+    "subdevice": 0,
+    "subvendor": 0,
+    "branch": 0
+  },
+  {
+    "device": 7800,
+    "subdevice": 5081,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8752,
+    "subdevice": 5209,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8753,
+    "subdevice": 5246,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8755,
+    "subdevice": 5722,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8757,
+    "subdevice": 5210,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8758,
+    "subdevice": 5250,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8759,
+    "subdevice": 5423,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8760,
+    "subdevice": 5751,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9653,
+    "subdevice": 5289,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9654,
+    "subdevice": 5289,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9654,
+    "subdevice": 5502,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8993,
+    "subdevice": 6201,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9009,
+    "subdevice": 5670,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9018,
+    "subdevice": 6202,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9912,
+    "subdevice": 5790,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9909,
+    "subdevice": 5789,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 10168,
+    "subdevice": 5870,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 9905,
+    "subdevice": 0,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8435,
+    "subdevice": 0,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8437,
+    "subdevice": 0,
+    "subvendor": 4318,
+    "branch": 0
+  },
+  {
+    "device": 8994,
+    "subdevice": 6052,
+    "subvendor": 4318,
+    "branch": 0
+  }
+]

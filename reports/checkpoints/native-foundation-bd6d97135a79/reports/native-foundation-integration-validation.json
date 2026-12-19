@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-17T20:40:44.552927+00:00",
+  "scope": "Common kernel imports of selected LSF image owner, shared BAR2 tables/root and FIFO leaves; retained real LSF/shared-BAR2/fault constructors and cleanup under unchanged production flags. No GPU admission or Rust execution proved.",
+  "passed": true,
+  "checks": {
+    "retained_constructor_codegen": true,
+    "built_module_codegen": true,
+    "actual_DMA_C_bridge_42_tests": true,
+    "actual_Rust_C_bridge_9_tests": true,
+    "LSF_owner_6_tests_and_strict_clippy": true,
+    "direct_DMA_fixture_strict_clippy": true,
+    "workspace_tests": true,
+    "workspace_strict_clippy": true,
+    "clock_lease_regression": true,
+    "gpu_lease_regression": true,
+    "original_FECS_predicates_polls_submits": true
+  },
+  "source_sha256": {
+    "src/nvidia/kernel/lib.rs": "22ee8a94658f008af346af145ab3ddad4cec69831da75a69d97b3585a89dd7e9",
+    "src/nvidia/kernel/codegen_audit.rs": "1111ad0153ac0297eeff6b30dd7de7d93d8a583d3bdd45a980cb2c2ebef5bbab",
+    "src/nvidia/kernel/fault_owner.rs": "5928302566215957405c27df7e6f140ac014f538d01eab36814034e01a5bc193",
+    "src/nvidia/kernel/fault_ring.rs": "c61bc680d3a34449c787bf6992254775bef210c6dcc53e9a32a7dd30a5acae25",
+    "src/nvidia/kernel/lsf_image.rs": "12d407b767e5a20c5194830d290f9d54c1af46f5dc0318df9e90595ee6275a09",
+    "src/nvidia/kernel/bar2_tables.rs": "77ac95b18b83d29c407ebf62ee0006f6f36ae1a9bbd8ee2eaac13404729b1634",
+    "src/nvidia/kernel/shared_bar2.rs": "abf85d5f501136d64129ce8b229ea5a3d08382a21a3062aa91f2b7eae6edabfc",
+    "src/nvidia/kernel/fifo_init.rs": "67fef962ed510bdf50caf66c861c8c3b4b3bb449d26accb96d8096bd3b71dbd8",
+    "src/nvidia/kernel/fifo_reset.rs": "ef46309c5d6a45200e08ac433655a08d34c1471ccbcfad6c443d64a82cbed318",
+    "src/nvidia/Makefile": "e1149ca71b2ff28d6ea64bba5b85c4120692f6e5f80d7827e147d46110bb3634",
+    "Makefile": "5e8aeaea3cf060f26f64c36a9bfc21a566a7d3e126619e4a73ddf9c37b3ebd17",
+    "tests/dma-mock/ffi.c": "1d06c7b77237cc9e210092f64c54a36dc6c62795a82226e3f15753593125847a",
+    "tests/dma-mock/fault_owner_ffi.rs": "4078ebef126494317c1c7031f7aeeef772bebf432e41c0f0d91326ae01234d76",
+    "tools/check_native_codegen.py": "0d51eb2c35e4265745bd9e31f8dc6026877fe115b60486962637ce770687ef7c",
+    "tools/check_kernel_module.py": "e542b9fbc26dddbb60246885688ec061e579917b84bcec38787652fc0aa5a8bb"
+  },
+  "production_module_sha256": "8edb5aaf3e03602b0cb694ece014de7d560c69a027f5c549b7774d8c1c426fb4",
+  "audit_object_sha256": "4b6c862e07f8bc924fc730159dce38880b6f59ee04d2e58d64f33ba98e27931f",
+  "owner_change": "FaultOwner holds stable fallible CPU storage for LinuxFaultRing, initialized in place. Allocation/context/overalignment failures return GPU lease. DMA and CPU-free failures retain storage, GPU and returned registers for retry. No fallible free loses register authority.",
+  "audit_coverage": [
+    "LSF prepare/close/headers/bootdescriptor",
+    "canonical BAR2 prepare/close/freeze/bind/retire/reference/insert/remove",
+    "actual fault default-size discovery/prepare/close/retire",
+    "prior SmallVm/native payload/VRAM/firmware/WPR roots"
+  ],
+  "audit_limits": "Per-function fixed stack is bounded at824 bytes, not a call-chain bound. BAR2 wait/TLB generic methods lack a real kernel timeout/flush-service instantiation; no fabricated providers added. FIFO generic reset services likewise remain mandatory. Audit object never loaded.",
+  "remaining": [
+    "Actual per-device open adapter initialization and exclusive controller/VRAM/BAR2 admission",
+    "Concrete initialized GPU timer/thread/flush services for bind/TLB/mailbox waits",
+    "Selected firmware provider, complete WPR client request/placement and actual Falcon authentication/boot",
+    "Closed-driver observed FIFO-lite CE path and normal FIFO scheduling/GR context",
+    "Real Rust native kernel/CUDA execution and full hardware/feature matrix parity"
+  ],
+  "workspace_results": {
+    "successful_suites": 12,
+    "tests_passed": 449
+  }
+}

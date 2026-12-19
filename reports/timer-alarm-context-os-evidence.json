@@ -1,0 +1,429 @@
+{
+  "read_only": true,
+  "installed_module": "/lib/modules/5.15.0-202-generic/updates/dkms/nvidia.ko",
+  "installed_module_sha256": "50a766abdcc0f1a006f03d9dc1319f2b48de356800ca56662baaadc964bfd05c",
+  "functions": {
+    "nv_create_nano_timer": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0x27",
+          "type": 2,
+          "target": "kmalloc_caches",
+          "addend": 44
+        },
+        {
+          "offset": "0x2c",
+          "type": 4,
+          "target": "kmem_cache_alloc_trace",
+          "addend": -4
+        },
+        {
+          "offset": "0x50",
+          "type": 11,
+          "target": "nv_jiffy_timer_callback_typed_data",
+          "addend": 39200
+        },
+        {
+          "offset": "0x63",
+          "type": 11,
+          "target": "nvidia_nano_timer_callback",
+          "addend": 39232
+        },
+        {
+          "offset": "0x68",
+          "type": 4,
+          "target": "init_timer_key",
+          "addend": -4
+        },
+        {
+          "offset": "0x78",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0x7f",
+          "type": 11,
+          "target": "",
+          "addend": 6952
+        },
+        {
+          "offset": "0x89",
+          "type": 4,
+          "target": "nv_printf",
+          "addend": -4
+        },
+        {
+          "offset": "0x99",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x9a20",
+      "bytes": 157,
+      "prefix16": "e800000000554889e5415641554989f5"
+    },
+    "nv_start_nano_timer": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0x29",
+          "type": 4,
+          "target": "__usecs_to_jiffies",
+          "addend": -4
+        },
+        {
+          "offset": "0x30",
+          "type": 2,
+          "target": "jiffies",
+          "addend": -4
+        },
+        {
+          "offset": "0x3b",
+          "type": 4,
+          "target": "mod_timer",
+          "addend": -4
+        },
+        {
+          "offset": "0x45",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x9ac0",
+      "bytes": 73,
+      "prefix16": "e80000000048b9cff753e3a59bc42048"
+    },
+    "nv_cancel_nano_timer": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0xd",
+          "type": 4,
+          "target": "timer_delete_sync",
+          "addend": -4
+        },
+        {
+          "offset": "0x13",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x9b10",
+      "bytes": 23,
+      "prefix16": "e800000000554889f74889e5e8000000"
+    },
+    "nv_jiffy_timer_callback_typed_data": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x9",
+          "type": 4,
+          "target": "__x86_indirect_thunk_rax",
+          "addend": -4
+        },
+        {
+          "offset": "0xf",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x9920",
+      "bytes": 19,
+      "prefix16": "55488b47304889e5e8000000005de900"
+    },
+    "nv_nano_timer_callback_typed_data": {
+      "present": false,
+      "references": []
+    },
+    "nvidia_nano_timer_callback": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0x16",
+          "type": 4,
+          "target": "rm_is_altstack_in_use",
+          "addend": -4
+        },
+        {
+          "offset": "0x28",
+          "type": 4,
+          "target": "rm_run_nano_timer_callback",
+          "addend": -4
+        },
+        {
+          "offset": "0x33",
+          "type": 11,
+          "target": "",
+          "addend": 6912
+        },
+        {
+          "offset": "0x3d",
+          "type": 4,
+          "target": "nv_printf",
+          "addend": -4
+        },
+        {
+          "offset": "0x48",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0x4f",
+          "type": 2,
+          "target": "nvidia_stack_t_cache",
+          "addend": -4
+        },
+        {
+          "offset": "0x59",
+          "type": 4,
+          "target": "kmem_cache_alloc",
+          "addend": -4
+        },
+        {
+          "offset": "0x82",
+          "type": 4,
+          "target": "rm_run_nano_timer_callback",
+          "addend": -4
+        },
+        {
+          "offset": "0x8b",
+          "type": 4,
+          "target": "rm_is_altstack_in_use",
+          "addend": -4
+        },
+        {
+          "offset": "0x96",
+          "type": 2,
+          "target": "nvidia_stack_t_cache",
+          "addend": -4
+        },
+        {
+          "offset": "0x9e",
+          "type": 4,
+          "target": "kmem_cache_free",
+          "addend": -4
+        },
+        {
+          "offset": "0xa9",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0xb0",
+          "type": 11,
+          "target": "",
+          "addend": 717
+        },
+        {
+          "offset": "0xba",
+          "type": 4,
+          "target": "nv_printf",
+          "addend": -4
+        },
+        {
+          "offset": "0xc5",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0xcc",
+          "type": 11,
+          "target": "",
+          "addend": 6912
+        },
+        {
+          "offset": "0xd6",
+          "type": 4,
+          "target": "nv_printf",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x9940",
+      "bytes": 220,
+      "prefix16": "e800000000554889e541554154534889"
+    },
+    "os_queue_work_item": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0xc",
+          "type": 11,
+          "target": "nv_kthread_q",
+          "addend": 0
+        },
+        {
+          "offset": "0x26",
+          "type": 2,
+          "target": "kmalloc_caches",
+          "addend": 44
+        },
+        {
+          "offset": "0x3b",
+          "type": 4,
+          "target": "kmem_cache_alloc_trace",
+          "addend": -4
+        },
+        {
+          "offset": "0x50",
+          "type": 11,
+          "target": "os_execute_work_item",
+          "addend": 77536
+        },
+        {
+          "offset": "0x55",
+          "type": 4,
+          "target": "nv_kthread_q_item_init",
+          "addend": -4
+        },
+        {
+          "offset": "0x64",
+          "type": 4,
+          "target": "nv_kthread_q_schedule_q_item",
+          "addend": -4
+        },
+        {
+          "offset": "0x71",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0x78",
+          "type": 11,
+          "target": "",
+          "addend": 2102
+        },
+        {
+          "offset": "0x82",
+          "type": 4,
+          "target": "nv_printf",
+          "addend": -4
+        },
+        {
+          "offset": "0x92",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x14540",
+      "bytes": 157,
+      "prefix16": "e800000000554885ff48c7c000000000"
+    },
+    "os_execute_work_item": {
+      "present": true,
+      "references": [
+        {
+          "offset": "0x1",
+          "type": 4,
+          "target": "__fentry__",
+          "addend": -4
+        },
+        {
+          "offset": "0x12",
+          "type": 4,
+          "target": "kfree",
+          "addend": -4
+        },
+        {
+          "offset": "0x17",
+          "type": 4,
+          "target": "rm_is_altstack_in_use",
+          "addend": -4
+        },
+        {
+          "offset": "0x25",
+          "type": 4,
+          "target": "rm_execute_work_item",
+          "addend": -4
+        },
+        {
+          "offset": "0x2f",
+          "type": 4,
+          "target": "__x86_return_thunk",
+          "addend": -4
+        },
+        {
+          "offset": "0x36",
+          "type": 2,
+          "target": "nvidia_stack_t_cache",
+          "addend": -4
+        },
+        {
+          "offset": "0x40",
+          "type": 4,
+          "target": "kmem_cache_alloc",
+          "addend": -4
+        },
+        {
+          "offset": "0x65",
+          "type": 4,
+          "target": "rm_execute_work_item",
+          "addend": -4
+        },
+        {
+          "offset": "0x6a",
+          "type": 4,
+          "target": "rm_is_altstack_in_use",
+          "addend": -4
+        },
+        {
+          "offset": "0x75",
+          "type": 2,
+          "target": "nvidia_stack_t_cache",
+          "addend": -4
+        },
+        {
+          "offset": "0x7d",
+          "type": 4,
+          "target": "kmem_cache_free",
+          "addend": -4
+        }
+      ],
+      "module_text_offset": "0x12ee0",
+      "bytes": 131,
+      "prefix16": "e800000000554889e5415541544c8b6f"
+    }
+  },
+  "claim": "Installed580 usesjiffytimer branch andqueuesRMwork; relocationfactsnotlivecallbackexecution.",
+  "tracing_changed": false
+}

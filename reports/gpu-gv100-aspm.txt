@@ -1,0 +1,106 @@
+GV100 Nv017073 immediate/deferred link-control policy
+======================================================
+Original580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+10 fresh original instruction Evidence records and exported bundle retained in
+gpu-gv100-aspm-rea/. No physical GPU/upstream access or original machine-code
+execution occurred. Root lifetime/status/ledger files were not modified.
+
+Concrete policy and original selected control operation
+--------------------------------------------------------
+gpu::gv100::load::aspm replaces the opaque Nv017073 parent variant. PolicyState
+holds original a24/a28/a2c/a30 and has a bounded original-layout decoder, noDefault.
+Original012119 interprets a24bits5:4:0 forces enable,2 restores a2c/a30bit1,
+1/3 performs no operation. Original012121 selects upstream bybit1 before own
+function bybit0. The selected +450=_nv017749 never changes a24, so precomputing
+this ordered plan under ownership serialization preserves its reload semantics.
+
+Own-function control is concrete: read selected config88 atBAR0+88088, save old
+low2bits toa30, then always write onlybit1 replaced. Upstream onVF or known
+invalid metadata is an executed inapplicable operation, allowing own control to
+continue. BothPF routes use original +200 return3; VFreturn1 never borrows that
+predicate. Typed upstream state includes initialized BDF,validbyte2487 and PCIe
+capability offset2498; it is separate from L1SS offset24a4. For applicable PF,
+read capability+10, save oldlow2 toa2c, request an ownership-backed write with
+onlybit1 replaced. Actual executed write error status is consumed by012121 and
+own control continues. Missing ownership/backend is an outer failure and stops.
+Untrusted/out-of-range BDF/cap values and a vanished target also stop explicitly.
+
+No unowned upstream write implementation was added to LinuxPci or the C adapter.
+The existing read-only primitive remains read-only. LoadIo requires
+write_owned_upstream_config32: the provider must own and serialize upstream PCIe
+policy and retain target references before returning actual executed status.
+Unknown ownership cannot be represented by a success stub.
+
+Concrete deferred state machine
+--------------------------------
+Original017073 chooses deferred scheduling when a24bit8 is set. It sets a28=0,
+then original059619 reads current OBJTMR time and adds exactly1,000,000,000ns for
+its argument1, with carry detection. This is ONE SECOND, not one millisecond.
+Original012120 applies policy immediately only when a28==1. Otherwise it sets
+phase1 only when CURRENT GPU90c isfalse, then rearms for another second. Thus the
+normal initial deferred path has an intermediate callback before application.
+A busy90c can keep phase0 while rearming; no artificial retry cap is substituted
+for the original owned asynchronous policy.
+
+The original059578 lost917/word918/926 and disabled915 guards are concretely
+checked before timer+1b8 access. Executed provider failure, unrepresentable
+now+1s deadline, or actual scheduling failure are consumed by the original
+parent; they do not claim a job was armed or that policy ran. An unavailable
+clock/scheduler is an outer failure and never becomes an executed optional skip.
+An actually executed timer zero is a value; a missing owner/provider is notzero.
+The owning backend can use root's selected gpu/timer.rs algorithm, with its
+actual typed timer owner/sample semantics, rather than a guessed CPU clock.
+
+Remaining scheduling/ownership prerequisites are explicit
+----------------------------------------------------------
+LoadIo::bif_policy_timer_now_ns returns Value or actual ProviderFailure inside
+an outer availability result. arm_owned_bif_policy_callback receives the exact
+absolute deadline and original parameters5=1,6=0. It MUST actually arm a callback
+on live owned GPU/BIF state, retain/revalidate ownership across removal/cancel,
+serialize callback state, and deduplicate the same owner+callback. Original059618
+walks the pending list for that pair and returns0 for an existing entry; empty
+free-list returns1a. Dispatch must remove the pending entry before rearming.
+The complete owned scheduler/free-list/lifetime integration is not implemented
+here and must not be reported as completed. No raw BIF pointer is captured by
+the algorithm. on_alarm requires current inputs/state from a valid live owner.
+
+Independent source-derived oracles
+------------------------------------
+tools/gpu_aspm_policy_oracle.c compiles literal inferred original012119/012121
+bodies against synthetic buffers and a call recorder. It produces8192 cases
+covering flags0..511 and each saved low2 value0..3; Rust plan outputs match all
+recorded calls in order. The same oracle includes literal012120 and a synthetic
+schedule recorder, producing1152 additional cases over phase0/1/2,current90c,
+selected policy flags and both saved low2 fields. These compare the production
+on_alarm state transition, actual emitted control operations and rearm decision.
+These are independent compiled C body comparisons, not manually mirrored Rust
+expectations, and do not claim original machine-code or hardware execution.
+
+tools/gpu_generate_aspm_oracle.py --check reproduces both generated vectors and
+checks report data without mutating source/reports. Source hashes and vector
+counts are retained in gpu-gv100-aspm-oracle.json.
+
+Validation and next dependencies
+----------------------------------
+91 GPU-module tests and strict workspace Clippy pass. Both source-derived C
+oracles pass(8192+1152 cases). Five additional focused tests cover saved-bit/RMW
+values, upstream-before-own order, restore mode, explicitVF exclusion, vanished
+upstream, unavailable owned write versus executed error, deferred1s/two-phase
+behavior, current90c gating, timer/scheduler availability, executed allocation
+failure, overflow, lost/disabled time guard and bounded decoding.
+
+Original opaque BIF children now remaining: Nv030976(region0/8b000),Security108.
+ClockManagerPoolReset remains a separately exposed required transitive cleanup.
+The next unconditional policy-array dependency Nv030976 uses selected PF getters
+GPU740=_nv030423,GPU750=_nv030519,GPU768=_nv030894 (from corrected immutable
+268slot audit), plus actual policy/ownership state. Owned deferred scheduling
+and upstream policy writes remain additional runtime prerequisites. Full PF
+transitive initialization, recovery, CUDA and hardware matrix parity remain
+unproven. No readiness/boot claim or physical access occurred.
+
+Subsequent correction: gpu-gv100-register-policy.txt closes the two Nv030976 BIF
+regions; gpu-gv100-lpwr108.txt proves the selected child+108 is a return-only
+Lpwr child method. Prior KernelGsp/security labels were incorrect. Current
+opaque LoadIo::RequiredCall contains only ClockManagerPoolReset; external
+ownership/providers and actual hardware validation remain required.

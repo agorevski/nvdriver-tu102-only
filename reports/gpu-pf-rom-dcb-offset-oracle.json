@@ -1,0 +1,213 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "functions": [
+    "_nv021800rm",
+    "_nv021799rm",
+    "_nv000056rm",
+    "_nv000062rm",
+    "_nv000069rm",
+    "_nv000070rm"
+  ],
+  "cases": 27,
+  "bit108_status": 64,
+  "rows": [
+    {
+      "primary": 0,
+      "alternate": 0,
+      "value": 0,
+      "status": 87,
+      "offset": 3735928559
+    },
+    {
+      "primary": 0,
+      "alternate": 0,
+      "value": 4660,
+      "status": 87,
+      "offset": 3735928559
+    },
+    {
+      "primary": 0,
+      "alternate": 0,
+      "value": 65535,
+      "status": 87,
+      "offset": 3735928559
+    },
+    {
+      "primary": 0,
+      "alternate": 1,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 0,
+      "alternate": 1,
+      "value": 4660,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 0,
+      "alternate": 1,
+      "value": 65535,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 0,
+      "alternate": 2,
+      "value": 0,
+      "status": 0,
+      "offset": 65535
+    },
+    {
+      "primary": 0,
+      "alternate": 2,
+      "value": 4660,
+      "status": 0,
+      "offset": 60875
+    },
+    {
+      "primary": 0,
+      "alternate": 2,
+      "value": 65535,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 0,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 0,
+      "value": 4660,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 0,
+      "value": 65535,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 1,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 1,
+      "value": 4660,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 1,
+      "value": 65535,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 2,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 2,
+      "value": 4660,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 1,
+      "alternate": 2,
+      "value": 65535,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 2,
+      "alternate": 0,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 2,
+      "alternate": 0,
+      "value": 4660,
+      "status": 0,
+      "offset": 4660
+    },
+    {
+      "primary": 2,
+      "alternate": 0,
+      "value": 65535,
+      "status": 0,
+      "offset": 65535
+    },
+    {
+      "primary": 2,
+      "alternate": 1,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 2,
+      "alternate": 1,
+      "value": 4660,
+      "status": 0,
+      "offset": 4660
+    },
+    {
+      "primary": 2,
+      "alternate": 1,
+      "value": 65535,
+      "status": 0,
+      "offset": 65535
+    },
+    {
+      "primary": 2,
+      "alternate": 2,
+      "value": 0,
+      "status": 0,
+      "offset": 0
+    },
+    {
+      "primary": 2,
+      "alternate": 2,
+      "value": 4660,
+      "status": 0,
+      "offset": 4660
+    },
+    {
+      "primary": 2,
+      "alternate": 2,
+      "value": 65535,
+      "status": 0,
+      "offset": 65535
+    }
+  ],
+  "interceptions": [
+    "pure formatted-read output zero",
+    "logs"
+  ],
+  "limits": [
+    "No native/hardware access",
+    "Rawword backed even if declaredview length unset: legacy doesnot consult declaredlength",
+    "Objectpresent/nullimage differs from missingobject and mustnotfall back"
+  ]
+}

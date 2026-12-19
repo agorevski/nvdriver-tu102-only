@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "scope": "Finite original-driver observations and decoding only; not Rust parity. Hardware breakpoint timings are not a performance baseline. REA process-tree sampling limitations remain in retained Evidence.",
+  "checks": {
+    "both_runs_2056_samples": true,
+    "both_runs_eight_gpu_owners": true,
+    "no_unparsed_samples": true,
+    "same_per_gpu_sequences": true,
+    "same_order_across_repeated_runs": true,
+    "all_timestamped_groups_ordered": true,
+    "all_same_engine_sets": true,
+    "all_preload_before_load": true,
+    "all_optional_unlocked_before_locked": true,
+    "no_reported_lost_or_throttled_records": true,
+    "label_input_hash_matches": true,
+    "all_labeled_callbacks_match_samples": true,
+    "successful_cuda_workload_ev_b1b9a9279aa151b6f51c93b6bee10b9949d4c6e0f4afcc14d61579d213210443": true,
+    "successful_cuda_workload_ev_1b2d3b2a0781ff192ac6f67dc3e065dafe95bcb8960d5a122583f4e3cbff8e46": true
+  },
+  "record_loss_diagnostics": {
+    "PERF_RECORD_LOST": 0,
+    "PERF_RECORD_THROTTLE": 0,
+    "PERF_RECORD_UNTHROTTLE": 0
+  },
+  "rea_capture_evidence": [
+    "ev_b1b9a9279aa151b6f51c93b6bee10b9949d4c6e0f4afcc14d61579d213210443",
+    "ev_1b2d3b2a0781ff192ac6f67dc3e065dafe95bcb8960d5a122583f4e3cbff8e46"
+  ]
+}

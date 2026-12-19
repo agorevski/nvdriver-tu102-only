@@ -1,0 +1,45 @@
+{
+  "scope": "GV100 monolithic PF stall-provider binding and FIFO-backed vector resolution",
+  "original_evidence": "reports/gv100-stall-provider-original.json",
+  "selected_engine_families": [
+    "Graphics",
+    "OBJCE",
+    "OBJMSENC",
+    "OBJBSP",
+    "OBJSEC2"
+  ],
+  "behavior": [
+    "Class cast metadata selects the interrupt interface +0x18 thunk. Original chip binders for GV100 select five callbacks. Each uses the per-object linked descriptor, acquires the selected KernelFifo, reads column 7 by descriptor, and adds the zero stall base.",
+    "Rust now resolves that cache request itself for all five verified families. A group/graph lookup still supplies the actual bound descriptor or an established absence. A missing FIFO row propagates its status instead of publishing a route."
+  ],
+  "verification": {
+    "workspace_tests_passed": 478,
+    "selected_provider_original_instruction_cases": 320,
+    "stall_program_and_route_prior_differentials_rerun": 1584,
+    "strict_core_clippy": true,
+    "production_module_build": true,
+    "compile_only_audit_roots": 49,
+    "empty_target_load_unload_unchanged_original_bindings": 8
+  },
+  "limits": [
+    "Unicorn runs original binders, real interface thunks and provider/cache queries around fixture-owned FIFO tables. This does not execute hardware discovery, service interrupt sources, or verify CUDA.",
+    "First open still requires the live GPU group and engine graph that maps requested engine objects to bound descriptors. No driver enables GPU interrupt sources using these test fixtures."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/gv100_stall_routes.rs": "f0fc925731c68d57264028e4bd9e41e2296f1698854e8171971a6413a134d973",
+    "src/nvidia/src/mmu/engine_cache.rs": "4deb6800abdb21f4002bb2cff447b0e175ce4b1fe2160bb4fc059a36f1746614",
+    "src/nvidia/kernel/codegen_audit.rs": "fd1c9f947d51f05cdb30578cf51e88f1de7ab319a84b9de51ff7d13856188841",
+    "src/nvidia/Makefile": "a71e050e2d9e30f5dced2ae200a9fbf4d64e5d151dc6722f065331e3d8b0bd21",
+    "tools/check_native_codegen.py": "868d98a9965129beb0bfc2c9145d50ec050f5c87717ab3c082e2df48c7ffcad7",
+    "tools/check_gv100_stall_providers_binary.py": "8e307c80aaed8b0b8fb726d78261d1ef047c5a369780d787db9fffae5f8a8aa0",
+    "target/gv100-stall/original-providers.txt": "58c68e59d5ee1b56261dde08a8954b506fa57a3f1edef1df4c4fcb9cd4d8e905",
+    "reports/gv100-stall-provider-original.json": "1a1f4bd8bab1986bea99ebfe289558b06175a8e3a6cfd94bfcc83bbf9106cf43",
+    "reports/gv100-stall-provider-differential.log": "673c3aa0d0eb43e7af5f0eb61ebae78119a5d128b2f8bf35d20d7abc96e5a829",
+    "reports/gv100-stall-provider-host.log": "141819e07b7ebd0d89e4ca661b60da5d35a602ec379b6c1822ab51103b94843b",
+    "reports/gv100-stall-provider-module.log": "ea545769447f7b758960a63d0224c3115f2582916d8afe07e4119cc7bd597727",
+    "reports/gv100-stall-provider-codegen.json": "87f5e9dd35e4a1f1de49ba4b791b385e645abc11fe004addd21a0fe318a992d6",
+    "reports/gv100-stall-provider-live-control.json": "b80d594ed4fc638e627f464a09a6bffe439c8b4eeb2c942d84f0d40fc7a7819e",
+    "kernel-open/nvidia_rs.ko": "35c5d98bb34c933f04e290285b9c4bf7f6342f8f4a4a8c8f8d5df80227ac0f6f",
+    "target/codegen/audit.o": "ae67760e2f77e5f2c34aca1b166730a8bf42127919bcdee4d43c202e387586b1"
+  }
+}

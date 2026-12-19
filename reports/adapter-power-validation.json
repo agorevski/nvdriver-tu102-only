@@ -1,0 +1,32 @@
+{
+  "scope": "Temporary Linux runtime PM reference and D0 admission for adapter construction",
+  "original_reference": {
+    "source": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv.c",
+    "sha256": "359a50f7dc840c0d7adc40388313391cfcaa55598982a4745622887e9423e005",
+    "function": "nv_start_device",
+    "finding": "Acquire RM coarse or fine power reference before interrupt setup and rm_init_adapter. This source establishes order, not equivalence of the new Linux primitive to the RM policy."
+  },
+  "checks": {
+    "normal_module_gate": true,
+    "pci_host_regression": true,
+    "empty_target_live_smoke": true,
+    "qemu_irq_iommu_configurations": 4,
+    "guest_usage_count_balanced_on_success_and_callback_error": true
+  },
+  "remaining": [
+    "Per-device Linux open caller and interrupt service setup",
+    "Original coarse/fine RM power policy and suspend/resume state transitions",
+    "Physical NVIDIA initialization, CUDA and full hardware/feature parity"
+  ],
+  "sha256": {
+    "kernel-open/nvidia_rs.ko": "9358f4250baae49e918cac3bfcb42ce842344cb854db7e115414a2f346c6496b",
+    "target/vm-module/nv_rs_edu_test.ko": "2bec3f02aef7751b23259e6e17f49db4e7be0f30123380926ca8b4a81a03f402",
+    "reports/vm-adapter-validation.json": "053b1302ab551ca4e9072bc8fbae6ec8875d19b5b52a24c8bcc9dc613a28f785",
+    "reports/vm-adapter-iommu-validation.json": "72ed126c15de25daa9a3ef07f070f07a6cdaec649833a861fa7b19990931dc65",
+    "reports/adapter-power-live-control.json": "c1b56e7931ce6ecedbcc6ea03107a5cca2e93def1e8ba211d13bbebce459f68c",
+    "kernel-open/nvidia/pci_adapter.c": "92682a9dcac6410f676a9e55907421db34c5b929cb373d705b4f05a708a4bb3a",
+    "src/nvidia/kernel/gpu.rs": "1b21d357ab6ff277b1a194a620c6e5cf205e339dc55e8f627e9ffb16f75672f9",
+    "src/nvidia/kernel/lib.rs": "868fd82b8996c8cef60091a485645c4d8b829b7aa5a7c2d6e05f943ad5e4403c",
+    "tests/vm/rust_backing.rs": "62b6eeee226f41d669dd0e99eb2923df4591ebdb8a4917295cc71eda04c6b793"
+  }
+}

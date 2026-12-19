@@ -1,0 +1,77 @@
+{
+  "i386_probe_exit_zero": true,
+  "stdout": "{\"i386_software_control_cases_passed\":5,\"node\":\"/dev/nvidia-rsctl\",\"scope\":\"ROOT_NVOS21_NVOS64_NULL_FREE_only\"}\n",
+  "probe_sha256": "e5787fe9ef61990229453088f76201b8226eebb8420998e14d82f847b07e1551",
+  "module_sha256": "2357f87fab3a15e5643f195fdabae0df0b2931f1bc8045fca82f254d2e494c6c",
+  "pci_bindings_before": {
+    "0000:89:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:88:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1b:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3e:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1a:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3d:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b3:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b2:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    }
+  },
+  "pci_bindings_after": {
+    "0000:89:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:88:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1b:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3e:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:1a:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:3d:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b3:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    },
+    "0000:b2:00.0": {
+      "driver": "nvidia",
+      "device": "0x1db5"
+    }
+  },
+  "pci_bindings_unchanged": true,
+  "rust_module_unloaded": true,
+  "scope": "Isolated control module with empty pci_target; actuali386 softwareclient compatibility only; no GPU/DMA activation."
+}

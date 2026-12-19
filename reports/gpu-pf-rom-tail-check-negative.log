@@ -1,0 +1,3 @@
+29 whole selected-candidate tail cases
+Expected drift rejection: Generated Rust vectors differ: /home/geodd/nvidia-driver-rs/src/nvidia/src/gpu/rom_tail_vectors.rs; rerun without --check to regenerate
+Authentic vectors unchanged; scoped JSON evidence refreshed

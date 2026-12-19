@@ -1,0 +1,28 @@
+{
+  "status": "implemented-host-validated-not-hardware-active",
+  "source": "src/nvidia/kernel/fault_owner.rs",
+  "scope": "same-GPU/module-retained GV100 fault coherent backing preparation and explicit cleanup",
+  "validation": {
+    "actual_c_checks": 4330,
+    "rust_actual_c_tests": 16,
+    "new_factory_tests": 3,
+    "deterministic_original_fault_oracle_check_cases": 20,
+    "physical_gpu_access": false
+  },
+  "ownership": [
+    "GpuLease consumed before DMA context",
+    "candidate PCI pointer matched before C dereference",
+    "boot identity GV100 validated",
+    "soft removal checked on Backing operations",
+    "all partial states and lease retained on errors",
+    "module/GPU lease released only after successful explicit DMA cleanup"
+  ],
+  "remaining": [
+    "parent common module/dependency integration",
+    "actual fault producer programming and cached GET/epoch",
+    "IRQ routing/masking/enabling/installation and stable owner storage",
+    "actual GPU/FIFO/shadow serialization and teardown completion proof",
+    "channel/TSG/GR/RC/scheduler/binding/notification providers"
+  ],
+  "details": "reports/channel-fault-owned-factory.txt"
+}

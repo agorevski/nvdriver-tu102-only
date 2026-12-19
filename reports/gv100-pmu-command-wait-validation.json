@@ -1,0 +1,64 @@
+{
+  "scope": "Legacy direct GV100 synchronous PMU command wait and late-response retirement",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_wait_index": "reports/gv100-pmu-command-wait-rea/index.json",
+  "rea_sequence_index": "reports/gv100-pmu-sequence-rea/index.json",
+  "implemented": [
+    "The adapter resolves the same GPU timeout defaults and reuses one timeout token across DMEM allocation, queue admission and response retirement. Each wait checks its predicate before servicing interrupts and once more after measured expiry. The source lines are 0xc3, 0x203 and 0x3d7 respectively.",
+    "A busy command pool preserves the sequence. A full command queue preserves both the staged buffer and sequence, so retry does not rewrite the payload. Port locks are released before scoped IRQ service and timeout checks.",
+    "A confirmed prepublication failure discards the reservation. Uncertain publication remains owned. A completed timeout on a published command marks it cancelled and preserves firmware-owned memory. The late reply releases the slot and buffer without reading command output or calling the expired waiter.",
+    "The C/Rust fixture sends a synchronous command through the Linux BAR0 adapter, receives a modeled reply, then exercises deadline expiry, late-reply handling and reclamation verified by a subsequent allocation."
+  ],
+  "verification": {
+    "workspace_tests_passed": 510,
+    "strict_clippy_and_format_passed": true,
+    "original_command_wait_cases": 18,
+    "original_boot_wait_regressions": 48,
+    "original_submission_regressions": 160,
+    "original_retirement_regressions": 24,
+    "wait_trace_sha256": "bf06146738419c7aac471c18678f4d6f173aae1a9e3a9c0bf47a14a98b777912",
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 75,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "module_sha256": "e4cc5f51ae358912566b521a74c488d01f0fce0c33e8e16c45b4323a17e247eb",
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The instruction oracle executes the original wait loop using scripted predicate, time and interrupt service boundary inputs. The core and Linux host tests verify the actual Rust slot, buffer and IRQ state interactions under modeled hardware.",
+    "Actual milliseconds, clock transitions, cancellation policy on other executed errors and physical reply arrival ordering still need validation. The Rust wrapper retains distinct service-error and deadline outcomes. Expiry returned by an interrupt callback does not count as a measured deadline expiration.",
+    "The first-open engine owner must call this adapter with an admitted, live PMU epoch. No physical GPU initialized or executed CUDA through the Rust module."
+  ],
+  "reports": [
+    "reports/gv100-pmu-command-wait-original.log",
+    "reports/gv100-pmu-command-wait-differential.log",
+    "reports/gv100-pmu-command-wait-host.log",
+    "reports/gv100-pmu-command-wait-pci.log",
+    "reports/gv100-pmu-command-wait-module.log",
+    "reports/gv100-pmu-command-wait-codegen.json",
+    "reports/gv100-pmu-command-wait-live-control.json"
+  ],
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu/pmu_wait.rs": "d50c99b1e11f161e698cbec3f0bb1be2155d6aba39e441efbddb968cd38de816",
+    "src/nvidia/src/gpu/pmu_wait_tests.rs": "c3046d8a67a81ea1650587e65979089cd31a54498f4ff0038959d8a3293ffffc",
+    "src/nvidia/src/gpu/pmu_sequence.rs": "e72794f90e4fe217821e00d11c1ef92ae3268c79011221cb8aab1ba915d47923",
+    "src/nvidia/src/gpu/pmu_sequence_tests.rs": "6561c628ffc197e22f08c30aeff9f5766c4f49454f951eb4c381b09a675a126f",
+    "src/nvidia/kernel/pci.rs": "281200b6f795d69f793d84a65292aca6dc23ea5e3ab84d8545c14aa17fdca731",
+    "src/nvidia/kernel/adapter_start.rs": "49bf4a8c59147de639df48c13702ee5d14a6d6e6618e4fbc231b86c9544c72cd",
+    "src/nvidia/kernel/codegen_audit.rs": "8f3b1221f3cf2c1eaec8c00f6da2b511038f16d84f7b6445de3368b67b2a957c",
+    "src/nvidia/Makefile": "ccb20695ff43bdba65371d7b3a0552b80b815313b6e851454837449a3e90cd5a",
+    "tests/pci-mock/ffi.c": "7fc81dac6962408236f8d7a2deecb4abd7316d84bc23532e26246b350c66b7fe",
+    "tests/pci-mock/ffi.rs": "69d10cd7b7a21813efb00a2441a27d9552896a55e7cfb1dc97f2d53821b9c7f0",
+    "tools/check_native_codegen.py": "7f92021df169f61acfb7416ee1740a0beba1d15005ff7b98dd98752847860dfd",
+    "tools/check_pmu_command_memory_binary.py": "471eea4664c39833f09162e942ad4457a461c1e1a079ccd1b3841c58ade9cf8f"
+  },
+  "reproduction": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_pmu_command_memory_binary.py",
+    "NV_RS_PMU_COMMAND_WAIT_ORACLE=\"$PWD/target/pmu-command-wait-original.txt\" cargo test --workspace compare_original_pmu_command_wait -- --ignored",
+    "sh tools/test_pci_bridge.sh",
+    "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

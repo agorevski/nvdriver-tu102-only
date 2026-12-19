@@ -1,0 +1,31 @@
+Selected GV100 GPU timer read
+
+Original580.178.04 artifact SHA256:
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA records and exact IDs are in gpu-timer-validation.json.
+
+Original006016 setter instruction emulation establishes GV100 chipHAL23,
+PF-monolithic HAL2: OBJTMR+1b8=059597, +1c0=059609, +1c8=059606.
+059597 reads high first, then retries low until its lowfive bits arezero,
+then rereads high; rollover repeats the full sequence. Initialized GPU96c
+selects PTIMER9400/9410 or USERMODE810080/810084. No host clock substitutes.
+
+Retry exhaustion logs the lastlow (zero whenretryTimes0), wraps errorCount,
+calls actual timer StateInitLocked then StateLoad(flags0), and returnszero.
+Both callback statuses are ignored by original parent despite sideeffects;
+Rust keeps RecoveryExecuted distinct from stable timestampzero. An unavailable
+callback cannot be called execution. Failure retains the observed errorcount.
+Register-access failures and independent finite safety bounds are outer errors,
+not samples or elapsed-time expiry. No GPU writes occur in the sampling body;
+actual recovery methods are mandatory dependencies without success defaults.
+
+148 original instruction-emulated vectors compare precise MMIO readorder,
+results, recovery callorder and wrapping state, including bad lowwords,
+zero retrycount, both windows and rollover. Three focused Rust tests additionally
+check failed accesses, unavailable recovery and safety exhaustion. Original
+machine code is emulated in isolated Unicorn memory, with MMIO/diagnostics/
+reset callbacks intercepted. This is not GPU or native-driver execution.
+
+Remaining: actual initialized timer owner, selected recovery methods, complete
+timeout provider, alarm/interrupt/callback scheduler, physical validation and
+architecture/runtime coverage. These changes do not make a GPU operational.

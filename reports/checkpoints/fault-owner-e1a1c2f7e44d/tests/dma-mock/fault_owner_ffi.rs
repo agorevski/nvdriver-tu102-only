@@ -1,0 +1,139 @@
+use super::fault_owner::{Error, FaultOwner};
+use super::fault_ring::{FaultRegisters, Gv100Registers};
+use super::*;
+use core::sync::atomic::{AtomicI32, AtomicU32, Ordering};
+use nv_rs_abi::NvStatus;
+use nv_rs_core::{
+    gpu::RuntimeVariant,
+    mmu::fault_ring::{Backing, Phase, Ring},
+};
+struct Registers;
+impl FaultRegisters for Registers {
+    fn clear_nonreplayable_interrupt(&mut self) -> Result<(), NvStatus> {
+        Ok(())
+    }
+    fn publish_get(&mut self, _: u32) -> Result<(), NvStatus> {
+        Ok(())
+    }
+}
+unsafe fn prepare_owner(
+    gpu: *mut kernel_gpu::KernelGpu,
+    pci: *mut c_void,
+    entries: u32,
+) -> Result<FaultOwner<Registers>, (Error, FaultOwner<Registers>)> {
+    let lease = kernel_gpu::GpuLease::acquire_pinned(gpu).unwrap();
+    let transferred = lease.try_clone().unwrap();
+    drop(lease);
+    FaultOwner::prepare(transferred, pci, 32, entries)
+}
+#[test]
+fn actual_factory_retains_same_gpu_and_module_before_any_activation() {
+    let _lock = OS_MOCK_LOCK.lock().unwrap();
+    let destroyed = AtomicU32::new(0);
+    let retries = AtomicU32::new(0);
+    let closed = AtomicI32::new(-999);
+    unsafe {
+        let (gpu, pci) = prepare_pinned_gpu(&destroyed, &retries, &closed);
+        let mut owner = match prepare_owner(gpu, pci, 4) {
+            Ok(o) => o,
+            Err(_) => panic!("factory"),
+        };
+        assert_eq!(fixture_module_pins(), 1);
+        assert_eq!(fixture_live_dma(), 1);
+        assert_eq!(owner.dma_address().unwrap() & 4095, 0);
+        kernel_gpu::nv_rs_gpu_mark_removed(gpu);
+        assert!(owner.dma_address().is_err());
+        // GPU soft removal is tested before the PCI removal guard changes.
+        assert!(owner.header(0).is_err());
+        assert!(owner.clear_nonreplayable_interrupt().is_err());
+        fixture_pci_remove(pci);
+        kernel_gpu::nv_rs_gpu_release_driver(gpu);
+        assert_eq!(destroyed.load(Ordering::Acquire), 0);
+        fixture_fail_context_closes(1);
+        assert!(owner.close_unpublished().is_err());
+        assert_eq!(fixture_module_pins(), 1);
+        assert_eq!(fixture_live_dma(), 0);
+        assert_eq!(destroyed.load(Ordering::Acquire), 0);
+        owner.close_unpublished().unwrap();
+        assert_eq!(destroyed.load(Ordering::Acquire), 1);
+        assert_eq!(closed.load(Ordering::Acquire), 0);
+        assert_eq!(retries.load(Ordering::Acquire), 0);
+        assert_eq!(fixture_module_pins(), 0);
+    }
+}
+#[test]
+fn foreign_pointer_and_invalid_preparation_return_gpu_pin_without_foreign_access() {
+    let _lock = OS_MOCK_LOCK.lock().unwrap();
+    let destroyed = AtomicU32::new(0);
+    let retries = AtomicU32::new(0);
+    let closed = AtomicI32::new(-999);
+    unsafe {
+        let (gpu, pci) = prepare_pinned_gpu(&destroyed, &retries, &closed);
+        let forged = core::ptr::dangling_mut::<u8>().cast::<c_void>();
+        let mut rejected = match prepare_owner(gpu, forged, 4) {
+            Err((Error::ForeignDevice, o)) => o,
+            _ => panic!("foreign accepted"),
+        };
+        assert_eq!(fixture_module_pins(), 1);
+        assert_eq!(fixture_live_dma(), 0);
+        rejected.close_unpublished().unwrap();
+        assert_eq!(fixture_module_pins(), 0);
+        let mut invalid = match prepare_owner(gpu, pci, 0) {
+            Err((Error::Backing(super::fault_ring::Error::Invalid), o)) => o,
+            _ => panic!("invalid count accepted"),
+        };
+        assert_eq!(fixture_module_pins(), 1);
+        assert_eq!(fixture_live_dma(), 0);
+        invalid.close_unpublished().unwrap();
+        assert_eq!(fixture_module_pins(), 0);
+        kernel_gpu::nv_rs_gpu_mark_removed(gpu);
+        fixture_pci_remove(pci);
+        kernel_gpu::nv_rs_gpu_release_driver(gpu);
+        assert_eq!(destroyed.load(Ordering::Acquire), 1);
+        assert_eq!(closed.load(Ordering::Acquire), 0);
+    }
+}
+#[test]
+fn active_owner_survives_ring_failure_until_explicit_quiesced_close() {
+    let _lock = OS_MOCK_LOCK.lock().unwrap();
+    let destroyed = AtomicU32::new(0);
+    let retries = AtomicU32::new(0);
+    let closed = AtomicI32::new(-999);
+    unsafe {
+        let (gpu, pci) = prepare_pinned_gpu(&destroyed, &retries, &closed);
+        let lease = kernel_gpu::GpuLease::acquire_pinned(gpu).unwrap();
+        let registers = lease.register_io().unwrap();
+        let mut owner = match FaultOwner::prepare(lease, pci, 32, 2) {
+            Ok(o) => o,
+            Err(_) => panic!("factory"),
+        };
+        let registers = match Gv100Registers::new(registers, 0, RuntimeVariant::PfMonolithic) {
+            Ok(r) => r,
+            Err(_) => panic!("registers"),
+        };
+        assert!(owner.activate(registers).is_ok());
+        assert_eq!(fixture_module_pins(), 2);
+        let mut ring = match Ring::<_, 2>::new(owner, RuntimeVariant::PfMonolithic, false, 0, 0) {
+            Ok(r) => r,
+            Err(_) => panic!("ring"),
+        };
+        // The actual register backend rejects unimplemented fixture offsets:
+        // this is an uncertain/failed GET, never a fabricated success callback.
+        assert!(ring.copy_nonpolling().is_err());
+        assert_eq!(ring.phase(), Phase::Failed);
+        let (mut owner, packets) = ring.into_retained_parts();
+        assert_eq!(packets.phase, Phase::Failed);
+        kernel_gpu::nv_rs_gpu_mark_removed(gpu);
+        fixture_pci_remove(pci);
+        kernel_gpu::nv_rs_gpu_release_driver(gpu);
+        assert_eq!(destroyed.load(Ordering::Acquire), 0);
+        assert!(owner.close_unpublished().is_err());
+        let registers = owner.close_after_quiescence().unwrap().unwrap();
+        assert_eq!(fixture_module_pins(), 1);
+        assert_eq!(destroyed.load(Ordering::Acquire), 0);
+        drop(registers);
+        assert_eq!(destroyed.load(Ordering::Acquire), 1);
+        assert_eq!(fixture_module_pins(), 0);
+        assert_eq!(closed.load(Ordering::Acquire), 0);
+    }
+}

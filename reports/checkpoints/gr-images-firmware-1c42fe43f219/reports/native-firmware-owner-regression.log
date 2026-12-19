@@ -1,0 +1,16 @@
+     Locking 2 packages to highest compatible versions
+   Compiling nv-rs-abi v0.1.0 (/home/geodd/nvidia-driver-rs/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+   Compiling nv-firmware-owner-test v0.1.0 (/tmp/tmp.YFW3qpuU0F)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.84s
+     Running /home/geodd/nvidia-driver-rs/tests/firmware-unpack/owner.rs (/tmp/tmp.YFW3qpuU0F/target/debug/build/nv-firmware-owner-test/11c2e2e66b02f5e9/out/owner-11c2e2e66b02f5e9)
+
+running 1 test
+test real_owned_decode_and_failed_cleanup_are_retained ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking nv-rs-abi v0.1.0 (/home/geodd/nvidia-driver-rs/src/common/abi)
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Checking nv-firmware-owner-test v0.1.0 (/tmp/tmp.YFW3qpuU0F)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.91s

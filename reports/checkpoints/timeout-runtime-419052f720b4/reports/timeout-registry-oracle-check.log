@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "cases": 1620,
+  "whole_original_functions": [
+    "_nv059508rm",
+    "_nv059485rm"
+  ],
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "vectors_sha256": "787595742904dec8ff9834fb2b29d00f25725bb6462e322d0b8d05d75d0190d7",
+  "keys_verified_from_original_relocations": [
+    "RmOverrideInternalTimeoutsMs",
+    "RmDefaultTimeout",
+    "RmDefaultTimeoutFlags",
+    "RmThreadStateSetupFlags"
+  ],
+  "rea_source_evidence": "reports/timer-timeout-provenance.json",
+  "scope": "Whole original059508/059485 instruction execution with scripted registry DWORD results, logger/assertion boundaries and optional assertion-side flag mutation. No actual registry/NBSI provider, hardware access or initialized GPU graph claim."
+}

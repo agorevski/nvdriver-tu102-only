@@ -1,0 +1,10 @@
+{
+  "is_vgx_hyper": false,
+  "roles": {
+    "NV_DEVICE_VM_BUILD": false,
+    "NV_DOM0_KERNEL_PRESENT": false,
+    "NV_VGPU_KVM_BUILD": false
+  },
+  "schema": 1,
+  "source": "matching580 nonempty build-product environment"
+}

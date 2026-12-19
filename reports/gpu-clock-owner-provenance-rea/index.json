@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv020551rm",
+    "address": "ram:0x06392b70",
+    "evidence_id": "ev_374d6dfbfc3171a3da209d8048032ae1c4d16d4a96b6cef1f27afc964dd75df7",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-owner-provenance-rea/_nv020551rm.rea.json"
+  },
+  {
+    "name": "_nv017001rm",
+    "address": "ram:0x0617c2d0",
+    "evidence_id": "ev_4fb4ca34f70d1bd7aaae965245874b608fbadccff1e8c6b82caee3bb5f630000",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-owner-provenance-rea/_nv017001rm.rea.json"
+  },
+  {
+    "name": "_nv020552rm",
+    "address": "ram:0x063a6280",
+    "evidence_id": "ev_8b27e059b1dc69b1c5a6f3f4416bfaf4637b03819ebcf185096c22749537ebde",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-clock-owner-provenance-rea/_nv020552rm.rea.json"
+  }
+]

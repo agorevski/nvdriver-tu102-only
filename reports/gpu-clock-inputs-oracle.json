@@ -1,0 +1,8 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "oracle_c_sha256": "56e1f2566e864872b09c64712ca7bc3967a851e9cf3069544b854f4c608b9faa",
+  "cases": 53616,
+  "fnv1a64": "42bd03e2129303e2",
+  "domain": "53040partition query boundary vectors +64actual table pointer layouts +512memory word vectors",
+  "limits": "Literal original inferred020153 factory dependencies C. Mask queries and diagnostics are recorders, not actual provider bodies. No original machine code or hardware runs."
+}

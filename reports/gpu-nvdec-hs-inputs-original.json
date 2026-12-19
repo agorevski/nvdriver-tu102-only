@@ -1,0 +1,199 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv003331rm",
+    "_nv003356rm",
+    "_nv003364rm",
+    "_nv003365rm",
+    "_nv003371rm",
+    "_nv003373rm",
+    "_nv005041rm",
+    "_nv005045rm",
+    "_nv005067rm",
+    "_nv005072rm",
+    "_nv005117rm",
+    "_nv005693rm",
+    "_nv005713rm",
+    "_nv005718rm",
+    "_nv005720rm",
+    "_nv005724rm",
+    "_nv005726rm",
+    "_nv005738rm",
+    "_nv005811rm",
+    "_nv005951rm",
+    "_nv005952rm",
+    "_nv005997rm",
+    "_nv006815rm",
+    "_nv015317rm",
+    "_nv026834rm",
+    "_nv028800rm",
+    "_nv031395rm",
+    "_nv031447rm",
+    "_nv031478rm",
+    "_nv037811rm",
+    "_nv040255rm",
+    "_nv040256rm",
+    "_nv046468rm",
+    "_nv049082rm",
+    "_nv052701rm",
+    "_nv060221rm"
+  ],
+  "fixture_supplied": [
+    "_nv047869rm",
+    "_nv046745rm",
+    "_nv046747rm",
+    "_nv049786rm",
+    "_nv028792rm",
+    "_nv028412rm",
+    "_nv003389rm",
+    "_nv037808rm",
+    "_nv031338rm",
+    "_nv059477rm",
+    "_nv047868rm",
+    "KernelFifo function at +170"
+  ],
+  "cases": {
+    "X": 3420,
+    "B": 2,
+    "C": 375,
+    "S": 1728
+  },
+  "total_cases": 5525,
+  "oracle": "target/gpu-stage/original-nvdec-hs-inputs.txt",
+  "oracle_sha256": "30899cca251166b36415509f9c5540c336f0cec9ed88c9609a8a81c2440e2b80",
+  "engine_lookup": {
+    "function": "KernelFifo+1b8 = _nv040256rm, body _nv040255rm",
+    "table": "reports/engine-cache-binary.json physical_gv100.table_bytes (the original constructor's 16 records for 0000:b3:00.0)",
+    "physical_answers": {
+      "descriptor 0x8f99e100 to OBJMC engine index": "0x41",
+      "that index to PMC enable bit": 15
+    }
+  },
+  "object_creation": {
+    "chain": "_nv006624rm clears 0x4f8 bytes and calls _nv005713rm then _nv003356rm; _nv003356rm calls _nv003365rm on OBJBSP+e8, which stores byte +10 = 1 for every chip and tail-calls _nv028792rm (Falcon object creation, which stores the Falcon at interface +18); _nv003356rm ends with _nv005811rm",
+    "passes": [
+      {
+        "allocation_fill": "0x0",
+        "status": 0,
+        "interface_bytes_f8_to_ff": [
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x0"
+        ],
+        "stores_to_f8_to_fe": [
+          {
+            "offset": "0xf8",
+            "bytes": 1,
+            "value": "0x1",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfa",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfc",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfb",
+            "bytes": 1,
+            "value": "0x1",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfc",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv005811rm"
+          }
+        ],
+        "OBJBSP+0x50": 0,
+        "OBJBSP+0x423": 0,
+        "calls": [
+          "_nv003389rm:10",
+          "flcn:e8",
+          "_nv037808rm:120"
+        ]
+      },
+      {
+        "allocation_fill": "0xa5",
+        "status": 0,
+        "interface_bytes_f8_to_ff": [
+          "0x1",
+          "0xa5",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0xa5",
+          "0xa5",
+          "0xa5"
+        ],
+        "stores_to_f8_to_fe": [
+          {
+            "offset": "0xf8",
+            "bytes": 1,
+            "value": "0x1",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfa",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfc",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfb",
+            "bytes": 1,
+            "value": "0x1",
+            "function": "_nv003365rm"
+          },
+          {
+            "offset": "0xfc",
+            "bytes": 1,
+            "value": "0x0",
+            "function": "_nv005811rm"
+          }
+        ],
+        "OBJBSP+0x50": 0,
+        "OBJBSP+0x423": 0,
+        "calls": [
+          "_nv003389rm:10",
+          "flcn:e8",
+          "_nv037808rm:120"
+        ]
+      }
+    ]
+  },
+  "engine_constructor": {
+    "function": "_nv046468rm",
+    "registry_keys": [
+      "RmDisableBsp",
+      "RmDisableBspLoad",
+      "RMForceNvdecUcodeEncryption"
+    ],
+    "effect": "RmDisableBsp read as 1 stores OBJBSP+50 = 1; RmDisableBspLoad read as 1 stores +420 = 1; RMForceNvdecUcodeEncryption read stores +421 = (value != 0); Falcon+5ec = 0x8f99e100 | instance, Falcon+57c = instance + 0xe, Falcon+3a2 = OBJBSP+fb; then _nv028412rm; +448 = 0; status 0"
+  },
+  "section": {
+    "function": "_nv031478rm with _nv031447rm and _nv031395rm",
+    "effect": "_nv031395rm returns zero for GPU+cac above 0x1f or an empty device slot of the manager (system object +1e0, table at +970), otherwise the device's mask (_nv031338rm). With at most one bit set _nv031478rm returns without touching the thread state; otherwise it increments or decrements the dword at +3c of the thread state _nv059477rm returns."
+  },
+  "scope": "Original producers of four inputs of the NVDEC HS run. Registry answers, the manager's device table and the thread state are fixture-supplied; no hardware executed."
+}

@@ -1,0 +1,684 @@
+{
+  "symbol": "_nv019377rm",
+  "size": 1356,
+  "tuples": [
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 0
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 1
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 2
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 3
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 4
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 5
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 6
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 7
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 8
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 9
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 10
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 11
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 12
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 13
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 14
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 15
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 16
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 17
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 18
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 19
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 20
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 21
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 22
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 23
+    },
+    {
+      "architecture": 17,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 24
+    },
+    {
+      "architecture": 17,
+      "implementation": 8,
+      "soc_combined": 0,
+      "index": 25
+    },
+    {
+      "architecture": 18,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 26
+    },
+    {
+      "architecture": 18,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 27
+    },
+    {
+      "architecture": 18,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 28
+    },
+    {
+      "architecture": 19,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 29
+    },
+    {
+      "architecture": 19,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 30
+    },
+    {
+      "architecture": 19,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 31
+    },
+    {
+      "architecture": 19,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 32
+    },
+    {
+      "architecture": 19,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 33
+    },
+    {
+      "architecture": 19,
+      "implementation": 8,
+      "soc_combined": 0,
+      "index": 34
+    },
+    {
+      "architecture": 20,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 35
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 36
+    },
+    {
+      "architecture": 22,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 37
+    },
+    {
+      "architecture": 22,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 38
+    },
+    {
+      "architecture": 22,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 39
+    },
+    {
+      "architecture": 22,
+      "implementation": 8,
+      "soc_combined": 0,
+      "index": 40
+    },
+    {
+      "architecture": 22,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 41
+    },
+    {
+      "architecture": 23,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 42
+    },
+    {
+      "architecture": 23,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 43
+    },
+    {
+      "architecture": 23,
+      "implementation": 3,
+      "soc_combined": 0,
+      "index": 44
+    },
+    {
+      "architecture": 23,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 45
+    },
+    {
+      "architecture": 23,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 46
+    },
+    {
+      "architecture": 23,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 47
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 48
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 49
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 50
+    },
+    {
+      "architecture": 23,
+      "implementation": 15,
+      "soc_combined": 0,
+      "index": 51
+    },
+    {
+      "architecture": 25,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 52
+    },
+    {
+      "architecture": 25,
+      "implementation": 3,
+      "soc_combined": 0,
+      "index": 53
+    },
+    {
+      "architecture": 25,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 54
+    },
+    {
+      "architecture": 25,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 55
+    },
+    {
+      "architecture": 25,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 56
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 57
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 58
+    },
+    {
+      "architecture": 25,
+      "implementation": 15,
+      "soc_combined": 0,
+      "index": 59
+    },
+    {
+      "architecture": 24,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 60
+    },
+    {
+      "architecture": 26,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 61
+    },
+    {
+      "architecture": 26,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 62
+    },
+    {
+      "architecture": 26,
+      "implementation": 11,
+      "soc_combined": 0,
+      "index": 63
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 64
+    },
+    {
+      "architecture": 26,
+      "implementation": 3,
+      "soc_combined": 0,
+      "index": 65
+    },
+    {
+      "architecture": 26,
+      "implementation": 4,
+      "soc_combined": 0,
+      "index": 66
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 67
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 68
+    },
+    {
+      "architecture": 27,
+      "implementation": 2,
+      "soc_combined": 0,
+      "index": 69
+    },
+    {
+      "architecture": 27,
+      "implementation": 3,
+      "soc_combined": 0,
+      "index": 70
+    },
+    {
+      "architecture": 27,
+      "implementation": 5,
+      "soc_combined": 0,
+      "index": 71
+    },
+    {
+      "architecture": 27,
+      "implementation": 6,
+      "soc_combined": 0,
+      "index": 72
+    },
+    {
+      "architecture": 27,
+      "implementation": 7,
+      "soc_combined": 0,
+      "index": 73
+    },
+    {
+      "architecture": 27,
+      "implementation": 11,
+      "soc_combined": 0,
+      "index": 74
+    },
+    {
+      "architecture": 27,
+      "implementation": 12,
+      "soc_combined": 0,
+      "index": 75
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 76
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 77
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 78
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 79
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 80
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 81
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 82
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 83
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 84
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 85
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 86
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 87
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 88
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 89
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 90
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 91
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 92
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 93
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 94
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 95
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 96
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 97
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 98
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 99
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 100
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 101
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 102
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 103
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 104
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 105
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 106
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 107
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 108
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 109
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 110
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 111
+    },
+    {
+      "architecture": 0,
+      "implementation": 0,
+      "soc_combined": 0,
+      "index": 112
+    }
+  ]
+}

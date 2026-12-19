@@ -1,0 +1,68 @@
+{
+ "scope": "Unicast GPU stage wrappers (PreInit, Init, Load) and the first-open PreInit lock interval and gate",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "rea_index": "reports/gv100-hardware-stages-rea/index.json",
+ "prior_first_open": "reports/gv100-cold-pmc-validation.json",
+ "implemented": [
+  "Core gpu::stage implements _nv031503rm, _nv031501rm and _nv031502rm: the GPU lock interval, the PreInit gate over GPU+908/915/917/918/91d, the Load tail (_nv038618rm, _nv033863rm, _nv026825rm, _nv060518rm and the link-encryption capability update) and the saved init status writer _nv031486rm.",
+  "An unavailable stage body or provider is an outer error: the lock is released and no init status is saved. The encryption mismatch assertion returns 0x40 without saving a status, as the original does.",
+  "Production first open now runs the PreInit wrapper after the CPU graph and timeout state are configured. The gate reads the retained constructed GPU image under the same GPU's operation mutex.",
+  "tools/gpu_stage_engine_worklist.py derives the per-engine callback work list for Init and Load from the live original capture."
+ ],
+ "verification": {
+  "original_stage_cases": {
+   "pre_init": 2880,
+   "init": 24,
+   "load": 13836
+  },
+  "original_oracle_sha256": "5e0a2e331537e30ad9e9e5dfbe439b975ddf16deb06abb112cf7c19f203b65ff",
+  "workspace_tests_passed": 517,
+  "strict_clippy_and_format_passed": true,
+  "host_fixture_scripts_passed": [
+   "test_device_software",
+   "test_software_manager",
+   "test_timeout_runtime",
+   "test_pf_software",
+   "test_dma_bridge"
+  ],
+  "module_build_passed": true,
+  "module_sha256": "4b1bc464a8e97b4d2dc85d2c1c8b2cc4ab1139391495ac2feab59f83aeb56785",
+  "kernel_codegen_audit_passed": true,
+  "native_codegen_check_passed": true,
+  "guest_module_sha256": "0a7f59a912eaa6898db6215e9e1971a3dd96b4ac2bb8797d31a363e8516f8941",
+  "guest_max_frame_bytes": 888,
+  "guest_configurations_passed": 4,
+  "guest_result_gate_passed": true,
+  "empty_target_smoke_passed": true,
+  "unchanged_original_gpu_bindings": 8
+ },
+ "limits": [
+  "The stage bodies are not connected. First open still returns EOPNOTSUPP: the gate passes on the constructed image and the selected PF PreInit body _nv031221rm is reported unavailable.",
+  "The steps of the original first-open wrapper _nv000790rm between the CPU factory and _nv031503rm are not implemented, so reaching the gate does not mean the original preconditions hold.",
+  "The lock interval takes one GPU's operation mutex under the RM API lock. The original takes every GPU lock for the INIT module.",
+  "The manager's probed-GPU table has no production owner, so a gate failure cannot save its status and is reported as unavailable.",
+  "The Load tail callees are fixture-supplied in the instruction comparison. Their bodies are not recovered here.",
+  "The guest exercises first open through Linux VFS with the EDU profile. No physical NVIDIA GPU ran this code; all eight stayed with the original driver."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/stage.rs": "29ae5f1f6f60fee55bac73ea3183aca3aac2f4efc3fd77cb5171259b61e6bf44",
+  "src/nvidia/src/gpu/stage_tests.rs": "2c9565761ad9fde3913c8605853fa3096e85a6711a9dd64a989e318b642ad9ac",
+  "src/nvidia/kernel/adapter_start.rs": "6bc9656ac559a518f229f04a8e03cf39db2310c1a0a1637dbcffc9ad2fd86af8",
+  "tools/check_gpu_stage_binary.py": "3a21648b787f88a6ed149e17272ca0ca1a23a21b29041f0106bc22c52f0bc6c6",
+  "tools/gpu_stage_engine_worklist.py": "adbbc065f6fa7671b20baf6b3dcd8543b4613b7d3ccfaf5c6de2e7258791f8cb"
+ },
+ "reports": [
+  "reports/gpu-stage-original.json",
+  "reports/gpu-stage-engine-worklist.json",
+  "reports/gpu-stage-host.log",
+  "reports/gpu-stage-module.log",
+  "reports/gpu-stage-codegen.json",
+  "reports/gpu-stage-guest-build.log",
+  "reports/gpu-stage-qemu.log",
+  "reports/gpu-stage-qemu-iommu.log",
+  "reports/gpu-stage-result-gate.log",
+  "reports/gpu-stage-live-control.json",
+  "reports/vm-adapter-validation.json",
+  "reports/vm-adapter-iommu-validation.json"
+ ]
+}

@@ -1,0 +1,17 @@
+Selected proprietary timer initialization
+
+Constructor006696 staticclassvtable+168=059663, +178=059665. Actual GV100/PF-monolithic perobjectHAL+190=059661. Public-source emptyStateInitLocked is not the selected proprietarybody.
+
+059663 preserves earlyGPU90b/timer24e gating, atomic busy1/0, GPU998/mode4 andGPUe01 skip, and ignores the actual helperreturn.059661 checks9430bit4, emits two diagnostics plusassert50 when absent(return6b), or uses actual wallclocku32seconds/useconds and writes9410before9400.
+
+2175 complete originalwrapper/helper instruction cases,35 unchangedLinuxsource timeconversion cases,2coretests,actualownedKernelbackend fixture,and4Linuxguest cases pass. The kernel fixture verifies lifetime, partialwrite error and removal-denial without furtherMMIO; diagnostics drop before finalpin/unlock.
+
+Only selected proprietary GV100 PF-monolithic059663/059661 initialization is implemented here; other runtime/chip variants require their own bindings/implementations. Staticvtable+168/+178 and per-objectHAL+190 are different mechanisms.
+059665 StateLoad pending-event restoration, full actual timer constructor/event ownership and GPU engine-provider wiring remain required. This initialization body alone is not timer readiness or completed recovery.
+Selected control diagnostics/assertion configuration is a mandatory supplied service, not a success default. Original oracle intercepts those leaves and lets assertions return; real assertion/trap/verbosity policy is not established.
+Root InitBackend requires the actual direct physical-register route, runtime/factory eligibility, original policy locks and live selection fields. Boot identity alone is not PF proof. No physical PTIMER initialization was executed.
+Outer primitive unavailability is replacement-only quarantine: partial marker/writes remain, retries fail. It is not claimed as original executed-NVstatus behavior; the executed helper6b is ignored exactly as original.
+Kernel-provider host fixture executes actual Rust GPU/lock/DMA lifetime with C MMIO/system-time recorders. The Linux guest executes the actual clock adapter and existing OS/PCI/DMA/IRQ owners, not NVIDIA timer MMIO.
+Core compares original status, I/O order/values and final busy state. Original emulator also observes busy1 at primitives; this does not establish concurrent real-hardware behavior.
+The passing workspace/make/module results are scoped checkpoints while independent clock/ROM/recovery source advances. Historical41-object clockplacement proof is explicitly invalidated; corrected placement evidence is separate from full Rust factory completion.
+No initialized physical GPU, command submission, CUDA execution, full hardware matrix support or full driver parity is claimed.

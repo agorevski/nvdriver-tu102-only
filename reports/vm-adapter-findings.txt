@@ -1,0 +1,35 @@
+Isolated kernel PCI/DMA/IRQ validation
+
+The production Linux C adapter sources ran inside a QEMU/KVM guest booting
+the installed Linux5.15.0-202 kernel. The guest-only module admits EDU1234:11e8
+instead of a GPU; production admission remains NVIDIA-specific. No host PCI
+device is passed through, unbound or written by this test.
+
+Observed in two boot configurations:
+1. Direct DMA: MSI and shared INTx each completed a64-byte RAM->device->RAM
+   round trip with the coherent DMA allocation produced by the adapter.
+2. Emulated Intel IOMMU: both IRQ modes completed the same round trip; the
+   guest explicitly reported an IOMMU DMA domain for the device.
+
+Each mode also verified BAR identification/liveness, handler arming, actual
+interrupt acknowledgement/completion, unmap/free, lease drain and module
+unload. The runner checks kernel success markers, both IRQ modes, unload
+markers and QEMU exit status. Input kernel/initramfs/module hashes are saved.
+No arbitrary pass thresholds or silent timeout acceptance are used.
+
+The MMIO fast path used in hardirq never takes the process-context mutex.
+IRQ callbacks must hold the PCI lease and shutdown must synchronize/free the
+handlers before PCI mappings can be removed. Chip register locking remains
+an independent HAL responsibility.
+
+Important scope:
+This proves the exercised OS adapter paths on an emulated device. It does not
+exercise NVIDIA firmware, registers, page walks, CUDA, multi-GPU or physical
+hardware parity. Interrupt remapping was disabled in the IOMMU scenario.
+MSI-X is covered only by host mocked adapter tests. The guest module tests C
+OS adapters; Rust page-table/ownership logic is separately tested through the
+actual C adapter compiled against mock OS APIs.
+
+Reproduce with make test-vm-adapters. Raw serial logs and results are
+vm-adapter-{,iommu-}validation.json and corresponding serial.log files.
+Device specification: https://www.qemu.org/docs/master/specs/edu.html

@@ -1,0 +1,56 @@
+{
+  "scope": "GV100 PF instance descriptor projection and FIFO context register-pair transport",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-context-rea/index.json",
+    "reports/gv100-fifo-rotation-rea/index.json",
+    "reports/channel-bindings-binary.json"
+  ],
+  "implemented": [
+    "The selected KernelFifo +0x200 returns page shift 12 and OBJFIFO +0x3b8 selects _nv028203rm. The implementation projects resolved descriptor address/space/coherency into 0x2270, and the later control value plus runlist ID into 0x2274. The earlier resume input does not enter the selected writer.",
+    "The Linux submission performs the write-combining fence before acquiring the per-device context-pair IRQ lock. It shares the live runlist restriction predicate and performs both writes under the same lock.",
+    "Command state records pointer-write uncertainty separately from command-write uncertainty and prevents replay. A submitted command is still owned hardware work."
+  ],
+  "verification": {
+    "workspace_tests_passed": 493,
+    "original_context_command_cases": 162,
+    "original_hal_bindings_verified": 83,
+    "strict_workspace_clippy_and_format_passed": true,
+    "host_cross_language_register_pair_and_rejection_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 59,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate original fixtures and bindings with tools/check_gv100_nonstall_binary.py and tools/check_channel_bindings_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_CONTEXT_ORACLE to target/gv100-stall/original-fifo-context.txt and run cargo test --workspace compare_original_fifo_context -- --ignored.",
+    "Run tools/test_pci_bridge.sh, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The original differential covers _nv028190rm, page-shift and aperture leaves, the restriction gate and _nv028203rm register writes with fixture-supplied physical-address lookup, locks, diagnostics and fence observation.",
+    "The replacement rejects unaligned or out-of-field pointers, unsupported descriptor spaces and unrepresentable or out-of-count runlist IDs before MMIO. Its IRQ guard releases the lock on restriction. In the original rejected instruction cases with diagnostics intercepted, the wrapper returns with no matching unlock call.",
+    "The real memory-descriptor owner, _nv028192rm LPWR wrapper and _nv015976rm/_nv015977rm save/load side effects still need integration. The normal module has no physical IRQ entry to this command and no replacement CUDA execution."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "afcf2709142ac38bd88b90f8025ad457f15786ae8e2b6d09fce1f4e1cf8e6b0f",
+    "src/nvidia/src/fifo/context.rs": "ccb70e74afdf2300948234ec1c6597d73e947da979b384ff801aa2a6abfac735",
+    "src/nvidia/src/fifo/context_tests.rs": "b12cd5436ef904be8854b69e2fb71da48ba1426723163219628d87df1b23c523",
+    "src/nvidia/src/fifo/preempt.rs": "c659fa0216feddb5d479904013fd466a38e26c026591fb8c0bb9c8d0ab4a361c",
+    "src/nvidia/kernel/pci.rs": "37ad55b7a11e8352180a95207f10058e66bbadde39bc51bb1719299498ec22ca",
+    "src/nvidia/kernel/codegen_audit.rs": "d76222f5f85957343d7a77c0b431bd9d6f62ad91f84a0bfb1cb5a6226ec1ffec",
+    "kernel-open/nvidia/pci_adapter.c": "e379c2e3075594c3b318c009a23f6100644dc1bd356c0dc020d09f3f68e94193",
+    "kernel-open/nvidia/pci_adapter.h": "bf65eb1f441253f252ac6242a0ec3e3e3e858008748f63f2b7ef6ba116738d95",
+    "tests/pci-mock/ffi.c": "5331b1d46c3030a1337a4768f27e286cb088fb731cd10b4ffcf35ac1844f6b75",
+    "tests/pci-mock/ffi.rs": "50a7fda7b4c58a0b4de1a781bcef6d6b808d24a315c044de775451584361f0ba",
+    "src/nvidia/Makefile": "69e4dc9fa950712eddb5acab2ebcf9d2350489729365974075fe2ab83d8225a4",
+    "tools/check_native_codegen.py": "4206e90bda8b1f74239f8eeee8a4c83beb776704faf3caaef22cc5ccde87cf4b",
+    "tools/check_gv100_nonstall_binary.py": "e024138f6efb263cea145eff5c120773b4d0c9e54ead092ac7afb6b99cac7409",
+    "tools/check_channel_bindings_binary.py": "3211436f8a64bb374bf2e9a4f18a2e010df0718412ffcc6dce69e3e28023c4e2",
+    "reports/channel-bindings-binary.json": "db34f1cf8310f3803d0a866739d1bc3f8282db5b9313300d80824d2496615f4f",
+    "target/gv100-stall/original-fifo-context.txt": "d0992a186edb2792c68def9dc8818a34105196bd45764b35db39f45d1dd9bf0f",
+    "target/codegen/audit.o": "26629f2ffffebd272134f57901c6fbf310e703d8f0f4297615e440b877499924",
+    "kernel-open/nvidia_rs.ko": "c6f0d624c8c982187cef07c3eb226f91a2206490b115f0ce45248bcd5690fccf"
+  }
+}

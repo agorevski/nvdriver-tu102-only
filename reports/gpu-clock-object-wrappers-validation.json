@@ -1,0 +1,45 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA_records": 13,
+  "new_methods": [
+    "021090",
+    "021095"
+  ],
+  "total_methods_translated": 7,
+  "original_C_cases": 3072,
+  "original_C_hash": "33669d6489c80050",
+  "template_headers_verified": 35,
+  "candidate_template_method8_bodies_still_untranslated": [
+    "_nv021079rm",
+    "_nv021080rm",
+    "_nv021081rm",
+    "_nv021083rm",
+    "_nv021085rm",
+    "_nv021086rm",
+    "_nv021088rm",
+    "_nv021091rm",
+    "_nv021092rm",
+    "_nv021093rm",
+    "_nv021094rm"
+  ],
+  "focused_tests": 7,
+  "workspace_tests_passed": 285,
+  "core_tests_passed": 278,
+  "strict_workspace_all_target_clippy_passed": true,
+  "fmt_passed": true,
+  "owned_production_registry_available": false,
+  "complete_active37slot_selection_verified": false,
+  "all_original_callback_bodies_implemented": false,
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "files_sha256": {
+    "src/nvidia/src/gpu/clock_objects.rs": "ad30231e009babc4cd5b9ba53564feff75cabab9cd81f2154438f09218f8648b",
+    "src/nvidia/src/gpu/clock_object_methods.rs": "d35f2a4dca6ac287bb2b867f4459a1d8944d4cfde56e514c5435f23f21554afb",
+    "src/nvidia/src/gpu/clock_objects_oracle.rs": "5f4d91b65c9a317b5920aad49d74e12ab2bf86fce4e2d3a457d8e126915c30ae",
+    "tools/gpu_clock_objects_oracle.c": "71e51061471a3b379818b86b6158fd83ba4cd6ddf0904b2d20ec5f44c3f4e15b",
+    "tools/gpu_generate_clock_objects_oracle.py": "85ed1bd119b761033eb10093718af56bb43b96362074a0e2c89311b7a820170c",
+    "tools/gpu_generate_clock_object_metadata.py": "be3394d30feec1d519589b811d41bd71e189818fb8588d6b7d2ff56df04e9bb5"
+  },
+  "superseded_by": "gpu-clock-object-prefixes-validation.json"
+}

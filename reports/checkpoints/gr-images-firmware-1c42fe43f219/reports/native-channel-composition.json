@@ -1,0 +1,39 @@
+{
+  "scope": "Unpublished first-native owned channel composition; no production GR provider or hardware publication",
+  "files": [
+    "src/nvidia/kernel/native_channel.rs",
+    "tests/rom-fw-mock/fifo_methods.rs",
+    "tests/rom-fw-mock/fixture.rs"
+  ],
+  "implemented": [
+    "Own concrete SmallVm, FifoMemory, ChannelIds, MethodBuffers and mandatory GR-context lifetime as one retained graph",
+    "Validate exact GPU identity and VM linkage before writes; derive channel/TSG IDs, actual GPFIFO VA, instance and USERD addresses from owners",
+    "Populate actual native program and initial GPput1 metadata; allocate no additional heap layout",
+    "Lazy selected runqueue BAR2 mapping, original selected RAMFC algorithm, context210/214 copy, USERD8/c and real runlist backing",
+    "Executed ignored timeslice status follows original RAMFC semantics; engine lookup/mapping/CPU write failures return entire resource graph",
+    "Close context before mappings/VM/backing and release IDs last; each failure retains remaining owners for retry, omitted close retains module/mapping pins"
+  ],
+  "validation": {
+    "actual_rust_c_fixture": "sh tools/test_rom_fw_bridge.sh: nine tests pass, including three NativeChannel scenarios inside integration test",
+    "composition_scenarios": [
+      "success with GPput1 and exact RAMFC context/method words",
+      "partial BAR2 insertion failure returns graph",
+      "original-style engine lookup executed failure after actual partial RAMFC writes"
+    ],
+    "cleanup": "Each scenario injects mandatory context close failure and BAR2 removal failure, verifies 17 DMA allocations retained, namespace not reused, then successful close returns all allocation/module counts to baseline",
+    "strict_kernel_clippy": "Direct clippy-driver test build -D warnings passes"
+  },
+  "boundaries": [
+    "GR context and BAR2 operations are explicit test providers only, not a real initialized context/root; no production GrContext implementation is supplied",
+    "Canonical global BAR2 provider is being implemented separately; no replacement root or ordinary VM address substitution",
+    "No publication/MMIO method in NativeChannel until actual admitted initialized GR/FIFO/PBDMA/TSG owners exist",
+    "No physical NVIDIA access, original binding changes or readiness claim",
+    "Generic production monomorphization depends on real GR/BAR2 providers; current concrete codegen/test covers actual host Rust/C adapters"
+  ],
+  "dependencies": [
+    "reports/native-fifo-owned-recovery.json",
+    "reports/native-fifo-method-owned-recovery.json",
+    "reports/native-program-integration.json",
+    "reports/native-gpfifo-privilege-proof.json"
+  ]
+}

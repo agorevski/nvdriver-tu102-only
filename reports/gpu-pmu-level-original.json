@@ -1,0 +1,84 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "environment": "tools/check_gpu_pmu_fbq_binary.py setup part",
+  "cases": 495,
+  "cases_by_kind": {
+    "C": 266,
+    "F": 41,
+    "G": 4,
+    "K": 119,
+    "Q": 8,
+    "L": 20,
+    "M": 30,
+    "B": 6,
+    "D": 1
+  },
+  "oracle": "target/gpu-stage/original-pmu-level.txt",
+  "oracle_sha256": "e88ee1fb04e6cdd6e08144e2585932a6703d0165a581241063a2b8e1dc8a3577",
+  "clock_domain_0x13": {
+    "schematics_built": 8,
+    "schematic_sha256": {
+      "display=0 memory_word=13": "ebca32dbf074c45c6b04873ed2abc23960b86c33a7fcae6398fbff35b4b2273c",
+      "display=0 memory_word=14": "683aa59649d80da8acaccbc7e955b4e1b139853fdf14cece2825955bccb2b8f9",
+      "display=0 memory_word=15": "683aa59649d80da8acaccbc7e955b4e1b139853fdf14cece2825955bccb2b8f9",
+      "display=0 memory_word=16": "ebca32dbf074c45c6b04873ed2abc23960b86c33a7fcae6398fbff35b4b2273c",
+      "display=1 memory_word=13": "d644156510cd04493d451403f6b444b0d23153ba47b8d0c54937e08dee7e5134",
+      "display=1 memory_word=14": "216a1d28560c722b65ee29077fa7c237f662e5cf1a4500d97df654a53b9ad80e",
+      "display=1 memory_word=15": "216a1d28560c722b65ee29077fa7c237f662e5cf1a4500d97df654a53b9ad80e",
+      "display=1 memory_word=16": "d644156510cd04493d451403f6b444b0d23153ba47b8d0c54937e08dee7e5134"
+    },
+    "chain_equal_in_all": true,
+    "traced_registers": [
+      "0x137190=0x3",
+      "0x137280=0x87100004",
+      "0xe800=0x2020015",
+      "0xe804=0x63c01"
+    ],
+    "traced_result_khz": 540000,
+    "transcript_lines": [
+      147426,
+      147429
+    ]
+  },
+  "fuse_slots": {
+    "0x100": "_nv029045rm",
+    "0x118": "_nv029006rm",
+    "0x150": "_nv028946rm",
+    "0x168": "_nv029047rm"
+  },
+  "kernel_bus_slots": {
+    "0x390": "_nv039387rm",
+    "0x398": "_nv039552rm",
+    "0x4a8": "_nv039391rm"
+  },
+  "memory_system_slots": {
+    "2832": "_nv044754rm",
+    "2856": "_nv044978rm"
+  },
+  "ltc_register_objects": {
+    "count": 17,
+    "bases": [
+      "0x140000",
+      "0x142000",
+      "0x144000",
+      "0x146000",
+      "0x148000",
+      "0x14a000",
+      "0x14c000",
+      "0x14e000",
+      "0x150000",
+      "0x152000",
+      "0x154000",
+      "0x156000",
+      "0x158000",
+      "0x15a000",
+      "0x15c000",
+      "0x15e000",
+      "0x17e000"
+    ],
+    "environment": "tools/check_gpu_graphics_zbc_binary.py"
+  },
+  "scope": "Original GV100 functions of other objects called by the PMU start, the queue transport and the PMU unload. Register values, time and the listed services are fixture-supplied; no hardware executed."
+}

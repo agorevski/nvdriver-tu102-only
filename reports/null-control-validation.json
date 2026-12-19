@@ -1,0 +1,39 @@
+{
+  "scope": "NULL-control fastpath and nested copy boundary only. No root allocations, GPU resources or hardware work.",
+  "rea_evidence_id": "ev_542ced1e2c3cc28da34fc88ecc44b8788220a14d5426a8e6ddaff45bd7692360",
+  "REA_exit": {
+    "code": 0,
+    "signal": 0,
+    "reason": "exited"
+  },
+  "REA_cleanup": {
+    "owned_process_group": "verified",
+    "temporary_root": "removed"
+  },
+  "original_driver_identity": {
+    "kernel": "5.15.0-202-generic",
+    "module_version": "580.178.04",
+    "module_srcversion": "A74E1ADDFEE3519B2578951",
+    "sampling_boundary": "Read after the REA capture; not an atomic loaded-image digest proof.",
+    "module_file": "/lib/modules/5.15.0-202-generic/updates/dkms/nvidia.ko",
+    "module_file_sha256": "50a766abdcc0f1a006f03d9dc1319f2b48de356800ca56662baaadc964bfd05c"
+  },
+  "runtime_cases": 12,
+  "runtime_all_syscall_zero": true,
+  "runtime_all_NV_OK": true,
+  "source_contract": {
+    "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/rmapi/control.c",
+    "sha256": "e6c44a621928620a1016f113a9dfd2a299d9e778d77bd5ff24822b22c1701513",
+    "lines": "367-375",
+    "rule": "(cmd & 0x3fff)==0 returns NV_OK before flags/client/object/security validation and nested copy; category13:8,index7:0"
+  },
+  "implementation": [
+    "src/nvidia/src/transport.rs::is_null_control",
+    "src/nvidia/kernel/protocol.rs::nested_plan"
+  ],
+  "host_FFI_fixture_count": 50,
+  "limits": [
+    "Shared NULL success does not establish client sharing across files; a separate non-NULL class query confirms invalid-client on other file.",
+    "Remaining device controls and hardware backends are unimplemented."
+  ]
+}

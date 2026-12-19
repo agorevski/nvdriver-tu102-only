@@ -1,0 +1,34 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.17s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test gpu::timer::event::tests::callback_observes_queued_flag_and_its_mutations_precede_clear ... ok
+test gpu::timer::event::tests::missing_callback_and_unavailable_diagnostic_are_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 390 filtered out; finished in 0.00s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

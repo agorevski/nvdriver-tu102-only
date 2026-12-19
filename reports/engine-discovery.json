@@ -1,0 +1,32 @@
+{
+  "implemented": [
+    "bounded CFG/PBDMA/PTOP reads",
+    "device chain and static metadata decoding",
+    "exact100-byte cached records and translation",
+    "GV100 GR fault-range aliasing",
+    "CE PBDMA normalization",
+    "ordered runlist reference register observations"
+  ],
+  "focused_tests": 8,
+  "original_instruction_cases": {
+    "translation": 408,
+    "PBDMA_list": 13,
+    "GR_fault_alias": 84,
+    "DATA_entry": 192,
+    "CE_normalization": 3,
+    "device_class": 25,
+    "RM_type": 16
+  },
+  "verified_bindings": 24,
+  "fresh_REA_indexes": [
+    "channel-discovery-rea",
+    "channel-device-info-rea",
+    "channel-engine-metadata-rea",
+    "channel-discovery-finalize-rea"
+  ],
+  "hardware_access": false,
+  "owned_engine_cache_publication_implemented": false,
+  "whole_channel_quiescence_proven": false,
+  "readiness": false,
+  "details": "reports/engine-discovery.txt"
+}

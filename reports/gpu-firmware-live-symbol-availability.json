@@ -1,0 +1,162 @@
+{
+  "read_only": true,
+  "monotonic_ns": 141793096096731,
+  "module_text": "0xffffffffc1abb000",
+  "nvidia_version": "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026\nGCC version:  gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) \n",
+  "symbols": {
+    "_nv043182rm": {
+      "address": "0xffffffffc2282c00",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028781rm": {
+      "address": "0xffffffffc205ac70",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028420rm": {
+      "address": "0xffffffffc205b440",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028764rm": {
+      "address": "0xffffffffc2059fa0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028470rm": {
+      "address": "0xffffffffc205add0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv043231rm": {
+      "address": "0xffffffffc22827d0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016741rm": {
+      "address": "0xffffffffc2519030",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028379rm": {
+      "address": "0xffffffffc205b5c0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028467rm": {
+      "address": "0xffffffffc2052540",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028452rm": {
+      "address": "0xffffffffc20494f0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028457rm": {
+      "address": "0xffffffffc205c230",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028523rm": {
+      "address": "0xffffffffc2052c00",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016731rm": {
+      "address": "0xffffffffc2515700",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016953rm": {
+      "address": "0xffffffffc251af40",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv029864rm": {
+      "address": "0xffffffffc21077f0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016949rm": {
+      "address": "0xffffffffc25170b0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv027605rm": {
+      "address": "0xffffffffc21053a0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016965rm": {
+      "address": "0xffffffffc2517c50",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028759rm": {
+      "address": "0xffffffffc205a6d0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv043236rm": {
+      "address": "0xffffffffc2283290",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016905rm": {
+      "address": "0xffffffffc2517e30",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv043215rm": {
+      "address": "0xffffffffc2283a00",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028607rm": {
+      "address": "0xffffffffc2049510",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv028829rm": {
+      "address": "0xffffffffc25379d0",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    },
+    "_nv016753rm": {
+      "address": "0xffffffffc251e230",
+      "symbol_type": "t",
+      "module": "nvidia",
+      "minus_original_rm_elf_offset": "0xffffffffc1adb0d0"
+    }
+  },
+  "all25_found": true,
+  "common_loaded_rm_text_base": true,
+  "original_binary_bytes_not_read_from_kernel": true,
+  "tracing_changed": false
+}

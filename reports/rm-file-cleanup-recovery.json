@@ -1,0 +1,16 @@
+{
+  "scope": "Actual diagnostic VFS release preserves Rust/OS state on failed close",
+  "files": [
+    "kernel-open/nvidia/file_cleanup.h",
+    "kernel-open/nvidia/diagnostic.c"
+  ],
+  "behavior": [
+    "Clear private_data before sole cleanup ownership handoff",
+    "Close under existing file/device serialization; destroy context only after successful Rustclose",
+    "Failure obtains exactly one independent module reference and retries owned delayed-work100ms; retries reuse reference",
+    "Success destroys embedded work/context, then releases module pin; module exit joins final worker before global state free",
+    "Initialization admits misc opens last and unwinds workqueue on PCI/misc registration failure"
+  ],
+  "validation": "tools/test_file_cleanup.sh: C -Wall/-Wextra/-Werror, pthread deterministic concurrency, ASAN/UBSAN/leak; synchronous success,two failed closes,singlepin,no early free,embedded work destruction,finalmoduleput/exit join race,queue allocation failure passed",
+  "limitation": "Permanent close failure deliberately retains module/state and retries indefinitely; cannot force unsafe cleanup or unload. Production module compile/live remains parent integrated validation."
+}

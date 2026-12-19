@@ -1,0 +1,17 @@
+{
+  "executable": "/usr/bin/python3",
+  "arguments": [
+    "/home/geodd/nvidia-driver-rs/tools/probe_original_software_controls_followup.py"
+  ],
+  "working_directory": "/home/geodd/nvidia-driver-rs",
+  "timeout_ms": 30000,
+  "settle_ms": 1000,
+  "finalization_ms": 2000,
+  "limits": {
+    "output_bytes": 262144,
+    "files": 10,
+    "file_bytes": 1048576,
+    "processes": 10,
+    "filesystem_depth": 1
+  }
+}

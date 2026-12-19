@@ -1,0 +1,84 @@
+{
+  "label": "original-580-single-gpu",
+  "pci": "0000:1a:00.0",
+  "pci_driver_before": "nvidia",
+  "kernel": "5.15.0-202-generic",
+  "artifacts": {
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello": "47815ac177e93efd888ca8bccc3b47f5e73c01b4518ac9cd2217912eb12f2df6",
+    "/home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin": "2da2fe78337788e5c8103837255d3dd79fe248ae26a3d4f51b5f3e6e05ccb7ac",
+    "/usr/lib/x86_64-linux-gnu/libcuda.so.580.178.04": "dcdf334aeb177c95b3385b797c9b871d03a287895713c6d107f79096b0985aa9",
+    "/home/geodd/nvidia-driver-rs/tests/hardware/native_hello.rs": "8b8719f9f4769d2b36811e964e1d84c01142f4d6a129eb43d4e98d0e4728c9c9",
+    "/home/geodd/nvidia-driver-rs/tests/hardware/native_hello.cu": "475942a23792401eabcff7a2cd609cdf9fb27cc4cd4698aab89ef0587e0c0f19"
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "GPU-f815cbd0-c3d3-3277-f79c-caf12eab5702",
+    "CUDA_DEVICE_ORDER": null
+  },
+  "nvidia_version": "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026\nGCC version:  gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) \n",
+  "scope": "Native sm70 cubin execution via CUDA Driver API on the recorded driver. An original-driver pass is only a baseline.",
+  "full_driver_parity_proven": false,
+  "runs": [
+    {
+      "seed": 317735713,
+      "exit_code": 0,
+      "stdout": "{\"passed\":true,\"driver_api_version\":13000,\"seed\":317735713,\"verified_words\":64,\"context_destroyed\":true}\n",
+      "stderr": "",
+      "command": [
+        "strace",
+        "-f",
+        "-qq",
+        "-s",
+        "128",
+        "-e",
+        "trace=openat,ioctl,mmap,munmap,close",
+        "-o",
+        "/home/geodd/nvidia-driver-rs/reports/native-hello-original-580-single-gpu/syscalls-317735713.log",
+        "/home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello",
+        "/home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin",
+        "0000:1a:00.0",
+        "317735713"
+      ],
+      "trace_sha256": "cf0cddfc27f6042349fe55c63d35c688c07632a25ce1d8de8986baa1cb1b1ff8",
+      "observed": {
+        "passed": true,
+        "driver_api_version": 13000,
+        "seed": 317735713,
+        "verified_words": 64,
+        "context_destroyed": true
+      },
+      "passed": true
+    },
+    {
+      "seed": 3630928240,
+      "exit_code": 0,
+      "stdout": "{\"passed\":true,\"driver_api_version\":13000,\"seed\":3630928240,\"verified_words\":64,\"context_destroyed\":true}\n",
+      "stderr": "",
+      "command": [
+        "strace",
+        "-f",
+        "-qq",
+        "-s",
+        "128",
+        "-e",
+        "trace=openat,ioctl,mmap,munmap,close",
+        "-o",
+        "/home/geodd/nvidia-driver-rs/reports/native-hello-original-580-single-gpu/syscalls-3630928240.log",
+        "/home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello",
+        "/home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin",
+        "0000:1a:00.0",
+        "3630928240"
+      ],
+      "trace_sha256": "ef3a6c0e3f69b6ac803330f58457beb65992a4ea9a9fd92308494fece8e1f24f",
+      "observed": {
+        "passed": true,
+        "driver_api_version": 13000,
+        "seed": 3630928240,
+        "verified_words": 64,
+        "context_destroyed": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "pci_driver_after": "nvidia"
+}

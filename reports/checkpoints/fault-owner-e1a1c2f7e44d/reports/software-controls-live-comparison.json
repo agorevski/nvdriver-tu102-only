@@ -1,0 +1,280 @@
+{
+  "passed": true,
+  "scope": "Actual loaded Rust software-only controls vs original responses. Not CUDA or physical GPU parity.",
+  "cases": [
+    {
+      "original_label": "root64",
+      "rust_label": "root64",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "root_parent",
+      "rust_label": "root_parent",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "root_class",
+      "rust_label": "root_class",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "invalid_index",
+      "rust_label": "invalid_index",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "unknown_index",
+      "rust_label": "unknown_index",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "missing_object",
+      "rust_label": "missing_object",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "missing_object_invalid_index",
+      "rust_label": "missing_object_invalid_index",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "handle_size_0",
+      "rust_label": "handle_size_0",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "handle_size_8",
+      "rust_label": "handle_size_8",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "handle_size_15",
+      "rust_label": "handle_size_15",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "handle_size_17",
+      "rust_label": "handle_size_17",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_target_0x0",
+      "rust_label": "control_target_0x0",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_target_0xfffffff0",
+      "rust_label": "control_target_0xfffffff0",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_target_0xc1d0053a",
+      "rust_label": "control_target_0xc1d00069",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "address_space_0xc1d0053a",
+      "rust_label": "address_space_0xc1d00069",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "address_space_0x0",
+      "rust_label": "address_space_0x0",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "address_space_0xfffffff0",
+      "rust_label": "address_space_0xfffffff0",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "address_space_size_8",
+      "rust_label": "address_space_size_8",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "address_space_size_16",
+      "rust_label": "address_space_size_16",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "client_0x0_size_16",
+      "rust_label": "client_0x0_size_16",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "client_0x0_size_15",
+      "rust_label": "client_0x0_size_15",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "client_0xfffffff0_size_16",
+      "rust_label": "client_0xfffffff0_size_16",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "client_0xfffffff0_size_15",
+      "rust_label": "client_0xfffffff0_size_15",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_1",
+      "rust_label": "control_flags_1",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_2",
+      "rust_label": "control_flags_2",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_3",
+      "rust_label": "control_flags_3",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_4",
+      "rust_label": "control_flags_4",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_8",
+      "rust_label": "control_flags_8",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_16",
+      "rust_label": "control_flags_16",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "control_flags_32",
+      "rust_label": "control_flags_32",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "root21",
+      "rust_label": "root21",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "requested_root21",
+      "rust_label": "requested_root21",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "requested_root64",
+      "rust_label": "requested_root64",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "nonzero_root_field",
+      "rust_label": "nonzero_root_field",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "requested_root_field",
+      "rust_label": "requested_root_field",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "nonzero_parent_field",
+      "rust_label": "nonzero_parent_field",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "nonzero_parent_field_post_failure_lookup",
+      "rust_label": "nonzero_parent_field_post_failure_lookup",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "cleanup",
+      "rust_label": "cleanup",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "cleanup",
+      "rust_label": "cleanup",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "cleanup",
+      "rust_label": "cleanup",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "cleanup",
+      "rust_label": "cleanup",
+      "passed": true,
+      "issues": []
+    },
+    {
+      "original_label": "cleanup",
+      "rust_label": "cleanup",
+      "passed": true,
+      "issues": []
+    }
+  ],
+  "case_count": 42,
+  "source_sha256": {
+    "/home/geodd/nvidia-driver-rs/reports/software-controls-replay-original.json": "eb4e1fca64b137b4298b6cbb8453165f7ed5f278b93696d7f061a320a16e4832",
+    "/home/geodd/nvidia-driver-rs/reports/software-controls-rust-live.json": "09e9402aa433fb3129e7ff43f7a871ec38f1069973839d94d6f0bedf88413df6"
+  },
+  "rust_module_identity": {
+    "name": "nvidia_rs",
+    "version": "0.2.0",
+    "file": "/home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko",
+    "file_sha256": "e1a1c2f7e44d88225dc982a3386dff69bb3bffbba9af7cc009a35f4b6c4b1bdc",
+    "srcversion": "3F1549C41158065E236F1CD",
+    "boundary": "File digest and loaded sysfs metadata sampled before requests; wrapper records the module load operation separately."
+  },
+  "normalization": [
+    "Generated client handles mapped consistently/injectively at root allocation responses.",
+    "Only known non-null Python-backed nested parameter pointer fields are normalized.",
+    "No NV status, Linux errno, padding, method values or output payload data are excluded."
+  ],
+  "limits": [
+    "Runs occur at different times; identical deterministic control inputs and normalized opaque identifiers are compared.",
+    "This finite software-client suite does not establish GPU/backend/security/concurrency parity."
+  ]
+}

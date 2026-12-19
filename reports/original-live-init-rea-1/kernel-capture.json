@@ -1,0 +1,246 @@
+{
+  "scope": "Only selected PID and inherited threads/children through event-fork. Entry probes and declared read-only fields; no driver rebinding, GPU reset, original memory writes, or service/persistence changes. Asynchronous kernel workers not inheriting the selected PID are not covered.",
+  "pid": 529889,
+  "pid_starttime": "14136471",
+  "probe_group": "nv_rs_init_532476",
+  "bindings_before": {
+    "0000:89:00.0": "nvidia",
+    "0000:88:00.0": "nvidia",
+    "0000:1b:00.0": "nvidia",
+    "0000:3e:00.0": "nvidia",
+    "0000:1a:00.0": "nvidia",
+    "0000:3d:00.0": "nvidia",
+    "0000:b3:00.0": "nvidia",
+    "0000:b2:00.0": "nvidia"
+  },
+  "clock_before": {
+    "monotonic_ns": 141491349364524,
+    "realtime_ns": 1794944027292598222
+  },
+  "kernel": "5.15.0-202-generic",
+  "nvidia_version": "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026\nGCC version:  gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) \n",
+  "errors": [
+    {
+      "symbol": "nv_open_device",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "nv_close_device",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "rm_init_adapter",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "rm_shutdown_adapter",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv000790rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv031364rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv030235rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv030241rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033663rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033665rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033300rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033662rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033231rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033664rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033298rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033685rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv055403rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028309rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028308rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043609rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027753rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027729rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv017686rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv017682rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016741rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016753rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016953rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028470rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043236rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043182rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043215rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027605rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv029864rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028607rm",
+      "error": "[Errno 22] Invalid argument"
+    }
+  ],
+  "registered": [],
+  "failure": "AssertionError('no usable probes')",
+  "trace_sha256": "a8ace488467a0be1cee1ff323d638207c5df62b03749f672ddb544ea88e9c8c3",
+  "trace_bytes": 504,
+  "per_cpu_stats": {
+    "cpu63": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955193\ndropped events: 0\nread events: 0\n",
+    "cpu62": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955238\ndropped events: 0\nread events: 0\n",
+    "cpu61": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955270\ndropped events: 0\nread events: 0\n",
+    "cpu60": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955304\ndropped events: 0\nread events: 0\n",
+    "cpu59": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955333\ndropped events: 0\nread events: 0\n",
+    "cpu58": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955362\ndropped events: 0\nread events: 0\n",
+    "cpu57": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955391\ndropped events: 0\nread events: 0\n",
+    "cpu56": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955420\ndropped events: 0\nread events: 0\n",
+    "cpu55": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955448\ndropped events: 0\nread events: 0\n",
+    "cpu54": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955476\ndropped events: 0\nread events: 0\n",
+    "cpu53": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955504\ndropped events: 0\nread events: 0\n",
+    "cpu52": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955532\ndropped events: 0\nread events: 0\n",
+    "cpu51": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955561\ndropped events: 0\nread events: 0\n",
+    "cpu50": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955588\ndropped events: 0\nread events: 0\n",
+    "cpu49": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955616\ndropped events: 0\nread events: 0\n",
+    "cpu48": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955644\ndropped events: 0\nread events: 0\n",
+    "cpu47": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955672\ndropped events: 0\nread events: 0\n",
+    "cpu46": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955701\ndropped events: 0\nread events: 0\n",
+    "cpu45": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955729\ndropped events: 0\nread events: 0\n",
+    "cpu44": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955757\ndropped events: 0\nread events: 0\n",
+    "cpu43": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955785\ndropped events: 0\nread events: 0\n",
+    "cpu42": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955813\ndropped events: 0\nread events: 0\n",
+    "cpu41": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955845\ndropped events: 0\nread events: 0\n",
+    "cpu40": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955874\ndropped events: 0\nread events: 0\n",
+    "cpu39": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955905\ndropped events: 0\nread events: 0\n",
+    "cpu38": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955932\ndropped events: 0\nread events: 0\n",
+    "cpu37": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955960\ndropped events: 0\nread events: 0\n",
+    "cpu36": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.955988\ndropped events: 0\nread events: 0\n",
+    "cpu35": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956024\ndropped events: 0\nread events: 0\n",
+    "cpu34": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956052\ndropped events: 0\nread events: 0\n",
+    "cpu33": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956080\ndropped events: 0\nread events: 0\n",
+    "cpu32": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956108\ndropped events: 0\nread events: 0\n",
+    "cpu31": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956135\ndropped events: 0\nread events: 0\n",
+    "cpu30": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956163\ndropped events: 0\nread events: 0\n",
+    "cpu29": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956192\ndropped events: 0\nread events: 0\n",
+    "cpu28": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956220\ndropped events: 0\nread events: 0\n",
+    "cpu27": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956247\ndropped events: 0\nread events: 0\n",
+    "cpu26": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956275\ndropped events: 0\nread events: 0\n",
+    "cpu25": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956302\ndropped events: 0\nread events: 0\n",
+    "cpu24": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956330\ndropped events: 0\nread events: 0\n",
+    "cpu23": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956358\ndropped events: 0\nread events: 0\n",
+    "cpu22": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956385\ndropped events: 0\nread events: 0\n",
+    "cpu21": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956413\ndropped events: 0\nread events: 0\n",
+    "cpu20": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956442\ndropped events: 0\nread events: 0\n",
+    "cpu19": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956470\ndropped events: 0\nread events: 0\n",
+    "cpu18": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956500\ndropped events: 0\nread events: 0\n",
+    "cpu17": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956528\ndropped events: 0\nread events: 0\n",
+    "cpu16": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956556\ndropped events: 0\nread events: 0\n",
+    "cpu15": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956584\ndropped events: 0\nread events: 0\n",
+    "cpu14": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956612\ndropped events: 0\nread events: 0\n",
+    "cpu13": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956641\ndropped events: 0\nread events: 0\n",
+    "cpu12": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956669\ndropped events: 0\nread events: 0\n",
+    "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956697\ndropped events: 0\nread events: 0\n",
+    "cpu10": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956725\ndropped events: 0\nread events: 0\n",
+    "cpu9": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956754\ndropped events: 0\nread events: 0\n",
+    "cpu8": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956781\ndropped events: 0\nread events: 0\n",
+    "cpu7": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956809\ndropped events: 0\nread events: 0\n",
+    "cpu6": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956837\ndropped events: 0\nread events: 0\n",
+    "cpu5": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956866\ndropped events: 0\nread events: 0\n",
+    "cpu4": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956895\ndropped events: 0\nread events: 0\n",
+    "cpu3": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956923\ndropped events: 0\nread events: 0\n",
+    "cpu2": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956951\ndropped events: 0\nread events: 0\n",
+    "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.956979\ndropped events: 0\nread events: 0\n",
+    "cpu0": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts: 141491.957007\ndropped events: 0\nread events: 0\n"
+  },
+  "probes_removed": true,
+  "instance_removed": true,
+  "bindings_after": {
+    "0000:89:00.0": "nvidia",
+    "0000:88:00.0": "nvidia",
+    "0000:1b:00.0": "nvidia",
+    "0000:3e:00.0": "nvidia",
+    "0000:1a:00.0": "nvidia",
+    "0000:3d:00.0": "nvidia",
+    "0000:b3:00.0": "nvidia",
+    "0000:b2:00.0": "nvidia"
+  },
+  "clock_after": {
+    "monotonic_ns": 141492091253181,
+    "realtime_ns": 1794944028034484104
+  }
+}

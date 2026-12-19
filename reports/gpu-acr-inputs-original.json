@@ -1,0 +1,53 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv030927rm",
+    "_nv031156rm",
+    "_nv031157rm",
+    "_nv031481rm",
+    "_nv039060rm",
+    "_nv041589rm",
+    "_nv041610rm",
+    "_nv041625rm",
+    "_nv051199rm",
+    "_nv060173rm",
+    "_nv060224rm"
+  ],
+  "fixture_supplied": [
+    "_nv053907rm",
+    "_nv053912rm",
+    "_nv047869rm",
+    "_nv046745rm",
+    "_nv049554rm",
+    "_nv030949rm",
+    "_nv043694rm",
+    "_nv043691rm",
+    "_nv043721rm",
+    "_nv043704rm",
+    "_nv043699rm",
+    "_nv031398rm",
+    "_nv037739rm",
+    "_nv043744rm",
+    "_nv049620rm",
+    "function at +170 of the Lpwr child"
+  ],
+  "stored_by_harness": {
+    "GPU+0x2c8": "_nv031157rm (binder _nv005978rm)",
+    "KernelMemorySystem+0x160": "_nv041625rm (binder _nv005925rm)",
+    "KernelMemorySystem+0x170": "_nv041610rm (binder _nv005925rm)"
+  },
+  "cases": 3533,
+  "cases_by_kind": {
+    "G": 2464,
+    "J": 7,
+    "V": 24,
+    "P": 6,
+    "F": 60,
+    "S": 972
+  },
+  "oracle": "target/gpu-stage/original-acr-inputs.txt",
+  "oracle_sha256": "bb32be8ca8f659953271c3f1db0ad06d147a6007b9a23c637e07c4537f938faf",
+  "scope": "Original GV100 bodies behind the cross-object services of OBJACR Load and Unload. Register values and the listed services are fixture-supplied; no hardware executed."
+}

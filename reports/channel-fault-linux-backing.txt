@@ -1,0 +1,90 @@
+Selected GV100 Linux coherent fault-ring backing checkpoint
+
+Production integration:
+- kernel-open/nvidia/dma_adapter.c/.h now expose mapped, bounded, aligned u32
+  coherent READ_ONCE/WRITE_ONCE operations. They validate context, full backing
+  identity, actual mapping identity, alignment, overflow, range and removal.
+  They intentionally perform no implicit DMA barrier and sleep on the context
+  mutex: these are threaded/process-context operations, not hardirq callbacks.
+- kernel/dma.rs exposes these as unsafe protocol-specific methods. The ordinary
+  Manager CpuAccess/pin protections are unchanged. No raw CPU pointer escapes.
+- kernel/fault_ring.rs LinuxFaultRing owns actual LinuxDma allocation and mapping;
+  its constructor uses the C coherent allocator's real zeroing before map. The
+  device-visible address is the DMA API result, not CPU physical address.
+  Device mask and PCI lifetime remain enforced by the existing DMA context.
+- The backing implements the existing mmu::fault_ring::Backing transfer path.
+  Header is one aligned word, dma_rmb occurs AFTER valid is observed, payload
+  consists of eight aligned little-endian word reads. Complete packet clearing
+  precedes two existing release points and actual GET write. Clearing checks
+  ownership again, adding a header read/acquire barrier beyond the original's
+  grouped memset. These additional checks are not whole trace equivalence claims.
+- Gv100Registers<I> supplies actual selected pulse-clear and GET HAL behavior,
+  parameterized by the existing real RegisterIo owner (e.g. LockedGpuRegisters).
+  It is not a default success/ack backend for unspecified GPU architectures.
+- Core Ring::into_retained_parts returns the backing together with copied/failed
+  packets, queue order, phase, cached GET, epoch and partial-transfer counters.
+  This allows explicit hardware cleanup without discarding recovery evidence.
+
+Original evidence and independent checks:
+Fresh REA evidence in channel-fault-backing-rea resolves the selected methods:
+  KernelGmmu+0x2a8 -> _nv040647rm: actual empty selected implementation.
+  KernelGmmu+0x2f0 -> _nv040712rm: zero all 32 bytes of each packet; contiguous
+    and segmented source branches exist. This backend implements contiguous
+    Linux coherent allocation only; segmented source memory is not supported.
+  KernelGmmu+0x230 -> _nv040984rm: queue0 GET at0x100e2c+FB-object8e0 delta;
+    written index masked0x3fffffff. queue1 source branch is not activated here.
+check_channel_bindings_binary.py now checks38 exact original pure setter bindings
+for architecture HAL0x23/runtime HAL2, including those three methods.
+check_fault_backing_binary.py executes20 exact original whole-function cases:
+empty pulse-clear,15 GET values/deltas,4 complete contiguous packet-clear cases.
+Only MMIO/memset/logging are mocked. The generated15 GET vectors are consumed
+by the actual kernel adapter host fixture. No native driver or GPU runs.
+
+Actual ownership and failure behavior:
+Activation is unsafe and requires the real selected PF/nonpolling/no-client-
+shadow producer programmed with this exact mapping/size, payload-before-valid
+producer ordering, no entry reuse before GET, actual cached GET/epoch, GPU/FIFO
+serialization and transferred IRQ/register/module authority. No method claims
+those prerequisites were performed merely by preparing memory.
+After activation the register owner is ManuallyDrop: accidental owner loss does
+not release its GPU/module pins while active DMA remains. Explicit teardown
+requires producer/source disable, IRQ/thread/deferred synchronization, removal
+of all device references and actual completion of outstanding writes. A memory
+barrier, soft removal flag or GET==PUT does not meet that requirement. Retiring
+owners cannot reactivate, including after partial cleanup failures. Unmap/free/
+context-close are sequential; each successful step is recorded and failed close
+retains the rest plus register pins for explicit retry. Removing the device
+blocks new shared-memory accesses; quiesced cleanup remains possible. Implicit
+Drop intentionally retains/leaks resources rather than performing unsafe free.
+Unpublished cleanup is separate and cannot close an activated/retiring owner.
+
+Validation:
+- tools/test_dma_bridge.sh:4330 actual-C assertions,13 Rust->actual-C tests passed;
+  five new Rust fault tests cover wrapped transfer, packet-word clearing,
+  payload acquire gate, release counts, source GET oracle, unchanged publication
+  history, uncertain GET failure, retained packet evidence, removal rejection,
+  unpublished rejection/cleanup, failed context close and register pin retention.
+- C fixture independently checks unaligned/end/overflow/null/foreign-context/
+  forged-backing/forged-mapping/unmapped/removed word accesses and verifies the
+  word operations themselves do not add implicit barriers.
+- Existing workspace strict Clippy passed after core changes. The host adapter
+  fixture passes Clippy -Dwarnings with the pre-existing page_tables large
+  ownership-error lint explicitly allowed at invocation. New fault prepare has
+  its own narrow documented ownership-preserving result_large_err allowance.
+- This checkpoint is host/mock validation. Parent owns common kernel module and
+  actual Linux EDU VM integration/regression; no physical NVIDIA access occurs.
+
+Remaining actual execution requirements:
+No fault-buffer base/size/enable programming or initialization of true cached
+GET/epoch is provided here. Need actual per-GPU FB delta and admitted selected
+runtime, interrupt routing/mask/enable, IRQ callback installation, stable pinned
+owner storage and the original GPU/FIFO/shadow access serialization. The C DMA
+word APIs sleep: IRQ top-half must not call them. Removal must first stop the
+producer and synchronize all handlers, then call the explicit quiesced close.
+Fault Ring deferred decoding has existing selected algorithms, but its real
+channel/instance/GFID registry population, active channel/TSG/GR context owners,
+real RC engine-mask HAL, access/TLS/locks, RC+100 operation81/83, scheduler
+transport/wait/events, instance-binding rewrite and user notification are still
+mandatory missing providers. No reset, drain, channel installation, submission,
+CUDA or complete hardware-matrix readiness is claimed. Other architectures,
+VF/GSP/client-shadow/replayable/polling routes remain explicit unsupported paths.

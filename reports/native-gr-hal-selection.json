@@ -1,0 +1,6397 @@
+{
+  "scope": "Actual original005883 plus005886/887/888/889/890 HAL setter execution in Unicorn private RAM. Parameter factor codes runtime3/chip35. Selected methods only; no GR object ownership, hardware initialization, context execution or Rust parity proved.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA_evidence": [
+    {
+      "name": "_nv005883rm",
+      "address": "ram:0x06d81cf0",
+      "evidence_id": "ev_08df59ceb7ed86d557e911b72c9756534278777e77b5516af3bcc07e0cbd64fe",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005883rm.rea.json"
+    },
+    {
+      "name": "_nv005886rm",
+      "address": "ram:0x06d7d080",
+      "evidence_id": "ev_ffb262f6a056825652ea409ad22a59efcb30904830056832450338a5bbeaea9b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005886rm.rea.json"
+    },
+    {
+      "name": "_nv005887rm",
+      "address": "ram:0x06d7a4e0",
+      "evidence_id": "ev_cf46c4dfaef70a19bd17f1cae2aa016cea49c17b0f1f05ef58a55d7d882aa9e3",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005887rm.rea.json"
+    },
+    {
+      "name": "_nv005888rm",
+      "address": "ram:0x06d77910",
+      "evidence_id": "ev_41e8cb62d706366265d1e3f5a0f4f7cbdec7a3a9aa8a3763d38fc55129212dd4",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005888rm.rea.json"
+    },
+    {
+      "name": "_nv005889rm",
+      "address": "ram:0x06d75250",
+      "evidence_id": "ev_114baf89f13198adef1982be3e40278ce41b25a30e8a22e378b9136886cff503",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005889rm.rea.json"
+    },
+    {
+      "name": "_nv005890rm",
+      "address": "ram:0x06d73ca0",
+      "evidence_id": "ev_2065a0037db93fa27cfa490a1d2a8a6861255275b8b809a69d9be65a5797210b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/native-gr-bindings-complete-rea/_nv005890rm.rea.json"
+    }
+  ],
+  "original_executions": 2,
+  "actual_function_invocations": 12,
+  "actual_functions": [
+    "_nv005883rm",
+    "_nv005886rm",
+    "_nv005887rm",
+    "_nv005888rm",
+    "_nv005889rm",
+    "_nv005890rm"
+  ],
+  "selected_method_count": 633,
+  "cases": [
+    {
+      "initial_fill": "0x0",
+      "methods": [
+        {
+          "offset": "0x1c0",
+          "symbol": "_nv033456rm",
+          "ELF_text_offset": "0x679cd0"
+        },
+        {
+          "offset": "0x1c8",
+          "symbol": "_nv032465rm",
+          "ELF_text_offset": "0x675d70"
+        },
+        {
+          "offset": "0x1d0",
+          "symbol": "_nv032462rm",
+          "ELF_text_offset": "0xc03640"
+        },
+        {
+          "offset": "0x1d8",
+          "symbol": "_nv032437rm",
+          "ELF_text_offset": "0xc03650"
+        },
+        {
+          "offset": "0x1e0",
+          "symbol": "_nv032475rm",
+          "ELF_text_offset": "0x66aa90"
+        },
+        {
+          "offset": "0x1e8",
+          "symbol": "_nv032479rm",
+          "ELF_text_offset": "0xc03660"
+        },
+        {
+          "offset": "0x1f0",
+          "symbol": "_nv032431rm",
+          "ELF_text_offset": "0x66acf0"
+        },
+        {
+          "offset": "0x1f8",
+          "symbol": "_nv032581rm",
+          "ELF_text_offset": "0xc03680"
+        },
+        {
+          "offset": "0x200",
+          "symbol": "_nv032600rm",
+          "ELF_text_offset": "0xc10490"
+        },
+        {
+          "offset": "0x208",
+          "symbol": "_nv032579rm",
+          "ELF_text_offset": "0xc107e0"
+        },
+        {
+          "offset": "0x210",
+          "symbol": "_nv032577rm",
+          "ELF_text_offset": "0xc107f0"
+        },
+        {
+          "offset": "0x218",
+          "symbol": "_nv032588rm",
+          "ELF_text_offset": "0x64e150"
+        },
+        {
+          "offset": "0x220",
+          "symbol": "_nv032585rm",
+          "ELF_text_offset": "0x64e160"
+        },
+        {
+          "offset": "0x228",
+          "symbol": "_nv032593rm",
+          "ELF_text_offset": "0xc03690"
+        },
+        {
+          "offset": "0x230",
+          "symbol": "_nv032469rm",
+          "ELF_text_offset": "0x664470"
+        },
+        {
+          "offset": "0x238",
+          "symbol": "_nv032603rm",
+          "ELF_text_offset": "0x672560"
+        },
+        {
+          "offset": "0x240",
+          "symbol": "_nv032665rm",
+          "ELF_text_offset": "0x675b70"
+        },
+        {
+          "offset": "0x248",
+          "symbol": "_nv032541rm",
+          "ELF_text_offset": "0xc041c0"
+        },
+        {
+          "offset": "0x250",
+          "symbol": "_nv032529rm",
+          "ELF_text_offset": "0x663d20"
+        },
+        {
+          "offset": "0x258",
+          "symbol": "_nv032622rm",
+          "ELF_text_offset": "0x668f90"
+        },
+        {
+          "offset": "0x260",
+          "symbol": "_nv032627rm",
+          "ELF_text_offset": "0x675a10"
+        },
+        {
+          "offset": "0x268",
+          "symbol": "_nv032625rm",
+          "ELF_text_offset": "0x675a60"
+        },
+        {
+          "offset": "0x270",
+          "symbol": "_nv032403rm",
+          "ELF_text_offset": "0x675970"
+        },
+        {
+          "offset": "0x278",
+          "symbol": "_nv032545rm",
+          "ELF_text_offset": "0xc036c0"
+        },
+        {
+          "offset": "0x280",
+          "symbol": "_nv032552rm",
+          "ELF_text_offset": "0xc036d0"
+        },
+        {
+          "offset": "0x288",
+          "symbol": "_nv032523rm",
+          "ELF_text_offset": "0xc041b0"
+        },
+        {
+          "offset": "0x290",
+          "symbol": "_nv032558rm",
+          "ELF_text_offset": "0xc036e0"
+        },
+        {
+          "offset": "0x298",
+          "symbol": "_nv032556rm",
+          "ELF_text_offset": "0x674820"
+        },
+        {
+          "offset": "0x2a0",
+          "symbol": "_nv032554rm",
+          "ELF_text_offset": "0xc10450"
+        },
+        {
+          "offset": "0x2a8",
+          "symbol": "_nv032616rm",
+          "ELF_text_offset": "0x668af0"
+        },
+        {
+          "offset": "0x2b0",
+          "symbol": "_nv032617rm",
+          "ELF_text_offset": "0x675b30"
+        },
+        {
+          "offset": "0x2b8",
+          "symbol": "_nv032642rm",
+          "ELF_text_offset": "0xc036f0"
+        },
+        {
+          "offset": "0x2c0",
+          "symbol": "_nv032507rm",
+          "ELF_text_offset": "0x6520b0"
+        },
+        {
+          "offset": "0x2c8",
+          "symbol": "_nv032633rm",
+          "ELF_text_offset": "0x668cd0"
+        },
+        {
+          "offset": "0x2d0",
+          "symbol": "_nv032636rm",
+          "ELF_text_offset": "0xc10590"
+        },
+        {
+          "offset": "0x2d8",
+          "symbol": "_nv032630rm",
+          "ELF_text_offset": "0xc105a0"
+        },
+        {
+          "offset": "0x2e0",
+          "symbol": "_nv032638rm",
+          "ELF_text_offset": "0x6523f0"
+        },
+        {
+          "offset": "0x2e8",
+          "symbol": "_nv032640rm",
+          "ELF_text_offset": "0xc10440"
+        },
+        {
+          "offset": "0x2f0",
+          "symbol": "_nv032621rm",
+          "ELF_text_offset": "0x672d30"
+        },
+        {
+          "offset": "0x2f8",
+          "symbol": "_nv032492rm",
+          "ELF_text_offset": "0x672d40"
+        },
+        {
+          "offset": "0x300",
+          "symbol": "_nv032490rm",
+          "ELF_text_offset": "0xc03710"
+        },
+        {
+          "offset": "0x308",
+          "symbol": "_nv032269rm",
+          "ELF_text_offset": "0x659250"
+        },
+        {
+          "offset": "0x310",
+          "symbol": "_nv032283rm",
+          "ELF_text_offset": "0xc10f00"
+        },
+        {
+          "offset": "0x318",
+          "symbol": "_nv032294rm",
+          "ELF_text_offset": "0xc10f10"
+        },
+        {
+          "offset": "0x320",
+          "symbol": "_nv032262rm",
+          "ELF_text_offset": "0x6582c0"
+        },
+        {
+          "offset": "0x328",
+          "symbol": "_nv032254rm",
+          "ELF_text_offset": "0xc10730"
+        },
+        {
+          "offset": "0x330",
+          "symbol": "_nv032515rm",
+          "ELF_text_offset": "0xc03720"
+        },
+        {
+          "offset": "0x338",
+          "symbol": "_nv032646rm",
+          "ELF_text_offset": "0x675c80"
+        },
+        {
+          "offset": "0x340",
+          "symbol": "_nv032647rm",
+          "ELF_text_offset": "0x675b20"
+        },
+        {
+          "offset": "0x348",
+          "symbol": "_nv032486rm",
+          "ELF_text_offset": "0xc041a0"
+        },
+        {
+          "offset": "0x350",
+          "symbol": "_nv032488rm",
+          "ELF_text_offset": "0xc03740"
+        },
+        {
+          "offset": "0x358",
+          "symbol": "_nv032498rm",
+          "ELF_text_offset": "0xc10410"
+        },
+        {
+          "offset": "0x360",
+          "symbol": "_nv032483rm",
+          "ELF_text_offset": "0xc03750"
+        },
+        {
+          "offset": "0x368",
+          "symbol": "_nv032248rm",
+          "ELF_text_offset": "0xc10b60"
+        },
+        {
+          "offset": "0x370",
+          "symbol": "_nv032454rm",
+          "ELF_text_offset": "0xc03760"
+        },
+        {
+          "offset": "0x378",
+          "symbol": "_nv032461rm",
+          "ELF_text_offset": "0xc04190"
+        },
+        {
+          "offset": "0x380",
+          "symbol": "_nv032503rm",
+          "ELF_text_offset": "0xc04180"
+        },
+        {
+          "offset": "0x388",
+          "symbol": "_nv032246rm",
+          "ELF_text_offset": "0xc10b70"
+        },
+        {
+          "offset": "0x390",
+          "symbol": "_nv032496rm",
+          "ELF_text_offset": "0xc04170"
+        },
+        {
+          "offset": "0x398",
+          "symbol": "_nv032256rm",
+          "ELF_text_offset": "0xc10a50"
+        },
+        {
+          "offset": "0x3a0",
+          "symbol": "_nv032565rm",
+          "ELF_text_offset": "0xc10400"
+        },
+        {
+          "offset": "0x3a8",
+          "symbol": "_nv032599rm",
+          "ELF_text_offset": "0x6742d0"
+        },
+        {
+          "offset": "0x3b0",
+          "symbol": "_nv032718rm",
+          "ELF_text_offset": "0x674bf0"
+        },
+        {
+          "offset": "0x3b8",
+          "symbol": "_nv032708rm",
+          "ELF_text_offset": "0x672870"
+        },
+        {
+          "offset": "0x3c0",
+          "symbol": "_nv032699rm",
+          "ELF_text_offset": "0x672950"
+        },
+        {
+          "offset": "0x3c8",
+          "symbol": "_nv032720rm",
+          "ELF_text_offset": "0x672960"
+        },
+        {
+          "offset": "0x3d0",
+          "symbol": "_nv032703rm",
+          "ELF_text_offset": "0x672ab0"
+        },
+        {
+          "offset": "0x3d8",
+          "symbol": "_nv032655rm",
+          "ELF_text_offset": "0x672be0"
+        },
+        {
+          "offset": "0x3e0",
+          "symbol": "_nv032650rm",
+          "ELF_text_offset": "0x6729a0"
+        },
+        {
+          "offset": "0x3e8",
+          "symbol": "_nv032722rm",
+          "ELF_text_offset": "0xc10b80"
+        },
+        {
+          "offset": "0x3f0",
+          "symbol": "_nv032712rm",
+          "ELF_text_offset": "0x6743e0"
+        },
+        {
+          "offset": "0x3f8",
+          "symbol": "_nv032685rm",
+          "ELF_text_offset": "0xc111e0"
+        },
+        {
+          "offset": "0x400",
+          "symbol": "_nv032682rm",
+          "ELF_text_offset": "0xc111f0"
+        },
+        {
+          "offset": "0x408",
+          "symbol": "_nv032678rm",
+          "ELF_text_offset": "0x654490"
+        },
+        {
+          "offset": "0x410",
+          "symbol": "_nv032674rm",
+          "ELF_text_offset": "0x6537e0"
+        },
+        {
+          "offset": "0x418",
+          "symbol": "_nv032675rm",
+          "ELF_text_offset": "0x6544d0"
+        },
+        {
+          "offset": "0x420",
+          "symbol": "_nv032418rm",
+          "ELF_text_offset": "0x654e20"
+        },
+        {
+          "offset": "0x428",
+          "symbol": "_nv032426rm",
+          "ELF_text_offset": "0x675d30"
+        },
+        {
+          "offset": "0x430",
+          "symbol": "_nv032307rm",
+          "ELF_text_offset": "0x669d40"
+        },
+        {
+          "offset": "0x438",
+          "symbol": "_nv032416rm",
+          "ELF_text_offset": "0xc037c0"
+        },
+        {
+          "offset": "0x440",
+          "symbol": "_nv032387rm",
+          "ELF_text_offset": "0x669d10"
+        },
+        {
+          "offset": "0x448",
+          "symbol": "_nv032376rm",
+          "ELF_text_offset": "0x652650"
+        },
+        {
+          "offset": "0x450",
+          "symbol": "_nv032612rm",
+          "ELF_text_offset": "0x652680"
+        },
+        {
+          "offset": "0x458",
+          "symbol": "_nv032610rm",
+          "ELF_text_offset": "0x674670"
+        },
+        {
+          "offset": "0x460",
+          "symbol": "_nv032407rm",
+          "ELF_text_offset": "0x672e80"
+        },
+        {
+          "offset": "0x468",
+          "symbol": "_nv032510rm",
+          "ELF_text_offset": "0x64e180"
+        },
+        {
+          "offset": "0x470",
+          "symbol": "_nv032692rm",
+          "ELF_text_offset": "0x6645e0"
+        },
+        {
+          "offset": "0x478",
+          "symbol": "_nv032560rm",
+          "ELF_text_offset": "0x673150"
+        },
+        {
+          "offset": "0x480",
+          "symbol": "_nv032533rm",
+          "ELF_text_offset": "0x673320"
+        },
+        {
+          "offset": "0x488",
+          "symbol": "_nv032535rm",
+          "ELF_text_offset": "0x672ea0"
+        },
+        {
+          "offset": "0x490",
+          "symbol": "_nv032659rm",
+          "ELF_text_offset": "0xc11190"
+        },
+        {
+          "offset": "0x498",
+          "symbol": "_nv032517rm",
+          "ELF_text_offset": "0x6655d0"
+        },
+        {
+          "offset": "0x4a0",
+          "symbol": "_nv032667rm",
+          "ELF_text_offset": "0x6725e0"
+        },
+        {
+          "offset": "0x4a8",
+          "symbol": "_nv032452rm",
+          "ELF_text_offset": "0x675d80"
+        },
+        {
+          "offset": "0x4b0",
+          "symbol": "_nv032669rm",
+          "ELF_text_offset": "0x675db0"
+        },
+        {
+          "offset": "0x4b8",
+          "symbol": "_nv032291rm",
+          "ELF_text_offset": "0x6748d0"
+        },
+        {
+          "offset": "0x4c0",
+          "symbol": "_nv032589rm",
+          "ELF_text_offset": "0xc10710"
+        },
+        {
+          "offset": "0x4c8",
+          "symbol": "_nv032272rm",
+          "ELF_text_offset": "0xc10720"
+        },
+        {
+          "offset": "0x4d0",
+          "symbol": "_nv032451rm",
+          "ELF_text_offset": "0x674a30"
+        },
+        {
+          "offset": "0x4d8",
+          "symbol": "_nv032444rm",
+          "ELF_text_offset": "0x650f90"
+        },
+        {
+          "offset": "0x4e0",
+          "symbol": "_nv032727rm",
+          "ELF_text_offset": "0x655050"
+        },
+        {
+          "offset": "0x4e8",
+          "symbol": "_nv032725rm",
+          "ELF_text_offset": "0x655070"
+        },
+        {
+          "offset": "0x4f0",
+          "symbol": "_nv032689rm",
+          "ELF_text_offset": "0x655090"
+        },
+        {
+          "offset": "0x4f8",
+          "symbol": "_nv032245rm",
+          "ELF_text_offset": "0x650d40"
+        },
+        {
+          "offset": "0x500",
+          "symbol": "_nv032576rm",
+          "ELF_text_offset": "0x650fa0"
+        },
+        {
+          "offset": "0x508",
+          "symbol": "_nv033173rm",
+          "ELF_text_offset": "0x650540"
+        },
+        {
+          "offset": "0x510",
+          "symbol": "_nv033176rm",
+          "ELF_text_offset": "0x650930"
+        },
+        {
+          "offset": "0x518",
+          "symbol": "_nv032571rm",
+          "ELF_text_offset": "0xc114b0"
+        },
+        {
+          "offset": "0x520",
+          "symbol": "_nv032448rm",
+          "ELF_text_offset": "0x675dd0"
+        },
+        {
+          "offset": "0x528",
+          "symbol": "_nv032505rm",
+          "ELF_text_offset": "0xc10700"
+        },
+        {
+          "offset": "0x530",
+          "symbol": "_nv032302rm",
+          "ELF_text_offset": "0x655810"
+        },
+        {
+          "offset": "0x538",
+          "symbol": "_nv032319rm",
+          "ELF_text_offset": "0x655360"
+        },
+        {
+          "offset": "0x540",
+          "symbol": "_nv032315rm",
+          "ELF_text_offset": "0xc114d0"
+        },
+        {
+          "offset": "0x548",
+          "symbol": "_nv032660rm",
+          "ELF_text_offset": "0xc03810"
+        },
+        {
+          "offset": "0x550",
+          "symbol": "_nv032354rm",
+          "ELF_text_offset": "0x6553f0"
+        },
+        {
+          "offset": "0x558",
+          "symbol": "_nv032346rm",
+          "ELF_text_offset": "0xc11290"
+        },
+        {
+          "offset": "0x560",
+          "symbol": "_nv032333rm",
+          "ELF_text_offset": "0x655520"
+        },
+        {
+          "offset": "0x568",
+          "symbol": "_nv032394rm",
+          "ELF_text_offset": "0x675f70"
+        },
+        {
+          "offset": "0x570",
+          "symbol": "_nv032382rm",
+          "ELF_text_offset": "0x676080"
+        },
+        {
+          "offset": "0x578",
+          "symbol": "_nv032379rm",
+          "ELF_text_offset": "0x6761b0"
+        },
+        {
+          "offset": "0x580",
+          "symbol": "_nv032443rm",
+          "ELF_text_offset": "0x655c70"
+        },
+        {
+          "offset": "0x588",
+          "symbol": "_nv032373rm",
+          "ELF_text_offset": "0x664750"
+        },
+        {
+          "offset": "0x590",
+          "symbol": "_nv032327rm",
+          "ELF_text_offset": "0x6563e0"
+        },
+        {
+          "offset": "0x598",
+          "symbol": "_nv032313rm",
+          "ELF_text_offset": "0x6566f0"
+        },
+        {
+          "offset": "0x5a0",
+          "symbol": "_nv032323rm",
+          "ELF_text_offset": "0x656e10"
+        },
+        {
+          "offset": "0x5a8",
+          "symbol": "_nv032362rm",
+          "ELF_text_offset": "0x657070"
+        },
+        {
+          "offset": "0x5b0",
+          "symbol": "_nv032341rm",
+          "ELF_text_offset": "0x657410"
+        },
+        {
+          "offset": "0x5b8",
+          "symbol": "_nv032350rm",
+          "ELF_text_offset": "0x664ba0"
+        },
+        {
+          "offset": "0x5c0",
+          "symbol": "_nv032358rm",
+          "ELF_text_offset": "0x657bb0"
+        },
+        {
+          "offset": "0x5c8",
+          "symbol": "_nv032363rm",
+          "ELF_text_offset": "0xc04250"
+        },
+        {
+          "offset": "0x5d0",
+          "symbol": "_nv032662rm",
+          "ELF_text_offset": "0xc103a0"
+        },
+        {
+          "offset": "0x5d8",
+          "symbol": "_nv032441rm",
+          "ELF_text_offset": "0xc107a0"
+        },
+        {
+          "offset": "0x5e0",
+          "symbol": "_nv032299rm",
+          "ELF_text_offset": "0x673030"
+        },
+        {
+          "offset": "0x5e8",
+          "symbol": "_nv032434rm",
+          "ELF_text_offset": "0xc03820"
+        },
+        {
+          "offset": "0x5f0",
+          "symbol": "_nv032466rm",
+          "ELF_text_offset": "0xc03830"
+        },
+        {
+          "offset": "0x5f8",
+          "symbol": "_nv032592rm",
+          "ELF_text_offset": "0x675de0"
+        },
+        {
+          "offset": "0x600",
+          "symbol": "_nv032241rm",
+          "ELF_text_offset": "0x675e40"
+        },
+        {
+          "offset": "0x608",
+          "symbol": "_nv032408rm",
+          "ELF_text_offset": "0xc11120"
+        },
+        {
+          "offset": "0x610",
+          "symbol": "_nv032572rm",
+          "ELF_text_offset": "0xc03850"
+        },
+        {
+          "offset": "0x618",
+          "symbol": "_nv032567rm",
+          "ELF_text_offset": "0xc03860"
+        },
+        {
+          "offset": "0x620",
+          "symbol": "_nv032046rm",
+          "ELF_text_offset": "0xc107c0"
+        },
+        {
+          "offset": "0x628",
+          "symbol": "_nv032049rm",
+          "ELF_text_offset": "0xc04240"
+        },
+        {
+          "offset": "0x630",
+          "symbol": "_nv032161rm",
+          "ELF_text_offset": "0x676280"
+        },
+        {
+          "offset": "0x638",
+          "symbol": "_nv032014rm",
+          "ELF_text_offset": "0x676750"
+        },
+        {
+          "offset": "0x640",
+          "symbol": "_nv032017rm",
+          "ELF_text_offset": "0xc04230"
+        },
+        {
+          "offset": "0x648",
+          "symbol": "_nv031930rm",
+          "ELF_text_offset": "0xc11630"
+        },
+        {
+          "offset": "0x650",
+          "symbol": "_nv032052rm",
+          "ELF_text_offset": "0xc10470"
+        },
+        {
+          "offset": "0x658",
+          "symbol": "_nv031893rm",
+          "ELF_text_offset": "0xc10740"
+        },
+        {
+          "offset": "0x660",
+          "symbol": "_nv031895rm",
+          "ELF_text_offset": "0xc10750"
+        },
+        {
+          "offset": "0x668",
+          "symbol": "_nv031891rm",
+          "ELF_text_offset": "0xc10760"
+        },
+        {
+          "offset": "0x670",
+          "symbol": "_nv032107rm",
+          "ELF_text_offset": "0xc10770"
+        },
+        {
+          "offset": "0x678",
+          "symbol": "_nv031885rm",
+          "ELF_text_offset": "0xc10780"
+        },
+        {
+          "offset": "0x680",
+          "symbol": "_nv031883rm",
+          "ELF_text_offset": "0xc10790"
+        },
+        {
+          "offset": "0x688",
+          "symbol": "_nv032199rm",
+          "ELF_text_offset": "0xc03890"
+        },
+        {
+          "offset": "0x690",
+          "symbol": "_nv031898rm",
+          "ELF_text_offset": "0xc11640"
+        },
+        {
+          "offset": "0x698",
+          "symbol": "_nv032039rm",
+          "ELF_text_offset": "0x676d10"
+        },
+        {
+          "offset": "0x6a0",
+          "symbol": "_nv032033rm",
+          "ELF_text_offset": "0x677150"
+        },
+        {
+          "offset": "0x6a8",
+          "symbol": "_nv032036rm",
+          "ELF_text_offset": "0x6775c0"
+        },
+        {
+          "offset": "0x6b0",
+          "symbol": "_nv032022rm",
+          "ELF_text_offset": "0x677a40"
+        },
+        {
+          "offset": "0x6b8",
+          "symbol": "_nv032031rm",
+          "ELF_text_offset": "0xc038a0"
+        },
+        {
+          "offset": "0x6c0",
+          "symbol": "_nv032043rm",
+          "ELF_text_offset": "0xc10350"
+        },
+        {
+          "offset": "0x6c8",
+          "symbol": "_nv032026rm",
+          "ELF_text_offset": "0x676b10"
+        },
+        {
+          "offset": "0x6d0",
+          "symbol": "_nv031999rm",
+          "ELF_text_offset": "0xc038b0"
+        },
+        {
+          "offset": "0x6d8",
+          "symbol": "_nv031994rm",
+          "ELF_text_offset": "0x676550"
+        },
+        {
+          "offset": "0x6e0",
+          "symbol": "_nv031979rm",
+          "ELF_text_offset": "0x6765a0"
+        },
+        {
+          "offset": "0x6e8",
+          "symbol": "_nv031985rm",
+          "ELF_text_offset": "0x6765f0"
+        },
+        {
+          "offset": "0x6f0",
+          "symbol": "_nv031961rm",
+          "ELF_text_offset": "0x676640"
+        },
+        {
+          "offset": "0x6f8",
+          "symbol": "_nv031972rm",
+          "ELF_text_offset": "0xc104a0"
+        },
+        {
+          "offset": "0x700",
+          "symbol": "_nv031970rm",
+          "ELF_text_offset": "0xc112b0"
+        },
+        {
+          "offset": "0x708",
+          "symbol": "_nv031958rm",
+          "ELF_text_offset": "0xc038c0"
+        },
+        {
+          "offset": "0x710",
+          "symbol": "_nv031954rm",
+          "ELF_text_offset": "0xc10340"
+        },
+        {
+          "offset": "0x718",
+          "symbol": "_nv031952rm",
+          "ELF_text_offset": "0x677e90"
+        },
+        {
+          "offset": "0x720",
+          "symbol": "_nv032193rm",
+          "ELF_text_offset": "0x678330"
+        },
+        {
+          "offset": "0x728",
+          "symbol": "_nv031834rm",
+          "ELF_text_offset": "0x678290"
+        },
+        {
+          "offset": "0x730",
+          "symbol": "_nv032207rm",
+          "ELF_text_offset": "0xc038d0"
+        },
+        {
+          "offset": "0x738",
+          "symbol": "_nv031955rm",
+          "ELF_text_offset": "0xc10890"
+        },
+        {
+          "offset": "0x740",
+          "symbol": "_nv032187rm",
+          "ELF_text_offset": "0xc108a0"
+        },
+        {
+          "offset": "0x748",
+          "symbol": "_nv031902rm",
+          "ELF_text_offset": "0x676710"
+        },
+        {
+          "offset": "0x750",
+          "symbol": "_nv031914rm",
+          "ELF_text_offset": "0xc10f40"
+        },
+        {
+          "offset": "0x758",
+          "symbol": "_nv032141rm",
+          "ELF_text_offset": "0x678780"
+        },
+        {
+          "offset": "0x760",
+          "symbol": "_nv031833rm",
+          "ELF_text_offset": "0x678820"
+        },
+        {
+          "offset": "0x768",
+          "symbol": "_nv032070rm",
+          "ELF_text_offset": "0x678920"
+        },
+        {
+          "offset": "0x770",
+          "symbol": "_nv031926rm",
+          "ELF_text_offset": "0x6789c0"
+        },
+        {
+          "offset": "0x778",
+          "symbol": "_nv032131rm",
+          "ELF_text_offset": "0x678b50"
+        },
+        {
+          "offset": "0x780",
+          "symbol": "_nv031876rm",
+          "ELF_text_offset": "0x678bf0"
+        },
+        {
+          "offset": "0x788",
+          "symbol": "_nv031879rm",
+          "ELF_text_offset": "0x678ce0"
+        },
+        {
+          "offset": "0x790",
+          "symbol": "_nv032136rm",
+          "ELF_text_offset": "0x678aa0"
+        },
+        {
+          "offset": "0x798",
+          "symbol": "_nv031839rm",
+          "ELF_text_offset": "0x678dd0"
+        },
+        {
+          "offset": "0x7a0",
+          "symbol": "_nv031852rm",
+          "ELF_text_offset": "0xc110c0"
+        },
+        {
+          "offset": "0x7a8",
+          "symbol": "_nv032129rm",
+          "ELF_text_offset": "0xc106b0"
+        },
+        {
+          "offset": "0x7b0",
+          "symbol": "_nv032125rm",
+          "ELF_text_offset": "0x679290"
+        },
+        {
+          "offset": "0x7b8",
+          "symbol": "_nv032060rm",
+          "ELF_text_offset": "0x678ed0"
+        },
+        {
+          "offset": "0x7c0",
+          "symbol": "_nv031920rm",
+          "ELF_text_offset": "0x678f70"
+        },
+        {
+          "offset": "0x7c8",
+          "symbol": "_nv032065rm",
+          "ELF_text_offset": "0x679060"
+        },
+        {
+          "offset": "0x7d0",
+          "symbol": "_nv031922rm",
+          "ELF_text_offset": "0x679100"
+        },
+        {
+          "offset": "0x7d8",
+          "symbol": "_nv031915rm",
+          "ELF_text_offset": "0x679330"
+        },
+        {
+          "offset": "0x7e0",
+          "symbol": "_nv031918rm",
+          "ELF_text_offset": "0x681cb0"
+        },
+        {
+          "offset": "0x7e8",
+          "symbol": "_nv032058rm",
+          "ELF_text_offset": "0xc116d0"
+        },
+        {
+          "offset": "0x7f0",
+          "symbol": "_nv032054rm",
+          "ELF_text_offset": "0x6791f0"
+        },
+        {
+          "offset": "0x7f8",
+          "symbol": "_nv031907rm",
+          "ELF_text_offset": "0xc116f0"
+        },
+        {
+          "offset": "0x800",
+          "symbol": "_nv031911rm",
+          "ELF_text_offset": "0xc11700"
+        },
+        {
+          "offset": "0x808",
+          "symbol": "_nv031909rm",
+          "ELF_text_offset": "0xc11490"
+        },
+        {
+          "offset": "0x810",
+          "symbol": "_nv031905rm",
+          "ELF_text_offset": "0xc114a0"
+        },
+        {
+          "offset": "0x818",
+          "symbol": "_nv031945rm",
+          "ELF_text_offset": "0xc106d0"
+        },
+        {
+          "offset": "0x820",
+          "symbol": "_nv031947rm",
+          "ELF_text_offset": "0xc106e0"
+        },
+        {
+          "offset": "0x828",
+          "symbol": "_nv031824rm",
+          "ELF_text_offset": "0x661b60"
+        },
+        {
+          "offset": "0x830",
+          "symbol": "_nv031941rm",
+          "ELF_text_offset": "0x661c50"
+        },
+        {
+          "offset": "0x838",
+          "symbol": "_nv032143rm",
+          "ELF_text_offset": "0xc03910"
+        },
+        {
+          "offset": "0x840",
+          "symbol": "_nv032115rm",
+          "ELF_text_offset": "0xc10e80"
+        },
+        {
+          "offset": "0x848",
+          "symbol": "_nv032118rm",
+          "ELF_text_offset": "0xc11130"
+        },
+        {
+          "offset": "0x850",
+          "symbol": "_nv032121rm",
+          "ELF_text_offset": "0xc10310"
+        },
+        {
+          "offset": "0x858",
+          "symbol": "_nv032113rm",
+          "ELF_text_offset": "0xc10df0"
+        },
+        {
+          "offset": "0x860",
+          "symbol": "_nv032183rm",
+          "ELF_text_offset": "0x678250"
+        },
+        {
+          "offset": "0x868",
+          "symbol": "_nv031828rm",
+          "ELF_text_offset": "0x678260"
+        },
+        {
+          "offset": "0x870",
+          "symbol": "_nv032152rm",
+          "ELF_text_offset": "0x678270"
+        },
+        {
+          "offset": "0x878",
+          "symbol": "_nv032159rm",
+          "ELF_text_offset": "0x678280"
+        },
+        {
+          "offset": "0x880",
+          "symbol": "_nv032196rm",
+          "ELF_text_offset": "0x661470"
+        },
+        {
+          "offset": "0x888",
+          "symbol": "_nv032200rm",
+          "ELF_text_offset": "0xc10d50"
+        },
+        {
+          "offset": "0x890",
+          "symbol": "_nv031943rm",
+          "ELF_text_offset": "0x661480"
+        },
+        {
+          "offset": "0x898",
+          "symbol": "_nv032007rm",
+          "ELF_text_offset": "0x661490"
+        },
+        {
+          "offset": "0x8a0",
+          "symbol": "_nv032011rm",
+          "ELF_text_offset": "0x6614a0"
+        },
+        {
+          "offset": "0x8a8",
+          "symbol": "_nv031938rm",
+          "ELF_text_offset": "0x6614b0"
+        },
+        {
+          "offset": "0x8b0",
+          "symbol": "_nv032212rm",
+          "ELF_text_offset": "0x6614c0"
+        },
+        {
+          "offset": "0x8b8",
+          "symbol": "_nv032101rm",
+          "ELF_text_offset": "0x679450"
+        },
+        {
+          "offset": "0x8c0",
+          "symbol": "_nv032093rm",
+          "ELF_text_offset": "0x679620"
+        },
+        {
+          "offset": "0x8c8",
+          "symbol": "_nv032096rm",
+          "ELF_text_offset": "0x6797f0"
+        },
+        {
+          "offset": "0x8d0",
+          "symbol": "_nv032087rm",
+          "ELF_text_offset": "0x6799c0"
+        },
+        {
+          "offset": "0x8d8",
+          "symbol": "_nv032088rm",
+          "ELF_text_offset": "0xc10db0"
+        },
+        {
+          "offset": "0x8e0",
+          "symbol": "_nv032104rm",
+          "ELF_text_offset": "0xc10dc0"
+        },
+        {
+          "offset": "0x8e8",
+          "symbol": "_nv032074rm",
+          "ELF_text_offset": "0xc10dd0"
+        },
+        {
+          "offset": "0x8f0",
+          "symbol": "_nv032080rm",
+          "ELF_text_offset": "0xc10de0"
+        },
+        {
+          "offset": "0x8f8",
+          "symbol": "_nv032077rm",
+          "ELF_text_offset": "0xc10370"
+        },
+        {
+          "offset": "0x900",
+          "symbol": "_nv032072rm",
+          "ELF_text_offset": "0xc10c90"
+        },
+        {
+          "offset": "0x908",
+          "symbol": "_nv031993rm",
+          "ELF_text_offset": "0x679b80"
+        },
+        {
+          "offset": "0x910",
+          "symbol": "_nv032001rm",
+          "ELF_text_offset": "0x66be00"
+        },
+        {
+          "offset": "0x918",
+          "symbol": "_nv032003rm",
+          "ELF_text_offset": "0x6619c0"
+        },
+        {
+          "offset": "0x920",
+          "symbol": "_nv031989rm",
+          "ELF_text_offset": "0xc10e10"
+        },
+        {
+          "offset": "0x928",
+          "symbol": "_nv031881rm",
+          "ELF_text_offset": "0x676690"
+        },
+        {
+          "offset": "0x930",
+          "symbol": "_nv031996rm",
+          "ELF_text_offset": "0xc10e60"
+        },
+        {
+          "offset": "0x938",
+          "symbol": "_nv031888rm",
+          "ELF_text_offset": "0x6766a0"
+        },
+        {
+          "offset": "0x940",
+          "symbol": "_nv031977rm",
+          "ELF_text_offset": "0xc10e70"
+        },
+        {
+          "offset": "0x948",
+          "symbol": "_nv031861rm",
+          "ELF_text_offset": "0x6766b0"
+        },
+        {
+          "offset": "0x950",
+          "symbol": "_nv031981rm",
+          "ELF_text_offset": "0xc10e40"
+        },
+        {
+          "offset": "0x958",
+          "symbol": "_nv031864rm",
+          "ELF_text_offset": "0x6766c0"
+        },
+        {
+          "offset": "0x960",
+          "symbol": "_nv031983rm",
+          "ELF_text_offset": "0xc10e50"
+        },
+        {
+          "offset": "0x968",
+          "symbol": "_nv031868rm",
+          "ELF_text_offset": "0x6766d0"
+        },
+        {
+          "offset": "0x970",
+          "symbol": "_nv031987rm",
+          "ELF_text_offset": "0xc10ec0"
+        },
+        {
+          "offset": "0x978",
+          "symbol": "_nv031873rm",
+          "ELF_text_offset": "0x6766e0"
+        },
+        {
+          "offset": "0x980",
+          "symbol": "_nv031959rm",
+          "ELF_text_offset": "0xc10ed0"
+        },
+        {
+          "offset": "0x988",
+          "symbol": "_nv031837rm",
+          "ELF_text_offset": "0x6766f0"
+        },
+        {
+          "offset": "0x990",
+          "symbol": "_nv031963rm",
+          "ELF_text_offset": "0xc10eb0"
+        },
+        {
+          "offset": "0x998",
+          "symbol": "_nv031842rm",
+          "ELF_text_offset": "0x676700"
+        },
+        {
+          "offset": "0x9a0",
+          "symbol": "_nv031965rm",
+          "ELF_text_offset": "0xc10e20"
+        },
+        {
+          "offset": "0x9a8",
+          "symbol": "_nv031847rm",
+          "ELF_text_offset": "0xc10c70"
+        },
+        {
+          "offset": "0x9b0",
+          "symbol": "_nv031967rm",
+          "ELF_text_offset": "0xc10e30"
+        },
+        {
+          "offset": "0x9b8",
+          "symbol": "_nv031850rm",
+          "ELF_text_offset": "0xc10c80"
+        },
+        {
+          "offset": "0x9c0",
+          "symbol": "_nv031973rm",
+          "ELF_text_offset": "0xc10e00"
+        },
+        {
+          "offset": "0x9c8",
+          "symbol": "_nv031856rm",
+          "ELF_text_offset": "0xc10c30"
+        },
+        {
+          "offset": "0x9d0",
+          "symbol": "_nv031975rm",
+          "ELF_text_offset": "0xc10ea0"
+        },
+        {
+          "offset": "0x9d8",
+          "symbol": "_nv031859rm",
+          "ELF_text_offset": "0xc10c40"
+        },
+        {
+          "offset": "0x9e0",
+          "symbol": "_nv031932rm",
+          "ELF_text_offset": "0xc103d0"
+        },
+        {
+          "offset": "0x9e8",
+          "symbol": "_nv032005rm",
+          "ELF_text_offset": "0xc10e90"
+        },
+        {
+          "offset": "0x9f0",
+          "symbol": "_nv031935rm",
+          "ELF_text_offset": "0xc10460"
+        },
+        {
+          "offset": "0x9f8",
+          "symbol": "_nv031901rm",
+          "ELF_text_offset": "0xc10540"
+        },
+        {
+          "offset": "0xa00",
+          "symbol": "_nv032020rm",
+          "ELF_text_offset": "0x6769e0"
+        },
+        {
+          "offset": "0xa08",
+          "symbol": "_nv032213rm",
+          "ELF_text_offset": "0xc03930"
+        },
+        {
+          "offset": "0xa10",
+          "symbol": "_nv032110rm",
+          "ELF_text_offset": "0xc03940"
+        },
+        {
+          "offset": "0xa18",
+          "symbol": "_nv032174rm",
+          "ELF_text_offset": "0xc10c20"
+        },
+        {
+          "offset": "0xa20",
+          "symbol": "_nv032168rm",
+          "ELF_text_offset": "0xc109d0"
+        },
+        {
+          "offset": "0xa28",
+          "symbol": "_nv032171rm",
+          "ELF_text_offset": "0xc109e0"
+        },
+        {
+          "offset": "0xa30",
+          "symbol": "_nv032165rm",
+          "ELF_text_offset": "0xc109f0"
+        },
+        {
+          "offset": "0xa38",
+          "symbol": "_nv032177rm",
+          "ELF_text_offset": "0xc10a00"
+        },
+        {
+          "offset": "0xa40",
+          "symbol": "_nv031722rm",
+          "ELF_text_offset": "0x665740"
+        },
+        {
+          "offset": "0xa48",
+          "symbol": "_nv033196rm",
+          "ELF_text_offset": "0x6621d0"
+        },
+        {
+          "offset": "0xa50",
+          "symbol": "_nv033225rm",
+          "ELF_text_offset": "0x69e210"
+        },
+        {
+          "offset": "0xa58",
+          "symbol": "_nv031726rm",
+          "ELF_text_offset": "0xc03950"
+        },
+        {
+          "offset": "0xa60",
+          "symbol": "_nv031717rm",
+          "ELF_text_offset": "0x69e2f0"
+        },
+        {
+          "offset": "0xa68",
+          "symbol": "_nv033264rm",
+          "ELF_text_offset": "0x67ce20"
+        },
+        {
+          "offset": "0xa70",
+          "symbol": "_nv033261rm",
+          "ELF_text_offset": "0xc102c0"
+        },
+        {
+          "offset": "0xa78",
+          "symbol": "_nv033313rm",
+          "ELF_text_offset": "0xc114f0"
+        },
+        {
+          "offset": "0xa80",
+          "symbol": "_nv033310rm",
+          "ELF_text_offset": "0x67a090"
+        },
+        {
+          "offset": "0xa88",
+          "symbol": "_nv033409rm",
+          "ELF_text_offset": "0x67a7c0"
+        },
+        {
+          "offset": "0xa90",
+          "symbol": "_nv032985rm",
+          "ELF_text_offset": "0x662ed0"
+        },
+        {
+          "offset": "0xa98",
+          "symbol": "_nv033022rm",
+          "ELF_text_offset": "0xc10670"
+        },
+        {
+          "offset": "0xaa0",
+          "symbol": "_nv033755rm",
+          "ELF_text_offset": "0xc03990"
+        },
+        {
+          "offset": "0xaa8",
+          "symbol": "_nv033068rm",
+          "ELF_text_offset": "0xc039a0"
+        },
+        {
+          "offset": "0xab0",
+          "symbol": "_nv033186rm",
+          "ELF_text_offset": "0xc11250"
+        },
+        {
+          "offset": "0xab8",
+          "symbol": "_nv033622rm",
+          "ELF_text_offset": "0xc11260"
+        },
+        {
+          "offset": "0xac0",
+          "symbol": "_nv032864rm",
+          "ELF_text_offset": "0xc10980"
+        },
+        {
+          "offset": "0xac8",
+          "symbol": "_nv032866rm",
+          "ELF_text_offset": "0xc10990"
+        },
+        {
+          "offset": "0xad0",
+          "symbol": "_nv033701rm",
+          "ELF_text_offset": "0xc039b0"
+        },
+        {
+          "offset": "0xad8",
+          "symbol": "_nv031568rm",
+          "ELF_text_offset": "0xc10680"
+        },
+        {
+          "offset": "0xae0",
+          "symbol": "_nv033494rm",
+          "ELF_text_offset": "0xc039c0"
+        },
+        {
+          "offset": "0xae8",
+          "symbol": "_nv033698rm",
+          "ELF_text_offset": "0xc039d0"
+        },
+        {
+          "offset": "0xaf0",
+          "symbol": "_nv033696rm",
+          "ELF_text_offset": "0xc10270"
+        },
+        {
+          "offset": "0xaf8",
+          "symbol": "_nv033368rm",
+          "ELF_text_offset": "0xc10880"
+        },
+        {
+          "offset": "0xb00",
+          "symbol": "_nv031675rm",
+          "ELF_text_offset": "0x69aad0"
+        },
+        {
+          "offset": "0xb08",
+          "symbol": "_nv033378rm",
+          "ELF_text_offset": "0x671770"
+        },
+        {
+          "offset": "0xb10",
+          "symbol": "_nv033380rm",
+          "ELF_text_offset": "0xc039e0"
+        },
+        {
+          "offset": "0xb18",
+          "symbol": "_nv033220rm",
+          "ELF_text_offset": "0x67a330"
+        },
+        {
+          "offset": "0xb20",
+          "symbol": "_nv033006rm",
+          "ELF_text_offset": "0xc11270"
+        },
+        {
+          "offset": "0xb28",
+          "symbol": "_nv033589rm",
+          "ELF_text_offset": "0x69c710"
+        },
+        {
+          "offset": "0xb30",
+          "symbol": "_nv033578rm",
+          "ELF_text_offset": "0xc039f0"
+        },
+        {
+          "offset": "0xb38",
+          "symbol": "_nv033538rm",
+          "ELF_text_offset": "0x671dd0"
+        },
+        {
+          "offset": "0xb40",
+          "symbol": "_nv033506rm",
+          "ELF_text_offset": "0xc10900"
+        },
+        {
+          "offset": "0xb48",
+          "symbol": "_nv033504rm",
+          "ELF_text_offset": "0x671e10"
+        },
+        {
+          "offset": "0xb50",
+          "symbol": "_nv033493rm",
+          "ELF_text_offset": "0x69db20"
+        },
+        {
+          "offset": "0xb58",
+          "symbol": "_nv031626rm",
+          "ELF_text_offset": "0x69dba0"
+        },
+        {
+          "offset": "0xb60",
+          "symbol": "_nv033606rm",
+          "ELF_text_offset": "0x69de00"
+        },
+        {
+          "offset": "0xb68",
+          "symbol": "_nv033602rm",
+          "ELF_text_offset": "0x69dd30"
+        },
+        {
+          "offset": "0xb70",
+          "symbol": "_nv033593rm",
+          "ELF_text_offset": "0x69dfe0"
+        },
+        {
+          "offset": "0xb78",
+          "symbol": "_nv033585rm",
+          "ELF_text_offset": "0x69c820"
+        },
+        {
+          "offset": "0xb80",
+          "symbol": "_nv033594rm",
+          "ELF_text_offset": "0xc108c0"
+        },
+        {
+          "offset": "0xb88",
+          "symbol": "_nv033615rm",
+          "ELF_text_offset": "0xc108d0"
+        },
+        {
+          "offset": "0xb90",
+          "symbol": "_nv033530rm",
+          "ELF_text_offset": "0xc108e0"
+        },
+        {
+          "offset": "0xb98",
+          "symbol": "_nv033374rm",
+          "ELF_text_offset": "0x671ad0"
+        },
+        {
+          "offset": "0xba0",
+          "symbol": "_nv031643rm",
+          "ELF_text_offset": "0x69aaf0"
+        },
+        {
+          "offset": "0xba8",
+          "symbol": "_nv031781rm",
+          "ELF_text_offset": "0x6659a0"
+        },
+        {
+          "offset": "0xbb0",
+          "symbol": "_nv033574rm",
+          "ELF_text_offset": "0x69d950"
+        },
+        {
+          "offset": "0xbb8",
+          "symbol": "_nv033185rm",
+          "ELF_text_offset": "0x62eb30"
+        },
+        {
+          "offset": "0xbc0",
+          "symbol": "_nv033550rm",
+          "ELF_text_offset": "0xc11280"
+        },
+        {
+          "offset": "0xbc8",
+          "symbol": "_nv033549rm",
+          "ELF_text_offset": "0x69ca20"
+        },
+        {
+          "offset": "0xbd0",
+          "symbol": "_nv033543rm",
+          "ELF_text_offset": "0x69cb00"
+        },
+        {
+          "offset": "0xbd8",
+          "symbol": "_nv033540rm",
+          "ELF_text_offset": "0xc03a10"
+        },
+        {
+          "offset": "0xbe0",
+          "symbol": "_nv031809rm",
+          "ELF_text_offset": "0xc11500"
+        },
+        {
+          "offset": "0xbe8",
+          "symbol": "_nv032750rm",
+          "ELF_text_offset": "0x6666d0"
+        },
+        {
+          "offset": "0xbf0",
+          "symbol": "_nv032221rm",
+          "ELF_text_offset": "0x666b20"
+        },
+        {
+          "offset": "0xbf8",
+          "symbol": "_nv031795rm",
+          "ELF_text_offset": "0x666b50"
+        },
+        {
+          "offset": "0xc00",
+          "symbol": "_nv033159rm",
+          "ELF_text_offset": "0xc108b0"
+        },
+        {
+          "offset": "0xc08",
+          "symbol": "_nv033161rm",
+          "ELF_text_offset": "0xc109a0"
+        },
+        {
+          "offset": "0xc10",
+          "symbol": "_nv033516rm",
+          "ELF_text_offset": "0x642960"
+        },
+        {
+          "offset": "0xc18",
+          "symbol": "_nv033149rm",
+          "ELF_text_offset": "0x662780"
+        },
+        {
+          "offset": "0xc20",
+          "symbol": "_nv033278rm",
+          "ELF_text_offset": "0x64bac0"
+        },
+        {
+          "offset": "0xc28",
+          "symbol": "_nv033302rm",
+          "ELF_text_offset": "0xc11240"
+        },
+        {
+          "offset": "0xc30",
+          "symbol": "_nv031775rm",
+          "ELF_text_offset": "0x67ae30"
+        },
+        {
+          "offset": "0xc38",
+          "symbol": "_nv033363rm",
+          "ELF_text_offset": "0x67b270"
+        },
+        {
+          "offset": "0xc40",
+          "symbol": "_nv033358rm",
+          "ELF_text_offset": "0x67b290"
+        },
+        {
+          "offset": "0xc48",
+          "symbol": "_nv032863rm",
+          "ELF_text_offset": "0x67cdf0"
+        },
+        {
+          "offset": "0xc50",
+          "symbol": "_nv033025rm",
+          "ELF_text_offset": "0xc102f0"
+        },
+        {
+          "offset": "0xc58",
+          "symbol": "_nv033040rm",
+          "ELF_text_offset": "0x67c620"
+        },
+        {
+          "offset": "0xc60",
+          "symbol": "_nv031739rm",
+          "ELF_text_offset": "0x67b2b0"
+        },
+        {
+          "offset": "0xc68",
+          "symbol": "_nv033013rm",
+          "ELF_text_offset": "0x647ab0"
+        },
+        {
+          "offset": "0xc70",
+          "symbol": "_nv033015rm",
+          "ELF_text_offset": "0x647ac0"
+        },
+        {
+          "offset": "0xc78",
+          "symbol": "_nv032989rm",
+          "ELF_text_offset": "0x63b860"
+        },
+        {
+          "offset": "0xc80",
+          "symbol": "_nv032991rm",
+          "ELF_text_offset": "0x63b900"
+        },
+        {
+          "offset": "0xc88",
+          "symbol": "_nv033029rm",
+          "ELF_text_offset": "0x63b940"
+        },
+        {
+          "offset": "0xc90",
+          "symbol": "_nv033010rm",
+          "ELF_text_offset": "0x63c1d0"
+        },
+        {
+          "offset": "0xc98",
+          "symbol": "_nv032897rm",
+          "ELF_text_offset": "0xc10850"
+        },
+        {
+          "offset": "0xca0",
+          "symbol": "_nv032899rm",
+          "ELF_text_offset": "0xc10860"
+        },
+        {
+          "offset": "0xca8",
+          "symbol": "_nv032995rm",
+          "ELF_text_offset": "0x63c270"
+        },
+        {
+          "offset": "0xcb0",
+          "symbol": "_nv032935rm",
+          "ELF_text_offset": "0x63ec80"
+        },
+        {
+          "offset": "0xcb8",
+          "symbol": "_nv033000rm",
+          "ELF_text_offset": "0xc10a60"
+        },
+        {
+          "offset": "0xcc0",
+          "symbol": "_nv033565rm",
+          "ELF_text_offset": "0xc10a70"
+        },
+        {
+          "offset": "0xcc8",
+          "symbol": "_nv033568rm",
+          "ELF_text_offset": "0x649b90"
+        },
+        {
+          "offset": "0xcd0",
+          "symbol": "_nv033254rm",
+          "ELF_text_offset": "0x63e780"
+        },
+        {
+          "offset": "0xcd8",
+          "symbol": "_nv033274rm",
+          "ELF_text_offset": "0xc113f0"
+        },
+        {
+          "offset": "0xce0",
+          "symbol": "_nv033396rm",
+          "ELF_text_offset": "0x6342a0"
+        },
+        {
+          "offset": "0xce8",
+          "symbol": "_nv033232rm",
+          "ELF_text_offset": "0x666f00"
+        },
+        {
+          "offset": "0xcf0",
+          "symbol": "_nv033693rm",
+          "ELF_text_offset": "0xc03a40"
+        },
+        {
+          "offset": "0xcf8",
+          "symbol": "_nv033463rm",
+          "ELF_text_offset": "0xc10a80"
+        },
+        {
+          "offset": "0xd00",
+          "symbol": "_nv032920rm",
+          "ELF_text_offset": "0xc113a0"
+        },
+        {
+          "offset": "0xd08",
+          "symbol": "_nv032912rm",
+          "ELF_text_offset": "0xc113b0"
+        },
+        {
+          "offset": "0xd10",
+          "symbol": "_nv033245rm",
+          "ELF_text_offset": "0x63ab30"
+        },
+        {
+          "offset": "0xd18",
+          "symbol": "_nv033248rm",
+          "ELF_text_offset": "0xc10390"
+        },
+        {
+          "offset": "0xd20",
+          "symbol": "_nv031654rm",
+          "ELF_text_offset": "0x668740"
+        },
+        {
+          "offset": "0xd28",
+          "symbol": "_nv031694rm",
+          "ELF_text_offset": "0x666530"
+        },
+        {
+          "offset": "0xd30",
+          "symbol": "_nv031696rm",
+          "ELF_text_offset": "0x666840"
+        },
+        {
+          "offset": "0xd38",
+          "symbol": "_nv031692rm",
+          "ELF_text_offset": "0x698b10"
+        },
+        {
+          "offset": "0xd40",
+          "symbol": "_nv031685rm",
+          "ELF_text_offset": "0x665b00"
+        },
+        {
+          "offset": "0xd48",
+          "symbol": "_nv031689rm",
+          "ELF_text_offset": "0x69cf00"
+        },
+        {
+          "offset": "0xd50",
+          "symbol": "_nv031699rm",
+          "ELF_text_offset": "0x69d0c0"
+        },
+        {
+          "offset": "0xd58",
+          "symbol": "_nv031706rm",
+          "ELF_text_offset": "0x672150"
+        },
+        {
+          "offset": "0xd60",
+          "symbol": "_nv031700rm",
+          "ELF_text_offset": "0xc03a70"
+        },
+        {
+          "offset": "0xd68",
+          "symbol": "_nv031571rm",
+          "ELF_text_offset": "0xc10a90"
+        },
+        {
+          "offset": "0xd70",
+          "symbol": "_nv031702rm",
+          "ELF_text_offset": "0xc03a80"
+        },
+        {
+          "offset": "0xd78",
+          "symbol": "_nv031573rm",
+          "ELF_text_offset": "0xc10a30"
+        },
+        {
+          "offset": "0xd80",
+          "symbol": "_nv033724rm",
+          "ELF_text_offset": "0x665f60"
+        },
+        {
+          "offset": "0xd88",
+          "symbol": "_nv031652rm",
+          "ELF_text_offset": "0x666150"
+        },
+        {
+          "offset": "0xd90",
+          "symbol": "_nv033075rm",
+          "ELF_text_offset": "0x69c330"
+        },
+        {
+          "offset": "0xd98",
+          "symbol": "_nv033178rm",
+          "ELF_text_offset": "0x66a4c0"
+        },
+        {
+          "offset": "0xda0",
+          "symbol": "_nv033154rm",
+          "ELF_text_offset": "0x66a920"
+        },
+        {
+          "offset": "0xda8",
+          "symbol": "_nv031798rm",
+          "ELF_text_offset": "0x63d2c0"
+        },
+        {
+          "offset": "0xdb0",
+          "symbol": "_nv031806rm",
+          "ELF_text_offset": "0xc112e0"
+        },
+        {
+          "offset": "0xdb8",
+          "symbol": "_nv032229rm",
+          "ELF_text_offset": "0xc03aa0"
+        },
+        {
+          "offset": "0xdc0",
+          "symbol": "_nv033708rm",
+          "ELF_text_offset": "0xc10640"
+        },
+        {
+          "offset": "0xdc8",
+          "symbol": "_nv032874rm",
+          "ELF_text_offset": "0x63ac70"
+        },
+        {
+          "offset": "0xdd0",
+          "symbol": "_nv032953rm",
+          "ELF_text_offset": "0x670940"
+        },
+        {
+          "offset": "0xdd8",
+          "symbol": "_nv032949rm",
+          "ELF_text_offset": "0x670a70"
+        },
+        {
+          "offset": "0xde0",
+          "symbol": "_nv033323rm",
+          "ELF_text_offset": "0x6305b0"
+        },
+        {
+          "offset": "0xde8",
+          "symbol": "_nv031766rm",
+          "ELF_text_offset": "0x67ab60"
+        },
+        {
+          "offset": "0xdf0",
+          "symbol": "_nv031759rm",
+          "ELF_text_offset": "0x67ac20"
+        },
+        {
+          "offset": "0xdf8",
+          "symbol": "_nv033514rm",
+          "ELF_text_offset": "0x66e770"
+        },
+        {
+          "offset": "0xe00",
+          "symbol": "_nv033512rm",
+          "ELF_text_offset": "0x66e130"
+        },
+        {
+          "offset": "0xe08",
+          "symbol": "_nv033715rm",
+          "ELF_text_offset": "0x66d630"
+        },
+        {
+          "offset": "0xe10",
+          "symbol": "_nv033713rm",
+          "ELF_text_offset": "0x671540"
+        },
+        {
+          "offset": "0xe18",
+          "symbol": "_nv033165rm",
+          "ELF_text_offset": "0x672140"
+        },
+        {
+          "offset": "0xe20",
+          "symbol": "_nv033349rm",
+          "ELF_text_offset": "0x641880"
+        },
+        {
+          "offset": "0xe28",
+          "symbol": "_nv031770rm",
+          "ELF_text_offset": "0x66f9c0"
+        },
+        {
+          "offset": "0xe30",
+          "symbol": "_nv033535rm",
+          "ELF_text_offset": "0xc10280"
+        },
+        {
+          "offset": "0xe38",
+          "symbol": "_nv033576rm",
+          "ELF_text_offset": "0xc102a0"
+        },
+        {
+          "offset": "0xe40",
+          "symbol": "_nv033719rm",
+          "ELF_text_offset": "0xc102d0"
+        },
+        {
+          "offset": "0xe48",
+          "symbol": "_nv031745rm",
+          "ELF_text_offset": "0xc03ae0"
+        },
+        {
+          "offset": "0xe50",
+          "symbol": "_nv032734rm",
+          "ELF_text_offset": "0xc10800"
+        },
+        {
+          "offset": "0xe58",
+          "symbol": "_nv031735rm",
+          "ELF_text_offset": "0x62f580"
+        },
+        {
+          "offset": "0xe60",
+          "symbol": "_nv033524rm",
+          "ELF_text_offset": "0x69ced0"
+        },
+        {
+          "offset": "0xe68",
+          "symbol": "_nv033430rm",
+          "ELF_text_offset": "0x62f740"
+        },
+        {
+          "offset": "0xe70",
+          "symbol": "_nv033204rm",
+          "ELF_text_offset": "0x63d510"
+        },
+        {
+          "offset": "0xe78",
+          "symbol": "_nv033202rm",
+          "ELF_text_offset": "0xc11620"
+        },
+        {
+          "offset": "0xe80",
+          "symbol": "_nv032957rm",
+          "ELF_text_offset": "0x69db10"
+        },
+        {
+          "offset": "0xe88",
+          "symbol": "_nv033559rm",
+          "ELF_text_offset": "0x641900"
+        },
+        {
+          "offset": "0xe90",
+          "symbol": "_nv033212rm",
+          "ELF_text_offset": "0x641b50"
+        },
+        {
+          "offset": "0xe98",
+          "symbol": "_nv033639rm",
+          "ELF_text_offset": "0x69a500"
+        },
+        {
+          "offset": "0xea0",
+          "symbol": "_nv033399rm",
+          "ELF_text_offset": "0xc110f0"
+        },
+        {
+          "offset": "0xea8",
+          "symbol": "_nv033420rm",
+          "ELF_text_offset": "0x69a960"
+        },
+        {
+          "offset": "0xeb0",
+          "symbol": "_nv033424rm",
+          "ELF_text_offset": "0x63dc40"
+        },
+        {
+          "offset": "0xeb8",
+          "symbol": "_nv033620rm",
+          "ELF_text_offset": "0xc11100"
+        },
+        {
+          "offset": "0xec0",
+          "symbol": "_nv032882rm",
+          "ELF_text_offset": "0x69c470"
+        },
+        {
+          "offset": "0xec8",
+          "symbol": "_nv033063rm",
+          "ELF_text_offset": "0xc11110"
+        },
+        {
+          "offset": "0xed0",
+          "symbol": "_nv033142rm",
+          "ELF_text_offset": "0x69c490"
+        },
+        {
+          "offset": "0xed8",
+          "symbol": "_nv033139rm",
+          "ELF_text_offset": "0x69c4e0"
+        },
+        {
+          "offset": "0xee0",
+          "symbol": "_nv033689rm",
+          "ELF_text_offset": "0x69bc60"
+        },
+        {
+          "offset": "0xee8",
+          "symbol": "_nv033474rm",
+          "ELF_text_offset": "0x69bed0"
+        },
+        {
+          "offset": "0xef0",
+          "symbol": "_nv031683rm",
+          "ELF_text_offset": "0x69c000"
+        },
+        {
+          "offset": "0xef8",
+          "symbol": "_nv033078rm",
+          "ELF_text_offset": "0x69c5f0"
+        },
+        {
+          "offset": "0xf00",
+          "symbol": "_nv033657rm",
+          "ELF_text_offset": "0xc03b00"
+        },
+        {
+          "offset": "0xf08",
+          "symbol": "_nv033655rm",
+          "ELF_text_offset": "0xc10210"
+        },
+        {
+          "offset": "0xf10",
+          "symbol": "_nv032971rm",
+          "ELF_text_offset": "0xc11070"
+        },
+        {
+          "offset": "0xf18",
+          "symbol": "_nv032963rm",
+          "ELF_text_offset": "0xc10ff0"
+        },
+        {
+          "offset": "0xf20",
+          "symbol": "_nv032966rm",
+          "ELF_text_offset": "0xc11000"
+        },
+        {
+          "offset": "0xf28",
+          "symbol": "_nv032968rm",
+          "ELF_text_offset": "0xc10f20"
+        },
+        {
+          "offset": "0xf30",
+          "symbol": "_nv033648rm",
+          "ELF_text_offset": "0xc03b10"
+        },
+        {
+          "offset": "0xf38",
+          "symbol": "_nv033646rm",
+          "ELF_text_offset": "0xc10200"
+        },
+        {
+          "offset": "0xf40",
+          "symbol": "_nv033653rm",
+          "ELF_text_offset": "0x67ad20"
+        },
+        {
+          "offset": "0xf48",
+          "symbol": "_nv032226rm",
+          "ELF_text_offset": "0x6724e0"
+        },
+        {
+          "offset": "0xf50",
+          "symbol": "_nv032215rm",
+          "ELF_text_offset": "0x672520"
+        },
+        {
+          "offset": "0xf58",
+          "symbol": "_nv032234rm",
+          "ELF_text_offset": "0xc11010"
+        },
+        {
+          "offset": "0xf60",
+          "symbol": "_nv032237rm",
+          "ELF_text_offset": "0xc11020"
+        },
+        {
+          "offset": "0xf68",
+          "symbol": "_nv031602rm",
+          "ELF_text_offset": "0xc11650"
+        },
+        {
+          "offset": "0xf70",
+          "symbol": "_nv031734rm",
+          "ELF_text_offset": "0x642250"
+        },
+        {
+          "offset": "0xf78",
+          "symbol": "_nv033240rm",
+          "ELF_text_offset": "0xc11160"
+        },
+        {
+          "offset": "0xf80",
+          "symbol": "_nv032976rm",
+          "ELF_text_offset": "0x645260"
+        },
+        {
+          "offset": "0xf88",
+          "symbol": "_nv032739rm",
+          "ELF_text_offset": "0x64cd40"
+        },
+        {
+          "offset": "0xf90",
+          "symbol": "_nv032977rm",
+          "ELF_text_offset": "0xc03b30"
+        },
+        {
+          "offset": "0xf98",
+          "symbol": "_nv033147rm",
+          "ELF_text_offset": "0x675d20"
+        },
+        {
+          "offset": "0xfa0",
+          "symbol": "_nv032892rm",
+          "ELF_text_offset": "0x63ed50"
+        },
+        {
+          "offset": "0xfa8",
+          "symbol": "_nv032890rm",
+          "ELF_text_offset": "0xc04320"
+        },
+        {
+          "offset": "0xfb0",
+          "symbol": "_nv033268rm",
+          "ELF_text_offset": "0x69c1f0"
+        },
+        {
+          "offset": "0xfb8",
+          "symbol": "_nv033291rm",
+          "ELF_text_offset": "0x661dc0"
+        },
+        {
+          "offset": "0xfc0",
+          "symbol": "_nv033281rm",
+          "ELF_text_offset": "0x661ec0"
+        },
+        {
+          "offset": "0xfc8",
+          "symbol": "_nv033760rm",
+          "ELF_text_offset": "0xc10fe0"
+        },
+        {
+          "offset": "0xfd0",
+          "symbol": "_nv033383rm",
+          "ELF_text_offset": "0xc115f0"
+        },
+        {
+          "offset": "0xfd8",
+          "symbol": "_nv033393rm",
+          "ELF_text_offset": "0x672360"
+        },
+        {
+          "offset": "0xfe0",
+          "symbol": "_nv032938rm",
+          "ELF_text_offset": "0xc107d0"
+        },
+        {
+          "offset": "0xfe8",
+          "symbol": "_nv031801rm",
+          "ELF_text_offset": "0xc11590"
+        },
+        {
+          "offset": "0xff0",
+          "symbol": "_nv031788rm",
+          "ELF_text_offset": "0xc115a0"
+        },
+        {
+          "offset": "0xff8",
+          "symbol": "_nv031714rm",
+          "ELF_text_offset": "0xc11030"
+        },
+        {
+          "offset": "0x1000",
+          "symbol": "_nv033692rm",
+          "ELF_text_offset": "0xc11040"
+        },
+        {
+          "offset": "0x1008",
+          "symbol": "_nv031591rm",
+          "ELF_text_offset": "0x662900"
+        },
+        {
+          "offset": "0x1010",
+          "symbol": "_nv031585rm",
+          "ELF_text_offset": "0x662a70"
+        },
+        {
+          "offset": "0x1018",
+          "symbol": "_nv031582rm",
+          "ELF_text_offset": "0x662b80"
+        },
+        {
+          "offset": "0x1020",
+          "symbol": "_nv033335rm",
+          "ELF_text_offset": "0xc115b0"
+        },
+        {
+          "offset": "0x1028",
+          "symbol": "_nv031579rm",
+          "ELF_text_offset": "0x64b760"
+        },
+        {
+          "offset": "0x1030",
+          "symbol": "_nv031598rm",
+          "ELF_text_offset": "0x64b7d0"
+        },
+        {
+          "offset": "0x1038",
+          "symbol": "_nv031785rm",
+          "ELF_text_offset": "0xc11740"
+        },
+        {
+          "offset": "0x1040",
+          "symbol": "_nv033237rm",
+          "ELF_text_offset": "0xc10f60"
+        },
+        {
+          "offset": "0x1048",
+          "symbol": "_nv033389rm",
+          "ELF_text_offset": "0xc04310"
+        },
+        {
+          "offset": "0x1050",
+          "symbol": "_nv033017rm",
+          "ELF_text_offset": "0x645190"
+        },
+        {
+          "offset": "0x1058",
+          "symbol": "_nv032742rm",
+          "ELF_text_offset": "0x67c680"
+        },
+        {
+          "offset": "0x1060",
+          "symbol": "_nv031563rm",
+          "ELF_text_offset": "0x6482c0"
+        },
+        {
+          "offset": "0x1068",
+          "symbol": "_nv031565rm",
+          "ELF_text_offset": "0x647c70"
+        },
+        {
+          "offset": "0x1070",
+          "symbol": "_nv032992rm",
+          "ELF_text_offset": "0xc10f70"
+        },
+        {
+          "offset": "0x1078",
+          "symbol": "_nv032904rm",
+          "ELF_text_offset": "0xc10840"
+        },
+        {
+          "offset": "0x1080",
+          "symbol": "_nv033384rm",
+          "ELF_text_offset": "0xc10f80"
+        },
+        {
+          "offset": "0x1088",
+          "symbol": "_nv033081rm",
+          "ELF_text_offset": "0x67c660"
+        },
+        {
+          "offset": "0x1090",
+          "symbol": "_nv033475rm",
+          "ELF_text_offset": "0xc03b70"
+        },
+        {
+          "offset": "0x1098",
+          "symbol": "_nv031821rm",
+          "ELF_text_offset": "0x66d3a0"
+        },
+        {
+          "offset": "0x10a0",
+          "symbol": "_nv031749rm",
+          "ELF_text_offset": "0x66e510"
+        },
+        {
+          "offset": "0x10a8",
+          "symbol": "_nv031742rm",
+          "ELF_text_offset": "0x671530"
+        },
+        {
+          "offset": "0x10b0",
+          "symbol": "_nv033425rm",
+          "ELF_text_offset": "0xc10ee0"
+        },
+        {
+          "offset": "0x10b8",
+          "symbol": "_nv032903rm",
+          "ELF_text_offset": "0x69c4f0"
+        },
+        {
+          "offset": "0x10c0",
+          "symbol": "_nv033629rm",
+          "ELF_text_offset": "0x666c70"
+        },
+        {
+          "offset": "0x10c8",
+          "symbol": "_nv033131rm",
+          "ELF_text_offset": "0x662c00"
+        },
+        {
+          "offset": "0x10d0",
+          "symbol": "_nv032933rm",
+          "ELF_text_offset": "0x662cd0"
+        },
+        {
+          "offset": "0x10d8",
+          "symbol": "_nv031622rm",
+          "ELF_text_offset": "0x698ab0"
+        },
+        {
+          "offset": "0x10e0",
+          "symbol": "_nv031609rm",
+          "ELF_text_offset": "0x663050"
+        },
+        {
+          "offset": "0x10e8",
+          "symbol": "_nv033367rm",
+          "ELF_text_offset": "0x670a90"
+        },
+        {
+          "offset": "0x10f0",
+          "symbol": "_nv033192rm",
+          "ELF_text_offset": "0x670c70"
+        },
+        {
+          "offset": "0x10f8",
+          "symbol": "_nv033346rm",
+          "ELF_text_offset": "0x670cb0"
+        },
+        {
+          "offset": "0x1100",
+          "symbol": "_nv033527rm",
+          "ELF_text_offset": "0x63a5c0"
+        },
+        {
+          "offset": "0x1108",
+          "symbol": "_nv032888rm",
+          "ELF_text_offset": "0x670ef0"
+        },
+        {
+          "offset": "0x1110",
+          "symbol": "_nv032753rm",
+          "ELF_text_offset": "0x63d350"
+        },
+        {
+          "offset": "0x1118",
+          "symbol": "_nv033519rm",
+          "ELF_text_offset": "0x666d60"
+        },
+        {
+          "offset": "0x1120",
+          "symbol": "_nv032894rm",
+          "ELF_text_offset": "0x671150"
+        },
+        {
+          "offset": "0x1128",
+          "symbol": "_nv033534rm",
+          "ELF_text_offset": "0x666e30"
+        },
+        {
+          "offset": "0x1130",
+          "symbol": "_nv033634rm",
+          "ELF_text_offset": "0xc104e0"
+        },
+        {
+          "offset": "0x1138",
+          "symbol": "_nv033214rm",
+          "ELF_text_offset": "0x64d240"
+        },
+        {
+          "offset": "0x1140",
+          "symbol": "_nv033557rm",
+          "ELF_text_offset": "0x69e1c0"
+        },
+        {
+          "offset": "0x1148",
+          "symbol": "_nv033228rm",
+          "ELF_text_offset": "0x698800"
+        },
+        {
+          "offset": "0x1150",
+          "symbol": "_nv033739rm",
+          "ELF_text_offset": "0x698920"
+        },
+        {
+          "offset": "0x1158",
+          "symbol": "_nv031649rm",
+          "ELF_text_offset": "0x69ab20"
+        },
+        {
+          "offset": "0x1160",
+          "symbol": "_nv031756rm",
+          "ELF_text_offset": "0x69abc0"
+        },
+        {
+          "offset": "0x1168",
+          "symbol": "_nv033681rm",
+          "ELF_text_offset": "0x69b130"
+        },
+        {
+          "offset": "0x1170",
+          "symbol": "_nv031764rm",
+          "ELF_text_offset": "0x69d230"
+        },
+        {
+          "offset": "0x1178",
+          "symbol": "_nv033684rm",
+          "ELF_text_offset": "0x69d300"
+        },
+        {
+          "offset": "0x1180",
+          "symbol": "_nv033679rm",
+          "ELF_text_offset": "0x69b8b0"
+        },
+        {
+          "offset": "0x1188",
+          "symbol": "_nv033677rm",
+          "ELF_text_offset": "0x69bb30"
+        },
+        {
+          "offset": "0x1190",
+          "symbol": "_nv031752rm",
+          "ELF_text_offset": "0x69b7b0"
+        },
+        {
+          "offset": "0x1198",
+          "symbol": "_nv031754rm",
+          "ELF_text_offset": "0x69bba0"
+        },
+        {
+          "offset": "0x11a0",
+          "symbol": "_nv033330rm",
+          "ELF_text_offset": "0x63d150"
+        },
+        {
+          "offset": "0x11a8",
+          "symbol": "_nv033272rm",
+          "ELF_text_offset": "0x69c950"
+        },
+        {
+          "offset": "0x11b0",
+          "symbol": "_nv033599rm",
+          "ELF_text_offset": "0xc03bb0"
+        },
+        {
+          "offset": "0x11b8",
+          "symbol": "_nv032948rm",
+          "ELF_text_offset": "0x63e8e0"
+        },
+        {
+          "offset": "0x11c0",
+          "symbol": "_nv033441rm",
+          "ELF_text_offset": "0x63e900"
+        },
+        {
+          "offset": "0x11c8",
+          "symbol": "_nv032945rm",
+          "ELF_text_offset": "0x63e9a0"
+        },
+        {
+          "offset": "0x11d0",
+          "symbol": "_nv031744rm",
+          "ELF_text_offset": "0x67a980"
+        },
+        {
+          "offset": "0x11d8",
+          "symbol": "_nv031659rm",
+          "ELF_text_offset": "0x67aa30"
+        },
+        {
+          "offset": "0x11e0",
+          "symbol": "_nv033320rm",
+          "ELF_text_offset": "0x699b50"
+        },
+        {
+          "offset": "0x11e8",
+          "symbol": "_nv033322rm",
+          "ELF_text_offset": "0x698ef0"
+        },
+        {
+          "offset": "0x11f0",
+          "symbol": "_nv033339rm",
+          "ELF_text_offset": "0x698db0"
+        },
+        {
+          "offset": "0x11f8",
+          "symbol": "_nv033675rm",
+          "ELF_text_offset": "0x6712d0"
+        },
+        {
+          "offset": "0x1200",
+          "symbol": "_nv031761rm",
+          "ELF_text_offset": "0x67ab30"
+        },
+        {
+          "offset": "0x1208",
+          "symbol": "_nv032907rm",
+          "ELF_text_offset": "0x6676b0"
+        },
+        {
+          "offset": "0x1210",
+          "symbol": "_nv032930rm",
+          "ELF_text_offset": "0x667710"
+        },
+        {
+          "offset": "0x1218",
+          "symbol": "_nv032927rm",
+          "ELF_text_offset": "0x667ad0"
+        },
+        {
+          "offset": "0x1220",
+          "symbol": "_nv033631rm",
+          "ELF_text_offset": "0x667b80"
+        },
+        {
+          "offset": "0x1228",
+          "symbol": "_nv033158rm",
+          "ELF_text_offset": "0x667fc0"
+        },
+        {
+          "offset": "0x1230",
+          "symbol": "_nv033717rm",
+          "ELF_text_offset": "0x69d570"
+        },
+        {
+          "offset": "0x1238",
+          "symbol": "_nv033227rm",
+          "ELF_text_offset": "0xc114e0"
+        },
+        {
+          "offset": "0x1240",
+          "symbol": "_nv031731rm",
+          "ELF_text_offset": "0x69d6a0"
+        },
+        {
+          "offset": "0x1248",
+          "symbol": "_nv033490rm",
+          "ELF_text_offset": "0x67a030"
+        },
+        {
+          "offset": "0x1250",
+          "symbol": "_nv033060rm",
+          "ELF_text_offset": "0x67ace0"
+        },
+        {
+          "offset": "0x1258",
+          "symbol": "_nv033047rm",
+          "ELF_text_offset": "0x67acf0"
+        },
+        {
+          "offset": "0x1260",
+          "symbol": "_nv033052rm",
+          "ELF_text_offset": "0x67ad00"
+        },
+        {
+          "offset": "0x1268",
+          "symbol": "_nv032917rm",
+          "ELF_text_offset": "0x67ad10"
+        },
+        {
+          "offset": "0x1270",
+          "symbol": "_nv031558rm",
+          "ELF_text_offset": "0x671550"
+        },
+        {
+          "offset": "0x1278",
+          "symbol": "_nv033234rm",
+          "ELF_text_offset": "0xc10c10"
+        },
+        {
+          "offset": "0x1280",
+          "symbol": "_nv031567rm",
+          "ELF_text_offset": "0x64df30"
+        },
+        {
+          "offset": "0x1288",
+          "symbol": "_nv033509rm",
+          "ELF_text_offset": "0x69e090"
+        },
+        {
+          "offset": "0x1290",
+          "symbol": "_nv032877rm",
+          "ELF_text_offset": "0xc03bf0"
+        },
+        {
+          "offset": "0x1298",
+          "symbol": "_nv031606rm",
+          "ELF_text_offset": "0xc103f0"
+        },
+        {
+          "offset": "0x12a0",
+          "symbol": "_nv032801rm",
+          "ELF_text_offset": "0xc03c10"
+        },
+        {
+          "offset": "0x12a8",
+          "symbol": "_nv032812rm",
+          "ELF_text_offset": "0xc11750"
+        },
+        {
+          "offset": "0x12b0",
+          "symbol": "_nv032823rm",
+          "ELF_text_offset": "0xc11760"
+        },
+        {
+          "offset": "0x12b8",
+          "symbol": "_nv032830rm",
+          "ELF_text_offset": "0x10960"
+        },
+        {
+          "offset": "0x12c0",
+          "symbol": "_nv032761rm",
+          "ELF_text_offset": "0xc11510"
+        },
+        {
+          "offset": "0x12c8",
+          "symbol": "_nv032775rm",
+          "ELF_text_offset": "0xc11520"
+        },
+        {
+          "offset": "0x12d0",
+          "symbol": "_nv032784rm",
+          "ELF_text_offset": "0xc11530"
+        },
+        {
+          "offset": "0x12d8",
+          "symbol": "_nv032790rm",
+          "ELF_text_offset": "0xc11540"
+        },
+        {
+          "offset": "0x12e0",
+          "symbol": "_nv032792rm",
+          "ELF_text_offset": "0xc11550"
+        },
+        {
+          "offset": "0x12e8",
+          "symbol": "_nv032837rm",
+          "ELF_text_offset": "0xc11560"
+        },
+        {
+          "offset": "0x12f0",
+          "symbol": "_nv032847rm",
+          "ELF_text_offset": "0xc11570"
+        },
+        {
+          "offset": "0x12f8",
+          "symbol": "_nv032854rm",
+          "ELF_text_offset": "0xc11580"
+        },
+        {
+          "offset": "0x1300",
+          "symbol": "_nv032860rm",
+          "ELF_text_offset": "0xc11480"
+        },
+        {
+          "offset": "0x1308",
+          "symbol": "_nv033742rm",
+          "ELF_text_offset": "0xc03c20"
+        },
+        {
+          "offset": "0x1310",
+          "symbol": "_nv032924rm",
+          "ELF_text_offset": "0xc04330"
+        },
+        {
+          "offset": "0x1318",
+          "symbol": "_nv033446rm",
+          "ELF_text_offset": "0xc105c0"
+        },
+        {
+          "offset": "0x1320",
+          "symbol": "_nv033758rm",
+          "ELF_text_offset": "0xc105d0"
+        },
+        {
+          "offset": "0x1328",
+          "symbol": "_nv033711rm",
+          "ELF_text_offset": "0x66e150"
+        },
+        {
+          "offset": "0x1330",
+          "symbol": "_nv033414rm",
+          "ELF_text_offset": "0x67ca80"
+        },
+        {
+          "offset": "0x1338",
+          "symbol": "_nv033625rm",
+          "ELF_text_offset": "0x668430"
+        },
+        {
+          "offset": "0x1340",
+          "symbol": "_nv031552rm",
+          "ELF_text_offset": "0x6686c0"
+        },
+        {
+          "offset": "0x1348",
+          "symbol": "_nv033433rm",
+          "ELF_text_offset": "0x63d130"
+        },
+        {
+          "offset": "0x1350",
+          "symbol": "_nv033522rm",
+          "ELF_text_offset": "0xc113c0"
+        },
+        {
+          "offset": "0x1358",
+          "symbol": "_nv033428rm",
+          "ELF_text_offset": "0x645160"
+        },
+        {
+          "offset": "0x1360",
+          "symbol": "_nv032886rm",
+          "ELF_text_offset": "0x645170"
+        },
+        {
+          "offset": "0x1368",
+          "symbol": "_nv031679rm",
+          "ELF_text_offset": "0x64b730"
+        },
+        {
+          "offset": "0x1370",
+          "symbol": "_nv033119rm",
+          "ELF_text_offset": "0xc10aa0"
+        },
+        {
+          "offset": "0x1378",
+          "symbol": "_nv033117rm",
+          "ELF_text_offset": "0xc10ab0"
+        },
+        {
+          "offset": "0x1380",
+          "symbol": "_nv033124rm",
+          "ELF_text_offset": "0xc10b90"
+        },
+        {
+          "offset": "0x1388",
+          "symbol": "_nv033122rm",
+          "ELF_text_offset": "0xc10ba0"
+        },
+        {
+          "offset": "0x1390",
+          "symbol": "_nv033086rm",
+          "ELF_text_offset": "0xc10bb0"
+        },
+        {
+          "offset": "0x1398",
+          "symbol": "_nv033082rm",
+          "ELF_text_offset": "0xc10bc0"
+        },
+        {
+          "offset": "0x13a0",
+          "symbol": "_nv033084rm",
+          "ELF_text_offset": "0xc10bd0"
+        },
+        {
+          "offset": "0x13a8",
+          "symbol": "_nv033098rm",
+          "ELF_text_offset": "0xc10be0"
+        },
+        {
+          "offset": "0x13b0",
+          "symbol": "_nv033100rm",
+          "ELF_text_offset": "0xc10bf0"
+        },
+        {
+          "offset": "0x13b8",
+          "symbol": "_nv033092rm",
+          "ELF_text_offset": "0xc10c00"
+        },
+        {
+          "offset": "0x13c0",
+          "symbol": "_nv033095rm",
+          "ELF_text_offset": "0xc10ae0"
+        },
+        {
+          "offset": "0x13c8",
+          "symbol": "_nv033089rm",
+          "ELF_text_offset": "0xc10af0"
+        },
+        {
+          "offset": "0x13d0",
+          "symbol": "_nv033102rm",
+          "ELF_text_offset": "0xc10b00"
+        },
+        {
+          "offset": "0x13d8",
+          "symbol": "_nv033105rm",
+          "ELF_text_offset": "0xc10b10"
+        },
+        {
+          "offset": "0x13e0",
+          "symbol": "_nv033108rm",
+          "ELF_text_offset": "0xc10b20"
+        },
+        {
+          "offset": "0x13e8",
+          "symbol": "_nv033111rm",
+          "ELF_text_offset": "0xc10b30"
+        },
+        {
+          "offset": "0x13f0",
+          "symbol": "_nv033114rm",
+          "ELF_text_offset": "0xc10b40"
+        },
+        {
+          "offset": "0x13f8",
+          "symbol": "_nv032918rm",
+          "ELF_text_offset": "0x668730"
+        },
+        {
+          "offset": "0x1400",
+          "symbol": "_nv033448rm",
+          "ELF_text_offset": "0xc112f0"
+        },
+        {
+          "offset": "0x1408",
+          "symbol": "_nv031710rm",
+          "ELF_text_offset": "0xc10290"
+        },
+        {
+          "offset": "0x1410",
+          "symbol": "_nv033442rm",
+          "ELF_text_offset": "0xc11300"
+        },
+        {
+          "offset": "0x1418",
+          "symbol": "_nv033640rm",
+          "ELF_text_offset": "0xc11310"
+        },
+        {
+          "offset": "0x1420",
+          "symbol": "_nv033208rm",
+          "ELF_text_offset": "0xc102b0"
+        },
+        {
+          "offset": "0x1428",
+          "symbol": "_nv033733rm",
+          "ELF_text_offset": "0xc11320"
+        },
+        {
+          "offset": "0x1430",
+          "symbol": "_nv033735rm",
+          "ELF_text_offset": "0xc11420"
+        },
+        {
+          "offset": "0x1438",
+          "symbol": "_nv031817rm",
+          "ELF_text_offset": "0xc103b0"
+        },
+        {
+          "offset": "0x1440",
+          "symbol": "_nv033614rm",
+          "ELF_text_offset": "0xc03c50"
+        },
+        {
+          "offset": "0x1448",
+          "symbol": "_nv032868rm",
+          "ELF_text_offset": "0xc04470"
+        },
+        {
+          "offset": "0x1450",
+          "symbol": "_nv031814rm",
+          "ELF_text_offset": "0xc04460"
+        },
+        {
+          "offset": "0x1458",
+          "symbol": "_nv033480rm",
+          "ELF_text_offset": "0xc10600"
+        },
+        {
+          "offset": "0x1460",
+          "symbol": "_nv033478rm",
+          "ELF_text_offset": "0xc104b0"
+        },
+        {
+          "offset": "0x1468",
+          "symbol": "_nv031627rm",
+          "ELF_text_offset": "0xc10610"
+        },
+        {
+          "offset": "0x1470",
+          "symbol": "_nv033318rm",
+          "ELF_text_offset": "0x6ae150"
+        },
+        {
+          "offset": "0x1478",
+          "symbol": "_nv033738rm",
+          "ELF_text_offset": "0x63e5e0"
+        },
+        {
+          "offset": "0x1480",
+          "symbol": "_nv033764rm",
+          "ELF_text_offset": "0x63e6e0"
+        },
+        {
+          "offset": "0x1488",
+          "symbol": "_nv033749rm",
+          "ELF_text_offset": "0xc10620"
+        },
+        {
+          "offset": "0x1490",
+          "symbol": "_nv033754rm",
+          "ELF_text_offset": "0xc11330"
+        },
+        {
+          "offset": "0x1498",
+          "symbol": "_nv033134rm",
+          "ELF_text_offset": "0x69e300"
+        },
+        {
+          "offset": "0x14a0",
+          "symbol": "_nv033352rm",
+          "ELF_text_offset": "0x64d180"
+        },
+        {
+          "offset": "0x14a8",
+          "symbol": "_nv032731rm",
+          "ELF_text_offset": "0x671640"
+        },
+        {
+          "offset": "0x14b0",
+          "symbol": "_nv032987rm",
+          "ELF_text_offset": "0x63d370"
+        },
+        {
+          "offset": "0x14b8",
+          "symbol": "_nv032961rm",
+          "ELF_text_offset": "0x63d440"
+        },
+        {
+          "offset": "0x14c0",
+          "symbol": "_nv032875rm",
+          "ELF_text_offset": "0xc10ac0"
+        },
+        {
+          "offset": "0x14c8",
+          "symbol": "_nv033561rm",
+          "ELF_text_offset": "0xc10ad0"
+        },
+        {
+          "offset": "0x14d0",
+          "symbol": "_nv033486rm",
+          "ELF_text_offset": "0xc101e0"
+        },
+        {
+          "offset": "0x14d8",
+          "symbol": "_nv032228rm",
+          "ELF_text_offset": "0xc113d0"
+        },
+        {
+          "offset": "0x14e0",
+          "symbol": "_nv033726rm",
+          "ELF_text_offset": "0xc11350"
+        },
+        {
+          "offset": "0x14e8",
+          "symbol": "_nv033044rm",
+          "ELF_text_offset": "0x67ce60"
+        },
+        {
+          "offset": "0x14f0",
+          "symbol": "_nv032981rm",
+          "ELF_text_offset": "0x69e320"
+        },
+        {
+          "offset": "0x14f8",
+          "symbol": "_nv033403rm",
+          "ELF_text_offset": "0xc113e0"
+        },
+        {
+          "offset": "0x1500",
+          "symbol": "_nv033555rm",
+          "ELF_text_offset": "0xc11400"
+        },
+        {
+          "offset": "0x1508",
+          "symbol": "_nv033136rm",
+          "ELF_text_offset": "0x69e3c0"
+        },
+        {
+          "offset": "0x1510",
+          "symbol": "_nv033127rm",
+          "ELF_text_offset": "0x69e390"
+        },
+        {
+          "offset": "0x1518",
+          "symbol": "_nv033129rm",
+          "ELF_text_offset": "0x69e3b0"
+        },
+        {
+          "offset": "0x1520",
+          "symbol": "_nv033296rm",
+          "ELF_text_offset": "0xc11470"
+        },
+        {
+          "offset": "0x1528",
+          "symbol": "_nv033703rm",
+          "ELF_text_offset": "0xc10230"
+        },
+        {
+          "offset": "0x1530",
+          "symbol": "_nv033705rm",
+          "ELF_text_offset": "0xc105b0"
+        },
+        {
+          "offset": "0x1538",
+          "symbol": "_nv033344rm",
+          "ELF_text_offset": "0x64d9e0"
+        },
+        {
+          "offset": "0x1540",
+          "symbol": "_nv031559rm",
+          "ELF_text_offset": "0xc10500"
+        },
+        {
+          "offset": "0x1548",
+          "symbol": "_nv033342rm",
+          "ELF_text_offset": "0x64d9f0"
+        },
+        {
+          "offset": "0x1550",
+          "symbol": "_nv033337rm",
+          "ELF_text_offset": "0xc11450"
+        },
+        {
+          "offset": "0x1558",
+          "symbol": "_nv033257rm",
+          "ELF_text_offset": "0xc10380"
+        },
+        {
+          "offset": "0x1560",
+          "symbol": "_nv033470rm",
+          "ELF_text_offset": "0xc11430"
+        },
+        {
+          "offset": "0x1568",
+          "symbol": "_nv031790rm",
+          "ELF_text_offset": "0xc11440"
+        },
+        {
+          "offset": "0x1570",
+          "symbol": "_nv031597rm",
+          "ELF_text_offset": "0xc11670"
+        },
+        {
+          "offset": "0x1578",
+          "symbol": "_nv033259rm",
+          "ELF_text_offset": "0xc11080"
+        },
+        {
+          "offset": "0x1580",
+          "symbol": "_nv031711rm",
+          "ELF_text_offset": "0xc10830"
+        }
+      ],
+      "result_sha256": "7f7306ee6e9914a84f2db20d8e362d12ef0847ef198e00c02ec286e15e132c67"
+    },
+    {
+      "initial_fill": "0xa5",
+      "methods": [
+        {
+          "offset": "0x1c0",
+          "symbol": "_nv033456rm",
+          "ELF_text_offset": "0x679cd0"
+        },
+        {
+          "offset": "0x1c8",
+          "symbol": "_nv032465rm",
+          "ELF_text_offset": "0x675d70"
+        },
+        {
+          "offset": "0x1d0",
+          "symbol": "_nv032462rm",
+          "ELF_text_offset": "0xc03640"
+        },
+        {
+          "offset": "0x1d8",
+          "symbol": "_nv032437rm",
+          "ELF_text_offset": "0xc03650"
+        },
+        {
+          "offset": "0x1e0",
+          "symbol": "_nv032475rm",
+          "ELF_text_offset": "0x66aa90"
+        },
+        {
+          "offset": "0x1e8",
+          "symbol": "_nv032479rm",
+          "ELF_text_offset": "0xc03660"
+        },
+        {
+          "offset": "0x1f0",
+          "symbol": "_nv032431rm",
+          "ELF_text_offset": "0x66acf0"
+        },
+        {
+          "offset": "0x1f8",
+          "symbol": "_nv032581rm",
+          "ELF_text_offset": "0xc03680"
+        },
+        {
+          "offset": "0x200",
+          "symbol": "_nv032600rm",
+          "ELF_text_offset": "0xc10490"
+        },
+        {
+          "offset": "0x208",
+          "symbol": "_nv032579rm",
+          "ELF_text_offset": "0xc107e0"
+        },
+        {
+          "offset": "0x210",
+          "symbol": "_nv032577rm",
+          "ELF_text_offset": "0xc107f0"
+        },
+        {
+          "offset": "0x218",
+          "symbol": "_nv032588rm",
+          "ELF_text_offset": "0x64e150"
+        },
+        {
+          "offset": "0x220",
+          "symbol": "_nv032585rm",
+          "ELF_text_offset": "0x64e160"
+        },
+        {
+          "offset": "0x228",
+          "symbol": "_nv032593rm",
+          "ELF_text_offset": "0xc03690"
+        },
+        {
+          "offset": "0x230",
+          "symbol": "_nv032469rm",
+          "ELF_text_offset": "0x664470"
+        },
+        {
+          "offset": "0x238",
+          "symbol": "_nv032603rm",
+          "ELF_text_offset": "0x672560"
+        },
+        {
+          "offset": "0x240",
+          "symbol": "_nv032665rm",
+          "ELF_text_offset": "0x675b70"
+        },
+        {
+          "offset": "0x248",
+          "symbol": "_nv032541rm",
+          "ELF_text_offset": "0xc041c0"
+        },
+        {
+          "offset": "0x250",
+          "symbol": "_nv032529rm",
+          "ELF_text_offset": "0x663d20"
+        },
+        {
+          "offset": "0x258",
+          "symbol": "_nv032622rm",
+          "ELF_text_offset": "0x668f90"
+        },
+        {
+          "offset": "0x260",
+          "symbol": "_nv032627rm",
+          "ELF_text_offset": "0x675a10"
+        },
+        {
+          "offset": "0x268",
+          "symbol": "_nv032625rm",
+          "ELF_text_offset": "0x675a60"
+        },
+        {
+          "offset": "0x270",
+          "symbol": "_nv032403rm",
+          "ELF_text_offset": "0x675970"
+        },
+        {
+          "offset": "0x278",
+          "symbol": "_nv032545rm",
+          "ELF_text_offset": "0xc036c0"
+        },
+        {
+          "offset": "0x280",
+          "symbol": "_nv032552rm",
+          "ELF_text_offset": "0xc036d0"
+        },
+        {
+          "offset": "0x288",
+          "symbol": "_nv032523rm",
+          "ELF_text_offset": "0xc041b0"
+        },
+        {
+          "offset": "0x290",
+          "symbol": "_nv032558rm",
+          "ELF_text_offset": "0xc036e0"
+        },
+        {
+          "offset": "0x298",
+          "symbol": "_nv032556rm",
+          "ELF_text_offset": "0x674820"
+        },
+        {
+          "offset": "0x2a0",
+          "symbol": "_nv032554rm",
+          "ELF_text_offset": "0xc10450"
+        },
+        {
+          "offset": "0x2a8",
+          "symbol": "_nv032616rm",
+          "ELF_text_offset": "0x668af0"
+        },
+        {
+          "offset": "0x2b0",
+          "symbol": "_nv032617rm",
+          "ELF_text_offset": "0x675b30"
+        },
+        {
+          "offset": "0x2b8",
+          "symbol": "_nv032642rm",
+          "ELF_text_offset": "0xc036f0"
+        },
+        {
+          "offset": "0x2c0",
+          "symbol": "_nv032507rm",
+          "ELF_text_offset": "0x6520b0"
+        },
+        {
+          "offset": "0x2c8",
+          "symbol": "_nv032633rm",
+          "ELF_text_offset": "0x668cd0"
+        },
+        {
+          "offset": "0x2d0",
+          "symbol": "_nv032636rm",
+          "ELF_text_offset": "0xc10590"
+        },
+        {
+          "offset": "0x2d8",
+          "symbol": "_nv032630rm",
+          "ELF_text_offset": "0xc105a0"
+        },
+        {
+          "offset": "0x2e0",
+          "symbol": "_nv032638rm",
+          "ELF_text_offset": "0x6523f0"
+        },
+        {
+          "offset": "0x2e8",
+          "symbol": "_nv032640rm",
+          "ELF_text_offset": "0xc10440"
+        },
+        {
+          "offset": "0x2f0",
+          "symbol": "_nv032621rm",
+          "ELF_text_offset": "0x672d30"
+        },
+        {
+          "offset": "0x2f8",
+          "symbol": "_nv032492rm",
+          "ELF_text_offset": "0x672d40"
+        },
+        {
+          "offset": "0x300",
+          "symbol": "_nv032490rm",
+          "ELF_text_offset": "0xc03710"
+        },
+        {
+          "offset": "0x308",
+          "symbol": "_nv032269rm",
+          "ELF_text_offset": "0x659250"
+        },
+        {
+          "offset": "0x310",
+          "symbol": "_nv032283rm",
+          "ELF_text_offset": "0xc10f00"
+        },
+        {
+          "offset": "0x318",
+          "symbol": "_nv032294rm",
+          "ELF_text_offset": "0xc10f10"
+        },
+        {
+          "offset": "0x320",
+          "symbol": "_nv032262rm",
+          "ELF_text_offset": "0x6582c0"
+        },
+        {
+          "offset": "0x328",
+          "symbol": "_nv032254rm",
+          "ELF_text_offset": "0xc10730"
+        },
+        {
+          "offset": "0x330",
+          "symbol": "_nv032515rm",
+          "ELF_text_offset": "0xc03720"
+        },
+        {
+          "offset": "0x338",
+          "symbol": "_nv032646rm",
+          "ELF_text_offset": "0x675c80"
+        },
+        {
+          "offset": "0x340",
+          "symbol": "_nv032647rm",
+          "ELF_text_offset": "0x675b20"
+        },
+        {
+          "offset": "0x348",
+          "symbol": "_nv032486rm",
+          "ELF_text_offset": "0xc041a0"
+        },
+        {
+          "offset": "0x350",
+          "symbol": "_nv032488rm",
+          "ELF_text_offset": "0xc03740"
+        },
+        {
+          "offset": "0x358",
+          "symbol": "_nv032498rm",
+          "ELF_text_offset": "0xc10410"
+        },
+        {
+          "offset": "0x360",
+          "symbol": "_nv032483rm",
+          "ELF_text_offset": "0xc03750"
+        },
+        {
+          "offset": "0x368",
+          "symbol": "_nv032248rm",
+          "ELF_text_offset": "0xc10b60"
+        },
+        {
+          "offset": "0x370",
+          "symbol": "_nv032454rm",
+          "ELF_text_offset": "0xc03760"
+        },
+        {
+          "offset": "0x378",
+          "symbol": "_nv032461rm",
+          "ELF_text_offset": "0xc04190"
+        },
+        {
+          "offset": "0x380",
+          "symbol": "_nv032503rm",
+          "ELF_text_offset": "0xc04180"
+        },
+        {
+          "offset": "0x388",
+          "symbol": "_nv032246rm",
+          "ELF_text_offset": "0xc10b70"
+        },
+        {
+          "offset": "0x390",
+          "symbol": "_nv032496rm",
+          "ELF_text_offset": "0xc04170"
+        },
+        {
+          "offset": "0x398",
+          "symbol": "_nv032256rm",
+          "ELF_text_offset": "0xc10a50"
+        },
+        {
+          "offset": "0x3a0",
+          "symbol": "_nv032565rm",
+          "ELF_text_offset": "0xc10400"
+        },
+        {
+          "offset": "0x3a8",
+          "symbol": "_nv032599rm",
+          "ELF_text_offset": "0x6742d0"
+        },
+        {
+          "offset": "0x3b0",
+          "symbol": "_nv032718rm",
+          "ELF_text_offset": "0x674bf0"
+        },
+        {
+          "offset": "0x3b8",
+          "symbol": "_nv032708rm",
+          "ELF_text_offset": "0x672870"
+        },
+        {
+          "offset": "0x3c0",
+          "symbol": "_nv032699rm",
+          "ELF_text_offset": "0x672950"
+        },
+        {
+          "offset": "0x3c8",
+          "symbol": "_nv032720rm",
+          "ELF_text_offset": "0x672960"
+        },
+        {
+          "offset": "0x3d0",
+          "symbol": "_nv032703rm",
+          "ELF_text_offset": "0x672ab0"
+        },
+        {
+          "offset": "0x3d8",
+          "symbol": "_nv032655rm",
+          "ELF_text_offset": "0x672be0"
+        },
+        {
+          "offset": "0x3e0",
+          "symbol": "_nv032650rm",
+          "ELF_text_offset": "0x6729a0"
+        },
+        {
+          "offset": "0x3e8",
+          "symbol": "_nv032722rm",
+          "ELF_text_offset": "0xc10b80"
+        },
+        {
+          "offset": "0x3f0",
+          "symbol": "_nv032712rm",
+          "ELF_text_offset": "0x6743e0"
+        },
+        {
+          "offset": "0x3f8",
+          "symbol": "_nv032685rm",
+          "ELF_text_offset": "0xc111e0"
+        },
+        {
+          "offset": "0x400",
+          "symbol": "_nv032682rm",
+          "ELF_text_offset": "0xc111f0"
+        },
+        {
+          "offset": "0x408",
+          "symbol": "_nv032678rm",
+          "ELF_text_offset": "0x654490"
+        },
+        {
+          "offset": "0x410",
+          "symbol": "_nv032674rm",
+          "ELF_text_offset": "0x6537e0"
+        },
+        {
+          "offset": "0x418",
+          "symbol": "_nv032675rm",
+          "ELF_text_offset": "0x6544d0"
+        },
+        {
+          "offset": "0x420",
+          "symbol": "_nv032418rm",
+          "ELF_text_offset": "0x654e20"
+        },
+        {
+          "offset": "0x428",
+          "symbol": "_nv032426rm",
+          "ELF_text_offset": "0x675d30"
+        },
+        {
+          "offset": "0x430",
+          "symbol": "_nv032307rm",
+          "ELF_text_offset": "0x669d40"
+        },
+        {
+          "offset": "0x438",
+          "symbol": "_nv032416rm",
+          "ELF_text_offset": "0xc037c0"
+        },
+        {
+          "offset": "0x440",
+          "symbol": "_nv032387rm",
+          "ELF_text_offset": "0x669d10"
+        },
+        {
+          "offset": "0x448",
+          "symbol": "_nv032376rm",
+          "ELF_text_offset": "0x652650"
+        },
+        {
+          "offset": "0x450",
+          "symbol": "_nv032612rm",
+          "ELF_text_offset": "0x652680"
+        },
+        {
+          "offset": "0x458",
+          "symbol": "_nv032610rm",
+          "ELF_text_offset": "0x674670"
+        },
+        {
+          "offset": "0x460",
+          "symbol": "_nv032407rm",
+          "ELF_text_offset": "0x672e80"
+        },
+        {
+          "offset": "0x468",
+          "symbol": "_nv032510rm",
+          "ELF_text_offset": "0x64e180"
+        },
+        {
+          "offset": "0x470",
+          "symbol": "_nv032692rm",
+          "ELF_text_offset": "0x6645e0"
+        },
+        {
+          "offset": "0x478",
+          "symbol": "_nv032560rm",
+          "ELF_text_offset": "0x673150"
+        },
+        {
+          "offset": "0x480",
+          "symbol": "_nv032533rm",
+          "ELF_text_offset": "0x673320"
+        },
+        {
+          "offset": "0x488",
+          "symbol": "_nv032535rm",
+          "ELF_text_offset": "0x672ea0"
+        },
+        {
+          "offset": "0x490",
+          "symbol": "_nv032659rm",
+          "ELF_text_offset": "0xc11190"
+        },
+        {
+          "offset": "0x498",
+          "symbol": "_nv032517rm",
+          "ELF_text_offset": "0x6655d0"
+        },
+        {
+          "offset": "0x4a0",
+          "symbol": "_nv032667rm",
+          "ELF_text_offset": "0x6725e0"
+        },
+        {
+          "offset": "0x4a8",
+          "symbol": "_nv032452rm",
+          "ELF_text_offset": "0x675d80"
+        },
+        {
+          "offset": "0x4b0",
+          "symbol": "_nv032669rm",
+          "ELF_text_offset": "0x675db0"
+        },
+        {
+          "offset": "0x4b8",
+          "symbol": "_nv032291rm",
+          "ELF_text_offset": "0x6748d0"
+        },
+        {
+          "offset": "0x4c0",
+          "symbol": "_nv032589rm",
+          "ELF_text_offset": "0xc10710"
+        },
+        {
+          "offset": "0x4c8",
+          "symbol": "_nv032272rm",
+          "ELF_text_offset": "0xc10720"
+        },
+        {
+          "offset": "0x4d0",
+          "symbol": "_nv032451rm",
+          "ELF_text_offset": "0x674a30"
+        },
+        {
+          "offset": "0x4d8",
+          "symbol": "_nv032444rm",
+          "ELF_text_offset": "0x650f90"
+        },
+        {
+          "offset": "0x4e0",
+          "symbol": "_nv032727rm",
+          "ELF_text_offset": "0x655050"
+        },
+        {
+          "offset": "0x4e8",
+          "symbol": "_nv032725rm",
+          "ELF_text_offset": "0x655070"
+        },
+        {
+          "offset": "0x4f0",
+          "symbol": "_nv032689rm",
+          "ELF_text_offset": "0x655090"
+        },
+        {
+          "offset": "0x4f8",
+          "symbol": "_nv032245rm",
+          "ELF_text_offset": "0x650d40"
+        },
+        {
+          "offset": "0x500",
+          "symbol": "_nv032576rm",
+          "ELF_text_offset": "0x650fa0"
+        },
+        {
+          "offset": "0x508",
+          "symbol": "_nv033173rm",
+          "ELF_text_offset": "0x650540"
+        },
+        {
+          "offset": "0x510",
+          "symbol": "_nv033176rm",
+          "ELF_text_offset": "0x650930"
+        },
+        {
+          "offset": "0x518",
+          "symbol": "_nv032571rm",
+          "ELF_text_offset": "0xc114b0"
+        },
+        {
+          "offset": "0x520",
+          "symbol": "_nv032448rm",
+          "ELF_text_offset": "0x675dd0"
+        },
+        {
+          "offset": "0x528",
+          "symbol": "_nv032505rm",
+          "ELF_text_offset": "0xc10700"
+        },
+        {
+          "offset": "0x530",
+          "symbol": "_nv032302rm",
+          "ELF_text_offset": "0x655810"
+        },
+        {
+          "offset": "0x538",
+          "symbol": "_nv032319rm",
+          "ELF_text_offset": "0x655360"
+        },
+        {
+          "offset": "0x540",
+          "symbol": "_nv032315rm",
+          "ELF_text_offset": "0xc114d0"
+        },
+        {
+          "offset": "0x548",
+          "symbol": "_nv032660rm",
+          "ELF_text_offset": "0xc03810"
+        },
+        {
+          "offset": "0x550",
+          "symbol": "_nv032354rm",
+          "ELF_text_offset": "0x6553f0"
+        },
+        {
+          "offset": "0x558",
+          "symbol": "_nv032346rm",
+          "ELF_text_offset": "0xc11290"
+        },
+        {
+          "offset": "0x560",
+          "symbol": "_nv032333rm",
+          "ELF_text_offset": "0x655520"
+        },
+        {
+          "offset": "0x568",
+          "symbol": "_nv032394rm",
+          "ELF_text_offset": "0x675f70"
+        },
+        {
+          "offset": "0x570",
+          "symbol": "_nv032382rm",
+          "ELF_text_offset": "0x676080"
+        },
+        {
+          "offset": "0x578",
+          "symbol": "_nv032379rm",
+          "ELF_text_offset": "0x6761b0"
+        },
+        {
+          "offset": "0x580",
+          "symbol": "_nv032443rm",
+          "ELF_text_offset": "0x655c70"
+        },
+        {
+          "offset": "0x588",
+          "symbol": "_nv032373rm",
+          "ELF_text_offset": "0x664750"
+        },
+        {
+          "offset": "0x590",
+          "symbol": "_nv032327rm",
+          "ELF_text_offset": "0x6563e0"
+        },
+        {
+          "offset": "0x598",
+          "symbol": "_nv032313rm",
+          "ELF_text_offset": "0x6566f0"
+        },
+        {
+          "offset": "0x5a0",
+          "symbol": "_nv032323rm",
+          "ELF_text_offset": "0x656e10"
+        },
+        {
+          "offset": "0x5a8",
+          "symbol": "_nv032362rm",
+          "ELF_text_offset": "0x657070"
+        },
+        {
+          "offset": "0x5b0",
+          "symbol": "_nv032341rm",
+          "ELF_text_offset": "0x657410"
+        },
+        {
+          "offset": "0x5b8",
+          "symbol": "_nv032350rm",
+          "ELF_text_offset": "0x664ba0"
+        },
+        {
+          "offset": "0x5c0",
+          "symbol": "_nv032358rm",
+          "ELF_text_offset": "0x657bb0"
+        },
+        {
+          "offset": "0x5c8",
+          "symbol": "_nv032363rm",
+          "ELF_text_offset": "0xc04250"
+        },
+        {
+          "offset": "0x5d0",
+          "symbol": "_nv032662rm",
+          "ELF_text_offset": "0xc103a0"
+        },
+        {
+          "offset": "0x5d8",
+          "symbol": "_nv032441rm",
+          "ELF_text_offset": "0xc107a0"
+        },
+        {
+          "offset": "0x5e0",
+          "symbol": "_nv032299rm",
+          "ELF_text_offset": "0x673030"
+        },
+        {
+          "offset": "0x5e8",
+          "symbol": "_nv032434rm",
+          "ELF_text_offset": "0xc03820"
+        },
+        {
+          "offset": "0x5f0",
+          "symbol": "_nv032466rm",
+          "ELF_text_offset": "0xc03830"
+        },
+        {
+          "offset": "0x5f8",
+          "symbol": "_nv032592rm",
+          "ELF_text_offset": "0x675de0"
+        },
+        {
+          "offset": "0x600",
+          "symbol": "_nv032241rm",
+          "ELF_text_offset": "0x675e40"
+        },
+        {
+          "offset": "0x608",
+          "symbol": "_nv032408rm",
+          "ELF_text_offset": "0xc11120"
+        },
+        {
+          "offset": "0x610",
+          "symbol": "_nv032572rm",
+          "ELF_text_offset": "0xc03850"
+        },
+        {
+          "offset": "0x618",
+          "symbol": "_nv032567rm",
+          "ELF_text_offset": "0xc03860"
+        },
+        {
+          "offset": "0x620",
+          "symbol": "_nv032046rm",
+          "ELF_text_offset": "0xc107c0"
+        },
+        {
+          "offset": "0x628",
+          "symbol": "_nv032049rm",
+          "ELF_text_offset": "0xc04240"
+        },
+        {
+          "offset": "0x630",
+          "symbol": "_nv032161rm",
+          "ELF_text_offset": "0x676280"
+        },
+        {
+          "offset": "0x638",
+          "symbol": "_nv032014rm",
+          "ELF_text_offset": "0x676750"
+        },
+        {
+          "offset": "0x640",
+          "symbol": "_nv032017rm",
+          "ELF_text_offset": "0xc04230"
+        },
+        {
+          "offset": "0x648",
+          "symbol": "_nv031930rm",
+          "ELF_text_offset": "0xc11630"
+        },
+        {
+          "offset": "0x650",
+          "symbol": "_nv032052rm",
+          "ELF_text_offset": "0xc10470"
+        },
+        {
+          "offset": "0x658",
+          "symbol": "_nv031893rm",
+          "ELF_text_offset": "0xc10740"
+        },
+        {
+          "offset": "0x660",
+          "symbol": "_nv031895rm",
+          "ELF_text_offset": "0xc10750"
+        },
+        {
+          "offset": "0x668",
+          "symbol": "_nv031891rm",
+          "ELF_text_offset": "0xc10760"
+        },
+        {
+          "offset": "0x670",
+          "symbol": "_nv032107rm",
+          "ELF_text_offset": "0xc10770"
+        },
+        {
+          "offset": "0x678",
+          "symbol": "_nv031885rm",
+          "ELF_text_offset": "0xc10780"
+        },
+        {
+          "offset": "0x680",
+          "symbol": "_nv031883rm",
+          "ELF_text_offset": "0xc10790"
+        },
+        {
+          "offset": "0x688",
+          "symbol": "_nv032199rm",
+          "ELF_text_offset": "0xc03890"
+        },
+        {
+          "offset": "0x690",
+          "symbol": "_nv031898rm",
+          "ELF_text_offset": "0xc11640"
+        },
+        {
+          "offset": "0x698",
+          "symbol": "_nv032039rm",
+          "ELF_text_offset": "0x676d10"
+        },
+        {
+          "offset": "0x6a0",
+          "symbol": "_nv032033rm",
+          "ELF_text_offset": "0x677150"
+        },
+        {
+          "offset": "0x6a8",
+          "symbol": "_nv032036rm",
+          "ELF_text_offset": "0x6775c0"
+        },
+        {
+          "offset": "0x6b0",
+          "symbol": "_nv032022rm",
+          "ELF_text_offset": "0x677a40"
+        },
+        {
+          "offset": "0x6b8",
+          "symbol": "_nv032031rm",
+          "ELF_text_offset": "0xc038a0"
+        },
+        {
+          "offset": "0x6c0",
+          "symbol": "_nv032043rm",
+          "ELF_text_offset": "0xc10350"
+        },
+        {
+          "offset": "0x6c8",
+          "symbol": "_nv032026rm",
+          "ELF_text_offset": "0x676b10"
+        },
+        {
+          "offset": "0x6d0",
+          "symbol": "_nv031999rm",
+          "ELF_text_offset": "0xc038b0"
+        },
+        {
+          "offset": "0x6d8",
+          "symbol": "_nv031994rm",
+          "ELF_text_offset": "0x676550"
+        },
+        {
+          "offset": "0x6e0",
+          "symbol": "_nv031979rm",
+          "ELF_text_offset": "0x6765a0"
+        },
+        {
+          "offset": "0x6e8",
+          "symbol": "_nv031985rm",
+          "ELF_text_offset": "0x6765f0"
+        },
+        {
+          "offset": "0x6f0",
+          "symbol": "_nv031961rm",
+          "ELF_text_offset": "0x676640"
+        },
+        {
+          "offset": "0x6f8",
+          "symbol": "_nv031972rm",
+          "ELF_text_offset": "0xc104a0"
+        },
+        {
+          "offset": "0x700",
+          "symbol": "_nv031970rm",
+          "ELF_text_offset": "0xc112b0"
+        },
+        {
+          "offset": "0x708",
+          "symbol": "_nv031958rm",
+          "ELF_text_offset": "0xc038c0"
+        },
+        {
+          "offset": "0x710",
+          "symbol": "_nv031954rm",
+          "ELF_text_offset": "0xc10340"
+        },
+        {
+          "offset": "0x718",
+          "symbol": "_nv031952rm",
+          "ELF_text_offset": "0x677e90"
+        },
+        {
+          "offset": "0x720",
+          "symbol": "_nv032193rm",
+          "ELF_text_offset": "0x678330"
+        },
+        {
+          "offset": "0x728",
+          "symbol": "_nv031834rm",
+          "ELF_text_offset": "0x678290"
+        },
+        {
+          "offset": "0x730",
+          "symbol": "_nv032207rm",
+          "ELF_text_offset": "0xc038d0"
+        },
+        {
+          "offset": "0x738",
+          "symbol": "_nv031955rm",
+          "ELF_text_offset": "0xc10890"
+        },
+        {
+          "offset": "0x740",
+          "symbol": "_nv032187rm",
+          "ELF_text_offset": "0xc108a0"
+        },
+        {
+          "offset": "0x748",
+          "symbol": "_nv031902rm",
+          "ELF_text_offset": "0x676710"
+        },
+        {
+          "offset": "0x750",
+          "symbol": "_nv031914rm",
+          "ELF_text_offset": "0xc10f40"
+        },
+        {
+          "offset": "0x758",
+          "symbol": "_nv032141rm",
+          "ELF_text_offset": "0x678780"
+        },
+        {
+          "offset": "0x760",
+          "symbol": "_nv031833rm",
+          "ELF_text_offset": "0x678820"
+        },
+        {
+          "offset": "0x768",
+          "symbol": "_nv032070rm",
+          "ELF_text_offset": "0x678920"
+        },
+        {
+          "offset": "0x770",
+          "symbol": "_nv031926rm",
+          "ELF_text_offset": "0x6789c0"
+        },
+        {
+          "offset": "0x778",
+          "symbol": "_nv032131rm",
+          "ELF_text_offset": "0x678b50"
+        },
+        {
+          "offset": "0x780",
+          "symbol": "_nv031876rm",
+          "ELF_text_offset": "0x678bf0"
+        },
+        {
+          "offset": "0x788",
+          "symbol": "_nv031879rm",
+          "ELF_text_offset": "0x678ce0"
+        },
+        {
+          "offset": "0x790",
+          "symbol": "_nv032136rm",
+          "ELF_text_offset": "0x678aa0"
+        },
+        {
+          "offset": "0x798",
+          "symbol": "_nv031839rm",
+          "ELF_text_offset": "0x678dd0"
+        },
+        {
+          "offset": "0x7a0",
+          "symbol": "_nv031852rm",
+          "ELF_text_offset": "0xc110c0"
+        },
+        {
+          "offset": "0x7a8",
+          "symbol": "_nv032129rm",
+          "ELF_text_offset": "0xc106b0"
+        },
+        {
+          "offset": "0x7b0",
+          "symbol": "_nv032125rm",
+          "ELF_text_offset": "0x679290"
+        },
+        {
+          "offset": "0x7b8",
+          "symbol": "_nv032060rm",
+          "ELF_text_offset": "0x678ed0"
+        },
+        {
+          "offset": "0x7c0",
+          "symbol": "_nv031920rm",
+          "ELF_text_offset": "0x678f70"
+        },
+        {
+          "offset": "0x7c8",
+          "symbol": "_nv032065rm",
+          "ELF_text_offset": "0x679060"
+        },
+        {
+          "offset": "0x7d0",
+          "symbol": "_nv031922rm",
+          "ELF_text_offset": "0x679100"
+        },
+        {
+          "offset": "0x7d8",
+          "symbol": "_nv031915rm",
+          "ELF_text_offset": "0x679330"
+        },
+        {
+          "offset": "0x7e0",
+          "symbol": "_nv031918rm",
+          "ELF_text_offset": "0x681cb0"
+        },
+        {
+          "offset": "0x7e8",
+          "symbol": "_nv032058rm",
+          "ELF_text_offset": "0xc116d0"
+        },
+        {
+          "offset": "0x7f0",
+          "symbol": "_nv032054rm",
+          "ELF_text_offset": "0x6791f0"
+        },
+        {
+          "offset": "0x7f8",
+          "symbol": "_nv031907rm",
+          "ELF_text_offset": "0xc116f0"
+        },
+        {
+          "offset": "0x800",
+          "symbol": "_nv031911rm",
+          "ELF_text_offset": "0xc11700"
+        },
+        {
+          "offset": "0x808",
+          "symbol": "_nv031909rm",
+          "ELF_text_offset": "0xc11490"
+        },
+        {
+          "offset": "0x810",
+          "symbol": "_nv031905rm",
+          "ELF_text_offset": "0xc114a0"
+        },
+        {
+          "offset": "0x818",
+          "symbol": "_nv031945rm",
+          "ELF_text_offset": "0xc106d0"
+        },
+        {
+          "offset": "0x820",
+          "symbol": "_nv031947rm",
+          "ELF_text_offset": "0xc106e0"
+        },
+        {
+          "offset": "0x828",
+          "symbol": "_nv031824rm",
+          "ELF_text_offset": "0x661b60"
+        },
+        {
+          "offset": "0x830",
+          "symbol": "_nv031941rm",
+          "ELF_text_offset": "0x661c50"
+        },
+        {
+          "offset": "0x838",
+          "symbol": "_nv032143rm",
+          "ELF_text_offset": "0xc03910"
+        },
+        {
+          "offset": "0x840",
+          "symbol": "_nv032115rm",
+          "ELF_text_offset": "0xc10e80"
+        },
+        {
+          "offset": "0x848",
+          "symbol": "_nv032118rm",
+          "ELF_text_offset": "0xc11130"
+        },
+        {
+          "offset": "0x850",
+          "symbol": "_nv032121rm",
+          "ELF_text_offset": "0xc10310"
+        },
+        {
+          "offset": "0x858",
+          "symbol": "_nv032113rm",
+          "ELF_text_offset": "0xc10df0"
+        },
+        {
+          "offset": "0x860",
+          "symbol": "_nv032183rm",
+          "ELF_text_offset": "0x678250"
+        },
+        {
+          "offset": "0x868",
+          "symbol": "_nv031828rm",
+          "ELF_text_offset": "0x678260"
+        },
+        {
+          "offset": "0x870",
+          "symbol": "_nv032152rm",
+          "ELF_text_offset": "0x678270"
+        },
+        {
+          "offset": "0x878",
+          "symbol": "_nv032159rm",
+          "ELF_text_offset": "0x678280"
+        },
+        {
+          "offset": "0x880",
+          "symbol": "_nv032196rm",
+          "ELF_text_offset": "0x661470"
+        },
+        {
+          "offset": "0x888",
+          "symbol": "_nv032200rm",
+          "ELF_text_offset": "0xc10d50"
+        },
+        {
+          "offset": "0x890",
+          "symbol": "_nv031943rm",
+          "ELF_text_offset": "0x661480"
+        },
+        {
+          "offset": "0x898",
+          "symbol": "_nv032007rm",
+          "ELF_text_offset": "0x661490"
+        },
+        {
+          "offset": "0x8a0",
+          "symbol": "_nv032011rm",
+          "ELF_text_offset": "0x6614a0"
+        },
+        {
+          "offset": "0x8a8",
+          "symbol": "_nv031938rm",
+          "ELF_text_offset": "0x6614b0"
+        },
+        {
+          "offset": "0x8b0",
+          "symbol": "_nv032212rm",
+          "ELF_text_offset": "0x6614c0"
+        },
+        {
+          "offset": "0x8b8",
+          "symbol": "_nv032101rm",
+          "ELF_text_offset": "0x679450"
+        },
+        {
+          "offset": "0x8c0",
+          "symbol": "_nv032093rm",
+          "ELF_text_offset": "0x679620"
+        },
+        {
+          "offset": "0x8c8",
+          "symbol": "_nv032096rm",
+          "ELF_text_offset": "0x6797f0"
+        },
+        {
+          "offset": "0x8d0",
+          "symbol": "_nv032087rm",
+          "ELF_text_offset": "0x6799c0"
+        },
+        {
+          "offset": "0x8d8",
+          "symbol": "_nv032088rm",
+          "ELF_text_offset": "0xc10db0"
+        },
+        {
+          "offset": "0x8e0",
+          "symbol": "_nv032104rm",
+          "ELF_text_offset": "0xc10dc0"
+        },
+        {
+          "offset": "0x8e8",
+          "symbol": "_nv032074rm",
+          "ELF_text_offset": "0xc10dd0"
+        },
+        {
+          "offset": "0x8f0",
+          "symbol": "_nv032080rm",
+          "ELF_text_offset": "0xc10de0"
+        },
+        {
+          "offset": "0x8f8",
+          "symbol": "_nv032077rm",
+          "ELF_text_offset": "0xc10370"
+        },
+        {
+          "offset": "0x900",
+          "symbol": "_nv032072rm",
+          "ELF_text_offset": "0xc10c90"
+        },
+        {
+          "offset": "0x908",
+          "symbol": "_nv031993rm",
+          "ELF_text_offset": "0x679b80"
+        },
+        {
+          "offset": "0x910",
+          "symbol": "_nv032001rm",
+          "ELF_text_offset": "0x66be00"
+        },
+        {
+          "offset": "0x918",
+          "symbol": "_nv032003rm",
+          "ELF_text_offset": "0x6619c0"
+        },
+        {
+          "offset": "0x920",
+          "symbol": "_nv031989rm",
+          "ELF_text_offset": "0xc10e10"
+        },
+        {
+          "offset": "0x928",
+          "symbol": "_nv031881rm",
+          "ELF_text_offset": "0x676690"
+        },
+        {
+          "offset": "0x930",
+          "symbol": "_nv031996rm",
+          "ELF_text_offset": "0xc10e60"
+        },
+        {
+          "offset": "0x938",
+          "symbol": "_nv031888rm",
+          "ELF_text_offset": "0x6766a0"
+        },
+        {
+          "offset": "0x940",
+          "symbol": "_nv031977rm",
+          "ELF_text_offset": "0xc10e70"
+        },
+        {
+          "offset": "0x948",
+          "symbol": "_nv031861rm",
+          "ELF_text_offset": "0x6766b0"
+        },
+        {
+          "offset": "0x950",
+          "symbol": "_nv031981rm",
+          "ELF_text_offset": "0xc10e40"
+        },
+        {
+          "offset": "0x958",
+          "symbol": "_nv031864rm",
+          "ELF_text_offset": "0x6766c0"
+        },
+        {
+          "offset": "0x960",
+          "symbol": "_nv031983rm",
+          "ELF_text_offset": "0xc10e50"
+        },
+        {
+          "offset": "0x968",
+          "symbol": "_nv031868rm",
+          "ELF_text_offset": "0x6766d0"
+        },
+        {
+          "offset": "0x970",
+          "symbol": "_nv031987rm",
+          "ELF_text_offset": "0xc10ec0"
+        },
+        {
+          "offset": "0x978",
+          "symbol": "_nv031873rm",
+          "ELF_text_offset": "0x6766e0"
+        },
+        {
+          "offset": "0x980",
+          "symbol": "_nv031959rm",
+          "ELF_text_offset": "0xc10ed0"
+        },
+        {
+          "offset": "0x988",
+          "symbol": "_nv031837rm",
+          "ELF_text_offset": "0x6766f0"
+        },
+        {
+          "offset": "0x990",
+          "symbol": "_nv031963rm",
+          "ELF_text_offset": "0xc10eb0"
+        },
+        {
+          "offset": "0x998",
+          "symbol": "_nv031842rm",
+          "ELF_text_offset": "0x676700"
+        },
+        {
+          "offset": "0x9a0",
+          "symbol": "_nv031965rm",
+          "ELF_text_offset": "0xc10e20"
+        },
+        {
+          "offset": "0x9a8",
+          "symbol": "_nv031847rm",
+          "ELF_text_offset": "0xc10c70"
+        },
+        {
+          "offset": "0x9b0",
+          "symbol": "_nv031967rm",
+          "ELF_text_offset": "0xc10e30"
+        },
+        {
+          "offset": "0x9b8",
+          "symbol": "_nv031850rm",
+          "ELF_text_offset": "0xc10c80"
+        },
+        {
+          "offset": "0x9c0",
+          "symbol": "_nv031973rm",
+          "ELF_text_offset": "0xc10e00"
+        },
+        {
+          "offset": "0x9c8",
+          "symbol": "_nv031856rm",
+          "ELF_text_offset": "0xc10c30"
+        },
+        {
+          "offset": "0x9d0",
+          "symbol": "_nv031975rm",
+          "ELF_text_offset": "0xc10ea0"
+        },
+        {
+          "offset": "0x9d8",
+          "symbol": "_nv031859rm",
+          "ELF_text_offset": "0xc10c40"
+        },
+        {
+          "offset": "0x9e0",
+          "symbol": "_nv031932rm",
+          "ELF_text_offset": "0xc103d0"
+        },
+        {
+          "offset": "0x9e8",
+          "symbol": "_nv032005rm",
+          "ELF_text_offset": "0xc10e90"
+        },
+        {
+          "offset": "0x9f0",
+          "symbol": "_nv031935rm",
+          "ELF_text_offset": "0xc10460"
+        },
+        {
+          "offset": "0x9f8",
+          "symbol": "_nv031901rm",
+          "ELF_text_offset": "0xc10540"
+        },
+        {
+          "offset": "0xa00",
+          "symbol": "_nv032020rm",
+          "ELF_text_offset": "0x6769e0"
+        },
+        {
+          "offset": "0xa08",
+          "symbol": "_nv032213rm",
+          "ELF_text_offset": "0xc03930"
+        },
+        {
+          "offset": "0xa10",
+          "symbol": "_nv032110rm",
+          "ELF_text_offset": "0xc03940"
+        },
+        {
+          "offset": "0xa18",
+          "symbol": "_nv032174rm",
+          "ELF_text_offset": "0xc10c20"
+        },
+        {
+          "offset": "0xa20",
+          "symbol": "_nv032168rm",
+          "ELF_text_offset": "0xc109d0"
+        },
+        {
+          "offset": "0xa28",
+          "symbol": "_nv032171rm",
+          "ELF_text_offset": "0xc109e0"
+        },
+        {
+          "offset": "0xa30",
+          "symbol": "_nv032165rm",
+          "ELF_text_offset": "0xc109f0"
+        },
+        {
+          "offset": "0xa38",
+          "symbol": "_nv032177rm",
+          "ELF_text_offset": "0xc10a00"
+        },
+        {
+          "offset": "0xa40",
+          "symbol": "_nv031722rm",
+          "ELF_text_offset": "0x665740"
+        },
+        {
+          "offset": "0xa48",
+          "symbol": "_nv033196rm",
+          "ELF_text_offset": "0x6621d0"
+        },
+        {
+          "offset": "0xa50",
+          "symbol": "_nv033225rm",
+          "ELF_text_offset": "0x69e210"
+        },
+        {
+          "offset": "0xa58",
+          "symbol": "_nv031726rm",
+          "ELF_text_offset": "0xc03950"
+        },
+        {
+          "offset": "0xa60",
+          "symbol": "_nv031717rm",
+          "ELF_text_offset": "0x69e2f0"
+        },
+        {
+          "offset": "0xa68",
+          "symbol": "_nv033264rm",
+          "ELF_text_offset": "0x67ce20"
+        },
+        {
+          "offset": "0xa70",
+          "symbol": "_nv033261rm",
+          "ELF_text_offset": "0xc102c0"
+        },
+        {
+          "offset": "0xa78",
+          "symbol": "_nv033313rm",
+          "ELF_text_offset": "0xc114f0"
+        },
+        {
+          "offset": "0xa80",
+          "symbol": "_nv033310rm",
+          "ELF_text_offset": "0x67a090"
+        },
+        {
+          "offset": "0xa88",
+          "symbol": "_nv033409rm",
+          "ELF_text_offset": "0x67a7c0"
+        },
+        {
+          "offset": "0xa90",
+          "symbol": "_nv032985rm",
+          "ELF_text_offset": "0x662ed0"
+        },
+        {
+          "offset": "0xa98",
+          "symbol": "_nv033022rm",
+          "ELF_text_offset": "0xc10670"
+        },
+        {
+          "offset": "0xaa0",
+          "symbol": "_nv033755rm",
+          "ELF_text_offset": "0xc03990"
+        },
+        {
+          "offset": "0xaa8",
+          "symbol": "_nv033068rm",
+          "ELF_text_offset": "0xc039a0"
+        },
+        {
+          "offset": "0xab0",
+          "symbol": "_nv033186rm",
+          "ELF_text_offset": "0xc11250"
+        },
+        {
+          "offset": "0xab8",
+          "symbol": "_nv033622rm",
+          "ELF_text_offset": "0xc11260"
+        },
+        {
+          "offset": "0xac0",
+          "symbol": "_nv032864rm",
+          "ELF_text_offset": "0xc10980"
+        },
+        {
+          "offset": "0xac8",
+          "symbol": "_nv032866rm",
+          "ELF_text_offset": "0xc10990"
+        },
+        {
+          "offset": "0xad0",
+          "symbol": "_nv033701rm",
+          "ELF_text_offset": "0xc039b0"
+        },
+        {
+          "offset": "0xad8",
+          "symbol": "_nv031568rm",
+          "ELF_text_offset": "0xc10680"
+        },
+        {
+          "offset": "0xae0",
+          "symbol": "_nv033494rm",
+          "ELF_text_offset": "0xc039c0"
+        },
+        {
+          "offset": "0xae8",
+          "symbol": "_nv033698rm",
+          "ELF_text_offset": "0xc039d0"
+        },
+        {
+          "offset": "0xaf0",
+          "symbol": "_nv033696rm",
+          "ELF_text_offset": "0xc10270"
+        },
+        {
+          "offset": "0xaf8",
+          "symbol": "_nv033368rm",
+          "ELF_text_offset": "0xc10880"
+        },
+        {
+          "offset": "0xb00",
+          "symbol": "_nv031675rm",
+          "ELF_text_offset": "0x69aad0"
+        },
+        {
+          "offset": "0xb08",
+          "symbol": "_nv033378rm",
+          "ELF_text_offset": "0x671770"
+        },
+        {
+          "offset": "0xb10",
+          "symbol": "_nv033380rm",
+          "ELF_text_offset": "0xc039e0"
+        },
+        {
+          "offset": "0xb18",
+          "symbol": "_nv033220rm",
+          "ELF_text_offset": "0x67a330"
+        },
+        {
+          "offset": "0xb20",
+          "symbol": "_nv033006rm",
+          "ELF_text_offset": "0xc11270"
+        },
+        {
+          "offset": "0xb28",
+          "symbol": "_nv033589rm",
+          "ELF_text_offset": "0x69c710"
+        },
+        {
+          "offset": "0xb30",
+          "symbol": "_nv033578rm",
+          "ELF_text_offset": "0xc039f0"
+        },
+        {
+          "offset": "0xb38",
+          "symbol": "_nv033538rm",
+          "ELF_text_offset": "0x671dd0"
+        },
+        {
+          "offset": "0xb40",
+          "symbol": "_nv033506rm",
+          "ELF_text_offset": "0xc10900"
+        },
+        {
+          "offset": "0xb48",
+          "symbol": "_nv033504rm",
+          "ELF_text_offset": "0x671e10"
+        },
+        {
+          "offset": "0xb50",
+          "symbol": "_nv033493rm",
+          "ELF_text_offset": "0x69db20"
+        },
+        {
+          "offset": "0xb58",
+          "symbol": "_nv031626rm",
+          "ELF_text_offset": "0x69dba0"
+        },
+        {
+          "offset": "0xb60",
+          "symbol": "_nv033606rm",
+          "ELF_text_offset": "0x69de00"
+        },
+        {
+          "offset": "0xb68",
+          "symbol": "_nv033602rm",
+          "ELF_text_offset": "0x69dd30"
+        },
+        {
+          "offset": "0xb70",
+          "symbol": "_nv033593rm",
+          "ELF_text_offset": "0x69dfe0"
+        },
+        {
+          "offset": "0xb78",
+          "symbol": "_nv033585rm",
+          "ELF_text_offset": "0x69c820"
+        },
+        {
+          "offset": "0xb80",
+          "symbol": "_nv033594rm",
+          "ELF_text_offset": "0xc108c0"
+        },
+        {
+          "offset": "0xb88",
+          "symbol": "_nv033615rm",
+          "ELF_text_offset": "0xc108d0"
+        },
+        {
+          "offset": "0xb90",
+          "symbol": "_nv033530rm",
+          "ELF_text_offset": "0xc108e0"
+        },
+        {
+          "offset": "0xb98",
+          "symbol": "_nv033374rm",
+          "ELF_text_offset": "0x671ad0"
+        },
+        {
+          "offset": "0xba0",
+          "symbol": "_nv031643rm",
+          "ELF_text_offset": "0x69aaf0"
+        },
+        {
+          "offset": "0xba8",
+          "symbol": "_nv031781rm",
+          "ELF_text_offset": "0x6659a0"
+        },
+        {
+          "offset": "0xbb0",
+          "symbol": "_nv033574rm",
+          "ELF_text_offset": "0x69d950"
+        },
+        {
+          "offset": "0xbb8",
+          "symbol": "_nv033185rm",
+          "ELF_text_offset": "0x62eb30"
+        },
+        {
+          "offset": "0xbc0",
+          "symbol": "_nv033550rm",
+          "ELF_text_offset": "0xc11280"
+        },
+        {
+          "offset": "0xbc8",
+          "symbol": "_nv033549rm",
+          "ELF_text_offset": "0x69ca20"
+        },
+        {
+          "offset": "0xbd0",
+          "symbol": "_nv033543rm",
+          "ELF_text_offset": "0x69cb00"
+        },
+        {
+          "offset": "0xbd8",
+          "symbol": "_nv033540rm",
+          "ELF_text_offset": "0xc03a10"
+        },
+        {
+          "offset": "0xbe0",
+          "symbol": "_nv031809rm",
+          "ELF_text_offset": "0xc11500"
+        },
+        {
+          "offset": "0xbe8",
+          "symbol": "_nv032750rm",
+          "ELF_text_offset": "0x6666d0"
+        },
+        {
+          "offset": "0xbf0",
+          "symbol": "_nv032221rm",
+          "ELF_text_offset": "0x666b20"
+        },
+        {
+          "offset": "0xbf8",
+          "symbol": "_nv031795rm",
+          "ELF_text_offset": "0x666b50"
+        },
+        {
+          "offset": "0xc00",
+          "symbol": "_nv033159rm",
+          "ELF_text_offset": "0xc108b0"
+        },
+        {
+          "offset": "0xc08",
+          "symbol": "_nv033161rm",
+          "ELF_text_offset": "0xc109a0"
+        },
+        {
+          "offset": "0xc10",
+          "symbol": "_nv033516rm",
+          "ELF_text_offset": "0x642960"
+        },
+        {
+          "offset": "0xc18",
+          "symbol": "_nv033149rm",
+          "ELF_text_offset": "0x662780"
+        },
+        {
+          "offset": "0xc20",
+          "symbol": "_nv033278rm",
+          "ELF_text_offset": "0x64bac0"
+        },
+        {
+          "offset": "0xc28",
+          "symbol": "_nv033302rm",
+          "ELF_text_offset": "0xc11240"
+        },
+        {
+          "offset": "0xc30",
+          "symbol": "_nv031775rm",
+          "ELF_text_offset": "0x67ae30"
+        },
+        {
+          "offset": "0xc38",
+          "symbol": "_nv033363rm",
+          "ELF_text_offset": "0x67b270"
+        },
+        {
+          "offset": "0xc40",
+          "symbol": "_nv033358rm",
+          "ELF_text_offset": "0x67b290"
+        },
+        {
+          "offset": "0xc48",
+          "symbol": "_nv032863rm",
+          "ELF_text_offset": "0x67cdf0"
+        },
+        {
+          "offset": "0xc50",
+          "symbol": "_nv033025rm",
+          "ELF_text_offset": "0xc102f0"
+        },
+        {
+          "offset": "0xc58",
+          "symbol": "_nv033040rm",
+          "ELF_text_offset": "0x67c620"
+        },
+        {
+          "offset": "0xc60",
+          "symbol": "_nv031739rm",
+          "ELF_text_offset": "0x67b2b0"
+        },
+        {
+          "offset": "0xc68",
+          "symbol": "_nv033013rm",
+          "ELF_text_offset": "0x647ab0"
+        },
+        {
+          "offset": "0xc70",
+          "symbol": "_nv033015rm",
+          "ELF_text_offset": "0x647ac0"
+        },
+        {
+          "offset": "0xc78",
+          "symbol": "_nv032989rm",
+          "ELF_text_offset": "0x63b860"
+        },
+        {
+          "offset": "0xc80",
+          "symbol": "_nv032991rm",
+          "ELF_text_offset": "0x63b900"
+        },
+        {
+          "offset": "0xc88",
+          "symbol": "_nv033029rm",
+          "ELF_text_offset": "0x63b940"
+        },
+        {
+          "offset": "0xc90",
+          "symbol": "_nv033010rm",
+          "ELF_text_offset": "0x63c1d0"
+        },
+        {
+          "offset": "0xc98",
+          "symbol": "_nv032897rm",
+          "ELF_text_offset": "0xc10850"
+        },
+        {
+          "offset": "0xca0",
+          "symbol": "_nv032899rm",
+          "ELF_text_offset": "0xc10860"
+        },
+        {
+          "offset": "0xca8",
+          "symbol": "_nv032995rm",
+          "ELF_text_offset": "0x63c270"
+        },
+        {
+          "offset": "0xcb0",
+          "symbol": "_nv032935rm",
+          "ELF_text_offset": "0x63ec80"
+        },
+        {
+          "offset": "0xcb8",
+          "symbol": "_nv033000rm",
+          "ELF_text_offset": "0xc10a60"
+        },
+        {
+          "offset": "0xcc0",
+          "symbol": "_nv033565rm",
+          "ELF_text_offset": "0xc10a70"
+        },
+        {
+          "offset": "0xcc8",
+          "symbol": "_nv033568rm",
+          "ELF_text_offset": "0x649b90"
+        },
+        {
+          "offset": "0xcd0",
+          "symbol": "_nv033254rm",
+          "ELF_text_offset": "0x63e780"
+        },
+        {
+          "offset": "0xcd8",
+          "symbol": "_nv033274rm",
+          "ELF_text_offset": "0xc113f0"
+        },
+        {
+          "offset": "0xce0",
+          "symbol": "_nv033396rm",
+          "ELF_text_offset": "0x6342a0"
+        },
+        {
+          "offset": "0xce8",
+          "symbol": "_nv033232rm",
+          "ELF_text_offset": "0x666f00"
+        },
+        {
+          "offset": "0xcf0",
+          "symbol": "_nv033693rm",
+          "ELF_text_offset": "0xc03a40"
+        },
+        {
+          "offset": "0xcf8",
+          "symbol": "_nv033463rm",
+          "ELF_text_offset": "0xc10a80"
+        },
+        {
+          "offset": "0xd00",
+          "symbol": "_nv032920rm",
+          "ELF_text_offset": "0xc113a0"
+        },
+        {
+          "offset": "0xd08",
+          "symbol": "_nv032912rm",
+          "ELF_text_offset": "0xc113b0"
+        },
+        {
+          "offset": "0xd10",
+          "symbol": "_nv033245rm",
+          "ELF_text_offset": "0x63ab30"
+        },
+        {
+          "offset": "0xd18",
+          "symbol": "_nv033248rm",
+          "ELF_text_offset": "0xc10390"
+        },
+        {
+          "offset": "0xd20",
+          "symbol": "_nv031654rm",
+          "ELF_text_offset": "0x668740"
+        },
+        {
+          "offset": "0xd28",
+          "symbol": "_nv031694rm",
+          "ELF_text_offset": "0x666530"
+        },
+        {
+          "offset": "0xd30",
+          "symbol": "_nv031696rm",
+          "ELF_text_offset": "0x666840"
+        },
+        {
+          "offset": "0xd38",
+          "symbol": "_nv031692rm",
+          "ELF_text_offset": "0x698b10"
+        },
+        {
+          "offset": "0xd40",
+          "symbol": "_nv031685rm",
+          "ELF_text_offset": "0x665b00"
+        },
+        {
+          "offset": "0xd48",
+          "symbol": "_nv031689rm",
+          "ELF_text_offset": "0x69cf00"
+        },
+        {
+          "offset": "0xd50",
+          "symbol": "_nv031699rm",
+          "ELF_text_offset": "0x69d0c0"
+        },
+        {
+          "offset": "0xd58",
+          "symbol": "_nv031706rm",
+          "ELF_text_offset": "0x672150"
+        },
+        {
+          "offset": "0xd60",
+          "symbol": "_nv031700rm",
+          "ELF_text_offset": "0xc03a70"
+        },
+        {
+          "offset": "0xd68",
+          "symbol": "_nv031571rm",
+          "ELF_text_offset": "0xc10a90"
+        },
+        {
+          "offset": "0xd70",
+          "symbol": "_nv031702rm",
+          "ELF_text_offset": "0xc03a80"
+        },
+        {
+          "offset": "0xd78",
+          "symbol": "_nv031573rm",
+          "ELF_text_offset": "0xc10a30"
+        },
+        {
+          "offset": "0xd80",
+          "symbol": "_nv033724rm",
+          "ELF_text_offset": "0x665f60"
+        },
+        {
+          "offset": "0xd88",
+          "symbol": "_nv031652rm",
+          "ELF_text_offset": "0x666150"
+        },
+        {
+          "offset": "0xd90",
+          "symbol": "_nv033075rm",
+          "ELF_text_offset": "0x69c330"
+        },
+        {
+          "offset": "0xd98",
+          "symbol": "_nv033178rm",
+          "ELF_text_offset": "0x66a4c0"
+        },
+        {
+          "offset": "0xda0",
+          "symbol": "_nv033154rm",
+          "ELF_text_offset": "0x66a920"
+        },
+        {
+          "offset": "0xda8",
+          "symbol": "_nv031798rm",
+          "ELF_text_offset": "0x63d2c0"
+        },
+        {
+          "offset": "0xdb0",
+          "symbol": "_nv031806rm",
+          "ELF_text_offset": "0xc112e0"
+        },
+        {
+          "offset": "0xdb8",
+          "symbol": "_nv032229rm",
+          "ELF_text_offset": "0xc03aa0"
+        },
+        {
+          "offset": "0xdc0",
+          "symbol": "_nv033708rm",
+          "ELF_text_offset": "0xc10640"
+        },
+        {
+          "offset": "0xdc8",
+          "symbol": "_nv032874rm",
+          "ELF_text_offset": "0x63ac70"
+        },
+        {
+          "offset": "0xdd0",
+          "symbol": "_nv032953rm",
+          "ELF_text_offset": "0x670940"
+        },
+        {
+          "offset": "0xdd8",
+          "symbol": "_nv032949rm",
+          "ELF_text_offset": "0x670a70"
+        },
+        {
+          "offset": "0xde0",
+          "symbol": "_nv033323rm",
+          "ELF_text_offset": "0x6305b0"
+        },
+        {
+          "offset": "0xde8",
+          "symbol": "_nv031766rm",
+          "ELF_text_offset": "0x67ab60"
+        },
+        {
+          "offset": "0xdf0",
+          "symbol": "_nv031759rm",
+          "ELF_text_offset": "0x67ac20"
+        },
+        {
+          "offset": "0xdf8",
+          "symbol": "_nv033514rm",
+          "ELF_text_offset": "0x66e770"
+        },
+        {
+          "offset": "0xe00",
+          "symbol": "_nv033512rm",
+          "ELF_text_offset": "0x66e130"
+        },
+        {
+          "offset": "0xe08",
+          "symbol": "_nv033715rm",
+          "ELF_text_offset": "0x66d630"
+        },
+        {
+          "offset": "0xe10",
+          "symbol": "_nv033713rm",
+          "ELF_text_offset": "0x671540"
+        },
+        {
+          "offset": "0xe18",
+          "symbol": "_nv033165rm",
+          "ELF_text_offset": "0x672140"
+        },
+        {
+          "offset": "0xe20",
+          "symbol": "_nv033349rm",
+          "ELF_text_offset": "0x641880"
+        },
+        {
+          "offset": "0xe28",
+          "symbol": "_nv031770rm",
+          "ELF_text_offset": "0x66f9c0"
+        },
+        {
+          "offset": "0xe30",
+          "symbol": "_nv033535rm",
+          "ELF_text_offset": "0xc10280"
+        },
+        {
+          "offset": "0xe38",
+          "symbol": "_nv033576rm",
+          "ELF_text_offset": "0xc102a0"
+        },
+        {
+          "offset": "0xe40",
+          "symbol": "_nv033719rm",
+          "ELF_text_offset": "0xc102d0"
+        },
+        {
+          "offset": "0xe48",
+          "symbol": "_nv031745rm",
+          "ELF_text_offset": "0xc03ae0"
+        },
+        {
+          "offset": "0xe50",
+          "symbol": "_nv032734rm",
+          "ELF_text_offset": "0xc10800"
+        },
+        {
+          "offset": "0xe58",
+          "symbol": "_nv031735rm",
+          "ELF_text_offset": "0x62f580"
+        },
+        {
+          "offset": "0xe60",
+          "symbol": "_nv033524rm",
+          "ELF_text_offset": "0x69ced0"
+        },
+        {
+          "offset": "0xe68",
+          "symbol": "_nv033430rm",
+          "ELF_text_offset": "0x62f740"
+        },
+        {
+          "offset": "0xe70",
+          "symbol": "_nv033204rm",
+          "ELF_text_offset": "0x63d510"
+        },
+        {
+          "offset": "0xe78",
+          "symbol": "_nv033202rm",
+          "ELF_text_offset": "0xc11620"
+        },
+        {
+          "offset": "0xe80",
+          "symbol": "_nv032957rm",
+          "ELF_text_offset": "0x69db10"
+        },
+        {
+          "offset": "0xe88",
+          "symbol": "_nv033559rm",
+          "ELF_text_offset": "0x641900"
+        },
+        {
+          "offset": "0xe90",
+          "symbol": "_nv033212rm",
+          "ELF_text_offset": "0x641b50"
+        },
+        {
+          "offset": "0xe98",
+          "symbol": "_nv033639rm",
+          "ELF_text_offset": "0x69a500"
+        },
+        {
+          "offset": "0xea0",
+          "symbol": "_nv033399rm",
+          "ELF_text_offset": "0xc110f0"
+        },
+        {
+          "offset": "0xea8",
+          "symbol": "_nv033420rm",
+          "ELF_text_offset": "0x69a960"
+        },
+        {
+          "offset": "0xeb0",
+          "symbol": "_nv033424rm",
+          "ELF_text_offset": "0x63dc40"
+        },
+        {
+          "offset": "0xeb8",
+          "symbol": "_nv033620rm",
+          "ELF_text_offset": "0xc11100"
+        },
+        {
+          "offset": "0xec0",
+          "symbol": "_nv032882rm",
+          "ELF_text_offset": "0x69c470"
+        },
+        {
+          "offset": "0xec8",
+          "symbol": "_nv033063rm",
+          "ELF_text_offset": "0xc11110"
+        },
+        {
+          "offset": "0xed0",
+          "symbol": "_nv033142rm",
+          "ELF_text_offset": "0x69c490"
+        },
+        {
+          "offset": "0xed8",
+          "symbol": "_nv033139rm",
+          "ELF_text_offset": "0x69c4e0"
+        },
+        {
+          "offset": "0xee0",
+          "symbol": "_nv033689rm",
+          "ELF_text_offset": "0x69bc60"
+        },
+        {
+          "offset": "0xee8",
+          "symbol": "_nv033474rm",
+          "ELF_text_offset": "0x69bed0"
+        },
+        {
+          "offset": "0xef0",
+          "symbol": "_nv031683rm",
+          "ELF_text_offset": "0x69c000"
+        },
+        {
+          "offset": "0xef8",
+          "symbol": "_nv033078rm",
+          "ELF_text_offset": "0x69c5f0"
+        },
+        {
+          "offset": "0xf00",
+          "symbol": "_nv033657rm",
+          "ELF_text_offset": "0xc03b00"
+        },
+        {
+          "offset": "0xf08",
+          "symbol": "_nv033655rm",
+          "ELF_text_offset": "0xc10210"
+        },
+        {
+          "offset": "0xf10",
+          "symbol": "_nv032971rm",
+          "ELF_text_offset": "0xc11070"
+        },
+        {
+          "offset": "0xf18",
+          "symbol": "_nv032963rm",
+          "ELF_text_offset": "0xc10ff0"
+        },
+        {
+          "offset": "0xf20",
+          "symbol": "_nv032966rm",
+          "ELF_text_offset": "0xc11000"
+        },
+        {
+          "offset": "0xf28",
+          "symbol": "_nv032968rm",
+          "ELF_text_offset": "0xc10f20"
+        },
+        {
+          "offset": "0xf30",
+          "symbol": "_nv033648rm",
+          "ELF_text_offset": "0xc03b10"
+        },
+        {
+          "offset": "0xf38",
+          "symbol": "_nv033646rm",
+          "ELF_text_offset": "0xc10200"
+        },
+        {
+          "offset": "0xf40",
+          "symbol": "_nv033653rm",
+          "ELF_text_offset": "0x67ad20"
+        },
+        {
+          "offset": "0xf48",
+          "symbol": "_nv032226rm",
+          "ELF_text_offset": "0x6724e0"
+        },
+        {
+          "offset": "0xf50",
+          "symbol": "_nv032215rm",
+          "ELF_text_offset": "0x672520"
+        },
+        {
+          "offset": "0xf58",
+          "symbol": "_nv032234rm",
+          "ELF_text_offset": "0xc11010"
+        },
+        {
+          "offset": "0xf60",
+          "symbol": "_nv032237rm",
+          "ELF_text_offset": "0xc11020"
+        },
+        {
+          "offset": "0xf68",
+          "symbol": "_nv031602rm",
+          "ELF_text_offset": "0xc11650"
+        },
+        {
+          "offset": "0xf70",
+          "symbol": "_nv031734rm",
+          "ELF_text_offset": "0x642250"
+        },
+        {
+          "offset": "0xf78",
+          "symbol": "_nv033240rm",
+          "ELF_text_offset": "0xc11160"
+        },
+        {
+          "offset": "0xf80",
+          "symbol": "_nv032976rm",
+          "ELF_text_offset": "0x645260"
+        },
+        {
+          "offset": "0xf88",
+          "symbol": "_nv032739rm",
+          "ELF_text_offset": "0x64cd40"
+        },
+        {
+          "offset": "0xf90",
+          "symbol": "_nv032977rm",
+          "ELF_text_offset": "0xc03b30"
+        },
+        {
+          "offset": "0xf98",
+          "symbol": "_nv033147rm",
+          "ELF_text_offset": "0x675d20"
+        },
+        {
+          "offset": "0xfa0",
+          "symbol": "_nv032892rm",
+          "ELF_text_offset": "0x63ed50"
+        },
+        {
+          "offset": "0xfa8",
+          "symbol": "_nv032890rm",
+          "ELF_text_offset": "0xc04320"
+        },
+        {
+          "offset": "0xfb0",
+          "symbol": "_nv033268rm",
+          "ELF_text_offset": "0x69c1f0"
+        },
+        {
+          "offset": "0xfb8",
+          "symbol": "_nv033291rm",
+          "ELF_text_offset": "0x661dc0"
+        },
+        {
+          "offset": "0xfc0",
+          "symbol": "_nv033281rm",
+          "ELF_text_offset": "0x661ec0"
+        },
+        {
+          "offset": "0xfc8",
+          "symbol": "_nv033760rm",
+          "ELF_text_offset": "0xc10fe0"
+        },
+        {
+          "offset": "0xfd0",
+          "symbol": "_nv033383rm",
+          "ELF_text_offset": "0xc115f0"
+        },
+        {
+          "offset": "0xfd8",
+          "symbol": "_nv033393rm",
+          "ELF_text_offset": "0x672360"
+        },
+        {
+          "offset": "0xfe0",
+          "symbol": "_nv032938rm",
+          "ELF_text_offset": "0xc107d0"
+        },
+        {
+          "offset": "0xfe8",
+          "symbol": "_nv031801rm",
+          "ELF_text_offset": "0xc11590"
+        },
+        {
+          "offset": "0xff0",
+          "symbol": "_nv031788rm",
+          "ELF_text_offset": "0xc115a0"
+        },
+        {
+          "offset": "0xff8",
+          "symbol": "_nv031714rm",
+          "ELF_text_offset": "0xc11030"
+        },
+        {
+          "offset": "0x1000",
+          "symbol": "_nv033692rm",
+          "ELF_text_offset": "0xc11040"
+        },
+        {
+          "offset": "0x1008",
+          "symbol": "_nv031591rm",
+          "ELF_text_offset": "0x662900"
+        },
+        {
+          "offset": "0x1010",
+          "symbol": "_nv031585rm",
+          "ELF_text_offset": "0x662a70"
+        },
+        {
+          "offset": "0x1018",
+          "symbol": "_nv031582rm",
+          "ELF_text_offset": "0x662b80"
+        },
+        {
+          "offset": "0x1020",
+          "symbol": "_nv033335rm",
+          "ELF_text_offset": "0xc115b0"
+        },
+        {
+          "offset": "0x1028",
+          "symbol": "_nv031579rm",
+          "ELF_text_offset": "0x64b760"
+        },
+        {
+          "offset": "0x1030",
+          "symbol": "_nv031598rm",
+          "ELF_text_offset": "0x64b7d0"
+        },
+        {
+          "offset": "0x1038",
+          "symbol": "_nv031785rm",
+          "ELF_text_offset": "0xc11740"
+        },
+        {
+          "offset": "0x1040",
+          "symbol": "_nv033237rm",
+          "ELF_text_offset": "0xc10f60"
+        },
+        {
+          "offset": "0x1048",
+          "symbol": "_nv033389rm",
+          "ELF_text_offset": "0xc04310"
+        },
+        {
+          "offset": "0x1050",
+          "symbol": "_nv033017rm",
+          "ELF_text_offset": "0x645190"
+        },
+        {
+          "offset": "0x1058",
+          "symbol": "_nv032742rm",
+          "ELF_text_offset": "0x67c680"
+        },
+        {
+          "offset": "0x1060",
+          "symbol": "_nv031563rm",
+          "ELF_text_offset": "0x6482c0"
+        },
+        {
+          "offset": "0x1068",
+          "symbol": "_nv031565rm",
+          "ELF_text_offset": "0x647c70"
+        },
+        {
+          "offset": "0x1070",
+          "symbol": "_nv032992rm",
+          "ELF_text_offset": "0xc10f70"
+        },
+        {
+          "offset": "0x1078",
+          "symbol": "_nv032904rm",
+          "ELF_text_offset": "0xc10840"
+        },
+        {
+          "offset": "0x1080",
+          "symbol": "_nv033384rm",
+          "ELF_text_offset": "0xc10f80"
+        },
+        {
+          "offset": "0x1088",
+          "symbol": "_nv033081rm",
+          "ELF_text_offset": "0x67c660"
+        },
+        {
+          "offset": "0x1090",
+          "symbol": "_nv033475rm",
+          "ELF_text_offset": "0xc03b70"
+        },
+        {
+          "offset": "0x1098",
+          "symbol": "_nv031821rm",
+          "ELF_text_offset": "0x66d3a0"
+        },
+        {
+          "offset": "0x10a0",
+          "symbol": "_nv031749rm",
+          "ELF_text_offset": "0x66e510"
+        },
+        {
+          "offset": "0x10a8",
+          "symbol": "_nv031742rm",
+          "ELF_text_offset": "0x671530"
+        },
+        {
+          "offset": "0x10b0",
+          "symbol": "_nv033425rm",
+          "ELF_text_offset": "0xc10ee0"
+        },
+        {
+          "offset": "0x10b8",
+          "symbol": "_nv032903rm",
+          "ELF_text_offset": "0x69c4f0"
+        },
+        {
+          "offset": "0x10c0",
+          "symbol": "_nv033629rm",
+          "ELF_text_offset": "0x666c70"
+        },
+        {
+          "offset": "0x10c8",
+          "symbol": "_nv033131rm",
+          "ELF_text_offset": "0x662c00"
+        },
+        {
+          "offset": "0x10d0",
+          "symbol": "_nv032933rm",
+          "ELF_text_offset": "0x662cd0"
+        },
+        {
+          "offset": "0x10d8",
+          "symbol": "_nv031622rm",
+          "ELF_text_offset": "0x698ab0"
+        },
+        {
+          "offset": "0x10e0",
+          "symbol": "_nv031609rm",
+          "ELF_text_offset": "0x663050"
+        },
+        {
+          "offset": "0x10e8",
+          "symbol": "_nv033367rm",
+          "ELF_text_offset": "0x670a90"
+        },
+        {
+          "offset": "0x10f0",
+          "symbol": "_nv033192rm",
+          "ELF_text_offset": "0x670c70"
+        },
+        {
+          "offset": "0x10f8",
+          "symbol": "_nv033346rm",
+          "ELF_text_offset": "0x670cb0"
+        },
+        {
+          "offset": "0x1100",
+          "symbol": "_nv033527rm",
+          "ELF_text_offset": "0x63a5c0"
+        },
+        {
+          "offset": "0x1108",
+          "symbol": "_nv032888rm",
+          "ELF_text_offset": "0x670ef0"
+        },
+        {
+          "offset": "0x1110",
+          "symbol": "_nv032753rm",
+          "ELF_text_offset": "0x63d350"
+        },
+        {
+          "offset": "0x1118",
+          "symbol": "_nv033519rm",
+          "ELF_text_offset": "0x666d60"
+        },
+        {
+          "offset": "0x1120",
+          "symbol": "_nv032894rm",
+          "ELF_text_offset": "0x671150"
+        },
+        {
+          "offset": "0x1128",
+          "symbol": "_nv033534rm",
+          "ELF_text_offset": "0x666e30"
+        },
+        {
+          "offset": "0x1130",
+          "symbol": "_nv033634rm",
+          "ELF_text_offset": "0xc104e0"
+        },
+        {
+          "offset": "0x1138",
+          "symbol": "_nv033214rm",
+          "ELF_text_offset": "0x64d240"
+        },
+        {
+          "offset": "0x1140",
+          "symbol": "_nv033557rm",
+          "ELF_text_offset": "0x69e1c0"
+        },
+        {
+          "offset": "0x1148",
+          "symbol": "_nv033228rm",
+          "ELF_text_offset": "0x698800"
+        },
+        {
+          "offset": "0x1150",
+          "symbol": "_nv033739rm",
+          "ELF_text_offset": "0x698920"
+        },
+        {
+          "offset": "0x1158",
+          "symbol": "_nv031649rm",
+          "ELF_text_offset": "0x69ab20"
+        },
+        {
+          "offset": "0x1160",
+          "symbol": "_nv031756rm",
+          "ELF_text_offset": "0x69abc0"
+        },
+        {
+          "offset": "0x1168",
+          "symbol": "_nv033681rm",
+          "ELF_text_offset": "0x69b130"
+        },
+        {
+          "offset": "0x1170",
+          "symbol": "_nv031764rm",
+          "ELF_text_offset": "0x69d230"
+        },
+        {
+          "offset": "0x1178",
+          "symbol": "_nv033684rm",
+          "ELF_text_offset": "0x69d300"
+        },
+        {
+          "offset": "0x1180",
+          "symbol": "_nv033679rm",
+          "ELF_text_offset": "0x69b8b0"
+        },
+        {
+          "offset": "0x1188",
+          "symbol": "_nv033677rm",
+          "ELF_text_offset": "0x69bb30"
+        },
+        {
+          "offset": "0x1190",
+          "symbol": "_nv031752rm",
+          "ELF_text_offset": "0x69b7b0"
+        },
+        {
+          "offset": "0x1198",
+          "symbol": "_nv031754rm",
+          "ELF_text_offset": "0x69bba0"
+        },
+        {
+          "offset": "0x11a0",
+          "symbol": "_nv033330rm",
+          "ELF_text_offset": "0x63d150"
+        },
+        {
+          "offset": "0x11a8",
+          "symbol": "_nv033272rm",
+          "ELF_text_offset": "0x69c950"
+        },
+        {
+          "offset": "0x11b0",
+          "symbol": "_nv033599rm",
+          "ELF_text_offset": "0xc03bb0"
+        },
+        {
+          "offset": "0x11b8",
+          "symbol": "_nv032948rm",
+          "ELF_text_offset": "0x63e8e0"
+        },
+        {
+          "offset": "0x11c0",
+          "symbol": "_nv033441rm",
+          "ELF_text_offset": "0x63e900"
+        },
+        {
+          "offset": "0x11c8",
+          "symbol": "_nv032945rm",
+          "ELF_text_offset": "0x63e9a0"
+        },
+        {
+          "offset": "0x11d0",
+          "symbol": "_nv031744rm",
+          "ELF_text_offset": "0x67a980"
+        },
+        {
+          "offset": "0x11d8",
+          "symbol": "_nv031659rm",
+          "ELF_text_offset": "0x67aa30"
+        },
+        {
+          "offset": "0x11e0",
+          "symbol": "_nv033320rm",
+          "ELF_text_offset": "0x699b50"
+        },
+        {
+          "offset": "0x11e8",
+          "symbol": "_nv033322rm",
+          "ELF_text_offset": "0x698ef0"
+        },
+        {
+          "offset": "0x11f0",
+          "symbol": "_nv033339rm",
+          "ELF_text_offset": "0x698db0"
+        },
+        {
+          "offset": "0x11f8",
+          "symbol": "_nv033675rm",
+          "ELF_text_offset": "0x6712d0"
+        },
+        {
+          "offset": "0x1200",
+          "symbol": "_nv031761rm",
+          "ELF_text_offset": "0x67ab30"
+        },
+        {
+          "offset": "0x1208",
+          "symbol": "_nv032907rm",
+          "ELF_text_offset": "0x6676b0"
+        },
+        {
+          "offset": "0x1210",
+          "symbol": "_nv032930rm",
+          "ELF_text_offset": "0x667710"
+        },
+        {
+          "offset": "0x1218",
+          "symbol": "_nv032927rm",
+          "ELF_text_offset": "0x667ad0"
+        },
+        {
+          "offset": "0x1220",
+          "symbol": "_nv033631rm",
+          "ELF_text_offset": "0x667b80"
+        },
+        {
+          "offset": "0x1228",
+          "symbol": "_nv033158rm",
+          "ELF_text_offset": "0x667fc0"
+        },
+        {
+          "offset": "0x1230",
+          "symbol": "_nv033717rm",
+          "ELF_text_offset": "0x69d570"
+        },
+        {
+          "offset": "0x1238",
+          "symbol": "_nv033227rm",
+          "ELF_text_offset": "0xc114e0"
+        },
+        {
+          "offset": "0x1240",
+          "symbol": "_nv031731rm",
+          "ELF_text_offset": "0x69d6a0"
+        },
+        {
+          "offset": "0x1248",
+          "symbol": "_nv033490rm",
+          "ELF_text_offset": "0x67a030"
+        },
+        {
+          "offset": "0x1250",
+          "symbol": "_nv033060rm",
+          "ELF_text_offset": "0x67ace0"
+        },
+        {
+          "offset": "0x1258",
+          "symbol": "_nv033047rm",
+          "ELF_text_offset": "0x67acf0"
+        },
+        {
+          "offset": "0x1260",
+          "symbol": "_nv033052rm",
+          "ELF_text_offset": "0x67ad00"
+        },
+        {
+          "offset": "0x1268",
+          "symbol": "_nv032917rm",
+          "ELF_text_offset": "0x67ad10"
+        },
+        {
+          "offset": "0x1270",
+          "symbol": "_nv031558rm",
+          "ELF_text_offset": "0x671550"
+        },
+        {
+          "offset": "0x1278",
+          "symbol": "_nv033234rm",
+          "ELF_text_offset": "0xc10c10"
+        },
+        {
+          "offset": "0x1280",
+          "symbol": "_nv031567rm",
+          "ELF_text_offset": "0x64df30"
+        },
+        {
+          "offset": "0x1288",
+          "symbol": "_nv033509rm",
+          "ELF_text_offset": "0x69e090"
+        },
+        {
+          "offset": "0x1290",
+          "symbol": "_nv032877rm",
+          "ELF_text_offset": "0xc03bf0"
+        },
+        {
+          "offset": "0x1298",
+          "symbol": "_nv031606rm",
+          "ELF_text_offset": "0xc103f0"
+        },
+        {
+          "offset": "0x12a0",
+          "symbol": "_nv032801rm",
+          "ELF_text_offset": "0xc03c10"
+        },
+        {
+          "offset": "0x12a8",
+          "symbol": "_nv032812rm",
+          "ELF_text_offset": "0xc11750"
+        },
+        {
+          "offset": "0x12b0",
+          "symbol": "_nv032823rm",
+          "ELF_text_offset": "0xc11760"
+        },
+        {
+          "offset": "0x12b8",
+          "symbol": "_nv032830rm",
+          "ELF_text_offset": "0x10960"
+        },
+        {
+          "offset": "0x12c0",
+          "symbol": "_nv032761rm",
+          "ELF_text_offset": "0xc11510"
+        },
+        {
+          "offset": "0x12c8",
+          "symbol": "_nv032775rm",
+          "ELF_text_offset": "0xc11520"
+        },
+        {
+          "offset": "0x12d0",
+          "symbol": "_nv032784rm",
+          "ELF_text_offset": "0xc11530"
+        },
+        {
+          "offset": "0x12d8",
+          "symbol": "_nv032790rm",
+          "ELF_text_offset": "0xc11540"
+        },
+        {
+          "offset": "0x12e0",
+          "symbol": "_nv032792rm",
+          "ELF_text_offset": "0xc11550"
+        },
+        {
+          "offset": "0x12e8",
+          "symbol": "_nv032837rm",
+          "ELF_text_offset": "0xc11560"
+        },
+        {
+          "offset": "0x12f0",
+          "symbol": "_nv032847rm",
+          "ELF_text_offset": "0xc11570"
+        },
+        {
+          "offset": "0x12f8",
+          "symbol": "_nv032854rm",
+          "ELF_text_offset": "0xc11580"
+        },
+        {
+          "offset": "0x1300",
+          "symbol": "_nv032860rm",
+          "ELF_text_offset": "0xc11480"
+        },
+        {
+          "offset": "0x1308",
+          "symbol": "_nv033742rm",
+          "ELF_text_offset": "0xc03c20"
+        },
+        {
+          "offset": "0x1310",
+          "symbol": "_nv032924rm",
+          "ELF_text_offset": "0xc04330"
+        },
+        {
+          "offset": "0x1318",
+          "symbol": "_nv033446rm",
+          "ELF_text_offset": "0xc105c0"
+        },
+        {
+          "offset": "0x1320",
+          "symbol": "_nv033758rm",
+          "ELF_text_offset": "0xc105d0"
+        },
+        {
+          "offset": "0x1328",
+          "symbol": "_nv033711rm",
+          "ELF_text_offset": "0x66e150"
+        },
+        {
+          "offset": "0x1330",
+          "symbol": "_nv033414rm",
+          "ELF_text_offset": "0x67ca80"
+        },
+        {
+          "offset": "0x1338",
+          "symbol": "_nv033625rm",
+          "ELF_text_offset": "0x668430"
+        },
+        {
+          "offset": "0x1340",
+          "symbol": "_nv031552rm",
+          "ELF_text_offset": "0x6686c0"
+        },
+        {
+          "offset": "0x1348",
+          "symbol": "_nv033433rm",
+          "ELF_text_offset": "0x63d130"
+        },
+        {
+          "offset": "0x1350",
+          "symbol": "_nv033522rm",
+          "ELF_text_offset": "0xc113c0"
+        },
+        {
+          "offset": "0x1358",
+          "symbol": "_nv033428rm",
+          "ELF_text_offset": "0x645160"
+        },
+        {
+          "offset": "0x1360",
+          "symbol": "_nv032886rm",
+          "ELF_text_offset": "0x645170"
+        },
+        {
+          "offset": "0x1368",
+          "symbol": "_nv031679rm",
+          "ELF_text_offset": "0x64b730"
+        },
+        {
+          "offset": "0x1370",
+          "symbol": "_nv033119rm",
+          "ELF_text_offset": "0xc10aa0"
+        },
+        {
+          "offset": "0x1378",
+          "symbol": "_nv033117rm",
+          "ELF_text_offset": "0xc10ab0"
+        },
+        {
+          "offset": "0x1380",
+          "symbol": "_nv033124rm",
+          "ELF_text_offset": "0xc10b90"
+        },
+        {
+          "offset": "0x1388",
+          "symbol": "_nv033122rm",
+          "ELF_text_offset": "0xc10ba0"
+        },
+        {
+          "offset": "0x1390",
+          "symbol": "_nv033086rm",
+          "ELF_text_offset": "0xc10bb0"
+        },
+        {
+          "offset": "0x1398",
+          "symbol": "_nv033082rm",
+          "ELF_text_offset": "0xc10bc0"
+        },
+        {
+          "offset": "0x13a0",
+          "symbol": "_nv033084rm",
+          "ELF_text_offset": "0xc10bd0"
+        },
+        {
+          "offset": "0x13a8",
+          "symbol": "_nv033098rm",
+          "ELF_text_offset": "0xc10be0"
+        },
+        {
+          "offset": "0x13b0",
+          "symbol": "_nv033100rm",
+          "ELF_text_offset": "0xc10bf0"
+        },
+        {
+          "offset": "0x13b8",
+          "symbol": "_nv033092rm",
+          "ELF_text_offset": "0xc10c00"
+        },
+        {
+          "offset": "0x13c0",
+          "symbol": "_nv033095rm",
+          "ELF_text_offset": "0xc10ae0"
+        },
+        {
+          "offset": "0x13c8",
+          "symbol": "_nv033089rm",
+          "ELF_text_offset": "0xc10af0"
+        },
+        {
+          "offset": "0x13d0",
+          "symbol": "_nv033102rm",
+          "ELF_text_offset": "0xc10b00"
+        },
+        {
+          "offset": "0x13d8",
+          "symbol": "_nv033105rm",
+          "ELF_text_offset": "0xc10b10"
+        },
+        {
+          "offset": "0x13e0",
+          "symbol": "_nv033108rm",
+          "ELF_text_offset": "0xc10b20"
+        },
+        {
+          "offset": "0x13e8",
+          "symbol": "_nv033111rm",
+          "ELF_text_offset": "0xc10b30"
+        },
+        {
+          "offset": "0x13f0",
+          "symbol": "_nv033114rm",
+          "ELF_text_offset": "0xc10b40"
+        },
+        {
+          "offset": "0x13f8",
+          "symbol": "_nv032918rm",
+          "ELF_text_offset": "0x668730"
+        },
+        {
+          "offset": "0x1400",
+          "symbol": "_nv033448rm",
+          "ELF_text_offset": "0xc112f0"
+        },
+        {
+          "offset": "0x1408",
+          "symbol": "_nv031710rm",
+          "ELF_text_offset": "0xc10290"
+        },
+        {
+          "offset": "0x1410",
+          "symbol": "_nv033442rm",
+          "ELF_text_offset": "0xc11300"
+        },
+        {
+          "offset": "0x1418",
+          "symbol": "_nv033640rm",
+          "ELF_text_offset": "0xc11310"
+        },
+        {
+          "offset": "0x1420",
+          "symbol": "_nv033208rm",
+          "ELF_text_offset": "0xc102b0"
+        },
+        {
+          "offset": "0x1428",
+          "symbol": "_nv033733rm",
+          "ELF_text_offset": "0xc11320"
+        },
+        {
+          "offset": "0x1430",
+          "symbol": "_nv033735rm",
+          "ELF_text_offset": "0xc11420"
+        },
+        {
+          "offset": "0x1438",
+          "symbol": "_nv031817rm",
+          "ELF_text_offset": "0xc103b0"
+        },
+        {
+          "offset": "0x1440",
+          "symbol": "_nv033614rm",
+          "ELF_text_offset": "0xc03c50"
+        },
+        {
+          "offset": "0x1448",
+          "symbol": "_nv032868rm",
+          "ELF_text_offset": "0xc04470"
+        },
+        {
+          "offset": "0x1450",
+          "symbol": "_nv031814rm",
+          "ELF_text_offset": "0xc04460"
+        },
+        {
+          "offset": "0x1458",
+          "symbol": "_nv033480rm",
+          "ELF_text_offset": "0xc10600"
+        },
+        {
+          "offset": "0x1460",
+          "symbol": "_nv033478rm",
+          "ELF_text_offset": "0xc104b0"
+        },
+        {
+          "offset": "0x1468",
+          "symbol": "_nv031627rm",
+          "ELF_text_offset": "0xc10610"
+        },
+        {
+          "offset": "0x1470",
+          "symbol": "_nv033318rm",
+          "ELF_text_offset": "0x6ae150"
+        },
+        {
+          "offset": "0x1478",
+          "symbol": "_nv033738rm",
+          "ELF_text_offset": "0x63e5e0"
+        },
+        {
+          "offset": "0x1480",
+          "symbol": "_nv033764rm",
+          "ELF_text_offset": "0x63e6e0"
+        },
+        {
+          "offset": "0x1488",
+          "symbol": "_nv033749rm",
+          "ELF_text_offset": "0xc10620"
+        },
+        {
+          "offset": "0x1490",
+          "symbol": "_nv033754rm",
+          "ELF_text_offset": "0xc11330"
+        },
+        {
+          "offset": "0x1498",
+          "symbol": "_nv033134rm",
+          "ELF_text_offset": "0x69e300"
+        },
+        {
+          "offset": "0x14a0",
+          "symbol": "_nv033352rm",
+          "ELF_text_offset": "0x64d180"
+        },
+        {
+          "offset": "0x14a8",
+          "symbol": "_nv032731rm",
+          "ELF_text_offset": "0x671640"
+        },
+        {
+          "offset": "0x14b0",
+          "symbol": "_nv032987rm",
+          "ELF_text_offset": "0x63d370"
+        },
+        {
+          "offset": "0x14b8",
+          "symbol": "_nv032961rm",
+          "ELF_text_offset": "0x63d440"
+        },
+        {
+          "offset": "0x14c0",
+          "symbol": "_nv032875rm",
+          "ELF_text_offset": "0xc10ac0"
+        },
+        {
+          "offset": "0x14c8",
+          "symbol": "_nv033561rm",
+          "ELF_text_offset": "0xc10ad0"
+        },
+        {
+          "offset": "0x14d0",
+          "symbol": "_nv033486rm",
+          "ELF_text_offset": "0xc101e0"
+        },
+        {
+          "offset": "0x14d8",
+          "symbol": "_nv032228rm",
+          "ELF_text_offset": "0xc113d0"
+        },
+        {
+          "offset": "0x14e0",
+          "symbol": "_nv033726rm",
+          "ELF_text_offset": "0xc11350"
+        },
+        {
+          "offset": "0x14e8",
+          "symbol": "_nv033044rm",
+          "ELF_text_offset": "0x67ce60"
+        },
+        {
+          "offset": "0x14f0",
+          "symbol": "_nv032981rm",
+          "ELF_text_offset": "0x69e320"
+        },
+        {
+          "offset": "0x14f8",
+          "symbol": "_nv033403rm",
+          "ELF_text_offset": "0xc113e0"
+        },
+        {
+          "offset": "0x1500",
+          "symbol": "_nv033555rm",
+          "ELF_text_offset": "0xc11400"
+        },
+        {
+          "offset": "0x1508",
+          "symbol": "_nv033136rm",
+          "ELF_text_offset": "0x69e3c0"
+        },
+        {
+          "offset": "0x1510",
+          "symbol": "_nv033127rm",
+          "ELF_text_offset": "0x69e390"
+        },
+        {
+          "offset": "0x1518",
+          "symbol": "_nv033129rm",
+          "ELF_text_offset": "0x69e3b0"
+        },
+        {
+          "offset": "0x1520",
+          "symbol": "_nv033296rm",
+          "ELF_text_offset": "0xc11470"
+        },
+        {
+          "offset": "0x1528",
+          "symbol": "_nv033703rm",
+          "ELF_text_offset": "0xc10230"
+        },
+        {
+          "offset": "0x1530",
+          "symbol": "_nv033705rm",
+          "ELF_text_offset": "0xc105b0"
+        },
+        {
+          "offset": "0x1538",
+          "symbol": "_nv033344rm",
+          "ELF_text_offset": "0x64d9e0"
+        },
+        {
+          "offset": "0x1540",
+          "symbol": "_nv031559rm",
+          "ELF_text_offset": "0xc10500"
+        },
+        {
+          "offset": "0x1548",
+          "symbol": "_nv033342rm",
+          "ELF_text_offset": "0x64d9f0"
+        },
+        {
+          "offset": "0x1550",
+          "symbol": "_nv033337rm",
+          "ELF_text_offset": "0xc11450"
+        },
+        {
+          "offset": "0x1558",
+          "symbol": "_nv033257rm",
+          "ELF_text_offset": "0xc10380"
+        },
+        {
+          "offset": "0x1560",
+          "symbol": "_nv033470rm",
+          "ELF_text_offset": "0xc11430"
+        },
+        {
+          "offset": "0x1568",
+          "symbol": "_nv031790rm",
+          "ELF_text_offset": "0xc11440"
+        },
+        {
+          "offset": "0x1570",
+          "symbol": "_nv031597rm",
+          "ELF_text_offset": "0xc11670"
+        },
+        {
+          "offset": "0x1578",
+          "symbol": "_nv033259rm",
+          "ELF_text_offset": "0xc11080"
+        },
+        {
+          "offset": "0x1580",
+          "symbol": "_nv031711rm",
+          "ELF_text_offset": "0xc10830"
+        }
+      ],
+      "result_sha256": "45de0034455107d2c8f6a7ddd4879d465a66219775548c6d84beacbd57c52857"
+    }
+  ]
+}

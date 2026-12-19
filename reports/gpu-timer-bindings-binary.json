@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "architecture_HAL_index": "0x23",
+  "runtime_HAL_index": 2,
+  "runtime": "PF monolithic",
+  "pure_setter_relocations_applied": 121,
+  "setters": {
+    "OBJTMR": [
+      "_nv006016rm"
+    ]
+  },
+  "verified_bindings": [
+    {
+      "class": "OBJTMR",
+      "offset": "0x180",
+      "target": "_nv059553rm",
+      "target_text_offset": "0xa93ee0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x188",
+      "target": "_nv059623rm",
+      "target_text_offset": "0xa94dc0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x190",
+      "target": "_nv059661rm",
+      "target_text_offset": "0xa95000"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x198",
+      "target": "_nv059631rm",
+      "target_text_offset": "0xa94730"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1a0",
+      "target": "_nv059635rm",
+      "target_text_offset": "0xa94790"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1a8",
+      "target": "_nv059639rm",
+      "target_text_offset": "0xa947f0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1b0",
+      "target": "_nv059586rm",
+      "target_text_offset": "0xa94820"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1b8",
+      "target": "_nv059597rm",
+      "target_text_offset": "0xa94c10"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1c0",
+      "target": "_nv059609rm",
+      "target_text_offset": "0xa94fa0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1c8",
+      "target": "_nv059606rm",
+      "target_text_offset": "0xa94fd0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1d0",
+      "target": "_nv059583rm",
+      "target_text_offset": "0xa950e0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1d8",
+      "target": "_nv059593rm",
+      "target_text_offset": "0xca9e40"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1e0",
+      "target": "_nv059642rm",
+      "target_text_offset": "0xa94850"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1e8",
+      "target": "_nv059571rm",
+      "target_text_offset": "0xa94930"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1f0",
+      "target": "_nv059646rm",
+      "target_text_offset": "0xa94e90"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x1f8",
+      "target": "_nv059648rm",
+      "target_text_offset": "0xa94ed0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x200",
+      "target": "_nv059651rm",
+      "target_text_offset": "0xa94f10"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x208",
+      "target": "_nv059576rm",
+      "target_text_offset": "0xa94f40"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x210",
+      "target": "_nv059655rm",
+      "target_text_offset": "0xa94f70"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x218",
+      "target": "_nv059604rm",
+      "target_text_offset": "0xa94bb0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x220",
+      "target": "_nv059602rm",
+      "target_text_offset": "0xa946b0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x228",
+      "target": "_nv059615rm",
+      "target_text_offset": "0xca9ea0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x230",
+      "target": "_nv059591rm",
+      "target_text_offset": "0xca9eb0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x238",
+      "target": "_nv059589rm",
+      "target_text_offset": "0xcaafb0"
+    },
+    {
+      "class": "OBJTMR",
+      "offset": "0x240",
+      "target": "_nv059573rm",
+      "target_text_offset": "0xcab010"
+    }
+  ],
+  "execution": "Original pure assignment instructions only in isolated Unicorn memory; no driver function calls, native execution or hardware access"
+}

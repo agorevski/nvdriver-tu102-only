@@ -1,0 +1,15 @@
+{
+  "executable": "/home/geodd/nvidia-driver-rs/target/compat32-client",
+  "arguments": [],
+  "working_directory": "/home/geodd/nvidia-driver-rs",
+  "timeout_ms": 30000,
+  "settle_ms": 1000,
+  "finalization_ms": 2000,
+  "limits": {
+    "output_bytes": 131072,
+    "files": 10,
+    "file_bytes": 1048576,
+    "processes": 10,
+    "filesystem_depth": 1
+  }
+}

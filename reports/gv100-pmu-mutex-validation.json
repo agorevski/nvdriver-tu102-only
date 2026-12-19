@@ -1,0 +1,53 @@
+{
+  "scope": "GV100 PF PMU hardware mutex 8 backing FIFO LPWR slot 6",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-mutex-rea/index.json",
+    "reports/gv100-fifo-context-power-rea/index.json"
+  ],
+  "implemented": [
+    "The original GV100 chip binder 0x23 selects _nv052357rm, _nv052350rm and _nv052361rm. Both original .data maps from _nv052353rm place logical slot 6 at hardware index 8.",
+    "The physical provider uses owner register 0x10a5a0, ID allocator 0x10a488 and ID return 0x10a48c. It reads back a claim, preserves upper bits when returning an ID and normalizes executed acquire failures for the no-timeout LPWR caller.",
+    "A retained mutex owner tracks nested references, stages uncertain operations and can retry a known pending token return without writing the owner register again. Ownership mismatch or an uncertain return blocks replay.",
+    "The per-device Linux IRQ lock serializes host operations over the token registers. The cross-language fixture runs the context wrapper through the actual Rust and C register adapter and verifies the matching returned token."
+  ],
+  "verification": {
+    "workspace_tests_passed": 497,
+    "original_mutex_instruction_cases": 24,
+    "original_mutex_map_variants_verified": 2,
+    "strict_workspace_clippy_and_format_passed": true,
+    "host_cross_language_pmu_mutex_context_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 63,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the original PMU mutex fixtures with tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_PMU_MUTEX_ORACLE to target/gv100-stall/original-pmu-lpwr-mutex.txt and run cargo test --workspace compare_original_pmu_lpwr_mutex -- --ignored.",
+    "Run tools/test_pci_bridge.sh, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The oracle executes the selected original register leaves with emulated register values. It does not execute the entire software mutex registry or real PMU firmware. The host fixture models register storage and only verifies case ordering and values.",
+    "The transport refuses to adopt an unowned matching hardware token. It retains and reports uncertain writes and requires real owner recovery, rather than risking repeated free or unlock.",
+    "The live PMU initialization and engine-disable provider, ownership publication, TSG context providers and IRQ registration remain pending. The smoke test used an empty target and all NVIDIA devices remain on the proprietary driver."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo/lpwr.rs": "b3fcf9d7a042d1134a1cb27900e3829a113c740600e344ecf82024f60290993d",
+    "src/nvidia/src/fifo/lpwr/mutex.rs": "90f702e6d5a9ec2b999699361cc0e4f91e3704c369f50929d4de2ad289998648",
+    "src/nvidia/src/fifo/lpwr/mutex_tests.rs": "f08618e4f7bf6f77d8c0e02493ca0dfe943e0759e472641460fbc03eeb0d883e",
+    "src/nvidia/kernel/pci.rs": "6b45a07a5a4f4e999e7369f1ad647c27d2bdb46add1458f7a8c472abd39beccb",
+    "src/nvidia/kernel/codegen_audit.rs": "e70bd3fa09179d52621d5f10c141eb2938dd4164632b391c51c9f1823fa39c28",
+    "kernel-open/nvidia/pci_adapter.c": "cf0af9b76e06b8db349d3a0862164837854b5a477e171ca373139016dfc823b4",
+    "kernel-open/nvidia/pci_adapter.h": "10de1d5f8d7918421bbd46b3ecef37a7ab10a12d53f27bfd7c9e2f7a2a61e868",
+    "tests/pci-mock/ffi.c": "f83662a895d7a1ea6c24188a30034f16b1e5758b82f9e0ea8d41262d5217dff1",
+    "tests/pci-mock/ffi.rs": "2ae8ae58f0d8af65fdf549e45a0dca282763461180acf619849c5bba3f95fa02",
+    "src/nvidia/Makefile": "560221591b71dd83995f4292871017314ec0c55cc029b95cb9e9395797009d61",
+    "tools/check_native_codegen.py": "6bfacc1a25f8072c9a80675090839192e38bf77d359169b4f7734129342fe13b",
+    "tools/check_gv100_nonstall_binary.py": "a9815526a2d92e3dc2b3ff4cc3cc789be2a1beb9e39a9f4556c8ecedb198d323",
+    "target/gv100-stall/original-pmu-lpwr-mutex.txt": "126f61664d204083b28878176bc7b22110f8c5826d77ffbddd5379aa9ce6dfd7",
+    "target/codegen/audit.o": "6a584500caaf79044ea9439b5bd7068d2d6d264ad2305b5a5bfe2ee973df2788",
+    "kernel-open/nvidia_rs.ko": "7d5e0655fe5d6b874adb6d7d205fbb447ad8935d7d8ad97d0cbbc391d7d0db3d"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": true,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 120,
+  "largest_functions": [
+    [
+      "vm_os_event",
+      120
+    ],
+    [
+      "<nv_rs_os_event_audit::timer_event::Event<nv_rs_os_event_audit::timer_event_test::Counter>>::close",
+      40
+    ],
+    [
+      "<nv_rs_os_event_audit::timer_event::Event<nv_rs_os_event_audit::timer_event_test::Counter> as core::ops::drop::Drop>::drop",
+      40
+    ],
+    [
+      "nv_rs_os_event_audit::timer_event_test::close_irqoff",
+      40
+    ],
+    [
+      "nv_rs_os_event_audit::nano_timer::fire::<nv_rs_os_event_audit::timer_event::CallbackState<nv_rs_os_event_audit::timer_event_test::Counter>>",
+      40
+    ],
+    [
+      "nv_rs_core::gpu::timer::load::schedule_os_relative::<nv_rs_os_event_audit::timer_event::Relative<nv_rs_os_event_audit::timer_event_test::Counter, nv_rs_os_event_audit::timer_event_test::Diag>>",
+      24
+    ],
+    [
+      "<nv_rs_os_event_audit::nano_timer::NanoTimer<nv_rs_os_event_audit::timer_event::CallbackState<nv_rs_os_event_audit::timer_event_test::Counter>>>::close",
+      24
+    ],
+    [
+      "<nv_rs_os_event_audit::nano_timer::NanoTimer<nv_rs_os_event_audit::timer_event::CallbackState<nv_rs_os_event_audit::timer_event_test::Counter>> as core::ops::drop::Drop>::drop",
+      24
+    ],
+    [
+      "<nv_rs_os_event_audit::gpu::GpuLease>::acquire_pinned",
+      24
+    ],
+    [
+      "<nv_rs_os_event_audit::gpu::GpuLease as core::ops::drop::Drop>::drop",
+      24
+    ],
+    [
+      "core::result::unwrap_failed",
+      8
+    ],
+    [
+      "nv_rs_os_event_audit::timer_event_test::schedule_irqoff",
+      8
+    ]
+  ],
+  "object_sha256": "ea3755f6170be09ad43f9e15be0dafe6261b4bf43b2b7c3dee5d9f3f7edeb6c2",
+  "undefined_symbols": [
+    "                 U fixture_ramin_base_high",
+    "                 U fixture_ramin_base_low",
+    "                 U fixture_small_vm_pte",
+    "                 U fixture_volta_small_sys_pde",
+    "                 U fixture_volta_sys_pde",
+    "                 U fixture_volta_video_pte",
+    "                 U nv_rs_clock_monotonic_ns",
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context",
+    "                 U nv_rs_clock_system_time",
+    "                 U nv_rs_clock_tick_resolution_ns",
+    "                 U nv_rs_copy_owned",
+    "                 U nv_rs_dma_allocate",
+    "                 U nv_rs_dma_context_close",
+    "                 U nv_rs_dma_context_create",
+    "                 U nv_rs_dma_flush_sysmem",
+    "                 U nv_rs_dma_map",
+    "                 U nv_rs_dma_read",
+    "                 U nv_rs_dma_read_word",
+    "                 U nv_rs_dma_release",
+    "                 U nv_rs_dma_sync_cpu",
+    "                 U nv_rs_dma_sync_device",
+    "                 U nv_rs_dma_unmap",
+    "                 U nv_rs_dma_write",
+    "                 U nv_rs_gpu_module_get",
+    "                 U nv_rs_gpu_module_put",
+    "                 U nv_rs_gpu_registry_lock",
+    "                 U nv_rs_gpu_registry_unlock",
+    "                 U nv_rs_nano_cancel",
+    "                 U nv_rs_nano_create",
+    "                 U nv_rs_nano_destroy",
+    "                 U nv_rs_nano_payload_alloc",
+    "                 U nv_rs_nano_payload_free",
+    "                 U nv_rs_nano_start",
+    "                 U nv_rs_os_busy_ms",
+    "                 U nv_rs_os_busy_us",
+    "                 U nv_rs_os_context",
+    "                 U nv_rs_os_illegal_yield",
+    "                 U nv_rs_os_schedule_tick",
+    "                 U nv_rs_pci_bar0_info",
+    "                 U nv_rs_pci_read32",
+    "                 U nv_rs_pci_write32",
+    "                 U nv_rs_thread_current",
+    "                 U nv_rs_thread_lock",
+    "                 U nv_rs_thread_lock_create",
+    "                 U nv_rs_thread_lock_destroy",
+    "                 U nv_rs_thread_process_context",
+    "                 U nv_rs_thread_storage_alloc",
+    "                 U nv_rs_thread_storage_free",
+    "                 U nv_rs_thread_task_current",
+    "                 U nv_rs_thread_task_get",
+    "                 U nv_rs_thread_task_put",
+    "                 U nv_rs_thread_unlock",
+    "                 U vm_nano_call_irqoff"
+  ],
+  "scope": "Compile-only real Linux OS-event wrapper exercise with the QEMU one-event test dispatch under unchanged utils.mk production flags; no guest memcpy/memset lowering overrides. This tests one concrete OS-only callback type, not an RM list/dispatch provider or GPU readiness. Per-function stack is not a call-chain bound. Object never loaded.",
+  "required_entrypoints": [
+    "vm_os_event"
+  ]
+}

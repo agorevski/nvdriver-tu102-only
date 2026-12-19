@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "header_layout_validation": "reports/compat-layout-validation.json",
+  "original_i386_runtime_REA_evidence_id": "ev_ccb683f4fcb6c0162db3e5a30b6564b47a25fbcfcb02555049be6d941901909e",
+  "original_i386_runtime_exit": {
+    "code": 0,
+    "signal": 0,
+    "reason": "exited"
+  },
+  "original_i386_runtime_cases": 5,
+  "original_i386_cleanup": {
+    "owned_process_group": "verified",
+    "temporary_root": "removed",
+    "unverified_processes": [
+      {
+        "pid": 74564,
+        "reason": "EACCES: permission denied, open '/proc/74564/environ'"
+      }
+    ]
+  },
+  "host_FFI_cases": 56,
+  "kernel_compat_runtime_tested": false,
+  "implemented": [
+    "compat_ioctl routes compat_ptr top syscall argument to shared native path",
+    "NVOS21 legacy32 allocation wrapper accepted in native and compat",
+    "NVOS64 full48 allocation wrapper accepted in native and compat",
+    "singleNV_ALIGN_BYTES8/fixedNvP64 wire layout",
+    "CARD_INFO200 trait with truthful empty inventory until actual PCI ownership"
+  ],
+  "sources": {
+    "original_fops": "extracted/kernel/nvidia/nv.c:232",
+    "original_NVOS21_NVOS64_escape": "reports/deep-rm-abi-lifetime/official-580-escape.c:387-435",
+    "original_card_info": "extracted/kernel/nvidia/nv.c:2317-2371"
+  },
+  "limitations": [
+    "i386 original probe proves software ROOT allocation/free and NULL control only, not GPU execution or all32bitCUDAAPI paths.",
+    "Replacement compat callback is compiled/hosttested; root must explicitly run the prepared target/compat32-rust-driver with isolated module loaded for actual kernel runtime proof.",
+    "No Rust-owned PCI GPU registered; CARD_INFO correctly returns zero valid cards and preserves incomplete trailing bytes."
+  ],
+  "artifact_sha256": {
+    "target/compat32-client": "d133391e1c5378a32202f38d1c6d177e302c860dc35dd12122237eeb8b4a8475",
+    "target/compat32-rust-driver": "e5787fe9ef61990229453088f76201b8226eebb8420998e14d82f847b07e1551",
+    "tests/oracles/compat32-client.c": "68a2104c594a39bd5c1644033f56cde8e2b32f1bd366a22e5e822e29d6a1c3e6",
+    "src/nvidia/src/inventory.rs": "7acfcf681c01b85fcb5d51a0819b9ad3fed7876d36f54ee690a41d4978fa6fb7",
+    "src/nvidia/src/transport.rs": "2eb0e16bd1eb6ca1cb59f46c722a4e9767d659c83d0cde4f8c76419231cd64de",
+    "src/nvidia/kernel/protocol.rs": "f4197a4c2ce0fafbe77b748fe940b8adff545feb6c737b2b50db6280acea4356",
+    "kernel-open/nvidia/diagnostic.c": "3ab196265af8848308a82a8c2023b3cb19978e8f451f825633b58822ae80783d"
+  }
+}

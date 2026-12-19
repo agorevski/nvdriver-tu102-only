@@ -1,0 +1,41 @@
+{
+  "scope": "Static ELF bytes and exact relocations; no loaded-driver execution",
+  "fresh_REA": "reports/timer-timeout-vgx-rea/_nv036619rm.rea.json",
+  "original_RM_tail_forwarder": {
+    "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+    "file_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+    "symbol": "_nv036619rm",
+    "section": ".text",
+    "offset": "0xd76460",
+    "size": 9,
+    "bytes": "f30f1efae900000000",
+    "relocations": [
+      {
+        "offset": 5,
+        "target": "os_is_vgx_hyper",
+        "addend": -4
+      }
+    ]
+  },
+  "installed_Linux_false_implementation": {
+    "path": "/lib/modules/5.15.0-202-generic/updates/dkms/nvidia.ko",
+    "file_sha256": "50a766abdcc0f1a006f03d9dc1319f2b48de356800ca56662baaadc964bfd05c",
+    "symbol": "os_is_vgx_hyper",
+    "section": ".text",
+    "offset": "0x148b0",
+    "size": 17,
+    "bytes": "e8000000005531c04889e55de900000000",
+    "relocations": [
+      {
+        "offset": 1,
+        "target": "__fentry__",
+        "addend": -4
+      },
+      {
+        "offset": 13,
+        "target": "__x86_return_thunk",
+        "addend": -4
+      }
+    ]
+  }
+}

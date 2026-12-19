@@ -1,0 +1,27 @@
+{
+  "implemented": [
+    "CCSR status read/projection",
+    "PBDMA/engine context predicates",
+    "physical PREEMPT issuance",
+    "fault GET-PUT-GET+epoch snapshot",
+    "failure-retaining FB flush trigger/poll"
+  ],
+  "binding_checks": 15,
+  "original_instruction_predicate_vectors": 2496,
+  "original_instruction_fault_pointer_cases": 20,
+  "original_instruction_FB_flush_cases": 6,
+  "execution": "Isolated Unicorn emulation with intercepted register/lookup/diagnostic dependencies only",
+  "hardware_access": false,
+  "whole_channel_quiescence_proven": false,
+  "root_installed": false,
+  "details": "reports/channel-gv100-quiesce.txt",
+  "validation": {
+    "focused_tests": 8,
+    "strict_workspace_clippy": true,
+    "format_check": true,
+    "original_instruction_predicate_vectors": 2496,
+    "original_instruction_fault_pointer_cases": 20,
+    "original_instruction_FB_flush_cases": 6,
+    "original_instruction_bindings": 15
+  }
+}

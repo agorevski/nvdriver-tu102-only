@@ -1,0 +1,62 @@
+{
+  "scope": "Only owned software root-client requests on original nvidiactl; no GPU resources, memory mappings or hardware commands requested.",
+  "device_node": "/dev/nvidia-rsctl",
+  "original_driver": "580.178.04",
+  "records": [
+    {
+      "label": "create_root_output_parameter",
+      "status": 0,
+      "response": "000000000000000069000000410000009041a3891e7f0000000000000000000000000000000000000000000000000000",
+      "parameter": 105
+    },
+    {
+      "label": "free_unknown_object",
+      "status": 0,
+      "response": "6900000069000000f0ffffff00000000"
+    },
+    {
+      "label": "same_file_unknown_control",
+      "status": 0,
+      "response": "6900000069000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "other_file_same_process_unknown_control",
+      "status": 0,
+      "response": "6900000069000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "same_file_root_class_query",
+      "status": 0,
+      "response": "6900000069000000020d000000000000106ba3891e7f00001000000000000000",
+      "parameter_words": [
+        105,
+        2,
+        65,
+        0
+      ]
+    },
+    {
+      "label": "other_file_root_class_query",
+      "status": 35,
+      "response": "6900000069000000020d000000000000106ca3891e7f00001000000023000000",
+      "parameter_words": [
+        105,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "free_root_unused_parent",
+      "status": 0,
+      "response": "69000000efbeadde6900000000000000"
+    },
+    {
+      "label": "double_free_root",
+      "status": 51,
+      "response": "69000000000000006900000033000000"
+    }
+  ],
+  "cleanup_handles_remaining": [],
+  "time_ns": 1794890271587965409
+}

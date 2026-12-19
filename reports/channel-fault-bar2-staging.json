@@ -1,0 +1,38 @@
+{
+  "status": "implemented-host-validated-unpublished-candidate",
+  "source": [
+    "src/nvidia/kernel/fault_bar2.rs",
+    "src/nvidia/kernel/fault_owner.rs",
+    "src/nvidia/kernel/fault_ring.rs",
+    "src/nvidia/kernel/page_tables.rs"
+  ],
+  "validation": {
+    "actual_c_checks": 4330,
+    "rust_actual_c_tests": 21,
+    "new_staging_tests": 3,
+    "original_selected_bindings": 49,
+    "original_selected_sysmem_uncached_property": 1,
+    "physical_gpu_access": false
+  },
+  "critical_provenance": {
+    "actual_KernelBus_class": "0xd2ac57",
+    "actual_mapper": "_nv039500rm",
+    "actual_unmapper": "_nv039626rm",
+    "actual_walk": "_nv039638rm",
+    "actual_bind": "_nv039307rm",
+    "unrelated_OBJBUS_probes": [
+      "018688",
+      "018492"
+    ],
+    "closed_vs_public_cache_property": "closed005794 setsGV100 byte468=1; public580mask excludesGV100"
+  },
+  "address_spaces": "real DMA/IOMMU target pages mapped in distinct reserved unpublished BAR2-candidate virtual range",
+  "remaining": [
+    "actual hidden aperture policy from bothfaultbuffers/FIFO/partition sizes",
+    "actual BAR2 root format/level/VA limit and preservation of other mappings",
+    "actual instance/bind/RM TLB/bus flush completion",
+    "fault base/enable/IRQ lifecycle",
+    "channel/TSG/GR/RC/scheduler/binding/notification providers"
+  ],
+  "details": "reports/channel-fault-bar2-staging.txt"
+}

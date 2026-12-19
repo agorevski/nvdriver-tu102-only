@@ -1,0 +1,53 @@
+{
+  "scope": "Complete backed candidate-byte transformation059879/060161 and transitive CPU helpers; selected GPUregisterroute remains required",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-transform-rea/index.json",
+  "implemented": {
+    "discovery": "060086 BIT B tokenversion2 with payloadsize>27 and backed28byte BIOSdata; patchpointerword Bdata+26, zero/nonexistent mapsgenericffff without mutation",
+    "initial_mutations": "clear patchpointer through original downward-alignedwordwrite; updateROMbyte2 and acceptedPCIR/NPDS/RGIS image size. Getters preserve exact offsets while wordwrites align downward.",
+    "conditional_tables": "two3byte subtables select registerdefinitions and ID-tagged bit ranges; extract start/end bits and concatenate matching fields with exact x86shift masking. MissingmatchingID produces0 as original algorithm, not a service default.",
+    "delta_records": "actual14byte record metadata, optionalskipregions and9byte min/max predicates; apply accepted byte-delta records with short/extendedskip and zero runlength meaning256; everybyte copied in originalorder to preserve overlap",
+    "finalization": "reread ROMsizebyte after deltas, repair that prefixchecksum, forward dword/byte movement of following images and update declaredlength without zeroing vacatedtail. Original overlap propagation is preserved, not replaced with memmove.",
+    "kernel_owner": "PromSnapshot now retains allocationcapacity separately from current declaredlength; unsafe transform_candidate retainsGPUlease, checks removal beforestage, and requires actualsameGPU register routing/accesslock. Stagedmutations remain inspectable after error; no successsource token is created"
+  },
+  "validation": {
+    "originalfull_transitive_cases": 65,
+    "oracle": "reports/gpu-pf-rom-transform-oracle.json",
+    "compared": "exactstatus/declaredlength, FNV1a64 projection of every4096backingbyte, complete registerreadorder",
+    "cases_include": [
+      "normal and extended skips",
+      "zero runlength256",
+      "un/aligned BIT token payload and PCIR pointers",
+      "accepted/skipped conditions, multiplematchingregisterfields and32bitfields",
+      "missingregisterID/count0 with noreads",
+      "multiplepatchrecords",
+      "tail lengths modulo4",
+      "both downward and forwardoverlapping tailmovement",
+      "oldROMsize0 and resultinglength0",
+      "delta changes ROMsizebyte itself",
+      "writes outside currentdeclaredlength but inside ownedallocation"
+    ],
+    "focused_tests": 3,
+    "negative_tests": "unbacked length rejects beforewrites; registerfailure retains pointerclear/ROMsize/PCIRmutations while declaredlength remains uncommitted",
+    "linux_fixture": "reports/gpu-pf-rom-capture-host-tests.log: actualGpuLease+Cowned4KiBROMbuffer transforms4096->3584 with correctdelta and0checksum; zero-predicatefixture rejects unexpectedregistercalls, removal denies stage before accessingservice",
+    "strict_workspace_clippy": "passed -D warnings",
+    "workspace_fmt": "passed"
+  },
+  "register_service": {
+    "trait": "rom_transform::Registers::read_selected(address)->Result<u32,NvStatus>",
+    "original_route": "060162 GPU+1e78 +128 chooses direct053907 or indirect028943/+170/+100 path. Owningservice must implement actualselectedroute; defaultvalues/routeguessing are invalid.",
+    "oracle_subset": "actual selectedroute predicate supplieddirectfalse; only rawMMIO leaf values/interception supplied, all CPUbit extraction/ordering executes originalinstructions"
+  },
+  "limits": [
+    "No complete winning-source/factory selection or finalpf::Images publication",
+    "Actual register-route binding/lifetime/quiescence service remains mandatory, no physicalhardwareaccess",
+    "Malformed/unbacked format/record/RLE regions or invalid final lengths are explicit SafetyBounds; original voidhelpers couldcontinue with zeroed reads, uncheckedwrites or huge loops. No fabricated originalstatus claimed for these states.",
+    "Register-serviceerrors produce explicit stagedError::Register; original failedindirectreads can leave scratch unspecified, so no deterministicerror-parity claim",
+    "BITobject+50 reads must be enabled in this CPUsubset",
+    "Originalfifthargument from initialpatchheader to060157 has no observed effect in selectedbody; no inventedvalidation",
+    "Everybyteoracle projection is FNV1a64, not cryptographic identity proof",
+    "Unused internalRustcode remains dead-stripped in production until owningconstructorintegration; actualcodegenerated/executed by hostfixture",
+    "Remaining constructor prerequisites include actualDCB offsetservices, conditionalwinner/sourceownership, liveglobalcacheintegration and FWsecuritycopy+260",
+    "Debuglog/assert strings are not reproduced"
+  ]
+}

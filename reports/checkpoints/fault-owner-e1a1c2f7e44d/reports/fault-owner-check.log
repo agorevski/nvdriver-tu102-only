@@ -1,0 +1,26 @@
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo fmt --all -- --check
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo clippy --workspace --all-targets -- -D warnings
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+error: field assignment outside of initializer for an instance created with Default::default()
+   --> src/nvidia/src/gpu/rom_acquire.rs:473:13
+    |
+473 | /             state.source = rom_source::State {
+474 | |                 initialized_1728: p[2] != 0,
+475 | |                 gpu_929: p[3] as u8,
+476 | |             };
+    | |______________^
+    |
+note: consider initializing the variable with `State::<4> { source: rom_source::State {
+                      initialized_1728: p[2] != 0,
+                      gpu_929: p[3] as u8,
+                  }, ..Default::default() }` and removing relevant reassignments
+   --> src/nvidia/src/gpu/rom_acquire.rs:472:13
+    |
+472 |             let mut state = State::<4>::default();
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+    = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: could not compile `nv-rs-core` (lib test) due to 1 previous error
+make: *** [Makefile:30: check] Error 101

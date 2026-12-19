@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv058782rm",
+    "address": "ram:0x061dce70",
+    "evidence_id": "ev_c5f7dc9d5ac91c8b2b3456208352d8e9c9d94836d76110196647f71225d3d1ec",
+    "file": "/home/geodd/nvidia-driver-rs/reports/system-memory-rea/_nv058782rm.rea.json"
+  },
+  {
+    "name": "_nv057355rm",
+    "address": "ram:0x061c5060",
+    "evidence_id": "ev_2ae9bed0b6833047dd95719acd227bcdfd0bd256c1afa3ac7df7d06e6242693b",
+    "file": "/home/geodd/nvidia-driver-rs/reports/system-memory-rea/_nv057355rm.rea.json"
+  },
+  {
+    "name": "_nv006789rm",
+    "address": "ram:0x06c7ff60",
+    "evidence_id": "ev_52dcf12ff949990f68f4aa04be92b001e6977090fe4c88ffc62774c8f63e45b5",
+    "file": "/home/geodd/nvidia-driver-rs/reports/system-memory-rea/_nv006789rm.rea.json"
+  }
+]

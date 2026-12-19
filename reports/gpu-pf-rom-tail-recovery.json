@@ -1,0 +1,76 @@
+{
+  "scope": "Complete recovered selected-candidate tail of original_nv059933rm, entering063cd770 after actual winner-source selection; source-selection prefix is still required",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-tail-rea/index.json",
+  "source_interval": "063cd770 parse/normalize through063cd8e8 cache/FW and063cd224 temporary free, including original out-of-line BIT, registry, DCB, error and descriptor-list branches",
+  "implementation": {
+    "core": "src/nvidia/src/gpu/rom_tail.rs::finish_selected executes actual existing CPU stages, not a constructor callback or success default",
+    "sequence": [
+      "Reuse existing descriptor list or actual060125 CPU parser; retain diagnostic1248; original parser NVstatus is recorded and ignored",
+      "Actual016399 prefix normalization; commit length and staged byte effects even when returned NVstatus is ignored",
+      "Reset1260/fd8/1254/1258/12a0..12ce exactly; locate BIT only if2f8 is0; failure setsfd8=1f, clears image length/pointer representation and returns discovery status",
+      "When actualGPU994=false, execute the shippedLinux049860 leaf forvbios andvbiosSource. BothreturnNV56 withoutargumentdataaccess orDBwrites; resultsareignored. Optionalobservers recordcallarguments/status only.",
+      "Run actual059879 transform with mandatory real selected register route; only success executes actual GV100 selected000893 DCB gate; retain its status and metadata side effects while ignoring returned NVstatus",
+      "Sum complete little-endian dwords with wrapping32bit arithmetic, excluding any1..3 byte suffix while retaining every byte in image and FW copy",
+      "Actual059989 descriptor traversal/security-size and first code-type0 size metadata, retaining pre-normalization descriptor list",
+      "Actual059881 Cache handoff; retain published handle even on owner-table-full1a; FW is skipped on every cache error",
+      "On cache success run actual059886 core policy and CopyOwner against published cache bytes; final NVstatus is cache/FW status, irrespective of ignored parser/normalize/transform/DCB statuses"
+    ],
+    "kernel": "kernel/rom_fw.rs genericPipeline<I=PromSnapshot>::finish_selected_tail composes actualOwnedCandidate backing,GpuLease operationguard, selectedGV100PFfactory, serializedCache andLinuxFWbackend. Registry::ShippedLinux isexactNV56/no-write behavior withoptionaldiagnosticobserver; no databasewriter/provider isrequired.",
+    "temporary": "Kernel drops its owned original temporary on every returned original NVstatus, including BIT failure, cache allocation failure, cache owner-full publication and FW failure. Safety errors retain the candidate/staged metadata for inspection and explicit cleanup. into_candidate safely rejects consumed temporary rather than panicking.",
+    "cleanup": "FW CopyOwner plus independent GPU/module lease remains owned until explicit close succeeds, including WB restore failures; cache Handle remains in returned outcome, including cache error and removal error, for actual owning constructor cleanup policy.",
+    "removal": "Rechecks actual GPU removal after guarded tail commits. FinishError::Removed carries both error and full committed outcome, so published cache/FW effects are never lost and no successful availability is reported. Retains FW owner through later cleanup; operation lock alone does not quiesce hardware consumers."
+  },
+  "validation": {
+    "whole_tail_original_cases": 29,
+    "whole_tail_oracle": "reports/gpu-pf-rom-tail-oracle.json",
+    "whole_tail_tool": "tools/generate_pf_rom_tail_oracle.py",
+    "actual_executed": "Original tail control flow, parse/normalize/BIT/transform/DCB gate and real constructor-selected offset callbacks, descriptor sizing, actual global-cache .text/.bss mutations, original FW wrapper and placement helper",
+    "intercepted": "PureCPUallocation/free/copy/zero,serializedcachemutex,already-ownedNVOCidentity,logs,andnarrowFWdescriptor/OSoperations. Registrycallargumentsareobserved, butactual049860 ELFbody nowexecutes (NV56,noDBwrites). Winner-sourceprefixneverexecutes.",
+    "compared": "Exact final NVstatus/declared length/BIT/DCB/primary metadata/fd8/descriptor diagnostic/checksum/security-size/primary-size, every4096 temporary backing byte via FNV1a64, cache count/owner count/publication presence, exact FW availability and every FW byte projection, ignored intermediate statuses, registry count/pre-transform image projection/source byte. Every original case asserts actual temporary-free call.",
+    "cases": [
+      "Missing BIT clears image and bypasses cache/FW",
+      "Existing valid or invalid nonzero BIT offsets bypass discovery",
+      "Ignored parser NV25 and ignored normalize NV25 still produce final success",
+      "Transform NVffff still allows cache/FW success",
+      "Successful byte transform executes real DCB; DCB NVffff is ignored while final cache/FW succeeds",
+      "Registry writes occur before mutation in non-platform mode",
+      "Cache allocate failure81 does not publish; owner-table-full1a publishes but skips FW",
+      "All three original FW descriptor create/allocate/map failure stages returnffff after cache publication",
+      "All four placement policies in actual original FW wrapper (Linux subset narrower)",
+      "Preexisting descriptor list reuse and first code-type0 size",
+      "Declared2049/2050/2051 ignores checksum suffix but copies all FW bytes"
+    ],
+    "security_size_original_cases": 120,
+    "security_size_oracle": "reports/gpu-pf-rom-security-size-oracle.json",
+    "security_size_tool": "tools/generate_pf_rom_security_size_oracle.py",
+    "security_size_cases": "Actual059989 with empty/missing types, repeated matching types, early-stop order, interleaving, zero and wraparound values; no intercepted helper implementation",
+    "core_tests": 2,
+    "core_log": "reports/gpu-pf-rom-tail-core-tests.log",
+    "actual_rust_c_host": "reports/gpu-pf-rom-tail-host-tests.log; tools/test_rom_fw_bridge.sh with Rust-Dwarnings/C-Werror",
+    "host_scenarios": [
+      "Actual LinuxRomStorage C allocations + actual Rust Cache + complete owned tail + actual FW C adapter; temporary freed before final FW owner closes",
+      "WB restore failure after tail retains UC pages and module lifetime, then retry succeeds; published cache explicitly released",
+      "Cache owner-full returns1a with real published allocation/refcount, frees temp, performs no FW allocation",
+      "Removal injected during diagnostic registry-call observer: wrapper returns Removed carrying committed cache/FW outcome, frees temp, retains actual pages/GPU/module lease; cleanup after PCI removal releases pages and last-owner destruction exactly once"
+    ],
+    "root_c_direct_assertions": 43,
+    "strict_core_clippy": "passed cargo clippy -p nv-rs-core --all-targets -- -D warnings",
+    "workspace_fmt": "passed cargo fmt --all --check",
+    "production_module_vm": "Parent-owned integrated build/VM validation; see parent checkpoint reports. No physical NVIDIA calls from these tests.",
+    "registry_leaf_evidence": "reports/gpu-pf-rom-linux-leaves-oracle.json:63actual049790/791/860 ELFcases,allNV56,noargdatareads/writes. reports/gpu-pf-rom-linux-registry-rea/index.json hasfreshmachineinstructions.",
+    "registry_correction": "Earlier29-caseoraclecaptured registrycallarguments andscriptedreturn0; callerignoresstatus soexpectedtailvectors/outcomesdidnotchange, butthatdidnotproveactualDBwrites. CurrentoracleexecutesexactNV56leaf; coreOutcome.registry_status andobserverfixturesassertboth56. ProductiondefaultobserverNone hasnosideeffects."
+  },
+  "limits_and_required_owners": [
+    "Actual source priority/platform/firmware/ACPI/cache/PROM winner selection prefix remains required. Unsafe kernel API requires actual selected source/runtime/CPU descriptor policy, GPU530c placement, GPUd70 owner key and metadata; it supplies no defaults.",
+    "ShippedLinux049860,049790and049791 areprovenunconditionalNV56 leaves. No realDBstorage service isrequiredfortailcalls. Platform049785 binaryreadisdistinct andrequiresownedNvState/globalregistry data.",
+    "Actual register direct/indirect selection remains required; oracle transform cases contain no register predicates, and no default register values/routes are supplied.",
+    "Cache is supplied by serialized actual global owner and must outlive every published handle. No production global cache instance or constructor/destructor lifecycle is claimed here. Caller must retain/release returned cache Handle on all error paths under proven original owner policy; no speculative automatic release hides original publication effects.",
+    "Core state N explicitly bounds descriptor capacity and returns DescriptorCapacity; malformed/unbacked input, unsigned underflow cases, staged transform/register safety errors are explicit Rust errors, not fabricated original statuses. These retain temporary ownership.",
+    "Original cache failure without publication leaves pointer at soon-freed temporary; Rust does not expose that dangling pointer. It returns no cache handle while preserving status and byte/metadata effects.",
+    "Original diagnostic log emissions are captured/intercepted in oracle; full runtime log transport is outside this CPU-tail composition.",
+    "Linux FW allocation subset remains positive SYS physically contiguous cached/uncached<=512KiB; FBMEM/WC requires actual GPU allocator. VM actual page/cache evidence is parent-owned.",
+    "FNV projections are noncryptographic every-byte checks, not cryptographic equivalence proof.",
+    "No finalpf::Images token, hardware readiness, physical GPU binding/access, CUDA behavior, all-hardware matrix or full driver parity claimed."
+  ]
+}

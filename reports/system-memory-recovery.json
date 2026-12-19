@@ -1,0 +1,28 @@
+{
+  "original_object_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "class": "NV01_MEMORY_SYSTEM0x3e, internal0x7a98, parentDevice0xe0ac20, required128B NV_MEMORY_ALLOCATION_PARAMS",
+  "mapping": "_nv003275rm class-info+16 -> dynamic_nv006411rm -> wrapper_nv006789rm -> constructor_nv058782rm; stdmemValidateParams=_nv057355rm",
+  "fresh_evidence": "system-memory-rea/index.json",
+  "abi_proof": "system-memory-abi.json",
+  "implemented": [
+    "Exact SystemMemory-relevant prefix error/mutation ordering: reject user internal flags/zero size before output normalization; flags MAP_NOT_REQUIRED forced and KERNEL_MAPPING_MAP cleared; address zeroed; invalid/scratch owner0x39; page-offlining privilege0x1b; ISO type bit before range failure; encryption/subheap/virtual restrictions.",
+    "DMA-backed allocation publishes descriptor only after actual backend allocation and device mapping; checked4KiB rounding, actual DMA address separated from CPU token/physical/user VA, returned size/limit/cache/physicality attributes, padding/input offset preserved.",
+    "Resource namespace ownership, duplicate handles, per-allocation GPU/inflight pins, explicit device/CPU sync, ordered unmap/release and retriable close.",
+    "Failed allocation cleanup returns explicit retained DMA handle. Failed destruction suppresses stale DMA descriptor, keeps ownership and blocks handle reuse until cleanup retry."
+  ],
+  "supported_subset": "Initialized bare-metal GPU with actual HAL and OS4KiB page selection; ordinary image type, PCI/ANYlocation, default physicality, selected CPU cache mode matching backend, no special allocation flags/attrs or FW/vGPU/CC paths.",
+  "limitations": [
+    "No default kernel GPU allocation backend installed; this module is not a claim that user CUDA allocation now works.",
+    "Exact closed VIDMEM-subheap branch has extra CC/HAL queries beyond open-source code. It explicitly returns NOT_SUPPORTED when unrecovered; PCI subheap rejects1f as original.",
+    "Special flag/attribute/cache/page-size/NUMA/encryption/protection/scanout/RPC paths are explicitly rejected rather than approximated.",
+    "Policy GPU/cache/physicality facts must come from real GPU/HAL/backend, never userspace booleans. Backend physicality must be guaranteed for every allocation.",
+    "DMA error-to-NVStatus translation is adapter policy; original device-runtime status parity is not yet proven.",
+    "Bounded descriptor/DMA capacities remain explicit limitations; caller must preserve pool through errors and call close."
+  ],
+  "validation": {
+    "new_tests": 7,
+    "workspace_log": "system-memory-workspace-test.log",
+    "clippy": "--workspace --all-targets -D warnings",
+    "abi": "native and i386 compiled assertions all128B field offsets"
+  }
+}

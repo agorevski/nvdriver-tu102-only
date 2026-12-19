@@ -1,0 +1,42 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.78s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 10 tests
+test gpu::rom::tests::aligned_capture_and_failure_are_explicit ... ok
+test gpu::rom::tests::source_requires_actual_supported_physical_policy ... ok
+test gpu::rom::tests::empty_large_and_byte_tails_do_not_access_hardware ... ok
+test gpu::rom_bit::tests::original_underflow_lengths_are_explicitly_rejected ... ok
+test gpu::rom_descriptors::tests::capacity_and_bounds_cannot_publish_partial_lists ... ok
+test gpu::rom_validate::tests::untrusted_offsets_and_zero_length_chains_fail_safely ... ok
+test gpu::rom_bit::tests::original_scan_checksum_and_existing_offset_match ... ok
+test gpu::rom_descriptors::tests::original_descriptor_cases_and_rollback_match ... ok
+test gpu::rom_validate::tests::original_instruction_cases_match_all_output_bytes ... ok
+test gpu::rom_descriptors::tests::original_normalization_status_length_and_every_byte_match ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 275 filtered out; finished in 0.05s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

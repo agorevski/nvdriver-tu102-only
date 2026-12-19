@@ -1,0 +1,16 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.64s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 6 tests
+test gpu::gv100::stall::tests::compare_original_elf_traces ... ignored, requires the hash-pinned original-ELF interrupt oracle
+test gpu::gv100::stall_routes::tests::compare_original_route_conversion ... ignored, requires the original ELF stall-routing oracle
+test gpu::gv100::stall::tests::mask_preserves_pmc_hub_gate_and_separates_leaf_sources ... ok
+test gpu::gv100::stall::tests::readback_distinguishes_lone_hub_and_failed_mask_prevents_top_enable ... ok
+test gpu::gv100::stall::tests::hardware_restore_and_software_only_keep_distinct_routes ... ok
+test gpu::gv100::stall_routes::tests::preserves_shared_bits_alias_rows_and_unmapped_engines ... ok
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 456 filtered out; finished in 0.00s
+
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.46s

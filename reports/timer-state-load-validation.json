@@ -1,0 +1,63 @@
+{
+  "scope": "Whole original059665 Timer StateLoad and059564 OS-relative scheduling policy, typed retained backend requirements; no fabricated event handles or hardware admission",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA_evidence": {
+    "_nv059665rm": "ev_bc2107d9abad8cdbf7e01888ac90dc6b6c301cb85106769b6af79b77765ebd6a",
+    "_nv049665rm": "ev_9bdfe99fc86b247f8c747a5a7f25429964b3d212a6f265b20896d68582a430db",
+    "_nv059564rm": "ev_0dcfb519a9e0979e0495503ff32a4c269525708ea733abd792ae5cb27aea4723",
+    "_nv016384rm": "ev_9d918263da20c1f7f85080823dea5e741dfe3ea8d3ff754b76916217171667b6",
+    "_nv059578rm": "ev_b1e6b32582cae742be61b76b24ab6c6d7100a05f6a93301b8e445ea3dd1780c4",
+    "_nv049822rm": "ev_c7e8b199db052a7317128deb30da62455592f387faf47893a6e573af62faabf2"
+  },
+  "instruction_order": [
+    "0596653030ef CMP[timer250],0 first;3030f7 MOV OShead258 intoRBX second, thenbranch fromsavedCMP predicate. Decompiled C incorrectlysuggested reversedreadorder.",
+    "If initialalarmhead nonNULL, read current248 toselectpending1e8/208 withflags0;TEST AL consumesonlylowbyte. Nonzero highbitswithlowbyte0donotrearm.",
+    "If pendinglowbyte nonzero, rereadactualhead250; ifstillnonNULLreadthatnewheaddeadline38, execute016384. Thenrereadcurrent248toselectenable1a0/1f8evenifheadremoved.",
+    "Traverse originalOSheadsnapshot, not a newhead258aftercallbacks. Foreachcurrentnode:049665monotonic\u2192readperiod38\u2192writestart40\u2192059564\u2192rereadnext48 AFTERscheduling. Decompiled C hidperiod-read-before-start-write ordering.",
+    "059564 resolvesactualtimerparentGPU049086/005245 BEFOREreadingOShandle10. Missinghandle diagnosesandreturnsexecuted3fwithoutchangingflags.",
+    "NonNULLhandle: delay0becomes1ns, invoke049822, diagnoseexecutednonzeroresult, thenORbit2ofcallback/diagnostic-resultingflags18. Actualflagsarerereadafterstart/diagnostic.",
+    "Linux049822callsthevoidnv_start_nano_timerandthenXOReax,eax, soonceactuallyexecuteditreturnsNV_OK. NewLinuxprimitivefailuresremainouterunavailableerrors, neverfabricatedexecuted65."
+  ],
+  "API": {
+    "OsRelative": "AssociatedownedEvent/Gpu/Handletokens;actualparentresolution,borrowedhandleOSstart,flagsread/writeandrequireddiagnostics",
+    "helper": "schedule_os_relative(&mutB,&B::Event,u64)->Result<ExecutedStatus,NvStatus>",
+    "StateLoad": "TypedAlarmtoken/list snapshot/accessors;actualpending/rearm/enable/clock/start/period/nextservices;backendmustpinlistnodesacrossallcallbacksandfailure",
+    "parent": "state_load(&mutB,flags,NonZeroU32listbound)->Result<Receipt,Failure<B::Event>>",
+    "receipt": "Original059665returnisNV_OKafterexecution;Receiptretainsvisited/ignoredOSfailurecountsandlaststatus. NoGPUready/admissiontoken.",
+    "failure": "OuterUnavailableorcallerSafetyLimit;Failurekeepscurrentpinnedeventcursorandreceipt. Noautomaticrestart/reschedulingorconvertedNVsuccess.",
+    "alarm_composition": "rearm_alarm(deadline)->Result<(),NvStatus> mustexecuteactualalarm::scheduleunderSAMERETAINEDalarm::State. IgnoreonlyOkexecutedreceipt, propagateouterErr/quarantine. enable_callbackusesactualselectedinterruptowner."
+  },
+  "validation": {
+    "whole_original_StateLoad_cases": 512,
+    "whole_original_OS_relative_cases": 32,
+    "coverage": "Alarmnone/active,OSempty/multiplenodes,noncanonical248,lowbytepending,headreplacement/removal,kindmutationduringpending/rearm,OSheadmutationaftersnapshot,nextlinkmutationduringstart,callbackflagmutations,missinghandles,zero/full64-bitperiods,executedhelperrejectionandactualLinuxwrapperzeroingprimitive65",
+    "all_boundary_unavailable_cases": 58,
+    "failure_extra": "Startreachesmodeledcallbackthenreturnsoutererror:callbackflagsandcurrenteventpinretained,nofakequeuedbit. CyclicliststopsatSafetyLimitwithnextcursorretained,nofabricatedoriginaltimeout.",
+    "core_tests": 5,
+    "standalone": "tools/timer-state-load-test.sh passes5tests+strictClippyunderforbidunsafe_code",
+    "exported_module": "cargo test -p nv-rs-core gpu::timer::load:: passes5tests; cargo clippy -p nv-rs-core --all-targets -- -Dwarnings passes",
+    "deterministic": "tools/timer-state-load-oracle.py --checkpasses;comparesRustvectorswithoutrewritingthem,stillwrites scopedJSONevidence"
+  },
+  "remaining_backend_requirements": [
+    "Actualselectedtimer/GPUparentlinkandretainedLinuxOSdevicecontext;nosubstituteGPUTokenfromanunrelatedprepareddevice",
+    "Realregistry-ownedOS event/handleandgeneration/lifetime throughnanotimercallback,failedstartandclose;startborrowsactualtoken",
+    "ActualhardwarealarmlistandOSactivelistlocking/snapshot/linkowner,notNonebecauseproviderisabsent. Tokenspinremoved/relinkednodesuntilallcoreborrowsandfailurecursorreleased.",
+    "Actualalarmstate+disabled24c/current248/timerHALproviderandrequiredGPU908/timepolicy;owneralarmworkerprovidesconcreteschedulealgorithm,rootwiresactualowner",
+    "ActualOS-timercallbacklistunlink/detachand059566service/deferredproviders;StateLoaddoesnotcreateorexecutetheseimplicitly",
+    "ExternalGPU/timeroperationserializationmustbereusedbyproviders;nomutexreacquisitionfromalready-heldcallers,nojitterfixthatreordersoriginalmarkqueuedafterstart",
+    "Thecallerlistboundisexplicitnonoriginalsafetypolicy,neverNV_OKororiginaltimeout;fullunboundedlistparitynotclaimed"
+  ],
+  "boundaries": [
+    "Originalinstructionemulationusesmodeledhardwarecallbacks/parentlookup/clock/OSprimitive;noactualGPUorOS eventwascreatedbytheoracle",
+    "Injected049822helperreturnmodeexercisesgenericnonzerostatusbranch;actualLinux049822bodyisalsoexecutedseparatelyandprovedtoeraseprimitiveerrorretval",
+    "No timer.rsexports,Makefiles,kernelsources,commonhelperorledgereditedbythisscope;rootownsproductionOS eventadapterandexports",
+    "No readinessclaim,physicalNVIDIAaccess,driverreplacementorbindingschanges"
+  ],
+  "files_sha256": {
+    "src/nvidia/src/gpu/timer/load.rs": "0c6f813b70ccbff7d5b0ccb80c2e2792816fd9ea2d7098119eed879078565eba",
+    "src/nvidia/src/gpu/timer/load_tests.rs": "562c35887efd3a7fcf87a049156fd5eb6a5ce5a570a1999b2f9623445c5c7b1e",
+    "src/nvidia/src/gpu/timer/load_vectors.rs": "3df72674c9bfeb42449547f006e9bdea08856b08689ecf166546c34fe8503268",
+    "tools/timer-state-load-oracle.py": "50b0b6b59dcdea2103eb33f060436510acc7a4dbb9750f796c4f9af42beac3c4",
+    "tools/timer-state-load-test.sh": "b0f1eb7a7d3a963f96cd5ba0c48575096f9248784a772306c0efd8ab97a74127"
+  }
+}

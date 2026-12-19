@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv040647rm",
+    "address": "ram:0x06d58ac0",
+    "evidence_id": "ev_937aac575e5f2cfe8dab24a364c16023af783b5519a09621898389d5fa5b6b47",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-backing-rea/_nv040647rm.rea.json"
+  },
+  {
+    "name": "_nv040712rm",
+    "address": "ram:0x0671a0b0",
+    "evidence_id": "ev_68e8eb13bfd851bf7d0c9ba91819f51c2ef2a69451044440dc819d0f5bcdfc13",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-backing-rea/_nv040712rm.rea.json"
+  },
+  {
+    "name": "_nv040984rm",
+    "address": "ram:0x067209e0",
+    "evidence_id": "ev_f48e4a5eea3cc1451b405957d6cb3a9f91def31985cd4949b13fd147bb49b371",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-backing-rea/_nv040984rm.rea.json"
+  }
+]

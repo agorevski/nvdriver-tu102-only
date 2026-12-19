@@ -1,0 +1,7 @@
+{
+  "binary": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+  "relocations": [
+    "0000000000d5f365  0000f1f500000002 R_X86_64_PC32          0000000000000000 os_get_monotonic_time_ns - 4",
+    "0000000000d5f375  0000f2f700000002 R_X86_64_PC32          0000000000000000 os_get_monotonic_tick_resolution_ns - 4"
+  ]
+}

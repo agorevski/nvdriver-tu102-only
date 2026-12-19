@@ -1,0 +1,38 @@
+[
+  {
+    "name": "_nv039638rm",
+    "address": "ram:0x062c19f0",
+    "evidence_id": "ev_174da112be3118435a8e6701fa8ffbcd61720792d133f05b3c4cffecf6ba6690",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039638rm.rea.json"
+  },
+  {
+    "name": "_nv039332rm",
+    "address": "ram:0x062bbb10",
+    "evidence_id": "ev_9683685c6b92b6a91a02f23f014040d2485c842bf81a075240f877179754301b",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039332rm.rea.json"
+  },
+  {
+    "name": "_nv039316rm",
+    "address": "ram:0x062cd770",
+    "evidence_id": "ev_e33b27b6f697e507dfe72e91fc1863967cb1b07e479e431601c6ce94063ad521",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039316rm.rea.json"
+  },
+  {
+    "name": "_nv039325rm",
+    "address": "ram:0x062c7d00",
+    "evidence_id": "ev_3d33b94bbf05ab8b2cddb28e7d6916a5c44c4a92d71030191feb097125e45827",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039325rm.rea.json"
+  },
+  {
+    "name": "_nv039546rm",
+    "address": "ram:0x062bcda0",
+    "evidence_id": "ev_0699ae7776852e564692a55809531c630631e9fc2b60d7039e2e946324384d06",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039546rm.rea.json"
+  },
+  {
+    "name": "_nv039405rm",
+    "address": "ram:0x062c4a60",
+    "evidence_id": "ev_75d803d01489fa3b925abfb77e093a00df282e027ae9349788c9dca894a9750b",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-walk-rea/_nv039405rm.rea.json"
+  }
+]

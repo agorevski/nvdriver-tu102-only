@@ -1,0 +1,34 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "ordered_stores": 381,
+  "binding_stores": 291,
+  "field_initializer_stores": 90,
+  "chip_hal": 35,
+  "runtime": 3,
+  "rm_hal": 2,
+  "architecture": 20,
+  "implementation": 0,
+  "soc": 0,
+  "firmware": 0,
+  "initial_patterns": [
+    0,
+    165
+  ],
+  "executed_functions": [
+    "_nv005685rm",
+    "_nv005722rm",
+    "_nv005736rm",
+    "_nv005738rm",
+    "_nv005758rm",
+    "_nv005825rm",
+    "_nv005978rm",
+    "_nv005980rm",
+    "_nv005982rm",
+    "_nv005984rm",
+    "_nv006052rm",
+    "_nv006053rm",
+    "_nv006055rm",
+    "_nv006056rm"
+  ],
+  "physical_gpu_access": false
+}

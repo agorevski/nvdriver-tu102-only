@@ -1,0 +1,47 @@
+{
+  "scope": "Selected GV100 PF monolithic stall mask/restore, enable readback and raw PMC0 pending sample",
+  "original_evidence": "reports/gv100-stall-original.json",
+  "linux_front_end_symbols": [
+    "rm_isr",
+    "rm_isr_bh"
+  ],
+  "original_transport": {
+    "wrapper": "_nv037753rm",
+    "programming": "_nv013845rm",
+    "hub_leaf": "_nv037747rm",
+    "hub_sources": "KernelGmmu+0x4a0 initialized to 0xff by _nv037772rm",
+    "hub_mask": "OBJGMMU class 0xd7a41d, metadata _nv003107rm, constructor _nv006266rm -> _nv006645rm binds _nv005975rm. GV100 slot +0x2c8 selects _nv029411rm.",
+    "pending": "_nv037628rm reads PMC0 and calls _nv037524rm. The latter uses the initialized Intr+0x430 engine-route map. Its engine dispatch is still open."
+  },
+  "verified": {
+    "original_instruction_cases_matching_rust": 1152,
+    "focused_unit_tests": 3,
+    "workspace_tests_passed": 476,
+    "strict_core_clippy": true,
+    "workspace_rustfmt": true,
+    "production_module_build": true,
+    "compile_only_real_locked_gpu_register_backend": true,
+    "empty_target_live_control_unchanged_original_bindings": 8
+  },
+  "limits": [
+    "Original instructions executed in Unicorn and MMIO writes were intercepted. The Rust differential uses modeled MMIO. Pending and readback are unit-tested and supported by static evidence.",
+    "The caller still needs the same GPU\u2019s owned/reporting state, allowed engine mask, initialized HUB register delta and a D0/IRQ serialization contract. Physical first-open and IRQ callbacks remain unfinished.",
+    "Other interrupt trees, source qualification/acknowledgment, nonstall/DPC dispatch, physical MSI-X, and CUDA remain outside this check."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/gv100_stall.rs": "25bcea0093b31795ce0a81d3e06a45f4e556c8a5cef66e5803b3ff9a8fdf22c2",
+    "src/nvidia/src/gpu/gv100.rs": "d1650c79f2e7943ba449264c65e099cafc8066b09ed53ca75568fbcc01a98a86",
+    "src/nvidia/kernel/codegen_audit.rs": "2f5d647efd271bcd36141d8acaafc72d355c2ebbb8dcecfcb7951c51d1f70b6e",
+    "tools/check_gv100_stall_binary.py": "9b48715b664f65632792479108976d2a72af1a549334b09c36672c0564aae85d",
+    "tools/check_native_codegen.py": "aa05e178f0af9cdcbacde2cd6db9d281a2ff267a7b44f61f6e6ded14de00993a",
+    "src/nvidia/Makefile": "98fff83cd3b364fcc860844f85dfd96c2fe408bcc8402b29f9619a6ce2173ba3",
+    "reports/gv100-stall-original.json": "bf371ef01ab4d62a388360abc0b3d2cd0d2c528867582ae677af13e5993990ee",
+    "reports/gv100-stall-differential.log": "32bf0ce6ab9c13f34189f12682f0ee32cd3fb0d5c06ec2f02172d9d4b8f068e3",
+    "reports/gv100-stall-host.log": "43cbbaf5ce77543e873c4fa51f53f5f1b760c06d8f9856fa39d108dc59403de1",
+    "reports/gv100-stall-codegen.json": "3321b4e7275eed29abe19fd360e1248e3fbe06bf415c399dd3730ea2bf47d8e0",
+    "reports/gv100-stall-module.log": "1d59aad8ab60610bd7b327198acb1535bec14439dcf00af98534136e6c9e9b6f",
+    "reports/gv100-stall-live-control.json": "4c5596c4d6fff26237746d79e54cf2f0d0b68256c47e8e2b5af689b60c2f14ea",
+    "kernel-open/nvidia_rs.ko": "b41d959a1831b7a14a45d02b83b663a256c490c0e07f7d7ec1ea8661048cc58d",
+    "target/gv100-stall/original-traces.txt": "d59fa5fadbacca0f524f63a327b1e6c44d470ab32149f84295053d079413a7f3"
+  }
+}

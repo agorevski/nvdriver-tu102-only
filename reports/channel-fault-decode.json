@@ -1,0 +1,72 @@
+{
+  "scope": "Selected GV100 PF monolithic packet decode, exception and mandatory external-action dispatcher; no real channel RC/reset",
+  "evidence": [
+    {
+      "name": "_nv040871rm",
+      "address": "ram:0x06719810",
+      "evidence_id": "ev_0ff6f03ea2355157af7db1ceeba544b8ea69cbbe6e30b6c4d5a2ad0c0ac14408",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-rea/_nv040871rm.rea.json"
+    },
+    {
+      "name": "_nv040872rm",
+      "address": "ram:0x06717f00",
+      "evidence_id": "ev_fc41a53e1e727dc73efdabe67eb1c8e0a1934647ed810a1b9498a34d4522dcfe",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-rea/_nv040872rm.rea.json"
+    },
+    {
+      "name": "_nv040870rm",
+      "address": "ram:0x0671ac00",
+      "evidence_id": "ev_ccf7412059269c758c02ac9abbfa64493cafeef320991b01a3f647038b20bd66",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-rea/_nv040870rm.rea.json"
+    },
+    {
+      "name": "_nv040912rm",
+      "address": "ram:0x0671b0d0",
+      "evidence_id": "ev_f8b60cfc9bce01cb34dab6c3343aa3bddd9cda31864707e157a32e2763905b0e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-rea/_nv040912rm.rea.json"
+    },
+    {
+      "name": "_nv040910rm",
+      "address": "ram:0x0671d0d0",
+      "evidence_id": "ev_0756ba6c575e034f61f2d0fb09f6aff0cf99db283853c27cb3496396b0ebf303",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-rea/_nv040910rm.rea.json"
+    },
+    {
+      "name": "_nv040954rm",
+      "address": "ram:0x0671a910",
+      "evidence_id": "ev_6f9965f7157560dc7b96fd0711d105a650529204c8f4efaa6305fae7ef1b1acb",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-children-rea/_nv040954rm.rea.json"
+    },
+    {
+      "name": "_nv040810rm",
+      "address": "ram:0x0671aa10",
+      "evidence_id": "ev_1c70a9788bc2f7ffbcd0969a1f8f6aa4bc479fffca669c5fb208fabefc9b7132",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-children-rea/_nv040810rm.rea.json"
+    },
+    {
+      "name": "_nv040907rm",
+      "address": "ram:0x067212d0",
+      "evidence_id": "ev_918eb7352b24cf02bc7eb92996f009892078ccee41a23cde7bcbfee40b083a8c",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-children-rea/_nv040907rm.rea.json"
+    },
+    {
+      "name": "_nv040248rm",
+      "address": "ram:0x06689af0",
+      "evidence_id": "ev_d0e0fa71301e2a3d8271b33620c65dae1af090daae566e519b0cd7d1eb330fe2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-decode-children-rea/_nv040248rm.rea.json"
+    }
+  ],
+  "bindings": "channel-bindings-binary.json",
+  "oracle": "fault-decode-binary.json",
+  "parsed_vectors": 768,
+  "handler_vectors": 32,
+  "limitations": [
+    "Original raw packet input set bounded and fixed",
+    "Original high flag nibble/padding unspecified",
+    "Service/poison/notification callbacks mocked in oracle and unimplemented in production",
+    "Actual channel lookup and RC/reset ownership still required",
+    "Linux ring backing/IRQ integration still required",
+    "028339 ignored deferred error is not drain proof",
+    "Raw selector17 cache gap unchanged"
+  ]
+}

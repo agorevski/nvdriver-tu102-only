@@ -1,0 +1,1931 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "purpose": "read-only verified argument/state map for root-owned live original580 trace; creates no trace probes",
+  "architecture": "x86-64 Linux SysV; register args at function entry",
+  "corrections": [
+    "Earlier informal016953 map claiming Region arg1 was INVALID; actual GPU RDI,ACR RSI.",
+    "Earlier informal028470 fiveargument description was INVALID; actual10arguments with mutable boot descriptor RDX and image memdescs stackargs9/10."
+  ],
+  "symbols": [
+    {
+      "symbol": "_nv043236rm",
+      "stage": "LSFM StateInit client enumeration/placement and request1 registration",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "LSFM"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x190",
+          "width_bits": 8,
+          "meaning": "normal(0)/alternate(1) protocol route"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x192",
+          "width_bits": 16,
+          "meaning": "constructed client count"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x194",
+          "width_bits": 32,
+          "meaning": "aggregate logical bytes"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x198",
+          "width_bits": 32,
+          "meaning": "excluded client mask"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x19c",
+          "width_bits": 32,
+          "meaning": "parent state reset field"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x1b0",
+          "width_bits": 16,
+          "meaning": "shared object count"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-image-rea",
+        "gpu-lsf-placement-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x069179d0",
+      "elf_text_offset": "0x7a81c0",
+      "elf_function_bytes": 1896,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/89/8941dff85e0ff912__nv043236rm.c",
+      "decompiler_sha256": "ad883951f5f9a56ae49fde70a942d0a0278d2ac2dd4aa7bb8593c24a93d3284c"
+    },
+    {
+      "symbol": "_nv043182rm",
+      "stage": "per-client prepared firmware/header construction",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "LSFM",
+        "RDX": "Falcon"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x190",
+          "width_bits": 8,
+          "meaning": "normal(0)/alternate(1) protocol route"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x192",
+          "width_bits": 16,
+          "meaning": "constructed client count"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x194",
+          "width_bits": 32,
+          "meaning": "aggregate logical bytes"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x198",
+          "width_bits": 32,
+          "meaning": "excluded client mask"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x19c",
+          "width_bits": 32,
+          "meaning": "parent state reset field"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x1b0",
+          "width_bits": 16,
+          "meaning": "shared object count"
+        },
+        {
+          "owner": "arg3 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg3 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg3 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg3 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg3 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-image-rea",
+        "gpu-lsf-entry-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06917340",
+      "elf_text_offset": "0x7a7b30",
+      "elf_function_bytes": 1668,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/18/1891681a9accbe2c__nv043182rm.c",
+      "decompiler_sha256": "7090b9690344401d98ca52ba19a865cacaf2d5c50acb51902c779c48f5c8c272"
+    },
+    {
+      "symbol": "_nv027605rm",
+      "stage": "selected FECS image/metadata/signature source",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "FECS provider",
+        "RDX": "output138-byte descriptor"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 FECS provider",
+          "offset": "0x1c8",
+          "width_bits": 32,
+          "meaning": "selected netlist slot; not Falcon ID"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-image-rea",
+        "gpu-lsf-whole-image-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06799ae0",
+      "elf_text_offset": "0x62a2d0",
+      "elf_function_bytes": 4031,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/71/7138a2d32b822152__nv027605rm.c",
+      "decompiler_sha256": "5ab67cd48d6c36d6661ddc258bc28da655fc1354237289ef79bec9d88b754c4f"
+    },
+    {
+      "symbol": "_nv029864rm",
+      "stage": "selected GPCCS image/metadata/signature source",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "GPCCS provider",
+        "RDX": "output138-byte descriptor"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 GPCCS provider",
+          "offset": "0x1f8",
+          "width_bits": 32,
+          "meaning": "selected netlist slot; not Falcon ID"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-image-rea",
+        "gpu-lsf-whole-image-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x0679bf30",
+      "elf_text_offset": "0x62c720",
+      "elf_function_bytes": 3883,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/64/647491ea7b182c39__nv029864rm.c",
+      "decompiler_sha256": "7c9c5ef66d67d38089686479f442cde3487994fbb351bdcbcd3fd504b2624845"
+    },
+    {
+      "symbol": "_nv016949rm",
+      "stage": "register actual ACR request (id1 for LSFM aggregate)",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR",
+        "RDX": "6-u32 request specification",
+        "RCX": "optional output-owned-node handle"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-header-rea",
+        "gpu-lsf-placement-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bab7f0",
+      "elf_text_offset": "0xa3bfe0",
+      "elf_function_bytes": 384,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/66/661cef130f27363e__nv016949rm.c",
+      "decompiler_sha256": "e057cbdc678854c773b0c982fd58283281bd64148a9c8a19ceec428c4eb9e155"
+    },
+    {
+      "symbol": "_nv016731rm",
+      "stage": "ACR region-table construction/policy",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37f",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x381",
+          "width_bits": 8,
+          "meaning": "client route policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x385",
+          "width_bits": 8,
+          "meaning": "WPR descriptor policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x386",
+          "width_bits": 8,
+          "meaning": "shadow allocation policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x387",
+          "width_bits": 8,
+          "meaning": "request attributes/shared-header policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x388",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x391",
+          "width_bits": 8,
+          "meaning": "WPR gather branch"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x394",
+          "width_bits": 32,
+          "meaning": "WPR descriptor region policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x398",
+          "width_bits": 32,
+          "meaning": "region count/mode admission"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x3b8",
+          "width_bits": 32,
+          "meaning": "allocation stage marker"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x510",
+          "width_bits": 8,
+          "meaning": "region allocation stage flag"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-wpr-policy-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x06ba9e40",
+      "elf_text_offset": "0xa3a630",
+      "elf_function_bytes": 2277,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ee/eedf623be34a9a72__nv016731rm.c",
+      "decompiler_sha256": "2245aa3dbc908104cd9baf86df33302be113adec6824863000caad89233769ab"
+    },
+    {
+      "symbol": "_nv016953rm",
+      "stage": "actual ACR primary/shadow/backup region allocations",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37f",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x381",
+          "width_bits": 8,
+          "meaning": "client route policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x385",
+          "width_bits": 8,
+          "meaning": "WPR descriptor policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x386",
+          "width_bits": 8,
+          "meaning": "shadow allocation policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x387",
+          "width_bits": 8,
+          "meaning": "request attributes/shared-header policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x388",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x391",
+          "width_bits": 8,
+          "meaning": "WPR gather branch"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x394",
+          "width_bits": 32,
+          "meaning": "WPR descriptor region policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x398",
+          "width_bits": 32,
+          "meaning": "region count/mode admission"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x3b8",
+          "width_bits": 32,
+          "meaning": "allocation stage marker"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x510",
+          "width_bits": 8,
+          "meaning": "region allocation stage flag"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-acr-region-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06baf680",
+      "elf_text_offset": "0xa3fe70",
+      "elf_function_bytes": 575,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ac/aca016660be17732__nv016953rm.c",
+      "decompiler_sha256": "d85a93c4405c5eaf253c3fc804deb85a400ae1da96b4da4d735c611eb849b411"
+    },
+    {
+      "symbol": "_nv043215rm",
+      "stage": "normal LSFM WPR population (headers, descriptors, client image copy)",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "LSFM",
+        "RDX": "aggregate/region memory descriptor"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x190",
+          "width_bits": 8,
+          "meaning": "normal(0)/alternate(1) protocol route"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x192",
+          "width_bits": 16,
+          "meaning": "constructed client count"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x194",
+          "width_bits": 32,
+          "meaning": "aggregate logical bytes"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x198",
+          "width_bits": 32,
+          "meaning": "excluded client mask"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x19c",
+          "width_bits": 32,
+          "meaning": "parent state reset field"
+        },
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x1b0",
+          "width_bits": 16,
+          "meaning": "shared object count"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-header-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x06918140",
+      "elf_text_offset": "0x7a8930",
+      "elf_function_bytes": 1005,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/46/4654dfe82308435a__nv043215rm.c",
+      "decompiler_sha256": "0afbd2e5bcbcadceab0521f1d3f5af54fcfc0fbefc50a656d310d03046aed519"
+    },
+    {
+      "symbol": "_nv043231rm",
+      "stage": "resolve included client and invoke actual boot descriptor callback",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "LSFM",
+        "RDX": "owned client node"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 LSFM",
+          "offset": "0x190",
+          "width_bits": 8,
+          "meaning": "normal(0)/alternate(1) protocol route"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-header-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x06916f10",
+      "elf_text_offset": "0x7a7700",
+      "elf_function_bytes": 333,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/51/5172f003c90e58a8__nv043231rm.c",
+      "decompiler_sha256": "741eaf580191e32ff5e7a8b3db05a39f7aede353f43076158c8a9b2abc618595"
+    },
+    {
+      "symbol": "_nv028829rm",
+      "stage": "selected FECS/GPCCS interface70 descriptor forwarding",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Ucode interface; Falcon at+18",
+        "RDX": "prepared image descriptor",
+        "RCX": "output boot descriptor",
+        "R8": "output size pointer"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [],
+      "evidence_reports": [
+        "gpu-lsf-boot-descriptor-rea",
+        "gpu-lsf-boot-descriptor-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bcc110",
+      "elf_text_offset": "0xa5c900",
+      "elf_function_bytes": 13,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/c3/c3241cc0b6dad0d1__nv028829rm.c",
+      "decompiler_sha256": "747f851c2677643df13070ebc7b13736397bbe60097bce685622b2453497306a"
+    },
+    {
+      "symbol": "_nv028607rm",
+      "stage": "actual84-byte Falcon boot descriptor construction",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "RDX": "prepared image descriptor",
+        "RCX": "output84-byte descriptor",
+        "R8": "output size pointer"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-lsf-boot-descriptor-rea",
+        "gpu-lsf-boot-descriptor-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066ddc50",
+      "elf_text_offset": "0x56e440",
+      "elf_function_bytes": 488,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/f9/f9e30c718156c585__nv028607rm.c",
+      "decompiler_sha256": "cf83a1726856357e07aeee8de35c1591fdd6b9508d049d1dad78b5d7fb96810d"
+    },
+    {
+      "symbol": "_nv016741rm",
+      "stage": "HS firmware selection, patch/package, WPR gather and SEC2 launch parent",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR",
+        "EDX": "firmware operation/mode u32",
+        "RCX": "optional source/argument preserved by parent; not assumed GPU"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37f",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x381",
+          "width_bits": 8,
+          "meaning": "client route policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x385",
+          "width_bits": 8,
+          "meaning": "WPR descriptor policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x386",
+          "width_bits": 8,
+          "meaning": "shadow allocation policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x387",
+          "width_bits": 8,
+          "meaning": "request attributes/shared-header policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x388",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x391",
+          "width_bits": 8,
+          "meaning": "WPR gather branch"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x394",
+          "width_bits": 32,
+          "meaning": "WPR descriptor region policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x398",
+          "width_bits": 32,
+          "meaning": "region count/mode admission"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x3b8",
+          "width_bits": 32,
+          "meaning": "allocation stage marker"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x510",
+          "width_bits": 8,
+          "meaning": "region allocation stage flag"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-acr-dma-rea",
+        "gpu-acr-parent-package-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bad770",
+      "elf_text_offset": "0xa3df60",
+      "elf_function_bytes": 2386,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/a4/a4ec1ff976071ae2__nv016741rm.c",
+      "decompiler_sha256": "bf1d0fd07027168f10e6fde21f19453110a77eaebf5c112fc97f08cb1c62613e"
+    },
+    {
+      "symbol": "_nv016905rm",
+      "stage": "actual selected HS packed descriptor acquisition/unpack",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR",
+        "EDX": "operation/mode",
+        "RCX": "output prepared HS descriptor"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37f",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x381",
+          "width_bits": 8,
+          "meaning": "client route policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x385",
+          "width_bits": 8,
+          "meaning": "WPR descriptor policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x386",
+          "width_bits": 8,
+          "meaning": "shadow allocation policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x387",
+          "width_bits": 8,
+          "meaning": "request attributes/shared-header policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x388",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x391",
+          "width_bits": 8,
+          "meaning": "WPR gather branch"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x394",
+          "width_bits": 32,
+          "meaning": "WPR descriptor region policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x398",
+          "width_bits": 32,
+          "meaning": "region count/mode admission"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x3b8",
+          "width_bits": 32,
+          "meaning": "allocation stage marker"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x510",
+          "width_bits": 8,
+          "meaning": "region allocation stage flag"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-acr-firmware-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bac570",
+      "elf_text_offset": "0xa3cd60",
+      "elf_function_bytes": 4454,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/31/313e496f939159f0__nv016905rm.c",
+      "decompiler_sha256": "b42a0ba8e97e6b81a5cc248d503ac0b5956c671bbcf4b8e49b238be120e3b1c1"
+    },
+    {
+      "symbol": "_nv016965rm",
+      "stage": "patch HS signatures using actual selected assets",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR",
+        "RDX": "decoded image",
+        "RCX": "production signature storage",
+        "R8": "debug signature storage",
+        "R9": "patch-location pointer",
+        "stack": "6 remaining scalar/pointer inputs; do not infer from register leftovers"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-acr-firmware-rea",
+        "gpu-acr-signature-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bac390",
+      "elf_text_offset": "0xa3cb80",
+      "elf_function_bytes": 277,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/70/7014be1def8f4a70__nv016965rm.c",
+      "decompiler_sha256": "0cffcb7ae310668255e5fd051f372a19e2e0988d99852000021a027431b36968"
+    },
+    {
+      "symbol": "_nv016753rm",
+      "stage": "WPR metadata gather and selected CPU/CE shadow copy",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "ACR",
+        "RDX": "output descriptor buffer"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37b",
+          "width_bits": 8,
+          "meaning": "alternate/disabled route gate"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x37f",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x381",
+          "width_bits": 8,
+          "meaning": "client route policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x385",
+          "width_bits": 8,
+          "meaning": "WPR descriptor policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x386",
+          "width_bits": 8,
+          "meaning": "shadow allocation policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x387",
+          "width_bits": 8,
+          "meaning": "request attributes/shared-header policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x388",
+          "width_bits": 8,
+          "meaning": "bootstrap owner policy input"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x391",
+          "width_bits": 8,
+          "meaning": "WPR gather branch"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x392",
+          "width_bits": 8,
+          "meaning": "address-space/alignment policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x394",
+          "width_bits": 32,
+          "meaning": "WPR descriptor region policy"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x398",
+          "width_bits": 32,
+          "meaning": "region count/mode admission"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x3b8",
+          "width_bits": 32,
+          "meaning": "allocation stage marker"
+        },
+        {
+          "owner": "arg2 ACR",
+          "offset": "0x510",
+          "width_bits": 8,
+          "meaning": "region allocation stage flag"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-wpr-policy-rea",
+        "gpu-wpr-cpu-shadow-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x06bb2970",
+      "elf_text_offset": "0xa43160",
+      "elf_function_bytes": 1589,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/7c/7cad3e7dcada3932__nv016753rm.c",
+      "decompiler_sha256": "c2894ffdf732230d8f023ea990f765e7d418c0bba2dbba26be1110c334086c0a"
+    },
+    {
+      "symbol": "_nv028470rm",
+      "stage": "selected SEC2 HS parent reset/VM/DMEM/IMEM/start/wait",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "RDX": "mutable84-byte boot descriptor; not an image allocation",
+        "ECX": "DMA index",
+        "R8D": "scalar forwarded input5",
+        "R9D": "scalar forwarded input6 to Falcon258 setup",
+        "stack_arg7_at_entry_RSP_plus8": "nonzero forces virtual-DMA path; both branches still clock/reset",
+        "stack_arg8_at_entry_RSP_plus16": "wait-completion input u32",
+        "stack_arg9_at_entry_RSP_plus24": "primary image allocation/memdesc",
+        "stack_arg10_at_entry_RSP_plus32": "optional second image allocation/memdesc"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea",
+        "gpu-falcon-boot-parent-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066ef510",
+      "elf_text_offset": "0x57fd00",
+      "elf_function_bytes": 1645,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/b1/b155db740d66b9af__nv028470rm.c",
+      "decompiler_sha256": "f9eca970866e3ef3399b79a08129f84c4597ed38820058169728c4ad85f101a2"
+    },
+    {
+      "symbol": "_nv028467rm",
+      "stage": "Falcon reset hold/release operation",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "EDX": "hold/release scalar"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x066e6c80",
+      "elf_text_offset": "0x577470",
+      "elf_function_bytes": 1726,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/42/428792d951f16d83__nv028467rm.c",
+      "decompiler_sha256": "292417881bb4c04b566307e34bd9621aac738dca794130070dd340055393f28f"
+    },
+    {
+      "symbol": "_nv028420rm",
+      "stage": "create owned90f1 Falcon VM and bind resource owners",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x066efb80",
+      "elf_text_offset": "0x580370",
+      "elf_function_bytes": 379,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/87/877fa82314da41d7__nv028420rm.c",
+      "decompiler_sha256": "829a5d7f583fc212b773e80cd8fe36acb9b1a9367e4bea2706cebb1aaaf2e265"
+    },
+    {
+      "symbol": "_nv028379rm",
+      "stage": "map actual image allocation in owned Falcon VM",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "RDX": "bus owner",
+        "RCX": "image allocation/memdesc",
+        "R8": "output GPU VA pointer"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x066efd00",
+      "elf_text_offset": "0x5804f0",
+      "elf_function_bytes": 211,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/4a/4a09449406aaef8b__nv028379rm.c",
+      "decompiler_sha256": "996e7a0d831760fe4a1b5d1d4c41e6044da2058a6b66a983d8401c34ff653273"
+    },
+    {
+      "symbol": "_nv028759rm",
+      "stage": "Falcon instance binding",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "EDX": "instance/address-space selector"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x066eee10",
+      "elf_text_offset": "0x57f600",
+      "elf_function_bytes": 624,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ce/cef42906ed7548bc__nv028759rm.c",
+      "decompiler_sha256": "d2a7e6ab35e5881dfe2340f45a1c1b4b237675bc602994f32ebe3b1130a57c65"
+    },
+    {
+      "symbol": "_nv028452rm",
+      "stage": "actual parent DMEM-copy virtual forwarder",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "EDX": "offset",
+        "RCX": "source bytes",
+        "R8D": "byte count",
+        "R9D": "transfer flag",
+        "stack_arg7": "port"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "forwarder decompiledvoid; only selected target execution defines RAX semantics",
+      "direct_state_fields": [],
+      "evidence_reports": [
+        "gpu-falcon-boot-parent-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066ddc30",
+      "elf_text_offset": "0x56e420",
+      "elf_function_bytes": 31,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ee/ee031036f7506324__nv028452rm.c",
+      "decompiler_sha256": "894cf33fa33fda0b500377b4732fa6f04865f2d81771ce6b3030e8e0a6a4d32b"
+    },
+    {
+      "symbol": "_nv028457rm",
+      "stage": "selected DMEM transfer body",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "EDX": "offset",
+        "RCX": "source bytes",
+        "R8D": "byte count",
+        "R9D": "transfer flag",
+        "stack_arg7": "port"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32; selected028470 records but ignores executed DMEM failure",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea",
+        "gpu-falcon-boot-parent-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066f0970",
+      "elf_text_offset": "0x581160",
+      "elf_function_bytes": 845,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/f4/f4fd523b619d5f4e__nv028457rm.c",
+      "decompiler_sha256": "10345cd317f3ec5a82bbc561f9592c5aa769daacd3f40338e6bec20be7b17205"
+    },
+    {
+      "symbol": "_nv028523rm",
+      "stage": "selected IMEM code transfer",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "RDX": "IMEM offset",
+        "RCX": "source bytes",
+        "R8D": "byte count",
+        "R9D": "port",
+        "stack": "remaining tag/security inputs"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-imem-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066e7340",
+      "elf_text_offset": "0x577b30",
+      "elf_function_bytes": 318,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/26/2650473089775839__nv028523rm.c",
+      "decompiler_sha256": "4aa72d7c124ee42668adbd604d8888a5975e7edee9438dfc01e85e75d0ee5efc"
+    },
+    {
+      "symbol": "_nv028764rm",
+      "stage": "Falcon CPU start",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "void; RAX is not an NvStatus",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea"
+      ],
+      "ghidra_address_NOT_runtime": "0x066ee6e0",
+      "elf_text_offset": "0x57eed0",
+      "elf_function_bytes": 157,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/7f/7fda0f0313a27a17__nv028764rm.c",
+      "decompiler_sha256": "8750375c01ba92fb490a1e229c9ccb6735fd2036deb7a491285a4958e534665e"
+    },
+    {
+      "symbol": "_nv028781rm",
+      "stage": "HS completion wait plus teardown route",
+      "entry_arguments": {
+        "RDI": "GPU",
+        "RSI": "Falcon",
+        "RDX": "image/mapping-related ownership input",
+        "RCX": "optional second ownership input"
+      },
+      "gpu_pointer": "arg1/RDI (passed by verified RM caller; not self-validating)",
+      "return": "NvStatus low32",
+      "direct_state_fields": [
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a2",
+          "width_bits": 8,
+          "meaning": "lazy-bootstrap policy source"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a4",
+          "width_bits": 8,
+          "meaning": "image GPU-address source branch"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a5",
+          "width_bits": 8,
+          "meaning": "context policy saved/restored by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3a7",
+          "width_bits": 8,
+          "meaning": "client included flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3aa",
+          "width_bits": 8,
+          "meaning": "policy flag; temporarily cleared by028470"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x3b1",
+          "width_bits": 8,
+          "meaning": "wait/teardown route flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x560",
+          "width_bits": 32,
+          "meaning": "DMA context selector"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x581",
+          "width_bits": 8,
+          "meaning": "state prerequisite flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x582",
+          "width_bits": 8,
+          "meaning": "bootstrap busy admission flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x5ec",
+          "width_bits": 32,
+          "meaning": "engine type tag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x608",
+          "width_bits": 32,
+          "meaning": "LSF client ID"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x628",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x638",
+          "width_bits": 8,
+          "meaning": "bootstrap temporary state flag"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x648",
+          "width_bits": 64,
+          "meaning": "owned VM pointer; record identity only"
+        },
+        {
+          "owner": "arg2 Falcon",
+          "offset": "0x650",
+          "width_bits": 32,
+          "meaning": "ISA route1=Falcon,2/3=RISC-V"
+        }
+      ],
+      "evidence_reports": [
+        "gpu-falcon-bootstrap-rea",
+        "gpu-falcon-boot-parent-oracle.json"
+      ],
+      "ghidra_address_NOT_runtime": "0x066ef3b0",
+      "elf_text_offset": "0x57fba0",
+      "elf_function_bytes": 342,
+      "decompiler_file": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/9c/9c159a269d55e645__nv028781rm.c",
+      "decompiler_sha256": "19202b986c84ae0a81a151686393226e5787455fca4035ed14073738551151ee"
+    }
+  ],
+  "interpretation": [
+    "Ghidra addresses and ELF offsets are static provenance, never loadedkernel addresses.",
+    "Entry argument type is not proof pointer belongs to target GPU; validate callsite/runtime module/artifact first.",
+    "kretprobe register args may be clobbered; retain entry arguments for return state snapshots.",
+    "Void functions RAX must not be interpreted as NvStatus.",
+    "CUDA may create worker TIDs; exactPID filtering may omit them.",
+    "An already initialized adapter may run CUDA context/launch without any cold LSFM/ACR/WPR/Falcon calls; zero such events is bounded negative evidence only.",
+    "Partialorder edges below follow selected static callsites and tested original software branches; actual trace determines exercised order, branches and nesting."
+  ],
+  "partialorder": [
+    [
+      "043236",
+      "043182",
+      "027605 or029864 via028614"
+    ],
+    [
+      "043236",
+      "016949"
+    ],
+    [
+      "043215",
+      "043231",
+      "028829",
+      "028607"
+    ],
+    [
+      "016741",
+      "016905",
+      "016965 ifmode requires"
+    ],
+    [
+      "016741",
+      "016753",
+      "028470"
+    ],
+    [
+      "028470",
+      "028467 x3 in both parent routes",
+      "028420",
+      "028379",
+      "028759",
+      "028452->028457",
+      "028523",
+      "028764",
+      "028781"
+    ]
+  ],
+  "no_physical_gpu_access": true
+}

@@ -1,0 +1,34 @@
+{
+  "status": "unpublished_table_construction_implemented",
+  "MMU_tests_passed": 20,
+  "table_store_tests_passed": 7,
+  "actual_C_DMA_bridge_fixture_passed": true,
+  "C_PTE_vectors": 1366,
+  "C_PDE_vectors": 16,
+  "strict_core_clippy_passed": true,
+  "implemented_builder_architectures": [
+    "Pascal",
+    "Volta",
+    "Turing",
+    "Ampere"
+  ],
+  "implemented_page_sizes": [
+    4096
+  ],
+  "supported_tables_are_live_on_GPU": false,
+  "root_install_or_TLB_success_stub": false,
+  "files": {
+    "src/nvidia/src/mmu/table_store.rs": "ed59ae2c8aa41c02671c2b7fa27810a2aba52536b80d8bec0e215db3abbebb96",
+    "src/nvidia/kernel/page_tables.rs": "44a3729355404dd6b74760bc6fc5fd37b39276c790df5ad226a9636ff23be1a2",
+    "tests/dma-mock/ffi.rs": "7723ae877b431aa5105db33457ed85c2bc7179151b00f3a332f49f9af72e4028",
+    "tests/dma-mock/page_table_oracle.c": "48e5333f871c7365a05a207c65dd7f77e8f3229bccc526904a3795881ba90916",
+    "tests/dma-mock/dma_mock.h": "d90a79acf2b48dd568e2ef8220dc17db01a7914b5ce9677111f16ad4e3d8590b",
+    "tools/test_dma_bridge.sh": "089636e59dd877c423fd20578ff5d722bc851185e2eb39b7edb85a144e252231"
+  },
+  "limitations": [
+    "All OS DMA calls in fixture are mocked; no actual GPU tables activated.",
+    "Hopper/Blackwell57-bit and large-page builders remain unimplemented.",
+    "GPU quiescence/TLB completion requires a real downstream backend."
+  ],
+  "guest_followup": "reports/vm-rust-backing.json records actual Linux DMA API execution on QEMU EDU; no NVIDIA GPU validation"
+}

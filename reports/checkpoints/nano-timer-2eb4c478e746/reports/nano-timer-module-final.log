@@ -1,0 +1,17 @@
+make -C /home/geodd/nvidia-driver-rs/src/nvidia all
+make[1]: Entering directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+/home/geodd/.cargo/bin/rustc --edition=2021 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -C embed-bitcode=yes --crate-name nv_rs_abi --crate-type=rlib /home/geodd/nvidia-driver-rs/src/common/abi/src/lib.rs -o /home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_abi.rlib
+/home/geodd/.cargo/bin/rustc --edition=2021 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -C embed-bitcode=yes --crate-name nv_rs_core --crate-type=rlib src/lib.rs --extern nv_rs_abi=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_abi.rlib -o /home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_core.rlib
+/home/geodd/.cargo/bin/rustc --edition=2021 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -C embed-bitcode=yes --crate-type=staticlib -C lto=fat --crate-name nv_rs_kernel kernel/lib.rs --extern nv_rs_abi=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_abi.rlib --extern nv_rs_core=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_core.rlib -L dependency=/home/geodd/nvidia-driver-rs/kernel-open/nvidia -o /home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_kernel.a
+error[E0432]: unresolved import `crate::page_tables`
+ --> kernel/fault_bar2.rs:7:5
+  |
+7 |     page_tables::UnpublishedRoot,
+  |     ^^^^^^^^^^^ could not find `page_tables` in the crate root
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.
+make[1]: *** [Makefile:14: /home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_kernel.a] Error 1
+make[1]: Leaving directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+make: *** [Makefile:8: modules] Error 2

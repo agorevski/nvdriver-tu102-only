@@ -1,0 +1,99 @@
+Completely replicate all logic for all hardware supported by the original
+NVIDIA 580.178.04 Linux kernel driver in the standalone Rust replacement
+(/home/geodd/nvidia-driver-rs), using REA decompilation and binary analysis to
+plan and verify exact behavioral parity across every GPU architecture, HAL,
+class/control table, GSP-RM and non-GSP boot path, UVM, multi-GPU, NVLink,
+display, power, and reset/recovery.
+
+Milestone 1 is executing target/hardware-hello/native-hello on local V100
+0000:b3:00.0 through nvidia_rs with verified 64/64 output and clean teardown;
+after Milestone 1, continue systematically until full logic parity across all
+hardware supported by 580.178.04 is achieved.
+
+Start by reading AGENTS.md (which contains both REA exact-logic parity rules
+and geodd03 machine safety rules), HANDOFF.md, reports/parity-ledger.json and
+the dossiers under analysis/closed-driver-580/. Check running processes, kernel
+taint/oops bits, loaded modules and GPU bindings before changing anything. The
+full objective and evidence rules are in
+/home/geodd/.codex/attachments/7c09fdfa-ab93-4463-882d-9115ac7726d1/pasted-text-1.txt
+and still apply in full; V100 native-hello execution is Milestone 1, not the scope.
+
+Current verified baseline (2026-11-24 20:32 UTC)
+- **MILESTONE 1 COMPLETE!** `target/hardware-hello/native-hello` executed end-to-end
+  on physical Tesla V100 `0000:b3:00.0` through `kernel-open/nvidia_rs.ko`
+  (`a80b2b1851c8649630f7b6cc2ff701257c9f915bf5670c524eb5b428b5c30040`) with
+  unmodified `libcuda.so.580.178.04` in a private mount namespace:
+  `{"passed":true,"driver_api_version":13000,"seed":317866785,"verified_words":64,"context_destroyed":true}`
+  (`HELLO_RC=0`, zero MMU faults, zero PBDMA/PGRAPH errors, clean teardown,
+  passing pre/post stock CUDA baselines, `tainted=12289`, `NO_D_STATE`;
+  report `reports/milestone1-native-hello-b3-20261124.json`).
+- Validation: 30/30 `tools/validate_all.sh` PASS (`767 passed, 0 failed`) +
+  side-by-side Mock GV100 Card comparator `tools/mock_gv100_diff.py` PASS (0 diffs).
+
+Post-Milestone 1 roadmap (continue systematically toward full 580.178.04 parity)
+1. Side-by-side parity testing (Mock GV100 Card + dual-GPU real-card comparison:
+   one GPU on stock `nvidia`, `0000:b3:00.0` on `nvidia_rs`) across broader CUDA
+   workloads (multi-kernel, larger allocations, streams/events, Copy Engine H2D/D2H,
+   context create/destroy cycles, error paths).
+2. Wire real PCI IRQ handler for `LiveEngine::service_interrupts()` so PGRAPH SW
+   methods and non-stall events do not rely on `0x20801702` polling.
+3. Integrate bring-up levels 1-9 + BAR1 + golden context into the faithful
+   first-open path (`analysis/closed-driver-580/first-open-integration-plan.md`)
+   so `direct_bringup` can be retired.
+4. Stock `nvidia-uvm.ko` conformance (complete RM-side `nvUvmInterface*` exports
+   and verify stock UVM against `nvidia_rs`).
+5. Full multi-architecture 580.178.04 parity across all supported GPUs
+   (Maxwell through Blackwell): MMU V3 (Hopper/Blackwell), GSP-RM boot/RPC
+   (`gsp_boot.rs`, `gsp_rpc.rs`, `gsp_image.rs`), multi-GPU, NVLink, display,
+   power management, and reset/recovery.
+
+Closed-driver inspection with REA
+- Use all relevant REA MCP tools on nv-kernel.o_binary (provider ghidra, cached
+  project rm_all_580.gpr) and the shipped kernel modules routinely, not only
+  when stuck: procedure_pseudo_code, procedure_assembly, inspect_with_objdump
+  (relocation-aware [A] disassembly), resolve_native_call_targets,
+  trace_native_values, xrefs, inspect_kernel_module, inspect_native_exports,
+  compare_functions, and capture_process_scenario (userspace only).
+- Treat the Ghidra session as shared and read-only (never call close_binary,
+  reset_investigation, or annotation tools). Treat decompiler output as inferred;
+  confirm ordering-sensitive or surprising claims at assembly level
+  (inspect_with_objdump / procedure_assembly) and label each claim by its
+  evidence ([A], [D], [S], [T], [E], [I]).
+- Record what REA settles, and open questions with the reading or experiment that
+  would answer them, in the matching dossier under analysis/closed-driver-580/.
+
+Rules
+- Every production path that is not implemented returns a precise unavailable
+  result naming what must implement it. No success stubs, invented defaults or
+  prerecorded responses. Never use the proprietary kernel RM blob as the
+  implementation.
+- Kernel module rules (enforced by tools/check_kernel_module.py): no memcpy/
+  memset/memmove or GOT relocations, no stack frame over 1,024 bytes, no SIMD.
+- Prefer wiring code into the real first-open path over disconnected helpers.
+- After each increment run tools/validate_all.sh (all 30 steps) on a quiet tree,
+  then update HANDOFF.md, reports/parity-ledger.json and a validation report with
+  module hashes. Commit only when the user asks.
+- Keep original-driver observation, instruction emulation, guest tests and
+  replacement hardware execution as separate evidence categories.
+
+Hardware safety
+- Bring-up levels 1-9 (and Stage 8B `runtime_engines=1` runs via
+  `sh tools/run_stage8b.sh <tag>`) may run on `0000:b3:00.0` without asking if
+  `tools/validate_all.sh` passed 30/30 on a quiet tree and the original-driver
+  CUDA baseline passes before and after. If a baseline fails, stop and report.
+- Clean-unload safety gate (mandatory): NEVER rebind `0000:b3:00.0` to stock
+  `nvidia` if GR unload timed out (`4752001a 00000065` in dmesg); leave the GPU
+  unbound and report instead, so stock `nv_queue` cannot enter `D` state.
+  `tools/run_stage8b.sh` enforces this gate automatically.
+- Always unbind `0000:b3:00.0` from `nvidia_rs` and clear `driver_override`
+  before `rmmod nvidia_rs`.
+- Never reset GPUs via sysfs/setpci, never reboot, never run mmiotrace/kprobes on
+  the loaded original driver or touch any GPU other than `0000:b3:00.0` without
+  explicit confirmation.
+
+Done with Milestone 1 when target/hardware-hello/native-hello executes on
+0000:b3:00.0 through nvidia_rs with verified output, clean teardown, and results
+attributed to the exact module build, userspace libraries, firmware and device.
+Do not stop at a build, a test suite or a report. If something blocks progress,
+say exactly what and what experiment or REA reading would resolve it, and
+continue independent work.

@@ -1,0 +1,3250 @@
+{
+ "scope": "Planning evidence only. It is derived from decompiler output, so the tree is an estimate: calls through other objects' tables are not followed, a slot is resolved as if `param_2` were the stage's own engine object, and a register offset computed at run time is not seen. ",
+ "depth": 8,
+ "shared_services_excluded": [
+  "_nv030522rm",
+  "_nv030608rm",
+  "_nv046745rm",
+  "_nv046747rm",
+  "_nv046751rm",
+  "_nv046752rm",
+  "_nv047867rm",
+  "_nv047868rm",
+  "_nv047869rm",
+  "_nv049598rm",
+  "_nv049786rm",
+  "_nv052687rm",
+  "_nv052695rm",
+  "_nv052701rm",
+  "_nv052705rm",
+  "_nv052714rm",
+  "_nv054113rm",
+  "_nv054115rm",
+  "_nv054117rm"
+ ],
+ "classes": {
+  "OBJBIF": {
+   "engine_ordinal0": 1,
+   "load_position0": 1,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv017157rm",
+     "functions": 14,
+     "bytes": 6145,
+     "registers_read": [
+      "0x8b900"
+     ],
+     "registers_written": [
+      "0x8b900"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv017796rm",
+     "functions": 2,
+     "bytes": 64,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv017792rm",
+     "functions": 55,
+     "bytes": 16729,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv017793rm",
+     "functions": 307,
+     "bytes": 85477,
+     "registers_read": [
+      "0x0",
+      "0x200",
+      "0x2241c",
+      "0x88064",
+      "0x88088",
+      "0x880a8",
+      "0x88144",
+      "0x8814c",
+      "0x88150",
+      "0x8841c",
+      "0x88610",
+      "0x88854",
+      "0x88a10",
+      "0x88a20",
+      "0x8b800",
+      "0x8b8c0",
+      "0x8b940",
+      "0x8c040",
+      "0x8c1c0",
+      "0x8c2c0",
+      "0x8c300",
+      "0x8c384",
+      "0x8d100",
+      "0x8d324",
+      "0x8d328",
+      "0x8d900",
+      "0x8e008",
+      "0x137450"
+     ],
+     "registers_written": [
+      "0x2241c",
+      "0x88064",
+      "0x880a8",
+      "0x88144",
+      "0x8814c",
+      "0x88150",
+      "0x88254",
+      "0x8841c",
+      "0x88a10",
+      "0x88a14",
+      "0x88a1c",
+      "0x88a20",
+      "0x8b800",
+      "0x8b8c0",
+      "0x8b940",
+      "0x8c040",
+      "0x8c1c0",
+      "0x8c2c0",
+      "0x8c300",
+      "0x8c384",
+      "0x8d100",
+      "0x8d324",
+      "0x8d328",
+      "0x8d900",
+      "0x8e008",
+      "0x137450"
+     ],
+     "unresolved_hal_slots": [
+      "0x50",
+      "0x80",
+      "0x90",
+      "0x98",
+      "0x138"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv017795rm",
+     "functions": 24,
+     "bytes": 6252,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 372,
+   "unique_bytes": 108901
+  },
+  "KernelBif": {
+   "engine_ordinal0": 2,
+   "load_position0": 2,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv039104rm",
+     "functions": 8,
+     "bytes": 713,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv039251rm",
+     "functions": 79,
+     "bytes": 30173,
+     "registers_read": [
+      "0x18000",
+      "0x18018",
+      "0x1c000",
+      "0x1c018",
+      "0x88080"
+     ],
+     "registers_written": [
+      "0x88080"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv039252rm",
+     "functions": 30,
+     "bytes": 4777,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv039254rm",
+     "functions": 2,
+     "bytes": 150,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 116,
+   "unique_bytes": 35493
+  },
+  "NvDebugDump": {
+   "engine_ordinal0": 3,
+   "load_position0": 3,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv046897rm",
+     "functions": 1,
+     "bytes": 18,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv046909rm",
+     "functions": 6,
+     "bytes": 837,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 7,
+   "unique_bytes": 855
+  },
+  "ClockManager": {
+   "engine_ordinal0": 4,
+   "load_position0": 4,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv020141rm",
+     "functions": 8,
+     "bytes": 2678,
+     "registers_read": [
+      "0x1078"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv021152rm",
+     "functions": 55,
+     "bytes": 61449,
+     "registers_read": [
+      "0x101000"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv021153rm",
+     "functions": 422,
+     "bytes": 141184,
+     "registers_read": [
+      "0x0",
+      "0x136e90",
+      "0x137f20",
+      "0x137f24",
+      "0x137f28"
+     ],
+     "registers_written": [
+      "0x136e90"
+     ],
+     "unresolved_hal_slots": [
+      "0x30",
+      "0x16d0",
+      "0x1990",
+      "0x1c30"
+     ]
+    },
+    "Load": {
+     "root": "_nv021154rm",
+     "functions": 52,
+     "bytes": 10061,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 481,
+   "unique_bytes": 204428
+  },
+  "Pmgr": {
+   "engine_ordinal0": 5,
+   "load_position0": 5,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv051507rm",
+     "functions": 16,
+     "bytes": 4069,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv051784rm",
+     "functions": 10,
+     "bytes": 1500,
+     "registers_read": [
+      "0xe000"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x320",
+      "0x328"
+     ]
+    },
+    "InitLocked": {
+     "root": "_nv051782rm",
+     "functions": 370,
+     "bytes": 186077,
+     "registers_read": [
+      "0x0",
+      "0x118f10"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0xd8",
+      "0x320",
+      "0x8c8",
+      "0x8d0",
+      "0xe38",
+      "0xe40",
+      "0xe48",
+      "0xe50",
+      "0x1070",
+      "0x1318",
+      "0x15b8",
+      "0x19e8",
+      "0x1c98",
+      "0x1f60",
+      "0x2750"
+     ]
+    },
+    "Load": {
+     "root": "_nv051783rm",
+     "functions": 23,
+     "bytes": 3506,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x320",
+      "0xe48",
+      "0x19e8",
+      "0x1c98",
+      "0x1f60"
+     ]
+    }
+   },
+   "unique_functions": 401,
+   "unique_bytes": 192913
+  },
+  "OBJVOLT": {
+   "engine_ordinal0": 6,
+   "load_position0": 6,
+   "stages": {
+    "InitLocked": {
+     "root": "_nv060807rm",
+     "functions": 195,
+     "bytes": 65773,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x198",
+      "0x1a0",
+      "0x1c8",
+      "0x1e0",
+      "0x440"
+     ]
+    },
+    "Load": {
+     "root": "_nv060810rm",
+     "functions": 60,
+     "bytes": 11488,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x1a0",
+      "0x1b0",
+      "0x1e0",
+      "0x210",
+      "0x440"
+     ]
+    }
+   },
+   "unique_functions": 240,
+   "unique_bytes": 75544
+  },
+  "OBJMC": {
+   "engine_ordinal0": 7,
+   "load_position0": 7,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv043560rm",
+     "functions": 3,
+     "bytes": 112,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitUnlocked": {
+     "root": "_nv043631rm",
+     "functions": 4,
+     "bytes": 1250,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv043628rm",
+     "functions": 59,
+     "bytes": 14027,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv043629rm",
+     "functions": 2,
+     "bytes": 433,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv043630rm",
+     "functions": 15,
+     "bytes": 2858,
+     "registers_read": [
+      "0x200"
+     ],
+     "registers_written": [
+      "0x200"
+     ],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 83,
+   "unique_bytes": 18680
+  },
+  "KernelMc": {
+   "engine_ordinal0": 8,
+   "load_position0": 8,
+   "stages": {
+    "InitLocked": {
+     "root": "_nv041564rm",
+     "functions": 2,
+     "bytes": 376,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv041565rm",
+     "functions": 1,
+     "bytes": 151,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 3,
+   "unique_bytes": 527
+  },
+  "Intr": {
+   "engine_ordinal0": 11,
+   "load_position0": 11,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv037522rm",
+     "functions": 5,
+     "bytes": 855,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv037777rm",
+     "functions": 49,
+     "bytes": 10119,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv037772rm",
+     "functions": 4,
+     "bytes": 615,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv037773rm",
+     "functions": 13,
+     "bytes": 1291,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv037775rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 66,
+   "unique_bytes": 12152
+  },
+  "OBJTMR": {
+   "engine_ordinal0": 12,
+   "load_position0": 12,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv059547rm",
+     "functions": 12,
+     "bytes": 1383,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv059666rm",
+     "functions": 3,
+     "bytes": 366,
+     "registers_read": [
+      "0x9430"
+     ],
+     "registers_written": [
+      "0x9400",
+      "0x9410"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv059663rm",
+     "functions": 3,
+     "bytes": 369,
+     "registers_read": [
+      "0x9430"
+     ],
+     "registers_written": [
+      "0x9400",
+      "0x9410"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv059664rm",
+     "functions": 13,
+     "bytes": 1222,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv059665rm",
+     "functions": 36,
+     "bytes": 4317,
+     "registers_read": [
+      "0x9100",
+      "0x9140"
+     ],
+     "registers_written": [
+      "0x9420",
+      "0x9428"
+     ],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 59,
+   "unique_bytes": 7028
+  },
+  "Therm": {
+   "engine_ordinal0": 13,
+   "load_position0": 13,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv058930rm",
+     "functions": 3,
+     "bytes": 373,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv059396rm",
+     "functions": 281,
+     "bytes": 81591,
+     "registers_read": [
+      "0x0",
+      "0x204a0",
+      "0x20798"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x30",
+      "0x71c8",
+      "0x71d0",
+      "0x71d8"
+     ]
+    },
+    "Load": {
+     "root": "_nv059397rm",
+     "functions": 341,
+     "bytes": 99393,
+     "registers_read": [
+      "0x20054",
+      "0x20084",
+      "0x200d8",
+      "0x200dc",
+      "0x204a0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28",
+      "0x5d8",
+      "0xbb0",
+      "0xbb8",
+      "0xbc8",
+      "0x7128",
+      "0x7130",
+      "0x7138",
+      "0x7148",
+      "0x7150",
+      "0x7158",
+      "0x7160",
+      "0x7168",
+      "0x7170",
+      "0x7178",
+      "0x71d0"
+     ]
+    }
+   },
+   "unique_functions": 576,
+   "unique_bytes": 172618
+  },
+  "OBJHSHUBMANAGER": {
+   "engine_ordinal0": 14,
+   "load_position0": 14,
+   "stages": {
+    "InitLocked": {
+     "root": "_nv035792rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 1,
+   "unique_bytes": 7
+  },
+  "Hshub": {
+   "engine_ordinal0": 15,
+   "load_position0": 15,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv035667rm",
+     "functions": 1,
+     "bytes": 38,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv035860rm",
+     "functions": 42,
+     "bytes": 4392,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv035861rm",
+     "functions": 40,
+     "bytes": 3887,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 48,
+   "unique_bytes": 4970
+  },
+  "MemorySystem": {
+   "engine_ordinal0": 16,
+   "load_position0": 16,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv044436rm",
+     "functions": 25,
+     "bytes": 3810,
+     "registers_read": [
+      "0x12006c"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv045895rm",
+     "functions": 77,
+     "bytes": 26559,
+     "registers_read": [
+      "0x100800",
+      "0x100b14",
+      "0x100b18",
+      "0x12006c",
+      "0x120074"
+     ],
+     "registers_written": [
+      "0x100800"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PreInitUnlocked": {
+     "root": "_nv045897rm",
+     "functions": 15,
+     "bytes": 5780,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98"
+     ]
+    },
+    "InitLocked": {
+     "root": "_nv045882rm",
+     "functions": 246,
+     "bytes": 59691,
+     "registers_read": [
+      "0x200",
+      "0x22438",
+      "0x22450",
+      "0x22458",
+      "0x2245c",
+      "0x100c80",
+      "0x12006c",
+      "0x9a038c"
+     ],
+     "registers_written": [
+      "0x200",
+      "0x100c80"
+     ],
+     "unresolved_hal_slots": [
+      "0x48"
+     ]
+    },
+    "InitUnlocked": {
+     "root": "_nv045883rm",
+     "functions": 69,
+     "bytes": 25677,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv045893rm",
+     "functions": 376,
+     "bytes": 106090,
+     "registers_read": [
+      "0x200",
+      "0x22438",
+      "0x22450",
+      "0x22458",
+      "0x2245c",
+      "0x100800",
+      "0x100804",
+      "0x100b14",
+      "0x100b18",
+      "0x100b20",
+      "0x100b24",
+      "0x100c80",
+      "0x100cc4",
+      "0x100cc8",
+      "0x100ccc",
+      "0x100cd0",
+      "0x1180f4",
+      "0x1180fc",
+      "0x12006c",
+      "0x17e278",
+      "0x1fbc20",
+      "0x1fbc24",
+      "0x1fbc54",
+      "0x9a038c"
+     ],
+     "registers_written": [
+      "0x100800",
+      "0x100c80",
+      "0x100cc4",
+      "0x100cc8",
+      "0x100ccc",
+      "0x100cd0",
+      "0x100cd8",
+      "0x17e278",
+      "0x1fac80",
+      "0x1facc4",
+      "0x1facc8",
+      "0x1faccc",
+      "0x1fbc20",
+      "0x1fbc24"
+     ],
+     "unresolved_hal_slots": [
+      "0x108",
+      "0x138"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv045894rm",
+     "functions": 1207,
+     "bytes": 392429,
+     "registers_read": [
+      "0x22458",
+      "0x2245c",
+      "0x12006c"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28",
+      "0x108",
+      "0x138"
+     ]
+    }
+   },
+   "unique_functions": 1694,
+   "unique_bytes": 546694
+  },
+  "KernelMemorySystem": {
+   "engine_ordinal0": 17,
+   "load_position0": 17,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv041583rm",
+     "functions": 312,
+     "bytes": 102040,
+     "registers_read": [
+      "0x100c10"
+     ],
+     "registers_written": [
+      "0x26f0",
+      "0xf0ac",
+      "0x8f0ac",
+      "0x100c10"
+     ],
+     "unresolved_hal_slots": [
+      "0x278",
+      "0x280",
+      "0x2f8",
+      "0x348",
+      "0x398",
+      "0x3b8"
+     ]
+    },
+    "PreInitLocked": {
+     "root": "_nv041691rm",
+     "functions": 3,
+     "bytes": 486,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv041688rm",
+     "functions": 321,
+     "bytes": 103470,
+     "registers_read": [
+      "0x100c10"
+     ],
+     "registers_written": [
+      "0x26f0",
+      "0xf0ac",
+      "0x8f0ac",
+      "0x100c10"
+     ],
+     "unresolved_hal_slots": [
+      "0x278",
+      "0x280",
+      "0x2f8",
+      "0x348",
+      "0x398",
+      "0x3b8"
+     ]
+    },
+    "PreLoad": {
+     "root": "_nv041692rm",
+     "functions": 4,
+     "bytes": 291,
+     "registers_read": [
+      "0x100c10"
+     ],
+     "registers_written": [
+      "0x100c10"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv041689rm",
+     "functions": 209,
+     "bytes": 66557,
+     "registers_read": [],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv041690rm",
+     "functions": 354,
+     "bytes": 98657,
+     "registers_read": [
+      "0x70004",
+      "0x100c10",
+      "0x100ce0"
+     ],
+     "registers_written": [
+      "0x100c10"
+     ],
+     "unresolved_hal_slots": [
+      "0x28",
+      "0xf90"
+     ]
+    }
+   },
+   "unique_functions": 612,
+   "unique_bytes": 198687
+  },
+  "MemoryManager": {
+   "engine_ordinal0": 18,
+   "load_position0": 18,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv043850rm",
+     "functions": 11,
+     "bytes": 1904,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv044123rm",
+     "functions": 25,
+     "bytes": 6847,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x6d0"
+     ]
+    },
+    "InitLocked": {
+     "root": "_nv044120rm",
+     "functions": 365,
+     "bytes": 119644,
+     "registers_read": [],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac"
+     ],
+     "unresolved_hal_slots": [
+      "0x58",
+      "0x480"
+     ]
+    },
+    "Load": {
+     "root": "_nv044121rm",
+     "functions": 7,
+     "bytes": 1553,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv044122rm",
+     "functions": 2,
+     "bytes": 539,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 389,
+   "unique_bytes": 125795
+  },
+  "Nvlink": {
+   "engine_ordinal0": 19,
+   "load_position0": 19,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv047197rm",
+     "functions": 43,
+     "bytes": 42302,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv047702rm",
+     "functions": 5,
+     "bytes": 948,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv047699rm",
+     "functions": 41,
+     "bytes": 6410,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x148"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv047700rm",
+     "functions": 1,
+     "bytes": 81,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 78,
+   "unique_bytes": 48796
+  },
+  "KernelNvlink": {
+   "engine_ordinal0": 20,
+   "load_position0": 20,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv041910rm",
+     "functions": 20,
+     "bytes": 3023,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv042087rm",
+     "functions": 120,
+     "bytes": 26766,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv042082rm",
+     "functions": 403,
+     "bytes": 128851,
+     "registers_read": [
+      "0xf004",
+      "0xf00c",
+      "0xf018",
+      "0x8f004",
+      "0x8f00c",
+      "0x8f018"
+     ],
+     "registers_written": [
+      "0xf000",
+      "0xf004",
+      "0xf008",
+      "0xf010",
+      "0xf014",
+      "0xf01c",
+      "0x8f000",
+      "0x8f004",
+      "0x8f008",
+      "0x8f010",
+      "0x8f014",
+      "0x8f01c"
+     ],
+     "unresolved_hal_slots": [
+      "0x18",
+      "0x20",
+      "0x4298"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv042085rm",
+     "functions": 305,
+     "bytes": 86518,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28"
+     ]
+    }
+   },
+   "unique_functions": 550,
+   "unique_bytes": 178600
+  },
+  "OBJHDACODEC": {
+   "engine_ordinal0": 21,
+   "load_position0": 21,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv034654rm",
+     "functions": 20,
+     "bytes": 2038,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv034705rm",
+     "functions": 1,
+     "bytes": 17,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv034708rm",
+     "functions": 1,
+     "bytes": 57,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 22,
+   "unique_bytes": 2112
+  },
+  "OBJGMMU": {
+   "engine_ordinal0": 22,
+   "load_position0": 22,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv029403rm",
+     "functions": 4,
+     "bytes": 458,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv029562rm",
+     "functions": 346,
+     "bytes": 107208,
+     "registers_read": [
+      "0x100a2c"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac",
+      "0x100a2c"
+     ],
+     "unresolved_hal_slots": [
+      "0x178",
+      "0x480"
+     ]
+    },
+    "Load": {
+     "root": "_nv029563rm",
+     "functions": 383,
+     "bytes": 114446,
+     "registers_read": [
+      "0x0",
+      "0x100a2c"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac",
+      "0x100a2c"
+     ],
+     "unresolved_hal_slots": [
+      "0x178",
+      "0x480"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv029564rm",
+     "functions": 5,
+     "bytes": 499,
+     "registers_read": [
+      "0x122454",
+      "0x8f0a3c"
+     ],
+     "registers_written": [
+      "0x8f0a3c"
+     ],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 417,
+   "unique_bytes": 120591
+  },
+  "KernelGmmu": {
+   "engine_ordinal0": 23,
+   "load_position0": 23,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv040666rm",
+     "functions": 15,
+     "bytes": 4756,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv040957rm",
+     "functions": 299,
+     "bytes": 91826,
+     "registers_read": [
+      "0x100e34"
+     ],
+     "registers_written": [
+      "0x100e34"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv040958rm",
+     "functions": 447,
+     "bytes": 136199,
+     "registers_read": [
+      "0xf004",
+      "0xf00c",
+      "0xf018",
+      "0x8f004",
+      "0x8f00c",
+      "0x8f018",
+      "0x100a18",
+      "0x100a20",
+      "0x100a2c",
+      "0x100a34",
+      "0x100c80",
+      "0x100e34",
+      "0x100e4c",
+      "0x100e50",
+      "0x100e54",
+      "0x100e58",
+      "0x100e5c",
+      "0x100e60"
+     ],
+     "registers_written": [
+      "0xf000",
+      "0xf004",
+      "0xf008",
+      "0xf010",
+      "0xf014",
+      "0xf01c",
+      "0x8f000",
+      "0x8f004",
+      "0x8f008",
+      "0x8f010",
+      "0x8f014",
+      "0x8f01c",
+      "0x100a2c",
+      "0x100a34",
+      "0x100a38",
+      "0x100cb8",
+      "0x100cbc",
+      "0x100cec",
+      "0x100e34",
+      "0x100e60"
+     ],
+     "unresolved_hal_slots": [
+      "0x18",
+      "0x20",
+      "0x28",
+      "0x48",
+      "0x58",
+      "0x78",
+      "0x80",
+      "0x90",
+      "0x98",
+      "0xa8",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0xd8",
+      "0xe0",
+      "0xf0",
+      "0xf8",
+      "0x108",
+      "0x478",
+      "0x480",
+      "0x488",
+      "0x4a0",
+      "0x4c0",
+      "0x4c8",
+      "0x4d0",
+      "0x4e0",
+      "0x4f0",
+      "0x4f8",
+      "0x500",
+      "0x510",
+      "0x520",
+      "0x530",
+      "0x540",
+      "0x548",
+      "0x550",
+      "0x570",
+      "0x578",
+      "0x590",
+      "0x598",
+      "0x5a0",
+      "0x5b0",
+      "0x5c0",
+      "0x5c8",
+      "0x5d0",
+      "0x5d8",
+      "0x5e0",
+      "0x5e8",
+      "0x5f0",
+      "0x5f8",
+      "0x600",
+      "0x610",
+      "0x618",
+      "0x630",
+      "0x638",
+      "0x640",
+      "0x650",
+      "0x660",
+      "0x680",
+      "0xe58"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv040959rm",
+     "functions": 35,
+     "bytes": 4138,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 620,
+   "unique_bytes": 187631
+  },
+  "OBJBUS": {
+   "engine_ordinal0": 24,
+   "load_position0": 24,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv018445rm",
+     "functions": 3,
+     "bytes": 226,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv018656rm",
+     "functions": 3,
+     "bytes": 335,
+     "registers_read": [
+      "0x22430",
+      "0x22434",
+      "0x22438",
+      "0x120070",
+      "0x120078"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv018653rm",
+     "functions": 1,
+     "bytes": 174,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv018654rm",
+     "functions": 56,
+     "bytes": 9129,
+     "registers_read": [
+      "0x1100",
+      "0x9080",
+      "0x9084",
+      "0x9088",
+      "0x88714"
+     ],
+     "registers_written": [
+      "0x1100",
+      "0x1140",
+      "0x1538",
+      "0x9080",
+      "0x88714",
+      "0x24a070"
+     ],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv018655rm",
+     "functions": 46,
+     "bytes": 9637,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x480"
+     ]
+    }
+   },
+   "unique_functions": 95,
+   "unique_bytes": 17466
+  },
+  "KernelBus": {
+   "engine_ordinal0": 25,
+   "load_position0": 25,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv039327rm",
+     "functions": 15,
+     "bytes": 3860,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv039599rm",
+     "functions": 22,
+     "bytes": 5817,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv039595rm",
+     "functions": 459,
+     "bytes": 148559,
+     "registers_read": [
+      "0x0",
+      "0x1700",
+      "0x1710",
+      "0x1714",
+      "0xf020",
+      "0x8f020",
+      "0x700000"
+     ],
+     "registers_written": [
+      "0x1700",
+      "0x1714",
+      "0xf020",
+      "0xf058",
+      "0xf0ac",
+      "0x8f020",
+      "0x8f058",
+      "0x8f0ac"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PreLoad": {
+     "root": "_nv039600rm",
+     "functions": 80,
+     "bytes": 24284,
+     "registers_read": [
+      "0x1700"
+     ],
+     "registers_written": [
+      "0x1700"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv039596rm",
+     "functions": 85,
+     "bytes": 24702,
+     "registers_read": [
+      "0x1710"
+     ],
+     "registers_written": [
+      "0x1704"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv039597rm",
+     "functions": 592,
+     "bytes": 185440,
+     "registers_read": [
+      "0x1710",
+      "0x1714"
+     ],
+     "registers_written": [
+      "0x1704",
+      "0x1714"
+     ],
+     "unresolved_hal_slots": [
+      "0x28"
+     ]
+    }
+   },
+   "unique_functions": 742,
+   "unique_bytes": 235746
+  },
+  "OBJFBFLCN": {
+   "engine_ordinal0": 26,
+   "load_position0": 30,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv027196rm",
+     "functions": 16,
+     "bytes": 3699,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv027306rm",
+     "functions": 202,
+     "bytes": 59765,
+     "registers_read": [],
+     "registers_written": [
+      "0xf0ac",
+      "0xf0c8",
+      "0x8f0ac",
+      "0x8f0c8"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv027308rm",
+     "functions": 18,
+     "bytes": 4319,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x98"
+     ]
+    },
+    "Load": {
+     "root": "_nv027311rm",
+     "functions": 213,
+     "bytes": 70898,
+     "registers_read": [
+      "0x0",
+      "0x840100",
+      "0x9a4040",
+      "0x9a407c",
+      "0x9a4100",
+      "0x9a410c"
+     ],
+     "registers_written": [
+      "0x9a4040",
+      "0x9a407c",
+      "0x9a4100"
+     ],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0x108",
+      "0x118",
+      "0x120",
+      "0x218",
+      "0x368"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv027312rm",
+     "functions": 212,
+     "bytes": 63811,
+     "registers_read": [
+      "0x0",
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c",
+      "0x9a4040",
+      "0x9a407c",
+      "0x9a4100",
+      "0x9a410c",
+      "0x9a4438"
+     ],
+     "registers_written": [
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c",
+      "0x9a4004",
+      "0x9a4040",
+      "0x9a407c",
+      "0x9a4100"
+     ],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x58",
+      "0x78",
+      "0x80",
+      "0x90",
+      "0x98",
+      "0xa8",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0xd8",
+      "0xe0",
+      "0xf0",
+      "0xf8",
+      "0x118",
+      "0x120",
+      "0x218",
+      "0x220",
+      "0x238",
+      "0x240",
+      "0x250",
+      "0x258",
+      "0x260",
+      "0x268",
+      "0x270",
+      "0x278",
+      "0x280",
+      "0x290",
+      "0x2a0",
+      "0x2a8",
+      "0x2b0",
+      "0x2b8",
+      "0x2d0",
+      "0x2f0",
+      "0x2f8",
+      "0x300",
+      "0x308",
+      "0x318",
+      "0x320",
+      "0x330",
+      "0x338",
+      "0x348",
+      "0x358",
+      "0x360",
+      "0x388",
+      "0x390",
+      "0x398",
+      "0x3a8",
+      "0x3b8",
+      "0x3c0",
+      "0x3d0",
+      "0x3e0",
+      "0x400",
+      "0x408",
+      "0x410",
+      "0x428",
+      "0x430",
+      "0x438",
+      "0x448",
+      "0x450",
+      "0x458",
+      "0x460",
+      "0x478",
+      "0x488",
+      "0x4a0",
+      "0x4c0",
+      "0x4c8",
+      "0x4d0",
+      "0x4e0",
+      "0x4f0",
+      "0x4f8",
+      "0x500",
+      "0x510",
+      "0x520",
+      "0x530",
+      "0x540",
+      "0x548",
+      "0x550",
+      "0x570",
+      "0x578",
+      "0x590",
+      "0x598",
+      "0x5a0",
+      "0x5b0",
+      "0x5c0",
+      "0x5c8",
+      "0x5d0",
+      "0x5d8",
+      "0x5e0",
+      "0x5e8",
+      "0x5f0",
+      "0x5f8",
+      "0x600",
+      "0x610",
+      "0x618",
+      "0x630",
+      "0x638",
+      "0x640",
+      "0x650",
+      "0x660",
+      "0x680"
+     ]
+    }
+   },
+   "unique_functions": 487,
+   "unique_bytes": 162309
+  },
+  "VirtMemAllocator": {
+   "engine_ordinal0": 27,
+   "load_position0": 35,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv026097rm",
+     "functions": 7,
+     "bytes": 1025,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv026118rm",
+     "functions": 3,
+     "bytes": 102,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv026119rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 11,
+   "unique_bytes": 1134
+  },
+  "Fan": {
+   "engine_ordinal0": 28,
+   "load_position0": 45,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv027001rm",
+     "functions": 2,
+     "bytes": 190,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv027162rm",
+     "functions": 152,
+     "bytes": 49716,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x50",
+      "0x80",
+      "0x170",
+      "0x1c8",
+      "0x1e0",
+      "0xbb8",
+      "0xbc0",
+      "0xbc8",
+      "0xc18",
+      "0xc20",
+      "0xeb8",
+      "0xec0",
+      "0x1178",
+      "0x1410",
+      "0x16c8",
+      "0x7148",
+      "0x7150"
+     ]
+    },
+    "Load": {
+     "root": "_nv027165rm",
+     "functions": 44,
+     "bytes": 10496,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x168",
+      "0x170",
+      "0xbb0",
+      "0xbb8",
+      "0xbc0",
+      "0xbc8"
+     ]
+    }
+   },
+   "unique_functions": 168,
+   "unique_bytes": 52867
+  },
+  "GraphicsManager": {
+   "engine_ordinal0": 29,
+   "load_position0": 36,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv033946rm",
+     "functions": 4,
+     "bytes": 722,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv034082rm",
+     "functions": 28,
+     "bytes": 8869,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv034083rm",
+     "functions": 4,
+     "bytes": 359,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 36,
+   "unique_bytes": 9950
+  },
+  "MIGManager": {
+   "engine_ordinal0": 30,
+   "load_position0": 37,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv046091rm",
+     "functions": 1,
+     "bytes": 116,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv046207rm",
+     "functions": 11,
+     "bytes": 1718,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 12,
+   "unique_bytes": 1834
+  },
+  "KernelMIGManager": {
+   "engine_ordinal0": 31,
+   "load_position0": 38,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv041718rm",
+     "functions": 5,
+     "bytes": 782,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv041881rm",
+     "functions": 9,
+     "bytes": 1709,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 14,
+   "unique_bytes": 2491
+  },
+  "Graphics": {
+   "engine_ordinal0": 33,
+   "load_position0": 40,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv031719rm",
+     "functions": 114,
+     "bytes": 55606,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x70",
+      "0x108"
+     ]
+    },
+    "PreInitLocked": {
+     "root": "_nv033667rm",
+     "functions": 81,
+     "bytes": 16211,
+     "registers_read": [
+      "0x200"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x108"
+     ]
+    },
+    "InitLocked": {
+     "root": "_nv033663rm",
+     "functions": 224,
+     "bytes": 85198,
+     "registers_read": [
+      "0x200",
+      "0xf004",
+      "0xf00c",
+      "0xf018",
+      "0x8f004",
+      "0x8f00c",
+      "0x8f018"
+     ],
+     "registers_written": [
+      "0xf000",
+      "0xf004",
+      "0xf008",
+      "0xf010",
+      "0xf014",
+      "0xf01c",
+      "0x8f000",
+      "0x8f004",
+      "0x8f008",
+      "0x8f010",
+      "0x8f014",
+      "0x8f01c"
+     ],
+     "unresolved_hal_slots": [
+      "0x18",
+      "0x20",
+      "0x90",
+      "0x98",
+      "0x108"
+     ]
+    },
+    "Load": {
+     "root": "_nv033665rm",
+     "functions": 555,
+     "bytes": 187307,
+     "registers_read": [
+      "0x0",
+      "0x200",
+      "0x100800",
+      "0x100804"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x50",
+      "0x60",
+      "0x68",
+      "0x80",
+      "0x90",
+      "0xb8",
+      "0xd0",
+      "0x108",
+      "0x138",
+      "0x148",
+      "0x188",
+      "0x1b8"
+     ]
+    }
+   },
+   "unique_functions": 725,
+   "unique_bytes": 294942
+  },
+  "KernelGraphics": {
+   "engine_ordinal0": 34,
+   "load_position0": 41,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv041005rm",
+     "functions": 9,
+     "bytes": 1718,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv041066rm",
+     "functions": 15,
+     "bytes": 5301,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv041067rm",
+     "functions": 104,
+     "bytes": 33677,
+     "registers_read": [
+      "0x409044"
+     ],
+     "registers_written": [
+      "0x409044"
+     ],
+     "unresolved_hal_slots": [
+      "0x480"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv041068rm",
+     "functions": 314,
+     "bytes": 93630,
+     "registers_read": [
+      "0x409044"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac",
+      "0x409044"
+     ],
+     "unresolved_hal_slots": [
+      "0x1c8",
+      "0x1d8",
+      "0x1e0",
+      "0x1f0",
+      "0x210",
+      "0x220",
+      "0x278",
+      "0x280",
+      "0x2f8",
+      "0x3b8"
+     ]
+    }
+   },
+   "unique_functions": 388,
+   "unique_bytes": 122095
+  },
+  "OBJLSFM": {
+   "engine_ordinal0": 35,
+   "load_position0": 26,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv043185rm",
+     "functions": 8,
+     "bytes": 1882,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv043239rm",
+     "functions": 2,
+     "bytes": 179,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv043236rm",
+     "functions": 282,
+     "bytes": 90385,
+     "registers_read": [],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac"
+     ],
+     "unresolved_hal_slots": [
+      "0xb0",
+      "0xc0",
+      "0x1c8",
+      "0x1d8",
+      "0x1e0",
+      "0x1f0",
+      "0x210",
+      "0x220",
+      "0x278",
+      "0x280",
+      "0x2f8",
+      "0x3b8"
+     ]
+    },
+    "Load": {
+     "root": "_nv043238rm",
+     "functions": 2,
+     "bytes": 576,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 293,
+   "unique_bytes": 92947
+  },
+  "OBJACR": {
+   "engine_ordinal0": 36,
+   "load_position0": 27,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv016731rm",
+     "functions": 88,
+     "bytes": 17151,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv016961rm",
+     "functions": 275,
+     "bytes": 78898,
+     "registers_read": [
+      "0x0",
+      "0x100cd4",
+      "0x840100"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac",
+      "0x100cd4"
+     ],
+     "unresolved_hal_slots": [
+      "0x388",
+      "0x390",
+      "0x3d0",
+      "0x480"
+     ]
+    },
+    "InitLocked": {
+     "root": "_nv016955rm",
+     "functions": 121,
+     "bytes": 32280,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv016956rm",
+     "functions": 389,
+     "bytes": 125665,
+     "registers_read": [
+      "0x0",
+      "0x100cd4",
+      "0x100ce4",
+      "0x840100"
+     ],
+     "registers_written": [
+      "0x100cd4",
+      "0x100ce4"
+     ],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0x388",
+      "0x390",
+      "0x3d0"
+     ]
+    }
+   },
+   "unique_functions": 546,
+   "unique_bytes": 164466
+  },
+  "OBJINFOROM": {
+   "engine_ordinal0": 37,
+   "load_position0": 42,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv036924rm",
+     "functions": 1,
+     "bytes": 148,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv037356rm",
+     "functions": 71,
+     "bytes": 16836,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv037346rm",
+     "functions": 83,
+     "bytes": 18711,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv037348rm",
+     "functions": 118,
+     "bytes": 27431,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28"
+     ]
+    }
+   },
+   "unique_functions": 212,
+   "unique_bytes": 54078
+  },
+  "null": {
+   "engine_ordinal0": 38,
+   "load_position0": 28,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv004593rm",
+     "functions": 1,
+     "bytes": 27,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv004595rm",
+     "functions": 1,
+     "bytes": 27,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv051858rm",
+     "functions": 382,
+     "bytes": 110142,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x178",
+      "0x188",
+      "0x1c8",
+      "0x1d8",
+      "0x1e0",
+      "0x1f0"
+     ]
+    },
+    "Load": {
+     "root": "_nv051860rm",
+     "functions": 365,
+     "bytes": 129906,
+     "registers_read": [
+      "0x0",
+      "0x10a488",
+      "0x10a48c",
+      "0x840100"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x40",
+      "0x48",
+      "0x58",
+      "0x60",
+      "0x90",
+      "0x98",
+      "0xb0",
+      "0xc0",
+      "0x188",
+      "0x1b8",
+      "0x1c8",
+      "0x1d8",
+      "0x1e8",
+      "0x1f0",
+      "0x480"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv051861rm",
+     "functions": 163,
+     "bytes": 56350,
+     "registers_read": [
+      "0x0",
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c",
+      "0x10a040",
+      "0x10a7a0",
+      "0x10a7a4",
+      "0x10a7a8",
+      "0x10a7ac",
+      "0x10a7b0"
+     ],
+     "registers_written": [
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c",
+      "0x10a040"
+     ],
+     "unresolved_hal_slots": [
+      "0x130",
+      "0x1c8",
+      "0x1d8",
+      "0x1e0",
+      "0x1f0"
+     ]
+    }
+   },
+   "unique_functions": 642,
+   "unique_bytes": 220415
+  },
+  "KernelPmu": {
+   "engine_ordinal0": 39,
+   "load_position0": 29,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv042123rm",
+     "functions": 30,
+     "bytes": 10131,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv042134rm",
+     "functions": 4,
+     "bytes": 1091,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 34,
+   "unique_bytes": 11222
+  },
+  "Lpwr": {
+   "engine_ordinal0": 40,
+   "load_position0": 31,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv042751rm",
+     "functions": 79,
+     "bytes": 44959,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x58",
+      "0xa0",
+      "0xc0"
+     ]
+    },
+    "PreInitLocked": {
+     "root": "_nv043154rm",
+     "functions": 1,
+     "bytes": 44,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv043150rm",
+     "functions": 184,
+     "bytes": 69398,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x50",
+      "0x78",
+      "0x80",
+      "0x98",
+      "0x238",
+      "0x278",
+      "0xc78",
+      "0x1078"
+     ]
+    },
+    "PreLoad": {
+     "root": "_nv043155rm",
+     "functions": 163,
+     "bytes": 34208,
+     "registers_read": [
+      "0x0",
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c"
+     ],
+     "registers_written": [
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c"
+     ],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0x68",
+      "0x250",
+      "0x348",
+      "0x388",
+      "0x390",
+      "0x398",
+      "0x3a8",
+      "0x3b0",
+      "0x3d0"
+     ]
+    },
+    "Load": {
+     "root": "_nv043151rm",
+     "functions": 20,
+     "bytes": 2070,
+     "registers_read": [
+      "0x10a500",
+      "0x10a9e4"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x68",
+      "0x70",
+      "0x98"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv043152rm",
+     "functions": 148,
+     "bytes": 29265,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x50",
+      "0x90",
+      "0x98",
+      "0xa0",
+      "0x388",
+      "0x390",
+      "0x3a8",
+      "0x3b0",
+      "0x3d0",
+      "0xb28"
+     ]
+    }
+   },
+   "unique_functions": 411,
+   "unique_bytes": 151128
+  },
+  "GCX": {
+   "engine_ordinal0": 41,
+   "load_position0": 32,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv029131rm",
+     "functions": 1,
+     "bytes": 29,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv029250rm",
+     "functions": 292,
+     "bytes": 85338,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x1d8",
+      "0x1e0",
+      "0x1f0",
+      "0x210",
+      "0x2f8",
+      "0x3b8"
+     ]
+    },
+    "PreLoad": {
+     "root": "_nv029252rm",
+     "functions": 57,
+     "bytes": 10349,
+     "registers_read": [
+      "0x0",
+      "0xe9a4"
+     ],
+     "registers_written": [
+      "0xe9a4"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv029251rm",
+     "functions": 32,
+     "bytes": 5769,
+     "registers_read": [
+      "0xe9a4"
+     ],
+     "registers_written": [
+      "0xe9a4"
+     ],
+     "unresolved_hal_slots": [
+      "0x248"
+     ]
+    }
+   },
+   "unique_functions": 342,
+   "unique_bytes": 95582
+  },
+  "Perf": {
+   "engine_ordinal0": 42,
+   "load_position0": 33,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv050383rm",
+     "functions": 1,
+     "bytes": 32,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv050986rm",
+     "functions": 758,
+     "bytes": 281536,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x30",
+      "0x448",
+      "0x450",
+      "0x460",
+      "0xb10",
+      "0x1058",
+      "0x7160"
+     ]
+    },
+    "Load": {
+     "root": "_nv050987rm",
+     "functions": 356,
+     "bytes": 81979,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28",
+      "0x38",
+      "0x108",
+      "0x110",
+      "0x388",
+      "0x390",
+      "0x3a8",
+      "0x3b0",
+      "0x3d0",
+      "0x8d0",
+      "0xb10",
+      "0xe48",
+      "0x1058",
+      "0x7160",
+      "0x7170"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv050988rm",
+     "functions": 159,
+     "bytes": 38772,
+     "registers_read": [
+      "0x0",
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c"
+     ],
+     "registers_written": [
+      "0xf028",
+      "0xf03c",
+      "0x8f028",
+      "0x8f03c"
+     ],
+     "unresolved_hal_slots": [
+      "0x348",
+      "0x388",
+      "0x390",
+      "0x398",
+      "0x3a8",
+      "0x3b0",
+      "0x3d0",
+      "0xd90"
+     ]
+    }
+   },
+   "unique_functions": 979,
+   "unique_bytes": 338935
+  },
+  "KernelPerf": {
+   "engine_ordinal0": 43,
+   "load_position0": 34,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv042114rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv042120rm",
+     "functions": 105,
+     "bytes": 27539,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x28",
+      "0x1b8",
+      "0x4298"
+     ]
+    },
+    "Load": {
+     "root": "_nv042121rm",
+     "functions": 30,
+     "bytes": 8106,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x1b8",
+      "0x4298"
+     ]
+    }
+   },
+   "unique_functions": 115,
+   "unique_bytes": 29898
+  },
+  "OBJBSP": {
+   "engine_ordinal0": 44,
+   "load_position0": 43,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv018171rm",
+     "functions": 24,
+     "bytes": 5175,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv018405rm",
+     "functions": 5,
+     "bytes": 768,
+     "registers_read": [
+      "0x21644",
+      "0x85304"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv018407rm",
+     "functions": 17,
+     "bytes": 4897,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98"
+     ]
+    },
+    "Load": {
+     "root": "_nv018410rm",
+     "functions": 292,
+     "bytes": 108919,
+     "registers_read": [
+      "0x0",
+      "0x840100"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0x70",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0x100",
+      "0x108",
+      "0x118",
+      "0x120",
+      "0x128",
+      "0x168",
+      "0x188",
+      "0x198",
+      "0x1a0",
+      "0x1b8",
+      "0x448",
+      "0x450",
+      "0x460"
+     ]
+    }
+   },
+   "unique_functions": 316,
+   "unique_bytes": 114317
+  },
+  "OBJCE": {
+   "engine_ordinal0": 46,
+   "load_position0": 46,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv018837rm",
+     "functions": 20,
+     "bytes": 3146,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PreInitLocked": {
+     "root": "_nv019109rm",
+     "functions": 305,
+     "bytes": 83670,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0xf0c8",
+      "0x8f0ac",
+      "0x8f0c8"
+     ],
+     "unresolved_hal_slots": [
+      "0x48"
+     ]
+    },
+    "InitUnlocked": {
+     "root": "_nv019107rm",
+     "functions": 18,
+     "bytes": 4674,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98"
+     ]
+    },
+    "PreLoad": {
+     "root": "_nv019113rm",
+     "functions": 144,
+     "bytes": 29895,
+     "registers_read": [
+      "0x0"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48"
+     ]
+    }
+   },
+   "unique_functions": 352,
+   "unique_bytes": 93284
+  },
+  "KernelCE": {
+   "engine_ordinal0": 55,
+   "load_position0": 55,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv039703rm",
+     "functions": 2,
+     "bytes": 206,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv039835rm",
+     "functions": 9,
+     "bytes": 1684,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv039837rm",
+     "functions": 453,
+     "bytes": 156044,
+     "registers_read": [
+      "0x104"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x110",
+      "0x288",
+      "0x290",
+      "0x298",
+      "0x2a0",
+      "0x2a8",
+      "0x2f8",
+      "0x390",
+      "0x3b8",
+      "0x430",
+      "0x438",
+      "0x440",
+      "0x448",
+      "0x450",
+      "0x458",
+      "0x460",
+      "0x468",
+      "0x470",
+      "0x4e0",
+      "0x528",
+      "0x530",
+      "0x538",
+      "0x560",
+      "0x568",
+      "0x588",
+      "0x590",
+      "0x5a0",
+      "0x5b0",
+      "0x5b8",
+      "0x728"
+     ]
+    }
+   },
+   "unique_functions": 461,
+   "unique_bytes": 157628
+  },
+  "OBJMSENC": {
+   "engine_ordinal0": 64,
+   "load_position0": 64,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv046273rm",
+     "functions": 14,
+     "bytes": 2832,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv046437rm",
+     "functions": 1,
+     "bytes": 338,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv046438rm",
+     "functions": 202,
+     "bytes": 56924,
+     "registers_read": [],
+     "registers_written": [
+      "0xf0ac",
+      "0x8f0ac"
+     ],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98",
+      "0x480"
+     ]
+    },
+    "Load": {
+     "root": "_nv046443rm",
+     "functions": 200,
+     "bytes": 69054,
+     "registers_read": [
+      "0x840100"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0x108",
+      "0x118",
+      "0x120",
+      "0x128",
+      "0x188",
+      "0x1b8",
+      "0x368"
+     ]
+    }
+   },
+   "unique_functions": 345,
+   "unique_bytes": 105925
+  },
+  "OBJSEC2": {
+   "engine_ordinal0": 67,
+   "load_position0": 67,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv055607rm",
+     "functions": 35,
+     "bytes": 7669,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitUnlocked": {
+     "root": "_nv055926rm",
+     "functions": 264,
+     "bytes": 76733,
+     "registers_read": [
+      "0x8712c"
+     ],
+     "registers_written": [
+      "0xf0ac",
+      "0xf0c8",
+      "0x8f0ac",
+      "0x8f0c8"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv055933rm",
+     "functions": 352,
+     "bytes": 135832,
+     "registers_read": [
+      "0x0",
+      "0x840100"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x48",
+      "0x60",
+      "0x70",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0x108",
+      "0x118",
+      "0x120",
+      "0x128",
+      "0x168",
+      "0x188",
+      "0x198",
+      "0x1b8",
+      "0x1c8",
+      "0x1d8",
+      "0x1e0"
+     ]
+    },
+    "PostLoad": {
+     "root": "_nv055934rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 551,
+   "unique_bytes": 191812
+  },
+  "KernelFifo": {
+   "engine_ordinal0": 68,
+   "load_position0": 68,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv040243rm",
+     "functions": 5,
+     "bytes": 910,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv040424rm",
+     "functions": 74,
+     "bytes": 15245,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv040425rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv040427rm",
+     "functions": 560,
+     "bytes": 171190,
+     "registers_read": [
+      "0x0",
+      "0xf004",
+      "0xf00c",
+      "0xf018",
+      "0xf028",
+      "0xf03c",
+      "0x8f004",
+      "0x8f00c",
+      "0x8f018",
+      "0x8f028",
+      "0x8f03c"
+     ],
+     "registers_written": [
+      "0x2254",
+      "0x2634",
+      "0xf000",
+      "0xf004",
+      "0xf008",
+      "0xf010",
+      "0xf014",
+      "0xf01c",
+      "0xf028",
+      "0xf03c",
+      "0xf0ac",
+      "0xf0c8",
+      "0x8f000",
+      "0x8f004",
+      "0x8f008",
+      "0x8f010",
+      "0x8f014",
+      "0x8f01c",
+      "0x8f028",
+      "0x8f03c",
+      "0x8f0ac",
+      "0x8f0c8",
+      "0x810090"
+     ],
+     "unresolved_hal_slots": [
+      "0x18",
+      "0x20",
+      "0x28",
+      "0x48",
+      "0x58",
+      "0x78",
+      "0x80",
+      "0x90",
+      "0x98",
+      "0xa8",
+      "0xb0",
+      "0xb8",
+      "0xc0",
+      "0xd0",
+      "0xd8",
+      "0xe0",
+      "0xf0",
+      "0xf8",
+      "0x2f0",
+      "0x2f8",
+      "0x300",
+      "0x308",
+      "0x318",
+      "0x320",
+      "0x330",
+      "0x338",
+      "0x348",
+      "0x358",
+      "0x360",
+      "0x388",
+      "0x390",
+      "0x398",
+      "0x3a8",
+      "0x3b0",
+      "0x3b8",
+      "0x3c0",
+      "0x3d0",
+      "0x3e0",
+      "0x3e8",
+      "0x400",
+      "0x408",
+      "0x410",
+      "0x428",
+      "0x430",
+      "0x438",
+      "0x448",
+      "0x450",
+      "0x458",
+      "0x460",
+      "0x478",
+      "0x480",
+      "0x488",
+      "0x4a0",
+      "0x4c0",
+      "0x4c8",
+      "0x4d0",
+      "0x4e0",
+      "0x4f0",
+      "0x4f8",
+      "0x500",
+      "0x510",
+      "0x520",
+      "0x530",
+      "0x540",
+      "0x548",
+      "0x550",
+      "0x570",
+      "0x578",
+      "0x590",
+      "0x598",
+      "0x5a0",
+      "0x5b0",
+      "0x5c0",
+      "0x5c8",
+      "0x5d0",
+      "0x5d8",
+      "0x5e0",
+      "0x5e8",
+      "0x5f0",
+      "0x5f8",
+      "0x600",
+      "0x610",
+      "0x618",
+      "0x630",
+      "0x638",
+      "0x640",
+      "0x650",
+      "0x660",
+      "0x680"
+     ]
+    }
+   },
+   "unique_functions": 582,
+   "unique_bytes": 177550
+  },
+  "OBJFIFO": {
+   "engine_ordinal0": 69,
+   "load_position0": 69,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv027761rm",
+     "functions": 23,
+     "bytes": 5324,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv028307rm",
+     "functions": 75,
+     "bytes": 12347,
+     "registers_read": [
+      "0x2008"
+     ],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x90",
+      "0x98"
+     ]
+    },
+    "Load": {
+     "root": "_nv028309rm",
+     "functions": 120,
+     "bytes": 23250,
+     "registers_read": [
+      "0x0",
+      "0x2008",
+      "0x2630",
+      "0x2638",
+      "0x2a04"
+     ],
+     "registers_written": [
+      "0x2100",
+      "0x2140",
+      "0x2528",
+      "0x2630",
+      "0x2638",
+      "0x2a04",
+      "0x2a0c"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "PostLoad": {
+     "root": "_nv028310rm",
+     "functions": 110,
+     "bytes": 20113,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 253,
+   "unique_bytes": 49324
+  },
+  "OBJDPAUX": {
+   "engine_ordinal0": 70,
+   "load_position0": 70,
+   "stages": {
+    "ConstructEngine": {
+     "root": "_nv026169rm",
+     "functions": 5,
+     "bytes": 746,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    },
+    "InitLocked": {
+     "root": "_nv026428rm",
+     "functions": 1,
+     "bytes": 155,
+     "registers_read": [],
+     "registers_written": [
+      "0xdc60",
+      "0xdc68"
+     ],
+     "unresolved_hal_slots": []
+    },
+    "Load": {
+     "root": "_nv026431rm",
+     "functions": 1,
+     "bytes": 7,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 7,
+   "unique_bytes": 908
+  },
+  "OBJUVM": {
+   "engine_ordinal0": 71,
+   "load_position0": 71,
+   "stages": {
+    "InitUnlocked": {
+     "root": "_nv059806rm",
+     "functions": 23,
+     "bytes": 2922,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 23,
+   "unique_bytes": 2922
+  },
+  "KernelHwpm": {
+   "engine_ordinal0": 74,
+   "load_position0": 74,
+   "stages": {
+    "InitUnlocked": {
+     "root": "_nv041551rm",
+     "functions": 13,
+     "bytes": 1732,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": []
+    }
+   },
+   "unique_functions": 13,
+   "unique_bytes": 1732
+  },
+  "OBJHWPM": {
+   "engine_ordinal0": 75,
+   "load_position0": 75,
+   "stages": {
+    "InitUnlocked": {
+     "root": "_nv036573rm",
+     "functions": 19,
+     "bytes": 5909,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0x98"
+     ]
+    },
+    "Load": {
+     "root": "_nv036574rm",
+     "functions": 26,
+     "bytes": 5084,
+     "registers_read": [],
+     "registers_written": [],
+     "unresolved_hal_slots": [
+      "0xd8",
+      "0xe0",
+      "0xe8"
+     ]
+    }
+   },
+   "unique_functions": 44,
+   "unique_bytes": 10981
+  }
+ }
+}

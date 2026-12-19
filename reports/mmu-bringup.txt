@@ -1,0 +1,53 @@
+MMU encoding and next V100 bring-up boundaries
+Validation: {"unit_tests_passed": 6, "actual_C_PTE_and_unmapped_vectors": 1366, "actual_C_Volta_PDE_vectors": 16, "no_std_rlib_compile_passed": true, "fresh_REA_functions": 11, "fresh_REA_queries": 22, "source_hashes_verified": true, "no_hardware_writes": true}
+
+_nv031506rm
+Does not boot hardware: gets per-thread/context slot5 with _nv059515rm, fails0x1a on null, otherwise writes1 to slot and returns0. This is prerequisite software context, not GSP bootstrap.
+
+_nv054107rm
+Adapter index must be<=31; bitmask prevents duplicate registration(status0x40). Allocates per-index synchronization/record data; allocation failures0x1a/0x51 and rollback. These allocations must exist before GPU object construction.
+
+_nv031364rm
+First requires _nv054248rm guard else0x2f. PCI path reads BAR0 offsets0,0xa00,4; if boot1[17:16]==1 additionally reads0x8f020 and classifies bits[13:12]. Derives client-role argument from request_fw_client_rm and architecture; calls _nv031399rm for HAL key, _nv006647rm to construct object, then _nv030179rm for chip-factory lookup/metadata assignment. On failure destroys constructed object using _nv006815rm.
+
+_nv031364rm
+After successful construction/init, appends object+adapterindex to registry offset0x3f230 in16-byte records and increments count at0x3f430. Copies mapped BAR0 pointer into GPU+0xe30, BAR0 physical+0xd40, other aperture info into+0xd48/+0xd50/+0xd58. If optional mapping absent establishes BAR0+0x700000 view with size0x100000. These are observed assignments, not a safe recommendation to map/write those addresses.
+
+_nv031398rm
+Looks up adapterindex in registry and returns only if contextslot5==1 or object+0x90d flag nonzero. Thus missing software context can make an existing GPU object appear absent.
+
+_nv031492rm
+Requires GPU index at+0xcac<32 and registry pointer at+0x970+index*8; calls _nv031342rm when present. Not a complete MMIO initializer.
+
+_nv006647rm
+Allocates and zeros GPU object0x6e70bytes, installs construction flags and links parent (unless parentnull/flag1). Calls _nv005722rm vtable setup then _nv003368rm constructor; failure unlinks and either frees or zeros object according flag2. These two handlers, not _nv030179rm, are immediate construction blockers.
+
+_nv030179rm
+Not a hardware boot routine: stores boot0 and boot42 atGPU+0xde0/+0xde4, calls _nv034616rm tuple lookup storing index at+0x9e8, then _nv034617rm reads factory slot+0x48+index*8 and stores it atGPU+0x1e68.
+
+Next mandatory handlers:
+_nv005722rm per-object vtable construction invoked by _nv006647rm
+_nv003368rm constructor invoked by _nv006647rm before registry publication
+_nv031342rm registered GPU transition after private-state setup
+_nv049623rm and _nv049556rm OS/backend binding after object fields populated
+
+Publication sequence from actual580UVM:
+Hold page-tree lock and wait existing tracker
+Initialize child table memory
+CPU mb before PDE publication
+Write PDEs bottom-up
+Submit work, whose barrier orders CPU PDE writes before TLB invalidate
+host_hal tlb_invalidate_all(PDB address,invalidate depth,UVM_MEMBAR_NONE)
+End push/update tracker; completion still required
+
+Limits:
+This code builds CPU-side encoded tables only; no physical-memory allocator or kernel DMA mapping implemented.
+System address width58 is encoding field capacity, not claim any GPU supports58-bit system physical addresses; actual chip/platform DMA limits must narrow caller addresses.
+Volta+ vid/peer address limited47 by exact UVM47-bit addressing comment; Volta PDE video table pointers limited37 by header layout.
+Maxwell ReadWrite and ReadWriteAtomic encode identically; decoder canonicalizes to ReadWriteAtomic because format has no atomic-disable field.
+Maxwell capability lists union of separate64K/128K modes; mixed big-page mode setup not provided.
+Walker is explicit Volta4K/64K/2M layout traversal only; caller must know installed leaf layout; no mixed-page fallback resolution.
+Ordinary uncompressed pitch/generic-memory entries only; sparse, reflected, encrypted, privilege and compressed entries rejected.
+Leaf planner lacks directory allocation; publisher trait has no hardware implementation. Software rollback cannot undo already submitted GPU work.
+Original-RM hardware boot is not implemented. Exact initialization ordering/MMIO writes/timing/interrupt/DMA/VBIOS interactions remain unresolved in next listed functions.
+Root must add pub mod mmu; module tested through standalone wrapper to respect root lib ownership.

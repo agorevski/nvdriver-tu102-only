@@ -1,0 +1,26 @@
+{
+  "source_sha256": {
+    "src/nvidia/src/gpu/falcon_boot.rs": "8b1f8b369378c571fc7df72f73e778553bc9e844860733d8fcdcd24cc0d4142f",
+    "src/nvidia/src/gpu/wpr_shadow.rs": "59e923d89eda644a44a4b95e81cd1a83fdaebb5cd9939125c6e362498a226235",
+    "src/nvidia/kernel/wpr_shadow.rs": "3ef67dc4bcbc7af7fff1593ae13d4cced93dad2552c09bb3bcf5d1ce8498c6c8",
+    "src/nvidia/kernel/wpr_policy.rs": "e91880ba64ac4bb6a0372ab8ecbff7c4aefc465ceb414907bb078f7fdf97a397",
+    "src/nvidia/kernel/registry.rs": "dbfa66efe0f4ed6e89272435c290070318d42088cfa55d748a3af241120635e0",
+    "tests/dma-mock/wpr_owner.rs": "1bccab7ceb528f1328ec240729f867b93d3979c9ae6e9f2410a803e6cb401a28",
+    "tests/dma-mock/wpr_registry.c": "6740f5a781e5a66303c4807ffe709c8b2514ee48fb059547f62a50a513ca3b54",
+    "tests/pf-software/registry.c": "885710d965178daf09b0e7e21936aff63867dbdbdc38138d22915dc68ea2af10"
+  },
+  "original_selected_falcon_parent_cases": 64,
+  "unavailable_child_cases": 9,
+  "original_cpu_shadow_parent_cases": 12,
+  "native_owner_C_device_model_test": "passed",
+  "actual_PF_registry_fixture_tests": 6,
+  "audit_cfg_object_compile": "passed",
+  "core_strict_clippy": "passed",
+  "native_owner_clippy": "passed with inheritedfixture result_large_err exception; newproduction source has no suppression",
+  "physical_gpu_access": false,
+  "physical_memory_init_admission": false,
+  "real_WPR_request_provider_bound": false,
+  "real_Falcon_bootstrap_leaves_bound": false,
+  "hardware_ready": false,
+  "full_parity": false
+}

@@ -1,0 +1,14 @@
+{
+  "bindings": {
+    "0000:89:00.0": "nvidia",
+    "0000:88:00.0": "nvidia",
+    "0000:1b:00.0": "nvidia",
+    "0000:3e:00.0": "nvidia",
+    "0000:1a:00.0": "nvidia",
+    "0000:3d:00.0": "nvidia",
+    "0000:b3:00.0": "nvidia",
+    "0000:b2:00.0": "nvidia"
+  },
+  "all_eight_remain_nvidia": true,
+  "owned_fifos_remaining": []
+}

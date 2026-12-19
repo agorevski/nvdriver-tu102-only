@@ -1,0 +1,26 @@
+[
+  {
+    "name": "_nv005719rm",
+    "address": "ram:0x06d4d790",
+    "evidence_id": "ev_4739b2ab28a7b068aad9095e10a89617700429e16f0b38629a7ea223568bb689",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-bindings-rea/_nv005719rm.rea.json"
+  },
+  {
+    "name": "_nv005970rm",
+    "address": "ram:0x06d49bf0",
+    "evidence_id": "ev_09d5cf7d012a1030d5c130ad6b2cfe0ebe8ba60e48cf7dcb0fb2ab673dcab3e5",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-bindings-rea/_nv005970rm.rea.json"
+  },
+  {
+    "name": "_nv005971rm",
+    "address": "ram:0x06d46de0",
+    "evidence_id": "ev_a0c04f4157d8342d9a54c5cdfc3ef63331df175fc312ed5c75a02853ff4850d6",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-bindings-rea/_nv005971rm.rea.json"
+  },
+  {
+    "name": "_nv005972rm",
+    "address": "ram:0x06d46500",
+    "evidence_id": "ev_8dc8e89381829b257cf578b447cb02a4c5c26730ef73aa0ebdc373096d179a14",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-bindings-rea/_nv005972rm.rea.json"
+  }
+]

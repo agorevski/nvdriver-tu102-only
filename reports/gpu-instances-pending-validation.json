@@ -1,0 +1,27 @@
+{
+  "scope": "Owned pending RM instance cleanup retention; no GPU or kernel execution",
+  "focused_tests": 8,
+  "whole_original_031359_cases": 193,
+  "original_vectors_changed": false,
+  "strict_core_all_target_clippy": true,
+  "rustfmt": true,
+  "parent_integration_owner": "root; not implemented by this scoped change",
+  "files": [
+    {
+      "path": "src/nvidia/src/gpu/instances.rs",
+      "sha256": "054ec0c90f0e15d78d4adeb492671419d70db6f83627f1259cbd8f128f9af53f"
+    },
+    {
+      "path": "src/nvidia/src/gpu/instances_tests.rs",
+      "sha256": "4127c5afa4b407d322585848b3b92dfa038768ac700f53401fb149145d3a1bba"
+    },
+    {
+      "path": "src/nvidia/src/gpu/instances_vectors.rs",
+      "sha256": "4171a08955bc2e19f800fa2962b35dbbadd8f5f769a5bccc1e18917b21977037"
+    },
+    {
+      "path": "tools/check_gpu_instances_binary.py",
+      "sha256": "a635e28c1c7a6b4eb732f250ab2c801564d7e9162557df498b20262c864c09dd"
+    }
+  ]
+}

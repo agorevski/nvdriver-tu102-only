@@ -1,0 +1,96 @@
+GV100 L1SS child _nv017626 and read-only upstream PCI configuration
+================================================================
+Original580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Five fresh instruction Evidence records under gpu-gv100-l1ss-rea/ cover the child,
+_nv017602, selected +0x808=_nv017107 and upstream helper _nv019471/_nv019470.
+Fresh rootport bus-type record and corrected binder output are retained in
+gpu-gv100-rootport-rea/ and gpu-gv100-rootport-bindings.txt. The central HAL audit
+establishes PF monolithic runtime3/HALindex2; VF0 is not assumed monolithic.
+No hardware GPU or upstream PCI device was accessed during this work.
+
+Concrete child algorithm
+-------------------------
+gpu::gv100::load::l1ss::configure replaces the old mandatory Nv017626 variant.
+GPU+0x4de4 or BIF+0x969 returns executed0 without operations. Otherwise enabled
+is !BIF+0x95f. With GPU+0x2457, original _nv017602 attempts the upstream helper.
+Its typed snapshot contains exact GPU2480 BDF fields, valid byte2487, capability
+offset24a4 and platform48 support. LoadInputs carries an explicit RuntimeVariant. The corrected GPU+0x200 returns1
+forVF and3 for bothPF routes. VF therefore skips this upstream path rather than
+borrowing a PF predicate; firmware/kernel-only and monolithic routes stay distinct.
+
+If valid/support/cap metadata is missing, the original helper is inapplicable
+without accessing the backend. Otherwise four read-only PCI dwords occur in order
+at cap+0,+4,+8,+12; control is the third dword, low4 bits. Fresh original first-read
+instructions explicitly load cap intoR9D, resolving the decompiler's dropped
+sixth argument. The raw BDF/cap snapshot must be initialized, aligned and within
+PCIe4K bounds, with room for all four dwords. No guessed rootport address is used.
+
+The low4 bits update the original9eb/9ea/9e9/9e8 flags. When upstream control is
+inapplicable or zero, own-function config0x260 supplies the same bits only under
+GPU4de6 && GPU94c && BIF981. Otherwise return executedffff without enabling.
+Read-only query failures or an unexpectedly vanished upstream stop as outer
+errors, not fabricated zero capability words. A successful ffffffff is data.
+
+Capabilitybit0 resets base9d0=1; bit1 ORs2. For BIF966 override, preserve1c00ffff,
+add masked word9d8 at16 and byte9da at29. Otherwise selected +808=_nv017107 is
+return-only and cannot modify either zeroed local output, so default timing is
+(base&1c00ffff)|40320000. Copy base into9c4/9c8/9cc. When enabled, capabilitybit3
+adds8 to9c4/9cc, and capabilitybit2 adds4 to9c8/9cc.
+
+Critical actual write argument: every original config260 call carries BASE9d0
+inECX. The saved9c4/9c8/9cc variants are future control values, not the immediate
+write. Fresh instruction addresses627a374 through627a63e prove that distinction.
+The implementation writes base to selected own-device BAR0+0x88260, and only
+after successful write publishes9e6=enabled. It returns executed0 if enabled,
+ffff if deliberately disabled; parent ignores only executed statuses as before.
+Checked backend failure retains computed cached values without publishing9e6.
+
+Typed state and remaining backend contract
+------------------------------------------
+Upstream::decode_original_layout reads bounded original GPU/platform snapshots.
+L1ssState::decode_original_layout reads original cached flags/timing/variants.
+Neither has a Default or dereferences raw kernel pointers. Actual initialized
+state producers and original provider routing remain mandatory runtime work.
+LoadIo now requires only read_pci_config32(address,offset)->Result<Option<u32>,NvStatus>
+for upstream reads, rather than an opaque complete L1SS child. None means a
+vanished/missing target, which this sequencer returns as outer status0x10;
+backend read/unavailability errors propagate distinctly. Known absent metadata
+is different and may use the original local-function fallback.
+Legacy alternate platform PCI-read mechanisms in original _nv019470 are not
+invented when the selected Linux PCI backend cannot access a target. They remain
+unsupported environment/routing work, with a checked failure rather than success.
+
+Production C/Rust PCI primitive
+-------------------------------
+nv_rs_pci_read_config32 and LinuxPci::read_function_config32 provide checked,
+read-only process-context access. Domain/bus/slot/function validation occurs
+before narrowing orPCI_DEVFN; aligned offset<=ffc is required. The owner's
+removal mutex protects the call. pci_get_domain_bus_and_slot references are
+balanced on success, disconnect and read-error paths. Missing target isENOENT,
+disconnected owner/target ENODEV, config read failure EIO, malformed address or
+alignment EINVAL, range ERANGE. Rust maps onlyENOENT toNone. Returnedffffffff
+with successful PCI status remainsSome(ffffffff). No upstream config write,
+BAR map, enable, DMA, resource request or ownership change exists in this API.
+
+Validation and honest scope
+---------------------------
+63 GPU tests passed, including six L1SS tests and an explicit runtime-selector
+regression test. L1SS coverage includes exact four-read/write trace, cached
+variants versus base write, timing override, disabled status, own-function
+fallback, early skip, unavailable metadata, zero capabilities, malformed cap,
+each upstream read failure, vanished target, successful allones data, write
+failure before9e6 publication, and bounded BDF/state decoding.
+80 actual C-adapter assertions and the actual Rust-owner/C-adapter FFI fixture
+passed. Native Linux5.15.0-202 PCI object compilation passed; both new exported
+symbols were confirmed in the object. Strict workspace Clippy passed.
+Four complex BIF variants remain: Nv017073, Nv030976(region0/8b000), Security108,
+Nv017188. Full monolithic PF wrappers and their transitive prerequisites remain
+mandatory work. Central HAL/hardware verification remains false; these tests do
+not establish real runtime selection, physical boot, CUDA or matrix parity.
+
+Subsequent correction: gpu-gv100-register-policy.txt closes the two Nv030976 BIF
+regions; gpu-gv100-lpwr108.txt proves the selected child+108 is a return-only
+Lpwr child method. Prior KernelGsp/security labels were incorrect. Current
+opaque LoadIo::RequiredCall contains only ClockManagerPoolReset; external
+ownership/providers and actual hardware validation remain required.

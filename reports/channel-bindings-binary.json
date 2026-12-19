@@ -1,0 +1,548 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "architecture_HAL_index": "0x23",
+  "runtime_HAL_index": 2,
+  "runtime": "PF monolithic",
+  "pure_setter_relocations_applied": 4637,
+  "setters": {
+    "OBJFIFO": [
+      "_nv005970rm",
+      "_nv005971rm",
+      "_nv005972rm"
+    ],
+    "KernelFifo": [
+      "_nv005912rm"
+    ],
+    "OBJBUS": [
+      "_nv005953rm"
+    ],
+    "KernelGmmu": [
+      "_nv005914rm",
+      "_nv005915rm",
+      "_nv005794rm"
+    ],
+    "KernelBus": [
+      "_nv005902rm",
+      "_nv005903rm"
+    ],
+    "MemoryManager": [
+      "_nv005935rm"
+    ],
+    "KernelMemorySystem": [
+      "_nv005925rm"
+    ],
+    "MemorySystem": [
+      "_nv005936rm"
+    ]
+  },
+  "verified_bindings": [
+    {
+      "class": "OBJFIFO",
+      "offset": "0x3b8",
+      "target": "_nv028203rm",
+      "target_text_offset": "0x542db0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x3b0",
+      "target": "_nv028192rm",
+      "target_text_offset": "0x5549c0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x670",
+      "target": "_nv027806rm",
+      "target_text_offset": "0xbddae0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x678",
+      "target": "_nv027773rm",
+      "target_text_offset": "0xbdd690"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x370",
+      "target": "_nv027712rm",
+      "target_text_offset": "0x54e790"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x368",
+      "target": "_nv027719rm",
+      "target_text_offset": "0x545bb0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x2c8",
+      "target": "_nv028125rm",
+      "target_text_offset": "0xbdd780"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x388",
+      "target": "_nv028339rm",
+      "target_text_offset": "0x556380"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x390",
+      "target": "_nv027717rm",
+      "target_text_offset": "0x546110"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x5d8",
+      "target": "_nv027676rm",
+      "target_text_offset": "0xbdd7b0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x5c0",
+      "target": "_nv027678rm",
+      "target_text_offset": "0xbdd600"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x410",
+      "target": "_nv028059rm",
+      "target_text_offset": "0x556270"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x408",
+      "target": "_nv028037rm",
+      "target_text_offset": "0x546a70"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x2f0",
+      "target": "_nv027760rm",
+      "target_text_offset": "0x545370"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x558",
+      "target": "_nv027885rm",
+      "target_text_offset": "0x552e00"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x700",
+      "target": "_nv027812rm",
+      "target_text_offset": "0x554290"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x5e0",
+      "target": "_nv027828rm",
+      "target_text_offset": "0x554eb0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x4f8",
+      "target": "_nv028098rm",
+      "target_text_offset": "0x554ee0"
+    },
+    {
+      "class": "OBJFIFO",
+      "offset": "0x310",
+      "target": "_nv027854rm",
+      "target_text_offset": "0x552cd0"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x200",
+      "target": "_nv040404rm",
+      "target_text_offset": "0x51b010"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x278",
+      "target": "_nv040364rm",
+      "target_text_offset": "0x545e30"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x1b8",
+      "target": "_nv040256rm",
+      "target_text_offset": "0x51c7a0"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x1f0",
+      "target": "_nv040410rm",
+      "target_text_offset": "0xbd0210"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x170",
+      "target": "_nv040326rm",
+      "target_text_offset": "0x51c920"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x1a8",
+      "target": "_nv040242rm",
+      "target_text_offset": "0x52dcc0"
+    },
+    {
+      "class": "KernelFifo",
+      "offset": "0x288",
+      "target": "_nv040335rm",
+      "target_text_offset": "0x51c050"
+    },
+    {
+      "class": "OBJBUS",
+      "offset": "0x1b0",
+      "target": "_nv018688rm",
+      "target_text_offset": "0x13a580"
+    },
+    {
+      "class": "OBJBUS",
+      "offset": "0x1b8",
+      "target": "_nv018492rm",
+      "target_text_offset": "0x137cd0"
+    },
+    {
+      "class": "OBJBUS",
+      "offset": "0x268",
+      "target": "_nv018613rm",
+      "target_text_offset": "0x1372e0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x160",
+      "target": "_nv040639rm",
+      "target_text_offset": "0x5afdc0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x168",
+      "target": "_nv040663rm",
+      "target_text_offset": "0x5afe90"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x170",
+      "target": "_nv040941rm",
+      "target_text_offset": "0x5b02a0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x178",
+      "target": "_nv040947rm",
+      "target_text_offset": "0x5b0ee0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x180",
+      "target": "_nv040949rm",
+      "target_text_offset": "0xbe91b0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x1b0",
+      "target": "_nv040785rm",
+      "target_text_offset": "0x5a7b30"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x1b8",
+      "target": "_nv040762rm",
+      "target_text_offset": "0x5ac930"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x368",
+      "target": "_nv040937rm",
+      "target_text_offset": "0x5b1310"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x358",
+      "target": "_nv040693rm",
+      "target_text_offset": "0x5aad10"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x240",
+      "target": "_nv040889rm",
+      "target_text_offset": "0x5b1160"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x388",
+      "target": "_nv040989rm",
+      "target_text_offset": "0x5b1480"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x390",
+      "target": "_nv040986rm",
+      "target_text_offset": "0x5b14f0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x328",
+      "target": "_nv040732rm",
+      "target_text_offset": "0x5a0e80"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x348",
+      "target": "_nv040729rm",
+      "target_text_offset": "0x5aac30"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x2a8",
+      "target": "_nv040647rm",
+      "target_text_offset": "0xbe92b0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x2f0",
+      "target": "_nv040712rm",
+      "target_text_offset": "0x5aa8a0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x230",
+      "target": "_nv040984rm",
+      "target_text_offset": "0x5b11d0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x228",
+      "target": "_nv040880rm",
+      "target_text_offset": "0x5b1190"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x238",
+      "target": "_nv040884rm",
+      "target_text_offset": "0x5b1250"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x2e0",
+      "target": "_nv040673rm",
+      "target_text_offset": "0x5aa130"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x408",
+      "target": "_nv040917rm",
+      "target_text_offset": "0x5ab7b0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x2e8",
+      "target": "_nv040870rm",
+      "target_text_offset": "0x5ab3f0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x410",
+      "target": "_nv040826rm",
+      "target_text_offset": "0x5ab570"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x418",
+      "target": "_nv040867rm",
+      "target_text_offset": "0x5ab6f0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x420",
+      "target": "_nv040912rm",
+      "target_text_offset": "0x5ab8c0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x2c0",
+      "target": "_nv040871rm",
+      "target_text_offset": "0x5aa000"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x3b0",
+      "target": "_nv040954rm",
+      "target_text_offset": "0x5ab100"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x3b8",
+      "target": "_nv040810rm",
+      "target_text_offset": "0x5ab200"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x430",
+      "target": "_nv040907rm",
+      "target_text_offset": "0x5b1ac0"
+    },
+    {
+      "class": "KernelGmmu",
+      "offset": "0x428",
+      "target": "_nv040797rm",
+      "target_text_offset": "0x5abe70"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x120",
+      "target": "_nv039492rm",
+      "target_text_offset": "0x14c7f0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x128",
+      "target": "_nv039648rm",
+      "target_text_offset": "0x14c6c0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x390",
+      "target": "_nv039387rm",
+      "target_text_offset": "0x15de60"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x3e0",
+      "target": "_nv039556rm",
+      "target_text_offset": "0x1554c0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x3e8",
+      "target": "_nv039394rm",
+      "target_text_offset": "0x155610"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x4a8",
+      "target": "_nv039391rm",
+      "target_text_offset": "0x152eb0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x4b8",
+      "target": "_nv039497rm",
+      "target_text_offset": "0x15da30"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x398",
+      "target": "_nv039552rm",
+      "target_text_offset": "0x145a10"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x138",
+      "target": "_nv039638rm",
+      "target_text_offset": "0x1521e0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x140",
+      "target": "_nv039566rm",
+      "target_text_offset": "0x150eb0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x160",
+      "target": "_nv039455rm",
+      "target_text_offset": "0x143bc0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x168",
+      "target": "_nv039317rm",
+      "target_text_offset": "0x15cca0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x170",
+      "target": "_nv039316rm",
+      "target_text_offset": "0x15df60"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x418",
+      "target": "_nv039307rm",
+      "target_text_offset": "0x156740"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x420",
+      "target": "_nv039476rm",
+      "target_text_offset": "0x15c4d0"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x430",
+      "target": "_nv039298rm",
+      "target_text_offset": "0x15cb00"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x1b0",
+      "target": "_nv039500rm",
+      "target_text_offset": "0x14d380"
+    },
+    {
+      "class": "KernelBus",
+      "offset": "0x1b8",
+      "target": "_nv039626rm",
+      "target_text_offset": "0x14d550"
+    },
+    {
+      "class": "MemoryManager",
+      "offset": "0x328",
+      "target": "_nv044068rm",
+      "target_text_offset": "0xbc9db0"
+    },
+    {
+      "class": "MemoryManager",
+      "offset": "0x330",
+      "target": "_nv043812rm",
+      "target_text_offset": "0xbcc5f0"
+    },
+    {
+      "class": "MemoryManager",
+      "offset": "0x340",
+      "target": "_nv043988rm",
+      "target_text_offset": "0x4eb160"
+    },
+    {
+      "class": "KernelMemorySystem",
+      "offset": "0x108",
+      "target": "_nv041679rm",
+      "target_text_offset": "0x4c4010"
+    },
+    {
+      "class": "KernelMemorySystem",
+      "offset": "0x110",
+      "target": "_nv041622rm",
+      "target_text_offset": "0x4c2820"
+    },
+    {
+      "class": "MemorySystem",
+      "offset": "0xb10",
+      "target": "_nv044754rm",
+      "target_text_offset": "0x48bf40"
+    }
+  ],
+  "verified_properties": [
+    {
+      "class": "KernelGmmu",
+      "offset": "0x468",
+      "value": 1,
+      "meaning": "selectedGV100 sysmem fault GPU-uncached"
+    }
+  ],
+  "execution": "Original pure assignment instructions only in isolated Unicorn memory; no driver function calls, native execution or hardware access"
+}

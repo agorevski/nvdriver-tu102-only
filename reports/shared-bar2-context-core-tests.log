@@ -1,0 +1,12 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 4 tests
+test mmu::rm_tlb::tests::actual_target_high_command_pair_flushes_and_unavailable_reset ... ok
+test mmu::rm_tlb::tests::native_root_policy_uses_local_deadline_and_paired_flushes_restore_default_thread_checks ... ok
+test mmu::rm_tlb::tests::original_leaf_reads_status_and_noncompletion_skips_match ... ok
+test mmu::rm_tlb::tests::combined_owner_preserves_reset_clock_trigger_order_and_failed_service_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 435 filtered out; finished in 0.00s
+

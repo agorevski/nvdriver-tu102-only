@@ -1,0 +1,27 @@
+Selected GPU low-word time and PTIMER delay
+
+Exact580.178.04 SHA256 is recorded in gpu-timer-delay-validation.json.
+Fresh REA:059553,059598,059599,059578,049819 instruction records.
+
+The low getter warns on invalid low5bits then calls the full time reader;
+actual recovery is required, with its returnedzero distinguished from stable
+zero. A checked read budget covers initialrawread plus fallback reads.
+
+PTIMER delay uses exact initialGPU lookup and lost/reset precedence, simulation
+clamping, requested entrytrace, zero earlyexit, longdelaydiagnostic, short
+wrapping32bit elapsedtime and full wrapping64bit deadline. It retains the
+original attached-check counter predicate, including stopping checks after
+its stuck threshold, while an independent finite poll bound stops the Rust
+operation without manufacturing completion. Original spin helper is no-op.
+Clock completion wins over a simultaneousdetach at that condition; this
+matches original observationorder and does not permit later GPU submission.
+
+Service borrows actual register/recovery backend and timer state, routing
+both modes through the verified samplers. Required liveGPU owner queries and
+all error outcomes remain explicit. It cannot supply a missing GPU owner.
+
+148 wide-read,24 low-getter and44 delay cases execute original instructions
+only under Unicorn. Seven focusedRust tests include actual sampler+delay
+composition, unavailableproviders, access failures and independent bounds.
+All MMIO/time/ownership dependencies in these experiments are mocked. No
+host GPU access, timer interrupt/callback ownership or CUDA execution occurs.

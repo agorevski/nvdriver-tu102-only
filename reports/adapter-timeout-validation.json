@@ -1,0 +1,29 @@
+{
+  "scope": "CPU adapter factory and shared ordinary thread timeout configuration",
+  "checks": {
+    "module_build_and_static_audit": true,
+    "isolated_empty_target_control": true,
+    "guest_configurations": 4,
+    "guest_factory_configured_twice_idempotently": true,
+    "guest_current_entry_released": true
+  },
+  "original_policy_evidence": [
+    "reports/timer-timeout-provenance.json",
+    "reports/runtime-threads-validation.json"
+  ],
+  "sha256": {
+    "kernel-open/nvidia_rs.ko": "047d40a4578f72a5dec1bb590ccb26ff4a88675d510890b33c42dbed11d1c2a1",
+    "target/vm-module/nv_rs_edu_test.ko": "830acb4fbb10cc30bce50f35d694c16e09dc4dca175ba44e6d33423086e7db45",
+    "reports/vm-adapter-validation.json": "55f709008b87ad414fe811172d0fe870181b88d04f842636e28e9635f9344e68",
+    "reports/vm-adapter-iommu-validation.json": "04b8889f4581fce492c6a6c41d417c72ed6dfa94110ec192d15e01d6c30e7a3b",
+    "reports/adapter-timeout-live-control.json": "9465687603aecd225aa9ed31d3e6cabd06a8c9a20ffe652b00286dc7e80e89de",
+    "src/nvidia/kernel/adapter_start.rs": "53a786d47159711d0d1e105e31b180ee82d49394460fa06da7cbe68364de1eef",
+    "src/nvidia/kernel/runtime_threads.rs": "59083f95c5dc9cb830ad8787b7b2228bfefe8218805bf72cc0de306e97ad54c6",
+    "src/nvidia/kernel/lib.rs": "8112aea7a6e588d0e7c695e074e5c750765b507e7b550384570387d0f7ecf7f8"
+  },
+  "limits": [
+    "EDU supplies an explicit BOOT fixture. The guest invokes the shared timeout configuration routine after constructing the CPU graph.",
+    "The production factory entry point has no bound per-device Linux open caller yet. Remaining prerequisites include actual power, IRQ, engine and adapter lifecycle services.",
+    "Original configured diagnostics and physical GPU execution remain unverified."
+  ]
+}

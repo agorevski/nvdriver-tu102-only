@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "bdf": "0000:1a:00.0,0000:3d:00.0,0000:3e:00.0,0000:88:00.0",
+  "bdfs": [
+    "0000:1a:00.0",
+    "0000:3d:00.0",
+    "0000:3e:00.0",
+    "0000:88:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 109237.1,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "workload": "ddp_ngpu_fp16_fp32_transformer_ffn_training",
+    "device_count": 4,
+    "micro_batch": 16,
+    "global_batch": 64,
+    "d_model": 256,
+    "d_ff": 512,
+    "num_classes": 32,
+    "steps": 8,
+    "p2p_ring_enabled": true,
+    "losses": [
+      4.1053,
+      1.76271,
+      0.430491,
+      0.070101,
+      0.015601,
+      0.005125,
+      0.002213,
+      0.001158
+    ],
+    "per_gpu_losses": [
+      [
+        4.025351,
+        1.820786,
+        0.481455,
+        0.076724,
+        0.015922,
+        0.004964,
+        0.00207,
+        0.00106
+      ],
+      [
+        4.239955,
+        1.782436,
+        0.395573,
+        0.062009,
+        0.013867,
+        0.004509,
+        0.001921,
+        0.000993
+      ],
+      [
+        4.183161,
+        1.650443,
+        0.374936,
+        0.063244,
+        0.014924,
+        0.005168,
+        0.002326,
+        0.001256
+      ],
+      [
+        3.972733,
+        1.797176,
+        0.47,
+        0.078425,
+        0.017692,
+        0.005859,
+        0.002537,
+        0.001321
+      ]
+    ],
+    "loss_step_0": 4.1053,
+    "loss_step_7": 0.001158,
+    "strictly_decreasing": true,
+    "weights_finite": true,
+    "per_gpu_weight_digests": [
+      "0xda51806e",
+      "0xda51806e",
+      "0xda51806e",
+      "0xda51806e"
+    ],
+    "weight_mismatches": 0,
+    "all_weights_synced": true,
+    "passed": true
+  },
+  "log": "/home/geodd/.gemini/antigravity-cli/worktrees/16dc645e-6e1e-4d49-8024-ccf6f7d31d2d/subagent-4-GPU-DDP-Transformer-Training-Engineer-self-4945f222/reports/vfio-guest-0000_1a_00_0-0000_3d_00_0-0000_3e_00_0-0000_88_00_0-rust.log"
+}

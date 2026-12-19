@@ -1,0 +1,239 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "name": "empty",
+      "initial_count": 0,
+      "start": 0,
+      "failure_at": null,
+      "notify_status": 0,
+      "status": 0,
+      "remaining": 0,
+      "events": [
+        {
+          "event": "notify",
+          "handled_any": 0
+        }
+      ]
+    },
+    {
+      "name": "two",
+      "initial_count": 2,
+      "start": 0,
+      "failure_at": null,
+      "notify_status": 0,
+      "status": 0,
+      "remaining": 0,
+      "events": [
+        {
+          "event": "handle",
+          "packet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 1
+        },
+        {
+          "event": "handle",
+          "packet": [
+            2,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 2
+        },
+        {
+          "event": "notify",
+          "handled_any": 1
+        }
+      ]
+    },
+    {
+      "name": "wrapped",
+      "initial_count": 3,
+      "start": 3,
+      "failure_at": null,
+      "notify_status": 0,
+      "status": 0,
+      "remaining": 0,
+      "events": [
+        {
+          "event": "handle",
+          "packet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 0
+        },
+        {
+          "event": "handle",
+          "packet": [
+            2,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 1
+        },
+        {
+          "event": "handle",
+          "packet": [
+            3,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 2
+        },
+        {
+          "event": "notify",
+          "handled_any": 1
+        }
+      ]
+    },
+    {
+      "name": "first_handler_error",
+      "initial_count": 3,
+      "start": 0,
+      "failure_at": 1,
+      "notify_status": 0,
+      "status": 64,
+      "remaining": 2,
+      "events": [
+        {
+          "event": "handle",
+          "packet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 1
+        }
+      ]
+    },
+    {
+      "name": "second_handler_error",
+      "initial_count": 3,
+      "start": 0,
+      "failure_at": 2,
+      "notify_status": 0,
+      "status": 64,
+      "remaining": 1,
+      "events": [
+        {
+          "event": "handle",
+          "packet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 1
+        },
+        {
+          "event": "handle",
+          "packet": [
+            2,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 2
+        }
+      ]
+    },
+    {
+      "name": "notify_error",
+      "initial_count": 2,
+      "start": 0,
+      "failure_at": null,
+      "notify_status": 85,
+      "status": 85,
+      "remaining": 0,
+      "events": [
+        {
+          "event": "handle",
+          "packet": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 1
+        },
+        {
+          "event": "handle",
+          "packet": [
+            2,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            2147483648
+          ],
+          "queue_get_at_call": 2
+        },
+        {
+          "event": "notify",
+          "handled_any": 1
+        }
+      ]
+    },
+    {
+      "name": "missing_queue",
+      "initial_count": 0,
+      "start": 0,
+      "failure_at": null,
+      "notify_status": 0,
+      "status": 61,
+      "remaining": 0,
+      "events": []
+    }
+  ],
+  "scope": "Original _nv040917rm, queue empty and pop instructions in isolated Unicorn; memset/memcpy/diagnostics and HAL handler/notify mocked. No native target or GPU execution; no proof of fault recovery handler or DMA coherence."
+}

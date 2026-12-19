@@ -1,0 +1,32 @@
+{
+  "implementation": [
+    "src/nvidia/src/mmu/instance.rs",
+    "src/nvidia/kernel/instance.rs",
+    "src/nvidia/kernel/dma.rs",
+    "kernel-open/nvidia/dma_adapter.c"
+  ],
+  "focused_core_tests": 5,
+  "actual_C_assertions": 4305,
+  "assertion_caveat": "4096 assertions check individual zero bytes",
+  "Rust_C_bridge_tests": 3,
+  "owned_domain": "Linux coherent system-memory backing only",
+  "hardware_root_installed": false,
+  "NVIDIA_hardware_access": false,
+  "GPU_completion_implemented": false,
+  "evidence": "reports/instance-aperture-rea/index.json",
+  "details": "reports/instance-backing.txt",
+  "validation": {
+    "focused_core_tests": 5,
+    "current_core_library_tests": 192,
+    "strict_workspace_clippy": true,
+    "actual_C_assertions": 4305,
+    "Rust_C_bridge_tests": 3,
+    "actual_guest_cases": 4,
+    "outer_checks_each_guest_case": 65,
+    "Rust_checks_each_guest_case": 35,
+    "largest_guest_function_stack_bytes": 776,
+    "clean_guest_unloads": 4,
+    "guest_kernel_failure_markers": []
+  },
+  "guest_evidence": "reports/vm-instance-backing.json"
+}

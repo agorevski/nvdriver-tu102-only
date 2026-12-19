@@ -1,0 +1,21 @@
+{
+  "implementation": "src/nvidia/src/mmu/engine_cache.rs",
+  "focused_tests": 4,
+  "original_constructor_cases": 8,
+  "success_observation_cases": 4,
+  "software_route": "highest immutable selected metadata-table index among discovered engines",
+  "consumer_layout_bytes": 100,
+  "storage": "owned fixed-capacity initialized CPU records, caller supplies enclosing object storage",
+  "publication": "borrowed immutable software records only",
+  "failure_staging_retained": true,
+  "inactive_bytes": "deterministically initialized; explicit count-valid invariants compared",
+  "global_inactive_lane_equivalence": false,
+  "raw_selector17_counterexample": true,
+  "hardware_access": false,
+  "hardware_readiness": false,
+  "evidence": [
+    "reports/engine-cache-binary.json",
+    "reports/engine-cache-consumer-audit.json"
+  ],
+  "details": "reports/engine-cache.txt"
+}

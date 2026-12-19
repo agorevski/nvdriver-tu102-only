@@ -1,0 +1,34 @@
+SAFE RM TRANSPORT IMPLEMENTATION
+
+Production code: src/nvidia/src/transport.rs. Core lib.rs declares transport.
+
+Backend API for the client/object store:
+trait RmBackend {
+  fn allocate(&mut self, request: &mut RmAlloc, params: &mut [u8]) -> NvStatus;
+  fn free(&mut self, request: &mut RmFree) -> NvStatus;
+  fn control(&mut self, request: &mut RmControl, params: &mut [u8]) -> NvStatus;
+}
+dispatch(request:u32, top:&mut[u8], nested:Option<&mut[u8]>, backend:&mut impl RmBackend)
+  -> Result<NvStatus,TransportError>.
+
+Err is the syscall/transport failure channel and leaves top-level output untouched. Ok carries RM status, including nonzero errors, and writes that status to the request. This does not imply ioctl syscall failure. Device-node restrictions, file/caller security context and user copies belong to the OS adapter; client/object ownership and per-command authorization belong to the backend. No raw pointer is dereferenced in safe Rust.
+
+Native x86_64 formats: RM_CONTROL32 (0xc020462a), RM_ALLOC48 (0xc030462b), RM_FREE16 (0xc0104629). RmFree and its safe codec were added to the ABI generator. All sizes and field offsets are checked by native layout tests. Allocation trailing padding bytes44..48 are preserved. Backend changes to semantic fields are encoded; control/free have no padding.
+
+The native allocation copy path derives size from the exact279-class metadata independently of plain NVOS64.paramsSize. Required/null policy comes from the descriptor. Missing or wrong copied nested buffers are transport errors. A null required pointer yields RM INVALID_ARGUMENT. Pointer plus copied-size arithmetic is checked for overflow before a callback. There is no invented16KiB limit: that was an observer capture cap, not an established driver limit. Linux userspace root classes0/1/0x41 normalize to ROOT_CLIENT0x41, matching exact escape.c.
+
+Serialized allocation/control paths, lock/IRQL control flags, and nonnull requested-rights pointers are explicitly NOT_SUPPORTED and do not call the backend. They require serialization, locking or another copied pointer contract not implemented here. Unrecognized ioctl requests are transport UnsupportedRequest. UnsupportedBackend returns RM NOT_SUPPORTED for every recognized operation. Version/file handshake is left to the OS adapter rather than duplicated in this module.
+
+Source and fresh REA evidence
+----------------------------
+Exact public nvos.h: NVOS00 at166, NVOS64 flags473-474 and layout488, NVOS54 flags2217-2220 and layout2238. escape.c:387-438 selectsNVOS21/64 and normalizes root classes; free branch follows. alloc_free.c:121-143 initializes copy size0 then obtains class-specific size. entry_points.c:272/289 translates only FINN flagbit1 to internal serialized allocation flag.
+
+Fresh REA evidence in reports/transport-rea/: _nv014198rm validates the proprietary NVOS64 wrapper field mapping: flags atword9 bit0 translates to internal2; paramsSize word8, params pointerword4, rights pointerword6, returned statusword10. _nv054236rm is the actual279-class size/null-policy accessor. _nv054262rm uses it for copy-state initialization and rejects null required pointers. Raw analyze_function responses, evidence IDs, assembly, pseudocode and original-target digest are retained with the server evidence bundle. These are static observations of an isolated private copy of the saved original Program, not new GPU execution or a proof that all prior discovery is complete.
+
+Validation
+----------
+Five unit tests cover malformed top/nested lengths, pointer overflow, null policy, unknown class, unsupported flags/rights, dual RM status, backend failure, root normalization and padding preservation.
+
+The checked-in binary fixture replays all1474 records from the exact-size CUDA allocation trace through a RECORDED-ONLY test backend. Of these,1121 are supported wrappers (740RM_CONTROL,221RM_ALLOC,160RM_FREE);353 other requests are rejected before callback. The recorded backend injects historical outputs and nested bytes, so this validates transport mechanics and byte preservation, not live hardware implementation. The input trace contains1474 records, not2414. All1474 were used without inventing extra cases. Fixture hash/provenance: reports/transport-trace-provenance.json.
+
+cargo test --workspace passed39tests at this checkpoint (2ABI,33core,4integration). cargo clippy --workspace --all-targets -- -D warnings passed with pinned Rust1.100. No kernel installation, module loading or new hardware execution occurred.

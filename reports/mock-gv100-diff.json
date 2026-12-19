@@ -1,0 +1,934 @@
+{
+  "mock_card_seeded_registers": 28889,
+  "checks": [
+    {
+      "name": "uvm_mmu_v1_bit_parity",
+      "passed": true,
+      "vectors": 6,
+      "original_values": {
+        "sked": "0xca000000001",
+        "poison": "0x800000011bad0007",
+        "sys_rwa_uc": "0x501234561",
+        "vid_ro_c": "0x80000000007fdf05",
+        "peer3_rw_c": "0x260800011",
+        "pde_dual": "0x100001e007ffe01"
+      },
+      "diffs": []
+    },
+    {
+      "name": "uvm_mmu_v2_bit_parity",
+      "passed": true,
+      "vectors": 7,
+      "original_values": {
+        "sked": "0xca00000000000001",
+        "pde_sys": "0x2000010c",
+        "pde_vid": "0x7ffe00a",
+        "pte_sys_rwa_uc": "0x1234560d",
+        "pte_sys_rw_c": "0x12345685",
+        "pte_vid_ro_c": "0x7fdf0c1",
+        "pte_vid_rwa_c": "0x7fdf001"
+      },
+      "diffs": []
+    },
+    {
+      "name": "uvm_mmu_v3_bit_parity",
+      "passed": true,
+      "vectors": 10,
+      "original_values": {
+        "sked": "0xf0f",
+        "sparse": "0x8",
+        "unmapped_64k": "0x18",
+        "poison": "0x2bad0006f9",
+        "pte_sys": "0x12345660d",
+        "pte_peer5": "0xa0000000800016c3",
+        "pte_vid_ro": "0x7fdf0661",
+        "pde_vid": "0x7ffe000a",
+        "dual_big": "0x10000010c",
+        "dual_small": "0x7ffe100a"
+      },
+      "diffs": []
+    },
+    {
+      "name": "uvm_interface_abi_c_parity",
+      "passed": true,
+      "structs_checked": 18,
+      "diffs": []
+    },
+    {
+      "name": "nv_uvm_export_symbol_parity",
+      "passed": true,
+      "exported_symbols_580": 76,
+      "implemented_in_rust": 76,
+      "kernel_ffi_exports": 76,
+      "diffs": []
+    },
+    {
+      "name": "uvm_fault_and_access_counter_c_parity",
+      "passed": true,
+      "fields_checked": 26,
+      "diffs": []
+    },
+    {
+      "name": "uvm_pushbuffer_and_ce_method_c_parity",
+      "passed": true,
+      "vectors": 7,
+      "diffs": []
+    },
+    {
+      "name": "uvm_ioctl_abi_c_parity",
+      "passed": true,
+      "ioctls_checked": 45,
+      "diffs": []
+    },
+    {
+      "name": "nv_rm_status_and_ioctl_c_parity",
+      "passed": true,
+      "symbols_checked": 46,
+      "diffs": []
+    },
+    {
+      "name": "nv_rm_ioctl_struct_abi_c_parity",
+      "passed": true,
+      "structs_checked": 11,
+      "diffs": []
+    },
+    {
+      "name": "nv_modeset_and_gpu_info_c_parity",
+      "passed": true,
+      "fields_checked": 8,
+      "ffi_symbols_checked": 5,
+      "sizeof_rm_ops": 72,
+      "diffs": []
+    },
+    {
+      "name": "gsp_firmware_family_c_parity",
+      "passed": true,
+      "families_checked": 11,
+      "diffs": []
+    },
+    {
+      "name": "nv_hypervisor_and_chardev_c_parity",
+      "passed": true,
+      "symbols_checked": 12,
+      "diffs": []
+    },
+    {
+      "name": "nv_limits_and_mig_c_parity",
+      "passed": true,
+      "symbols_checked": 7,
+      "diffs": []
+    },
+    {
+      "name": "nv_numa_and_uuid_c_parity",
+      "passed": true,
+      "symbols_checked": 7,
+      "diffs": []
+    },
+    {
+      "name": "rm_implemented_controls_vs_580_table",
+      "passed": true,
+      "gpu_implemented_controls": 2077,
+      "client_implemented_controls": 19,
+      "implemented_controls": 2096,
+      "table_580_controls": 2096,
+      "coverage_pct": 100.0,
+      "diffs": []
+    },
+    {
+      "name": "rm_controls_unicorn_oracle",
+      "passed": true,
+      "cases_executed_in_unicorn": 3212,
+      "unique_controls_executed_in_unicorn": 2096,
+      "total_580_controls": 2096,
+      "coverage_pct": 100.0,
+      "diffs": []
+    },
+    {
+      "name": "nvml_controls_unicorn_oracle",
+      "passed": true,
+      "checked": [
+        {
+          "cmd": "0x20808546",
+          "symbol": "_nv058647rm",
+          "rc": "0x56"
+        },
+        {
+          "cmd": "0x2080a618",
+          "symbol": "_nv058593rm",
+          "rc": "0x56"
+        },
+        {
+          "cmd": "0x2080a612",
+          "symbol": "_nv058589rm",
+          "rc": "0x56"
+        },
+        {
+          "cmd": "0x2080a61f",
+          "symbol": "_nv058598rm",
+          "rc": "0x56"
+        },
+        {
+          "cmd": "0x2080a014",
+          "symbol": "_nv058406rm",
+          "rc": "0x56"
+        },
+        {
+          "cmd": "0x2080013f",
+          "symbol": "_nv057831rm",
+          "rc": "0x56"
+        }
+      ],
+      "diffs": []
+    },
+    {
+      "name": "chip_arch_and_gpfifo_unicorn_oracle",
+      "passed": true,
+      "boot_id_chips_checked": 10,
+      "gpfifo_classes_checked": 14,
+      "diffs": []
+    },
+    {
+      "name": "firmware_capability_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 48,
+      "diffs": []
+    },
+    {
+      "name": "copy_engine_class_unicorn_oracle",
+      "passed": true,
+      "classes_checked": 15,
+      "diffs": []
+    },
+    {
+      "name": "vbios_devinit_unicorn_oracle",
+      "passed": true,
+      "desc_bytes_verified": 60,
+      "diffs": []
+    },
+    {
+      "name": "gr_class_and_gsp_rpc_unicorn_oracle",
+      "passed": true,
+      "gr_classes_checked": 28,
+      "gsp_rpc_headers_checked": 3,
+      "diffs": []
+    },
+    {
+      "name": "gsp_queue_bar0_unicorn_oracle",
+      "passed": true,
+      "queues_checked": 9,
+      "diffs": []
+    },
+    {
+      "name": "gsp_wpr_meta_gh100_unicorn_oracle",
+      "passed": true,
+      "bytes_compared": 256,
+      "diffs": []
+    },
+    {
+      "name": "gsp_wpr_meta_tu102_unicorn_oracle",
+      "passed": true,
+      "bytes_compared": 256,
+      "diffs": []
+    },
+    {
+      "name": "gsp_sequencer_unicorn_oracle",
+      "passed": true,
+      "opcodes_verified": 9,
+      "error_paths_verified": 6,
+      "diffs": []
+    },
+    {
+      "name": "gsp_msgq_transport_unicorn_oracle",
+      "passed": true,
+      "wrap_pages_verified": 2,
+      "diffs": []
+    },
+    {
+      "name": "gsp_gb10b_wpr_libos_and_elf_unicorn_oracle",
+      "passed": true,
+      "gb10b_wpr_bytes": 256,
+      "libos_tags_checked": 4,
+      "elf_sections_checked": 4,
+      "diffs": []
+    },
+    {
+      "name": "gsp_radix3_unicorn_oracle",
+      "passed": true,
+      "sizes_checked": 6,
+      "diffs": []
+    },
+    {
+      "name": "p2p_mailbox_unicorn_oracle",
+      "passed": true,
+      "peer_pairs_checked": 3,
+      "functions_verified": 4,
+      "diffs": []
+    },
+    {
+      "name": "mmu_fault_buffer_reg_mappings_unicorn_oracle",
+      "passed": true,
+      "hals_verified": 4,
+      "cases_checked": 10,
+      "diffs": []
+    },
+    {
+      "name": "usermode_time_and_ce_doorbell_unicorn_oracle",
+      "passed": true,
+      "archs_verified": 10,
+      "diffs": []
+    },
+    {
+      "name": "gsp_wpr_heap_and_carveout_unicorn_oracle",
+      "passed": true,
+      "heap_cases_checked": 7,
+      "carveout_cases_checked": 4,
+      "diffs": []
+    },
+    {
+      "name": "mc_engine_reset_and_fifo_preempt_unicorn_oracle",
+      "passed": true,
+      "functions_verified": 4,
+      "cases_checked": 5,
+      "diffs": []
+    },
+    {
+      "name": "gsp_rpc_payload_codecs_unicorn_oracle",
+      "passed": true,
+      "rpcs_verified": 5,
+      "diffs": []
+    },
+    {
+      "name": "display_fuse_and_class_db_unicorn_oracle",
+      "passed": true,
+      "fuse_vectors_checked": 14,
+      "arch_display_profiles_checked": 11,
+      "diffs": []
+    },
+    {
+      "name": "media_engine_and_display_heads_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 46,
+      "diffs": []
+    },
+    {
+      "name": "nvlink_caps_multi_arch_unicorn_oracle",
+      "passed": true,
+      "architectures_checked": 7,
+      "diffs": []
+    },
+    {
+      "name": "nvlink_status_and_err_info_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 3,
+      "diffs": []
+    },
+    {
+      "name": "thermal_tsense_unicorn_oracle",
+      "passed": true,
+      "vectors_checked": 18,
+      "diffs": []
+    },
+    {
+      "name": "thermal_0x200f8_and_perf_util_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 10,
+      "diffs": []
+    },
+    {
+      "name": "rc_recovery_watchdog_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 11,
+      "diffs": []
+    },
+    {
+      "name": "rc_watchdog_state_machine_unicorn_oracle",
+      "passed": true,
+      "cases_checked": 11,
+      "diffs": []
+    },
+    {
+      "name": "multi_arch_class_and_gpfifo_c_parity",
+      "passed": true,
+      "classes_checked": 18,
+      "diffs": []
+    },
+    {
+      "name": "b3_trace_tlb_invalidate",
+      "total_flushes": 114,
+      "unique_trigger_words": [
+        "0x80000005",
+        "0x800000c1",
+        "0x800000c5"
+      ],
+      "sample_first_5": [
+        [
+          [
+            138499,
+            "0x100cb8",
+            "0x7fffa20"
+          ],
+          [
+            138500,
+            "0x100cec",
+            "0x0"
+          ],
+          [
+            138501,
+            "0x100cbc",
+            "0x80000005"
+          ]
+        ],
+        [
+          [
+            138506,
+            "0x100cb8",
+            "0x7fffa20"
+          ],
+          [
+            138507,
+            "0x100cec",
+            "0x0"
+          ],
+          [
+            138508,
+            "0x100cbc",
+            "0x80000005"
+          ]
+        ],
+        [
+          [
+            138511,
+            "0x100cb8",
+            "0x7fffa20"
+          ],
+          [
+            138512,
+            "0x100cec",
+            "0x0"
+          ],
+          [
+            138513,
+            "0x100cbc",
+            "0x80000005"
+          ]
+        ],
+        [
+          [
+            138652,
+            "0x100cb8",
+            "0x7fffa20"
+          ],
+          [
+            138653,
+            "0x100cec",
+            "0x0"
+          ],
+          [
+            138654,
+            "0x100cbc",
+            "0x80000005"
+          ]
+        ],
+        [
+          [
+            138658,
+            "0x100cb8",
+            "0x7fffa20"
+          ],
+          [
+            138659,
+            "0x100cec",
+            "0x0"
+          ],
+          [
+            138660,
+            "0x100cbc",
+            "0x80000005"
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "gr_global_cb_vs_b3_trace",
+      "passed": true,
+      "observed_writes_in_b3_trace": 17,
+      "first_20": [
+        [
+          156772,
+          "0x405844",
+          "0xffffff"
+        ],
+        [
+          156773,
+          "0x405848",
+          "0x80000000"
+        ],
+        [
+          156774,
+          "0x40584c",
+          "0x3"
+        ],
+        [
+          156775,
+          "0x405850",
+          "0x0"
+        ],
+        [
+          157134,
+          "0x40584c",
+          "0x3"
+        ],
+        [
+          157142,
+          "0x405844",
+          "0xffffff"
+        ],
+        [
+          169810,
+          "0x408004",
+          "0x0"
+        ],
+        [
+          169811,
+          "0x408008",
+          "0x30"
+        ],
+        [
+          169812,
+          "0x40800c",
+          "0x0"
+        ],
+        [
+          169813,
+          "0x408010",
+          "0x7d800"
+        ],
+        [
+          169814,
+          "0x408014",
+          "0x69"
+        ],
+        [
+          169815,
+          "0x408018",
+          "0xe100e100"
+        ],
+        [
+          169816,
+          "0x40801c",
+          "0x1f6"
+        ],
+        [
+          170373,
+          "0x40800c",
+          "0x1002000"
+        ],
+        [
+          170374,
+          "0x408010",
+          "0x8007d800"
+        ],
+        [
+          170377,
+          "0x408004",
+          "0x1000060"
+        ],
+        [
+          170378,
+          "0x408008",
+          "0x80000030"
+        ]
+      ]
+    },
+    {
+      "name": "pgraph_sw_methods",
+      "passed": true,
+      "checked": 10,
+      "diffs": []
+    },
+    {
+      "name": "gsp_msgq_send_recv_checksum_ring_unicorn",
+      "passed": true,
+      "cases": 6,
+      "diffs": []
+    },
+    {
+      "name": "gsp_continuation_record_split_reassemble_unicorn",
+      "passed": true,
+      "packets": 3,
+      "diffs": []
+    },
+    {
+      "name": "gsp_rpc_payload_codecs_unicorn",
+      "passed": true,
+      "codecs": 7,
+      "diffs": []
+    },
+    {
+      "name": "gsp_riscv_bootstrap_mmio_unicorn",
+      "passed": true,
+      "sequences": 5,
+      "diffs": []
+    },
+    {
+      "name": "gsp_wpr_meta_all_archs_unicorn",
+      "passed": true,
+      "archs": 2,
+      "diffs": []
+    },
+    {
+      "name": "gsp_libos_log_decode_unicorn",
+      "passed": true,
+      "records": 2,
+      "diffs": []
+    },
+    {
+      "name": "disp_channel_class_map_unicorn",
+      "passed": true,
+      "cases": 44,
+      "diffs": []
+    },
+    {
+      "name": "evo_channel_numbers_unicorn",
+      "passed": true,
+      "cases": 98,
+      "diffs": []
+    },
+    {
+      "name": "nvdisp_channel_numbers_unicorn",
+      "passed": true,
+      "cases": 169,
+      "diffs": []
+    },
+    {
+      "name": "disp_user_area_and_sfuser_unicorn",
+      "passed": true,
+      "cases": 22,
+      "diffs": []
+    },
+    {
+      "name": "disp_system_caps_pack_and_sli_merge_unicorn",
+      "passed": true,
+      "cases": 30,
+      "diffs": []
+    },
+    {
+      "name": "sor_head_ihub_regs_unicorn",
+      "passed": true,
+      "cases": 13,
+      "diffs": []
+    },
+    {
+      "name": "rm_kernel_rmapi_op_dispatch_unicorn",
+      "passed": true,
+      "cases": 14,
+      "diffs": []
+    },
+    {
+      "name": "rodata_class_db_and_nv0073_table_parity",
+      "passed": true,
+      "cases": 78,
+      "diffs": []
+    },
+    {
+      "name": "modeset_and_drm_gem_c_abi_parity",
+      "passed": true,
+      "cases": 10,
+      "diffs": []
+    },
+    {
+      "name": "mmu_v1_version_and_sparse_gm10x_gm20x",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "mmu_v1_levels_gm10x_64k_128k",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "mmu_v1_pde_pte_encoding_gm10x",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "mmu_v2_pascal_version_and_levels_gp10x",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "mmu_v2_pascal_pde_pte_encoding_gp10x",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "tlb_invalidate_mmio_maxwell_vs_pascal",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "pascal_fault_buffer_intr_mmio_gp10x",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "acr_hal_and_pmu_reset_mmio_maxwell_pascal",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "fifo_runlist_and_ccsr_mmio_maxwell_pascal",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "pmu_power_policy_nv058605rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "pmu_perf_counter_nv058506rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "fan_thermal_mode_nv058570rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "mig_kmigmgr_nv041838rm_nv041774rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "csl_iv_and_message_pool",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "csl_aes256_gcm_and_hmac_sign",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "pcie_aer_bif_dispatch_nv057411rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "gpudirect_rdma_p2p_dma_map",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "unicorn_gsp_rpc_header_and_checksum",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "unicorn_maxwell_pascal_mmu_fifo_fault_irq",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "unicorn_mig_kmigmgr_active_and_swizzle",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "unicorn_pmu_tsense_and_power_rpc",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_tu102",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_ga100",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_ga102",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_ad102",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_gh100",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_gb100",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_gsp_boot_to_cuda_gb202",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_maxwell_gm204_pre_gsp_runtime",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_pascal_gp100_gp102_pre_gsp_runtime",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "e2e_mig_routing_and_dynamic_pmu_loops",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "dp_mst_sf_stream_ctl_unicorn",
+      "passed": true,
+      "cases": 4,
+      "diffs": []
+    },
+    {
+      "name": "dp_mst_config_stream_unicorn",
+      "passed": true,
+      "cases": 4,
+      "diffs": []
+    },
+    {
+      "name": "vrr_gsync_timing_and_rg_vtotal_unicorn",
+      "passed": true,
+      "cases": 10,
+      "diffs": []
+    },
+    {
+      "name": "hdr10_hdmi_and_cta861_drm_infoframe_unicorn",
+      "passed": true,
+      "cases": 5,
+      "diffs": []
+    },
+    {
+      "name": "framelock_sli_pin_toggle_and_quadro_gate_unlocked_unicorn",
+      "passed": true,
+      "cases": 6,
+      "diffs": []
+    },
+    {
+      "name": "advanced_nv0073_and_nv30f1_rodata_parity",
+      "passed": true,
+      "cases": 13,
+      "diffs": []
+    },
+    {
+      "name": "e2e_boot_to_kms_rust_pipeline",
+      "passed": true,
+      "cases": 5,
+      "diffs": []
+    },
+    {
+      "name": "fabric_manager_status_and_session_0x00000136",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "imex_system_features_nv019699rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "imex_client_channel_bind_nv019601rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "fabric_import_v2_validate_nv044168rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "multicast_fabric_get_info_and_failure_0x00fd",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "sriov_mode_and_fabric_probe_nv030844rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "vgpu_process_vf_info_nv042368rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "vgpu_rpc_version_negotiation_nv042372rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "grid_unlicensed_timer_audit_unlocked_nv033873rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "inforom_calc_packed_object_size_nv036917rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "inforom_unpack_object_nv037381rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "inforom_validate_object_header_nv013828rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "inforom_rfr_block_checksum_nv013819rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "inforom_sen_parity_nv037098rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "vbios_calc_sizes_and_unpack_nv000069rm_nv000070rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "boot_id_and_tegra_gsp_capability_nv030823rm_nv031458rm",
+      "passed": true,
+      "diffs": []
+    },
+    {
+      "name": "rm_controls_multistate_unicorn_coverage",
+      "passed": true,
+      "total_580_controls": 2096,
+      "unique_controls_executed": 2096,
+      "coverage_pct": 100.0,
+      "total_unicorn_cases": 6288,
+      "diffs": []
+    },
+    {
+      "name": "rm_controls_multistate_rust_parity",
+      "passed": true,
+      "multistate_controls_verified": 158,
+      "multistate_cases_verified": 474,
+      "diffs": []
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,134 @@
+{
+  "read_only": true,
+  "conclusion": "IRQenqueue/deferred lockedservice split required; original callback not directlyinvokedfromtimerIRQ.",
+  "inspected_current_wrapper": "src/nvidia/kernel/timer_event.rs CallbackState::fire unlinks/invokes/clears inhrtimer context; needs split",
+  "original_queue_flags": {
+    "input": "0x1001",
+    "stored": "0x1003",
+    "callback": "_nv016381rm",
+    "requested_lock": "GPU_GROUP_DEVICE",
+    "event_parameter_freed_by_worker": false
+  },
+  "actual_installed_closed_OS_backend": "timer_list jiffy; notmatchingopen580 hrtimerbranch",
+  "original_service_order": [
+    "checkOSeligibility",
+    "findactualOSlistmembership",
+    "unlink next/head",
+    "clearinuse30",
+    "invokeactualnonnullpTimeProc",
+    "clearqueuedflags18bit4"
+  ],
+  "queuedbit_clear_on_IRQ_enqueue": false,
+  "queuedbit_clear_on_queue_failure": false,
+  "original_rea_records": [
+    {
+      "name": "rm_run_nano_timer_callback",
+      "address": "ram:0x06ed6000",
+      "evidence_id": "ev_8c6d6843c02cac88c2bcf3d88d2de242c3839d123f58b4dbf047013d27df20e0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-rea/rm_run_nano_timer_callback.rea.json"
+    },
+    {
+      "name": "_nv049781rm",
+      "address": "ram:0x06ecf5e0",
+      "evidence_id": "ev_bfc69c5d48ad30563a9a2a9f256a497810123ce14f5d795264af8ba4b2e10bc5",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv049781rm.rea.json"
+    },
+    {
+      "name": "_nv016381rm",
+      "address": "ram:0x06ed3a90",
+      "evidence_id": "ev_ec159439afa436d9a03fa1a57d3e9dc285609110161ade8221d095a18d1d4366",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv016381rm.rea.json"
+    },
+    {
+      "name": "_nv030926rm",
+      "address": "ram:0x06746130",
+      "evidence_id": "ev_1c94b20b2fdb7b8236de89f8d29d8843af801a4c14ff453bc8772d482c8b9000",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv030926rm.rea.json"
+    },
+    {
+      "name": "_nv059483rm",
+      "address": "ram:0x0617b510",
+      "evidence_id": "ev_33b39486117684f5e29d30bccb0ac1a8c6af1cc211aefdd4d3ee6fa5edb5e073",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv059483rm.rea.json"
+    },
+    {
+      "name": "_nv059474rm",
+      "address": "ram:0x0617bbc0",
+      "evidence_id": "ev_50d462c8ed9de9421080e96e201b097cd96b4fb191147045936c9fc4d0d6fab9",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv059474rm.rea.json"
+    },
+    {
+      "name": "_nv059558rm",
+      "address": "ram:0x06c03960",
+      "evidence_id": "ev_86922e19d8b70238bdc282cdcf41c92f9040785b00023216276a8caf06cff511",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv059558rm.rea.json"
+    },
+    {
+      "name": "_nv049592rm",
+      "address": "ram:0x06ed36c0",
+      "evidence_id": "ev_7f3ea05e088a2bab5c4ca4bd76674d0721990403d0cef4943026098f0e9d50d8",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv049592rm.rea.json"
+    },
+    {
+      "name": "_nv059567rm",
+      "address": "ram:0x06c03490",
+      "evidence_id": "ev_1707c23d1f42aafeeb86f36f540816c13c653b0c1d618edac054d052c3b2c07c",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv059567rm.rea.json"
+    },
+    {
+      "name": "_nv059562rm",
+      "address": "ram:0x06c023f0",
+      "evidence_id": "ev_1ca0ecbe053758b9d42abf500454a9615e8cea60f3c7f2a3e9cbfb7a43b848a2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv059562rm.rea.json"
+    },
+    {
+      "name": "rm_execute_work_item",
+      "address": "ram:0x06ed6140",
+      "evidence_id": "ev_dc915b264ad6f4a4ee1f6ff4290d13ad9e4ec9b101bcd36a3bff25a488fbc184",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/rm_execute_work_item.rea.json"
+    },
+    {
+      "name": "_nv061090rm",
+      "address": "ram:0x061798e0",
+      "evidence_id": "ev_32488617cb37668d23d6a1ff13d43f1ea66a5102296fb429fde7de8ae399fb18",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv061090rm.rea.json"
+    },
+    {
+      "name": "_nv061091rm",
+      "address": "ram:0x06179880",
+      "evidence_id": "ev_06fcc7dad373dc7611ad6ab26d60485bf9649ab0ca3c8d60f1fcabad53c3f5ca",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-alarm-context-rea/_nv061091rm.rea.json"
+    },
+    {
+      "name": "_nv059566rm",
+      "address": "ram:0x06c03ab0",
+      "evidence_id": "ev_4e953fd529f1e688296cf988a46c3859311ba1042031b30b0be7f1d728ba2a2e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-event-lifecycle-rea/_nv059566rm.rea.json"
+    }
+  ],
+  "fresh_records": 7,
+  "source_hashes": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-nano-timer.c": "e1b4486b6c16129331143b1a88233132f5d1bbd37b722555dcffaeff1c7ff298",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kthread-q.c": "13222c7db5bd1e57c5d36d0125d4cca4da1d288e5e52ac679f005668bc2e6274",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/kernel-open/nvidia/nv-nano-timer.c": "acb7c1d66e062d1c006b6d963214cd64ed7cbbeb6e95975ca283b7b5fd850549",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/kernel-open/nvidia/os-interface.c": "8a76a3a5dfbe8ac5be5036f3f187930930da9d1d29b0009e85f7bdd88ffebea0",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/arch/nvalloc/unix/src/osapi.c": "bbb08710a4674408530e40146913b2ea328e2ba921c61f2a05bc31f8593416aa",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/arch/nvalloc/unix/src/os.c": "fd675e9d0441ac8a09c9bfe4d21816d6bd7e3247070069cd1ca99d4b3f44e35b",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/timer/timer.c": "92c243896b7ff7b00cc774f5a6f0ce744251591c597d1ef069754ef359f8c243",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/timer/timer_ostimer.c": "9710b89d0725d433b993ba803983bde1262096e7f62b81d39d0bc8f816ff5bb3",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/core/locks_common.c": "f20682fb3106112fef908c55417fab7189e2feaa53b52f12bbca88ec89bf8958",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/generated/g_os_nvoc.h": "7e678512568ed0652bc254a22560bd5852e55085db6e8eaed22eb87ccb6cc928"
+  },
+  "installed_module_relocation_evidence": "reports/timer-alarm-context-os-evidence.json",
+  "invalidated_claim": "Closed580OSnano backend useshrtimer/CLOCK_MONOTONIC relative semantics; installedclosedmodule/extractedclosedsource selectjiffies. Existinghrtimerprimitive testsremainvalidintheirprimitive scope.",
+  "production_changes": false,
+  "tracing_changes": false,
+  "physical_gpu_access": false,
+  "remaining": [
+    "actualstandaloneownedIRQenqueue +orderedworker lifetime/serialization",
+    "worker eventeligibility/listmembership/removal/invoke serviceprovider",
+    "cancel/detachandqueuedworkdrain independentoftimerjoin",
+    "selectedlegacyOS jiffy conversion/backend parity ifmatchingclosed580 timing"
+  ],
+  "reused_service_evidence_index": "reports/nano-event-lifecycle-rea/index.json"
+}

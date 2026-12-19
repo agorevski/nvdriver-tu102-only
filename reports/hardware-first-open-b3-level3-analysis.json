@@ -1,0 +1,20 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261119T012559Z.json",
+ "run_log": "reports/post-reboot-20261119T012559Z.log",
+ "module_sha256": "0ee9c778d24647c3a3bfc0fe7d49f99db49d7517dee9199c7021170bc56628ad",
+ "firmware_container_sha256": "d0cc11446bf4c2422a47845216535f001fa51b868f541d54d9fbd3fbf28cb4e6",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 3,
+ "results": {
+  "engine_reset": "status 0; PMC enable read back 0x1fecdff1 after the 0xbfffffff write, equal to the original trace",
+  "bus_slot_220": "0x1140 = 0x8c0001fe afterwards, equal to the original trace",
+  "mc_load": "status 0",
+  "timer_init": "status 0",
+  "static_registers": "70 of 70 compared words equal to the original-driver baseline",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after (64 words)"
+ },
+ "difference_from_original": "The bus function found interrupt bit 3 pending and took its PRI-timeout branch (notes 02be0000, 02c01110, address 0x23c8, detail 0). In the original trace 0x1100 read 0 at this point. The cause is the diagnostic inventory, which reads 0x23c8 before bring-up and gets the error pattern 0xbad00200. It is an artifact of the inventory, handled by the same code the original would run; drop that range from the inventory or accept the note.",
+ "not_shown": "No Falcon, memory, FIFO or graphics code ran. No CUDA work ran through nvidia_rs."
+}

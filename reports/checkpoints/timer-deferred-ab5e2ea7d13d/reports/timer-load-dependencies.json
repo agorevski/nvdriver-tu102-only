@@ -1,0 +1,48 @@
+{
+  "status": "recovered_algorithms_and_owned_deferred_Linux_OS_primitive_partial_composition",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA_indexes": [
+    "reports/timer-load-selected-rea/index.json",
+    "reports/timer-load-hal-rea/index.json"
+  ],
+  "observed_original_sequence": [
+    "059665 reads alarm-head predicate first, then snapshots OS-active-list head before callbacks; flags argument is unused. Original instructions correct prior decompiler read ordering.",
+    "With hardwareevent head+250 nonnull, select pending HAL using actual timer+248. Only when pendinglowbyte nonzero re-read eventhead and schedule its+38 deadline if still nonnull.",
+    "After optional schedule, re-read actual timer+248 and execute selected enable HAL. Alarm enables bit0 of9140 and sets+251d=1; countdown enables bit1 without markerwrite. Empty hardware list does not query/enable.",
+    "Traverse snapshotted OS head: monotonic sample -> read period38 -> write start40 -> schedule -> reread next48 after scheduling. Executed scheduling status is ignored; unavailable replacement service is retained as an outer failure.",
+    "059564 resolves actualGPU byNVOC class7ef3cb/dynamiccast003109 before checking eventnano handle+10. Missing handle logs and returns3f without flagwrite. Existing handle schedules max(relative,1) usingGPU+9d8 and ORs eventflags+18 bit2 even after executed schedulererror.",
+    "Installed closed580 OS source selects timer_list/jiffy: ns/1000 truncated to NvU32, usecs_to_jiffies, mod_timer. IRQ only queues a distinct deferred work item. Worker enters ordinary thread/GPU_GROUP_DEVICE context, validates active-list eligibility, unlinks and invokes callback, then clears queued mask4. Matching open580 selects a different hrtimer branch and is not authority for the closed backend.",
+    "016384 skips ifactualtimer+24c. Alarm mode invokes actual059642. Countdown mode uses actual059578 time getter, ignores executed status, clamps expired deadlines0 and truncates positive difference tou32 before059655 write9428.",
+    "059642 checks original030927: (liveGPU+908 &00ffff00)==0, a GPU access-state predicate, not an RM lock ownership check. When admitted it makes up to24 alarmwrite9420/time-read/pending-query attempts, starting lateness250ns and doubling. Actual register routing, synchronization and timer ownership remain separate caller obligations."
+  ],
+  "implemented_now": [
+    "src/nvidia/src/gpu/timer/interrupt.rs",
+    "src/nvidia/kernel/timer.rs selected pending/enable methods",
+    "src/nvidia/src/gpu/timer/load.rs",
+    "src/nvidia/src/gpu/timer/alarm.rs",
+    "src/nvidia/kernel/timer_event.rs",
+    "kernel-open/nvidia/nano_timer_adapter.c",
+    "kernel-open/nvidia/event_work_adapter.c"
+  ],
+  "remaining": [
+    "Concrete real alarm/OS active-list owners, ordinary-thread registry entry plus actual GPU group lock and dispatch providers; the QEMU one-event list is only a test owner.",
+    "LiveGPU access/connected/reset lifecycle, genuine timeout defaults and mutable thread database tied to retained GPU instance identities.",
+    "Full initialized TMR composition and StateLoad restoration wired through timeout recovery using borrowed existing register guard and shared current Entry/services/journal.",
+    "Physical NVIDIA timer programming/IRQ delivery, failure/concurrency/recovery and full hardware-matrix proof."
+  ],
+  "evidence_limits": [
+    "Instructions and matching source establish order and required interfaces, not runtime hardware observations.",
+    "Whole-original512 StateLoad and32 relative scheduling cases now match;125 whole-original alarm/scheduling/countdown cases also match. Finite differential cases and Linux OS tests do not establish full production graph or physical NVIDIA execution.",
+    "Initial timer-load-rea capture used an invalid guessed symbol and terminated; that partial capture is not relied on. Selected and HAL captures used exact exported names, closed successfully and saved evidence bundles."
+  ],
+  "access_predicate_REA": "reports/timer-alarm-lock-rea/index.json",
+  "correction": "Prior inferred label globalRMownershippredicate030927 was wrong. Actual originalbody readsGPU+908 access-statebits only; corrected after fresh REA. Historical archives retain the earlier claim as a superseded checkpoint.",
+  "new_evidence": [
+    "reports/timer-state-load-validation.json",
+    "reports/timer-alarm-validation.json",
+    "reports/timer-alarm-context-validation.json",
+    "reports/timer-timeout-provenance.json",
+    "reports/original-live-timer-init/validation.json",
+    "reports/timer-os-event-integration-validation.json"
+  ]
+}

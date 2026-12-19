@@ -1,0 +1,273 @@
+{
+  "scope": "Partial selected sources, reports and compile/live-test artifacts. Not a self-contained build closure or full driver parity.",
+  "files": {
+    "Makefile": {
+      "sha256": "370c90383d03f4f1a5553f6d6a834eadd1656479e678239a03fb169d6f7535b0",
+      "bytes": 8319
+    },
+    "kernel-open/nvidia_rs.ko": {
+      "sha256": "d6d3df5c86ca16d01a84b0774b9a7aecf2930194e0e6306386e15bfd7fc61356",
+      "bytes": 2890600
+    },
+    "reports/implementation-status.json": {
+      "sha256": "07421a94ef01bfe374262489b63ebca6f063733aa25b07f0a3ededd4e7356d52",
+      "bytes": 29927
+    },
+    "reports/native-path-codegen-validation.json": {
+      "sha256": "981f1b03de12b77a33572dfe1df3e7ffcd4277ac40959e98daf7bd863b83e3ce",
+      "bytes": 6212
+    },
+    "reports/parity-ledger.json": {
+      "sha256": "de18f94da70207e45a9727bacb32ef047fe9ca6b87c999645da133a8a3b4eb92",
+      "bytes": 25585
+    },
+    "reports/timeout-registry-binary.json": {
+      "sha256": "7184af8cbf1ee0eb515b9a4f01376fb6300e7e59b0a0c26daf86db8bc9ef4300",
+      "bytes": 781
+    },
+    "reports/timeout-registry-codegen-build.log": {
+      "sha256": "b88b3742225a682dc5387151c876f2facb4b269d186af60f38b41e278821939d",
+      "bytes": 2835
+    },
+    "reports/timeout-registry-codegen-check.log": {
+      "sha256": "232a4f5605a96f826b5d3a36e155b5f733f77dd63a2038da323584a727366767",
+      "bytes": 531
+    },
+    "reports/timeout-registry-core-clippy.log": {
+      "sha256": "f8f33950012fa983d4b73e5acf255caec18b2e7942f1e40224db3b9a527258e4",
+      "bytes": 145
+    },
+    "reports/timeout-registry-core-tests.log": {
+      "sha256": "b77feb4e3937e8bb98cdfbabbd93db6ee772c4d2e51947590e08256a7b479b5f",
+      "bytes": 2479
+    },
+    "reports/timeout-registry-kernel-build.log": {
+      "sha256": "fcf501c0085f123af736fe992c5209345c39830edda1df9b91864ba2aed450dc",
+      "bytes": 3638
+    },
+    "reports/timeout-registry-live-control.json": {
+      "sha256": "830db4dc60f85edf227f5f5da8e2399485bea45f4adf25c271bfcdf58a7c1949",
+      "bytes": 33354
+    },
+    "reports/timeout-registry-make-check.log": {
+      "sha256": "37001876bc79eea45eb11189f2ae916b365a4ccfcc6ad77b1ae951f217bf6dd1",
+      "bytes": 16270
+    },
+    "reports/timeout-registry-oracle-check.log": {
+      "sha256": "7184af8cbf1ee0eb515b9a4f01376fb6300e7e59b0a0c26daf86db8bc9ef4300",
+      "bytes": 781
+    },
+    "reports/timeout-registry-runtime-integration-validation.json": {
+      "sha256": "419052f720b41c425f43960afd0be54319005d1d5952389f0cd681e1837066b7",
+      "bytes": 10356
+    },
+    "reports/timeout-registry-workspace-tests.log": {
+      "sha256": "a60da3c6d73c37316e1e6070eb9e01be0c59943252a40fb8bb32a040e5877ef4",
+      "bytes": 44920
+    },
+    "reports/timer-timeout-association-design.json": {
+      "sha256": "a234e51b2561361ccab6b04ea8fc2005465ca43f2d90c35745438efbf6934170",
+      "bytes": 1915
+    },
+    "reports/timer-timeout-association-design.txt": {
+      "sha256": "01f8ca231a20b0c10dcdfdcd68160951c3aa7ace57ee3c1f481f0e605e49732c",
+      "bytes": 11357
+    },
+    "reports/timer-timeout-registry-wrapper-rea/_nv046528rm.rea.json": {
+      "sha256": "c84fcef6ced14d22b82113fd6346597e872fd4ce815fcc8fe6bc4970252fa8b6",
+      "bytes": 17829
+    },
+    "reports/timer-timeout-registry-wrapper-rea/_nv049786rm.rea.json": {
+      "sha256": "70e1bc01fe907478514c8f1dfb22b1318350654883040183fb62e2aa24082e68",
+      "bytes": 13622
+    },
+    "reports/timer-timeout-registry-wrapper-rea/_nv049787rm.rea.json": {
+      "sha256": "5e43bd8d87c2e6027ccfc836df39c2d72d820138386591fac60f5bbb4e155705",
+      "bytes": 11285
+    },
+    "reports/timer-timeout-registry-wrapper-rea/index.json": {
+      "sha256": "fa35415c21201f0a821ad177f2f9ae2639c110bc46db0fd3389e6ad2327d96f4",
+      "bytes": 801
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-close-binary.json": {
+      "sha256": "0855f184512eeacefac8398861ecc4861b7527feb4ab9c38615f656bef8fdffc",
+      "bytes": 183
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-evidence-bundle.json": {
+      "sha256": "8ab0f206e9e771b7542f13f2e59ad2aa9419a1bc35f04c119d5db76c524f8ab8",
+      "bytes": 20345
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-open-binary.json": {
+      "sha256": "770f1e37f9084ed35b1998d936dc98c3117afdefebcd8f38416bd951e0196b10",
+      "bytes": 672
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-reset.json": {
+      "sha256": "1843a99ef749dfc2bd1d633dbade5a9ed5d7fddb992927164c64ebfd04299226",
+      "bytes": 755
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-server-identity.json": {
+      "sha256": "b3092b4faf9e4a1a27f0ff90f281efad4c481661d41663342cb5402b45978d86",
+      "bytes": 2874
+    },
+    "reports/timer-timeout-registry-wrapper-rea/rea-stderr.log": {
+      "sha256": "7611024973523ca05e455afadddb23cc106f2bf72f99caa557268f417e7bcfb8",
+      "bytes": 926
+    },
+    "reports/timer-timeout-runtime-analysis.txt": {
+      "sha256": "cb89b963561d8dd6b3a5d1ed5c318d0177c2d23224cb3fd8a6f34a09a242519c",
+      "bytes": 4708
+    },
+    "reports/timer-timeout-runtime-validation.json": {
+      "sha256": "2e43dde3030f4a26adef5657cd3a642053a39653349b6ee7332f19be82039819",
+      "bytes": 1529
+    },
+    "reports/timer-timeout-vgx-analysis.txt": {
+      "sha256": "2ce2a6ef65eb0a4860379ef6398b513a7372cc8c7f9bfd4eb3678c7d6b46f69b",
+      "bytes": 5386
+    },
+    "reports/timer-timeout-vgx-binary-evidence.json": {
+      "sha256": "4626fe8d48fff3ccef4ca66a9c14d18a824832bbf2b2e774bf336bf9daf5f3a2",
+      "bytes": 1206
+    },
+    "reports/timer-timeout-vgx-rea/_nv036619rm.rea.json": {
+      "sha256": "9e9422f56c4408daa5f24f5b145f214f5a43b47f91cef3b72dc6e5b3f723424f",
+      "bytes": 11146
+    },
+    "reports/timer-timeout-vgx-rea/index.json": {
+      "sha256": "60dd0a98f14fa123b08c768b7cfc3c812ad65d1a82bcce7b6b479cc92230aa9b",
+      "bytes": 256
+    },
+    "reports/timer-timeout-vgx-rea/rea-close-binary.json": {
+      "sha256": "0855f184512eeacefac8398861ecc4861b7527feb4ab9c38615f656bef8fdffc",
+      "bytes": 183
+    },
+    "reports/timer-timeout-vgx-rea/rea-evidence-bundle.json": {
+      "sha256": "0aa3b0f663c6e984de223b25c09b8db40cced5838a2ce043f43af67ebb6b44f1",
+      "bytes": 5519
+    },
+    "reports/timer-timeout-vgx-rea/rea-open-binary.json": {
+      "sha256": "770f1e37f9084ed35b1998d936dc98c3117afdefebcd8f38416bd951e0196b10",
+      "bytes": 672
+    },
+    "reports/timer-timeout-vgx-rea/rea-reset.json": {
+      "sha256": "fd39871045b3cd5584f7a58c142183d4b37868da925b7f5baefe8451d21e3a6b",
+      "bytes": 727
+    },
+    "reports/timer-timeout-vgx-rea/rea-server-identity.json": {
+      "sha256": "b3092b4faf9e4a1a27f0ff90f281efad4c481661d41663342cb5402b45978d86",
+      "bytes": 2874
+    },
+    "reports/timer-timeout-vgx-rea/rea-stderr.log": {
+      "sha256": "ffd0ff1b273ee421f47ec47bcd882a85f354ee2ce9157e4fbc327d9c4d5fb8c3",
+      "bytes": 547
+    },
+    "reports/timer-timeout-vgx-validation.json": {
+      "sha256": "714157ef2855ddb50248a949036ca388d40f2f0913f1baebbb34aba6e40639d2",
+      "bytes": 2479
+    },
+    "reports/vm-adapter-iommu-validation.json": {
+      "sha256": "0660009ad616e0ea75ad3987e044eb973d044af5898280bc5fd9f17c2d06afcf",
+      "bytes": 3131
+    },
+    "reports/vm-adapter-validation.json": {
+      "sha256": "24af95ed5622d0d31971beba17f66a8894099e3942e52b5cdde56d345174b18f",
+      "bytes": 3040
+    },
+    "src/nvidia/Makefile": {
+      "sha256": "b8b6c1383c4ec5832bc5792694844b3515d47da8f10aaa3e58d44933f34e2772",
+      "bytes": 5994
+    },
+    "src/nvidia/kernel/codegen_audit.rs": {
+      "sha256": "aed5b05d5ef66329cc2f00db56edf576aea10f0f5fea5b2b6f8d8f98fc6f04b0",
+      "bytes": 6501
+    },
+    "src/nvidia/kernel/hypervisor.rs": {
+      "sha256": "09b3faa91aa5b88a032a53deb6f835a0c9cc425335667002db0cdf5e128d58e7",
+      "bytes": 1456
+    },
+    "src/nvidia/kernel/lib.rs": {
+      "sha256": "3104c75fbaad9d32ffb38b15e00eb2794d0c9a50e483acfb3ae1424e07c04fae",
+      "bytes": 7424
+    },
+    "src/nvidia/kernel/pf_software.rs": {
+      "sha256": "18082d9e98169e976a2b16f8257ba00744e2a38193022b6c868f0a076425a7fd",
+      "bytes": 20966
+    },
+    "src/nvidia/kernel/registry.rs": {
+      "sha256": "00e727660275fe19fa82e3bfbc1422364136571abada8c5c7b15ba1bb5420ab8",
+      "bytes": 11539
+    },
+    "src/nvidia/kernel/thread_state.rs": {
+      "sha256": "34e6d81473aac3dca0a28f00e98fb4ba8c22d190fc21e6b67c8660f005d7f82a",
+      "bytes": 19188
+    },
+    "src/nvidia/kernel/timeout_runtime.rs": {
+      "sha256": "0e0d90ce5e8790b49ef386f0e3e2f8fbd9b4bda67ddbe53c94f479e7209b5070",
+      "bytes": 15275
+    },
+    "src/nvidia/src/gpu/timeout/config.rs": {
+      "sha256": "6aa59b1eb878ae16c221bb34ae503dd4dccafe7ad7bab60984a319b0cf004b74",
+      "bytes": 5278
+    },
+    "src/nvidia/src/gpu/timeout/config/registry.rs": {
+      "sha256": "fa07901dee04981f82f427412b48606d85dd821bf502f37eb957ed55fa844a6d",
+      "bytes": 4411
+    },
+    "src/nvidia/src/gpu/timeout/config/registry/tests.rs": {
+      "sha256": "98f9cc093b9f607c729e092ceea154d2859a66a0b3ca6cb3ad044282de0260d4",
+      "bytes": 5562
+    },
+    "src/nvidia/src/gpu/timeout/config/registry/vectors.rs": {
+      "sha256": "787595742904dec8ff9834fb2b29d00f25725bb6462e322d0b8d05d75d0190d7",
+      "bytes": 465404
+    },
+    "target/build-product/config.json": {
+      "sha256": "60cfbcff4c50965834c7680a326acaa823993a1b82feaf2899e5a392b5c5d341",
+      "bytes": 224
+    },
+    "target/codegen/audit.o": {
+      "sha256": "102d094541faaf39d048e1db851d1240d1aaf53e3a49dfa41593425ba6d45c16",
+      "bytes": 1317640
+    },
+    "target/vm-module/nv_rs_edu_test.ko": {
+      "sha256": "8c34beb4ee3225b12af4472dbdfc4a884ff9bc362b757447ad51edc140b311cf",
+      "bytes": 2527216
+    },
+    "tests/timeout-runtime/ffi.c": {
+      "sha256": "d358d98cb930dfdaa0a1c29445bd1a1e1dde049a77b5d2887e39589d9d8bcd6a",
+      "bytes": 512
+    },
+    "tests/timeout-runtime/fixture.rs": {
+      "sha256": "50b53f60e0b4057a130048126c9b55aa12b44b253f6ed1fab190d7352dc8dce3",
+      "bytes": 16037
+    },
+    "tools/check_native_codegen.py": {
+      "sha256": "cf7c1f97019c301d5433a62003e514aadf3c248124ed31276d5e3f9f08bd3124",
+      "bytes": 4195
+    },
+    "tools/check_timeout_registry_binary.py": {
+      "sha256": "1a30be688b3a7350c7bb0273f92973edf8ee13649b1632660ea51b2344e51a02",
+      "bytes": 6351
+    },
+    "tools/test_timeout_runtime.sh": {
+      "sha256": "2d3eb272b704073d8db69dd285b7fffd14974f9dfe6a3d5ffcb696ab7821c10f",
+      "bytes": 1702
+    },
+    "tools/test_timer_timeout_vgx.py": {
+      "sha256": "02696465cc9f8be4ffb513be318c2e06d4b7c03ed27cd65dde11809f1a3a188b",
+      "bytes": 7809
+    },
+    "tools/timer-timeout-build-product.py": {
+      "sha256": "c7412306e511e8b507391710e42b19f216117d87bd510d2676b072bd142a8095",
+      "bytes": 1938
+    },
+    "tools/timer-timeout-registry-wrapper-rea.py": {
+      "sha256": "575826c38a67275992f58deeec97747b4b3ad07ce51e23e80a02f9f160e631e2",
+      "bytes": 3136
+    },
+    "utils.mk": {
+      "sha256": "c6042b05ff89908ad02f07d6262a135b116f63c66f96cd8d297b58c245652f90",
+      "bytes": 2192
+    }
+  }
+}

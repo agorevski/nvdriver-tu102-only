@@ -1,0 +1,6572 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_functions_executed": [
+    "_nv030828rm",
+    "_nv030603rm",
+    "_nv031178rm",
+    "_nv023428rm",
+    "_nv023426rm",
+    "_nv024751rm"
+  ],
+  "cases": 432,
+  "source": "original .text instructions with original relocations; pure helper route and hardware read/write services intercepted in isolated RAM",
+  "limitations": [
+    "No physical GPU, native-driver execution or closed GPIO route helper execution in these wrapper vectors.",
+    "GPIO routing is independently source/REA recovered and tested separately.",
+    "Write is a required service interception, not claimed implemented hardware write."
+  ],
+  "rows": [
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 0,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 65535,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 1,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 2,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 86,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 4294967295,
+      "trace": []
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 4294967295,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6406272
+        ],
+        [
+          "read",
+          6406276
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 0,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 4294967295,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 4294967295,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 25,
+      "trace": [
+        [
+          "read",
+          6408320
+        ],
+        [
+          "read",
+          6408324
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 0,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 0,
+      "trace": [
+        [
+          "write",
+          0
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 0,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 0,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 0,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 1,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 2,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 2,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 0,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 0,
+      "period": 100,
+      "status": 0,
+      "out_mode": 7,
+      "out_function": 158,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 0,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    },
+    {
+      "display": 3,
+      "route": 1,
+      "brightness": 101,
+      "mode": 7,
+      "write_status": 53,
+      "period": 100,
+      "status": 53,
+      "out_mode": 7,
+      "out_function": 255,
+      "out_brightness": 101,
+      "trace": [
+        [
+          "write",
+          101
+        ]
+      ]
+    }
+  ]
+}

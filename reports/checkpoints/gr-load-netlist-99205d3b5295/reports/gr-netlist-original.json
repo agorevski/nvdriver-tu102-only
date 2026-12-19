@@ -1,0 +1,9 @@
+{
+  "scope": "Complete original032983 in Unicorn; selected actual126472-byte netlist, emptytable, duplicatefirst-id, uninterpretedheaderword, alloptionaloutputcombinations. Malformed out-of-bounds originals are not executed. No hardware access.",
+  "REA_records": "reports/gr-netlist-rea/index.json",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "netlist_sha256": "80736400866ad5bee2ab5562045eea95be2edf1cae2927f6be88080a12eeefa8",
+  "original_executions": 992,
+  "lookup_vectors": 248,
+  "vector_sha256": "8dccfb6863533cd8575dd3b38f939f142eea71aa13e37d1534df893e2bf8a86b"
+}

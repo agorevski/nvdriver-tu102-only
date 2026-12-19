@@ -1,0 +1,4 @@
+/home/geodd/.local/opt/rea-python/lib/python3.10/site-packages/unicorn/unicorn_py3/unicorn.py:123: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+432 original bidirectional route cases
+56 original GV100 PMU scoped dispatch cases

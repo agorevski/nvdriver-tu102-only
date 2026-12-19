@@ -1,0 +1,406 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": 35,
+  "rm_hal": 2,
+  "pmu_setter": "006035",
+  "pmu_3d8": "_nv052308rm",
+  "methods": [
+    {
+      "offset": 256,
+      "name": "_nv016960rm",
+      "address": "0x6bb0620"
+    },
+    {
+      "offset": 264,
+      "name": "_nv016733rm",
+      "address": "0x6e07890"
+    },
+    {
+      "offset": 272,
+      "name": "_nv016753rm",
+      "address": "0x6bb2970"
+    },
+    {
+      "offset": 280,
+      "name": "_nv016735rm",
+      "address": "0x6e099e0"
+    },
+    {
+      "offset": 288,
+      "name": "_nv016953rm",
+      "address": "0x6baf680"
+    },
+    {
+      "offset": 296,
+      "name": "_nv016931rm",
+      "address": "0x6baf370"
+    },
+    {
+      "offset": 304,
+      "name": "_nv016972rm",
+      "address": "0x6baec80"
+    },
+    {
+      "offset": 312,
+      "name": "_nv016913rm",
+      "address": "0x6e078c0"
+    },
+    {
+      "offset": 320,
+      "name": "_nv016966rm",
+      "address": "0x6e078d0"
+    },
+    {
+      "offset": 328,
+      "name": "_nv016916rm",
+      "address": "0x6baf8c0"
+    },
+    {
+      "offset": 336,
+      "name": "_nv016745rm",
+      "address": "0x6baf8d0"
+    },
+    {
+      "offset": 344,
+      "name": "_nv016730rm",
+      "address": "0x6bb07c0"
+    },
+    {
+      "offset": 352,
+      "name": "_nv016909rm",
+      "address": "0x6bafaf0"
+    },
+    {
+      "offset": 360,
+      "name": "_nv016907rm",
+      "address": "0x6bafd80"
+    },
+    {
+      "offset": 368,
+      "name": "_nv016936rm",
+      "address": "0x6bafc40"
+    },
+    {
+      "offset": 376,
+      "name": "_nv016934rm",
+      "address": "0x6bafee0"
+    },
+    {
+      "offset": 384,
+      "name": "_nv016923rm",
+      "address": "0x6baffd0"
+    },
+    {
+      "offset": 392,
+      "name": "_nv016727rm",
+      "address": "0x6bb2570"
+    },
+    {
+      "offset": 400,
+      "name": "_nv016911rm",
+      "address": "0x6bb25e0"
+    },
+    {
+      "offset": 408,
+      "name": "_nv016948rm",
+      "address": "0x6bb2700"
+    },
+    {
+      "offset": 416,
+      "name": "_nv016938rm",
+      "address": "0x6bb27b0"
+    },
+    {
+      "offset": 424,
+      "name": "_nv016941rm",
+      "address": "0x6e09960"
+    },
+    {
+      "offset": 432,
+      "name": "_nv016739rm",
+      "address": "0x6e07910"
+    },
+    {
+      "offset": 440,
+      "name": "_nv016917rm",
+      "address": "0x6e099b0"
+    },
+    {
+      "offset": 448,
+      "name": "_nv016919rm",
+      "address": "0x6e07920"
+    },
+    {
+      "offset": 456,
+      "name": "_nv016950rm",
+      "address": "0x6e07930"
+    },
+    {
+      "offset": 464,
+      "name": "_nv016927rm",
+      "address": "0x6e09930"
+    },
+    {
+      "offset": 472,
+      "name": "_nv016944rm",
+      "address": "0x6e099f0"
+    },
+    {
+      "offset": 480,
+      "name": "_nv016829rm",
+      "address": "0x6e07940"
+    },
+    {
+      "offset": 488,
+      "name": "_nv016826rm",
+      "address": "0x6e09a00"
+    },
+    {
+      "offset": 496,
+      "name": "_nv016889rm",
+      "address": "0x6184d50"
+    },
+    {
+      "offset": 504,
+      "name": "_nv016760rm",
+      "address": "0x6e09a20"
+    },
+    {
+      "offset": 512,
+      "name": "_nv016779rm",
+      "address": "0x6e09a30"
+    },
+    {
+      "offset": 520,
+      "name": "_nv016764rm",
+      "address": "0x6e09a40"
+    },
+    {
+      "offset": 528,
+      "name": "_nv016783rm",
+      "address": "0x6e09a50"
+    },
+    {
+      "offset": 536,
+      "name": "_nv016865rm",
+      "address": "0x6e09a60"
+    },
+    {
+      "offset": 544,
+      "name": "_nv016893rm",
+      "address": "0x6e09a70"
+    },
+    {
+      "offset": 552,
+      "name": "_nv016896rm",
+      "address": "0x6e09a80"
+    },
+    {
+      "offset": 560,
+      "name": "_nv016874rm",
+      "address": "0x6e09a90"
+    },
+    {
+      "offset": 568,
+      "name": "_nv016797rm",
+      "address": "0x6e09aa0"
+    },
+    {
+      "offset": 576,
+      "name": "_nv016774rm",
+      "address": "0x6e09ab0"
+    },
+    {
+      "offset": 584,
+      "name": "_nv016757rm",
+      "address": "0x6e09ac0"
+    },
+    {
+      "offset": 592,
+      "name": "_nv016755rm",
+      "address": "0x6e09ad0"
+    },
+    {
+      "offset": 600,
+      "name": "_nv016768rm",
+      "address": "0x6e09ae0"
+    },
+    {
+      "offset": 608,
+      "name": "_nv016766rm",
+      "address": "0x6e09af0"
+    },
+    {
+      "offset": 616,
+      "name": "_nv016761rm",
+      "address": "0x6e09b00"
+    },
+    {
+      "offset": 624,
+      "name": "_nv016791rm",
+      "address": "0x6e09b10"
+    },
+    {
+      "offset": 632,
+      "name": "_nv016785rm",
+      "address": "0x6e09b20"
+    },
+    {
+      "offset": 640,
+      "name": "_nv016776rm",
+      "address": "0x6e09b30"
+    },
+    {
+      "offset": 648,
+      "name": "_nv016780rm",
+      "address": "0x6e09b40"
+    },
+    {
+      "offset": 656,
+      "name": "_nv016880rm",
+      "address": "0x6e09b50"
+    },
+    {
+      "offset": 664,
+      "name": "_nv016803rm",
+      "address": "0x6e09b60"
+    },
+    {
+      "offset": 672,
+      "name": "_nv016882rm",
+      "address": "0x6184f40"
+    },
+    {
+      "offset": 680,
+      "name": "_nv016885rm",
+      "address": "0x6e09b80"
+    },
+    {
+      "offset": 688,
+      "name": "_nv016887rm",
+      "address": "0x6e09b90"
+    },
+    {
+      "offset": 696,
+      "name": "_nv016822rm",
+      "address": "0x6e09ba0"
+    },
+    {
+      "offset": 704,
+      "name": "_nv016819rm",
+      "address": "0x6e09bb0"
+    },
+    {
+      "offset": 712,
+      "name": "_nv016900rm",
+      "address": "0x6e09bc0"
+    },
+    {
+      "offset": 720,
+      "name": "_nv016853rm",
+      "address": "0x61850e0"
+    },
+    {
+      "offset": 728,
+      "name": "_nv016837rm",
+      "address": "0x6e09be0"
+    },
+    {
+      "offset": 736,
+      "name": "_nv016844rm",
+      "address": "0x6185190"
+    },
+    {
+      "offset": 744,
+      "name": "_nv016835rm",
+      "address": "0x6e09c00"
+    },
+    {
+      "offset": 752,
+      "name": "_nv016832rm",
+      "address": "0x6e09c10"
+    },
+    {
+      "offset": 760,
+      "name": "_nv016830rm",
+      "address": "0x6e09c20"
+    },
+    {
+      "offset": 768,
+      "name": "_nv016902rm",
+      "address": "0x6e09c30"
+    },
+    {
+      "offset": 776,
+      "name": "_nv016904rm",
+      "address": "0x6e09c40"
+    },
+    {
+      "offset": 784,
+      "name": "_nv016810rm",
+      "address": "0x6e09c50"
+    },
+    {
+      "offset": 792,
+      "name": "_nv016807rm",
+      "address": "0x6e09c60"
+    },
+    {
+      "offset": 800,
+      "name": "_nv016793rm",
+      "address": "0x6e09c70"
+    },
+    {
+      "offset": 808,
+      "name": "_nv016795rm",
+      "address": "0x6e09c80"
+    },
+    {
+      "offset": 816,
+      "name": "_nv016815rm",
+      "address": "0x6e09c90"
+    },
+    {
+      "offset": 824,
+      "name": "_nv016813rm",
+      "address": "0x6e09ca0"
+    },
+    {
+      "offset": 832,
+      "name": "_nv016872rm",
+      "address": "0x6e09cb0"
+    },
+    {
+      "offset": 840,
+      "name": "_nv016863rm",
+      "address": "0x6e09cc0"
+    },
+    {
+      "offset": 848,
+      "name": "_nv016867rm",
+      "address": "0x6e09cd0"
+    },
+    {
+      "offset": 856,
+      "name": "_nv016860rm",
+      "address": "0x6185320"
+    },
+    {
+      "offset": 864,
+      "name": "_nv016858rm",
+      "address": "0x6185340"
+    },
+    {
+      "offset": 872,
+      "name": "_nv016963rm",
+      "address": "0x6e09950"
+    },
+    {
+      "offset": 880,
+      "name": "_nv016945rm",
+      "address": "0x6e07950"
+    }
+  ],
+  "fields_378_398": "0000000000000001000001000001010000000000000000000000000000000000",
+  "physical_gpu_access": false
+}

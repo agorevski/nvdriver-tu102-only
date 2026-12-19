@@ -1,0 +1,49 @@
+{
+ "scope": "Opt-in read-only register inventory at first open, GPU release/restore tool and hardware first-open runner",
+ "implemented": [
+  "Module parameter hardware_inventory (default off). When set, first open logs 104 read-only GV100 register words after the PreInit stage attempt: identity, interrupt and engine enables, PTIMER, FIFO configuration and PBDMA runlist masks, the 64 device-info words, the local memory range and Falcon control/security words for PMU, SEC2, FECS and GPCCS. It performs no writes and is not part of initialization.",
+  "tools/gpu_binding.py: status, release, restore and cycle for one GPU. Release refuses a GPU with compute processes or allocated memory. Restore unloads nvidia_rs if present, rebinds to the original driver and verifies through nvidia-smi.",
+  "tools/run_hardware_first_open.py: releases one GPU, loads nvidia_rs for that function with the inventory enabled, opens the device node once, unloads and restores. It requires --confirm repeating the PCI function and always runs the restore step."
+ ],
+ "verification": {
+  "workspace_tests_passed": 519,
+  "strict_clippy_and_format_passed": true,
+  "module_build_and_object_gate_passed": true,
+  "kernel_codegen_audit_passed": true,
+  "native_codegen_check_passed": true,
+  "module_sha256": "ee623bc1aad05131f3f0a5afc26fbf437fab85d4133b6e9add476a1607e4e62d",
+  "guest_module_sha256": "67d141227b7b604ebc564397e83d1b77494ded6eafcab56b71c4e95e1eb45b58",
+  "guest_configurations_passed": 4,
+  "guest_result_gate_passed": true,
+  "empty_target_smoke_passed": true,
+  "recovery_rehearsal": {
+   "report": "reports/gpu-binding-recovery-rehearsal.json",
+   "gpu": "0000:b3:00.0",
+   "driver_used": "original nvidia only",
+   "passed": true,
+   "post_restore_native_cuda_baseline": "reports/native-hello-recovery-rehearsal-b3/validation.json"
+  }
+ },
+ "limits": [
+  "The inventory and the runner have not been executed on a physical GPU. Binding a GPU to nvidia_rs awaits the user's confirmation.",
+  "The recovery rehearsal used only the original driver. It shows that an idle V100 can be unbound and rebound and then run native CUDA; it does not show recovery after nvidia_rs has touched the device.",
+  "The guest build compiles the inventory code but leaves the parameter off, so the inventory path itself has no execution evidence yet."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/kernel/adapter_start.rs": "95cfe55a621a9d1276d4f25b1465556cd508d6a670aecaad9eeddc9f012a7f8e",
+  "kernel-open/nvidia/gpu_owner.c": "1f1da099851b1d42feaf7136bb7208558cef78ace4b0af67a8f39636253cca42",
+  "kernel-open/nvidia/gpu_bridge.h": "49cf365cabbec55a8929775f69abb39311cfa35c711e4d2542c4f245ddcee2c2",
+  "tools/gpu_binding.py": "fbf95d1cb962f490be5c69c9b9a8cf42e471e117358d870f992ea997ff321958",
+  "tools/run_hardware_first_open.py": "92c079708e9936797e5a649d67b2870c741a2256d2115e7841f40070f21c0776"
+ },
+ "reports": [
+  "reports/hardware-inventory-modules.log",
+  "reports/hardware-inventory-codegen.json",
+  "reports/hardware-inventory-guest-build.log",
+  "reports/hardware-inventory-qemu.log",
+  "reports/hardware-inventory-qemu-iommu.log",
+  "reports/hardware-inventory-gate.log",
+  "reports/hardware-inventory-live-control.json",
+  "reports/gpu-binding-recovery-rehearsal.json"
+ ]
+}

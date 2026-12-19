@@ -1,0 +1,38 @@
+{
+ "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "gv100_chip_word": "0x23",
+ "executed": [
+  "_nv052174rm",
+  "_nv052175rm",
+  "_nv052176rm",
+  "_nv052177rm",
+  "_nv052179rm",
+  "_nv052180rm",
+  "_nv052299rm",
+  "_nv052618rm"
+ ],
+ "fixture_supplied": [
+  "_nv054300rm",
+  "_nv047869rm",
+  "_nv047868rm",
+  "_nv046747rm"
+ ],
+ "cases": 1305,
+ "super_surface_cases_by_body": {
+  "_nv052177rm": 29,
+  "_nv052175rm": 1230,
+  "_nv052176rm": 20,
+  "_nv052180rm": 20,
+  "_nv052174rm": 4
+ },
+ "gv100": {
+  "body": "_nv052177rm",
+  "surface_bytes": "0x207a00",
+  "second": "0x207a00",
+  "instance_block_bytes": "0x1000",
+  "plain_surface_bytes": "0x1f5b0"
+ },
+ "oracle": "target/gpu-stage/original-pmu-surface-size.txt",
+ "oracle_sha256": "ba617bc8c9e64cd6c52f90ef1409da20199615af858898643b50bf16cbf1a7a3",
+ "scope": "Original size producers of the three PMU InitLocked surface requests. The chip word and the predicate _nv054300rm are case inputs; whether _nv052623rm's predicates hold on a GV100 is not executed here. No hardware executed."
+}

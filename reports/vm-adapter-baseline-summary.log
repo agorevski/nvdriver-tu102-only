@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "exit_code": 0,
+  "timeout": false,
+  "guest_results": [
+    {
+      "checks": 60,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 2,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    },
+    {
+      "checks": 60,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 4,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    }
+  ],
+  "command": [
+    "sudo",
+    "-n",
+    "-u",
+    "geodd",
+    "-g",
+    "kvm",
+    "qemu-system-x86_64",
+    "-machine",
+    "q35,accel=kvm",
+    "-cpu",
+    "host",
+    "-m",
+    "512",
+    "-smp",
+    "2",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-device",
+    "edu,dma_mask=4294967295",
+    "-kernel",
+    "/home/geodd/nvidia-driver-rs/target/vm/vmlinuz",
+    "-initrd",
+    "/home/geodd/nvidia-driver-rs/target/vm/initramfs.cpio.gz",
+    "-append",
+    "console=ttyS0 rdinit=/init panic=-1 nokaslr"
+  ],
+  "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapter execution in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
+  "inputs": {
+    "target/vm/vmlinuz": "d820688f039cb28deea210c1c75eb377437ba832ddd415460b79b88d4bb02761",
+    "target/vm/initramfs.cpio.gz": "226c68b35504ab78a364bfbe7cfbcb1ea9b6109bdf1703a83261d61cae766843",
+    "target/vm-module/nv_rs_edu_test.ko": "0c61d09f827732886a7761859115cc888411bb07becf7fc7560071609a0be80e"
+  },
+  "specification": "https://www.qemu.org/docs/master/specs/edu.html"
+}

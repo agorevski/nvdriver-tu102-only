@@ -1,0 +1,45 @@
+Selected580 GV100 FECS/GPCCS images (CPU construction, no authentication)
+
+Actual033231 propagates the manager660[] netlist index into FECS1c8 and GPCCS1f8.
+This is not a FalconID. Normal033300 selected GV100 catalog occupies slot3.
+Actual005835 sets LSFM190false at chipHAL35; this is an OBJLSFM property, not
+GSP presence. FECS027605 and GPCCS029864 are distinct whole producers.
+
+Fresh REA instruction evidence: reports/gpu-lsf-image-rea/index.json (14 complete
+records, closed/reset bundle retained). Original setters005875/005879 select:
+FECS signature027461->01148cd8, BL027387->01149308, metadata027376->01149410;
+GPCCS signature029723->01149e90, BL029649->0114a478, metadata029639->0114a568.
+The selected BL decoded streams are512bytes, but actual metadata chooses256bytes
+for each final image. Entries FECS7e00 and GPCCS3400 differ. Full original CPU
+execution reports/gpu-lsf-whole-image-oracle.json enters those actual getters,
+01787x decoder and whole027605/029864 (CPU allocation/process/system services
+scripted, no hardware). Complete images: FECS34816B SHA8c06923a3d87924dd3945cd2ec4e4e453a44b90ac2d9f3d28ae1b28bb436ea1d;
+GPCCS17408B SHAf7bf1539fed3a010b4376d23a1fabeb49737d669c9a74a28a13eade651ddbc09.
+Both native layout descriptors are retained. Their fixed image fields and every
+byte of both original images are compared against the Rust Plan assembler.
+The single FECS instruction rounding byte in the selected catalog is zero.
+
+Core gpu/lsf_image.rs admits only slot3/Falcon6501/LSFM190false and the observed
+region identities and192-byte signatureIDs2/3. Other routes are explicit errors.
+Signature parsing interprets the observed versioned192-byte protocol (keys,
+version/dependency fields), never authenticates it. The dummyzero-key FECS
+signature01148e10 exists but is not a fallback for the selected production route.
+The older installed GR main images differ from the selected580 netlist and are
+not substituted. BL byte matches alone grant no firmware compatibility authority.
+
+kernel/lsf_image.rs allocates independent CPU image and signature storage, rather
+than relying on an original C++ heap. Caller owns selected decoded inputs until
+prepare finishes; output owns independent bytes. Failed initialization and failed
+free retain their resources; failed close makes all published byte views invalid.
+No GpuLease/back-reference cycle, no hardware readiness capability.
+
+Validation: tools/test_lsf_image_owner.sh passes3 focused tests and strictClippy,
+including codegen_audit feature; 2 complete native output/layout comparisons,
+unsupported/malformed/bounds/padding preservation, two allocation-failure points,
+and retained failed cleanup. Common production retention audit remains root-owned.
+Audit roots NV_RS_AUDIT_LSF_IMAGE_PREPARE/CLOSE. No physical GPU access occurred.
+
+Next actual dependency is043182 owned client header creation,043236 placement and
+016949 id1 aggregate registration, then043231 actual client boot descriptors and
+WPR image population. Actual PMU/SEC2/other client presence/policy remains mandatory;
+FECS/GPCCS alone must not be declared a complete authenticated WPR set.

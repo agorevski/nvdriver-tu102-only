@@ -1,0 +1,139 @@
+{
+  "scope": "Owned selected028131 issue/runtime scheduling stage; no reset-completion proof",
+  "evidence": [
+    {
+      "name": "_nv027718rm",
+      "address": "ram:0x066cae00",
+      "evidence_id": "ev_1239fad93219a2a7dd6343269bb81b2fa014a0108ea3edc603e9cb673c77c5a4",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv027718rm.rea.json"
+    },
+    {
+      "name": "_nv027719rm",
+      "address": "ram:0x066b53c0",
+      "evidence_id": "ev_a7f67b31ddde401878b8019188666fcc3667ccf4b8f96631d2dbaaaf5714140a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv027719rm.rea.json"
+    },
+    {
+      "name": "_nv028126rm",
+      "address": "ram:0x066bc5c0",
+      "evidence_id": "ev_52d4440bba9bceff611021542c3f172f345214e8b4eecc06ba78948452ef2252",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv028126rm.rea.json"
+    },
+    {
+      "name": "_nv028125rm",
+      "address": "ram:0x06d4cf90",
+      "evidence_id": "ev_65f729fa5c0db35d212886347c953fb269a73e8906eda0cdda5dafa016415abc",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv028125rm.rea.json"
+    },
+    {
+      "name": "_nv028132rm",
+      "address": "ram:0x0669d6a0",
+      "evidence_id": "ev_6af844a28e3da915e97e8a3f6d92de66f26a8b57c80b24fca4ba2072c234c50f",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv028132rm.rea.json"
+    },
+    {
+      "name": "_nv019368rm",
+      "address": "ram:0x066c1810",
+      "evidence_id": "ev_b4c2cc9bbfc9b4a221ff04e3ca4160ae306d00f46554a0fe2b91437bcfc29b13",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv019368rm.rea.json"
+    },
+    {
+      "name": "_nv028266rm",
+      "address": "ram:0x066b8e50",
+      "evidence_id": "ev_db4c9a5d0a9d3bd79c751a1f1e3425da2c6c5be7cc871889a23ff54a91d4cf86",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv028266rm.rea.json"
+    },
+    {
+      "name": "_nv028060rm",
+      "address": "ram:0x066bb250",
+      "evidence_id": "ev_4fcf0e4ca6306b5b29a8306e73fa763a5a62b3b5cbcdd25cf5ed1c8802e472bb",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv028060rm.rea.json"
+    },
+    {
+      "name": "_nv021390rm",
+      "address": "ram:0x066b1650",
+      "evidence_id": "ev_1a06708c4af44a9b3fe0e0534bc35783043ee7547eaa0b79d411c5444ca93aa0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv021390rm.rea.json"
+    },
+    {
+      "name": "_nv021443rm",
+      "address": "ram:0x066b1c10",
+      "evidence_id": "ev_5cbbaf22f11346ebd1129795b9d197d707746e5f9cb501b762f85df897cd0475",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-rea/_nv021443rm.rea.json"
+    },
+    {
+      "name": "_nv039864rm",
+      "address": "ram:0x0667b220",
+      "evidence_id": "ev_10b9a18a5ccf9d73be4edb4534dd222b9e41a7282e5981e260e59406ecc73087",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-scheduling-rea/_nv039864rm.rea.json"
+    },
+    {
+      "name": "_nv013344rm",
+      "address": "ram:0x066b04f0",
+      "evidence_id": "ev_25c80ade8a2da0491a49007d39db059d2f014cea1a21f1ff803291a7988ef12b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-scheduling-rea/_nv013344rm.rea.json"
+    },
+    {
+      "name": "_nv021457rm",
+      "address": "ram:0x066b19a0",
+      "evidence_id": "ev_de88c010b129a01479709e28f628605a0b47af7ce07d4b37b7c2d3498bc4694a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-scheduling-rea/_nv021457rm.rea.json"
+    },
+    {
+      "name": "_nv012953rm",
+      "address": "ram:0x066b0c80",
+      "evidence_id": "ev_4811bf737f96c42f51003bc31cadec083e7f1b093267c3df039fe2f5c9337d03",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-scheduling-rea/_nv012953rm.rea.json"
+    },
+    {
+      "name": "_nv028268rm",
+      "address": "ram:0x066b8c50",
+      "evidence_id": "ev_07de96fa1457b957c892872e2b73e4e42f04ff62e303710fc8f768439bd6f948",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-scheduling-rea/_nv028268rm.rea.json"
+    },
+    {
+      "name": "_nv040361rm",
+      "address": "ram:0x066842e0",
+      "evidence_id": "ev_2b99e4dc47829de064981a026abfeb37d2398a65b1313726c92ca95ccd0ceec0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-policy-rea/_nv040361rm.rea.json"
+    },
+    {
+      "name": "_nv028267rm",
+      "address": "ram:0x066b8300",
+      "evidence_id": "ev_062f134156eb312f1ba4d66dcd30fd0121ca9486b1ef7242ea0f6a01f51e8dff",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-group-policy-rea/_nv028267rm.rea.json"
+    }
+  ],
+  "oracle": "group-recovery-binary.json",
+  "original_cases": 192,
+  "message_fixtures": 3,
+  "focused_tests": 7,
+  "selected_bindings": 35,
+  "validation": {
+    "workspace_tests": 352,
+    "core_tests": 345,
+    "strict_clippy": true,
+    "owned_fmt": true,
+    "global_fmt": "other-owner ROM edits in progress"
+  },
+  "executed_status_parity": [
+    "initial/group-use errors ignored with owned observations",
+    "PDB executed errors continue through siblings",
+    "preempt executed error still followed by resume",
+    "mixed-route resume INVALID_STATE ignored as original",
+    "resume transport executed error retains state4/counter0",
+    "unavailable service or unsafe owner remains outer error"
+  ],
+  "remaining": [
+    "Actual resource-server graph/factory/locking",
+    "Actual019368 PDB/RAMFC binding rewrite",
+    "Actual028266/028267 set-in-use",
+    "Scheduler021450 transport and pinned012955 completions",
+    "Actual event/IRQ/thread-timeout/diagnostic services",
+    "Actual OBJFIFO+100 GR/engine recovery"
+  ],
+  "unchanged_gaps": [
+    "No reset/drain proof from ignored status",
+    "Raw selector17 inactive-lane gap"
+  ]
+}

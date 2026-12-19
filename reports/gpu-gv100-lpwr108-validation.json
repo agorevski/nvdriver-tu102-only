@@ -1,0 +1,25 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA_records": 11,
+  "GV100_RM_variants_validated": 3,
+  "other_chip_binding_counterexamples": 9,
+  "original_selected_bytes": "f30f1efac3",
+  "original_C_register_policy_cases_unchanged": 3072,
+  "workspace_tests_passed": 250,
+  "core_tests_passed": 243,
+  "fmt_check_passed": true,
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "remaining_opaque_LoadIo_RequiredCall": [
+    "ClockManagerPoolReset"
+  ],
+  "files_sha256": {
+    "src/nvidia/src/gpu/gv100_register_policy.rs": "6ed550848b81b4dbe08650d7004b273c3d3fd401972a4e9e1388c8d2763b6b18",
+    "src/nvidia/src/gpu/gv100_load.rs": "2bb8c7131722b25ad7f3279966349c38cc45ccecc2cf5a018f1cb1d398874a2e",
+    "tools/gpu_gv100_lpwr108_bindings_eval.c": "3551d086b63cc124e2298cdaf0b85ed9f6e238268c0d89408f2caf6c746ac2e3",
+    "tools/gpu_check_lpwr108.py": "61accc75afabd11c07d689d642b8e01e58e3427bec2ce374b39cb32cd51e09ef"
+  },
+  "name_correction": "GPU22c8 is Lpwr class112230, not KernelGsp. Child11d8 class8ae552 name unresolved, not an established security object.",
+  "strict_workspace_all_target_clippy_passed": true
+}

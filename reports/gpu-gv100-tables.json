@@ -1,0 +1,3665 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "architecture": {
+    "architecture": 20,
+    "implementation": 0,
+    "HAL_index": 35,
+    "evidence": "_nv006052rm + _nv005978rm"
+  },
+  "order": {
+    "source_function": "_nv030434rm",
+    "section": ".rodata",
+    "offset": 80088800,
+    "record_size": 8,
+    "records": [
+      {
+        "class_id": 6145906,
+        "flags": 15,
+        "name": "OBJVBIOS",
+        "section_offset": 80088800
+      },
+      {
+        "class_id": 9935052,
+        "flags": 15,
+        "name": "ConfidentialCompute",
+        "section_offset": 80088808
+      },
+      {
+        "class_id": 2498280,
+        "flags": 15,
+        "name": "Spdm",
+        "section_offset": 80088816
+      },
+      {
+        "class_id": 7912099,
+        "flags": 15,
+        "name": "class_78baa3",
+        "section_offset": 80088824
+      },
+      {
+        "class_id": 12191477,
+        "flags": 15,
+        "name": "Pxuc",
+        "section_offset": 80088832
+      },
+      {
+        "class_id": 13748566,
+        "flags": 15,
+        "name": "OBJBIF",
+        "section_offset": 80088840
+      },
+      {
+        "class_id": 14411043,
+        "flags": 15,
+        "name": "KernelBif",
+        "section_offset": 80088848
+      },
+      {
+        "class_id": 2394082,
+        "flags": 15,
+        "name": "Nne",
+        "section_offset": 80088856
+      },
+      {
+        "class_id": 8290466,
+        "flags": 15,
+        "name": "NvDebugDump",
+        "section_offset": 80088864
+      },
+      {
+        "class_id": 12365267,
+        "flags": 15,
+        "name": "ClockManager",
+        "section_offset": 80088872
+      },
+      {
+        "class_id": 8996212,
+        "flags": 15,
+        "name": "Pmgr",
+        "section_offset": 80088880
+      },
+      {
+        "class_id": 10912032,
+        "flags": 15,
+        "name": "OBJVOLT",
+        "section_offset": 80088888
+      },
+      {
+        "class_id": 10136846,
+        "flags": 15,
+        "name": "OBJMC",
+        "section_offset": 80088896
+      },
+      {
+        "class_id": 3680255,
+        "flags": 15,
+        "name": "KernelMc",
+        "section_offset": 80088904
+      },
+      {
+        "class_id": 5003204,
+        "flags": 15,
+        "name": "PrivRing",
+        "section_offset": 80088912
+      },
+      {
+        "class_id": 6071859,
+        "flags": 15,
+        "name": "SwIntr",
+        "section_offset": 80088920
+      },
+      {
+        "class_id": 12611140,
+        "flags": 15,
+        "name": "Intr",
+        "section_offset": 80088928
+      },
+      {
+        "class_id": 10346206,
+        "flags": 15,
+        "name": "OBJTMR",
+        "section_offset": 80088936
+      },
+      {
+        "class_id": 7085654,
+        "flags": 15,
+        "name": "Therm",
+        "section_offset": 80088944
+      },
+      {
+        "class_id": 12268217,
+        "flags": 15,
+        "name": "OBJHSHUBMANAGER",
+        "section_offset": 80088952
+      },
+      {
+        "class_id": 5976881,
+        "flags": 15,
+        "name": "Hshub",
+        "section_offset": 80088960
+      },
+      {
+        "class_id": 1527329,
+        "flags": 15,
+        "name": "MemorySystem",
+        "section_offset": 80088968
+      },
+      {
+        "class_id": 8368113,
+        "flags": 15,
+        "name": "KernelMemorySystem",
+        "section_offset": 80088976
+      },
+      {
+        "class_id": 2272583,
+        "flags": 15,
+        "name": "MemoryManager",
+        "section_offset": 80088984
+      },
+      {
+        "class_id": 7932476,
+        "flags": 15,
+        "name": "Nvlink",
+        "section_offset": 80088992
+      },
+      {
+        "class_id": 13527064,
+        "flags": 15,
+        "name": "KernelNvlink",
+        "section_offset": 80089000
+      },
+      {
+        "class_id": 10843874,
+        "flags": 15,
+        "name": "OBJHDACODEC",
+        "section_offset": 80089008
+      },
+      {
+        "class_id": 14132253,
+        "flags": 15,
+        "name": "OBJGMMU",
+        "section_offset": 80089016
+      },
+      {
+        "class_id": 2700847,
+        "flags": 15,
+        "name": "KernelGmmu",
+        "section_offset": 80089024
+      },
+      {
+        "class_id": 14649624,
+        "flags": 15,
+        "name": "OBJVMMU",
+        "section_offset": 80089032
+      },
+      {
+        "class_id": 3094217,
+        "flags": 15,
+        "name": "KernelSec2",
+        "section_offset": 80089040
+      },
+      {
+        "class_id": 3218766,
+        "flags": 15,
+        "name": "KernelGsp",
+        "section_offset": 80089048
+      },
+      {
+        "class_id": 13388849,
+        "flags": 15,
+        "name": "OBJBUS",
+        "section_offset": 80089056
+      },
+      {
+        "class_id": 13806679,
+        "flags": 15,
+        "name": "KernelBus",
+        "section_offset": 80089064
+      },
+      {
+        "class_id": 10102244,
+        "flags": 14,
+        "name": "OBJLSFM",
+        "section_offset": 80089072
+      },
+      {
+        "class_id": 14365345,
+        "flags": 14,
+        "name": "OBJACR",
+        "section_offset": 80089080
+      },
+      {
+        "class_id": 15980322,
+        "flags": 14,
+        "name": "Pmu",
+        "section_offset": 80089088
+      },
+      {
+        "class_id": 11246973,
+        "flags": 14,
+        "name": "KernelPmu",
+        "section_offset": 80089096
+      },
+      {
+        "class_id": 14302692,
+        "flags": 15,
+        "name": "Gsp",
+        "section_offset": 80089104
+      },
+      {
+        "class_id": 13865304,
+        "flags": 15,
+        "name": "OBJFSP",
+        "section_offset": 80089112
+      },
+      {
+        "class_id": 8911766,
+        "flags": 15,
+        "name": "KernelFsp",
+        "section_offset": 80089120
+      },
+      {
+        "class_id": 9052351,
+        "flags": 15,
+        "name": "OBJFBFLCN",
+        "section_offset": 80089128
+      },
+      {
+        "class_id": 1122864,
+        "flags": 14,
+        "name": "Lpwr",
+        "section_offset": 80089136
+      },
+      {
+        "class_id": 4523972,
+        "flags": 14,
+        "name": "GCX",
+        "section_offset": 80089144
+      },
+      {
+        "class_id": 15534949,
+        "flags": 14,
+        "name": "Perf",
+        "section_offset": 80089152
+      },
+      {
+        "class_id": 12925527,
+        "flags": 14,
+        "name": "KernelPerf",
+        "section_offset": 80089160
+      },
+      {
+        "class_id": 4884964,
+        "flags": 15,
+        "name": "class_4a89e4",
+        "section_offset": 80089168
+      },
+      {
+        "class_id": 13727070,
+        "flags": 8,
+        "name": "OBJDISP",
+        "section_offset": 80089176
+      },
+      {
+        "class_id": 5608750,
+        "flags": 8,
+        "name": "KernelDisplay",
+        "section_offset": 80089184
+      },
+      {
+        "class_id": 13877172,
+        "flags": 8,
+        "name": "OBJHDA",
+        "section_offset": 80089192
+      },
+      {
+        "class_id": 11391000,
+        "flags": 8,
+        "name": "Fan",
+        "section_offset": 80089200
+      },
+      {
+        "class_id": 9018952,
+        "flags": 15,
+        "name": "VirtMemAllocator",
+        "section_offset": 80089208
+      },
+      {
+        "class_id": 11140115,
+        "flags": 15,
+        "name": "KernelHFRP",
+        "section_offset": 80089216
+      },
+      {
+        "class_id": 13727070,
+        "flags": 1,
+        "name": "OBJDISP",
+        "section_offset": 80089224
+      },
+      {
+        "class_id": 5608750,
+        "flags": 1,
+        "name": "KernelDisplay",
+        "section_offset": 80089232
+      },
+      {
+        "class_id": 13877172,
+        "flags": 1,
+        "name": "OBJHDA",
+        "section_offset": 80089240
+      },
+      {
+        "class_id": 11391000,
+        "flags": 1,
+        "name": "Fan",
+        "section_offset": 80089248
+      },
+      {
+        "class_id": 3098202,
+        "flags": 15,
+        "name": "GraphicsManager",
+        "section_offset": 80089256
+      },
+      {
+        "class_id": 16610768,
+        "flags": 15,
+        "name": "MIGManager",
+        "section_offset": 80089264
+      },
+      {
+        "class_id": 115135,
+        "flags": 15,
+        "name": "KernelMIGManager",
+        "section_offset": 80089272
+      },
+      {
+        "class_id": 13771129,
+        "flags": 15,
+        "name": "KernelGraphicsManager",
+        "section_offset": 80089280
+      },
+      {
+        "class_id": 13841631,
+        "flags": 15,
+        "name": "Graphics",
+        "section_offset": 80089288
+      },
+      {
+        "class_id": 15351721,
+        "flags": 15,
+        "name": "KernelGraphics",
+        "section_offset": 80089296
+      },
+      {
+        "class_id": 10102244,
+        "flags": 1,
+        "name": "OBJLSFM",
+        "section_offset": 80089304
+      },
+      {
+        "class_id": 14365345,
+        "flags": 1,
+        "name": "OBJACR",
+        "section_offset": 80089312
+      },
+      {
+        "class_id": 923193,
+        "flags": 15,
+        "name": "OBJINFOROM",
+        "section_offset": 80089320
+      },
+      {
+        "class_id": 15980322,
+        "flags": 1,
+        "name": "Pmu",
+        "section_offset": 80089328
+      },
+      {
+        "class_id": 11246973,
+        "flags": 1,
+        "name": "KernelPmu",
+        "section_offset": 80089336
+      },
+      {
+        "class_id": 1122864,
+        "flags": 1,
+        "name": "Lpwr",
+        "section_offset": 80089344
+      },
+      {
+        "class_id": 4523972,
+        "flags": 1,
+        "name": "GCX",
+        "section_offset": 80089352
+      },
+      {
+        "class_id": 15534949,
+        "flags": 1,
+        "name": "Perf",
+        "section_offset": 80089360
+      },
+      {
+        "class_id": 12925527,
+        "flags": 1,
+        "name": "KernelPerf",
+        "section_offset": 80089368
+      },
+      {
+        "class_id": 9411041,
+        "flags": 15,
+        "name": "OBJBSP",
+        "section_offset": 80089376
+      },
+      {
+        "class_id": 9296145,
+        "flags": 15,
+        "name": "OBJCIPHER",
+        "section_offset": 80089384
+      },
+      {
+        "class_id": 13727070,
+        "flags": 6,
+        "name": "OBJDISP",
+        "section_offset": 80089392
+      },
+      {
+        "class_id": 5608750,
+        "flags": 6,
+        "name": "KernelDisplay",
+        "section_offset": 80089400
+      },
+      {
+        "class_id": 13877172,
+        "flags": 6,
+        "name": "OBJHDA",
+        "section_offset": 80089408
+      },
+      {
+        "class_id": 11391000,
+        "flags": 6,
+        "name": "Fan",
+        "section_offset": 80089416
+      },
+      {
+        "class_id": 7945451,
+        "flags": 15,
+        "name": "OBJCE",
+        "section_offset": 80089424
+      },
+      {
+        "class_id": 2370250,
+        "flags": 15,
+        "name": "KernelCE",
+        "section_offset": 80089432
+      },
+      {
+        "class_id": 15301484,
+        "flags": 15,
+        "name": "OBJMSENC",
+        "section_offset": 80089440
+      },
+      {
+        "class_id": 2832980,
+        "flags": 15,
+        "name": "OBJNVJPG",
+        "section_offset": 80089448
+      },
+      {
+        "class_id": 14515115,
+        "flags": 15,
+        "name": "OBJOFA",
+        "section_offset": 80089456
+      },
+      {
+        "class_id": 2671624,
+        "flags": 15,
+        "name": "OBJSEC2",
+        "section_offset": 80089464
+      },
+      {
+        "class_id": 15982933,
+        "flags": 15,
+        "name": "KernelFifo",
+        "section_offset": 80089472
+      },
+      {
+        "class_id": 11543397,
+        "flags": 15,
+        "name": "OBJFIFO",
+        "section_offset": 80089480
+      },
+      {
+        "class_id": 16591545,
+        "flags": 15,
+        "name": "OBJDPAUX",
+        "section_offset": 80089488
+      },
+      {
+        "class_id": 16359805,
+        "flags": 15,
+        "name": "OBJUVM",
+        "section_offset": 80089496
+      },
+      {
+        "class_id": 14490046,
+        "flags": 3,
+        "name": "OBJGPULOG",
+        "section_offset": 80089504
+      },
+      {
+        "class_id": 2835019,
+        "flags": 15,
+        "name": "OBJGPUMON",
+        "section_offset": 80089512
+      },
+      {
+        "class_id": 14490046,
+        "flags": 12,
+        "name": "OBJGPULOG",
+        "section_offset": 80089520
+      },
+      {
+        "class_id": 13156367,
+        "flags": 15,
+        "name": "KernelHwpm",
+        "section_offset": 80089528
+      },
+      {
+        "class_id": 9954363,
+        "flags": 15,
+        "name": "OBJHWPM",
+        "section_offset": 80089536
+      },
+      {
+        "class_id": 9807605,
+        "flags": 15,
+        "name": "OBJSWENG",
+        "section_offset": 80089544
+      },
+      {
+        "class_id": 2162010,
+        "flags": 15,
+        "name": "OBJGRIDDISPLAYLESS",
+        "section_offset": 80089552
+      },
+      {
+        "class_id": 7774871,
+        "flags": 15,
+        "name": "class_76a297",
+        "section_offset": 80089560
+      },
+      {
+        "class_id": 6118248,
+        "flags": 15,
+        "name": "KernelCcu",
+        "section_offset": 80089568
+      },
+      {
+        "class_id": 5190397,
+        "flags": 15,
+        "name": "class_4f32fd",
+        "section_offset": 80089576
+      },
+      {
+        "class_id": 9599337,
+        "flags": 15,
+        "name": "KernelGsplite",
+        "section_offset": 80089584
+      },
+      {
+        "class_id": 3729422,
+        "flags": 15,
+        "name": "class_38e80e",
+        "section_offset": 80089592
+      }
+    ]
+  },
+  "presence": {
+    "source_function": "_nv030452rm",
+    "section": ".rodata",
+    "offset": 80099168,
+    "record_size": 16,
+    "records": [
+      {
+        "class_id": 14105849,
+        "instances": 1,
+        "name": "Jtag",
+        "class_info_symbol": "_nv002991rm",
+        "class_object_size": 280,
+        "concrete_class_id": 14105849,
+        "class_info_bytes": "18010000f93cd7000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006158rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002566rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005358rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099168
+      },
+      {
+        "class_id": 9812593,
+        "instances": 1,
+        "name": "OBJFUSE",
+        "class_info_symbol": "_nv003106rm",
+        "class_object_size": 792,
+        "concrete_class_id": 9812593,
+        "class_info_bytes": "1803000071ba95000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006265rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002681rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005473rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099184
+      },
+      {
+        "class_id": 4577866,
+        "instances": 1,
+        "name": "OBJSEQ",
+        "class_info_symbol": "_nv003158rm",
+        "class_object_size": 848,
+        "concrete_class_id": 4577866,
+        "class_info_bytes": "500300004ada45000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006311rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002733rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005525rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099200
+      },
+      {
+        "class_id": 10326962,
+        "instances": 1,
+        "name": "GpuMutexMgr",
+        "class_info_symbol": "_nv002959rm",
+        "class_object_size": 1320,
+        "concrete_class_id": 10326962,
+        "class_info_bytes": "28050000b2939d000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006130rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002534rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005326rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099216
+      },
+      {
+        "class_id": 10346206,
+        "instances": 1,
+        "name": "OBJTMR",
+        "class_info_symbol": "_nv003164rm",
+        "class_object_size": 9520,
+        "concrete_class_id": 10346206,
+        "class_info_bytes": "30250000dede9d000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006317rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002739rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005531rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099232
+      },
+      {
+        "class_id": 3098202,
+        "instances": 1,
+        "name": "GraphicsManager",
+        "class_info_symbol": "_nv002965rm",
+        "class_object_size": 1688,
+        "concrete_class_id": 3098202,
+        "class_info_bytes": "980600005a462f000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006136rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002540rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005332rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099248
+      },
+      {
+        "class_id": 16610768,
+        "instances": 1,
+        "name": "MIGManager",
+        "class_info_symbol": "_nv003046rm",
+        "class_object_size": 744,
+        "concrete_class_id": 16610768,
+        "class_info_bytes": "e8020000d075fd000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006210rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002621rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005413rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099264
+      },
+      {
+        "class_id": 115135,
+        "instances": 1,
+        "name": "KernelMIGManager",
+        "class_info_symbol": "_nv003022rm",
+        "class_object_size": 16120,
+        "concrete_class_id": 115135,
+        "class_info_bytes": "f83e0000bfc101000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006187rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002597rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005389rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099280
+      },
+      {
+        "class_id": 13771129,
+        "instances": 1,
+        "name": "KernelGraphicsManager",
+        "class_info_symbol": "_nv003012rm",
+        "class_object_size": 1000,
+        "concrete_class_id": 13771129,
+        "class_info_bytes": "e80300007921d2000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006177rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002587rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005379rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099296
+      },
+      {
+        "class_id": 6145906,
+        "instances": 1,
+        "name": "OBJVBIOS",
+        "class_info_symbol": "_nv003168rm",
+        "class_object_size": 5960,
+        "concrete_class_id": 6145906,
+        "class_info_bytes": "4817000072c75d000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006319rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002743rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005535rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099312
+      },
+      {
+        "class_id": 16331220,
+        "instances": 1,
+        "name": "OBJDCB",
+        "class_info_symbol": "_nv003092rm",
+        "class_object_size": 2904,
+        "concrete_class_id": 16331220,
+        "class_info_bytes": "580b0000d431f9000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006252rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002667rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005459rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099328
+      },
+      {
+        "class_id": 378805,
+        "instances": 1,
+        "name": "OBJGPIO",
+        "class_info_symbol": "_nv003108rm",
+        "class_object_size": 14760,
+        "concrete_class_id": 378805,
+        "class_info_bytes": "a8390000b5c705000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006267rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002683rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005475rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099344
+      },
+      {
+        "class_id": 4775989,
+        "instances": 1,
+        "name": "I2c",
+        "class_info_symbol": "_nv002977rm",
+        "class_object_size": 4104,
+        "concrete_class_id": 4775989,
+        "class_info_bytes": "0810000035e048000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006148rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002552rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005344rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099360
+      },
+      {
+        "class_id": 8536851,
+        "instances": 1,
+        "name": "Spi",
+        "class_info_symbol": "_nv003265rm",
+        "class_object_size": 1128,
+        "concrete_class_id": 8536851,
+        "class_info_bytes": "68040000134382000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006401rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002840rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005632rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099376
+      },
+      {
+        "class_id": 4753627,
+        "instances": 1,
+        "name": "KernelRc",
+        "class_info_symbol": "_nv003028rm",
+        "class_object_size": 704,
+        "concrete_class_id": 4753627,
+        "class_info_bytes": "c0020000db8848000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006193rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002603rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005395rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099392
+      },
+      {
+        "class_id": 4378960,
+        "instances": 1,
+        "name": "OBJRC",
+        "class_info_symbol": "_nv003149rm",
+        "class_object_size": 1000,
+        "concrete_class_id": 4378960,
+        "class_info_bytes": "e803000050d142000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006303rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002724rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005516rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099408
+      },
+      {
+        "class_id": 12305501,
+        "instances": 1,
+        "name": "Stereo",
+        "class_info_symbol": "_nv003268rm",
+        "class_object_size": 992,
+        "concrete_class_id": 12305501,
+        "class_info_bytes": "e00300005dc4bb000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006404rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002843rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005635rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099424
+      },
+      {
+        "class_id": 12611140,
+        "instances": 1,
+        "name": "Intr",
+        "class_info_symbol": "_nv002987rm",
+        "class_object_size": 10144,
+        "concrete_class_id": 12611140,
+        "class_info_bytes": "a0270000446ec0000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006155rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002562rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005354rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099440
+      },
+      {
+        "class_id": 923193,
+        "instances": 1,
+        "name": "OBJINFOROM",
+        "class_info_symbol": "_nv003130rm",
+        "class_object_size": 8104,
+        "concrete_class_id": 923193,
+        "class_info_bytes": "a81f000039160e000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006288rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002705rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005497rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099456
+      },
+      {
+        "class_id": 8290466,
+        "instances": 1,
+        "name": "NvDebugDump",
+        "class_info_symbol": "_nv003075rm",
+        "class_object_size": 272,
+        "concrete_class_id": 8290466,
+        "class_info_bytes": "10010000a2807e000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006235rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002650rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005442rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099472
+      },
+      {
+        "class_id": 1180043,
+        "instances": 1,
+        "name": "SMDebugger",
+        "class_info_symbol": "_nv003257rm",
+        "class_object_size": 392,
+        "concrete_class_id": 1180043,
+        "class_info_bytes": "880100008b0112000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006393rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002832rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005624rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099488
+      },
+      {
+        "class_id": 14490046,
+        "instances": 1,
+        "name": "OBJGPULOG",
+        "class_info_symbol": "_nv003112rm",
+        "class_object_size": 272,
+        "concrete_class_id": 14490046,
+        "class_info_bytes": "10010000be19dd000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006271rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002687rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005479rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099504
+      },
+      {
+        "class_id": 2835019,
+        "instances": 1,
+        "name": "OBJGPUMON",
+        "class_info_symbol": "_nv003114rm",
+        "class_object_size": 256,
+        "concrete_class_id": 2835019,
+        "class_info_bytes": "000100004b422b000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006273rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002689rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005481rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099520
+      },
+      {
+        "class_id": 9807605,
+        "instances": 1,
+        "name": "OBJSWENG",
+        "class_info_symbol": "_nv003161rm",
+        "class_object_size": 256,
+        "concrete_class_id": 9807605,
+        "class_info_bytes": "00010000f5a695000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006314rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002736rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005528rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099536
+      },
+      {
+        "class_id": 16359805,
+        "instances": 1,
+        "name": "OBJUVM",
+        "class_info_symbol": "_nv003166rm",
+        "class_object_size": 568,
+        "concrete_class_id": 16359805,
+        "class_info_bytes": "380200007da1f9000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006318rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002741rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005533rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099552
+      },
+      {
+        "class_id": 14365345,
+        "instances": 1,
+        "name": "OBJACR",
+        "class_info_symbol": "_nv003082rm",
+        "class_object_size": 1336,
+        "concrete_class_id": 14365345,
+        "class_info_bytes": "38050000a132db000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006242rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002657rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005449rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099568
+      },
+      {
+        "class_id": 13748566,
+        "instances": 1,
+        "name": "OBJBIF",
+        "class_info_symbol": "_nv003083rm",
+        "class_object_size": 4824,
+        "concrete_class_id": 13748566,
+        "class_info_bytes": "d812000056c9d1000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006243rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002658rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005450rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099584
+      },
+      {
+        "class_id": 14411043,
+        "instances": 1,
+        "name": "KernelBif",
+        "class_info_symbol": "_nv002992rm",
+        "class_object_size": 9192,
+        "concrete_class_id": 14411043,
+        "class_info_bytes": "e823000023e5db000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006159rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002567rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005359rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099600
+      },
+      {
+        "class_id": 9411041,
+        "instances": 1,
+        "name": "OBJBSP",
+        "class_info_symbol": "_nv003085rm",
+        "class_object_size": 1272,
+        "concrete_class_id": 9411041,
+        "class_info_bytes": "f8040000e1998f000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006245rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002660rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005452rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099616
+      },
+      {
+        "class_id": 13388849,
+        "instances": 1,
+        "name": "OBJBUS",
+        "class_info_symbol": "_nv003086rm",
+        "class_object_size": 1648,
+        "concrete_class_id": 13388849,
+        "class_info_bytes": "70060000314ccc000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006246rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002661rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005453rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099632
+      },
+      {
+        "class_id": 13806679,
+        "instances": 1,
+        "name": "KernelBus",
+        "class_info_symbol": "_nv002993rm",
+        "class_object_size": 44304,
+        "concrete_class_id": 13806679,
+        "class_info_bytes": "10ad000057acd2000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006160rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002568rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005360rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099648
+      },
+      {
+        "class_id": 7945451,
+        "instances": 9,
+        "name": "OBJCE",
+        "class_info_symbol": "_nv003087rm",
+        "class_object_size": 1456,
+        "concrete_class_id": 7945451,
+        "class_info_bytes": "b0050000eb3c79000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006247rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002662rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005454rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099664
+      },
+      {
+        "class_id": 2370250,
+        "instances": 9,
+        "name": "KernelCE",
+        "class_info_symbol": "_nv002994rm",
+        "class_object_size": 616,
+        "concrete_class_id": 2370250,
+        "class_info_bytes": "68020000ca2a24000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006161rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002569rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005361rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099680
+      },
+      {
+        "class_id": 9296145,
+        "instances": 1,
+        "name": "OBJCIPHER",
+        "class_info_symbol": "_nv003088rm",
+        "class_object_size": 1440,
+        "concrete_class_id": 9296145,
+        "class_info_bytes": "a005000011d98d000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006248rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002663rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005455rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099696
+      },
+      {
+        "class_id": 12365267,
+        "instances": 1,
+        "name": "ClockManager",
+        "class_info_symbol": "_nv002891rm",
+        "class_object_size": 7880,
+        "concrete_class_id": 12365267,
+        "class_info_bytes": "c81e0000d3adbc000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006069rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002466rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005258rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099712
+      },
+      {
+        "class_id": 13727070,
+        "instances": 1,
+        "name": "OBJDISP",
+        "class_info_symbol": "_nv003095rm",
+        "class_object_size": 360672,
+        "concrete_class_id": 13727070,
+        "class_info_bytes": "e08005005e75d1000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006255rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002670rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005462rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099728
+      },
+      {
+        "class_id": 5608750,
+        "instances": 1,
+        "name": "KernelDisplay",
+        "class_info_symbol": "_nv003004rm",
+        "class_object_size": 872,
+        "concrete_class_id": 5608750,
+        "class_info_bytes": "680300002e9555000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006170rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002579rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005371rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099744
+      },
+      {
+        "class_id": 9018952,
+        "instances": 1,
+        "name": "VirtMemAllocator",
+        "class_info_symbol": "_nv003296rm",
+        "class_object_size": 312,
+        "concrete_class_id": 9018952,
+        "class_info_bytes": "38010000489e89000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006430rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002871rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005663rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099760
+      },
+      {
+        "class_id": 16591545,
+        "instances": 1,
+        "name": "OBJDPAUX",
+        "class_info_symbol": "_nv003098rm",
+        "class_object_size": 1728,
+        "concrete_class_id": 16591545,
+        "class_info_bytes": "c0060000b92afd000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006258rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002673rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005465rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099776
+      },
+      {
+        "class_id": 11391000,
+        "instances": 1,
+        "name": "Fan",
+        "class_info_symbol": "_nv002934rm",
+        "class_object_size": 6440,
+        "concrete_class_id": 11391000,
+        "class_info_bytes": "2819000018d0ad000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006109rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002509rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005301rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099792
+      },
+      {
+        "class_id": 12268217,
+        "instances": 1,
+        "name": "OBJHSHUBMANAGER",
+        "class_info_symbol": "_nv003127rm",
+        "class_object_size": 312,
+        "concrete_class_id": 12268217,
+        "class_info_bytes": "38010000b932bb000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006285rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002702rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005494rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099808
+      },
+      {
+        "class_id": 5976881,
+        "instances": 1,
+        "name": "Hshub",
+        "class_info_symbol": "_nv002976rm",
+        "class_object_size": 776,
+        "concrete_class_id": 5976881,
+        "class_info_bytes": "0803000031335b000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006147rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002551rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005343rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099824
+      },
+      {
+        "class_id": 1527329,
+        "instances": 1,
+        "name": "MemorySystem",
+        "class_info_symbol": "_nv003061rm",
+        "class_object_size": 36256,
+        "concrete_class_id": 1527329,
+        "class_info_bytes": "a08d0000214e17000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006224rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002636rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005428rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099840
+      },
+      {
+        "class_id": 8368113,
+        "instances": 1,
+        "name": "KernelMemorySystem",
+        "class_info_symbol": "_nv003024rm",
+        "class_object_size": 1304,
+        "concrete_class_id": 8368113,
+        "class_info_bytes": "18050000f1af7f000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006189rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002599rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005391rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099856
+      },
+      {
+        "class_id": 2272583,
+        "instances": 1,
+        "name": "MemoryManager",
+        "class_info_symbol": "_nv003058rm",
+        "class_object_size": 3344,
+        "concrete_class_id": 2272583,
+        "class_info_bytes": "100d000047ad22000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006221rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002633rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005425rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099872
+      },
+      {
+        "class_id": 9052351,
+        "instances": 1,
+        "name": "OBJFBFLCN",
+        "class_info_symbol": "_nv003101rm",
+        "class_object_size": 648,
+        "concrete_class_id": 9052351,
+        "class_info_bytes": "88020000bf208a000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006261rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002676rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005468rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099888
+      },
+      {
+        "class_id": 15982933,
+        "instances": 1,
+        "name": "KernelFifo",
+        "class_info_symbol": "_nv003006rm",
+        "class_object_size": 1856,
+        "concrete_class_id": 15982933,
+        "class_info_bytes": "4007000055e1f3000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006171rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002581rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005373rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099904
+      },
+      {
+        "class_id": 11543397,
+        "instances": 1,
+        "name": "OBJFIFO",
+        "class_info_symbol": "_nv003103rm",
+        "class_object_size": 2208,
+        "concrete_class_id": 11543397,
+        "class_info_bytes": "a00800006523b0000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006263rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002678rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005470rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099920
+      },
+      {
+        "class_id": 14132253,
+        "instances": 1,
+        "name": "OBJGMMU",
+        "class_info_symbol": "_nv003107rm",
+        "class_object_size": 2304,
+        "concrete_class_id": 14132253,
+        "class_info_bytes": "000900001da4d7000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006266rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002682rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005474rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099936
+      },
+      {
+        "class_id": 2700847,
+        "instances": 1,
+        "name": "KernelGmmu",
+        "class_info_symbol": "_nv003008rm",
+        "class_object_size": 26416,
+        "concrete_class_id": 2700847,
+        "class_info_bytes": "306700002f3629000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006173rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002583rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005375rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099952
+      },
+      {
+        "class_id": 13841631,
+        "instances": 1,
+        "name": "Graphics",
+        "class_info_symbol": "_nv002962rm",
+        "class_object_size": 17912,
+        "concrete_class_id": 13841631,
+        "class_info_bytes": "f8450000df34d3000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006133rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002537rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005329rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099968
+      },
+      {
+        "class_id": 15351721,
+        "instances": 1,
+        "name": "KernelGraphics",
+        "class_info_symbol": "_nv003009rm",
+        "class_object_size": 1408,
+        "concrete_class_id": 15351721,
+        "class_info_bytes": "80050000a93fea000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006174rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002584rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005376rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80099984
+      },
+      {
+        "class_id": 13877172,
+        "instances": 1,
+        "name": "OBJHDA",
+        "class_info_symbol": "_nv003120rm",
+        "class_object_size": 376,
+        "concrete_class_id": 13877172,
+        "class_info_bytes": "78010000b4bfd3000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006279rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002695rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005487rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100000
+      },
+      {
+        "class_id": 10843874,
+        "instances": 1,
+        "name": "OBJHDACODEC",
+        "class_info_symbol": "_nv003121rm",
+        "class_object_size": 552,
+        "concrete_class_id": 10843874,
+        "class_info_bytes": "28020000e276a5000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006280rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002696rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005488rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100016
+      },
+      {
+        "class_id": 13156367,
+        "instances": 1,
+        "name": "KernelHwpm",
+        "class_info_symbol": "_nv003020rm",
+        "class_object_size": 336,
+        "concrete_class_id": 13156367,
+        "class_info_bytes": "500100000fc0c8000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006185rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002595rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005387rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100032
+      },
+      {
+        "class_id": 9954363,
+        "instances": 1,
+        "name": "OBJHWPM",
+        "class_info_symbol": "_nv003128rm",
+        "class_object_size": 2280,
+        "concrete_class_id": 9954363,
+        "class_info_bytes": "e80800003be497000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006286rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002703rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005495rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100048
+      },
+      {
+        "class_id": 4523972,
+        "instances": 1,
+        "name": "GCX",
+        "class_info_symbol": "_nv002941rm",
+        "class_object_size": 2256,
+        "concrete_class_id": 4523972,
+        "class_info_bytes": "d0080000c40745000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006115rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002516rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005308rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100064
+      },
+      {
+        "class_id": 1122864,
+        "instances": 1,
+        "name": "Lpwr",
+        "class_info_symbol": "_nv003037rm",
+        "class_object_size": 4656,
+        "concrete_class_id": 1122864,
+        "class_info_bytes": "30120000302211000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006202rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002612rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005404rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100080
+      },
+      {
+        "class_id": 10102244,
+        "instances": 1,
+        "name": "OBJLSFM",
+        "class_info_symbol": "_nv003134rm",
+        "class_object_size": 456,
+        "concrete_class_id": 10102244,
+        "class_info_bytes": "c8010000e4259a000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006291rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002709rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005501rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100096
+      },
+      {
+        "class_id": 10136846,
+        "instances": 1,
+        "name": "OBJMC",
+        "class_info_symbol": "_nv003135rm",
+        "class_object_size": 472,
+        "concrete_class_id": 10136846,
+        "class_info_bytes": "d80100000ead9a000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006292rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002710rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005502rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100112
+      },
+      {
+        "class_id": 3680255,
+        "instances": 1,
+        "name": "KernelMc",
+        "class_info_symbol": "_nv003023rm",
+        "class_object_size": 272,
+        "concrete_class_id": 3680255,
+        "class_info_bytes": "10010000ff2738000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006188rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002598rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005390rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100128
+      },
+      {
+        "class_id": 5003204,
+        "instances": 1,
+        "name": "PrivRing",
+        "class_info_symbol": "_nv003233rm",
+        "class_object_size": 512,
+        "concrete_class_id": 5003204,
+        "class_info_bytes": "00020000c4574c000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006373rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002808rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005600rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100144
+      },
+      {
+        "class_id": 6071859,
+        "instances": 1,
+        "name": "SwIntr",
+        "class_info_symbol": "_nv003271rm",
+        "class_object_size": 400,
+        "concrete_class_id": 6071859,
+        "class_info_bytes": "9001000033a65c000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006407rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002846rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005638rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100160
+      },
+      {
+        "class_id": 15301484,
+        "instances": 3,
+        "name": "OBJMSENC",
+        "class_info_symbol": "_nv003136rm",
+        "class_object_size": 832,
+        "concrete_class_id": 15301484,
+        "class_info_bytes": "400300006c7be9000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006293rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002711rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005503rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100176
+      },
+      {
+        "class_id": 13527064,
+        "instances": 1,
+        "name": "KernelNvlink",
+        "class_info_symbol": "_nv003025rm",
+        "class_object_size": 5816,
+        "concrete_class_id": 13527064,
+        "class_info_bytes": "b81600001868ce000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006190rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002600rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005392rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100192
+      },
+      {
+        "class_id": 7932476,
+        "instances": 1,
+        "name": "Nvlink",
+        "class_info_symbol": "_nv003081rm",
+        "class_object_size": 205624,
+        "concrete_class_id": 7932476,
+        "class_info_bytes": "382303003c0a79000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006241rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002656rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005448rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100208
+      },
+      {
+        "class_id": 15534949,
+        "instances": 1,
+        "name": "Perf",
+        "class_info_symbol": "_nv003183rm",
+        "class_object_size": 586280,
+        "concrete_class_id": 15534949,
+        "class_info_bytes": "28f20800650bed000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006334rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002758rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005550rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100224
+      },
+      {
+        "class_id": 12925527,
+        "instances": 1,
+        "name": "KernelPerf",
+        "class_info_symbol": "_nv003026rm",
+        "class_object_size": 296,
+        "concrete_class_id": 12925527,
+        "class_info_bytes": "28010000573ac5000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006191rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002601rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005393rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100240
+      },
+      {
+        "class_id": 8996212,
+        "instances": 1,
+        "name": "Pmgr",
+        "class_info_symbol": "_nv003195rm",
+        "class_object_size": 10776,
+        "concrete_class_id": 8996212,
+        "class_info_bytes": "182a0000744589000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006344rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002770rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005562rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100256
+      },
+      {
+        "class_id": 15980322,
+        "instances": 1,
+        "name": "Pmu",
+        "class_info_symbol": "_nv003200rm",
+        "class_object_size": 6376,
+        "concrete_class_id": 6160085,
+        "class_info_bytes": "e8180000d5fe5d000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006347rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002775rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005567rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100272
+      },
+      {
+        "class_id": 11246973,
+        "instances": 1,
+        "name": "KernelPmu",
+        "class_info_symbol": "_nv003027rm",
+        "class_object_size": 7920,
+        "concrete_class_id": 11246973,
+        "class_info_bytes": "f01e00007d9dab000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006192rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002602rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005394rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100288
+      },
+      {
+        "class_id": 2671624,
+        "instances": 1,
+        "name": "OBJSEC2",
+        "class_info_symbol": "_nv003157rm",
+        "class_object_size": 4320,
+        "concrete_class_id": 2671624,
+        "class_info_bytes": "e010000008c428000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006310rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002732rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005524rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100304
+      },
+      {
+        "class_id": 7085654,
+        "instances": 1,
+        "name": "Therm",
+        "class_info_symbol": "_nv003277rm",
+        "class_object_size": 30616,
+        "concrete_class_id": 7085654,
+        "class_info_bytes": "98770000561e6c000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006413rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002852rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005644rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100320
+      },
+      {
+        "class_id": 10912032,
+        "instances": 1,
+        "name": "OBJVOLT",
+        "class_info_symbol": "_nv003173rm",
+        "class_object_size": 3136,
+        "concrete_class_id": 10912032,
+        "class_info_bytes": "400c00002081a6000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006324rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002748rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005540rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100336
+      },
+      {
+        "class_id": 2162010,
+        "instances": 1,
+        "name": "OBJGRIDDISPLAYLESS",
+        "class_info_symbol": "_nv003115rm",
+        "class_object_size": 304,
+        "concrete_class_id": 2162010,
+        "class_info_bytes": "300100005afd20000000000000000000000000000000000000000000000000000000000000000000",
+        "class_info_relocations": [
+          {
+            "symbol": "_nv006817rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 8
+          },
+          {
+            "symbol": "_nv006274rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 16
+          },
+          {
+            "symbol": "_nv002690rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 24
+          },
+          {
+            "symbol": "_nv005482rm",
+            "type": 1,
+            "addend": 0,
+            "relative_offset": 32
+          }
+        ],
+        "section_offset": 80100352
+      }
+    ]
+  },
+  "descriptor_encoding": "(class_id <<8)|instance; init/load forward; unload/destroy reverse including instances",
+  "phases": {
+    "init": [
+      1573351936,
+      3519632896,
+      3689227008,
+      2122359296,
+      3165508352,
+      2303030272,
+      2793480192,
+      2595032576,
+      942145280,
+      1280820224,
+      1554395904,
+      3228451840,
+      2648628736,
+      1813927424,
+      3140663552,
+      1530081536,
+      390996224,
+      2142236928,
+      581781248,
+      2030713856,
+      3462928384,
+      2776031744,
+      3617856768,
+      691416832,
+      3427545344,
+      3534509824,
+      2317401856,
+      2308851712,
+      3514129920,
+      1435840000,
+      3552556032,
+      2916096000,
+      793139712,
+      4252356608,
+      29474560,
+      3525409024,
+      3543457536,
+      3930040576,
+      2586174464,
+      3677528320,
+      236337408,
+      4090962432,
+      2879225088,
+      287453184,
+      1158136832,
+      3976946944,
+      3308934912,
+      2409226496,
+      2379813120,
+      2034035456,
+      2034035457,
+      2034035458,
+      2034035459,
+      2034035460,
+      2034035461,
+      2034035462,
+      2034035463,
+      2034035464,
+      606784000,
+      606784001,
+      606784002,
+      606784003,
+      606784004,
+      606784005,
+      606784006,
+      606784007,
+      606784008,
+      3917179904,
+      3917179905,
+      3917179906,
+      683935744,
+      4091630848,
+      2955109632,
+      4247435520,
+      4188110080,
+      3709451776,
+      725764864,
+      3368029952,
+      2548316928,
+      2510746880,
+      553474560
+    ],
+    "load": [
+      1573351936,
+      3519632896,
+      3689227008,
+      2122359296,
+      3165508352,
+      2303030272,
+      2793480192,
+      2595032576,
+      942145280,
+      1280820224,
+      1554395904,
+      3228451840,
+      2648628736,
+      1813927424,
+      3140663552,
+      1530081536,
+      390996224,
+      2142236928,
+      581781248,
+      2030713856,
+      3462928384,
+      2776031744,
+      3617856768,
+      691416832,
+      3427545344,
+      3534509824,
+      2586174464,
+      3677528320,
+      4090962432,
+      2879225088,
+      2317401856,
+      287453184,
+      1158136832,
+      3976946944,
+      3308934912,
+      2308851712,
+      793139712,
+      4252356608,
+      29474560,
+      3525409024,
+      3543457536,
+      3930040576,
+      236337408,
+      2409226496,
+      2379813120,
+      3514129920,
+      1435840000,
+      3552556032,
+      2916096000,
+      2034035456,
+      2034035457,
+      2034035458,
+      2034035459,
+      2034035460,
+      2034035461,
+      2034035462,
+      2034035463,
+      2034035464,
+      606784000,
+      606784001,
+      606784002,
+      606784003,
+      606784004,
+      606784005,
+      606784006,
+      606784007,
+      606784008,
+      3917179904,
+      3917179905,
+      3917179906,
+      683935744,
+      4091630848,
+      2955109632,
+      4247435520,
+      4188110080,
+      3709451776,
+      725764864,
+      3368029952,
+      2548316928,
+      2510746880,
+      553474560
+    ],
+    "unload": [
+      553474560,
+      2510746880,
+      2548316928,
+      3368029952,
+      3709451776,
+      725764864,
+      4188110080,
+      4247435520,
+      2955109632,
+      4091630848,
+      683935744,
+      3917179906,
+      3917179905,
+      3917179904,
+      606784008,
+      606784007,
+      606784006,
+      606784005,
+      606784004,
+      606784003,
+      606784002,
+      606784001,
+      606784000,
+      2034035464,
+      2034035463,
+      2034035462,
+      2034035461,
+      2034035460,
+      2034035459,
+      2034035458,
+      2034035457,
+      2034035456,
+      2916096000,
+      3552556032,
+      1435840000,
+      3514129920,
+      2379813120,
+      2409226496,
+      236337408,
+      3930040576,
+      3543457536,
+      3525409024,
+      29474560,
+      4252356608,
+      793139712,
+      2308851712,
+      3308934912,
+      3976946944,
+      1158136832,
+      287453184,
+      2317401856,
+      2879225088,
+      4090962432,
+      3677528320,
+      2586174464,
+      3534509824,
+      3427545344,
+      691416832,
+      3617856768,
+      2776031744,
+      3462928384,
+      2030713856,
+      581781248,
+      2142236928,
+      390996224,
+      1530081536,
+      3140663552,
+      1813927424,
+      2648628736,
+      3228451840,
+      1554395904,
+      1280820224,
+      942145280,
+      2595032576,
+      2793480192,
+      2303030272,
+      3165508352,
+      2122359296,
+      3689227008,
+      3519632896,
+      1573351936
+    ],
+    "destroy": [
+      553474560,
+      2510746880,
+      2548316928,
+      3368029952,
+      3709451776,
+      725764864,
+      4188110080,
+      4247435520,
+      2955109632,
+      4091630848,
+      683935744,
+      3917179906,
+      3917179905,
+      3917179904,
+      606784008,
+      606784007,
+      606784006,
+      606784005,
+      606784004,
+      606784003,
+      606784002,
+      606784001,
+      606784000,
+      2034035464,
+      2034035463,
+      2034035462,
+      2034035461,
+      2034035460,
+      2034035459,
+      2034035458,
+      2034035457,
+      2034035456,
+      2379813120,
+      2409226496,
+      236337408,
+      3930040576,
+      3543457536,
+      3525409024,
+      29474560,
+      4252356608,
+      793139712,
+      2308851712,
+      2916096000,
+      3552556032,
+      1435840000,
+      3514129920,
+      3308934912,
+      3976946944,
+      1158136832,
+      287453184,
+      2317401856,
+      2879225088,
+      4090962432,
+      3677528320,
+      2586174464,
+      3534509824,
+      3427545344,
+      691416832,
+      3617856768,
+      2776031744,
+      3462928384,
+      2030713856,
+      581781248,
+      2142236928,
+      390996224,
+      1530081536,
+      3140663552,
+      1813927424,
+      2648628736,
+      3228451840,
+      1554395904,
+      1280820224,
+      942145280,
+      2595032576,
+      2793480192,
+      2303030272,
+      3165508352,
+      2122359296,
+      3689227008,
+      3519632896,
+      1573351936
+    ]
+  },
+  "limits": [
+    "Static GV100 monolithic class/HAL binding; no live register reads or boot writes.",
+    "Actual constructed engine availability can remove classes later; caller must check each engine object.",
+    "Class-info metadata layouts differ from public NVOCv2; raw records and relocations retained without guessing extra field names."
+  ]
+}

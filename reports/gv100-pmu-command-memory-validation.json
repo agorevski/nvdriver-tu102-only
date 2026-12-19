@@ -1,0 +1,49 @@
+{
+  "scope": "Normal legacy GV100 PMU command-buffer allocation and reclamation",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-legacy-rea/index.json",
+    "reports/gv100-pmu-legacy-boot-rea/index.json"
+  ],
+  "route": [
+    "Original chip selector 0x23 in _nv006035rm installs _nv052503rm at PMU+0x330. Under the ordinary legacy branch it leaves the initially clear +0x56c flag clear. _nv052242rm rejects selector 0x23 for alternate fixed-slot ring registers (0x56). The earlier _nv006747rm/_nv052448rm analysis identified the alternate constructor and is not the default GV100 route.",
+    "The normal constructor _nv006746rm installs the primary/secondary vtables .rodata+0x4dcb080 and +0x4dcb098. The secondary +0x30 relocation at +0x4dcb0c8 selects _nv004663rm; its adjusted primary +0x60 relocation at +0x4dcb0e0 selects _nv052441rm.",
+    "The legacy firmware-init receiver _nv051847rm chooses _nv052414rm for DMEM queues or _nv052416rm for shared queues using +0x58c, then calls _nv052431rm with the firmware message LE16 values at +0x1c and +0x1e. The allocator initializes the command-memory range from those values.",
+    "In _nv052441rm, _nv028648rm claims a host sequence record; _nv052001rm waits through the allocation callback, and the ordinary DMEM path then calls _nv028452rm and publishes a queue command through _nv028630rm. The shared queue variant has separate transport behavior."
+  ],
+  "implemented": [
+    "Firmware memory geometry rounds its start up and its end down to complete 32-byte blocks, with at most 128 blocks.",
+    "The allocator selects the first sufficient free run, distinguishes retryable fragmentation from out-of-range requests and accepts release only at an allocated start. It maintains the original largest-free-run value.",
+    "Rust uses occupancy and start bitsets to retain the allocation ownership without compiler-emitted memset. The kernel codegen gate covers construction, allocation and release."
+  ],
+  "verification": {
+    "original_instruction_operations": 2012,
+    "workspace_tests_passed": 499,
+    "strict_workspace_clippy_and_format_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 65,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_COMMAND_MEMORY_ORACLE to target/pmu-command-memory-original.txt and run cargo test --workspace compare_original_pmu_command_memory -- --ignored."
+  ],
+  "limits": [
+    "Instruction emulation verifies allocator operations, default HAL selection and alternate-route rejection. ELF relocations and REA establish the constructor paths. Live policy and the firmware reply are not emulated by this proof.",
+    "The command-memory allocator is compiled in the audit object. First-open integration must supply an actual firmware-init message, the DMEM aperture and queue metadata, DMA or MMIO transport, and matched reply retirement. No replacement GPU was bound or used."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "99621a61e3094e20b255afcdd7abf742cb4f5cf28e3661744eb8114123c7a26a",
+    "src/nvidia/src/gpu/pmu_command_memory.rs": "e67cdb68b18169a2352927fa69711c457ff52b32b9b181ac05b5a04ee9d3f610",
+    "src/nvidia/src/gpu/pmu_command_memory_tests.rs": "05c1a6d5ca0e610c863a1d5f47fda6d10fc638a0e5a03326e551e0d94f939031",
+    "src/nvidia/kernel/codegen_audit.rs": "93f6d7f445684adad778911ae4a76e8cf0dfddde2f4baa6f6f7efb53019adbd1",
+    "src/nvidia/Makefile": "c7a0baa0945beb0d5b87d82203c7a16568ff20b37360ae025a0451602316d611",
+    "tools/check_native_codegen.py": "b5ec698b68d23d836e1efed4cb336d59d97e957b5de41f3a15408ff4e8e992a4",
+    "tools/check_pmu_command_memory_binary.py": "4531a610299283de086b857fe7c3a512a9a8a668b423faf77e9f09bc5c4c9094",
+    "target/pmu-command-memory-original.txt": "24c55d448b8e62764a586dbfdc9ba2a66b05f2d3559ab96dab211d4fe9256994",
+    "target/codegen/audit.o": "1ebd0e4bf0755fcb7a2e7f9c4ad80661faba0332a6f7468daf094f185231f0c7",
+    "kernel-open/nvidia_rs.ko": "76373a25b9ea6227abb923ae30160f085c259b6383bc86b8618eb6205d4277ce"
+  }
+}

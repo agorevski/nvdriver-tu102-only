@@ -1,0 +1,15 @@
+{
+  "status": "review_findings_addressed_in_scoped_backend",
+  "reviewer": "/root/mmu_integration",
+  "finding": "page_addressNULL after successful allocation could reach a WB retry at address0",
+  "fix": "Free the freshly allocated pages immediately before any cache or DMA operation; reset page and allocated-byte fields. Keep descriptor ownership for normal destroy.",
+  "regression": "Six direct C assertions added to actual backend fixture;43 total direct C assertions and one Rust ownership scenario pass.",
+  "other_findings": "No additional concrete admitted-path lifetime or early-publication defect found in read-only review. This is bounded review, not proof of absence.",
+  "limits": [
+    "Guest tests establish guest PFN adjacency and PTE cache bits, not host physical adjacency, effective MTRR cache policy, forced-SWIOTLB target backing or NVIDIA physical DMA behavior.",
+    "Forced WB failure is a VM-only error before the actual OS call; it verifies retained UC pages and a subsequent real WB retry, not arbitrary partial failures inside set_memory_wb.",
+    "Removal test marks the owned logical GPU/PCI wrapper removed while the guest PCI function remains present. It does not establish physical hotplug or IOMMU-domain detach behavior.",
+    "Consumer quiescence before free remains a caller obligation. Failed close must retain the complete owner and be explicitly retried; dropping it intentionally retains pins instead of freeing active memory. No automatic workqueue retry is claimed.",
+    "Host fixture executes actual Rust Pipeline/GpuLease and C adapter with mocked OS primitives. Guest firmware tests directly call the actual C backend while the test module remains loaded; complete Rust Pipeline firmware execution in guest is not claimed."
+  ]
+}

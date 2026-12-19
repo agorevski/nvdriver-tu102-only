@@ -1,0 +1,42 @@
+{
+  "scope": "Concrete PF load illumination child _nv030828rm, routing/read policies and selected callback recovery; no hardware access",
+  "semantic_correction": "This child initializes logo LED illumination. It is not GPU engine-clock bring-up. _nv030293rm reads RmIllumLogoBrightness and RmIllumSLIBrightness; its default is100 except packed subsystem0x1b0210de uses0xffffffff when registry lookup fails.",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_rea_index": "gpu-pf-illumination-rea/index.json",
+  "helper": "Ghidra0x06b52560 is _nv029941rm. It checks GPIO function controller against+330 count, permits controller0 only, requires+399c extended table and nonempty/in-bounds lowest-bit GPIO mapping, then dispatches GPIO+2b0 with the original function ID (not the GPIO line).",
+  "bindings": {
+    "gpu_668": "_nv030603rm forwards read to display+11e8, or GENERIC0xffff when absent",
+    "gpu_670": "_nv031178rm forwards write to display+11e0, or GENERIC0xffff when absent",
+    "gpio_2b0": "GV100 ChipHal35/PF RmHal2 selects _nv029937rm: VBIOS line/controller/tag validation; route bytes80..a3 map PWM indices0..8 via(byte-80)>>2",
+    "display_11e0_11e8": "For the same chip/runtime, initialized Display-IP HAL9 selects _nv024753rm write /_nv023428rm read. Other0..63 IP indices select exact NOT_SUPPORTED callbacks _nv024751rm/_nv023426rm. No physical Display-IP9 assumption is made."
+  },
+  "implemented": [
+    "pf::load now invokes concrete illumination::initialize_logo instead of broad Io.call(Nv030828). It resets+6ab4 toff first, routes GPIO/display, preserves status failures and publishes function9e/modeauto2->GPU0 orDisplay1 only after successful actual callback.",
+    "Original GPIO lowest-line/controller/tag/route-byte decisions implemented from retained typed VBIOS facts, including unsupported-controller diagnostic, ff/missing masks, high32-bit masks and actual line-count bounds.",
+    "Selected display read recomputes routed PWM index, checks engine count, reads61c080+index*800 then61c084+index*800; nonzero period returns(masked duty*100)/period, zero period preserves prior brightness while returning original success.",
+    "Parent ignores executed child NVstatus as original, while unavailable ownership/HAL services remain outerErr and stop incomplete work. No success defaults or hardware readiness publication."
+  ],
+  "owned_dependencies": [
+    "Io must retain actual GPIO VBIOS records, selected HAL identities and display owner through complete operation; snapshot cannot fabricate a Display-IP binding or free/rebind captured engines.",
+    "Actual display MMIO access must use driver-owned mappings with correct PCI/GPU lifetime and remove serialization.",
+    "_nv024753rm write remains a REQUIRED service: validates GPIO availability/routed PWM, reads period, clamps requested percentage to100, enforces minimum duty1, modifies GPIO mode via_nv030122, polls active bit31 using owned timeout _nv059509/_nv059505 and scheduler_yield, writes period/duty registers and returns timeout0x65 when polling expires. This composite hardware operation is explicitly not claimed implemented.",
+    "VBIOS GPIO parsing/population and registry brightness acquisition must initialize typed fields from original policy; no default provider supplies them."
+  ],
+  "validation": {
+    "focused_pf_tests": 15,
+    "original_instruction_cases": 432,
+    "original_assignment_bindings": 192,
+    "oracle": "gpu-pf-illumination-oracle.json",
+    "bindings": "gpu-pf-illumination-bindings.json",
+    "focused_log": "gpu-pf-illumination-tests.log",
+    "workspace_log": "gpu-pf-illumination-workspace-tests.log",
+    "clippy": "--workspace --all-targets -D warnings passed",
+    "vector_sha256": "88e5306c341fd60b3ec5802b311e9648fb7b9001b9fb68f9a29e61ceb7a2f03b"
+  },
+  "oracle_limits": [
+    "Wrapper oracle executes original parent/GPU forwarding/selected display-read ELF instructions in isolated Unicorn RAM. GPIO route output is intercepted, independently recovered and boundary-tested in Rust.",
+    "Write callback is intercepted as the required hardware service. Vectors verify parent behavior given returned write status; they do not prove full write/poll/GPIO/timer hardware behavior.",
+    "192 binding cases execute original pure assignment machine instructions, including all Display-IP indices0..63 for chip/runtime. No native driver or physical GPU calls occur."
+  ],
+  "runtime_limit": "KernelGpu hardware_ready stays false, no GPU binding/access or CUDA support added."
+}

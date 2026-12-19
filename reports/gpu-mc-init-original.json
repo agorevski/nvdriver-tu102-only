@@ -1,0 +1,73 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv006001rm",
+    "_nv043558rm",
+    "_nv043560rm",
+    "_nv043561rm",
+    "_nv043627rm",
+    "_nv043628rm",
+    "_nv043629rm",
+    "_nv043631rm",
+    "_nv049734rm"
+  ],
+  "fixture_supplied": [
+    "_nv049786rm",
+    "_nv054113rm",
+    "_nv031034rm",
+    "_nv031133rm",
+    "_nv044918rm",
+    "_nv047869rm",
+    "_nv046747rm",
+    "_nv046745rm",
+    "GPU+20e8 object slot 0x1b0"
+  ],
+  "hooked_but_never_reached": [
+    "_nv046747rm"
+  ],
+  "bindings": {
+    "0x120": "_nv043558rm"
+  },
+  "cases": 3066,
+  "cases_by_body": {
+    "_nv043560rm": 1,
+    "_nv043631rm": 15,
+    "_nv043628rm": 48,
+    "_nv043629rm": 3002
+  },
+  "branch_counts": {
+    "construct.success": 1,
+    "init_locked.gpu_1ec0_absent": 12,
+    "init_locked.gpu_1ec0_present": 12,
+    "init_locked.gpu_20e8_absent": 12,
+    "init_locked.gpu_20e8_present": 12,
+    "init_locked.lock_held": 24,
+    "init_locked.lock_not_held": 24,
+    "init_locked.mc_1bb_set": 8,
+    "init_locked.mc_1bb_untouched": 16,
+    "init_unlocked.EnableCoreVoltage_absent": 600,
+    "init_unlocked.EnableCoreVoltage_one": 600,
+    "init_unlocked.EnableCoreVoltage_other": 1200,
+    "init_unlocked.EnableCoreVoltage_zero": 600,
+    "init_unlocked.RMSkipRCOnExceptions_absent": 1200,
+    "init_unlocked.RMSkipRCOnExceptions_one": 600,
+    "init_unlocked.RMSkipRCOnExceptions_other": 1200,
+    "init_unlocked.RmEnablePreException_absent": 750,
+    "init_unlocked.RmEnablePreException_other": 1500,
+    "init_unlocked.RmEnablePreException_zero": 750,
+    "init_unlocked.RmOverrideIdleSlowdownSettings_absent": 300,
+    "init_unlocked.RmOverrideIdleSlowdownSettings_enables_1b8": 900,
+    "init_unlocked.RmOverrideIdleSlowdownSettings_leaves_1b8": 1800,
+    "init_unlocked.lock_held": 2,
+    "init_unlocked.lock_not_held": 3000,
+    "pre_init.DisableGrAuto_absent": 1,
+    "pre_init.DisableGrAuto_nonzero": 3,
+    "pre_init.DisableGrAuto_zero": 1,
+    "pre_init.nv031034_nonzero": 10
+  },
+  "oracle": "target/gpu-stage/original-mc-init.txt",
+  "oracle_sha256": "307bcedc7b0751f9fa615197bdae5d0a09d7b86d0e80fce1af6d36554a2ed862",
+  "scope": "Original GV100 OBJMC ConstructEngine, StatePreInitUnlocked, StateInitLocked and StateInitUnlocked with the binder-selected function table. The registry, the lock query, other objects' methods and diagnostics are fixture-supplied; no hardware executed."
+}

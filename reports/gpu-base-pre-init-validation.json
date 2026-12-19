@@ -1,0 +1,50 @@
+{
+ "scope": "Base GPU PreInit pass _nv031220rm in core, and the static engine vtable work list",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "implemented": [
+  "Core gpu::base_pre_init implements the control flow of _nv031220rm (matching source gpuStatePreInit): prerequisite tracker, branding, internal client/device/subdevice and lock-sink handles for the physical, firmware-client and guest modes, chip information control 0x20800a36, register access map, Falcon and video engine lists, MIG validation, missing-engine removal and the per-engine PreInit loop with its NOT_SUPPORTED handling.",
+  "reports/gpu-stage-engine-worklist.json now lists every non-default engine-state vtable slot read from the original relocations for 69 engines, including constructors, PreInit and PostLoad, which the live capture did not record. The four captured stages agree with the static slots for every listed engine."
+ ],
+ "verification": {
+  "original_cases": {
+   "scalar": 532,
+   "engine_list": 1500
+  },
+  "original_oracle_sha256": "4789ee85f743ab310ffb309d552ae6b25b3d103d1a6abb6bf4134cdcb7e8e40d",
+  "workspace_tests_passed": 519,
+  "strict_clippy_and_format_passed": true,
+  "kernel_module_changed": false,
+  "module_sha256": "4b1bc464a8e97b4d2dc85d2c1c8b2cc4ab1139391495ac2feab59f83aeb56785"
+ },
+ "static_non_default_slots": {
+  "ConstructEngine": 63,
+  "PreInitLocked": 26,
+  "InitLocked": 53,
+  "Load": 50,
+  "PostLoad": 23,
+  "Unload": 47,
+  "StateDestroy": 58,
+  "InitUnlocked": 23,
+  "PreInitUnlocked": 2,
+  "IsPresent": 13,
+  "PreUnload": 12,
+  "PreLoad": 13,
+  "PostUnload": 15
+ },
+ "limits": [
+  "Production first open does not reach this pass. The selected PF wrapper _nv031221rm reads the VBIOS child at GPU+20c8, and the CPU factory does not construct engine children, so the wrapper stays unavailable rather than run with a missing child.",
+  "Every callee is fixture-supplied in the instruction comparison. No callee body, engine callback or hardware access is covered.",
+  "Nine engines have no uniquely identified class and therefore no static slots.",
+  "A static vtable slot shows which wrapper is bound, not which HAL body it selects or whether it ran."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/base_pre_init.rs": "c1944857eb0576be8890d02e4ca49f429a2ae22c928ff852537854a5c1cfef71",
+  "src/nvidia/src/gpu/base_pre_init_tests.rs": "d1ab941e60c870b2703b20d23494ea35168de504643c6dffa3b5a45d0875ca14",
+  "tools/check_gpu_base_pre_init_binary.py": "3ffece3bfc464492db66e9e2e097cf62fdded1efebe43d60a42fce2866c58cba",
+  "tools/gpu_stage_engine_worklist.py": "7d66e76f0d265fc661d03426f9959752530371612459610384042f2f01750f9a"
+ },
+ "reports": [
+  "reports/gpu-base-pre-init-original.json",
+  "reports/gpu-stage-engine-worklist.json"
+ ]
+}

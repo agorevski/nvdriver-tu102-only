@@ -1,0 +1,33 @@
+Additional semanticcorrection: ClockManager+1300 is PllSettleTime scalar; earlier objectheader/externalparent claims areINVALID. See gpu-clock-registry.txt and freshREA020549/550/670.
+
+INVALIDATED HISTORICAL PLACEMENT CLAIMS — superseded by gpu-clock-native-placement.txt
+The historical41object placement, embeddedClockManager1300 reinitialization, and512oracle hash2f67b063e4bf8da5 claims below are INVALID as original factory-placement evidence. Scratchslots were rebound before the calls. Corrected actualgraph has48objects, crystal4ef8 then fiveconditional3f58/bc8/3340/2528/1ab0 perlevel, no global1300 target. Corrected512oraclehash90ae69f847f0f925 and64originalinstructionfactoryruns now prove the corrected placement. Historical report retained below for audit, not currentbehavior. Parent020155/cacheprefix unaffected by this placement correction.
+
+Clock construction checkpoint — original580.178.04, selected GV100 PF monolithic
+
+Source: nv-kernel.o_binary SHA2565269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA original Program records: reports/gpu-gv100-clock-construction-rea/index.json and per-function records. REA session closed/reset; no physical GPU IO.
+
+Corrected resource semantics:
+Original029329 at617c270 jumps617c288: linked store lookup, comparing type and returning matching node+8. It does NOT allocate. Matching null payload is not permission to allocate or skip to a later duplicate. Owned Resource/Backing requires real owner-matched, preexisting type200 bytes. Bad/null/cyclic links are rejected safely; no empty synthetic pool is supplied.
+
+Owned native helper construction:
+clock_owned.rs translates real020711 and020712 invocations at eight020153 levels,41distinct owned objects including the reinitialized ClockManager1300 object. Actual helper order: crystal4ef8, conditional3210,3110,4fc8, embeddedClockManager1300, conditional1ab0. Previous-level parents retain actual alias identity. Embedded parent/flags/header low and untouched object5c bytes come from mandatory actual seed storage. The base crystal performs one original BAR0101000 read: bit6 clear27000, set25000. Higher levels inherit parent50/58. Callback/header fields are generated from35actual ELF relocation-resolved templates. Caller/heap Slot storage and borrowed resource lifetimes avoid a large kernel stack graph. Namespace-tagged IDs reject stale/cross-owner objects.
+
+Unavailable-child quarantine:
+Native Registry stores first failed dispatch cause, preserving the original temporaryNoop and partial fields. All subsequent dispatch/method acquisition, even generic no-op dispatch, fails INVALID_STATE until actual recovery is implemented. Snapshots remain inspectable. Explicit test covers unavailable body then retained temporaryNoop retry. Unsupported list/child/record shape never silently supplies an empty shape.
+
+Real parent lifecycle:
+clock_factory.rs translates020155: existing pool bypasses lookup/construction/policy; otherwise capture GPU1f70, lookup type200, execute eight complete selected020153 levels, read actual RmClk2Enable, observe captured parent's live190a, apply exact020198 slot permutation and1498 protection, set depth8, publish ClockManager8a0, then concrete021074 reset. Executed registry failure takes original ffffffff; unavailable provider fails before publication. Failed reset preserves original published/partial state. No production owned implementation currently satisfies this full factory Io; the native41objects cannot publish a pool and do not implement full construct_level. Only cfg(test) fixture supplies the full level producer for parent lifecycle comparison.
+
+Actual020153 base cache prefix:
+clock_cache.rs applies74constant address stores (rows0..65 and67..74), with66interleaved byte+d clears. Row66 and rows75..129 remain untouched; other fields/flag bytes retain caller state. MemorySystem+8c0 and044886 results are mandatory. Least-set-bit index is0 forzero mask, matching original bit arithmetic. Successful query patches row2 to130080+partition*100 and row0/1 to903c90/903c98+engine*4000. Executed query failure requires its original diagnostic path, retains initial addresses; unavailable callback fails after retained prefix. This prefix remains an unpublished part, not a completed020153 level.
+
+Important symbol provenance:
+Three original.text functions share spelling _nv020592rm (1d9ad0,1fab20,1fd7e0). Native020712 template326 slot18 binds1d9ad0;020711 parent-template342 slot18 and021091 fixed slot bind1fd7e0. Resolve actual r_info_sym index/addend and callsite, never dict keyed only by spelling. All35owned headers now use actual relocation identity, including anonymous section relocations. Existing021091 fixed classifier matches actual1fd7e0; no global same-name substitution was made.
+
+Validation:
+Literal original inferred-C constructor/deactivation recorder oracle512cases FNV1a64=2f67b063e4bf8da5; parent lifecycle1536cases=9d51dc4bb69132e1; cacheprefix4488cases=81d1e216243226cd. They are independent translations of retained inferred C, NOT original machine execution, full factory validation, provider implementation, or hardware parity. Full parent level producers/callbacks are test fixtures in that oracle and explicitly excluded from claims. All five regeneration --check commands pass. Workspace339tests (332core+7other) pass, strict workspace all-target Clippy and fmt check pass at this shared-tree checkpoint.
+
+Remaining mandatory dependency:
+Full selected020153 object/37slot construction and all actual memory-system/FUSE/table/VBIOS/policy providers are not implemented.020418 consumes actual ClockManager810 indexed table with real fallback index0;045098 reads actual MemorySystem4384;044886 queries GPU1e78+118 idff000035 then uses actual GPU1f78+664 partitioncount (including original count-zero diagnostic). These cannot be replaced with empty/default values. Current cache/helper entry seeds require actual prior factory state. Real backend ownership/recovery, full GPU engine initialization, all hardware variants, and hardware validation remain unproven. Driver readiness remains false.

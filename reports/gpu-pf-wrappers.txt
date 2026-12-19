@@ -1,0 +1,30 @@
+Corrected PF-monolithic PreInit and Load wrappers
+
+Runtime3/HAL2 selects original _nv031221 and _nv031218, as established by
+gpu-gv100-hal-audit.txt. New gpu/pf.rs translates their full parent control
+flow; it does not replace required transitive children or create hardware Ready.
+
+PreInit runs GPU688, optional030826, the now-concrete031055 guard, CPU/VBIOS
+platform policy, then the actual base PreInit engine pass. The guard uses the
+entire GPUword6d3e plus nonzero6d40 byte; forbidden state returns56 before base.
+Platform24/23 CPU signatures set984 only when the CPU global exists, and
+platform27 sets985. Previously set flags are retained.
+
+Load distinguishes unavailable services from actually executed optional56. It
+implements admission/attachment precedence, exact Pascal tuple predicate
+(architecture130, implementations0/2/4/6/7/8), VBIOS enforcement paths, pending
+diagnostic status, conditional clears6e00/6e10, mandatory base Load, post-load
+call ordering, board-policy publication and subsidiary work. An executed GPU8b8
+error can be retained as the first diagnostic even when final Load returns0;
+board operation errors are logged without replacing return status. Missing
+operations always stop. Prior nonzero first-error category/status is preserved.
+
+The314-entry original board table is extracted using the original instruction
+relocation operands, not a guessed memory base. Original MOVZX compares only
+the low16 of each32-bit entry. The generator verifies it during make check.
+
+Eleven focused tests cover exact order, CPU signatures, required failures,
+unavailable queries, runtime gating, error precedence and table truncation.
+No original PF machine code or physical GPU ran in these tests. Real initialized
+input producers, constructors, transitive callbacks, clock/VA/channel services,
+GPU execution and recovery remain required. See gpu-pf-wrappers-validation.json.

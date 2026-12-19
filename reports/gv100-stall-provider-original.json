@@ -1,0 +1,60 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "providers": [
+    {
+      "descriptor": "0xd334df00",
+      "class": "_nv002962rm",
+      "interface_offset": "0x100",
+      "thunk": "_nv003651rm",
+      "binder": "_nv005890rm",
+      "slot": "0x14b0",
+      "provider": "_nv032987rm",
+      "descriptor_link": "0x190"
+    },
+    {
+      "descriptor": "0x793ceb02",
+      "class": "_nv003087rm",
+      "interface_offset": "0x100",
+      "thunk": "_nv004099rm",
+      "binder": "_nv005954rm",
+      "slot": "0x3c0",
+      "provider": "_nv018940rm",
+      "descriptor_link": "0x178"
+    },
+    {
+      "descriptor": "0xe97b6c00",
+      "class": "_nv003136rm",
+      "interface_offset": "0x120",
+      "thunk": "_nv004334rm",
+      "binder": "_nv006002rm",
+      "slot": "0x2c0",
+      "provider": "_nv046382rm",
+      "descriptor_link": "0x198"
+    },
+    {
+      "descriptor": "0x8f99e100",
+      "class": "_nv003085rm",
+      "interface_offset": "0x120",
+      "thunk": "_nv004075rm",
+      "binder": "_nv005952rm",
+      "slot": "0x3e8",
+      "provider": "_nv018368rm",
+      "descriptor_link": "0x198"
+    },
+    {
+      "descriptor": "0x28c40800",
+      "class": "_nv003157rm",
+      "interface_offset": "0x120",
+      "thunk": "_nv004463rm",
+      "binder": "_nv006010rm",
+      "slot": "0x498",
+      "provider": "_nv055768rm",
+      "descriptor_link": "0x1b0"
+    }
+  ],
+  "cases": 320,
+  "oracle_sha256": "58c68e59d5ee1b56261dde08a8954b506fa57a3f1edef1df4c4fcb9cd4d8e905",
+  "scope": "Original NVOC interface thunks and chip binders, actual selected stall providers, FIFO cache lookup and zero-base HAL. Group FIFO lookup and diagnostics supplied by the fixture. No physical device access."
+}

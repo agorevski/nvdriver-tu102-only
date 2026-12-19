@@ -1,0 +1,56 @@
+{
+  "scope": "Independent bounded review of GPU prepared-state ownership, removal, retry and unload; hardware_ready remains false",
+  "files": [
+    "src/nvidia/kernel/gpu.rs",
+    "kernel-open/nvidia/gpu_owner.c",
+    "kernel-open/nvidia/gpu_owner.h",
+    "kernel-open/nvidia/pci_driver.c",
+    "kernel-open/nvidia/gpu_bridge.h"
+  ],
+  "finding": {
+    "severity": "high",
+    "status": "fixed with root coordination",
+    "issue": "PCI/DMA krefs and pci_dev_get did not hold module references despite queue teardown comments. Removed GPU cleanup could retain a delayed timer while module exit destroyed its queue/code.",
+    "fix": "Each external GpuLease obtains a real module reference; driver base refs do not pin the module. Queue destroy follows driver unregister, waits pending_owners==0 (including timer-only retries), then destroys/joins the workqueue. Last successful cleanup decrements/wakes only after GPU/PCI release."
+  },
+  "reviewed_invariants": [
+    "Raw lifetime CAS claims base-only close before any whole-object mutable reference; closeBusy forms no &mut. Final cleanup CAS succeeds only with removed state and zero live refs.",
+    "REMOVED published before PCI mark_removed and final driver-reference handoff; new acquisitions reject removed/closed/zero/saturated reference states. First raw lookup still requires caller serialization; no new registry dispatch is claimed.",
+    "Cleanup failure restores removed|1 before queueing its sole retry owner. Retry worker consumes exactly that reference, does not touch owner after Rust callback may free it, and may requeue same delayed work on another failure.",
+    "Successful worker cleanup may free embedded work/owner, and destroy_workqueue subsequently joins the finishing callback after the owner-zero wake. Queue cannot be destroyed while timer-only cleanup owners remain.",
+    "No base-owner module pin: idle bound devices can reach PCI unregister/remove during unload. External GPU leases prevent module exit beginning; base-only cleanup during GOING remains executable because module exit waits all owners and joins workers."
+  ],
+  "remaining_preconditions": [
+    "Acquisition and final Drop must execute in active VFS/probe/removal or an exit-joined worker context. !Send is not a proof of execution context; the unsafe contract and SystemMemory C header explicitly document it.",
+    "Driver unregister/owner queue destroy must stop all new owner creation first and must not hold a lock needed by final owner cleanup. The current module-exit ordering satisfies this.",
+    "Persistent cleanup failure deliberately blocks teardown rather than release live resources. Injected finite failure/retry tests do not prove liveness under permanent hardware/OS failure.",
+    "Standalone PCI/DMA leases do not independently pin module text; any future externally retained instance/page-table/DMA owner must have a GPU/module lease or equivalent execution ownership.",
+    "This is lifetime/control-flow review and CPU/emulated adapter evidence; no GPU engine readiness or CUDA correctness is established."
+  ],
+  "primary_source": "https://github.com/torvalds/linux/blob/v5.15/kernel/workqueue.c",
+  "source_reasoning": "Delayed work with a nonzero delay first arms its timer; normal workqueue draining only sees queued work/pwq activity. Waiting the driver-owned pending counter before queue destruction closes this gap; queue destruction then joins an already-finishing worker.",
+  "validation": {
+    "module_build": "gpu-lifetime-review-build.log",
+    "object_check": "gpu-lifetime-review-object-check.json",
+    "host_lifetime_tests": "gpu-lifetime-review-host-tests.log",
+    "system_memory_lease_tests": "gpu-lifetime-review-system-memory-tests.log",
+    "guest_retry_wait": "root owns pending validation; not claimed here",
+    "host_lifetime_tests_passed": 6,
+    "system_memory_tests_passed": 9,
+    "production_object_checks": {
+      "no_unresolved_rust_or_userspace_symbols": true,
+      "private_adapters_resolved_in_module": true,
+      "no_simd_or_x87_registers": true,
+      "no_kernel_unsupported_got_relocations": true,
+      "no_unwind_sections": true,
+      "no_stack_reservation_above_1024_bytes": true,
+      "no_rsp_redzone_references": true,
+      "rust_protocol_entry_present": true,
+      "rust_event_selftest_present": true,
+      "rust_capabilities_entry_present": true,
+      "rust_system_memory_entries_present": true,
+      "distinct_module_name": true,
+      "no_pci_aliases": true
+    }
+  }
+}

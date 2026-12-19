@@ -1,0 +1,63 @@
+{
+  "status": "original_RM_nano_dispatch_dependencies_recovered_not_implemented",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA": [
+    {
+      "name": "rm_run_nano_timer_callback",
+      "address": "ram:0x06ed6000",
+      "evidence_id": "ev_8c6d6843c02cac88c2bcf3d88d2de242c3839d123f58b4dbf047013d27df20e0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-rea/rm_run_nano_timer_callback.rea.json"
+    },
+    {
+      "name": "_nv049781rm",
+      "address": "ram:0x06ecf5e0",
+      "evidence_id": "ev_bfc69c5d48ad30563a9a2a9f256a497810123ce14f5d795264af8ba4b2e10bc5",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv049781rm.rea.json"
+    },
+    {
+      "name": "_nv016381rm",
+      "address": "ram:0x06ed3a90",
+      "evidence_id": "ev_ec159439afa436d9a03fa1a57d3e9dc285609110161ade8221d095a18d1d4366",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv016381rm.rea.json"
+    },
+    {
+      "name": "_nv030926rm",
+      "address": "ram:0x06746130",
+      "evidence_id": "ev_1c94b20b2fdb7b8236de89f8d29d8843af801a4c14ff453bc8772d482c8b9000",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv030926rm.rea.json"
+    },
+    {
+      "name": "_nv059483rm",
+      "address": "ram:0x0617b510",
+      "evidence_id": "ev_33b39486117684f5e29d30bccb0ac1a8c6af1cc211aefdd4d3ee6fa5edb5e073",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv059483rm.rea.json"
+    },
+    {
+      "name": "_nv059474rm",
+      "address": "ram:0x0617bbc0",
+      "evidence_id": "ev_50d462c8ed9de9421080e96e201b097cd96b4fb191147045936c9fc4d0d6fab9",
+      "file": "/home/geodd/nvidia-driver-rs/reports/nano-timer-dispatch-children-rea/_nv059474rm.rea.json"
+    }
+  ],
+  "implemented_OS_owner": "src/nvidia/kernel/nano_timer.rs",
+  "observed_entry": "rm_run_nano_timer_callback uses actual NvState->private->GPU graph; rejects missingobjects or failedsanity asNVffff. Admission uses030926:GPU90c OR !(GPU908&ffff00), GPU915, !GPU917, GPU918==0, !GPU91d.",
+  "observed_sequence": [
+    "Preserve runtime stackguardSP+8; init originalISR/deferred threadnode withflags4.",
+    "Queue actual016381 callback/event through049781 withflags1001; log executederror; free ISR/deferred node flags4.",
+    "Detect runtime-stackguard changes, emitdiagnostic/assert asoriginal without inventing callbacksuccess.",
+    "049781 allocates24byte workitem, flags1001 become1003, writes actualGPU+c9c at+4, callback at+8,event at+16. Calls os_queue_work_item withactualNvState9d8+2c0 ornull. Queuefailure freesworkitem.",
+    "016381 executesonqueuedwork, resolvesactualcurrentGPU via031398, invokes059567(actualGPU,actualGPU1f60,event), logs errors."
+  ],
+  "remaining": [
+    "Actual NvState/GPU/TMR/event graph and complete PM-resume admission fields",
+    "ISR/deferred threadState registry and actual diagnostics/runtime stackservices; ordinary task Registry alone is insufficient",
+    "Atomic allocation/owned OSwork queue with exactflags and GPU/module/event reference transfer",
+    "Actual timer059567 callbackbody, eventlifetime/list/cancellation and race-safe teardown",
+    "StateLoad event restoration and real physical timer/IRQ integration"
+  ],
+  "evidence_limits": [
+    "Static decoded original instructions and inferred pseudocode only; native RM callback was not executed onhardware.",
+    "OS timer KernelVM tests use anatomiccounter callback. They do not substitute that counter for required RMdispatch inproduction.",
+    "Timer cancellation joins only the timer callback. Any queued work needs independent references and lifecycle synchronization."
+  ]
+}

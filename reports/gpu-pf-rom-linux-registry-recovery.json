@@ -1,0 +1,17 @@
+{
+  "scope": "Correct shippedLinux registry leaf semantics andCPUu32 source/cache buffer ownership",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-linux-registry-rea/index.json",
+  "leaf_proof": "reports/gpu-pf-rom-linux-leaves-oracle.json:63actualELFcases for049790/791/860,allreturnNV56andperformzeroargumentdatareads/writes; nointerceptionofreturns orfunctionbody",
+  "tail_correction": "OldmandatoryRegistryWriter servicecouldincorrectlyimply realDBwrites. ItisreplacedwithRegistry::ShippedLinux,exact049860NV56/no-writeleafexecutionandoptionalRegistryObserver fordiagnostics. Bothignoredstatuses retainedinOutcome; no storagewriter/providerisrequired. ActualkernelNVGItestusesobserverNoneandpasses. ActualoriginaltailoracleobservesargumentsbutexecutesoriginalNV56body,notprior scriptedreturn0;29expectedRustvectorsstillmatch becausecallerignoresstatus.",
+  "other_registry": "049785isNOTthisnoop: itforwardsGPU9d8/NvState to000819,whichuses053904case-insensitive typedbinarylookup(device-localfirst,globalfallback),checksprovidedcapacityandcopiesownedentrybytes. 049858/000853mutateinternalbinaryregistry. ActualownedNvState/globalregistrytopology remainsrequiredforplatform994blobpath; no defaultfile/firmware/provider substituted.",
+  "cpu_buffer": "rom_buffer.[ch] nowaccept1..=U32_MAXCPUallocation independentlyofrawPROMcapacity/physicalFWbounds; kvzallocfailurepropagatesasactualNV51 inLinuxRomStorage. RawPROMstill<=512KiB; physicalFWstill<=512KiB independently.",
+  "validation": {
+    "cpu_u32": "ActualRust/C524289B providedacquisition reallocation +selectedsource+completeCPUtail/cachecopy passeseverybyte. Originalinitial512KiBtempfreed, largerselectedtempfreedaftertail, cachepublishedretainedonexplicitFWsizefailureNVffff, noFWpages/mapping/pendingcleanup falselyreported. Cacheandmoduleleasesreclaimed.",
+    "boundary": "ActualChelper receivesU32MAXunderinjectedallocatorfailure withoutallocating4GiB, whilezero/U32MAX+1rejectbeforeallocator; threechecks.",
+    "host": "reports/gpu-pf-rom-linux-registry-host-tests.log; allpreviousPROM/supplied/WB/removal43FWCassertions remainpassing.",
+    "tail": "reports/gpu-pf-rom-linux-registry-tail-tests.log and gpu-pf-rom-linux-registry-tail-check.log",
+    "cpu": "reports/gpu-pf-rom-cpu-u32-host-tests.log"
+  },
+  "remaining": "Noactualhardwarecalls/readyclaim. Cache-sourceacquisitionnext, thenrealregistryblob owner ratherthanfictional writes. Parentownscommonbuild/VM/globalledger; reportcorrections sentforcentralreconciliation."
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "Original060180 and059933 source-prefix063ccf98..063ccfc9 state initialization, physical GV100 PF-monolithic subset; no source winner token",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-source-rea/index.json",
+  "bindings": "reports/gpu-pf-rom-source-bindings.json",
+  "recovered": {
+    "call_site": "After prehook/already-owned early return and before acquiring candidate, actual059933 calls060180, setsGPU929=1 only for nonzero queried byte (never clears it), then setsVBIOS1728=1.",
+    "cached": "When1728 already set,060180 returns the entire existing929 byte without IO. Parent converts any nonzero returned byte toGPU929=1; query output retains original byte.",
+    "strap": "Actual006018 ChipHal35 VBIOS238=060173 reads1580, not1400. Baseline is lowbit of that read.",
+    "optional_display": "ActualGPU1f70 Display object must exist,190a befalse,1a70 child bepresent. Then child50(GPU,child,0,81) executes even when strapbit0 is clear.",
+    "child": "Realclass84e0bc, creation006699 ->006019, initializedthrough021649/+48. GV100PF child50=060357,90=060341; with190a=false selector81 uses ordinary read path. Child100 returns625400 onactualDisplayIP9 or original0 onother observed0..63 IPs. Capability is lowbyte of interfaceRead32(base+80)>>8.",
+    "display518": "Only when strapbit0&capabilitybit0 nonzero. Actual005963 selects024177 forIP3..8 ->type3selector023280 ->interfaceRead610490 bits20:16==5; selects024179 with successful023283 forIP9..11/14..18 ->610630 bits20:16==7; IP20 exact024175=false; otherobservedIPs mapmethodNV56 =>false without display-status read.",
+    "interface": "Both capability and display-status use actual Display3d38+50 interface vtable28; no assumption this interface is rawBAR0. Owning caller must retain real route and display/child graph."
+  },
+  "implementation": {
+    "core": "src/nvidia/src/gpu/rom_source.rs Selection/query/initialize; exact branch/read ordering and state updates, no callback that delegates whole source policy, no default sourcewinner.",
+    "kernel": "src/nvidia/kernel/rom_source.rs unsafe initialize on&Gpulease before image acquisition; derives actual admitted chip identity, requires actualruntime and display-owned facts/interface, holds real operationguard, rechecks removal after commit and returnsRemoved{error,queried} without hiding committed state.",
+    "errors": "Register failures and unprovedDisplayIP>=64 bindings are explicit safety errors; state is unchanged. Original registerinterfaces returnrawu32 rather than these Rust errors, so no fabricated originalerrorstatus asserted.",
+    "ownership": "No rawPCI/MMIO pointer escapes. Source registers are read only. GPU/module/operation guard survives all reads, failures and removal checks; source query does not sethardware_ready or publishimage."
+  },
+  "validation": {
+    "original_instruction_cases": 226,
+    "oracle": "reports/gpu-pf-rom-source-oracle.json",
+    "generator": "tools/generate_pf_rom_source_oracle.py",
+    "executed": "Actual parent063ccf98 window,060180, selected060173/060357/060341/060344/base getter/displaystatus/mapmethod bodies and actual006018/005963/006019 binders. Only two real register interfaces intercepted, with exact readorder/addresses.",
+    "pure_binder_observations": 768,
+    "binder_tool": "tools/check_pf_rom_source_bindings_binary.py",
+    "cases": "Cached0/1/2/a5/ff; display missing/disabled/missingchild; all IP0..63; strapbit0/1 with unrelated bits; capabilitybit8 and unrelatedbits; statusfield5/7/31; crossproduct over8 IPbranches/4strapvalues/2capabilities/2statusvalues.",
+    "focused_core_tests": 2,
+    "core_log": "reports/gpu-pf-rom-source-core-tests.log",
+    "host_log": "reports/gpu-pf-rom-source-host-tests.log",
+    "actual_kernel_host": "Existing realGpuLease+Cadapter fixture executes kernel source function and selected1580 read through actual ownership bridge; checks actualdisplay route reads625480/610630, cachednoIO, boot/display failures retainstate, operationlock andmodulepin return tobaseline.",
+    "host_plumbing": "OptionalNV_RS_ROM_SOURCE_HOST_FIXTURE branch in tests/dma-mock/rom_capture.c and enabledonly in rom-fw fixture; defaultPROMfixture remainsunchanged. Existing43directFWCassertions andcompleteFW/tail tests pass.",
+    "strict_core_clippy": "passed-Dwarnings",
+    "workspace_fmt": "passed",
+    "hardware": "No physicalGPU access/binding. Actual LinuxFWUC/PFN/deviceDMA evidence is parent-owned, unrelated to source-interface behavior.",
+    "source_vector_check": "passed tools/generate_pf_rom_source_oracle.py --check; reports/gpu-pf-rom-source-check.log",
+    "default_capture_regression": "passed sh tools/test_rom_capture_bridge.sh; reports/gpu-pf-rom-source-capture-regression.log (selective fixture warns about unused internal FW-only helpers)"
+  },
+  "remaining": [
+    "Full source-prefixprehook GPU2120+300/early-owned behavior, allocation/source diagnostics and conditional supplied/platform/namedfirmware/cache/PROM/ACPI/legacy acquisition priority still need integration.",
+    "Actual display owner/runtime/IP and interface route must be recovered from live owned factory; nophysicalDisplayIP inferred fromchipbootidentity. KernelAPI remainsunsafe untilactualfactory binds these facts.",
+    "This closes real060180 CPU/register policy and parentinitialization, not rawPROMwinnereligibility or finalpf::Images promotion.",
+    "Kernel source module common import/build dependency andfullmodule checks are parent-owned. Host fixture generates andexecutes function; retainedproductionentrypoint notclaimed.",
+    "OnlyexactGV100PFselectedcallbacks implementedhere. 0..63DisplayIPbindingobservations are notallhardwarematrix/driverparity claims."
+  ]
+}

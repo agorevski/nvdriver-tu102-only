@@ -1,0 +1,11 @@
+Diff in /home/geodd/nvidia-driver-rs/src/nvidia/src/gpu.rs:21:
+ pub mod clock_registry;
+ pub mod clock_resources;
+ pub mod host_time;
++pub mod instances;
+ pub mod legacy_hal;
+ pub mod pf;
+-pub mod instances;
+ pub mod pf_construct;
+ pub mod rom;
+ pub mod rom_acpi;

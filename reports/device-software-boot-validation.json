@@ -1,0 +1,28 @@
+{
+  "scope": "Adapter-time BOOT sampling and CPU construction only. Physical NVIDIA execution is outstanding.",
+  "original_evidence": {
+    "record": "reports/gpu-gv100-hal-audit-rea/_nv031364rm.rea.json",
+    "id": "ev_72a8741d0088bc4a4e1ee09566d7ea6915d2c65aef9ed55fa9a89ed3575cf67a",
+    "sha256": "04ebf84239f47553d9f78f06ed329e7183293e2ad0cc06780700d9198c26d13e"
+  },
+  "sample_offsets": [
+    "0x0",
+    "0xa00",
+    "0x4",
+    "0x8f020 (conditional)"
+  ],
+  "host_fixture_passes": 7,
+  "guest_configurations_passed": 4,
+  "guest_boot_inputs": "Explicit EDU fixture snapshot",
+  "production_audit_passed": true,
+  "artifacts_sha256": {
+    "kernel-open/nvidia_rs.ko": "05b8d55062eda3a5a58a25526ac04f6e82017b68496ecaad4d447032875f32ed",
+    "target/vm-module/nv_rs_edu_test.ko": "d783d7bd1e26d747e8c6a5d65cdeaf6b3e8a5ab6422bac1bbbf3aef5ebf8ef76",
+    "reports/vm-adapter-validation.json": "7c17f9c24a1abf5c3846a1242b38e20559a318769f998ba4edeb9d37c27859fe",
+    "reports/vm-adapter-iommu-validation.json": "2332ac3559e2da982b71d7484365739d02fd1a3c22a25cbdf41d5047a829058d",
+    "reports/native-path-codegen-validation.json": "b7512913954a93ed8e5a6ed0b3cdda9996eced6313aab4159441d85820256c11",
+    "src/nvidia/kernel/device_software.rs": "f1e11f2b2eb6ec6cdf8347f5717308a8f91d6db2d0f5d8a4d3de79fbd3d234da",
+    "tests/device-software/owned.rs": "ea2a16e7d9ba8d8a8243e43df10184fb14b7d4809a845472da38484318cae7e1"
+  },
+  "remaining": "Call the CPU factory from the per-device adapter lifecycle after actual Linux startup prerequisites. Implement physical engine initialization and CUDA execution."
+}

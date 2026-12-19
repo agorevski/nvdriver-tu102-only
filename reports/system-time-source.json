@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "cases": 35,
+  "source_sha256": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/os-interface.c": "e3790661e17cbb0bbb427a034e716f792241de8d1945361da0a77ccd0fd2fee9",
+    "/home/geodd/nvidia-driver-rs/kernel-open/nvidia/clock_adapter.c": "75c4860b5016af8a7378ab4ef0db0ec13b8543792789c9ee5c6d6d240f26d19a"
+  },
+  "scope": "Unchanged original and adapter conversion bodies compiled with the same scripted ktime_get_real_ts64. Includes negative/wrapping seconds and microsecond truncation. Does not compare simultaneous live wall-clock samples."
+}

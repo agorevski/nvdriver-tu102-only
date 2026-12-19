@@ -1,0 +1,289 @@
+{
+  "passed": true,
+  "vectors": 2496,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "functions": {
+    "_nv027717rm": {
+      "text_offset": "0x546110",
+      "bytes": 296
+    },
+    "_nv028059rm": {
+      "text_offset": "0x556270",
+      "bytes": 264
+    },
+    "_nv028037rm": {
+      "text_offset": "0x546a70",
+      "bytes": 419
+    },
+    "_nv018613rm": {
+      "text_offset": "0x1372e0",
+      "bytes": 563
+    },
+    "_nv040880rm": {
+      "text_offset": "0x5b1190",
+      "bytes": 58
+    },
+    "_nv040884rm": {
+      "text_offset": "0x5b1250",
+      "bytes": 98
+    }
+  },
+  "FB_flush_cases": [
+    {
+      "case": "clear",
+      "status": 0,
+      "register_reads": [
+        458752
+      ],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm"
+      ]
+    },
+    {
+      "case": "pending_then_clear",
+      "status": 0,
+      "register_reads": [
+        458752,
+        458752,
+        458752
+      ],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm",
+        "_nv059505rm",
+        "_nv059505rm"
+      ]
+    },
+    {
+      "case": "expiry_then_clear",
+      "status": 0,
+      "register_reads": [
+        458752,
+        458752
+      ],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm",
+        "_nv059505rm"
+      ]
+    },
+    {
+      "case": "expiry_still_busy",
+      "status": 101,
+      "register_reads": [
+        458752,
+        458752,
+        458752,
+        458752
+      ],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm",
+        "_nv059505rm",
+        "recover_gpu"
+      ]
+    },
+    {
+      "case": "initial_detached",
+      "status": 0,
+      "register_reads": [],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm"
+      ]
+    },
+    {
+      "case": "detached_during_wait",
+      "status": 0,
+      "register_reads": [
+        458752,
+        458752
+      ],
+      "register_writes": [
+        [
+          458752,
+          1
+        ]
+      ],
+      "helper_calls": [
+        "_nv059492rm",
+        "_nv059509rm",
+        "_nv059505rm"
+      ]
+    }
+  ],
+  "fault_pointer_vectors": [
+    {
+      "method": "_nv040880rm",
+      "queue": 0,
+      "raw": 0,
+      "pointer": 0,
+      "register_offset": 1052716
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 0,
+      "raw": 1,
+      "pointer": 1,
+      "register_offset": 1052716
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 0,
+      "raw": 1048575,
+      "pointer": 1048575,
+      "register_offset": 1052716
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 0,
+      "raw": 3221225477,
+      "pointer": 5,
+      "register_offset": 1052716
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 0,
+      "raw": 4294967295,
+      "pointer": 1048575,
+      "register_offset": 1052716
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 1,
+      "raw": 0,
+      "pointer": 0,
+      "register_offset": 1052736
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 1,
+      "raw": 1,
+      "pointer": 1,
+      "register_offset": 1052736
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 1,
+      "raw": 1048575,
+      "pointer": 1048575,
+      "register_offset": 1052736
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 1,
+      "raw": 3221225477,
+      "pointer": 5,
+      "register_offset": 1052736
+    },
+    {
+      "method": "_nv040880rm",
+      "queue": 1,
+      "raw": 4294967295,
+      "pointer": 1048575,
+      "register_offset": 1052736
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 0,
+      "raw": 0,
+      "pointer": 0,
+      "register_offset": 1052720
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 0,
+      "raw": 1,
+      "pointer": 1,
+      "register_offset": 1052720
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 0,
+      "raw": 1048575,
+      "pointer": 1048575,
+      "register_offset": 1052720
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 0,
+      "raw": 3221225477,
+      "pointer": 5,
+      "register_offset": 1052720
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 0,
+      "raw": 4294967295,
+      "pointer": 1048575,
+      "register_offset": 1052720
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 1,
+      "raw": 0,
+      "pointer": 0,
+      "register_offset": 1052740
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 1,
+      "raw": 1,
+      "pointer": 1,
+      "register_offset": 1052740
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 1,
+      "raw": 1048575,
+      "pointer": 1048575,
+      "register_offset": 1052740
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 1,
+      "raw": 3221225477,
+      "pointer": 5,
+      "register_offset": 1052740
+    },
+    {
+      "method": "_nv040884rm",
+      "queue": 1,
+      "raw": 4294967295,
+      "pointer": 1048575,
+      "register_offset": 1052740
+    }
+  ],
+  "execution": "Isolated Unicorn x86_64 instruction emulation only; original register read, KernelFifo lookup, engine resolution, and diagnostics intercepted with mocks; no native target code or GPU executed"
+}

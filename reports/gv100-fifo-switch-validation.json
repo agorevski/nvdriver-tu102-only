@@ -1,0 +1,53 @@
+{
+  "scope": "GV100 PF timeslice expiry orchestration and direct issue-only runlist preemption",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-deadline-rea/index.json",
+    "reports/gv100-fifo-rotation-rea/index.json",
+    "reports/gv100-runlist-preempt-rea/index.json"
+  ],
+  "implemented": [
+    "The selected expiry wrapper runs member selection, sets the live expiry flag and checks the same-index switch predicate. Without a switch it returns an explicit rearm action for dispatch after releasing the actual group lock.",
+    "With both contexts present it initializes the caller's timeout, executes outgoing context service and issues the direct runlist preemption command on the side of incoming context load selected by live FIFO policy. The original passes issueOnly=1. It does not poll in this wrapper.",
+    "Incoming admission and selected flag determine which context callbacks execute and when to clear the force-switch flag. Executed outgoing, preemption and incoming failures preserve the original continuation and status rules.",
+    "The selected fallback entry and exit slots bind to _nv027773rm and _nv027806rm. The comparison executes their original return-only bodies.",
+    "A transport or backend failure is a replacement-side unavailable result. The group retains the error and rejects subsequent expiry execution until actual owner recovery."
+  ],
+  "verification": {
+    "workspace_tests_passed": 491,
+    "original_fifo_switch_cases": 189,
+    "original_hal_bindings_verified": 81,
+    "strict_workspace_clippy_and_format_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 58,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate fixtures and bindings using tools/check_gv100_nonstall_binary.py and tools/check_channel_bindings_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_SWITCH_ORACLE to target/gv100-stall/original-fifo-switch.txt and run cargo test --workspace compare_original_fifo_switch -- --ignored.",
+    "Run cargo test --workspace, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "Original differential executes _nv015986rm, fixed member selection, switch predicate, fallback no-op leaves and actual non-deferred preemption instructions. The fixture supplies member memory, locks, timeout, admission, context callbacks and MMIO. The original deferred rearm callback is observed as an event, not executed.",
+    "The approved direct BAR0 access path is retained in the compile-only kernel audit. The normal module does not yet publish a live TSG or run this expiry path from IRQ.",
+    "The selected context-command slot +0x3b0 is _nv028192rm. Its memory descriptor and command child _nv028190rm, outgoing/incoming context providers, real group lock/lookup, rearm and physical IRQ registration remain required. The replacement has yet to execute CUDA."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "94a974508a9f518eec38e6be0dfc9e8ff1087e41ccbcb3d1612e6b10e0cb66af",
+    "src/nvidia/src/fifo/switch.rs": "3180137269cff09b803a6e5d6be9048dc2f8e08407dc19883ee1ad0c5819d201",
+    "src/nvidia/src/fifo/switch_tests.rs": "ddeedc79bb8e6f6074cfe682d1e602094bb1b84b5d488861ab64ed097e9fbff9",
+    "src/nvidia/src/fifo/timeslice.rs": "b03bc47183ee3115935634be9cb072d5baac07c5afb35871f398a87d5cf1c23d",
+    "src/nvidia/kernel/fifo_init.rs": "36e11677dc810269b1bbdf9dc02f9b2d22859e6169d3f02750351e37be274746",
+    "src/nvidia/kernel/codegen_audit.rs": "d657ea8dfff06d925435ddb5931c9eb88fb1d5b78ee00c34907bc80eacf5bbd1",
+    "src/nvidia/Makefile": "6f8a30934d884f130675d153c54f697c8106efb4462a017ae47e2b6314e37073",
+    "tools/check_native_codegen.py": "5831d0eebd88d870f51f3c86574c96837d3875060649227702becce8e464620c",
+    "tools/check_gv100_nonstall_binary.py": "867d7b90be7d4e6107dd0f50c4cb30d4e5e706a44e81481e0f5e91092de39e24",
+    "tools/check_channel_bindings_binary.py": "4c8e4654f4936de5affece09ad0a16cd458ee64b35b49d56ffac4ec1b88015e4",
+    "reports/channel-bindings-binary.json": "7a8273f39c292bf90bd5165a34aeb521a06670b42a270124da9e5ca0503d2717",
+    "target/gv100-stall/original-fifo-switch.txt": "b71e3a66b5f2face8ee6ba5990377a2fa6c7af064d43bef73c1d68f917e101dc",
+    "target/codegen/audit.o": "02309734ed91f27bf75652331196f8ca99f37360b8736e7361de17ed8740dfa6",
+    "kernel-open/nvidia_rs.ko": "5a005090b9db36d64e5be9e617cdfea0b9b83bf54e7eb6e70710516b15e2328a"
+  }
+}

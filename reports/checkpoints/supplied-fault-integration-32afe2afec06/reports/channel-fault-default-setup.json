@@ -1,0 +1,32 @@
+{
+  "status": "implemented-host-validated-disabled-producer-preparation",
+  "source": [
+    "src/nvidia/src/mmu/fault_setup.rs",
+    "src/nvidia/kernel/fault_owner.rs"
+  ],
+  "algorithm": "exact selected original040937 default capacity; allocation under actual same-GPU operation lock",
+  "validation": {
+    "core_tests": 4,
+    "original_default_size_cases": 160,
+    "selected_original_bindings": 47,
+    "rust_actual_c_tests": 18,
+    "actual_c_assertions": 4330,
+    "physical_gpu_access": false
+  },
+  "evidence": [
+    "reports/channel-fault-programming-rea/index.json",
+    "reports/channel-fault-programming-children-rea/index.json",
+    "reports/channel-fault-programming-map-rea/index.json",
+    "reports/channel-fault-bar2-rea/index.json",
+    "reports/fault-default-size-binary.json"
+  ],
+  "remaining": [
+    "actual platform flag provenance",
+    "owned BAR2 VA allocation/mapping/PTE/root/TLB completion",
+    "actual fault base/size-enable/interrupt programming lifecycle",
+    "actual GET/epoch/shadow/IRQ setup and quiescent teardown",
+    "channel/TSG/GR/RC/scheduling/binding/notification providers"
+  ],
+  "critical_address_distinction": "fault descriptor520 stores BAR2 virtual address, not Linux DMA address",
+  "details": "reports/channel-fault-default-setup.txt"
+}

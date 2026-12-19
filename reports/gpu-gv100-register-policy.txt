@@ -1,0 +1,77 @@
+GV100 BIF register-policy child _nv030976: scoped production translation
+
+Target: NVIDIA580.178.04 nv-kernel.o_binary
+SHA256:5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b
+Fresh private saved-Program REA instruction evidence: seven records in
+reports/gpu-gv100-register-policy-rea/index.json. This reads the original
+Program through an isolated copy; it does not alter the original binary.
+Prior independent original031133/031134 records remain in error-policy-rea.
+
+Selection: corrected original construction/HAL audit gives GPU740=030423,
+750=030519,768=030894,6e8=031029 for each RM index0/1/2 (runtime1VF,
+2PF_KERNEL_ONLY,3PF_MONOLITHIC). No claim that those runtime routes have
+identical full initialization. Only these four selected callbacks agree.
+030423 tail-jumps030556, retaining its EAX count despite inferred C's void
+signature. 030556 scans21 relocated24-byte region descriptors. Region0 has
+one pair (884e8,44); region8b000 has one pair (8e000,4b). 030519's18-key
+mapping contains neither region, so both use sentinelb33b1500. 030894 is
+true only400000..400003; the two BIF regions take physical writes.
+
+Original030976 first checks GPU22c8(Lpwr)->child11d8(class8ae552)->byte183. Nonzero
+Child183 returns without cache changes or writes. The typed bounded
+snapshot decoder requires actual child snapshots when each pointer exists;
+missing snapshots produce INVALID_ARGUMENT. No raw foreign pointers are
+followed. These mutable policy/child inputs live in the same owned
+LoadState.register_policy so required engine operations can update them between region calls. Providers
+must synchronize this mirror and actual owned state. The selected child+108
+was subsequently proven return-only; see gpu-gv100-lpwr108.txt.
+
+031034 group7 uses GPU6a6c bits21:18. Status2 selects sentinel row40 of41,
+reads GPU6a80 bits31:28, and marks GPU6dc9=true. All other nonzero statuses
+are returned as-is. Zero returns zero, either directly under GPU6d62 or via
+the actual selected031029 return0 method. The subtype mask exclusion does
+not include group7. Only resolved status1 disables the table values.
+031133 tail-jumps031134. Sentinelb33b1500 bypasses subtype normalization;
+031134 writes raw enabled bool to shared GPU6d90 bits21:18. This preserves
+other fields including the already translated error-init group10 bits9:8.
+The cache update precedes the physical write. Checked backend errors retain
+these partial state changes and propagate. No missing backend is consumed
+as an executed success.
+
+Production file: src/nvidia/src/gpu/gv100_register_policy.rs
+Parent LoadStateLoad now directly applies both regions in their original
+positions; RequiredCall::Nv030976 is removed. RequiredCall now contains only ClockManagerPoolReset; child+108 is a proven
+selected no-op (see subsequent gpu-gv100-lpwr108.txt). The public region enum permits only
+the two recovered physical BIF sites. Other generated regions and virtual
+proxy/child-specific writes are not translated by this API.
+
+Independent validation: tools/gpu_register_policy_oracle.c includes literal
+inferred original030976,030556,030519,030894,031034,031134 C with original
+relocation-backed descriptor/group/subtype tables. Harness adaptations are
+listed in its header: local RBP frame, byte-offset11d8, explicit tail-return
+shims, synthetic buffers, write recorder, abort on unsupported proxy path.
+Original machine code and hardware are not executed. Cartesian3072 cases:
+2regions x16groupstatus x16subtypestatus x2GPU6d62 x3owner/childpaths. Initial
+cache word is nontrivial and initial override mark varies. All five output
+words per case are compared through deterministic FNV1a64=c297735531cc554d.
+This oracle cannot prove behavior beyond its two-region domain. Generator
+also validates original ELF tables, engine-key fallbacks, all3 RM bindings,
+and offers deterministic --check without modifying reports/source.
+
+Four focused Rust tests cover oracle comparison, failed-write partial state,
+policy/child flag mutation between region calls, and absent/truncated snapshot
+errors. Parent test checks884e8 write precedes88658 write, which precedes8e000
+write, and excludes the neighboring non-GV100 callback884ec write. The
+original register-policy checkpoint passed103 GPU /246workspace tests;
+see subsequent lpwr108 validation for current shared-tree counts.
+
+Remaining: actual owned Lpwr/child object initialization and nonempty
+ClockManager pool handling, live upstream policy writer ownership, alarm
+scheduler/lifetime, actual current constructor/policy inputs, full ordered
+transitive engine initialization and safe hardware validation. No physical
+GPU access, driver load, or hardware-ready/full parity claim was made.
+
+Subsequent pool checkpoint: gpu-clock-pool.txt translates021074/109/101
+state/reset order and removes opaque RequiredCall. The actual populated-pool
+object methods, child/template state and owned registry remain mandatory;
+this is not a claim that every ClockManager callback or hardware path works.

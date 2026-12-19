@@ -1,0 +1,70 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv006001rm",
+    "_nv017682rm",
+    "_nv017686rm",
+    "_nv017895rm",
+    "_nv017899rm",
+    "_nv017901rm",
+    "_nv031092rm",
+    "_nv031094rm",
+    "_nv031264rm",
+    "_nv037527rm",
+    "_nv037574rm",
+    "_nv037727rm",
+    "_nv043583rm",
+    "_nv043605rm",
+    "_nv043609rm",
+    "_nv043623rm"
+  ],
+  "fixture_supplied": [
+    "_nv053907rm",
+    "_nv053912rm",
+    "_nv049598rm",
+    "_nv047869rm",
+    "_nv046747rm",
+    "_nv046745rm",
+    "_nv030608rm",
+    "_nv052705rm",
+    "FIFO function at +1b8 (CE engine descriptor to reset bit)",
+    "timer function at +180 of the GPU+1f60 object (GV100 _nv059553rm)",
+    "bus function at +220 of the GPU+1f78 object (GV100 _nv018640rm)",
+    "memory fill is performed as such"
+  ],
+  "bindings": {
+    "0x130": "_nv043609rm",
+    "0x138": "_nv043605rm",
+    "0x140": "_nv043583rm",
+    "0x148": "_nv043623rm"
+  },
+  "pointers_stored_by_harness": {
+    "gpu_object+0x208": "_nv031264rm",
+    "gpu_object+0x210": "_nv031094rm",
+    "gpu_object+0x218": "_nv031092rm",
+    "OBJBIF+0x608": "_nv017686rm",
+    "OBJBIF+0x610": "_nv017682rm",
+    "Intr+0x3a0": "_nv037574rm",
+    "Intr+0x150": "_nv037527rm"
+  },
+  "cases": 1843,
+  "full_reset_cases": 881,
+  "partial_reset_cases": 962,
+  "oracle": "target/gpu-stage/original-mc-reset.txt",
+  "oracle_sha256": "5ec81af72aba3df44ea763cb5ae3089ebb0da6a733c482bd0e2366337440e628",
+  "physical_sequence_reproduced": [
+    "r:88004:100506",
+    "w:88004:100502",
+    "r:200:42001120",
+    "w:200:42000020",
+    "w:200:42001120",
+    "r:200:42001120",
+    "r:140:0",
+    "w:200:bfffffff",
+    "r:200:1fecdff1",
+    "w:88004:100506"
+  ],
+  "scope": "Original GV100 OBJMC engine reset with the binder-selected function table. Register values, delays, the FIFO translation, the timer delay, the bus function and diagnostics are fixture-supplied; no hardware executed."
+}

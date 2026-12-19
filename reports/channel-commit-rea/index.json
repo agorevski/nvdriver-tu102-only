@@ -1,0 +1,14 @@
+[
+  {
+    "name": "_nv027712rm",
+    "address": "ram:0x066bdfa0",
+    "evidence_id": "ev_c4df0f895a44ec22366c8b6f050b1f6bfb0dbb1abd6cd5984a556ce039e5d207",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-commit-rea/_nv027712rm.rea.json"
+  },
+  {
+    "name": "_nv027717rm",
+    "address": "ram:0x066b5920",
+    "evidence_id": "ev_daf87659286d5a3230f64c542235d8ee1b5d12b1d4d8887cd06d3affa83648e9",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-commit-rea/_nv027717rm.rea.json"
+  }
+]

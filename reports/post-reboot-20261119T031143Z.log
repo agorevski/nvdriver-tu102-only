@@ -1,0 +1,34 @@
+post-reboot check 20261119T031143Z kernel 5.15.0-203-generic
+uptime 32136s, taint 12289
+tracer nop
+0000:1a:00.0 driver=nvidia
+0000:1b:00.0 driver=nvidia
+0000:3d:00.0 driver=nvidia
+0000:3e:00.0 driver=nvidia
+0000:88:00.0 driver=nvidia
+0000:89:00.0 driver=nvidia
+0000:b2:00.0 driver=nvidia
+0000:b3:00.0 driver=nvidia
+00000000:1A:00.0, 0
+00000000:1B:00.0, 0
+00000000:3D:00.0, 0
+00000000:3E:00.0, 0
+00000000:88:00.0, 0
+00000000:89:00.0, 0
+00000000:B2:00.0, 0
+00000000:B3:00.0, 0
+baseline: {"passed":true,"driver_api_version":13000,"seed":317866785,"verified_words":64,"context_destroyed":true}
+PASS: machine is healthy and the original driver runs CUDA on 0000:b3:00.0
+module c0b4c251ec46df52bb1af0bcf5906d2c98be0b2890d54a73e61ce5d55cfd27b9  /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko
+{
+  "passed": true,
+  "error": null,
+  "first_open": "ENOTSUP",
+  "driver_after_load": "nvidia_rs",
+  "driver_final": "nvidia",
+  "module_loaded_final": false
+}
+107 inventory words; static mismatches 0; notes ['4d4300d0 02be0000', '4d4300d0 02c01110', '4d4300d0 000023c8', '4d4300d0 00000000', '4d430003 00000000', '4d430004 1fecdff1', '4d430001 00000000', '544d0001 00000000', '42320001 00010000', '42320001 00020000', '42320001 00030000', '42320002 c07fffa1', '42320003 7fffa302', '42320003 00000000', '42320004 7fffa302', '42320004 00000000', '42320005 50000056', '42320006 00000000']; report /home/geodd/nvidia-driver-rs/reports/hardware-first-open-b3-20261119T031143Z.json
+driver after: nvidia
+after restore: {"passed":true,"driver_api_version":13000,"seed":317866785,"verified_words":64,"context_destroyed":true}
+PASS: first open ran and the GPU is back on the original driver. Log: /home/geodd/nvidia-driver-rs/reports/post-reboot-20261119T031143Z.log

@@ -1,0 +1,79 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  hwdata linux-tools-5.15.0-202
+The following NEW packages will be installed:
+  hwdata linux-tools-5.15.0-202 linux-tools-5.15.0-202-generic
+  linux-tools-common
+0 upgraded, 4 newly installed, 0 to remove and 71 not upgraded.
+Need to get 8461 kB of archives.
+After this operation, 29.9 MB of additional disk space will be used.
+Get:1 http://lk.archive.ubuntu.com/ubuntu jammy/main amd64 hwdata all 0.357-1 [26.6 kB]
+Get:2 http://lk.archive.ubuntu.com/ubuntu jammy-updates/main amd64 linux-tools-common all 5.15.0-203.213 [378 kB]
+Get:3 http://lk.archive.ubuntu.com/ubuntu jammy-updates/main amd64 linux-tools-5.15.0-202 amd64 5.15.0-202.212 [8054 kB]
+Get:4 http://lk.archive.ubuntu.com/ubuntu jammy-updates/main amd64 linux-tools-5.15.0-202-generic amd64 5.15.0-202.212 [1796 B]
+dpkg-preconfigure: unable to re-open stdin: No such file or directory
+Fetched 8461 kB in 3s (3287 kB/s)
+Selecting previously unselected package hwdata.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 205257 files and directories currently installed.)
+Preparing to unpack .../hwdata_0.357-1_all.deb ...
+Unpacking hwdata (0.357-1) ...
+Selecting previously unselected package linux-tools-common.
+Preparing to unpack .../linux-tools-common_5.15.0-203.213_all.deb ...
+Unpacking linux-tools-common (5.15.0-203.213) ...
+Selecting previously unselected package linux-tools-5.15.0-202.
+Preparing to unpack .../linux-tools-5.15.0-202_5.15.0-202.212_amd64.deb ...
+Unpacking linux-tools-5.15.0-202 (5.15.0-202.212) ...
+Selecting previously unselected package linux-tools-5.15.0-202-generic.
+Preparing to unpack .../linux-tools-5.15.0-202-generic_5.15.0-202.212_amd64.deb ...
+Unpacking linux-tools-5.15.0-202-generic (5.15.0-202.212) ...
+Setting up hwdata (0.357-1) ...
+Setting up linux-tools-common (5.15.0-203.213) ...
+Setting up linux-tools-5.15.0-202 (5.15.0-202.212) ...
+Setting up linux-tools-5.15.0-202-generic (5.15.0-202.212) ...
+Processing triggers for man-db (2.10.2-1) ...
+
+Pending kernel upgrade!
+
+Running kernel version:
+  5.15.0-202-generic
+
+Diagnostics:
+  The currently running kernel version is not the expected kernel version 5.15.0-203-generic.
+
+Restarting the system to load the new kernel will not be handled automatically, so you should consider rebooting. [Return]
+
+The processor microcode seems to be up-to-date.
+
+Services to be restarted:
+ systemctl restart cron.service
+ systemctl restart irqbalance.service
+ systemctl restart multipathd.service
+ systemctl restart nvidia-persistenced.service
+ systemctl restart packagekit.service
+ systemctl restart polkit.service
+ systemctl restart rsyslog.service
+ systemctl restart ssh.service
+ systemctl restart systemd-journald.service
+ systemctl restart systemd-networkd.service
+ systemctl restart systemd-resolved.service
+ systemctl restart systemd-timesyncd.service
+ systemctl restart systemd-udevd.service
+ systemctl restart udisks2.service
+ systemctl restart upower.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart systemd-logind.service
+ systemctl restart unattended-upgrades.service
+ systemctl restart user@1000.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.

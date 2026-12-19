@@ -1,0 +1,49 @@
+{
+  "status": "implemented_mock_lifecycle_validated",
+  "scope": "Opt-in PCI probe retains a Rust-owned Linux DMA context after supported product/chip tuple admission. Engine readiness remains false.",
+  "validation": {
+    "host_adapter_suite_exit_code": 0,
+    "rust_ffi_tests_passed": 2,
+    "production_kernel_build_exit_code": 0,
+    "object_checks": {
+      "no_unresolved_rust_or_userspace_symbols": true,
+      "private_adapters_resolved_in_module": true,
+      "no_simd_or_x87_registers": true,
+      "no_kernel_unsupported_got_relocations": true,
+      "no_unwind_sections": true,
+      "no_stack_reservation_above_1024_bytes": true,
+      "no_rsp_redzone_references": true,
+      "rust_protocol_entry_present": true,
+      "rust_event_selftest_present": true,
+      "rust_capabilities_entry_present": true,
+      "distinct_module_name": true,
+      "no_pci_aliases": true
+    },
+    "logs": [
+      "reports/build-current-host-adapters.log",
+      "reports/build-probe-integrated.log"
+    ]
+  },
+  "negative_cases": [
+    "non-NVIDIA vendor",
+    "all-one boot registers",
+    "unknown zero-architecture tuple"
+  ],
+  "source_sha256": {
+    "src/nvidia/kernel/gpu.rs": "6d88e9bf167330893972d99af7663222a1f0c0cc7b4b00bd219ecb784e2728d5",
+    "kernel-open/nvidia/gpu_bridge.h": "4eb76886677da92607b2a8a753398f0258a0ce8a195db41619e3d74c43d04aee",
+    "kernel-open/nvidia/pci_driver.c": "88524ce046b40a87c27d118ed41d60afb703eac768fd50452d0fc204f3c42c14",
+    "tests/dma-mock/ffi.rs": "7723ae877b431aa5105db33457ed85c2bc7179151b00f3a332f49f9af72e4028",
+    "src/nvidia/kernel/verify-object.py": "8519e72c4d2febb40db93ac45d59da8e251bfdfbdf0e7a5f490bf8618a685f24"
+  },
+  "module_sha256": "69794c428786cd53ab34702915c9bb9a093622fe5200f95907b259a69a1563fc",
+  "physical_gpu_binding_tested": false,
+  "engine_initialization_implemented": false,
+  "cuda_supported": false,
+  "limitations": [
+    "Host fixtures use synthetic identity and mocked C OS calls.",
+    "No physical GPU probe or DMA performed.",
+    "Successful preparation creates no RM GPU registration or GPU_ID.",
+    "Only initial 32-bit DMA mask is established; wider policy requires chip/platform evidence."
+  ]
+}

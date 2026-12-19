@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "fresh_REA_records": [
+    {
+      "name": "_nv017626rm",
+      "address": "ram:0x0627a2b0",
+      "evidence_id": "ev_8d56c027bdb2ce82fdb1e2527c8350c84d874f45e476e451a3ec10faecdcfd02",
+      "file": "reports/gpu-gv100-l1ss-rea/_nv017626rm.rea.json",
+      "sha256": "ed818334d473370e07c6d2190dfe8397f74fc8e2e3dad7f478803a78d4b660e2"
+    },
+    {
+      "name": "_nv017602rm",
+      "address": "ram:0x0626ad00",
+      "evidence_id": "ev_7f535441fef83d73532632acde06af413033f99eb98ed1598cfffc3cba52f2b5",
+      "file": "reports/gpu-gv100-l1ss-rea/_nv017602rm.rea.json",
+      "sha256": "3b53eb34898e98822c361f692684985e493d825a93595ceb6dd82a179b56ccdb"
+    },
+    {
+      "name": "_nv017107rm",
+      "address": "ram:0x06c904b0",
+      "evidence_id": "ev_89d03dee0acaa93ce5dbd963b993a3a144bde9ad0de6fbbab812e7626c934125",
+      "file": "reports/gpu-gv100-l1ss-rea/_nv017107rm.rea.json",
+      "sha256": "76996b83b4af7b65493bec92ee6c82c7b440d28a3c38d7c698cb4157e5ab0140"
+    },
+    {
+      "name": "_nv019471rm",
+      "address": "ram:0x061f4980",
+      "evidence_id": "ev_f27556103383de1cfa1eea064af83cfb9125627d9fa1fa55b7bb73e6c5b90b87",
+      "file": "reports/gpu-gv100-l1ss-rea/_nv019471rm.rea.json",
+      "sha256": "af8504bc6218c1f523b99b71de134a4434c454483379567acdebd9dd8f3375c7"
+    },
+    {
+      "name": "_nv019470rm",
+      "address": "ram:0x061f3c80",
+      "evidence_id": "ev_15c0b8e6236e74bc9c95609b2a8d15441a57d222a717ab313b29b1b8e5ebc4fc",
+      "file": "reports/gpu-gv100-l1ss-rea/_nv019470rm.rea.json",
+      "sha256": "31f4f97b3df1f6369b7ad1b87bb9ce9d736418ca974458b315e7a868690091c8"
+    },
+    {
+      "name": "_nv030428rm",
+      "address": "ram:0x06d62160",
+      "evidence_id": "ev_464a9703c9d2d9aa500d9958b643dd2e4846a42331d726196b3f7304de4c59d4",
+      "file": "reports/gpu-gv100-rootport-rea/_nv030428rm.rea.json",
+      "sha256": "e953533e75ed585a9ae32b8eb898264fdfdc19c7cd5407866e78ada2e610cf65"
+    }
+  ],
+  "implementation_sha256": {
+    "src/nvidia/src/gpu/gv100_l1ss.rs": "22d3b3f5f1aad32042135da8b2bb3fcfa5b4ab9962c7f09b2ad67a07fda2f4ee",
+    "src/nvidia/src/gpu/gv100_load.rs": "487dada87336ed72879bee7f3caecf6d4ae23e09f7da1f3606ad9e0548151eb2",
+    "kernel-open/nvidia/pci_adapter.c": "37b02c06158be2fbb6a7461d75dfd1e2a9431c00aa0c519bcc160d1ba59a0e5b",
+    "kernel-open/nvidia/pci_adapter.h": "de1f1e3b7a413ebeeca30a32e99c2c92a547ce02a9a2081e2cacc8074dbecfe6",
+    "src/nvidia/kernel/pci.rs": "52655b4d3205df5847f96ca52a28c2cf04a32de697df307071fd42ba527f5b89",
+    "src/nvidia/kernel/pci_mock.h": "872d7af715519d9d077cc8cc9f2f5cdc041d66510ac8b68f6c49d2e1286c7934",
+    "src/nvidia/kernel/pci-fixtures.c": "0882e60099810357ee5b1fc4049061ba5a378bfe99f72dd40da280825992bbf0",
+    "tests/pci-mock/ffi.c": "5b7d6d095979e91b14f820519a037511b1af3073963fcafafcf87c36a0e72b41",
+    "tests/pci-mock/ffi.rs": "d0b2004be20d4db9199b821aacb3d619da4527eecffd2147d28ae27782f5a66f",
+    "tools/gpu_gv100_l1ss_rea.py": "136ba17103ff31e98db66057acab662c7c3667209abf996d5ca94b4ed0966374",
+    "tools/gpu_gv100_rootport_rea.py": "73d906a4d485d8b126bc48ce7d439a7b7c7fd1ac17aeca2aa45801a5cc5860ea",
+    "tools/gpu_gv100_rootport_bindings_eval.c": "4ed6ec74e70f5898f0f87785cb90d3ea628dbf254cdedfe64cf1b562e8895d8b",
+    "reports/gpu-gv100-rootport-bindings.txt": "69158ce4415bb7a09d5d20c91c70112161d4be50b9634387d2a9e28cbbf441fe",
+    "reports/gpu-gv100-l1ss.txt": "6d19a40987f12d81d2ad94bfc006a127761d6fe73d12dd83c2bd13bb1301d515"
+  },
+  "gpu_module_tests_passed": 63,
+  "new_L1SS_tests": 6,
+  "runtime_route_regression_test": true,
+  "strict_workspace_clippy_passed": true,
+  "production_C_PCI_mock_checks": 80,
+  "actual_Rust_C_PCI_FFI_passed": true,
+  "native_kernel_C_object_build_passed": true,
+  "remaining_complex_child_variants": 4,
+  "upstream_config_reads_only": true,
+  "upstream_config_writes": false,
+  "HAL_variant_selection_verified": false,
+  "conditional_PF_HAL_mapping_reconciled": true,
+  "full_monolithic_wrappers_implemented": false,
+  "hardware_runtime_observed": false,
+  "physical_gpu_or_upstream_access_performed": false,
+  "hardware_boot_proven": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "explicit_runtime_variant_input": true,
+  "VF_upstream_PF_predicate_not_applied": true,
+  "followup": "reports/gpu-gv100-aspm-validation.json"
+}

@@ -1,0 +1,64 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_functions": [
+    "_nv054392rm",
+    "_nv057325rm"
+  ],
+  "intercepted": "Only raw MMIO _nv053907rm; indirect thunk executes actual callback target",
+  "passed": true,
+  "cases": [
+    {
+      "image_offset": 0,
+      "actual_read_offsets": [
+        3145728
+      ],
+      "result": 302274168
+    },
+    {
+      "image_offset": 4,
+      "actual_read_offsets": [
+        3145732
+      ],
+      "result": 302274172
+    },
+    {
+      "image_offset": 8,
+      "actual_read_offsets": [
+        3145736
+      ],
+      "result": 302274160
+    },
+    {
+      "image_offset": 12,
+      "actual_read_offsets": [
+        3145740
+      ],
+      "result": 302274164
+    },
+    {
+      "image_offset": 256,
+      "actual_read_offsets": [
+        3145984
+      ],
+      "result": 302274424
+    },
+    {
+      "image_offset": 4096,
+      "actual_read_offsets": [
+        3149824
+      ],
+      "result": 302270072
+    },
+    {
+      "image_offset": 524284,
+      "actual_read_offsets": [
+        3670012
+      ],
+      "result": 302229892
+    }
+  ],
+  "limits": [
+    "Isolated instruction execution; no physical registers or native driver calls",
+    "Aligned32 read subset only; original byte-tail is not substituted"
+  ]
+}

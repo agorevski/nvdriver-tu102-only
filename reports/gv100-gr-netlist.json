@@ -1,0 +1,291 @@
+{
+  "scope": "Selected GR12b8->032830->descriptor01148528, decoded by independent zlib. Original033300 calls017879 to decode; original032983 consumes the count at4 and12-byte id/size/offset records from8. Region meanings beyond exact whole-file matches remain consumer-dependent. No authentication, hardware boot, Rust decoder parity or GR initialization proven by extraction.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "HAL_selection": "reports/native-gr-hal-selection.json",
+  "descriptor_mapped_address": "0x1148528",
+  "descriptor_file_offset_in_rodata": 175816,
+  "stored_offset_in_rodata": 63517888,
+  "decoded_size": 126472,
+  "stored_bytes": 45438,
+  "descriptor_flags": 11,
+  "header_word0": 0,
+  "region_count": 38,
+  "decoded_file": "/home/geodd/nvidia-driver-rs/analysis/gr-580/gv100-netlist.bin",
+  "packed_file": "/home/geodd/nvidia-driver-rs/analysis/gr-580/gv100-netlist.packed",
+  "decoded_sha256": "80736400866ad5bee2ab5562045eea95be2edf1cae2927f6be88080a12eeefa8",
+  "packed_sha256": "321f889974e7faa445b2816c3818a8465374349af31db662522a579447f23b46",
+  "records": [
+    {
+      "id": 1,
+      "bytes": 29251,
+      "offset": 464,
+      "sha256": "638e62ef4ae9158ee7395f001b37a1568b946b462a92b7e9b4710b853c2700dd",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 0,
+      "bytes": 4940,
+      "offset": 29720,
+      "sha256": "9f628800df5ed9c0f6277027871f31eccfa36aea6380609b953ecc5f9387f1c9",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 3,
+      "bytes": 14592,
+      "offset": 34664,
+      "sha256": "5fcc8cb7eb9ac414442eee9a52910a8802e9eb5dce755db2c5845b71f7e425a2",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 2,
+      "bytes": 2372,
+      "offset": 49256,
+      "sha256": "a2ac7fe1e32818269dc464dde5dd9bf46b5c6e12b85ff348e25b5e471286fd37",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 4,
+      "bytes": 7664,
+      "offset": 51632,
+      "sha256": "70c048d1b8dff4d2ba0266eed440359e5b85d7802786b922772faad1286015cf",
+      "exact_whole_installed_file_matches": [
+        "/lib/firmware/nvidia/gv100/gr/sw_bundle_init.bin"
+      ]
+    },
+    {
+      "id": 28,
+      "bytes": 176,
+      "offset": 59296,
+      "sha256": "f0bc69a638d4d128ecfa6f200d6b1ed75f8de37292b388d963da2884e98d3f9e",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 5,
+      "bytes": 9768,
+      "offset": 59472,
+      "sha256": "06e802d30efb66a799494806b2a68d5578e8f2ca6bfa75f5a2efab1740551028",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 6,
+      "bytes": 2704,
+      "offset": 69240,
+      "sha256": "991737ff3db6cc908144c8917121c2a5664e12d300938fbee4b57de438597003",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 7,
+      "bytes": 12296,
+      "offset": 71944,
+      "sha256": "891b0b9444432e20705b20fe9a7037c51ba13fdb522fc1a1b69657deed933f0d",
+      "exact_whole_installed_file_matches": [
+        "/lib/firmware/nvidia/gv100/gr/sw_method_init.bin"
+      ]
+    },
+    {
+      "id": 8,
+      "bytes": 3696,
+      "offset": 84240,
+      "sha256": "1a463fd3f1b7871302521eabee81773eabd94657e1193f89cf8c87bf94703d80",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 9,
+      "bytes": 1956,
+      "offset": 87936,
+      "sha256": "3bd206333b56ade505d46feea76bf0bbd98b878914de743912a9bc6e08e09aa6",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 10,
+      "bytes": 780,
+      "offset": 89896,
+      "sha256": "7de3cb2f5387bcdadcb84a5bb56e4c5e4c9d2a0182731fc9d0558fac6593e899",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 33,
+      "bytes": 2028,
+      "offset": 90680,
+      "sha256": "738e90300d7c2a033d7bdb3a4a50ccc866d83ac2fd8692629114e90f91914c71",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 11,
+      "bytes": 672,
+      "offset": 92712,
+      "sha256": "e71678f0e58bcc5cb824c256401588fc600a4b7b4401ed6759f540857f458dc5",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 19,
+      "bytes": 708,
+      "offset": 93384,
+      "sha256": "c2295c9bf358e4abe0e1434c24b6538e08be1bee29f190039b2866b7b0039dcc",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 12,
+      "bytes": 192,
+      "offset": 94096,
+      "sha256": "17e50b03166b3fb6bfd3217ac3a1e6ea37428fd067d561c86a13d7619aa3cbac",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 13,
+      "bytes": 216,
+      "offset": 94288,
+      "sha256": "7a4f31b217009a92740ec560d0412fb76e38608c200998f73bfa7186a6843dfd",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 14,
+      "bytes": 48,
+      "offset": 94504,
+      "sha256": "1442e8b1d6a8e8572973103e521e6addff2f7dcb3067a42273a4469defb87657",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 20,
+      "bytes": 36,
+      "offset": 94552,
+      "sha256": "f33962129fc545d715d5fc504928c576f5baf3f02a0a04531a134f8022c74b5f",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 21,
+      "bytes": 14520,
+      "offset": 94592,
+      "sha256": "f37fe9581cc7f5288cf4c5aef6577d7ead95c4253838b80a8ac0e2c6ee1728b0",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 22,
+      "bytes": 5280,
+      "offset": 109112,
+      "sha256": "c508387793cbf71f5dd408b2a2c2cbcfafeb94ff38a093a4f926558dbc960e9f",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 26,
+      "bytes": 60,
+      "offset": 114392,
+      "sha256": "2d15e6706742f522eae6484f4274f25196587fecbeadb1a1ad2b44a49d35c243",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 27,
+      "bytes": 12,
+      "offset": 114456,
+      "sha256": "b5c339c3e194638a7a18e675a68155603bf510410dae134b47c3b44f7eeaafe8",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 23,
+      "bytes": 10560,
+      "offset": 114472,
+      "sha256": "faf3ee23737a046a24e3b5e922026dd5741f70ad042cf4b8ba5ab6a57fbecfd3",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 24,
+      "bytes": 72,
+      "offset": 125032,
+      "sha256": "c4f0b1108975f1aad0db1e170fd0d96a5a422a6d304fa88c34915b1a1a8b62f6",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 25,
+      "bytes": 72,
+      "offset": 125104,
+      "sha256": "c2c0e76c4edd1c7fc5d3246d18d73dd76910e08c4bc9311ec9d8024238af514a",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 29,
+      "bytes": 72,
+      "offset": 125176,
+      "sha256": "4fd403f88dd37880ac72039e77a785a50d1c79a00c9703b50d48242e3018dcaf",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 30,
+      "bytes": 444,
+      "offset": 125248,
+      "sha256": "74b26f9acb8f6778046cbb4f9f97105c11c58b9d12cbe43e8a0420b9fa39cff4",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 55,
+      "bytes": 12,
+      "offset": 125696,
+      "sha256": "0e647ce4cf668737e6b0539b902171ed06f260782128fd364ed3fb2c8cc8b22e",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 52,
+      "bytes": 264,
+      "offset": 125712,
+      "sha256": "0049957b04d221c6dd20068b9c402a2a7b7a8b77926413a471895a707b4c9bd8",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 53,
+      "bytes": 96,
+      "offset": 125976,
+      "sha256": "06411808d2e19f79e28beb2eeb9f0e3cccd89883090e6ce628d171855041a6e6",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 54,
+      "bytes": 192,
+      "offset": 126072,
+      "sha256": "dccfe41e01dfaca2eb42b1b1878eef82c2470bee2374308412e78a7614d391ea",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 31,
+      "bytes": 156,
+      "offset": 126264,
+      "sha256": "d563ed7781ca87c55bcb5c32fd24a5e51d42a6b5de4c00ed8b899f339a9e231b",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 32,
+      "bytes": 12,
+      "offset": 126424,
+      "sha256": "48d4d48afbcc6cc7dccb563404b2a131db35c13d37cd381cc8016e53c199a21e",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 15,
+      "bytes": 4,
+      "offset": 126440,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 16,
+      "bytes": 4,
+      "offset": 126448,
+      "sha256": "fb5e512425fc9449316ec95969ebe71e2d576dbab833d61e2a5b9330fd70ee02",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 17,
+      "bytes": 4,
+      "offset": 126456,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "exact_whole_installed_file_matches": []
+    },
+    {
+      "id": 18,
+      "bytes": 4,
+      "offset": 126464,
+      "sha256": "17fa9c7f5e9039a2d46e73e17d8e094a796ee4c313199bad42db4ee1dc30d865",
+      "exact_whole_installed_file_matches": []
+    }
+  ],
+  "policy_condition": "Original033300 normal-container branch, index3 and emptymanager slot. Physical runtime branch selection/authentication is not observed here.",
+  "REA_records": "reports/gr-netlist-rea/index.json"
+}

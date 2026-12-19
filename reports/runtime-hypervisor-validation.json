@@ -1,0 +1,100 @@
+{
+  "scope": "Initial x86-64 RM hypervisor type capture and cold PCI MSI-X policy input",
+  "original_artifact": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_evidence": [
+    {
+      "name": "_nv058760rm",
+      "ELF_st_value": 42560,
+      "ELF_size": 982,
+      "mapped_entry": "06179e50",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/b7/b7003cc1d33052c5__nv058760rm.c"
+    },
+    {
+      "name": "_nv036613rm",
+      "ELF_st_value": 815328,
+      "ELF_size": 242,
+      "mapped_entry": "062368f0",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/80/80770bd0445556b8__nv036613rm.c"
+    },
+    {
+      "name": "_nv036615rm",
+      "ELF_st_value": 815872,
+      "ELF_size": 384,
+      "mapped_entry": "06236b10",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/d5/d54b9798e452e850__nv036615rm.c"
+    },
+    {
+      "name": "_nv036616rm",
+      "ELF_st_value": 816256,
+      "ELF_size": 18,
+      "mapped_entry": "06236c90",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/7d/7dfe73350630957e__nv036616rm.c"
+    },
+    {
+      "name": "_nv031028rm",
+      "ELF_st_value": 6137568,
+      "ELF_size": 4534,
+      "mapped_entry": "06749ef0",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/ba/ba0bf82a61f54184__nv031028rm.c"
+    },
+    {
+      "name": "nv_get_hypervisor_type",
+      "ELF_st_value": 14116032,
+      "ELF_size": 23,
+      "mapped_entry": "06ee5cd0",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/b5/b51623994d256a28_nv_get_hypervisor_type.c"
+    },
+    {
+      "name": "_nv049756rm",
+      "ELF_st_value": 14134320,
+      "ELF_size": 36,
+      "mapped_entry": "06eea440",
+      "saved_ghidra_artifact": "decompiled/kernel-rm-all/functions/cc/ccae6f5700772523__nv049756rm.c"
+    }
+  ],
+  "static_findings": [
+    "Constructor initializes type 4. System initialization calls detection on the shared object. The getter returns type at +0x4c, or 4 for a null object.",
+    "Non-VGX x86-64 detection scans 16 CPUID leaves beginning at 0x40000000 with stride 0x100 and subleaf 0. The raw CPUID wrapper always reports availability on this artifact. The comparison uses 12 bytes in EBX/ECX/EDX order and keeps the highest recognized leaf.",
+    "The type is written before vendor post-detection. VGX skips the CPUID scan and retains the default on initial detection. The separate detected flag and later retry are outside this implementation.",
+    "In extracted/kernel/nvidia/nv.c, nv_start_device initializes msi_config to zero and reads the per-device registry view. Only exactly one triggers attempts at MSI-X then MSI. The module parameter default is one in nv-reg.h. The startup registry still needs to supply the real effective value."
+  ],
+  "verification": {
+    "core_selector_and_msix_tests": 4,
+    "manager_lifecycle_tests": 7,
+    "device_software_host_tests": 7,
+    "irq_mock_cases": 17,
+    "strict_core_clippy": true,
+    "workspace_format_check": true,
+    "production_module_static_gate": true,
+    "cpuid_instruction_retained_in_nv_rs_software_manager_init": true,
+    "empty_target_live_control": true,
+    "unchanged_original_gpu_bindings": 8,
+    "qemu_edu_cases": 4,
+    "qemu_lifecycle_result_gate": true
+  },
+  "remaining": [
+    "Vendor post-detection, detected/guest/host flags and per-device redetection remain outside the initial type capture. This change covers the shipped x86-64 artifact.",
+    "The resolver still requires the real device EnableMSI registry value, probe BOOT snapshots, D0 and caller integration. Linux adapter open and hardware callbacks are unfinished.",
+    "The diagnostics load exercises the module startup path. QEMU EDU covers the guest module lifecycle with MSI/INTx, not physical NVIDIA MSI-X or CUDA execution."
+  ],
+  "sha256": {
+    "src/nvidia/src/hypervisor.rs": "317adc1ca9464b089a17fc1f51637f049c290caccfc8ae411a061d706ecd0acb",
+    "src/nvidia/src/gpu/msix.rs": "920380f47a72f55f865d5fe17e68995624ce181da6a8c0422cf48e3433f14c94",
+    "src/nvidia/kernel/lib.rs": "c5e8d3cec10bdf682b2bc2b876ea2de3414abba38fa00c7f6482d67f9aa48644",
+    "src/nvidia/kernel/irq.rs": "bbe8e8273f602324c37ff98e05f5b8fd2ab9575b0d90486f33f717bc34d5c017",
+    "src/nvidia/kernel/software_manager.rs": "c501013124ddb7fa5d9617559802be20a9ca3fa97fabcf582b465022164a9270",
+    "tests/software-manager/owned.rs": "8148e217c82e5f3f72cfd5f1db898718a1f7d78e4b1262555b4dad7a8045c34a",
+    "tests/vm/rust_backing.rs": "67a7315df67a598dddf6a46766aa4099c5ce3c3e700ce3c8314e8c3ce35fc537",
+    "kernel-open/nvidia_rs.ko": "8442f28bbe201de4a7f5712a7301a7985f98e1afdd2c353dc52b921b70037c08",
+    "target/vm-module/nv_rs_edu_test.ko": "023395757b404368e924ce35b0d27b627ca4439d5865bcd5288915068c110887",
+    "reports/runtime-hypervisor-core.log": "9b4aca3d0ef807a5df3293b0fd33bf374a715a8e312cd162fd4e7eecc5cab5a4",
+    "reports/runtime-hypervisor-clippy.log": "08b91230a1570f74b4498183f84af9caaeaf7b2226fe2462d3c295f3e87eb855",
+    "reports/runtime-hypervisor-host.log": "f6847c6442456b319160c2f9860dd6a5a68e753eb90ee7a8953a29d494cde53d",
+    "reports/runtime-hypervisor-module.log": "a4c22668c782aeb49c343c6a62b726cd78858735adbc1f8f557eef3e96964644",
+    "reports/runtime-hypervisor-live-control.json": "a4ff94ee2b392c8f497b5db1f85702886ec551a3e50a17f21892ad7195a66746",
+    "reports/runtime-hypervisor-guest-build.log": "217ba31e3de6136a29c106b40b0f6debbe78b0d9bbad1e1e65a09ead7e2e83b2",
+    "reports/runtime-hypervisor-qemu.log": "c0db7214f750b108026f5055d7de4e415d364ebbc35777f3cc1d348e2a3770f2",
+    "reports/runtime-hypervisor-qemu-iommu.log": "846ca761ab56e00df43bdab1428926021c3388605814d0743c0b63a2c1757496"
+  }
+}

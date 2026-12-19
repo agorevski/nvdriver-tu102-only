@@ -1,0 +1,46 @@
+{
+  "artifact": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+  "sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rodata_base": "0x4c5da80",
+  "callback_order": [
+    "LevelAlloc",
+    "LevelFree",
+    "UpdatePdb",
+    "UpdatePde",
+    "FillEntries",
+    "CopyEntries"
+  ],
+  "relocations": [
+    {
+      "offset": "0x4c5da80",
+      "text_addend": "0x5a2a00",
+      "symbol": "_nv013506rm"
+    },
+    {
+      "offset": "0x4c5da88",
+      "text_addend": "0x5a28c0",
+      "symbol": "_nv013507rm"
+    },
+    {
+      "offset": "0x4c5da90",
+      "text_addend": "0x5a27a0",
+      "symbol": "_nv013511rm"
+    },
+    {
+      "offset": "0x4c5da98",
+      "text_addend": "0x5a2200",
+      "symbol": "_nv013512rm"
+    },
+    {
+      "offset": "0x4c5daa0",
+      "text_addend": "0x5a1da0",
+      "symbol": "_nv013503rm"
+    },
+    {
+      "offset": "0x4c5daa8",
+      "text_addend": "0x5a1c10",
+      "symbol": "_nv013500rm"
+    }
+  ],
+  "interpretation": "Callback order corroborated by exact-version g_gmmuWalkCallbacks definition and complete REA callback behavior"
+}

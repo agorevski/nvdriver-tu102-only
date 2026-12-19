@@ -1,0 +1,54 @@
+{
+  "scope": "selected GV100 legacy FECS/GPCCS CPU image assembly only",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_rea_records": 26,
+  "fresh_rea_index": "reports/gpu-lsf-image-rea/index.json",
+  "actual_whole_original_producers": [
+    "027605",
+    "029864"
+  ],
+  "actual_whole_original_image_bytes": [
+    34816,
+    17408
+  ],
+  "whole_original_evidence": "reports/gpu-lsf-whole-image-oracle.json",
+  "host_rust_tests": 6,
+  "strict_host_clippy": true,
+  "codegen_audit_feature_compiles": true,
+  "production_codegen_retention": "PASS: common kernel import and4 mandatory retained roots under unchanged production flags; reports/native-foundation-integration-validation.json",
+  "source_hashes": {
+    "src/nvidia/src/gpu/lsf_image.rs": "8b201bf5ba42c7e8d30506545f1896beefa04500b179991d7e51bceef3f5b995",
+    "src/nvidia/src/gpu/lsf_entry.rs": "6246eccaeb52114b46ac7fc1bb8a66a2cac488e0d73fb9f5db95332cb7fcc74e",
+    "src/nvidia/kernel/lsf_image.rs": "12d407b767e5a20c5194830d290f9d54c1af46f5dc0318df9e90595ee6275a09",
+    "tests/lsf-image/owned.rs": "cf9748168f5c7c70c525b4daf1ae8ae33aad280643137a39e6bee1cf6fa5baad",
+    "tests/lsf-image/vectors.rs": "42b1684f98e0b541778c22486f378bac12c463d12c01044f8a22dfe15f7bba55",
+    "tools/gpu_lsf_whole_image_oracle.py": "14006a9f28237467d2e75b3c8d1a9b9cb0ff0430f99f0ca1e789eb0472a443aa",
+    "tools/gpu_lsf_entry_oracle.py": "da70ebdedf68e8226b5c15c231f40b970d22a46781e9ebe562a57952629eba1a",
+    "tools/gpu_lsf_placement_oracle.py": "f4ac1b8d593d583885057333c13da78f41b9b21f42e1e4fdce5bed83a52f1916",
+    "tools/gpu_lsf_boot_descriptor_oracle.py": "2f24f6242b68c9b37faf6c3e9a071d8a8eda583106ffe37ee3b90133d6d63301",
+    "tools/gpu_generate_lsf_entry_vectors.py": "cc81289fa0703c56e792ff2ac2af83d389b2ea61ec9d6a8eeaca9ed256bcd9a2",
+    "tools/test_lsf_image_owner.sh": "ff3c82f2cb925dacd42b2ae8f1397a5a91dfb4d15dbf533dad4063e2a9aba815"
+  },
+  "physical_gpu_access": false,
+  "signature_authentication": false,
+  "hardware_ready": false,
+  "remaining": [
+    "actual complete selected LSFM client set and policy including PMU/SEC2/other presence",
+    "actual GPU image-address/DMA-context owner and043231 client descriptor population",
+    "owned aggregate suballocation and016949 registration tied to actual primary/shadow region",
+    "real WPR physical admission/MC/oldwriters andSEC2 VM/reset/DMEM/start/wait providers",
+    "authentication and GR-context/compute execution"
+  ],
+  "additional_fresh_rea_indexes": [
+    "reports/gpu-lsf-header-rea/index.json",
+    "reports/gpu-lsf-boot-descriptor-rea/index.json"
+  ],
+  "original_header_cases": 12,
+  "original_placement_and_registration_cases": 8,
+  "original_boot_descriptor_cases": 24,
+  "original_oracle_check_modes_pass": true,
+  "generated_vectors_check": true,
+  "strict_core_clippy": true,
+  "workspace_fmt": true,
+  "production_integrated_execution": false
+}

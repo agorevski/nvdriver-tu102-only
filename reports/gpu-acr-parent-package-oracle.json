@@ -1,0 +1,117 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "declared_image_bytes": 18176,
+      "debug_mode": false,
+      "original_create_arguments": [
+        18176,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 18176,
+      "debug_mode": true,
+      "original_create_arguments": [
+        18176,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 18177,
+      "debug_mode": false,
+      "original_create_arguments": [
+        18432,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 18177,
+      "debug_mode": true,
+      "original_create_arguments": [
+        18432,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 256,
+      "debug_mode": false,
+      "original_create_arguments": [
+        256,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 256,
+      "debug_mode": true,
+      "original_create_arguments": [
+        256,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 257,
+      "debug_mode": false,
+      "original_create_arguments": [
+        512,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    },
+    {
+      "declared_image_bytes": 257,
+      "debug_mode": true,
+      "original_create_arguments": [
+        512,
+        256,
+        1,
+        2,
+        1,
+        0
+      ],
+      "executed_status_at_allocation_boundary": 7
+    }
+  ],
+  "original_parent": "016741",
+  "required_preconditions_scripted": [
+    "already decoded mode1 image/metadata/signature owner016905",
+    "completed WPR gather016753"
+  ],
+  "actual_original_signature_patch": "016965+052308+016945",
+  "purpose": "observe original complete argument ABI at first realFBMEM allocation call; NOT full bootstrap execution",
+  "physical_gpu_access": false
+}

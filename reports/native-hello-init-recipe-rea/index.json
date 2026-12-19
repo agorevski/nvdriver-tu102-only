@@ -1,0 +1,14 @@
+[
+  {
+    "name": "rm_init_adapter",
+    "address": "ram:0x06ed41f0",
+    "evidence_id": "ev_b1a0be901c3687cb712be825750241a7bba76d55f9d1255680153deb7b626b42",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-hello-init-recipe-rea/rm_init_adapter.rea.json"
+  },
+  {
+    "name": "rm_init_private_state",
+    "address": "ram:0x06ed4130",
+    "evidence_id": "ev_eaabd851c41f6f0058c4498d3fb2d118117748c63dbc3b045daefafe268eac82",
+    "file": "/home/geodd/nvidia-driver-rs/reports/native-hello-init-recipe-rea/rm_init_private_state.rea.json"
+  }
+]

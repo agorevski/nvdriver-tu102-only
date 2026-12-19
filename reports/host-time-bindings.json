@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "relocation_bindings": [
+    {
+      "function": "_nv049597rm",
+      "text_offset": "0xd5f420",
+      "bytes": 39,
+      "callee": "os_delay_us"
+    },
+    {
+      "function": "_nv049812rm",
+      "text_offset": "0xd5fdc0",
+      "bytes": 9,
+      "callee": "os_schedule"
+    }
+  ],
+  "original_instruction_cases": [
+    {
+      "function": "_nv049597rm",
+      "input": 0,
+      "received_OS_argument": 1,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 1,
+      "received_OS_argument": 1,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 999,
+      "received_OS_argument": 1,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 1000,
+      "received_OS_argument": 1,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 1001,
+      "received_OS_argument": 1,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 19999,
+      "received_OS_argument": 19,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 20000,
+      "received_OS_argument": 20,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 20001,
+      "received_OS_argument": 20,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 1000000,
+      "received_OS_argument": 1000,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 50000000,
+      "received_OS_argument": 50000,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 4294967294,
+      "received_OS_argument": 4294967,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049597rm",
+      "input": 4294967295,
+      "received_OS_argument": 4294967,
+      "return_register_passthrough": true
+    },
+    {
+      "function": "_nv049812rm",
+      "input": 0,
+      "received_OS_argument": 0,
+      "return_register_passthrough": true
+    }
+  ],
+  "scope": "Only original thunk instructions run under Unicorn; OS targets intercepted with argument/return recorder. No actual OS delay, native target or GPU execution."
+}

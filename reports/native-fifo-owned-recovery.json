@@ -1,0 +1,69 @@
+{
+  "scope": "Concrete selected ordinary GV100 PF native-channel prerequisites; not yet an activated channel or native compute execution",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "source_files": [
+    "src/nvidia/src/fifo.rs",
+    "src/nvidia/src/fifo/ids.rs",
+    "src/nvidia/kernel/fifo.rs",
+    "src/nvidia/kernel/fifo_memory.rs",
+    "src/nvidia/kernel/fifo_ids.rs",
+    "src/nvidia/kernel/fifo_ramfc.rs"
+  ],
+  "implemented": [
+    "Whole028300 RAMFC byte algorithm:512-byte clearing only; GP ring encoding; acquire timeout reduction; affinity/privilege/VEID/config/fault-method fields; actual required policy/flush service ordering and executed error preservation",
+    "Original027749 USERD8/c encodes actual SYS DMA address plus aperture; runlist USERD fields are not a substitute",
+    "SYS-aware027684 CCSR bind,028203 runlist submission words,040207 enable command and040265/040437 selected GV100 chid-only doorbell",
+    "NVIDIA hardware-header TSG plus channel32-byte packet with explicit SYS aperture bits; no generic Nouveau CCSR runlist bits16..19 copied",
+    "Heap-owned per-FIFO channel/TSG namespace, distinct opaque epochs/serials; selected2048 channel bound; actual group capacity mandatory; lowest-free exclusive reservations; published IDs retained until explicit quiescence",
+    "Actual LinuxDma-backed USERD/runlist pages, same-GPU/PCI/removal guards, exact bytes/real full fences, internal work pins, volatile GP_GET/GP_PUT protocol, partial close retention/retry",
+    "Actual SmallVm instance adapter reads/preserves VM-owned words, commits concrete RAMFC in5-word transactions with real flushes, preserves partial original policy-error bytes, binds actual USERD",
+    "Publication retains complete supplied owner after every possibly-visible MMIO error, accepts runlist separately from enable/doorbell, and requires actual whole-GPU-reference quiescence before extraction"
+  ],
+  "validation": {
+    "whole_original_ramfc_cases": 512,
+    "original_ccsr_cases": 48,
+    "original_runlist_command_cases": 192,
+    "original_userd_cases": 12,
+    "original_enable_disable_cases": 40,
+    "original_doorbell_token_cases": 4,
+    "selected_channel_capacity": 2048,
+    "selected_kernel_fifo": {
+      "0x1c8": "_nv040265rm",
+      "0x1d0": "_nv040397rm",
+      "0x1d8": "_nv040437rm",
+      "0x2c8": "_nv040204rm",
+      "0x2d0": "_nv040207rm"
+    },
+    "independent_header_packets": 576,
+    "core_tests": "4 focused FIFO tests pass",
+    "kernel_bridge": "8 fixture tests pass, including3 retained-publication cases plus actual C DMA integration with13VM+2FIFO pages, real RAMFC writes/partial-policy error/retry, VM-field preservation, freeze protection and CPU allocator/ID/close lifetime cases",
+    "clippy": "Core all-target strict Clippy passes; direct kernel fixture strict Clippy rerun recorded separately",
+    "determinism": [
+      "tools/generate_native_fifo_oracle.py --check",
+      "tools/generate_native_runlist_oracle.py --check"
+    ],
+    "physical_access": "No NVIDIA physical calls, binding, original-driver replacement, IRQ/channel submission or GPU execution"
+  },
+  "original_evidence": "reports/native-fifo-rea/index.json; reports/native-fifo-gv100-bindings.json; reports/native-fifo-oracle.json",
+  "guidance": {
+    "matching580": "reference/open-gpu-kernel-modules-580.178.04 kernel/fifo/arch/volta and Linux registry/ownership conventions",
+    "nouveau": "reference/linux-nouveau-v5.15 engine/fifo/gv100.c/gpfifogv100.c/gpfifogk104.c/gk104.c; VRAM-only target assumptions were corrected from original580 and NVIDIA hardware manual",
+    "nvidia_manual": "https://github.com/NVIDIA/open-gpu-doc/blob/fd9085a7f4daaace435decb7cb95d05b083eff87/manuals/volta/gv100/dev_ram.ref.txt",
+    "manual_sha256": "cdba9fd05f20bdc5920b6c2bc8e4b49c238e361f0207316ad6b7951a3a718a4f"
+  },
+  "critical_remaining": [
+    "Actual selected initialized FIFO/PBDMA/GR graph and stable engine/runlist/TSG-capacity metadata; CPU/PCI preparation cannot grant this",
+    "Actual stable software timeslice registration and engine lookup services; test services are explicitly scripted, not production implementations",
+    "Actual same-owner BAR2 virtual method-buffer allocation/insertion/pinning (220/224 is49-bit BAR2 virtual, never ordinary SmallVm VA or DMA)",
+    "Actual GR/FECS/GPCCS/ACR/context owner;210/214 supports physical SYS target2/mode0 or verified GPU virtual mode4, but no guessed context image is installed",
+    "Concrete initialized owner must compose SmallVm/FIFO memory/ID/BAR2/GR/runtime pins; publication unsafe preconditions are not caller-ready booleans",
+    "Real teardown/preempt/engine/fault/IRQ/deferred/TLB quiescence must discharge release; acceptance/semaphore is insufficient",
+    "FifoNamespace GpuLease must live in an external group/session graph, or parent must explicitly close it before releasing GPU driver base to avoid self-pin cycle"
+  ],
+  "limits": [
+    "Standalone first-native one-channel-per-TSG pair allocation is not full RM channel-group sharing or whole hardware matrix parity",
+    "Runlist command encoder models4-bit original field; concrete runtime must additionally validate actual selected runlist ownership/count",
+    "All initialized runtime policy remains unavailable rather than constant-success defaults; main RM protocol still NoHardware",
+    "Omitting explicit owner cleanup retains module/resources rather than unsafe release; permanent cleanup failure remains retained for recovery"
+  ]
+}

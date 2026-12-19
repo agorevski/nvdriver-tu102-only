@@ -1,0 +1,53 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "executed": [
+    "_nv031219rm"
+  ],
+  "fixture_supplied": [
+    "_nv000117rm",
+    "_nv013524rm",
+    "_nv026839rm",
+    "_nv026840rm",
+    "_nv030360rm",
+    "_nv030522rm",
+    "_nv031135rm",
+    "_nv031400rm",
+    "_nv031424rm",
+    "_nv036619rm",
+    "_nv042363rm",
+    "_nv042370rm",
+    "_nv046745rm",
+    "_nv046747rm",
+    "_nv046751rm",
+    "_nv046752rm",
+    "_nv047869rm",
+    "_nv049674rm",
+    "_nv052687rm",
+    "_nv052701rm",
+    "_nv052705rm",
+    "_nv054115rm",
+    "_nv054117rm",
+    "GPU+448",
+    "GPU+4298 (this GPU and listed GPU objects)",
+    "GPU+23b0 object +1d8",
+    "engine vtable +70"
+  ],
+  "scalar_cases": 2040,
+  "engine_list_cases": 2500,
+  "instructions": 517,
+  "instructions_executed": 509,
+  "instructions_not_executed": [
+    "text+5dbab7",
+    "text+5dbb35",
+    "text+5dbc68",
+    "text+5dbd0b",
+    "text+5dbd4a",
+    "text+5dbdce",
+    "text+5dbf2f",
+    "text+5dc087"
+  ],
+  "random_seed": 580178,
+  "oracle": "target/gpu-stage/original-base-post-load.txt",
+  "oracle_sha256": "8a55472c5971c415a898ed3aa01f67e6db8f2248b3670658905f2055f4e0bca2",
+  "scope": "Original control flow of the base StatePostLoad pass: the GPU+23b0 object method, the per-engine PostLoad loop with the first-failure record, control 0x2080400b, the P2P capability propagation over the attached GPUs with its removal pass, _nv042370rm, the GPU+4360 allocation with control 0x2080013f and the tail. All callees including the allocator, the GPU iterator and the controls are fixture-supplied, so no callee, engine or hardware behavior is exercised."
+}

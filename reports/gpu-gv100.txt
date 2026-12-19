@@ -1,0 +1,96 @@
+GV100 original HAL bindings and first physical BIF operations
+===========================================================
+Target: NVIDIA 580.178.04 monolithic nv-kernel.o_binary, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+No live GPU was read, reset, unbound, or written during this investigation.
+
+Evidence and generation
+-----------------------
+Two fresh REA stdio investigations opened the original saved Ghidra Program in
+isolated sessions. Four HAL-factory and twelve BIF instruction records, their
+actual Evidence IDs, server identity, and exported evidence bundles are retained
+in gpu-gv100-rea/ and gpu-gv100-bif-rea/. The scripts are tools/gpu_gv100_rea.py
+and tools/gpu_gv100_bif_rea.py. No heuristic symbol-name renaming was used.
+
+_nv006052rm maps architecture 0x14 / implementation 0 to HAL index 0x23.
+_nv005978rm selects GPU+0x2d8 = _nv030434rm, GPU+0x2e0 = _nv030452rm.
+Those original callbacks return 100 child-order records and 75 presence records.
+Their ELF .rodata offsets are 0x4c60ee0 and 0x4c63760 respectively. The generator
+uses original relocations for class metadata, retaining all raw 40-byte records
+and relocations. The concrete class can differ from the base class. Public
+580.178.04 headers supply only readable labels for exact numeric class IDs.
+The public GM200 source table has 91 entries: copying that table would silently
+lose nine entries in this proprietary binary. Original tables take precedence.
+
+The four flags select Init, Load, Unload, Destroy, with reverse row and instance
+ordering in the latter two phases. Each GV100 phase has 81 descriptors. The
+phase subsets can differ; Destroy is not assumed equal to reversed Init.
+Every descriptor still requires a constructed engine-object lookup: static
+presence does not guarantee successful dynamic construction or hardware readiness.
+
+OBJBIF path and implemented operations
+-------------------------------------
+Class 0xd1c956 -> original class-info _nv003083rm -> creator adapter _nv006243rm
+-> actual creator _nv006622rm -> table setup _nv005712rm. Object size is 0x12d8.
+The EngState subobject at +8 has StateInit wrapper _nv004042rm; it adjusts the
+base and dispatches primary vtable+0x1a0 to _nv017792rm. Its first callback at
+BIF+0x1c8 binds to _nv017578rm on the GV100 monolithic path.
+
+That callback first invokes +0x598 = _nv017567rm, reading BAR0+0x8c1c0. Bit 2
+sets the retained software byte BIF+0x953; a clear bit does not clear a previous
+true byte. After software offset setup _nv017574rm, +0x2b0 = _nv017701rm reads
+PCI configuration offset 0x88 through GPU+0x210; the selected physical branch
+maps this to BAR0+0x88088. Bits 19:16 update software BIF+0x9a4 only for codes
+1 through 6. Invalid codes preserve the previous value. discover_bif_prefix
+implements precisely these two reads and software updates. It deliberately
+returns its partial result only after both reads succeed.
+
+Three separately verified Load-path register primitives are executable using
+the RegisterIo backend supplied by the caller:
+* _nv017644rm: read/modify/write BAR0+0x8814c, replace bit 21.
+* _nv017320rm: read/modify/write BAR0+0x8814c, clear bits 25:24.
+* _nv017657rm / _nv017654rm: read/modify/write BAR0+0x8841c, set/clear bit 28.
+Unrelated bits are preserved. The caller must resolve applicability and
+ownership before invoking these primitives. They are not presented as adjacent
+steps: StateLoad _nv017793rm has intervening callbacks and policy conditions.
+
+Binding evaluation
+------------------
+tools/gpu_gv100_bindings_eval.c is a source-derived evaluator of the three
+original decompiled function-table setters. It supplies symbolic address stubs
+and evaluates HAL index0x23 / corrected PF monolithic RM HALindex2. Its output is retained as
+gpu-gv100-bif-bindings.txt. This evaluates inferred pointer-binding arithmetic;
+it does not execute the original RM or establish hardware behavior by itself.
+Fresh REA instruction records anchor the relevant original setters and callees.
+
+Remaining original behavior, not yet implemented
+-----------------------------------------------
+_nv017578rm continues through +0x260/+0x268 predicates after the implemented
+prefix. Complete VBIOS StatePreInit and all engine constructors precede these
+steps and still require implementations before a working device can be claimed.
+
+StateLoad's +0x1d8 = _nv017632rm invokes +0x2b8 = _nv017282rm, which clears
+bit 4 of BAR0+0x8c300 and calls _nv017281rm. The latter applies registry,
+platform, GPU and BIF predicates, then branches across BAR0+0x88610, 0x8c1c0,
+0x2241c, 0x8841c, 0x880a8, 0x8c2c0 and 0x8c040, with additional callbacks.
+It must not be reduced to one unconditional write sequence. No confirmed poll
+with its timeout or reversible reset contract was recovered in this scope.
+Consequently no invented timeout or rollback sequence was added.
+
+The underlying original read/write helpers have interception and mapped-range
+checks. A physical backend must enforce equivalent ownership, accessibility,
+alignment and virtualization routing; these helpers do not authorize raw MMIO.
+No Ready state, CUDA functionality, complete GV100 boot, or hardware-matrix
+parity is claimed. Other architectures need their own original HAL bindings.
+
+Validation
+----------
+16 GPU-module tests passed, including six new GV100 tests covering descriptor
+bounds/order, polymorphic classes, BIF read ordering and retained fields, error
+short-circuiting without writes, and preservation of unrelated RMW bits.
+Strict workspace Clippy passed. Generated original tables were checked against
+the original ELF. See gpu-gv100-validation.json for file hashes and evidence.
+
+HAL selection correction: prior RM HALindex0 evaluator labels were wrong.
+PF monolithic runtime3 maps to index2 in the ORIGINAL constructor. See
+gpu-gv100-hal-audit.txt; base passes are not complete physical GPU phases.

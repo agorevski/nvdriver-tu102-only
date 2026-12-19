@@ -1,0 +1,12 @@
+{
+  "pid": 533679,
+  "bdf": "0000:1a:00.0",
+  "seed": 317735713,
+  "rm_base": "0xffffffffc1adb0d0",
+  "rm_text_bytes": 15198308,
+  "clock": {
+    "monotonic_ns": 142424912528144,
+    "realtime_ns": 1794944960855762542
+  },
+  "scope": "Process-scoped kernel IntelPT address filter for original580 RM text; REA Frida user API phases. No GPU rebind/reset or persistence/service change."
+}

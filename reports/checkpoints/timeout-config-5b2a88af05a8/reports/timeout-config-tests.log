@@ -1,0 +1,60 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.43s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 4 tests
+test gpu::timeout::config::tests::same_owned_defaults_follow_compute_transition_and_scale_only_once ... ok
+test gpu::timeout::config::tests::unavailable_services_preserve_partial_owned_state ... ok
+test gpu::timeout::config::tests::absent_hypervisor_is_unavailable_and_never_assumed_native ... ok
+test gpu::timeout::config::tests::whole_original_linux_defaults_setup_thread_config_and_initialization ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 439 filtered out; finished in 0.00s
+
+     Running tests/fecs_mailbox.rs (target/debug/build/nv-rs-core/c048e995296b4f13/out/fecs_mailbox-c048e995296b4f13)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/gr_load.rs (target/debug/build/nv-rs-core/16eaf4401098ac85/out/gr_load-16eaf4401098ac85)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/gr_netlist.rs (target/debug/build/nv-rs-core/3820ad798b667f16/out/gr_netlist-3820ad798b667f16)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/native_gpfifo.rs (target/debug/build/nv-rs-core/3038785eb678bbc3/out/native_gpfifo-3038785eb678bbc3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

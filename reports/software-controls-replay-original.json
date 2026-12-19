@@ -1,0 +1,416 @@
+{
+  "scope": "Software roots and root controls only; no GPU objects, GPU memory or hardware operations requested",
+  "node": "/dev/nvidiactl",
+  "driver_version": "580.178.04",
+  "records": [
+    {
+      "input_top": "000000000000000000000000410000000000000000000000000000000000000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc030462b",
+      "label": "root64",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "00000000000000003a05d0c1410000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000010ec7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c101000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "root_parent",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00000000000010ec7b840f7f00001000000000000000",
+      "payload": "3a05d0c10100000000000000a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000090ed7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "root_class",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00000000000090ed7b840f7f00001000000000000000",
+      "payload": "3a05d0c1020000004100000000000000"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000090ee7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c100000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "invalid_index",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d00000000000090ee7b840f7f0000100000001f000000",
+      "payload": "3a05d0c100000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000090ef7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c103000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "unknown_index",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d00000000000090ef7b840f7f0000100000001f000000",
+      "payload": "3a05d0c103000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000090f07b840f7f00001000000000000000",
+      "input_payload": "f0ffffff02000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "missing_object",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c13a05d0c1020d00000000000090f07b840f7f00001000000057000000",
+      "payload": "f0ffffff02000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000090f17b840f7f00001000000000000000",
+      "input_payload": "f0ffffff00000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "missing_object_invalid_index",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c13a05d0c1020d00000000000090f17b840f7f00001000000057000000",
+      "payload": "f0ffffff00000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d000000000000905979840f7f00000000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "handle_size_0",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d000000000000905979840f7f0000000000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d000000000000b05979840f7f00000800000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "handle_size_8",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d000000000000b05979840f7f0000080000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d000000000000905979840f7f00000f00000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "handle_size_15",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d000000000000905979840f7f00000f0000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d000000000000b05979840f7f00001100000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "handle_size_17",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d000000000000b05979840f7f0000110000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c100000000020d00000000000010fb7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_target_0x0",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c100000000020d00000000000010fb7b840f7f00001000000057000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c1f0ffffff020d00000000000010fc7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_target_0xfffffff0",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c1f0ffffff020d00000000000010fc7b840f7f00001000000057000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000000000010fd7b840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_target_0xc1d0053a",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00000000000010fd7b840f7f00001000000000000000",
+      "payload": "3a05d0c1020000004100000000000000"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1010d00000000000090fe7b840f7f00000c00000000000000",
+      "input_payload": "3a05d0c100000000a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "address_space_0xc1d0053a",
+      "linux_errno": 0,
+      "status": 49,
+      "response": "3a05d0c13a05d0c1010d00000000000090fe7b840f7f00000c00000031000000",
+      "payload": "3a05d0c100000000a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1010d00000000000090ff7b840f7f00000c00000000000000",
+      "input_payload": "0000000000000000a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "address_space_0x0",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c13a05d0c1010d00000000000090ff7b840f7f00000c00000057000000",
+      "payload": "0000000000000000a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1010d00000000000010c182840f7f00000c00000000000000",
+      "input_payload": "f0ffffff00000000a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "address_space_0xfffffff0",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "3a05d0c13a05d0c1010d00000000000010c182840f7f00000c00000057000000",
+      "payload": "f0ffffff00000000a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1010d00000000000090f67b840f7f00000800000000000000",
+      "input_payload": "3a05d0c100000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "address_space_size_8",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1010d00000000000090f67b840f7f0000080000001f000000",
+      "payload": "3a05d0c100000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1010d00000000000090c282840f7f00001000000000000000",
+      "input_payload": "3a05d0c100000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "address_space_size_16",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1010d00000000000090c282840f7f0000100000001f000000",
+      "payload": "3a05d0c100000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "000000003a05d0c1020d00000000000090c382840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "client_0x0_size_16",
+      "linux_errno": 0,
+      "status": 35,
+      "response": "000000003a05d0c1020d00000000000090c382840f7f00001000000023000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "000000003a05d0c1020d00000000000090c482840f7f00000f00000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "client_0x0_size_15",
+      "linux_errno": 0,
+      "status": 35,
+      "response": "000000003a05d0c1020d00000000000090c482840f7f00000f00000023000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "f0ffffff3a05d0c1020d00000000000090c582840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "client_0xfffffff0_size_16",
+      "linux_errno": 0,
+      "status": 35,
+      "response": "f0ffffff3a05d0c1020d00000000000090c582840f7f00001000000023000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "f0ffffff3a05d0c1020d00000000000090c682840f7f00000f00000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "client_0xfffffff0_size_15",
+      "linux_errno": 0,
+      "status": 35,
+      "response": "f0ffffff3a05d0c1020d00000000000090c682840f7f00000f00000023000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000100000090c782840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_1",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d00000100000090c782840f7f0000100000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000200000090c882840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_2",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d00000200000090c882840f7f0000100000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000300000090c982840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_3",
+      "linux_errno": 0,
+      "status": 31,
+      "response": "3a05d0c13a05d0c1020d00000300000090c982840f7f0000100000001f000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000400000090ca82840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_4",
+      "linux_errno": 0,
+      "status": 106,
+      "response": "3a05d0c13a05d0c1020d00000400000090ca82840f7f0000100000006a000000",
+      "payload": "3a05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00000800000090cb82840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_8",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00000800000090cb82840f7f00001000000000000000",
+      "payload": "3a05d0c1020000004100000000000000"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00001000000090cc82840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_16",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00001000000090cc82840f7f00001000000000000000",
+      "payload": "3a05d0c1020000004100000000000000"
+    },
+    {
+      "input_top": "3a05d0c13a05d0c1020d00002000000090cd82840f7f00001000000000000000",
+      "input_payload": "3a05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "control_flags_32",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c13a05d0c1020d00002000000090cd82840f7f00001000000000000000",
+      "payload": "3a05d0c1020000004100000000000000"
+    },
+    {
+      "input_top": "0000000000000000000000004100000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc020462b",
+      "label": "root21",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "00000000000000003b05d0c14100000000000000000000000000000000000000"
+    },
+    {
+      "input_top": "0000000000000000010068244100000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc020462b",
+      "label": "requested_root21",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "00000000000000003c05d0c14100000000000000000000000000000000000000"
+    },
+    {
+      "input_top": "000000000000000002006824410000000000000000000000000000000000000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc030462b",
+      "label": "requested_root64",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "00000000000000003d05d0c1410000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "input_top": "3a05d0c10000000000000000410000000000000000000000000000000000000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc030462b",
+      "label": "nonzero_root_field",
+      "linux_errno": 0,
+      "status": 25,
+      "response": "3a05d0c10000000000000000410000000000000000000000000000000000000000000000000000001900000000000000"
+    },
+    {
+      "input_top": "040068240000000000000000410000000000000000000000000000000000000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc030462b",
+      "label": "requested_root_field",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "040068240000000004006824410000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "input_top": "000000003a05d0c100000000410000000000000000000000000000000000000000000000000000000000000000000000",
+      "input_payload": null,
+      "request": "0xc030462b",
+      "label": "nonzero_parent_field",
+      "linux_errno": 0,
+      "status": 87,
+      "response": "000000003a05d0c13e05d0c1410000000000000000000000000000000000000000000000000000005700000000000000"
+    },
+    {
+      "input_top": "3e05d0c13e05d0c1020d00000000000090d082840f7f00001000000000000000",
+      "input_payload": "3e05d0c102000000a5a5a5a5a5a5a5a5",
+      "request": "0xc020462a",
+      "label": "nonzero_parent_field_post_failure_lookup",
+      "linux_errno": 0,
+      "status": 35,
+      "response": "3e05d0c13e05d0c1020d00000000000090d082840f7f00001000000023000000",
+      "payload": "3e05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "input_top": "3a05d0c1000000003a05d0c100000000",
+      "input_payload": null,
+      "request": "0xc0104629",
+      "label": "cleanup",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3a05d0c1000000003a05d0c100000000"
+    },
+    {
+      "input_top": "3b05d0c1000000003b05d0c100000000",
+      "input_payload": null,
+      "request": "0xc0104629",
+      "label": "cleanup",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3b05d0c1000000003b05d0c100000000"
+    },
+    {
+      "input_top": "3c05d0c1000000003c05d0c100000000",
+      "input_payload": null,
+      "request": "0xc0104629",
+      "label": "cleanup",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3c05d0c1000000003c05d0c100000000"
+    },
+    {
+      "input_top": "3d05d0c1000000003d05d0c100000000",
+      "input_payload": null,
+      "request": "0xc0104629",
+      "label": "cleanup",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "3d05d0c1000000003d05d0c100000000"
+    },
+    {
+      "input_top": "04006824000000000400682400000000",
+      "input_payload": null,
+      "request": "0xc0104629",
+      "label": "cleanup",
+      "linux_errno": 0,
+      "status": 0,
+      "response": "04006824000000000400682400000000"
+    }
+  ],
+  "time_ns": 1794892492113105621
+}

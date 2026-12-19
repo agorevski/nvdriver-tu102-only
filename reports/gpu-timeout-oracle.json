@@ -1,0 +1,20 @@
+{
+  "cases": 2304,
+  "original_source": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/gpu_timeout.c",
+  "source_sha256": "4f70b20095f7a8bffc8b94693fe009860d8ed2e0ef931e1c5129bd644a07213e",
+  "header_sha256": "28c6392cb62b7487d6019dec3091b748ba6c9a6f3981bd33b559bf4352eeccd6",
+  "functions_sha256": "d80c8926317785a40ac0630ddb5f8e6e77ff36434e35e586034f2c7594592d5b",
+  "vectors_sha256": "21a69d741990eb4fdffc9563578163ac90bbaa8ccea75b3f6fd4bdd2b69c47c1",
+  "test_service_sha256": "90b049de9881d6c91d08e8ff4ea6a2cf30763fc1363fd79aab57e864b8afc687",
+  "compiler_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_flags": [
+    "-std=c11",
+    "-Werror",
+    "-Wno-error=cpp"
+  ],
+  "limitations": [
+    "Clock/thread services are test inputs, not original RM execution.",
+    "Applicable original binary paths were independently inspected through REA.",
+    "This oracle compares status/state, not logging or physical GPU timing."
+  ]
+}

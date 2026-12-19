@@ -1,0 +1,150 @@
+{
+  "scope": "Owned GR unicast fault metadata stage only, no reset completion",
+  "evidence": [
+    {
+      "name": "_nv028158rm",
+      "address": "ram:0x066bcff0",
+      "evidence_id": "ev_94cd89d5d0e547945b3e60e9798cd9c6ef8aac5a1bf2dbf5a16d958a1f3f3a5e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv028158rm.rea.json"
+    },
+    {
+      "name": "_nv041110rm",
+      "address": "ram:0x068288f0",
+      "evidence_id": "ev_982d34fc70d689b2b73d359aada2500f06bd4b60ce270cfe94ff579c9e01bc43",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv041110rm.rea.json"
+    },
+    {
+      "name": "_nv041138rm",
+      "address": "ram:0x06829720",
+      "evidence_id": "ev_a1c51a7c664c99aa6cb3c588db2f7ec0dacce63a053e7c8d046cc4e1496f34c9",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv041138rm.rea.json"
+    },
+    {
+      "name": "_nv034063rm",
+      "address": "ram:0x0683ff40",
+      "evidence_id": "ev_597f2461b2abeab4febe1f99bb75893f61174320380d4c917df92c82bfa4afd9",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv034063rm.rea.json"
+    },
+    {
+      "name": "_nv034062rm",
+      "address": "ram:0x06840550",
+      "evidence_id": "ev_484c05f455711ba2c98a9cfd11c77d5be284476ab160247e966e1855c00752db",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv034062rm.rea.json"
+    },
+    {
+      "name": "_nv028160rm",
+      "address": "ram:0x066d7810",
+      "evidence_id": "ev_1003f50af894a5d3db2bc6484383308f8f22f6c15f79c1897b0c819484fb96ad",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-rea/_nv028160rm.rea.json"
+    },
+    {
+      "name": "_nv040797rm",
+      "address": "ram:0x0671b680",
+      "evidence_id": "ev_38738eae42fbbf0ae45cb30f41f445cec9592587d20f96358cf78dad434661a6",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-children-rea/_nv040797rm.rea.json"
+    },
+    {
+      "name": "_nv053789rm",
+      "address": "ram:0x06ba3160",
+      "evidence_id": "ev_fe4e118bbf549b27b83520a6e821170d1dd7cd9ab4850dde4d574f3569000d7b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-children-rea/_nv053789rm.rea.json"
+    },
+    {
+      "name": "_nv033242rm",
+      "address": "ram:0x067a9ab0",
+      "evidence_id": "ev_a36d43e86538c16b3f856e92992f694e7afcf5ea616592d4576243ec6e5d1f87",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-children-rea/_nv033242rm.rea.json"
+    },
+    {
+      "name": "_nv041124rm",
+      "address": "ram:0x068293c0",
+      "evidence_id": "ev_a100035a79f1e8c00cad46aa7e8f075b2c40b11795a8bd97b906b8affaa1613c",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-recovery-children-rea/_nv041124rm.rea.json"
+    },
+    {
+      "name": "_nv053788rm",
+      "address": "ram:0x06ba13a0",
+      "evidence_id": "ev_3bfc02e7c5179a0bbc9e82245c7eb5cedff39a90ebcc512fadbd6eb4e98ec74b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-rc-execution-rea/_nv053788rm.rea.json"
+    },
+    {
+      "name": "_nv053785rm",
+      "address": "ram:0x06ba3010",
+      "evidence_id": "ev_2fff8b2f2b6b3d7c83d834e5f10727d647892ad0bcda18516a2f9de62c1afcbf",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-rc-execution-rea/_nv053785rm.rea.json"
+    },
+    {
+      "name": "_nv053801rm",
+      "address": "ram:0x06b9ffd0",
+      "evidence_id": "ev_e6be67a114c75dd0d2ead0427799279d0dbd68e706804270d65b02290a377ad5",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-rc-execution-rea/_nv053801rm.rea.json"
+    },
+    {
+      "name": "_nv042141rm",
+      "address": "ram:0x06b9b980",
+      "evidence_id": "ev_ac27ae1ec2929cf19fe7946dfbeca16b15a23a49d9e5ac73d95f4452d79ef8f8",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-rc-execution-rea/_nv042141rm.rea.json"
+    },
+    {
+      "name": "_nv053812rm",
+      "address": "ram:0x06ba0cd0",
+      "evidence_id": "ev_bad4b877a65b200001a43351def36cc98140dca4eb58591a5dee993d129de352",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053812rm.rea.json"
+    },
+    {
+      "name": "_nv032736rm",
+      "address": "ram:0x067a9bf0",
+      "evidence_id": "ev_efdbcf42831b6540c941063510f013b0afb617d982d3998a340de5faeffeff79",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032736rm.rea.json"
+    },
+    {
+      "name": "_nv032737rm",
+      "address": "ram:0x0679fe90",
+      "evidence_id": "ev_bc0296e15aacf34f38e21454cfc345f05c8b112b2e4470c3a0ad246c93ef347b",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032737rm.rea.json"
+    },
+    {
+      "name": "_nv053822rm",
+      "address": "ram:0x06ba0af0",
+      "evidence_id": "ev_50d3d89140c653cc6d7276347fb1a781b37b5132f400e697c5e6c60ac3860355",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053822rm.rea.json"
+    }
+  ],
+  "oracle": "gr-fault-binary.json",
+  "binding_oracle": "channel-bindings-binary.json",
+  "valid_metadata_cases": 256,
+  "malformed_observations": 144,
+  "validation": {
+    "workspace_tests": 313,
+    "core_tests": 306,
+    "focused_tests": 4,
+    "fmt": true,
+    "strict_clippy": true
+  },
+  "remaining": [
+    "Real channel context-handle/resource-server construction and binding",
+    "Actual per-GPU unicast owner allocation",
+    "GR instance select/restore and per-thread TLS/global locks",
+    "028158->053789 RC lifecycle",
+    "053788->053812 and032736/032737 actual recovery",
+    "Linux DMA ring/IRQ and service/event implementations"
+  ],
+  "explicit_gaps": [
+    "040907 ignored028158 error is not reset success",
+    "028339 ignored deferred error is not drain proof",
+    "Raw selector17 inactive-lane cache gap"
+  ],
+  "reset_followup": {
+    "GR_mask_bits": [
+      51,
+      58
+    ],
+    "selected_MMU_operation": "0x81",
+    "alternate_operation": "0x83",
+    "bit6_service": "_nv028131rm",
+    "engine_list_service": "_nv053822rm",
+    "original032736": "returns0x10001",
+    "original032737": "conditional selected GR register read0x400500",
+    "implemented": false
+  }
+}

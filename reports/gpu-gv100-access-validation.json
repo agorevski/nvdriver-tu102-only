@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "fresh_REA_records": [
+    {
+      "name": "_nv005978rm",
+      "address": "ram:0x06d623b0",
+      "evidence_id": "ev_483433327134576e7c29605d9375e2d9ac9f637a082b1fe424dad8f838ef1ab8",
+      "file": "reports/gpu-gv100-access-rea/_nv005978rm.rea.json",
+      "sha256": "053f78c1f83b5c335f7d74b5d5d5b213065bdb91cda9d4c622139cd890823186"
+    },
+    {
+      "name": "_nv031156rm",
+      "address": "ram:0x0674d710",
+      "evidence_id": "ev_16831e948b6a4b0aa4cd0b982518724219160ff36ad0a9861b79f01759d28326",
+      "file": "reports/gpu-gv100-access-rea/_nv031156rm.rea.json",
+      "sha256": "88d9fa64349446caa79451989fc7c427d2e1450df30b2a06ce5b7b3cb4846c67"
+    },
+    {
+      "name": "_nv031157rm",
+      "address": "ram:0x06d6ad50",
+      "evidence_id": "ev_13575ad25f20fe04d84d0c3ce588b0b64fe0b1e31a070e801c140c6239a44832",
+      "file": "reports/gpu-gv100-access-rea/_nv031157rm.rea.json",
+      "sha256": "36fc866fc66bab15eda3590844ad1dbfe6714727456ee4aa2676d3fd704ff30b"
+    },
+    {
+      "name": "_nv030927rm",
+      "address": "ram:0x06746110",
+      "evidence_id": "ev_0b0dd6aa65de13e3c0c8fd4d85bfd3f8b90b21e680ee04ce24ac23030562fe4f",
+      "file": "reports/gpu-gv100-access-rea/_nv030927rm.rea.json",
+      "sha256": "3ebc32ec4468b24a11b94bd509fd73bc1b649dcd915feeb029a5a52cb3e35ac7"
+    },
+    {
+      "name": "_nv030949rm",
+      "address": "ram:0x06756b20",
+      "evidence_id": "ev_a4d06166000b829e131b14b1bedf6de758eb007beaac68e1d2b22a06736445c7",
+      "file": "reports/gpu-gv100-access-rea/_nv030949rm.rea.json",
+      "sha256": "f98be06fe3a78994ba18d8cf644f6739ddb00583927cdd2583d96090048140cf"
+    },
+    {
+      "name": "_nv049766rm",
+      "address": "ram:0x06ecec90",
+      "evidence_id": "ev_71f7102708fa64e9fe0e935159420a28adc93ebe96d0e064749491006e2245f2",
+      "file": "reports/gpu-gv100-access-rea/_nv049766rm.rea.json",
+      "sha256": "309f12009f2d0e6879a941328c8454c0aaf8072eb17041e5c28726ddb20c58dc"
+    }
+  ],
+  "implementation_sha256": {
+    "src/nvidia/src/gpu/gv100_access.rs": "aacc825287bb17ab640e45de1f88bb4ca2375a9afc05fcfcf078c07a09992716",
+    "src/nvidia/src/gpu/gv100_link.rs": "1d8b5b726991fdbe263e975005d21535d390b68bb3a50dcee45d349c9d790e24",
+    "src/nvidia/src/gpu/gv100_load.rs": "cf720781ae849c40f4d6fcb4ce407b46a66f44d8abda17af6f1d2626afae740f",
+    "tools/gpu_gv100_access_rea.py": "4b0d16f7b3ab6e5d1aad9483827112a4d92e946b2cb08c6ea40c51e5b1cd470b",
+    "tools/gpu_gv100_access_bindings_eval.c": "17b754fdd29a12401fa6071ff1adfdb70c76f888f99df418034a895396bae96f",
+    "reports/gpu-gv100-access-bindings.txt": "afba13eaad37e69df5f72e4750750d3aa3bc05e6a907c626111233c0d5e1bd49",
+    "reports/gpu-gv100-access.txt": "29b029af6c2c18a4a5e78ac297c0474fbad7177dd58b0d1cdc4d65d0e6cb7038"
+  },
+  "gpu_module_tests_passed": 43,
+  "strict_workspace_clippy_passed": true,
+  "selected_original_access_validator_implemented": true,
+  "opaque_access_validator_backend_hook_removed": true,
+  "conditional_OS_PCI_lookup_required": true,
+  "remaining_complex_child_variants": 4,
+  "physical_gpu_access_performed": false,
+  "hardware_boot_proven": false,
+  "followup": "reports/gpu-gv100-error-init-validation.json",
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false
+}

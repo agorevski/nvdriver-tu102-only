@@ -1,0 +1,45 @@
+Production Linux PCI-presence bridge for original GV100 access validation
+=======================================================================
+The C adapter now exposes nv_rs_pci_function_present. The owning LinuxPci Rust
+wrapper exposes pci_function_present(PciAddress)->Result<bool,i32>. This closes
+the conditional OS primitive required by gpu/gv100_access.rs; full LoadIo state
+and hardware initialization still require their remaining implementations.
+
+The original _nv030949/_nv049766 chain is retained in gpu-gv100-access-rea/.
+Exact580 source kernel-open/nvidia/os-pci.c::os_pci_init_handle uses the Linux
+PCI domain/bus/slot lookup and balances its obtained pci_dev reference. The new
+adapter returns only presence, never an unreferenced raw target pointer.
+
+Behavior
+--------
+All C inputs remain u32 until validated. Domain must fit Linux's signed int;
+bus<=255,slot<=31,function<=7 are checked BEFORE PCI_DEVFN can truncate values.
+INT_MAX domain is accepted, including domains above65535. Rust also rejects
+invalid domain/slot/function values before FFI; bus is already a typed u8.
+Output is initialized false on every path with a nonnull output pointer.
+A missing output or owner is EINVAL. Removed/disconnected owning lease returns
+ENODEV without lookup. The owner access mutex serializes lookup against removal.
+
+Process-context pci_get_domain_bus_and_slot obtains the target reference.
+Every nonnull target is paired with pci_dev_put, including a disconnected target
+(which yields false). An absent target yields false without an unmatched put.
+There is no target BAR/config access, enable, mapping, DMA, bus-master change,
+resource request, or driver rebinding. Another driver's target may be queried
+as metadata without changing ownership. Returned presence is a transient
+snapshot, not a hardware-readiness or ownership token.
+
+Validation
+----------
+tools/test_pci_bridge.sh passes80 production C adapter mock assertions and an
+actual Rust LinuxPci owner / actual C adapter FFI test. Cases include full address
+boundaries, malformed domain/bus/slot/function with no lookup, target absence,
+disconnected target, lookup of the owner itself, balanced references on all
+found paths, foreign-driver preservation, no MMIO, and owner-removal rejection.
+The Rust fixture proves input validation, returned true/false/errno, retained
+owner lifetime and final cleanup across the real FFI boundary.
+The actual PCI C adapter object compiled against Linux5.15.0-202 headers.
+Strict workspace Clippy passed. No host GPU or other physical device was accessed;
+no VM passthrough or module loading was performed for these checks.
+
+Separate read-only config primitive follow-up: gpu-gv100-l1ss.txt documents
+target absence/read-error distinctions and additional ref-balanced config tests.

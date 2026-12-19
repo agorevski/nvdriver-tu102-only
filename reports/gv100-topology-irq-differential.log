@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test gpu::gv100::stall_routes::tests::compare_original_route_conversion ... ok
+test gpu::gv100::stall::tests::compare_original_elf_traces ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 461 filtered out; finished in 0.01s
+

@@ -1,0 +1,20 @@
+
+running 3 tests
+test pushbuffer_targets_pcas_signaling_instead_of_legacy_delta_method ... ok
+test validates_page_namespaces_and_does_not_truncate_addresses ... ok
+test payload_matches_independent_vendor_header_packing ... FAILED
+
+failures:
+
+---- payload_matches_independent_vendor_header_packing stdout ----
+
+thread 'payload_matches_independent_vendor_header_packing' (469232) panicked at tests/native-compute/fixture.rs:36:46:
+called `Result::unwrap()` on an `Err` value: ShaderWindow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    payload_matches_independent_vendor_header_packing
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test hypervisor::tests::highest_recognized_leaf_wins_and_vgx_leaves_type_at_default ... ok
+test hypervisor::tests::scans_every_slot_and_matches_only_original_signatures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test gpu::msix::tests::checks_only_real_ga100_and_ad100_in_a_detected_guest ... ok
+test gpu::msix::tests::timeout_exhausts_exact_original_poll_budget_and_reports_last_progress ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 0.00s
+

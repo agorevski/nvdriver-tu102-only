@@ -1,0 +1,63 @@
+{
+  "scope": "One nonblocking direct-DMEM GV100 host-RM command attempt and retirement after a validated firmware reply",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_sequence_index": "reports/gv100-pmu-sequence-rea/index.json",
+  "rea_reply_index": "reports/gv100-pmu-reply-rea/index.json",
+  "implemented": [
+    "The selected selector 0x23 binder points to _nv052063rm, which calls _nv052061rm. The emulated setup leaf supplies 64 sequence slots and Falcon type 0xf3d72200. Sequence allocation searches after the previously allocated index and wraps. The separately tracked cookie wraps as a 32-bit counter.",
+    "The shared mailbox owner reserves the combined input and output bytes, stages the payload, and publishes the original 12-byte descriptor through the selected high or low queue. Unpublished failures reclaim the sequence and its allocation. An uncertain head retains both and blocks new submissions.",
+    "The runtime dispatch callback can retire from the same sequence table after reply admission. Completion sees the retained cookie and DMEM address before reclamation. An unknown or repeated sequence rejects retirement. A callback error preserves the entry for recovery."
+  ],
+  "verification": {
+    "workspace_tests_passed": 508,
+    "strict_clippy_and_format_passed": true,
+    "original_sequence_and_descriptor_cases": 160,
+    "original_retirement_cases": 24,
+    "original_artifact_trace_sha256": {
+      "target/pmu-sequence-original.txt": "998d348abda351dcccb744ced583dd775ab3ac2e14cb26ef5a79ebf917b36153",
+      "target/pmu-retire-original.txt": "4e27e361374e035fe63a0f0979c66284cd8a13c53ca87dd720a3ae513c85c844"
+    },
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 74,
+    "kernel_audit_stack_bytes": 824,
+    "module_sha256": "aca7d338b2e0b99cb029fa5e8ad31cdfdb00ffd61186d848573afa3849a6d6fd",
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The original submit comparison executes the 0x23-selected sequence-capacity setup and _nv052441rm, stubbing downstream allocation, staging and queue publication at their independently tested boundaries.",
+    "The retirement comparison executes _nv028646rm, _nv028653rm and _nv028656rm with modeled lookup, completion and reclaim callbacks. The C/Rust fixture supplies an already validated sequence. The specialized GV100 runtime frame parser, firmware status and output readback, cancellation and synchronous timeout owner remain open.",
+    "A full queue ends this nonblocking attempt and reclaims the entry. The original synchronous wrapper can retain that entry across its queue or pool wait. Wire the real wait providers before claiming synchronous parity.",
+    "The diagnostic module did not bind hardware. Physical first-open and CUDA remain unverified."
+  ],
+  "reports": [
+    "reports/gv100-pmu-sequence-original.log",
+    "reports/gv100-pmu-sequence-differential.log",
+    "reports/gv100-pmu-sequence-host.log",
+    "reports/gv100-pmu-sequence-pci.log",
+    "reports/gv100-pmu-sequence-module.log",
+    "reports/gv100-pmu-sequence-codegen.json",
+    "reports/gv100-pmu-sequence-live-control.json"
+  ],
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu.rs": "03c395736146910a00a690f39b975f82b877103873615724a497349de69bc5a6",
+    "src/nvidia/src/gpu/pmu_queue.rs": "e6bb5e1fd5fc4633a8115fa43b5a81787518bc54d81cc23e24c4f5cb92a2a316",
+    "src/nvidia/src/gpu/pmu_sequence.rs": "110488c3ed95445f5ae331ff8af4521f13df7c74a106a3346b9373fb1a2d8703",
+    "src/nvidia/src/gpu/pmu_sequence_tests.rs": "6d59e238a0a5557b2df687169833df76ed8fb8d0149a987e3bd7b96fec83b8ff",
+    "src/nvidia/kernel/pci.rs": "d3fc6c64ebce43ff7f74c4e6e45ebdf833e010fb57417632c0e724439e3bbf0e",
+    "src/nvidia/kernel/codegen_audit.rs": "9f76eb2f307c955d4bda5fd1a836a3517d513fca77574dea20ab18e1eb09a720",
+    "src/nvidia/Makefile": "7b8e7f6e4dc33970e76bb1c4107eb2167efef3a048620b2eeb663f228f74fb73",
+    "tests/pci-mock/ffi.rs": "1a2ba809c2a5457b0bcb477ce2127135078718bd4d5e27475a2b8b1345b15e1e",
+    "tools/check_native_codegen.py": "5d41a5e5d6ca186d7025c39404b2f07008e60435d17e5431d9ec2c4ffd03b288",
+    "tools/check_pmu_command_memory_binary.py": "f589e8d91dd14c03a76730430e9d26c5873d6a985855835395147bc34b1fbf2c"
+  },
+  "reproduction": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_pmu_command_memory_binary.py",
+    "NV_RS_PMU_SEQUENCE_ORACLE=\"$PWD/target/pmu-sequence-original.txt\" NV_RS_PMU_RETIRE_ORACLE=\"$PWD/target/pmu-retire-original.txt\" cargo test --workspace compare_original_pmu_sequence -- --ignored",
+    "sh tools/test_pci_bridge.sh",
+    "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

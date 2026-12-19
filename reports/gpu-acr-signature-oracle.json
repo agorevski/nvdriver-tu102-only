@@ -1,0 +1,1038 @@
+{
+  "cases": [
+    {
+      "id": 0,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "9a475b7c8188c596ce22c95050e51a64a006230822602406d7353db7f5982079"
+    },
+    {
+      "id": 1,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "c698aaa1a8c7682fdaf87553fd71c1630a3f21cc85aa018f5faa7c06966a1f9e"
+    },
+    {
+      "id": 2,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "a9e2a136753c35294bbccc60f94c04beacb15bcb399d43e8312850a8a90c8cd4"
+    },
+    {
+      "id": 3,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "246c661a34ea9df0e4cff2a94ae8ee5e939b87dd4f398d270a087e00b6570b92"
+    },
+    {
+      "id": 4,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "0b2a6681e894dedc0ab81c28e3e3ebf3d8eaf49fd20fab02dad36b1a171cc549"
+    },
+    {
+      "id": 5,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "23230e9c3d8bb6333bd1efa8e8e2a0d1276134c424c429a99afe1be0bd8195c4"
+    },
+    {
+      "id": 6,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "699374102aee2f81ee036f0b2de4848b9c5430af8cd224a7f1676621a30f774c"
+    },
+    {
+      "id": 7,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "43df8c1bb02a545c3ce3dcac9ad23b2939188ac3c5aa43d41092e17248d0588e"
+    },
+    {
+      "id": 8,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "70e014fbcde1ed0b7f045445292dfb223122cc6949118591b7eb56812b291cce"
+    },
+    {
+      "id": 9,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "1e8301d22fa6a32e7bee6df00d81502e9aec0d2cc52cc9df7b5c66802504253e"
+    },
+    {
+      "id": 10,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "c7f49751f67719f7a2a274730914ce4aa39f4ec945621e1b208f0f0bc8b61c39"
+    },
+    {
+      "id": 11,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "5326795fa85f7e9479c3e8b73364a2bea7288e7de3f5f74e31ab531f5a321b5b"
+    },
+    {
+      "id": 12,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "917197124e37020f91d9223c7367c8c7c6ca1cc7af98985da5deae2eb3a8bec2"
+    },
+    {
+      "id": 13,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "a22f2497f118aefb52f43460ecd5bd46fd5aab1581944b828023a5833ca15776"
+    },
+    {
+      "id": 14,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "58b748629af3e9c8f8243c78c7857ad8af9c38824c2273e051833c934d9a617a"
+    },
+    {
+      "id": 15,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "55665bf56328cad841caee2b81dc774c67210b7862b653dcae900a9caf5b3701"
+    },
+    {
+      "id": 16,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "529a96e91fa10cefacdb772d02aa69292003248181d9df8b2a9649b8bcf08c3e"
+    },
+    {
+      "id": 17,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "aaafab2cb86a93684a4f663ff7fef4f83c063b2bcba693a2f3c4e79927e8be74"
+    },
+    {
+      "id": 18,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "05797ea2ba573f061eb6425ff1a7428d3b0a50341085afba6c61f1a35f787c5d"
+    },
+    {
+      "id": 19,
+      "signature_count": 1,
+      "signature_bytes": 16,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "5497874dbb2c042e35f1543a625246b099f8a448dc20a4c0b6f7c55de78501e3"
+    },
+    {
+      "id": 20,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "b0d22eb43c0358ab7842eabac31ef35f027101810bb4c7e8137b95fa0e536870"
+    },
+    {
+      "id": 21,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "0b8d5c0886d352acc161bdac0aa2df923223f225844e6e59a8ec8891e1360d79"
+    },
+    {
+      "id": 22,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "46acadf7631e9d529fdbf8eb7aa1e26cb555c0adbc0da189142da336149a3a33"
+    },
+    {
+      "id": 23,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "1f0c60c8a0a609d1441b9fe12cc3405620452eb9aa598afccc08fbea8d62042b"
+    },
+    {
+      "id": 24,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "f959b4f53d2328e24b5f3413779ab4fc50691349079c9808a52d9410d830ca7c"
+    },
+    {
+      "id": 25,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "143167890fb7e25bd4a62582b81ffdc3e9f7bb22125e4b06649462fad7636cbf"
+    },
+    {
+      "id": 26,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "7f0a4c4751e7d5dc7eb37470a3fa261abcb87223020d0c26ad819a15c95abb40"
+    },
+    {
+      "id": 27,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "28824247f2304b2e16028ac11afa22e14371984e8ff677631cb0a3507acda637"
+    },
+    {
+      "id": 28,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "8f1bc18c814683ca87bbc410a0cb3e7574f48a6f10d6deda12f722849941e671"
+    },
+    {
+      "id": 29,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "3ae77e83f341757cc524585fbe1aed5e0d4e7d628df4e2f4389be62d38ae5d5a"
+    },
+    {
+      "id": 30,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "13877a2770f7349d3470949c3fba35efbd84885c8fd30674bc19d3f3ebcd07d6"
+    },
+    {
+      "id": 31,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "ba65022850a1fc940234ff7a954128b0016bc5d270d711fedbc106ba721c5d58"
+    },
+    {
+      "id": 32,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "c6c63cb967b9f8fdcfc7f2cbcd0d7518f49413c805fd0f2a1440729944a744da"
+    },
+    {
+      "id": 33,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "af0fecd075304bad117fafe6732dcb67e43581bdbf29af0f572afe641fabac07"
+    },
+    {
+      "id": 34,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "55ff134219e02aa8fd2956cb2f617e6c7fabe5b9aa7a27b7d5be8ad02fdd086c"
+    },
+    {
+      "id": 35,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "ec9b0eb1e2ae2d8371c70765c6e23fdaaa5ebfa7cf31533e3fe937dda9ba7fd2"
+    },
+    {
+      "id": 36,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "c455f495a6952e670e7ae9ec3a5dfed9b6c66d7ac934b8395b059fffb150bdf5"
+    },
+    {
+      "id": 37,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "539398ac64b1b5a4745fbec4347000f36fa7e276e2a787d38885d4c643633ae9"
+    },
+    {
+      "id": 38,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "23ae5d7d2b7a52e4396744cac62e9ef2740bec576f6589fd0cd9e04694b493f8"
+    },
+    {
+      "id": 39,
+      "signature_count": 2,
+      "signature_bytes": 32,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "58a8139d468f7332b8dc68fd3d536cf2f467092b5d5add2f9bf226eed170baf2"
+    },
+    {
+      "id": 40,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "c4efc2deda2f8461957f5f54d6bafd4f161f75ac6ccdd459b6fef5aa2fb506a4"
+    },
+    {
+      "id": 41,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "eb69b328cd8ce7563f9ad5d1c36653365f5b300c7957796cdd7bb3653fc00ba9"
+    },
+    {
+      "id": 42,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "0a40c1a7d4da1f60cfdce10ffef49ae9e02ca7e9de81a937d75a12e8f6152de4"
+    },
+    {
+      "id": 43,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "468feae96c64851f351b998cf186bd98a7d0cf4dc93eefd292c0793f9327ab9e"
+    },
+    {
+      "id": 44,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "d8853f436bbf3888f3a43f1c140d998edbb85b79def8de2da54bf26db19c313f"
+    },
+    {
+      "id": 45,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "049cb3c86aa0a849a8cf27388bb17b2ba6aa91e84450d680d6ec03b0ea1ba7b9"
+    },
+    {
+      "id": 46,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "6be0bf5e22a920f155d105f2ad40d541574a372209aaf9fd6a33b8e1857c054f"
+    },
+    {
+      "id": 47,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "0098a3a9e78bf8efe794e3478676b65750631122431e05237ff56cce1e86f8eb"
+    },
+    {
+      "id": 48,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "20de043182b0a488679099b087567500980bbd3724d3a2cb4292b7878f476381"
+    },
+    {
+      "id": 49,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "94f7d52e6c994d364bb784819d23172da063aba79d6e08c81c18c90732a7f530"
+    },
+    {
+      "id": 50,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "1bdbb0c9c82fbf96833f53e0550e42d61b9b3453bd590f1044a1fef8ae86e469"
+    },
+    {
+      "id": 51,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "35986362ebb5e766f9713dd13beb0f818793b3f7730801daaa16f7c82ffd1b60"
+    },
+    {
+      "id": 52,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "fe7399280a10228a83fbff300c860abcdc65347a4e0daae81b93e609278ffafd"
+    },
+    {
+      "id": 53,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "caa222caf9f4c2172ea7aa5f7562638a01e58ea9b34e3e2ec84e1936d33bc974"
+    },
+    {
+      "id": 54,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "7d12d3b2c2355827d67de91dfa0ee60a0f55586691649a1500293ba9aedd3687"
+    },
+    {
+      "id": 55,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "f733f9558d24fd67f84cba1ae257fbea441b9078ebfe5df24891c9767c88bb8a"
+    },
+    {
+      "id": 56,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "154d0323292bbbb46ab5f0e9fb62a5ade7c942815943dc0179a6d25bb82591de"
+    },
+    {
+      "id": 57,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "402bd593e0b65db2c786c7a51549e2bd1dac8791140c289bdc9a1afa8c73d8be"
+    },
+    {
+      "id": 58,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "d2ed059c3341f10a2083c0c45cfc3712d7187c12ba279cd8379bfa495347bdf8"
+    },
+    {
+      "id": 59,
+      "signature_count": 3,
+      "signature_bytes": 48,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "5e1ebc5cc82ade2b76bbc4fda69cffb2cc1aa46d5d4eab87dfedad2ae868e5b1"
+    },
+    {
+      "id": 60,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "02e4c9836d58dcb564e7f15c78f7c2558f5f04f8e3aacf748137be49d67caf8e"
+    },
+    {
+      "id": 61,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 0,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "4ee23ab059e00c3e4634119aaf54d10e9df7c08e47cabee3a5c962725f04e9ab"
+    },
+    {
+      "id": 62,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "71d4f23b787eecc297edc78bf6dceb5460f2ed6dfb63786ae9f03af49e755269"
+    },
+    {
+      "id": 63,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 0,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "8df97ed2c28da0ce7f480cb014951fa5077ab660098bbeb514041822afad90af"
+    },
+    {
+      "id": 64,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "fa8b6a1be783f8abaec257fb956f716794aea8e12ec9fa05186bc296c5273b8a"
+    },
+    {
+      "id": 65,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 1,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "f80e1986a9810f44a8d860177c2d8ea54bb3a379cda610e11638d5cd1991a56a"
+    },
+    {
+      "id": 66,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "e5920f2f2e8d20d6d1c75e0b938e42bc60fda9e6bd6381eaa0a8dd3b8c5696e3"
+    },
+    {
+      "id": 67,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 1,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "dc16785f41f56e6f6c4dcf56ddd63619ab2a3541104bb8b04bbfd32de19765b0"
+    },
+    {
+      "id": 68,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "6619cb40d26a30185e3e195e5409131f777ba95fd7a9e369522fdf25c78e1080"
+    },
+    {
+      "id": 69,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 2,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "3ad554cb00fc11d76cee2810ae186b44ff9b429fce1ee0596d19d0c3531516e7"
+    },
+    {
+      "id": 70,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "56e9db55315f53622ccbb50a2f6a5cf39267de6a3d1dac4bd55b7b6fd824041a"
+    },
+    {
+      "id": 71,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 2,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "9432d79c455357aec45b06ac66b53fca48d39e3523a66f3546b55bf511a5c993"
+    },
+    {
+      "id": 72,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "c581b4dc2adfa1fb9c26d005cee855dbfdfec97bf765ef70216571e8aba38f39"
+    },
+    {
+      "id": 73,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 4,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "f1d9570c0b68b54e6190bcaa2130acd95dbc4f3cbbeaf6fd80ff4d38f405559e"
+    },
+    {
+      "id": 74,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "6aa0b5b4c8ad2a79c5ecc00d718eca5c3d8f272f9cf7e293477998e59cc7856f"
+    },
+    {
+      "id": 75,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 4,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "fd1cb937606c472c9e07996c319a216b4e581726b81c587f33745b5590b7ba2c"
+    },
+    {
+      "id": 76,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "13916b2e6bcbfb731c892076352c816fe83f3c219f603380a106c64356c2bd40"
+    },
+    {
+      "id": 77,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 7,
+      "debug_fuse": false,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "5a656df8d19347d2a6cb45b7b0f382be98ee3e9b5ea5d663d32f3d99526ece5a"
+    },
+    {
+      "id": 78,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 64,
+      "patch_index": 1,
+      "expected_sha256": "ec0aa71987af422182498145449a32ebc3ac8b23752b3bd0e0606e082f811d8d"
+    },
+    {
+      "id": 79,
+      "signature_count": 4,
+      "signature_bytes": 64,
+      "signature_version": 7,
+      "debug_fuse": true,
+      "maximum_version": 4,
+      "patch_location": 65,
+      "patch_index": 1,
+      "expected_sha256": "36f11f9360b132c9fb62b1f2198354835f9c42ff36f7fce43268ce1bd26ba50e"
+    }
+  ],
+  "debug_read_vectors": [
+    [
+      0,
+      0
+    ],
+    [
+      4294967295,
+      1
+    ],
+    [
+      1048576,
+      1
+    ],
+    [
+      4026531839,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      16,
+      0
+    ],
+    [
+      32,
+      0
+    ],
+    [
+      64,
+      0
+    ],
+    [
+      128,
+      0
+    ],
+    [
+      256,
+      0
+    ],
+    [
+      512,
+      0
+    ],
+    [
+      1024,
+      0
+    ],
+    [
+      2048,
+      0
+    ],
+    [
+      4096,
+      0
+    ],
+    [
+      8192,
+      0
+    ],
+    [
+      16384,
+      0
+    ],
+    [
+      32768,
+      0
+    ],
+    [
+      65536,
+      0
+    ],
+    [
+      131072,
+      0
+    ],
+    [
+      262144,
+      0
+    ],
+    [
+      524288,
+      0
+    ],
+    [
+      1048576,
+      1
+    ],
+    [
+      2097152,
+      0
+    ],
+    [
+      4194304,
+      0
+    ],
+    [
+      8388608,
+      0
+    ],
+    [
+      16777216,
+      0
+    ],
+    [
+      33554432,
+      0
+    ],
+    [
+      67108864,
+      0
+    ],
+    [
+      134217728,
+      0
+    ],
+    [
+      268435456,
+      0
+    ],
+    [
+      536870912,
+      0
+    ],
+    [
+      1073741824,
+      0
+    ],
+    [
+      2147483648,
+      0
+    ]
+  ],
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "original_body": "016965",
+  "mandatory_callbacks_scripted": [
+    "PMU3d8 actual debug fuse predicate",
+    "ACR370 actual signature version"
+  ],
+  "physical_gpu_access": false,
+  "signature_authentication": false
+}

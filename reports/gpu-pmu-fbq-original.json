@@ -1,0 +1,45 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "environment": "tools/check_gpu_pmu_ls_start_binary.py through its traced Load",
+  "queue_objects_after_init": {
+    "0": {
+      "logical": 0,
+      "physical": 0,
+      "elements": 16,
+      "element_bytes": 2048,
+      "kind": 2,
+      "surface_offset": 512,
+      "next_message_number": 1
+    },
+    "1": {
+      "logical": 1,
+      "physical": 1,
+      "elements": 16,
+      "element_bytes": 2048,
+      "kind": 2,
+      "surface_offset": 33280,
+      "next_message_number": 1
+    },
+    "2": {
+      "logical": 2,
+      "physical": 0,
+      "elements": 16,
+      "element_bytes": 64,
+      "kind": 2,
+      "surface_offset": 66048,
+      "next_message_number": 1
+    }
+  },
+  "queue_information_bytes": "2200080801010000010000003000000000a810000400000020a8100004000000c8a4100000000000cca410000000000000000000000000000000000000000000",
+  "cases": 56,
+  "cases_by_kind": {
+    "I": 13,
+    "R": 18,
+    "P": 25
+  },
+  "oracle": "target/gpu-stage/original-pmu-fbq.txt",
+  "oracle_sha256": "f73abeb86b04bced34179b05cbc09398c8037f627772e22a4bbcf09c910e963f",
+  "scope": "Original GV100 PMU INIT handling, command post, reply receive and the light-secure manager's Falcon requests over the framebuffer queues. The firmware side (message bytes) is a fixture; no hardware executed."
+}

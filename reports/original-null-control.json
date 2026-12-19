@@ -1,0 +1,114 @@
+{
+  "scope": "NULL controls only; no resource allocations or GPU commands",
+  "version": "580.178.04",
+  "records": [
+    {
+      "command": "0x0",
+      "pointer": "0x0",
+      "size": 0,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde000000000000000000000000000000000000000000000000"
+    },
+    {
+      "command": "0x0",
+      "pointer": "0x0",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde000000000000000000000000000000000400000000000000"
+    },
+    {
+      "command": "0x0",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0000000000000000ffffffffffffffff0400000000000000"
+    },
+    {
+      "command": "0x0",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 1,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0000000001000000ffffffffffffffff0400000000000000"
+    },
+    {
+      "command": "0x20800000",
+      "pointer": "0x0",
+      "size": 0,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde000080200000000000000000000000000000000000000000"
+    },
+    {
+      "command": "0x20800000",
+      "pointer": "0x0",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde000080200000000000000000000000000400000000000000"
+    },
+    {
+      "command": "0x20800000",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0000802000000000ffffffffffffffff0400000000000000"
+    },
+    {
+      "command": "0x20800000",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 1,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0000802001000000ffffffffffffffff0400000000000000"
+    },
+    {
+      "command": "0x4000",
+      "pointer": "0x0",
+      "size": 0,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde004000000000000000000000000000000000000000000000"
+    },
+    {
+      "command": "0x4000",
+      "pointer": "0x0",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde004000000000000000000000000000000400000000000000"
+    },
+    {
+      "command": "0x4000",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 0,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0040000000000000ffffffffffffffff0400000000000000"
+    },
+    {
+      "command": "0x4000",
+      "pointer": "0xffffffffffffffff",
+      "size": 4,
+      "flags": 1,
+      "linux_errno": 0,
+      "NV_status": 0,
+      "response": "efbeaddeefbeadde0040000001000000ffffffffffffffff0400000000000000"
+    }
+  ]
+}

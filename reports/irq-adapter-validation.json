@@ -1,0 +1,28 @@
+{
+  "implementation": "IRQ_OS_lifecycle_not_NVIDIA_ISR",
+  "mock_cases_passed": 12,
+  "actual_kernel_C_compile_passed": true,
+  "kernel": "5.15.0-202-generic",
+  "registered_on_actual_GPU": false,
+  "maximum_vectors": 8,
+  "default_ACK_handler": false,
+  "source_hashes": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv.c": "359a50f7dc840c0d7adc40388313391cfcaa55598982a4745622887e9423e005",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-msi.c": "444917fc7855970c64c6d3f81e2ba71a7a2f062add6e24f27e6e24ca97b3a913",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv-linux.h": "16b7612d2a0f70708b1400e569a1b5d4b726c0218657d13de34e10c710f9169c",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv.h": "bc5802ef5a0e47be045cac9b74e61a0092f0bb96fc1ede05e2361d164e3b7787"
+  },
+  "implementation_hashes": {
+    "kernel-open/nvidia/irq_adapter.c": "25ef018d2d35be974f290acc9f96dd02cd5e418f9647732de0cdc0a1b6a68ca0",
+    "kernel-open/nvidia/irq_adapter.h": "2183b0ef73a9c8e409ba7f179637783fdee1c98d213328acb58db9baa462a226",
+    "src/nvidia/kernel/irq.rs": "3b4bd45ce3355089938c2bb49a67e41af1b705fe9e0de477b8ade6a2454242d6",
+    "tests/irq-mock/test.c": "453b536124082ebec30a23c3f44efea8e67a7d82631aaf005ab9a75d4ebb3061",
+    "tests/irq-mock/irq_mock.h": "789a70f83c838be2215bbbfb81d341b6a371f748de65ea1483bb8915e3fa3a92",
+    "tools/check_irq_mock.sh": "428a9d6beae9e9acee1cbb2ef7059f4ede957462b23d3f17dbc8e4b407d5f9a6"
+  },
+  "limits": [
+    "Actual GPU HAL masking/acknowledgment and RM ISR policy remain unimplemented.",
+    "Mock interleavings do not prove Linux hardirq concurrency or hardware behavior.",
+    "Failed shutdown retains ownership and module pin; reset/fencing recovery is needed before callback storage or failed-init code can be released."
+  ]
+}

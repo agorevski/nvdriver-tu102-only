@@ -1,0 +1,80 @@
+{
+  "scope": "Bounded actual580 ACPI source acquisition and complete caller continuation, no physical device calls",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": [
+    {
+      "name": "_nv059933rm",
+      "address": "ram:0x063cce80",
+      "evidence_id": "ev_bad8da27c28763edc462ce0ec7a3be6f0e48825b7d5b997c810b8c1b44ea3e74",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059933rm.rea.json"
+    },
+    {
+      "name": "_nv000306rm",
+      "address": "ram:0x063c90f0",
+      "evidence_id": "ev_87c3be0ece4d4c669e981add152ae4e0d2cddcaa59a956dc3c29558dec1d28e3",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv000306rm.rea.json"
+    },
+    {
+      "name": "_nv049576rm",
+      "address": "ram:0x06ed1d10",
+      "evidence_id": "ev_cfedf68add5548f183a73e7df4d33cc0c701ef4b7ba517cba02d0627d7a08276",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv049576rm.rea.json"
+    },
+    {
+      "name": "_nv059509rm",
+      "address": "ram:0x067547a0",
+      "evidence_id": "ev_6b9a201b35f5869f5d1b354888a38dbd36657054b69be331713b651c18ddf1ef",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059509rm.rea.json"
+    },
+    {
+      "name": "_nv059505rm",
+      "address": "ram:0x06754960",
+      "evidence_id": "ev_53cfcc0bd26f86ca6492de20d9451753c0050c7c736fb2478c860c749383cf81",
+      "file": "/home/geodd/nvidia-driver-rs/reports/gpu-pf-rom-acpi-rea/_nv059505rm.rea.json"
+    }
+  ],
+  "open_source_guidance": {
+    "checkout": "/home/geodd/open-gpu-kernel-modules",
+    "commit": "320fcca7",
+    "version": "620.70.06",
+    "file": "/home/geodd/open-gpu-kernel-modules/kernel-open/nvidia/nv-acpi.c",
+    "matching580_file": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-acpi.c",
+    "leaf_function_bytes_identical": true,
+    "leaf_sha256": "f1640ae261b05895d0b69c62ddf313cfea679baa0eb99fd9a5f58c64cb34c784",
+    "applies": "Owned Linux device\u2192ACPI_HANDLE\u2192_ROM evaluation; two integer offset/length arguments; process-context requirement; accepted ACPI buffer length>=request; copied exact bytes and output release. The same leaf is present in shipped580 source.",
+    "not_imported": "620 RM/GSP factory/source policy or GV100 support assumptions. Actual000306/049576/059933 control flow comes from matching580 REA/instruction execution."
+  },
+  "implementation": {
+    "cpu": "gpu::rom_acpi::acquire executes timeout initialization first, existing-primary reuse without _ROM, otherwise owned512KiB scratch and<=4096 chunk reads. Flags26 preliminary and27 final validation execute existing exact CPU verifier. Image selection/concatenation, PCIR last-bit repair, record counters/offsets/next-blocks, FF padding, partial-read finalization and reset/timeout65 staging match tested original behavior.",
+    "timeout": "Uses concrete existing timeout::Session with caller-owned actual Data/Io. No default success/clock provider. Independent iteration limit returns explicit safety error instead of fabricating timeout65. Test104 policy has unsupported local clock and real NV40 ignored by original caller; reset gives actual early65.",
+    "ownership": "Storage context owns both incoming buffer and temporary scratch; all assembly return paths release scratch. Output ownership survives OS/service/bounds errors and partial updates. Growth allocates/copies before freeing previous output; actual constructor primary reuse uses the same retained allocation, no escaped original pointer.",
+    "linux_provider": "nv_rs_rom_acpi_read retains nv_rs_pci per call; same-GPU kernel Attempt validates PCI identity and holds its operation/GPU/module guard. No raw handle escapes. Exact leaf statuses: missing handle1f, nonsleepable56, malformed/failed ACPIffff, valid buffer0;049576 NULL destination3d and>4096 length1f precede OS evaluation. Linux removed/ownership errors remain separate; result discarded after removal. !CONFIG_ACPI returns56.",
+    "caller_history": "Attempt retains exact PROM gate/deferred history. ACPI success sets source6 and parses/reuses actual descriptors. Valid already-visible primary reuses that image and performs zero _ROM calls. Missing source after6bdd-deferred PROM resumes PROM with gate disabled; ordinary failed PROM/gate fallback follows different continuation. Failed ACPI retains actual supplied/cache/PROM fallback bytes with original caller capacity reset, or legacy mapping need, or finalffff plus temporary cleanup.",
+    "integration": "Existing Candidate/private Selected and generic Pipeline route ACPI source6 through actual selected tail/cache/FW. No direct raw source promotion to pf::Images and no readiness publication."
+  },
+  "validation": {
+    "original_assembly_cases": 29,
+    "original_caller_history_cases": 8,
+    "assembly_comparison": "Exact NVstatus, declared output length, whole-byte FNV, all88 diagnostic bytes, ordered offset/chunk sequence digest, allocation requests/free counts and output replacement. Valid/bad checksum/DCB/BIT/signature; two-image assembly; first/second/post-first-image read failure; existing-primary reuse; smaller incoming capacity and reset65.",
+    "history_comparison": "Actual whole059933 through selected-tail boundary/terminalcleanup/legacy boundary, including actual000306/049576 and configured real timeout instructions. Deferred PROM after missing ACPI, successful ACPI with no PROM reads, provided bad-DCB primary reuse, PROM gate fallback, final error and legacy handoff. Compare source/branch/status/bytes/diagnostics and source call counts.",
+    "intercepts": "Only narrow _ROM OS response, formatted053907 read and CPU allocation/copy/free/zero/logs/serialized mutex/identity. Original timeoutSet/check/local NV40/reset65 instructions execute; no original native or physical ACPI/MMIO calls.",
+    "focused_tests": "38 ROM tests pass; reports/gpu-pf-rom-acpi-core-tests.log",
+    "actual_kernel_c": "tools/test_rom_fw_bridge.sh, Rust-Dwarnings/C-Werror. Actual new providerC + kernel Attempt + owned LinuxRomStorage/GpuLease: valid _ROM128chunks\u2192512KiB FF-padded source6\u2192tail/cache/SYSUC FW copy, and missing handle\u2192deferredPROM\u2192source7; explicit cleanup/pin/operation unlock assertions. Reports/gpu-pf-rom-acpi-host-tests.log.",
+    "direct_c_checks": 13,
+    "direct_c_cases": "NULL status/destination, oversized request, absent ACPI handle, nonsleep context, wrong object type, short/null returned buffer, allocated error output cleanup, exact returned-byte copy, removal during evaluation with no destination publication, and balanced retained PCI refs.",
+    "checks": "Both new generators pass --check without rewriting vectors; scoped formatting and strict workspace Clippy logs retained. Common/module/VM validation belongs to parent."
+  },
+  "earliest_execution_block": {
+    "production": "kernel/protocol.rs File embeds PerFileRm<64,NoHardware>; ResourceBackend::create in src/nvidia/src/rm.rs returns NV56 at the first hardware resource allocation. KernelGpu::hardware_ready remains false. There is no actual channel/launch-capable backend behind the existing ioctl path.",
+    "internal_pf": "pf::pre_init still calls required BasePreInit without a kernel-owned PF child/engine graph implementation. Per-GPU runtime/source factory, GPIO/KernelBif/VBIOS ownership and actual GPU1e08 timeout defaults must be constructed before these unsafe ROM APIs can be called from real bring-up.",
+    "next_action": "Prioritize actual prepared-GPU registry\u2192owned runtime/HAL/child construction\u2192real RM device/VA/channel bring-up rather than more optional ROM variants. ROM acquisition work alone cannot execute a native test kernel."
+  },
+  "remaining": [
+    "No physical NVIDIA or dedicated VM ACPI _ROM hardware model was accessed. Linux leaf is real C with mocked ACPI execution in host fixtures; actual isolated Linux compile/module validation is parent-owned.",
+    "Actual source factory/global cache/NvState policies remain required. Platform994 typed registry blob and conditional GPU descriptor source still outrank lower sources. Legacy physical0xc0000 acquisition is an explicit unresolved need; no foreign-driver/sysfs image is substituted.",
+    "Actual Session Data/Io must be owned initialized GPU1e08 defaults/services. Test104 is explicit oracle policy, never a production timeout default.",
+    "Checked arithmetic/buffer extents, finite safety iteration limit, and service failures are explicit retained safety errors rather than invented original NVstatuses. >512KiB generic CPU storage remains independent of physical PROM/FW regime bounds.",
+    "Original scratch bytes outside completed reads may be unspecified; tested paths read the full initial scratch or fail before inspecting untouched bytes. No parity is claimed for original undefined/OOB/uninitialized behavior.",
+    "No all-hardware/CUDA/hello-world/readiness parity claim."
+  ]
+}

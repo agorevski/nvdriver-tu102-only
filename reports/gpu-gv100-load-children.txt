@@ -1,0 +1,89 @@
+GV100 BIF child implementations and first verified timed hardware poll
+====================================================================
+Original source artifact: NVIDIA580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+11 fresh REA instruction Evidence records retained in gpu-gv100-load-children-rea/
+and gpu-gv100-load-timing-rea/, with saved-Program private-session provenance and
+exported evidence bundles. No GPU register access was executed on real hardware.
+
+Three former mandatory children are now implemented
+-------------------------------------------------
+_nv017287 (+0x330): its initial scratch value is0x11b. The exact GV100 callback
+bindings +0x5a8=_nv017313 and +0x5b0=_nv017315 both contain only return. Therefore
+the actual child is an unconditional configuration0x484 write of0x11b, mapped by
+the selected GV100 physical configuration-window route to BAR0+0x88484. This
+write now executes directly in the Rust parent, preserving its order before
+_nv017302's possible configuration0x484 read/bit1 write.
+
+_nv017646 (+0x650): when GPU+0x4de6 && GPU+0x94c && BIF+0x981 && !platform+0x65,
+read configuration0xa0 and set platform+0x65 if bit10 is set. The mutable platform
+flag is retained in LoadState. Unknown inputs must be populated by the owning
+runtime; no all-false default constructor was introduced. Original read failure
+logged and returned; the checked backend failure now stops without later writes.
+
+_nv017634 (+0x658): if platform+0x65 is false, set BAR0+0x88a20 bit8 unless
+GPU+0x4de5 suppresses it. Otherwise read configuration0xa0, write it with bit10,
+then write BAR0+0x88254=(value&e3ffe3ff)|17ff17ff, BAR0+0x88a14 derived from the
+prior scratch value with (value&e000e000)|08280828, and BAR0+0x88a1c=800100fa.
+The exceptional _nv054326 branch cannot apply to a verified GV100: original
+_nv031281 maps its queried architecture IDs1a/1b/1c to120/impl0,4,6, whereas
+GV100 ID23 maps to140/impl0. The implementation is deliberately GV100-specific.
+
+The final timing child receives (100,2,100,2) when GPU->+0x1f70 is absent or its
++0x190a byte is true; otherwise (30,2,30,2). This is now real register programming
+and a bounded hardware-status poll, not an unbound list of step names.
+
+_nv017819 timed status sequence
+------------------------------
+program_substate_timing preserves the exact original selected callback order:
+* If platform+0x65 is false, return executed NOT_SUPPORTED without access.
+* Read BAR0+0x88a10; write (old&e000e000)|(a&3ff)|((b&7)<<10)|
+  ((c&3ff)<<16)|((d&7)<<26).
+* Read BAR0+0x88a20 and unconditionally write old|1.
+* Start the configured GPU timer, original _nv059509(GPU+0x1e08,token,0,0).
+* Read BAR0+0x88a20. If bit0 is clear, return the last executed timer status,
+  initially0. Otherwise execute _nv059505's timer check with source line0x2a3.
+  Actual status0x65 ends polling; other executed statuses are preserved while
+  polling continues. There is no invented sleep/delay between original calls.
+
+The original timer uses GPU-configured interval/flags and can select CPU clock,
+GPU timer, count-based policy, yield/scheduling helpers and immediate lost-device
+expiry. These semantics remain a REQUIRED owning backend service; no guessed
+number of microseconds is substituted. LoadIo has required begin_bif_timeout()
+and check_bif_timeout(line) methods. The latter distinguishes outer unavailable
+failure from an actually executed status. Missing clock support is fatal.
+
+Safety bound and retained partial writes
+---------------------------------------
+begin_bif_timeout additionally returns a NonZeroU32 maximum number of poll reads.
+This safety cap prevents a broken/stalled clock backend from causing an infinite
+kernel loop. Exhaustion is OUTER Err(POLL_BUDGET_EXHAUSTED=0x40), distinct from
+an actually expired original timer Ok(0x65). It does not claim clock expiry.
+Prior register writes and platform-state publication remain in effect. No
+rollback contract was invented. Original _nv017634 ignores the executed timing
+child status, including actual expiry, and Rust retains that parent behavior;
+unavailable clock, checked MMIO failure or safety-cap failure still stops.
+
+Remaining transitive work
+-------------------------
+The parent now has seven required complex child variants, with explicit outer
+availability failures: _nv017073, _nv017755, _nv030976(region0/8b000), security108,
+_nv017188, _nv017626, optional engine2058+0x1e8. Actual configured timer backend
+is also required for the platform65 path. These are not implemented by stubs.
+Full GPU StateLoad, engine initialization, recovery, CUDA, and full hardware
+matrix parity remain unproven. This code has not driven a real GPU.
+
+Validation
+----------
+36 GPU tests and strict workspace Clippy passed. Two additional tests verify
+exact success trace and timing-register values, actual clock expiry, unavailable
+clock, stalled-clock safety-cap distinction, retained busy bit, no-access
+NOT_SUPPORTED path, platform detection, both latency branches, suppressed
+platform programming and actual configuration0x484=0x11b. Parent missing-child
+and order tests were updated to the seven remaining required variants.
+
+Subsequent correction: gpu-gv100-register-policy.txt closes the two Nv030976 BIF
+regions; gpu-gv100-lpwr108.txt proves the selected child+108 is a return-only
+Lpwr child method. Prior KernelGsp/security labels were incorrect. Current
+opaque LoadIo::RequiredCall contains only ClockManagerPoolReset; external
+ownership/providers and actual hardware validation remain required.

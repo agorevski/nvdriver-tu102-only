@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "bdf": "0000:3d:00.0",
+  "bdfs": [
+    "0000:3d:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 71332.3,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "gpu_count": 1,
+    "rounds": 3,
+    "words": 4096,
+    "sigkill_recovered": true,
+    "xid31_recovered": true,
+    "digest": "0x8029b7dc"
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-0000_3d_00_0-rust.log"
+}

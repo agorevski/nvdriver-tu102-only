@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "bdf": "0000:b3:00.0",
+  "bdfs": [
+    "0000:b3:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 19596.5,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "device": "Tesla V100-SXM2-32GB",
+    "nvenc": {
+      "open_rc": 0,
+      "preset_rc": 0,
+      "init_rc": 0,
+      "inbuf_rc": 0,
+      "bsbuf_rc": 0,
+      "err_rc": 0,
+      "frames": 4,
+      "bitstream_bytes": 7968,
+      "bitstream_hash": "99a9bcff0644602a"
+    },
+    "nvdec": {
+      "parser_rc": 0,
+      "parse_rc": 0,
+      "eos_rc": 0,
+      "last_err": 0,
+      "seq_count": 1,
+      "dec_count": 4,
+      "disp_count": 4,
+      "w": 256,
+      "h": 256,
+      "yuv_bytes": 393216,
+      "yuv_hash": "6f6d951ec8669c51",
+      "first_y": [
+        32,
+        32,
+        32,
+        33,
+        33,
+        33,
+        34,
+        35
+      ]
+    }
+  },
+  "log": "/home/geodd/.gemini/antigravity-cli/worktrees/16dc645e-6e1e-4d49-8024-ccf6f7d31d2d/subagent-GV100-NVDEC-NVENC-Bitstream-Engineer-self-85237673/reports/vfio-guest-0000_b3_00_0-rust.log"
+}

@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-2.0 */
+#include <linux/types.h>
+struct nv_rs_pci;
+struct nv_rs_rom_fw;
+struct nv_rs_vm_fw_pending { struct nv_rs_rom_fw *context; u64 token; };
+struct nv_rs_vm_fw_result {
+    u32 checks, uc_pages, cached_pages, wb_pages, wb_retries, removed;
+    u64 dma_bytes;
+};
+int vm_rom_fw_test(struct nv_rs_pci *,struct nv_rs_vm_fw_result *);
+int vm_rom_fw_hold(struct nv_rs_pci *,struct nv_rs_vm_fw_pending *,struct nv_rs_vm_fw_result *);
+int vm_rom_fw_removed(struct nv_rs_vm_fw_pending *,struct nv_rs_vm_fw_result *);

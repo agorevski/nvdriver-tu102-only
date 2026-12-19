@@ -1,0 +1,44 @@
+{
+ "scope": "Opt-in direct bring-up levels 1 and 2 (GV100 MC StateLoad, then timer StateInitLocked, at first open)",
+ "implemented": [
+  "Module parameter bringup (default 0). At level 1 first open, after the PreInit stage attempt and the optional inventory, saves PMC enable, runs core gpu::mc_load through the locked BAR0 owner with a busy-wait delay provider, logs the inventory again when enabled, and writes the saved PMC enable word back. Level 2 also runs the core timer StateInitLocked (_nv059663rm) while the engines are enabled, with the wall clock provider and with timer byte 24e clear, the value the GV100 property initializer _nv005844rm selects. Each body's executed status is logged as a bring-up note.",
+  "tools/run_hardware_first_open.py accepts --bringup and separates the inventory passes logged before and after.",
+  "tools/gpu_engine_hal_bindings.py records 4059 function slots and 591 chip-selected properties across 51 classes, including the timer properties, and resolves the 27 stage wrappers that dispatch through an object HAL slot."
+ ],
+ "verification": {
+  "workspace_tests_passed": 524,
+  "strict_clippy_and_format_passed": true,
+  "host_fixture_scripts_passed": 5,
+  "module_build_and_object_gate_passed": true,
+  "kernel_codegen_audit_passed": true,
+  "native_codegen_check_passed": true,
+  "module_sha256": "650e4358d3d260728caee2f0138be83f75be3508d678e1fecc6a9c6bc248bb7f",
+  "guest_module_sha256": "98a115919b262a4ab21c3f2033cd9d41882ced0a1520f0d87056777a835bbf4a",
+  "guest_configurations_passed": 4,
+  "guest_result_gate_passed": true,
+  "empty_target_smoke_passed": true,
+  "mc_load_original_cases": 160
+ },
+ "limits": [
+  "The bring-up level has not run on a physical GPU. The guest leaves the parameter at 0, so the kernel-side path has build and audit evidence only.",
+  "The direct path is not the original initialization path: it skips the software object graph and the stage passes. With no engine children constructed it passes the GPU+1f70 object as absent, so PMC enable bit 30 is cleared.",
+  "Writing the saved PMC enable word back afterwards is replacement behavior with no original counterpart."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/kernel/adapter_start.rs": "9d2a338d6bb07b92c63d46b0ffd78acee327603f1a2a7c3899b4fb610e56fcee",
+  "src/nvidia/src/gpu/mc_load.rs": "eb28932ea9b219776a11abae636d988bc778118ef843ba5aadbe2ed368c5a1e3",
+  "kernel-open/nvidia/gpu_owner.c": "f40e3e0bbe8c7c00e87b125e32e925d5cee717c641d80e8cff14cf8a76074275",
+  "tools/run_hardware_first_open.py": "4d25b05222be699a4eaf7a793b523d4949e920a712fdaa992bfdeebaac9b8c93",
+  "tools/gpu_engine_hal_bindings.py": "d32cf56d928351f81ff242611b9ff35df78b434a4b89ccc6edde304f71f1a982"
+ },
+ "reports": [
+  "reports/direct-bringup-modules.log",
+  "reports/direct-bringup-codegen.json",
+  "reports/direct-bringup-guest-build.log",
+  "reports/direct-bringup-qemu.log",
+  "reports/direct-bringup-qemu-iommu.log",
+  "reports/direct-bringup-gate.log",
+  "reports/direct-bringup-live-control.json",
+  "reports/gpu-mc-load-validation.json"
+ ]
+}

@@ -1,0 +1,87 @@
+{
+  "status": "microsecond_delay_and_yield_OS_services_implemented_and_guest_validated",
+  "passed": true,
+  "original_RM_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA": [
+    {
+      "name": "_nv049597rm",
+      "address": "ram:0x06ecec30",
+      "evidence_id": "ev_5c1c6c7e86162244ce9989747fa8770ca54fa1c28b38aa0a7ec67667774684be",
+      "file": "/home/geodd/nvidia-driver-rs/reports/host-time-rea/_nv049597rm.rea.json"
+    },
+    {
+      "name": "_nv049812rm",
+      "address": "ram:0x06ecf5d0",
+      "evidence_id": "ev_5bedae448783c323576e34bd0619b415c60c80657841ed4596b5bafda624d0bc",
+      "file": "/home/geodd/nvidia-driver-rs/reports/host-time-rea/_nv049812rm.rea.json"
+    },
+    {
+      "name": "_nv059494rm",
+      "address": "ram:0x0617b350",
+      "evidence_id": "ev_57b3c9264bc2f0f0ea6cb1df364eb2073ef79b545c7f5b3cf8d52285a8de6977",
+      "file": "/home/geodd/nvidia-driver-rs/reports/host-time-rea/_nv059494rm.rea.json"
+    },
+    {
+      "name": "_nv016369rm",
+      "address": "ram:0x0617b940",
+      "evidence_id": "ev_f5796234454ca7064a1313637dac636c9d57c12d87e004780a13b326a0cae2ba",
+      "file": "/home/geodd/nvidia-driver-rs/reports/host-time-rea/_nv016369rm.rea.json"
+    }
+  ],
+  "original_source_vectors": 400,
+  "original_instruction_cases": 13,
+  "focused_core_tests": 2,
+  "workspace_tests_checkpoint": 300,
+  "VM_reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json"
+  ],
+  "VM_cases": 4,
+  "VM_unique_assertions_per_case": 109,
+  "VM_process_OS_checks_per_case": 8,
+  "VM_hardirq_OS_checks_per_case": 8,
+  "host_adapter_check_log": "reports/host-time-host-adapters.log",
+  "validation_logs": [
+    "reports/build-current-check.log",
+    "reports/build-current-tests.log",
+    "reports/build-current-module.log",
+    "reports/host-time-format.log",
+    "reports/host-time-clippy.log",
+    "reports/host-time-vm-direct.log",
+    "reports/host-time-vm-iommu.log"
+  ],
+  "historical_failed_attempt": "reports/host-time-vm.log: guest passed109 checks; stale runner still required107. Updated gate and direct/IOMMU reruns passed.",
+  "module_sha256": "8b2c713ca3a2fb7535e997d3df4853d9d5cca9d12e5dcda74e72c97328e9f9dc",
+  "live_control_checks": 116,
+  "software_differential_cases": 42,
+  "physical_binding_changed": false,
+  "source_snapshot_sha256": {
+    "src/nvidia/src/gpu/host_time.rs": "3e7aed8ccd22876798fa7fc3d791ae663ede09dc4d7cbc079bdc89d2eff3118b",
+    "src/nvidia/src/gpu/host_time_tests.rs": "404498b7ab81157a60ff6368375cc2731790272cb230af5cfa4eb849104cf3e3",
+    "src/nvidia/src/gpu/host_time_oracle_vectors.rs": "3dd39e673703e9ce2d6ab889374cadfb987019e4ecb9e03e07404799d999357d",
+    "src/nvidia/kernel/scheduling.rs": "687ef1ac185e3cc8d5b489bb237277ace703b846a93a691a3b5fc180e00b45a5",
+    "kernel-open/nvidia/scheduling_adapter.c": "3e67f29e942935865f3a3f7e64ed1927ab76204d509dfc8547fae19390f9a342",
+    "kernel-open/nvidia/scheduling_adapter.h": "671a693d26101b0ce6a2ef6544f8b56a4a8739d36c77b997d322283854dcf383",
+    "src/nvidia/kernel/clock.rs": "3374f8868843334f132912108d3d1a09bc94ed55bef2557b2923ba26174309ef",
+    "kernel-open/nvidia/clock_adapter.c": "efc289a99d33dc70dcf83ce2fef5f2616473c171b636b1f6bcce0b094cc15d07",
+    "tools/generate_host_time_oracle.py": "a7eb27d15c22fdba2dcd671c16ece534a2a77211181da1ac38155abe7038e5e7",
+    "tools/check_host_time_bindings.py": "a908006df86e715ceb58566af72b6ef73fca6707989f7983c0821d7fba1b5eaf",
+    "tools/host_time_rea.py": "8fdfca212917e6900cd53843c46ab2e8d1dbf5ee8a2b1353e8947e97cc8365e9",
+    "tests/vm/edu_adapter_test.c": "a434f540a46c8982b7a7ea32f8d2318ebd03e98ba0e0fba316e5a49faf9011fe",
+    "tests/vm/rust_backing.rs": "fb3b64362ca8796711b0470e68a4294f510ba182b37adc72d4396c60619b1031",
+    "tools/vm/build_guest_test.sh": "1d2f2a9bb8937006c2dd9908873591cb7faf0a214c8d2aa24433e0861d1cb655",
+    "tools/vm/guest_results.py": "62e2ac58898c32cbdd1b3f0e35559251e2d63898938f4ea41370229a0b743e74",
+    "kernel-open/Kbuild": "0725743c2cdc483eb430a626638879fcf929bd79a33eae6bdb13cd5ec6c1ab9c",
+    "src/nvidia/Makefile": "d6a01e56f9bbe1611777bbfc1c3c108eaf843cfd86a4c622122f08e3fd5f6075",
+    "src/nvidia/kernel/lib.rs": "431233ae4dd7876ac394d56a8984aded5837eba5c089e93d10b2e097efa74c04"
+  },
+  "limits": [
+    "No actual RM thread-node registry, task-owned entry/exit lifetime, initialized physical GPU/timer owner, or timeout::Io provider is constructed by this change.",
+    "Actual diagnostics are mandatory; test MissingDiagnostics returns NOT_SUPPORTED rather than invented success. Guest node/database are explicitly test-owned.",
+    "Production scheduling Rust entry points remain internal and can be dead-stripped until an actual owner consumes them; guest fixture retains and executes them.",
+    "Only exact580 Linux microsecond delay, CPU scheduling and nanosecond wrapper covered; millisecond os_delay is not implemented by this checkpoint.",
+    "Guest evidence uses QEMU EDU and actual Linux OS primitives; it does not establish NVIDIA GPU execution, CUDA support or hardware parity.",
+    "schedule_timeout may return early on signals; no minimum full-tick elapsed-time claim. Busy-delay elapsed-time precision is not measured.",
+    "Illegal-yield diagnostic executes but original debug verbosity/text parity is not claimed. Linux5.15/x86_64 tested; older-kernel compatibility is not established."
+  ]
+}

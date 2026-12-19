@@ -1,0 +1,30 @@
+Stable GPU state lifetime: implemented, bounded validation complete
+
+This supersedes the earlier proposal that said the protocol was absent.
+See gpu-lifetime-validation.json and gpu-lifetime-independent-review.json.
+
+Production PCI probe creates pinned GPU storage with one driver base reference.
+External GpuLease tokens retain storage and module text. Acquisition requires
+serialized lookup/removal or another live lease. Removal marks GPU and PCI
+removed before consuming its base reference; new leases/readiness are denied.
+
+Legacy close refuses managed storage. Raw atomic checks claim exclusive
+cleanup before any whole-object mutable reference. The final removed reference
+closes DMA then destroys GPU storage and PCI ownership. Failure transfers one
+retained reference to delayed work. Exit waits all cleanup owners then joins
+and destroys the workqueue. Persistent cleanup failure prevents teardown;
+liveness in that condition is unproven. Final Drop needs active module context.
+
+SystemMemory FFI is compiled into the production module and holds the actual
+GpuLease; mismatched PCI identity is rejected. Prepared state remains unready.
+The copied-buffer/config contract requires authenticated RM state and serialized
+calls. External leases pin module code; ordinary PCI/DMA krefs do not.
+
+Host fixtures and EDU exercise live owners, blocked close/acquisition, final
+cleanup, one injected failure, delayed retry and clean unload. These establish
+CPU/emulated adapter behavior, not physical GPU quiescence or hotplug parity.
+Empty-target live control tests preserve all original NVIDIA driver bindings.
+
+Next: finish PF/BIF transitive initialization and engine policy; establish
+physical quiescence/recovery; integrate GPU root installation and channels.
+There is no operational GPU or CUDA execution yet.

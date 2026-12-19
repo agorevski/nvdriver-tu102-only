@@ -1,0 +1,43 @@
+{
+  "purpose": "User-requested open-source guidance, corroborated against exact580 closed artifact",
+  "guidance_checkout": "/home/geodd/open-gpu-kernel-modules",
+  "guidance_commit": "320fcca7261060e49082ca9166bea8655f6db1ce",
+  "guidance_version": "620.70.06",
+  "target_version": "580.178.04",
+  "source_hashes": {
+    "/home/geodd/open-gpu-kernel-modules/version.mk": "b4330c19f330fc6b34f1de6a0de9ddbafd9c745e4851744d921fe2fb67d95e4e",
+    "/home/geodd/open-gpu-kernel-modules/src/nvidia/src/kernel/gpu_mgr/gpu_mgr.c": "5622a88eebd6dc4ef5712360a7d806da600c56066163f72b896f367277fa32b6",
+    "/home/geodd/open-gpu-kernel-modules/src/nvidia/src/kernel/gpu/timer/timer_ostimer.c": "eb489f0d71cdcc0c59c48489e17505afbc31540f13b9b773d6055fb059c3c1c1",
+    "/home/geodd/open-gpu-kernel-modules/src/nvidia/src/kernel/core/thread_state.c": "bf8738910a40463632d1ffb42d63689318152858e228ca9376b6d3ddbba569de",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/timer/timer_ostimer.c": "9710b89d0725d433b993ba803983bde1262096e7f62b81d39d0bc8f816ff5bb3",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/core/thread_state.c": "acd6592fc7219db8a92c88797ccbd74d50af2352f81c55f766a321dafce6e909"
+  },
+  "findings": [
+    {
+      "topic": "GPU lookup visibility",
+      "source": "gpu_mgr.c gpumgrGetGpu",
+      "observation": "Current source requires either expanded thread visibility or STATE_INITIALIZED. Exact580031398 tests059517(5)==1 or GPU90d, so prepared registry presence alone cannot implement RM lookup readiness.",
+      "status": "Public-source correspondence; exact TLS key and original owner integration still required."
+    },
+    {
+      "topic": "OS timer callback flag ordering",
+      "evidence_id": "ev_4e953fd529f1e688296cf988a46c3859311ba1042031b30b0be7f1d728ba2a2e",
+      "original_instructions": [
+        "0x6c03ac5 CALL indirect thunk",
+        "0x6c03aca AND dword ptr [RBX+0x18],0xfffffffb"
+      ],
+      "observation": "Exact580 callback precedes queued-flag clearing; matching580 source agrees. Version620 clears first and explains callback may destroy event.",
+      "implementation_requirement": "Keep Rust event owner alive across callback and preserve580 observable ordering. Newer source is lifetime guidance, not replacement behavioral authority.",
+      "status": "Static instruction evidence; no original runtime callback experiment yet."
+    },
+    {
+      "topic": "Bus-flush thread timeout reset",
+      "evidence_id": "ev_ba642eedd0b81cc0f5e9436e3baee3f14f3db3fc1e4057495eb4d6826ef420d9",
+      "observation": "059492 is threadStateResetTimeout. Bit0x20 is TIMEOUT_INITIALIZED, not a framebuffer-flush completion marker.",
+      "existing_implementation": "kernel/thread_state.rs Entry::reset_timeout -> core thread_timeout::reset_current -> Node::reset",
+      "next_action": "BAR2 completion provider should use existing ownership-safe reset API and retain separate actual hardware completion polling."
+    }
+  ],
+  "physical_execution_observed": false,
+  "full_parity_proven": false
+}

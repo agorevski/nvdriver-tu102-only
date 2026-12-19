@@ -1,0 +1,3769 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "functions": [
+    "_nv006252rm",
+    "_nv006631rm",
+    "_nv005718rm",
+    "_nv005958rm",
+    "_nv005815rm"
+  ],
+  "cases": 288,
+  "class_id": 16331220,
+  "bytes": 2904,
+  "rows": [
+    {
+      "chip_hal": 0,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 0,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 0,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 1,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 1,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 1,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 2,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 2,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 2,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 3,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 3,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 3,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 4,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 4,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 4,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 5,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 5,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 5,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 6,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 6,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 6,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 7,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 7,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 7,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 8,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 8,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 8,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 9,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 9,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 9,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 10,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 10,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 10,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 11,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 11,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 11,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 12,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 12,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 12,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 13,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 13,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 13,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 14,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 14,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 14,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 15,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 15,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 15,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 16,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 16,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 16,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 17,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 17,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 17,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 18,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 18,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 18,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 19,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 19,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 19,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 20,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 20,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 20,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 21,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 21,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 21,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 22,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 22,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 22,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 23,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 23,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 23,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 24,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 24,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 24,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 25,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 25,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 25,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 26,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 26,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 26,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 27,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 27,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 27,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 28,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 28,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 28,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 29,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 29,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 29,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 30,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 30,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 30,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 31,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 31,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 31,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 32,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 32,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 32,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 33,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 33,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 33,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 34,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 34,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 34,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 35,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 35,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 35,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 36,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 36,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 36,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 37,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 37,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 37,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 38,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 38,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 38,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 39,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 39,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 39,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 40,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 40,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 40,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 41,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 41,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 41,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 42,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 42,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 42,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 43,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 43,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 43,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 44,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 44,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 44,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 45,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 45,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 45,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 46,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 46,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 46,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 47,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 47,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 47,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 48,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 48,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 48,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 49,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 49,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 49,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 50,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 50,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 50,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 51,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 51,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 51,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 52,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 52,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 52,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 53,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 53,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 53,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 54,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 54,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 54,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 55,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 55,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 55,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 56,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 56,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 56,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 57,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 57,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 57,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 58,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 58,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 58,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 59,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 59,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 59,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 60,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 60,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 60,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 61,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 61,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 61,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 62,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 62,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 62,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 63,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 63,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 63,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 64,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 64,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 64,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 65,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 65,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 65,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 66,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 66,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 66,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 67,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 67,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 67,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 68,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 68,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 68,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 69,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 69,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 69,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 70,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 70,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 70,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 71,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 71,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 71,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 72,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 72,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 72,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 73,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 73,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 73,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 74,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 74,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 74,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 75,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 75,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 75,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021798rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 1,
+        "0x12e": 0
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 76,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 76,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 76,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 77,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 77,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 77,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 78,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 78,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 78,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 79,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 79,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 79,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 80,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 80,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 80,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 81,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 81,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 81,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 82,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 82,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 82,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 83,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 83,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 83,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 84,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 84,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 84,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 85,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 85,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 85,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 86,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 86,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 86,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 87,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 87,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 87,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 88,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 88,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 88,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 89,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 89,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 89,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 90,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 90,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 90,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 91,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 91,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 91,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 92,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 92,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 92,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 93,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 93,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 93,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 94,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 94,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 94,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 95,
+      "rm_hal": 0,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 95,
+      "rm_hal": 1,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 1,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    },
+    {
+      "chip_hal": 95,
+      "rm_hal": 2,
+      "legacy": "_nv021800rm",
+      "bit": "_nv021799rm",
+      "flags": {
+        "0x50": 0,
+        "0x12c": 0,
+        "0x12d": 0,
+        "0x12e": 1
+      },
+      "self_pointer_f8": true
+    }
+  ],
+  "interceptions": [
+    "owned CPUallocation and zero",
+    "NVOC class/parent resolutions to provided RM/chip owners",
+    "NVOC parentattach/base object bookkeeping only"
+  ],
+  "limits": [
+    "No physical/native execution",
+    "Complete constructor prefix plus real HAL binder/property initialization; NVOC bookkeeping supplied, not complete lifecycle parity",
+    "Only GV100PF tuple promoted into current Rust factory, other rows are observedbindings"
+  ]
+}

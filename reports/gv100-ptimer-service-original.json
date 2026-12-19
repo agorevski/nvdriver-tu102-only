@@ -1,0 +1,17 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv006016rm",
+    "_nv059643rm",
+    "_nv059625rm",
+    "_nv059571rm",
+    "_nv059639rm",
+    "_nv059576rm",
+    "_nv059651rm"
+  ],
+  "cases": 20,
+  "oracle": "target/gv100-stall/original-ptimer-service.txt",
+  "scope": "Original legacy PTIMER condition, acknowledgment and callback ordering. MMIO, timer spin-lock operations and the deadline callback body are fixture-supplied."
+}

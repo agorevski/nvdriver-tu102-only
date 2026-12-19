@@ -1,0 +1,127 @@
+{
+  "scope": "Read-only exact next dependency map, no engine-owner implementation or hardware admission claim",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "source": {
+    "_nv027770rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/7b/7b8eec4b8c3b2385__nv027770rm.c",
+      "sha256": "235ec3228f9a076f9ed375be49a11b2bbbaf6352d74c9ed9e9c6538391ce7f1d",
+      "mapped_address": "0669da80"
+    },
+    "_nv027771rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ec/ec369040dcc8fbb9__nv027771rm.c",
+      "sha256": "c8fb0adf6560ec710303bb9f89feaa239c92d88d60c7576f652f2b7b019fd32a",
+      "mapped_address": "066b6d60"
+    },
+    "_nv027803rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/cd/cd486819d9f68b07__nv027803rm.c",
+      "sha256": "282afedf3be39fb70e41fbca5029ea5c638113a4615ae3d5f5cf8f219c66a3c8",
+      "mapped_address": "0669db70"
+    },
+    "_nv027804rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/c0/c083b5de4e130c1d__nv027804rm.c",
+      "sha256": "91507447736a46b67c71e4cb00f297144e3fc88f5cde923c12346f26233231ce",
+      "mapped_address": "066bc8f0"
+    },
+    "_nv028277rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/9a/9af5979852a04738__nv028277rm.c",
+      "sha256": "3f2ccab665afe2ec2130d9edc688a8a2691bd59755c63902d46126fefc93ebc3",
+      "mapped_address": "066bde20"
+    },
+    "_nv028181rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/f2/f25a182eb32dc66a__nv028181rm.c",
+      "sha256": "13b33eaf6d4e0d3c3505d43037eb9c1b9d4cbb676b603af6ee8be630095e8e13",
+      "mapped_address": "066b38e0"
+    },
+    "_nv028101rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/1f/1fe9e2e15d508b00__nv028101rm.c",
+      "sha256": "3ea99ee9604a03ea3087ab35aa220d4aac6dc8504922a97c3d0aca5a72a3e6c0",
+      "mapped_address": "066b3110"
+    },
+    "_nv028344rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/a7/a7e6c671923723e1__nv028344rm.c",
+      "sha256": "e9954d8cb4aa03b98bbd9dd61af5cb935c12241378861ced16f20bb8edc44968",
+      "mapped_address": "066b33d0"
+    },
+    "_nv028063rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/48/4847d964f730a9d5__nv028063rm.c",
+      "sha256": "28db49a48b7b9ddeb1733d07d82932521a4bdeb496d3aeeb8c76b001d773f250",
+      "mapped_address": "066b3090"
+    },
+    "_nv055498rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/db/dbf4ef4718dd7c75__nv055498rm.c",
+      "sha256": "62678a0c23462622767e17102a4c3d15b0ab9ac3b12a2aaf91d3828703b3b08f",
+      "mapped_address": "066a7950"
+    },
+    "_nv055507rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/f0/f073f838191f8caa__nv055507rm.c",
+      "sha256": "3cecad6362e17452325274f4a069263d7cd68885b1f6365ffb8cedfa72fa519d",
+      "mapped_address": "066a6070"
+    },
+    "_nv055499rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/ab/ab1c3403b06b6a0c__nv055499rm.c",
+      "sha256": "90b2fbc9d025c89195d411fad577468c309666ea4255f15638795c397e678e4e",
+      "mapped_address": "066a5e60"
+    },
+    "_nv006688rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/6a/6a65742d5eb9b321__nv006688rm.c",
+      "sha256": "b96d92806e07dbb554ec06ed44a98d9006f510ec19dd28aee983e411b6e0f279",
+      "mapped_address": "06d4f960"
+    },
+    "_nv004422rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/57/57820191a704e771__nv004422rm.c",
+      "sha256": "650c8f03df38920466f7bb9b8fc7ff517a76c61635c7e15df232dd667eb01205",
+      "mapped_address": "06d4f4a0"
+    },
+    "_nv055557rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/12/12d652310ee20799__nv055557rm.c",
+      "sha256": "5e36670cffa32048fbf7ef2ddcc02948495588a90e3cd629ffdf8966df00a402",
+      "mapped_address": "066abf10"
+    },
+    "_nv040255rm": {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/decompiled/kernel-rm-all/functions/92/928412a690047610__nv040255rm.c",
+      "sha256": "d3f32ac4169a335ed227b3614469e13894acfbc3e6d31d1ef5ce2b551d3dc03f",
+      "mapped_address": "06689d90"
+    }
+  },
+  "selected_slots": {
+    "2d8": "028277",
+    "1e0": "028344",
+    "5d8": "027676",
+    "5c0": "027678",
+    "1e8": "028063",
+    "5c8": "027674",
+    "5d0": "027672"
+  },
+  "legacy_steps": [
+    "Actual registered engine list KernelFifo348/count340, iteration count33c;040255 resolves perengine runlist metadata",
+    "028277 checks actualESCHED selection, optionalLPwr027655 ownership, read/modify/write2630 bitrunlist; disable executed status ignored by027771, enable status propagated by027804",
+    "028181 requires actual per-runlist owner055498 thenvtable88 before028101 preempt; no dummy handler replacesit",
+    "028063 writes2638 bitrunlist;028344 pollsbitclear using059505timeout,049819yield,037737recovery services; bitclear alone doesnotprove fullconsumerquiescence"
+  ],
+  "GR_runlist": {
+    "selection": "055499 GRengine d334df00 ->003156",
+    "constructor": "006688 installs .rodata4da68c0",
+    "base88": "003153 subobject+8 ->metadata+18 +88=a0->004422 ->derivedmetadata198055557",
+    "behavior": "Actualowned active slot e8 + selectedindexb4 *0x68: NULLreturnsNV_OK; populatedslot invokes015976 then015977 retainingqueue/context",
+    "remaining": "Recover/construct actualvtable30 runlist owner and its queues. A modeledNULL slot or an assumed empty new runlist cannot substitute."
+  },
+  "REA": "reports/native-fifo-engine-rea/index.json",
+  "evidence": {
+    "_nv027770rm": "ev_a53a249e016492d5d2d59dd9ba73801c56d7a93fb135af1540926705871679b5",
+    "_nv027771rm": "ev_92067792cb0eca905dcad3bbaad2f36dfb394d8ebdb8f537684110d0ae4d30b7",
+    "_nv027803rm": "ev_d6b89a01da5278651e07cb60b4a061301155d9ac0f7b82291da9e56681151ca4",
+    "_nv027804rm": "ev_68940b719df572aaf26a62aa46976c5909013127698b9b5ebc2648b8f488ed6c",
+    "_nv028277rm": "ev_be264c77879a402c5df22018cc8670ada3f9ba5d38acf891b825426fff193e5b",
+    "_nv028181rm": "ev_961d5f7daf66214cab6eb84aa45ee64b4cfcfe446f794a48f22f600b6a2d519c",
+    "_nv028101rm": "ev_3631dd29f8d6bed4b62eec6a2a10f53af641db928c307848561397090cdaf46c",
+    "_nv028344rm": "ev_a063adfa087e515e74b13fa516f0d99e31d214309cc55a536b854f7c218e848c",
+    "_nv028063rm": "ev_ee4323525023194df300924304e7967dec06b2ad3629ca5818980aec55ad2fb9",
+    "_nv055498rm": "ev_232b3b2fe2f2244ec8d858e77579eba0f2c4ccd380d562b987a1387800bfbe50",
+    "_nv055507rm": "ev_8b13c850d55a17dff7c889115f40156faa8f983ef23d9e4e33dcee25dd8383c3",
+    "_nv055499rm": "ev_f1e2c681e34624cb804486af1f06c492ab75d3f7ecda237b57f2a4d48d658cde",
+    "_nv006688rm": "ev_66938a31301e8a7bb510852997c1de8376bf885430968b2d4c002d5c35f6d87d",
+    "_nv004422rm": "ev_8b57b225951f3d68e7a20a66b0a8e3087a691620f07ce297285c66d5973e4c4c",
+    "_nv055557rm": "ev_d10ccf9b6c894cd06709455d006d81877c5b7c94913fc408d5aa6a87a8260955",
+    "_nv040255rm": "ev_c001367dbb14e2ad40286356f213a66dc14b6acccf596394ac178ecc80f8830e"
+  }
+}

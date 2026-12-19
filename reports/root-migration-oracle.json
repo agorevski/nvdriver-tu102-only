@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "vectors": 336,
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/mem_mgr/gpu_vaspace.c",
+  "sha256": "7af1a211f538bb9b507f84a079e0b9a6a0f9d98cb5aa557883253eaf83580d6a",
+  "executed": "Original two SkipExternal callbacks with normal memory-only copy/fill callback mocks; no driver/GPU execution"
+}

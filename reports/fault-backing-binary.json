@@ -1,0 +1,148 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "empty_pulse_ack": "original040647 executes without a callback or write",
+  "get_vectors": [
+    [
+      0,
+      0,
+      1052204,
+      0
+    ],
+    [
+      0,
+      1,
+      1052204,
+      1
+    ],
+    [
+      0,
+      1073741823,
+      1052204,
+      1073741823
+    ],
+    [
+      0,
+      2147483652,
+      1052204,
+      4
+    ],
+    [
+      0,
+      4294967295,
+      1052204,
+      1073741823
+    ],
+    [
+      512,
+      0,
+      1052716,
+      0
+    ],
+    [
+      512,
+      1,
+      1052716,
+      1
+    ],
+    [
+      512,
+      1073741823,
+      1052716,
+      1073741823
+    ],
+    [
+      512,
+      2147483652,
+      1052716,
+      4
+    ],
+    [
+      512,
+      4294967295,
+      1052716,
+      1073741823
+    ],
+    [
+      4096,
+      0,
+      1056300,
+      0
+    ],
+    [
+      4096,
+      1,
+      1056300,
+      1
+    ],
+    [
+      4096,
+      1073741823,
+      1056300,
+      1073741823
+    ],
+    [
+      4096,
+      2147483652,
+      1056300,
+      4
+    ],
+    [
+      4096,
+      4294967295,
+      1056300,
+      1073741823
+    ]
+  ],
+  "clear_cases": [
+    {
+      "index": 0,
+      "count": 1,
+      "bytes_sha256": "1e2bb699a99a688eb995ef82c8e1478f74226a1c5d1ed8fc2c8385aafc648c70",
+      "events": [
+        [
+          "clear",
+          0,
+          32
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "count": 2,
+      "bytes_sha256": "0ef9e8f375a36a6ee5a05ca1070a96121cc0e09b5839e51bffe53759b329a9be",
+      "events": [
+        [
+          "clear",
+          96,
+          64
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "count": 0,
+      "bytes_sha256": "f302957da5220938a7e3e51a8718c79b9e00dc13ab2119e8cfc978f041720382",
+      "events": [
+        [
+          "clear",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "index": 127,
+      "count": 1,
+      "bytes_sha256": "5570bafcb4e872051b49a0e5e86c01d59c7f8fe8fc2d00ba1fe004d31d04018b",
+      "events": [
+        [
+          "clear",
+          4064,
+          32
+        ]
+      ]
+    }
+  ],
+  "scope": "Original040647/040984/040712 whole instructions, selected contiguous backing. Only MMIO/memset/logging mocked. No DMA coherence, IRQ, hardware or segmented-memory proof."
+}

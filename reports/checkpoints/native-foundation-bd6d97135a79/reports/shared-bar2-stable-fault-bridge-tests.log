@@ -1,0 +1,14 @@
+
+running 9 tests
+test fifo::tests::every_possibly_visible_failed_store_retains_owner_until_quiescence ... ok
+test fifo::tests::unpublished_rollback_releases_owner_without_hardware_access ... ok
+test fifo::tests::enabled_and_doorbell_failures_retain_running_context_and_exact_registers ... ok
+test fifo_methods::policy::tests::original_selected_ce_getter_popcount_size_and_runqueue_bindings_match ... ok
+test rm_device_controls::tests::original_hostcaps_presence_chipset_properties_and_bit_policy_match ... ok
+test rm_device_controls::tests::original_uncached_registry_parser_allocations_cache_and_failures_match ... ok
+test rm_device_controls::tests::unavailable_registry_does_not_publish_cached_absence_and_can_retry ... ok
+test rm_device_controls::tests::original_classlist_registered_rows_suppression_adjacent_duplicates_and_overflow_match ... ok
+test actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

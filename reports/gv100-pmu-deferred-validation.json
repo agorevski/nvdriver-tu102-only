@@ -1,0 +1,52 @@
+{
+  "scope": "Legacy GV100 inline routing and alternate fixed-slot PMU deferred message admission",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-deferred-rea/index.json",
+    "reports/gv100-pmu-legacy-rea/index.json"
+  ],
+  "implemented": [
+    "Original _nv052479rm requires deferral enabled, nonsleepable context, zero GPU power-owner state and no suppression before it considers deferred work. Otherwise it invokes the inline callback.",
+    "The eligible worker path reads fixed-slot cursors in order, normalizes indices at and above 16 to the original sentinel, and suppresses duplicate work. It sets the queued flag before passing flags 0x5101 and the triggering reason to _nv049781rm. The oracle verifies the actual 24-byte work item, encoded flags 0x5103, GPU identity, target callback and queue selection.",
+    "The Rust owner retains a queued reason until the actual worker arrives and consumes it before dispatch. It retains and quarantines failed enqueue state so later admissions cannot replay work. The original retains its flag after enqueue failure.",
+    "The GV100 scoped BAR0 caller now applies the exact deferral predicate to the live policy supplied by the source owner. The normal legacy-init binder leaves both the alternate-route and deferral flags at zero from a cleared object. A legacy caller selecting a worker receives unsupported before any mailbox access, since the original alternate branch requires a fixed-slot descriptor."
+  ],
+  "verification": {
+    "original_deferred_cases": 97,
+    "workspace_tests_passed": 504,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 70,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_DEFERRED_ORACLE to target/pmu-deferred-original.txt and run cargo test --workspace compare_original_pmu_deferred_delivery -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh for the supported legacy inline and unsupported legacy worker branches."
+  ],
+  "limits": [
+    "Original instruction comparison runs the selection, cursor check, worker record construction and flag release. MMIO, OS semaphore sleepability, memory allocation, enqueue, GPU lookup and the final message callback are modeled.",
+    "The alternate fixed-slot owner, actual Linux queue binding, callback thread/GPU lock acquisition and teardown remain open. Both Rust worker entry points are retained by the codegen audit. The legacy source owner still has to supply live eligibility and the first-open call sites."
+  ],
+  "next_dependency": [
+    "Publish the real legacy _nv051847rm lifecycle after INIT, including PMU metadata refresh and _nv051824rm client notification. Keep the boot ready predicate, late post-INIT failure status and owner recovery tied to the same GPU.",
+    "The original _nv049781rm uses its GPU OS object +0x2c0 to select the OS queue. rm_execute_work_item validates the flags, acquires the GPU/thread context through _nv061090rm, then invokes _nv015279rm and restores context. Use the existing Linux allocation/queue primitives only with equivalent owner and drain semantics."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "d9c59d3544350485450fb2ac15cee90058853f31cd191b7969e6a214d55019b8",
+    "src/nvidia/src/gpu/pmu_deferred.rs": "ba3fa687f843d59417d6fd517bbc333becacc4f1f894bf5c7cbbf94376e4b294",
+    "src/nvidia/src/gpu/pmu_deferred_tests.rs": "e57fd4717ff10e60e4f4c73bd44e09a83112411e0fb66b4d7d9142248e800fd3",
+    "src/nvidia/kernel/pci.rs": "f41df145e4c25a1ee670842981960e9169cb3478d8ae97ddbef42e5803d362e8",
+    "src/nvidia/kernel/codegen_audit.rs": "292ab7324d3ec03e58d82e4fe634459c7f2b8ae951ae1e7cefbef7919a957fe6",
+    "src/nvidia/Makefile": "52b579b04fe8600bdf7b601fd98c813c56455471986769b093ade9de1c4b1998",
+    "tools/check_native_codegen.py": "29f039dbd4c464487ecdc6b0bfcec019c1cb271bfa1781479b7017ddbe976da9",
+    "tests/pci-mock/ffi.rs": "913a4e8804b6f367471d825fe5d81e0a0226b491e1643c435f6ac3073299d4cf",
+    "tools/check_pmu_command_memory_binary.py": "4a0ca0ba0878f29f2146c89dc503cf899c948bc662ce56f8ff72b1f4eb8323ae",
+    "target/pmu-deferred-original.txt": "6f6fbbc6df00c49a99963a3a4a07ae1a530b337a6270128d152dc96e32262dac",
+    "target/codegen/audit.o": "82c09d311749ecdbe2c2ccfb23b5c10e2c52e7be2ab87362d523aab1588f6a69",
+    "kernel-open/nvidia_rs.ko": "bae174bef466fbab7d0adf40bf49f2a0e98bc9f3ad3f8f2e4f500990f4d9bacd"
+  }
+}

@@ -1,0 +1,14 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.39s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 4 tests
+test gpu::msix::tests::checks_only_real_ga100_and_ad100_in_a_detected_guest ... ok
+test gpu::msix::tests::timeout_exhausts_exact_original_poll_budget_and_reports_last_progress ... ok
+test gpu::msix::tests::invalid_selectors_reset_matching_and_malformed_assignments_are_skipped ... ok
+test gpu::msix::tests::global_named_parameter_and_pci_registry_have_original_precedence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 0.00s
+
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.01s

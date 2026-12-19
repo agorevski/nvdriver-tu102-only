@@ -1,0 +1,39 @@
+{
+  "goal_complete": false,
+  "replacement_native_kernel_passed": false,
+  "original_baseline_passed": true,
+  "acceptance_workload": "tests/hardware/native_hello.cu + native_hello.rs",
+  "acceptance_command": "CUDA_VISIBLE_DEVICES=<actual GPU UUID> make test-native-hello PCI_BDF=<actual BDF> EXPECT_PCI_DRIVER=<actual driver> EVIDENCE_LABEL=<label>",
+  "guide_checkout": "/home/geodd/open-gpu-kernel-modules",
+  "guide_version": "620.70.06",
+  "behavior_reference": "matching580.178.04 source + closed ELF",
+  "source_hashes": {
+    "/home/geodd/open-gpu-kernel-modules/kernel-open/nvidia/nv.c": "4120f5782645c0e100dabe8a1cf3e5d6c886edb3a3e374643ce642236e05c981",
+    "/home/geodd/open-gpu-kernel-modules/src/nvidia/arch/nvalloc/unix/src/osinit.c": "5553d4ec16eccf46a1a3da16b0396e576ffd3c5bb7073a66b73c0c863a780847",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/arch/nvalloc/unix/src/osinit.c": "7a74792f30d2cbe3344b08a30f849e999beeff8211b36f5d4914cf6fe6c47dc5",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu_mgr/gpu_mgr.c": "f1cb0a8cd08a3c64b2c1277ebe68dab56535c4597b166b4b2b316ae1baee9293"
+  },
+  "working_order": [
+    "normalPCI probe/private state and GPU ID registration",
+    "per-GPU device open -> nv_open_device -> nv_start_device",
+    "rm_init_adapter: owned current-thread DEVICE_INIT entry, API lock, drain/persistence branch",
+    "RmInitAdapter / closed000790: register mapping/DMA, owned system/GPU architecture and GPU attachment, actual HAL initialization",
+    "RmInitNvDevice: real PreInit -> Init -> MSI rearm -> disable interrupt enable state -> StateLoad",
+    "successful initialized GPU registration consumed by NV0080 device and NV2080 subdevice resource construction",
+    "real VA space, memory allocations/maps, FIFO/channel and GR firmware/context, completion resources",
+    "native cubin launch via actual established submission mappings; wait, readback, cleanup"
+  ],
+  "current_production_breaks": [
+    "KernelGpu::prepare stops after tuple admission and LinuxDma; hardware_ready staysfalse.",
+    "PerFileRm uses NoHardware; real NV01_DEVICE construction is unsupported.",
+    "Full per-device open/init and hardware-backed channel/mmap/GR submission are absent."
+  ],
+  "implementation_assignments": {
+    "gpu_constructor": "owned selected PF GPU/GpuArch factory and typed runtime selection",
+    "mmu_integration": "real system OBJOS and MMU suppliers -> BAR2 initialization/completion",
+    "kernel_transport": "initialized-owner device/subdevice resource binding",
+    "root": "common production integration, real GPU IDs/attach registration and vertical native-kernel acceptance"
+  },
+  "observed_trace": "reports/native-hello-original-580/rea-ioctl-summary.json",
+  "interpretation": "All12 original CUDA calls and64 output words pass in retained trace. libc ioctl observation places most device calls in cuInit/context creation/destruction; launch itself produced no intercepted ioctl. Mapped submission is consistent with the source architecture, but actual GPU memory/doorbell writes were not captured."
+}

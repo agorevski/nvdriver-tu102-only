@@ -1,0 +1,26 @@
+{
+  "selected_typed_assembler": true,
+  "unencoded_fields_unavailable": true,
+  "full_020551_translated": true,
+  "actual_017001_translated": true,
+  "original_instruction_cases": 384,
+  "focused_preinit_tests": 2,
+  "kernel_typed_parent_image_cases": 72,
+  "host_owner_destructions": 92,
+  "strict_core_alltarget_clippy": "pass",
+  "strict_kernel_transport_clippy": "pass",
+  "full_gpu_constructor_bound": false,
+  "physical_providers_bound": false,
+  "physical_gpu_access": false,
+  "hardware_ready": false,
+  "sources_sha256": {
+    "src/nvidia/src/gpu/clock_assemble.rs": "7f28745fc1600b4fca5685f37c1bb331727247b8554d9f342fbe4ea62d6a2d5f",
+    "src/nvidia/src/gpu/clock_resources.rs": "b49bac9695aceac66128dca49f90708f08377d3b19472e2c41c9d8eb7a1cc19d",
+    "src/nvidia/src/gpu/clock_preinit.rs": "c6576bc99a010965b0f8e4eab75015d9ace57fe77219e42cc4b32b058d754369",
+    "src/nvidia/src/gpu/clock_preinit_original_vectors.rs": "0314095d36bd31e4d9c50145bd9d2a6c751ae69a64e25ca9e7827f1d99ea1f31",
+    "src/nvidia/src/gpu/clock_level_memory.rs": "197682e018742ae865f75dabfcabd8cb9dbefff466b05e783764b4e778fca427",
+    "src/nvidia/kernel/clock_store.rs": "8c21ae9f1be043b48f151661ae7b01965319eb5b0ca34fed57bafddc3a825ed6",
+    "tests/dma-mock/clock_store.rs": "22f7afbb17920b78c3110e37957dfe3f704cb26568e534132a7b13bd4e08ffc7",
+    "tools/check_gpu_clock_preinit_binary.py": "2bfe4647fb2b97127b8e654d908e327841d78dca3b124ba00b5f5edfe68ba1e4"
+  }
+}

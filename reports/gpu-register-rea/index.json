@@ -1,0 +1,50 @@
+[
+  {
+    "name": "_nv031092rm",
+    "address": "ram:0x06760d80",
+    "evidence_id": "ev_3583a012a406407eb8c01cf94b94432e02d7ab0127266e1be28b84a32cd37c41",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv031092rm.rea.json"
+  },
+  {
+    "name": "_nv031264rm",
+    "address": "ram:0x06760e10",
+    "evidence_id": "ev_28a7864188cc0a3f5c73996fae045c7670c0168295d0f9601af07e5223edf322",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv031264rm.rea.json"
+  },
+  {
+    "name": "_nv031102rm",
+    "address": "ram:0x06760e80",
+    "evidence_id": "ev_79b6ed3cfe9de96ffff4b63c2e2a9181161ad31b6b939546fb75bf60f0289b58",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv031102rm.rea.json"
+  },
+  {
+    "name": "_nv031266rm",
+    "address": "ram:0x06760f40",
+    "evidence_id": "ev_4a4ef407472fb40d27b5b4a4b9004ae3456eb86e9a84a1c0250c83eebc613e00",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv031266rm.rea.json"
+  },
+  {
+    "name": "_nv049612rm",
+    "address": "ram:0x06ed0a80",
+    "evidence_id": "ev_7c4ef18d53b016bed9a0d1302661bc5b93606ff05e780c10ee81b904b3ee930f",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv049612rm.rea.json"
+  },
+  {
+    "name": "_nv049615rm",
+    "address": "ram:0x06ed0960",
+    "evidence_id": "ev_6dcaa0d022c2f93e6eef64ed8e733198922072882606f062eaebbb72b6c821a6",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv049615rm.rea.json"
+  },
+  {
+    "name": "_nv026844rm",
+    "address": "ram:0x06bcb700",
+    "evidence_id": "ev_b439213c07228f1d69eebf4587eede1fc3cce593e8bccf0af2b5dec14d7f4d24",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv026844rm.rea.json"
+  },
+  {
+    "name": "_nv031156rm",
+    "address": "ram:0x0674d710",
+    "evidence_id": "ev_16831e948b6a4b0aa4cd0b982518724219160ff36ad0a9861b79f01759d28326",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-register-rea/_nv031156rm.rea.json"
+  }
+]

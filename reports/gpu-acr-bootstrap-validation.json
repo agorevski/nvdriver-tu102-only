@@ -1,0 +1,24 @@
+{
+  "source_sha256": {
+    "src/nvidia/src/gpu/acr_image.rs": "434cff63bdc8a798da8486fbad101699afe0248799a951dd8fc883f35cc47415",
+    "src/nvidia/src/gpu/falcon_imem.rs": "989cc183050b7b1bbb28f717992b6ad54248857da4e2e3ac3bef5335685a57bb",
+    "src/nvidia/kernel/firmware.rs": "f879b859389459ad34ebe300e4fe369dab0e49ced9ea842b08b3bc14477c1080",
+    "tests/firmware-unpack/owner.rs": "13cc9eccc0ccafe65e13732bada0a49f7113353bf02ceca1612426b56d357dfa"
+  },
+  "original_parent_allocation_boundary_cases": 8,
+  "original_region_cases": 8,
+  "framebuffer_region_cases_compared_rust": 4,
+  "original_imem_transcripts": 96,
+  "injected_imem_failures": 288,
+  "production_packaging_cases": 6,
+  "original_sec2_unpack_cases": 2,
+  "kernel_owner_host_tests": 1,
+  "strict_core_all_target_clippy": "passed",
+  "strict_kernel_owner_host_clippy": "passed",
+  "physical_gpu_access": false,
+  "real_vram_allocator_bound": false,
+  "actual_falcon_vm_bound": false,
+  "authenticated_bootstrap_completed": false,
+  "native_compute_completed": false,
+  "supersedes_invalidated_transient_inference": "addressSpace2=SYS; actual2=FBMEM; coherentSYS draft removed"
+}

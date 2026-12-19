@@ -1,0 +1,16 @@
+ROM firmware Linux backend checkpoint
+
+Actual production C backend and Rust owned helper compile. All four direct/IOMMU x MSI/INTx guest cases pass113 outer assertions and947 firmware predicates. Each case checks12305 firmware bytes through actual device DMA; cached/UC page attributes, WB restoration and retained cleanup retry are observed. Logical removal retains the firmware resource until cleanup. Host actual Rust/C fixture passes43 direct C assertions and one ownership scenario.
+
+NULL CPU mapping cleanup was fixed before cache/DMA side effects; six regression assertions cover it. Source-policy kernel helper is imported and compiled, with deterministic original-vector generation checked separately.
+
+- Linux firmware backend admits positive SYS allocations up to512KiB, cache0/1 only. FB/WC and zero-size descriptors require actual separate allocator support; no substitution is made.
+- Guest tests establish guest PFN adjacency and PTE cache bits, not host physical adjacency, effective MTRR cache policy, forced-SWIOTLB target backing or NVIDIA physical DMA behavior.
+- Forced WB failure is a VM-only error before the actual OS call; it verifies retained UC pages and a subsequent real WB retry, not arbitrary partial failures inside set_memory_wb.
+- Removal test marks the owned logical GPU/PCI wrapper removed while the guest PCI function remains present. It does not establish physical hotplug or IOMMU-domain detach behavior.
+- Consumer quiescence before free remains a caller obligation. Failed close must retain the complete owner and be explicitly retried; dropping it intentionally retains pins instead of freeing active memory. No automatic workqueue retry is claimed.
+- Host fixture executes actual Rust Pipeline/GpuLease and C adapter with mocked OS primitives. Guest firmware tests directly call the actual C backend while the test module remains loaded; complete Rust Pipeline firmware execution in guest is not claimed.
+- C backend is linked into the production module. Private Rust helper APIs are compiled but can be eliminated until the owning GPU factory invokes them; no end-to-end ROM acquisition/publication path is claimed.
+- Actual runtime, display interface, allocation alignment, DMA policy and GPU530c state must come from their owning factory. Source policy alone does not choose a winning image.
+- Original116 FW,29 tail,120 size and226 source-policy cases are separate original-instruction evidence with intercepted dependencies. Their counts do not establish physical GPU parity.
+- No physical NVIDIA initialization, root installation, command submission, CUDA execution, full feature matrix or full driver parity is proven.

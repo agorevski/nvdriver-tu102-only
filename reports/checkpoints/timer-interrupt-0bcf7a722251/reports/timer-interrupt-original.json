@@ -1,0 +1,1400 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "functions": [
+    "_nv059571rm",
+    "_nv059576rm",
+    "_nv059635rm",
+    "_nv059648rm"
+  ],
+  "cases": 84,
+  "scope": "Actual original instruction execution with only the read/write register leaves intercepted. Not physical GPU execution or a complete StateLoad.",
+  "rows": [
+    {
+      "operation": 0,
+      "value": 0,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 0,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 0,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 1,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 1,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 1,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 3,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 3,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 3,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2779096485,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2779096485,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2779096485,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 4294967295,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 4294967295,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 4294967295,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2147483648,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2147483648,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 0,
+      "value": 2147483648,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 0,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 0,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 0,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          0
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 1,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 1,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 1,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 3,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 3,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 3,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2779096485,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2779096485,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2779096485,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 4294967295,
+      "initial": 0,
+      "result": 1,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 4294967295,
+      "initial": 1,
+      "result": 1,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 4294967295,
+      "initial": 255,
+      "result": 1,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2147483648,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2147483648,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 1,
+      "value": 2147483648,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37120,
+          2147483648
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 0,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 0,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 0,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 1,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 1,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 1,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          1
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 3,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 3,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 3,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2779096485,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2779096485,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2779096485,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096485
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 4294967295,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 4294967295,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 4294967295,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2147483648,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483649
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2147483648,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483649
+        ]
+      ]
+    },
+    {
+      "operation": 2,
+      "value": 2147483648,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483649
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 0,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 0,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 0,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          0
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 1,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 1,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 1,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          1
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          2
+        ],
+        [
+          1,
+          37184,
+          2
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 3,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 3,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 3,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          3
+        ],
+        [
+          1,
+          37184,
+          3
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2779096485,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096487
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2779096485,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096487
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2779096485,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          2779096485
+        ],
+        [
+          1,
+          37184,
+          2779096487
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 4294967295,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 4294967295,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 4294967295,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          4294967295
+        ],
+        [
+          1,
+          37184,
+          4294967295
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2147483648,
+      "initial": 0,
+      "result": 0,
+      "final_marker": 0,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483650
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2147483648,
+      "initial": 1,
+      "result": 0,
+      "final_marker": 1,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483650
+        ]
+      ]
+    },
+    {
+      "operation": 3,
+      "value": 2147483648,
+      "initial": 255,
+      "result": 0,
+      "final_marker": 255,
+      "events": [
+        [
+          0,
+          37184,
+          2147483648
+        ],
+        [
+          1,
+          37184,
+          2147483650
+        ]
+      ]
+    }
+  ]
+}

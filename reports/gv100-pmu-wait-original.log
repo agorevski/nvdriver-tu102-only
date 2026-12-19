@@ -1,0 +1,7 @@
+/home/geodd/.local/opt/rea-python/lib/python3.10/site-packages/unicorn/unicorn_py3/unicorn.py:123: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2012 original commands, legacy GV100 binder and both vtable relocation routes
+36 original legacy PMU INIT queue layouts
+120 original GV100 PMU DMEM read cases
+144 original GV100 PMU inline interrupt cases
+48 original PMU bring-up wait cases

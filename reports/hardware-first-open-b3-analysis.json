@@ -1,0 +1,27 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261118T210335Z.json",
+ "run_log": "reports/post-reboot-20261118T210335Z.log",
+ "module_sha256": "650e4358d3d260728caee2f0138be83f75be3508d678e1fecc6a9c6bc248bb7f",
+ "firmware_container_sha256": "d0cc11446bf4c2422a47845216535f001fa51b868f541d54d9fbd3fbf28cb4e6",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic; module built for 5.15.0-202, accepted through symbol versions",
+ "what_ran": "PCI bind, 104-word read-only inventory, firmware container request (59 records, 93476 bytes), GV100 MC StateLoad, timer StateInitLocked, second inventory, PMC enable written back, first open returned -95, unload, restore to the original driver, passing native CUDA baseline before and after.",
+ "results": {
+  "bringup_notes": "MC load status 0, timer init status 0",
+  "pmc_enable": {
+   "before": "42001120",
+   "after_mc_load": "1fecdff0",
+   "original_first_active": "1fecdff1",
+   "difference": "Bit 0. In the original trace it is set by an earlier routine that writes 0xbfffffff to PMC enable after toggling bits 8 and 12 with bus mastering off; MC StateLoad itself is not the writer. That routine is not implemented yet."
+  },
+  "ptimer": {
+   "009410": "18e93f9d",
+   "009400": "745b9560 -> 7465efc0",
+   "note": "High word matches wall-clock nanoseconds; it was already at that value from the original driver earlier in this boot, so this is weak evidence for the timer write."
+  },
+  "static_registers": "70 of 71 compared words equal. The one difference, 0x88004, mirrors the PCI command word (original 0x106, nvidia_rs 0x502) and is driver state, not a static register."
+ },
+ "report_passed_false_cause": "Tool defect: the script compared the errno name with EOPNOTSUPP while Python names errno 95 ENOTSUP. First open returned the expected value. Fixed in tools/run_hardware_first_open.py.",
+ "not_shown": "No Falcon, memory, FIFO or graphics code ran. No CUDA work ran through nvidia_rs."
+}

@@ -1,0 +1,230 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": true,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 824,
+  "largest_functions": [
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_root",
+      824
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_buffers",
+      792
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::map_buffers",
+      584
+    ],
+    [
+      "<nv_rs_codegen_audit::pci::PmuMessages as nv_rs_core::gpu::pmu_irq::Messages>::dispatch",
+      584
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::constants",
+      440
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::qmd",
+      328
+    ],
+    [
+      "nv_rs_codegen_audit::wpr_shadow::audit::gather",
+      328
+    ],
+    [
+      "<nv_rs_codegen_audit::shared_bar2::SharedBar2<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::build",
+      312
+    ],
+    [
+      "<nv_rs_codegen_audit::vram::VramOwner>::discover",
+      312
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
+      296
+    ],
+    [
+      "<nv_rs_codegen_audit::device_software::Stored>::construct",
+      280
+    ],
+    [
+      "<nv_rs_codegen_audit::firmware::Firmware>::unpack",
+      280
+    ],
+    [
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::allocate_node",
+      264
+    ],
+    [
+      "nv_rs_codegen_audit::codegen_audit::pmu_stall_scope",
+      248
+    ],
+    [
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
+      248
+    ],
+    [
+      "<nv_rs_core::mmu::arena_tables::Tree<nv_rs_codegen_audit::bar2_tables::LinuxPool>>::edit",
+      232
+    ],
+    [
+      "<nv_rs_codegen_audit::irq::ColdPciPolicy>::resolve",
+      232
+    ],
+    [
+      "<nv_rs_codegen_audit::device_software::Stored>::construct::{closure#0}::{closure#1}",
+      216
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::populate",
+      216
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      216
+    ]
+  ],
+  "object_sha256": "82c09d311749ecdbe2c2ccfb23b5c10e2c52e7be2ab87362d523aab1588f6a69",
+  "undefined_symbols": [
+    "                 U nv_rs_clock_monotonic_ns",
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context",
+    "                 U nv_rs_copy_owned",
+    "                 U nv_rs_dma_allocate",
+    "                 U nv_rs_dma_context_close",
+    "                 U nv_rs_dma_context_create",
+    "                 U nv_rs_dma_flush_sysmem",
+    "                 U nv_rs_dma_map",
+    "                 U nv_rs_dma_read",
+    "                 U nv_rs_dma_release",
+    "                 U nv_rs_dma_sync_cpu",
+    "                 U nv_rs_dma_sync_device",
+    "                 U nv_rs_dma_unmap",
+    "                 U nv_rs_dma_write",
+    "                 U nv_rs_gpu_module_get",
+    "                 U nv_rs_gpu_module_put",
+    "                 U nv_rs_gpu_registry_lock",
+    "                 U nv_rs_gpu_registry_unlock",
+    "                 U nv_rs_irq_cold_capabilities",
+    "                 U nv_rs_irq_msix_boot_timeout",
+    "                 U nv_rs_os_busy_ms",
+    "                 U nv_rs_os_context",
+    "                 U nv_rs_pci_bar0_info",
+    "                 U nv_rs_pci_context_irq_lock",
+    "                 U nv_rs_pci_context_irq_unlock",
+    "                 U nv_rs_pci_context_wc_flush",
+    "                 U nv_rs_pci_fifo_irq_lock",
+    "                 U nv_rs_pci_fifo_irq_unlock",
+    "                 U nv_rs_pci_pmu_dmem_lock",
+    "                 U nv_rs_pci_pmu_dmem_unlock",
+    "                 U nv_rs_pci_pmu_mutex_lock",
+    "                 U nv_rs_pci_pmu_mutex_unlock",
+    "                 U nv_rs_pci_power_get",
+    "                 U nv_rs_pci_power_put",
+    "                 U nv_rs_pci_read32",
+    "                 U nv_rs_pci_read32_irq",
+    "                 U nv_rs_pci_timer_irq_lock",
+    "                 U nv_rs_pci_timer_irq_unlock",
+    "                 U nv_rs_pci_write32",
+    "                 U nv_rs_pci_write32_irq",
+    "                 U nv_rs_registry_close",
+    "                 U nv_rs_registry_msi_options",
+    "                 U nv_rs_registry_open",
+    "                 U nv_rs_registry_read",
+    "                 U nv_rs_software_manager_lock",
+    "                 U nv_rs_software_manager_unlock",
+    "                 U nv_rs_thread_cpu_id_limit",
+    "                 U nv_rs_thread_current",
+    "                 U nv_rs_thread_lock",
+    "                 U nv_rs_thread_lock_create",
+    "                 U nv_rs_thread_lock_destroy",
+    "                 U nv_rs_thread_process_context",
+    "                 U nv_rs_thread_storage_alloc",
+    "                 U nv_rs_thread_storage_free",
+    "                 U nv_rs_thread_task_current",
+    "                 U nv_rs_thread_task_get",
+    "                 U nv_rs_thread_task_put",
+    "                 U nv_rs_thread_unlock"
+  ],
+  "scope": "Compile-only retained production SmallVm prepare/freeze/close and native payload composition/writers plus VRAM owner methods firmware unpack/close, and native WPR policy/gather and selected LSF image construction/headers/boot descriptors and concrete shared BAR2 prepare/close/freeze/bind/retire/reference/insert/remove and its actual fault prepare/default/close/retire, and actual canonical timeout field reads/commits and named DWORD base/complete registry composition and cold PCI IRQ policy and GV100 stall programming/routing and engine discovery, with utils.mk production flags and no guest memcpy/memset threshold overrides. Conservative per-function frame accounting is not a complete call-chain stack proof. This object must never be loaded or executed.",
+  "required_entrypoints": [
+    "NV_RS_AUDIT_SMALL_VM_PREPARE",
+    "NV_RS_AUDIT_SMALL_VM_FREEZE",
+    "NV_RS_AUDIT_SMALL_VM_CLOSE",
+    "NV_RS_AUDIT_NATIVE_POPULATE",
+    "NV_RS_AUDIT_VRAM_PREPARE",
+    "NV_RS_AUDIT_VRAM_CLOSE",
+    "NV_RS_AUDIT_VRAM_CREATE",
+    "NV_RS_AUDIT_VRAM_ALLOCATE",
+    "NV_RS_AUDIT_VRAM_MAP",
+    "NV_RS_AUDIT_VRAM_COPY",
+    "NV_RS_AUDIT_VRAM_UNMAP",
+    "NV_RS_AUDIT_VRAM_RELEASE",
+    "NV_RS_AUDIT_VRAM_READ",
+    "NV_RS_AUDIT_VRAM_READ_LOCKED",
+    "NV_RS_AUDIT_VRAM_COPY_LOCKED",
+    "NV_RS_AUDIT_FIRMWARE_UNPACK",
+    "NV_RS_AUDIT_FIRMWARE_CLOSE",
+    "NV_RS_AUDIT_NATIVE_WPR_POLICY_READ",
+    "NV_RS_AUDIT_NATIVE_WPR_POLICY_CLOSE",
+    "NV_RS_AUDIT_NATIVE_WPR_GATHER",
+    "NV_RS_AUDIT_COLD_PCI_IRQ_POLICY",
+    "NV_RS_AUDIT_GV100_STALL_PROGRAM",
+    "NV_RS_AUDIT_GV100_NONSTALL_SERVICE",
+    "NV_RS_AUDIT_GV100_TIMER_ACK",
+    "NV_RS_AUDIT_GV100_FIFO_DEADLINE",
+    "NV_RS_AUDIT_GV100_FIFO_NAMESPACE",
+    "NV_RS_AUDIT_GV100_FIFO_PTIMER",
+    "NV_RS_AUDIT_GV100_FIFO_ROTATION",
+    "NV_RS_AUDIT_GV100_FIFO_WEIGHTED",
+    "NV_RS_AUDIT_GV100_RUNLIST_PREEMPT",
+    "NV_RS_AUDIT_GV100_FIFO_SWITCH",
+    "NV_RS_AUDIT_GV100_FIFO_CONTEXT",
+    "NV_RS_AUDIT_GV100_FIFO_CONTEXT_WRAPPER",
+    "NV_RS_AUDIT_GV100_FIFO_LPWR",
+    "NV_RS_AUDIT_GV100_PMU_MUTEX_ACQUIRE",
+    "NV_RS_AUDIT_GV100_PMU_MUTEX_RELEASE",
+    "NV_RS_AUDIT_GV100_LPWR_ENGINE",
+    "NV_RS_AUDIT_GV100_PMU_COMMAND_MEMORY",
+    "NV_RS_AUDIT_GV100_PMU_INIT",
+    "NV_RS_AUDIT_GV100_PMU_WAIT",
+    "NV_RS_AUDIT_GV100_PMU_STALL_SCOPE",
+    "NV_RS_AUDIT_GV100_PMU_DEFERRED",
+    "NV_RS_AUDIT_GV100_PMU_DEFERRED_WORKER",
+    "NV_RS_AUDIT_GV100_STALL_PENDING",
+    "NV_RS_AUDIT_GV100_ENGINE_DISCOVER",
+    "NV_RS_AUDIT_GV100_STALL_FROM_FIFO",
+    "NV_RS_AUDIT_LSF_IMAGE_PREPARE",
+    "NV_RS_AUDIT_LSF_IMAGE_CLOSE",
+    "NV_RS_AUDIT_LSF_ENTRY_HEADERS",
+    "NV_RS_AUDIT_LSF_BOOT_DESCRIPTOR",
+    "NV_RS_AUDIT_SHARED_BAR2_PREPARE",
+    "NV_RS_AUDIT_SHARED_BAR2_CLOSE",
+    "NV_RS_AUDIT_SHARED_BAR2_FREEZE",
+    "NV_RS_AUDIT_SHARED_BAR2_BIND",
+    "NV_RS_AUDIT_SHARED_BAR2_RETIRE",
+    "NV_RS_AUDIT_SHARED_BAR2_REFERENCE",
+    "NV_RS_AUDIT_SHARED_BAR2_INSERT",
+    "NV_RS_AUDIT_SHARED_BAR2_REMOVE",
+    "NV_RS_AUDIT_DEVICE_SOFTWARE_PREPARE",
+    "NV_RS_AUDIT_TIMEOUT_FIELDS",
+    "NV_RS_AUDIT_TIMEOUT_COMMIT",
+    "NV_RS_AUDIT_TIMEOUT_INTERNAL_COMMIT",
+    "NV_RS_AUDIT_REGISTRY_DWORD_BASE",
+    "NV_RS_AUDIT_REGISTRY_DWORD_COMPLETE",
+    "NV_RS_AUDIT_FAULT_PREPARE_DEFAULT",
+    "NV_RS_AUDIT_FAULT_CLOSE",
+    "NV_RS_AUDIT_FAULT_RETIRE",
+    "NV_RS_AUDIT_QMD",
+    "NV_RS_AUDIT_CONSTANTS",
+    "NV_RS_AUDIT_PUSHBUFFER"
+  ]
+}

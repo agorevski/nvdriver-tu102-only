@@ -1,0 +1,113 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "bindings": {
+    "0x308": "_nv037659rm",
+    "0x310": "_nv037657rm",
+    "0x320": "_nv037667rm",
+    "0x330": "_nv037647rm",
+    "0x3b0": "_nv037628rm",
+    "0x3a8": "_nv037553rm",
+    "0x388": "_nv037700rm"
+  },
+  "fixed_table_rodata": [
+    "0x4d3bf60",
+    "0x4d3c050"
+  ],
+  "fixed_rows": [
+    [
+      4,
+      256,
+      0,
+      0
+    ],
+    [
+      3,
+      8192,
+      0,
+      0
+    ],
+    [
+      1,
+      1048576,
+      0,
+      0
+    ],
+    [
+      8,
+      2097152,
+      0,
+      0
+    ],
+    [
+      14,
+      16777216,
+      0,
+      0
+    ],
+    [
+      43,
+      33554432,
+      0,
+      0
+    ],
+    [
+      2,
+      67108864,
+      0,
+      0
+    ],
+    [
+      7,
+      268435456,
+      0,
+      0
+    ],
+    [
+      11,
+      536870912,
+      0,
+      0
+    ],
+    [
+      13,
+      1073741824,
+      0,
+      0
+    ],
+    [
+      45,
+      524288,
+      0,
+      0
+    ],
+    [
+      46,
+      512,
+      0,
+      0
+    ],
+    [
+      49,
+      4194304,
+      0,
+      0
+    ],
+    [
+      156,
+      0,
+      0,
+      0
+    ],
+    [
+      50,
+      134217728,
+      0,
+      0
+    ]
+  ],
+  "cases": 432,
+  "oracle_sha256": "5eb230b113bb1e526efa6573e19028ae9e482ad657eea86f60db06b4edb2c206",
+  "scope": "Original binder and both conversion loops including vector iteration and bitset access. Table allocation and memset supplied by the fixture. Device-specific rows are modeled. No GPU MMIO."
+}

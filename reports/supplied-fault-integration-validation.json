@@ -1,0 +1,39 @@
+{
+  "status": "partial_supplied_ROM_and_fault_owner_kernel_integration_verified",
+  "passed": true,
+  "module_sha256": "32afe2afec06bbe0619087c6a7c9f16f6510e09cc3348dd24c17b483a39a801b",
+  "immutable_checkpoint": "reports/checkpoints/supplied-fault-integration-32afe2afec06",
+  "workspace_tests_checkpoint": 375,
+  "core_tests_checkpoint": 368,
+  "checks": {
+    "module_build_exit_code": 0,
+    "workspace_tests_exit_code": 0,
+    "workspace_strict_clippy_exit_code": 0,
+    "make_check_exit_code": 0,
+    "additional_fault_default_original_check_exit_code": 0,
+    "full_host_suite_exit_code": 0,
+    "updated_fault_host_tests": 18,
+    "actual_C_DMA_checks": 4330,
+    "object_check_exit_code": 0,
+    "live_control_exit_code": 0,
+    "software_comparisons": 42
+  },
+  "live_software_control_checks": 116,
+  "physical_NVIDIA_bindings_unchanged": true,
+  "original_supplied_prefix_cases": 80,
+  "original_fault_default_cases": 160,
+  "original_fault_HAL_bindings": 47,
+  "VM_evidence": "reports/fault-words-linux-validation.json",
+  "limits": [
+    "Original wholeprefix80cases support selected supplied-source priority, not all firmware/platform/registry/cache/ACPI/PROM source paths.",
+    "Actual512/528byte supplied\u2192tail/cache/FW host paths use realRustownership+Cadapters with mocked OSallocation/MMIO; they are not physical NVIDIA execution.",
+    "Original scripted registry-call leaves are call observations, not proof of real Linux registry mutation; fresh exact Linux writeleaf evidence is being reconciled in owning ROMreports.",
+    "Default-size setup performs actual owned register operations and allocation only; producer address programming still requires a real KernelBus BAR2mapping, root/PTE/TLB and IRQ-source ownership.",
+    "The four guestcases establish actual Linux coherent-word visibility/cleanup with EDU; complete RustFaultOwner-to-physicalNVIDIA IRQ execution is not established.",
+    "Private kernel helpers compile but remain unconnected to the complete GPUglobalfactory; unusedRusthelper bodies may be eliminated from this diagnostic module.",
+    "This checkpoint preserves source subsets and exact binaries, not a hermetic full-tree build manifest. Independent source work continues.",
+    "No physical GPU initialization, command submission, CUDA execution or complete hardware/feature parity is claimed."
+  ],
+  "full_driver_complete": false,
+  "CUDA_supported": false
+}

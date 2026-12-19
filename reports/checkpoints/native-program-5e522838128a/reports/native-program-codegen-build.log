@@ -1,0 +1,15 @@
+make: Entering directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+/home/geodd/.cargo/bin/rustc --edition=2021 --target=x86_64-unknown-none -C opt-level=2 -C panic=abort -C relocation-model=static -C code-model=kernel -C no-redzone=yes -C force-frame-pointers=yes -C overflow-checks=yes -C debuginfo=1 -C embed-bitcode=yes --cfg 'feature="codegen_audit"' --crate-type=staticlib -C lto=fat --crate-name nv_rs_codegen_audit kernel/lib.rs --extern nv_rs_abi=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_abi.rlib --extern nv_rs_core=/home/geodd/nvidia-driver-rs/kernel-open/nvidia/libnv_rs_core.rlib -L dependency=/home/geodd/nvidia-driver-rs/kernel-open/nvidia -o /home/geodd/nvidia-driver-rs/target/codegen/audit.a
+warning: unused import: `ArchitectureRegistry`
+ --> kernel/pf_software.rs:9:24
+  |
+9 | pub use architecture::{ArchitectureRegistry, GpuArchOwner};
+  |                        ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+ld -r --gc-sections --whole-archive /home/geodd/nvidia-driver-rs/target/codegen/audit.a --no-whole-archive -u NV_RS_AUDIT_SMALL_VM_PREPARE -u NV_RS_AUDIT_SMALL_VM_FREEZE -u NV_RS_AUDIT_SMALL_VM_CLOSE -u NV_RS_AUDIT_NATIVE_POPULATE -u NV_RS_AUDIT_QMD -u NV_RS_AUDIT_CONSTANTS -u NV_RS_AUDIT_PUSHBUFFER -o /home/geodd/nvidia-driver-rs/target/codegen/audit.o
+objcopy --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table /home/geodd/nvidia-driver-rs/target/codegen/audit.o
+make: Leaving directory '/home/geodd/nvidia-driver-rs/src/nvidia'

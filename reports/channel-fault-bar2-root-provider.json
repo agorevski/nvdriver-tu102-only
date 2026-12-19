@@ -1,0 +1,36 @@
+{
+  "status": "production-provider-host-validated-not-hardware-or-TLB-ready",
+  "sources": [
+    "src/nvidia/src/mmu/bar2.rs",
+    "src/nvidia/src/mmu/table_store.rs",
+    "src/nvidia/kernel/fault_bar2.rs",
+    "src/nvidia/kernel/fault_owner.rs",
+    "src/nvidia/kernel/dma.rs"
+  ],
+  "validation": {
+    "original_format_instance_cases": 238,
+    "original_bind_cases": 288,
+    "original_bindings": 59,
+    "closed_sysmem_uncached_property": 1,
+    "rust_actual_c_tests": 27,
+    "actual_c_assertions": 4330,
+    "core_bar2_tests": 4,
+    "new_sparse_rollback_tests": 1,
+    "physical_gpu_access": false
+  },
+  "implemented": [
+    "selected initialized format2 factory and actual default big-page selection",
+    "full-board demand and visible/hidden sparse window ownership",
+    "actual coherent BAR2 instance memory with source words/ordering",
+    "same-GPU actual MMIO bind/unbind and full CPU fence",
+    "mandatory real timeout session and status polling with failure-retaining pins"
+  ],
+  "remaining": [
+    "actual full-board policy/FIFO/partition/runtime/timeout-owner assembly",
+    "original RM TLB and bus flush/sysmembar completion",
+    "CPU-visible scratch and other BAR2 client mappings",
+    "fault producer/IRQ and channel/RC services",
+    "actual NVIDIA hardware and hardware-matrix differential validation"
+  ],
+  "details": "reports/channel-fault-bar2-root-provider.txt"
+}

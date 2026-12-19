@@ -1,0 +1,45 @@
+{
+  "checks": {
+    "no_unresolved_rust_or_userspace_symbols": true,
+    "private_adapters_resolved_in_module": true,
+    "no_simd_or_x87_registers": true,
+    "no_kernel_unsupported_got_relocations": true,
+    "no_unwind_sections": true,
+    "no_stack_reservation_above_1024_bytes": true,
+    "no_rsp_redzone_references": true,
+    "rust_protocol_entry_present": true,
+    "rust_event_selftest_present": true,
+    "rust_capabilities_entry_present": true,
+    "rust_system_memory_entries_present": true,
+    "distinct_module_name": true,
+    "no_pci_aliases": true
+  },
+  "rust_object_undefined_symbols": [
+    "nv_rs_copy_owned",
+    "nv_rs_dma_context_close",
+    "nv_rs_dma_context_create",
+    "nv_rs_dma_release",
+    "nv_rs_dma_unmap",
+    "nv_rs_gpu_module_get",
+    "nv_rs_gpu_module_put"
+  ],
+  "private_adapters_resolved_in_module": [
+    "nv_rs_copy_owned",
+    "nv_rs_dma_context_close",
+    "nv_rs_dma_context_create",
+    "nv_rs_dma_release",
+    "nv_rs_dma_unmap",
+    "nv_rs_gpu_module_get",
+    "nv_rs_gpu_module_put"
+  ],
+  "kernel_vermagic": "5.15.0-202-generic SMP mod_unload modversions",
+  "sha256": {
+    "kernel-open/nvidia/nv-rust.o_binary": "fae0f9a1ad12d6c29aea94746c6d57760f356e863d92d43f9bf32fa09be138a8",
+    "kernel-open/nvidia_rs.ko": "ed076ff339cee4de667dd3a6625ab08ecfb21c2b3586df7ba43de135bd6e8dc3"
+  },
+  "limits": [
+    "Machine-code checks cover this build only.",
+    "This static check does not prove live execution; see the build-matched live-control-session.json.",
+    "Opt-in PCI bridge is present; empty pci_target binds no GPUs. Physical PCI/DMA/GPU behavior remains unvalidated."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "classification": "progress",
+  "previous_goal_turn_classification": "progress",
+  "passed": true,
+  "implemented": [
+    "Stable owned Linux hrtimer callback storage with retained GPU/module lifetime",
+    "Actual IRQ-disabled start, synchronous cancel/close, failed IRQ-disabled close and last-lease removal tests in4Linux guest modes",
+    "Actual Linux524289-byte CPU-ROM allocation/zero/volatile traversal test",
+    "Imported unpublished BAR2 staging plus its page-table module dependency",
+    "Clock-parent and cache-source original instruction checks added tocommonchecks",
+    "Corrected fictitious Linuxregistrywriter dependency; preserved explicit ownership transfer after compilerGOTregression"
+  ],
+  "evidence": [
+    "reports/nano-timer-validation.json",
+    "reports/gpu-clock-registry-validation.json",
+    "reports/channel-fault-bar2-staging.json",
+    "reports/gpu-pf-rom-cached-source-recovery.json"
+  ],
+  "checks": {
+    "module_build_exit_code": 0,
+    "main_object_exit_code": 0,
+    "live_control_exit_code": 0,
+    "make_check_exit_code": 0,
+    "host_adapter_suite_exit_code": 0,
+    "actual_VM_kernel_clippy_exit_code": 0,
+    "VM_result_gate_exit_code": 0,
+    "additional_cache_source_original_check_exit_code": 0,
+    "additional_Linux_registry_leaf_check_exit_code": 0
+  },
+  "workspace_tests_checkpoint": 387,
+  "VM_cases": 4,
+  "VM_outer_assertions_per_case": 123,
+  "VM_nano_predicates_per_case": 29,
+  "VM_CPU_ROM_predicates_per_case": 5,
+  "module_sha256": "2eb4c478e746703aa37358e1ff1cf501ed3babe681e82a532993fe40024dbc14",
+  "full_driver_complete": false,
+  "CUDA_supported": false,
+  "limits": [
+    "The actual OS timer uses synthetic atomic-counter callbacks in the guest. Original RM ISR/deferred threadState, actual NvState/GPU/TMR/event ownership, queued-work references, callback059567 and StateLoad restoration remain required.",
+    "Creation/cancel/destroy require process context; start supports IRQ-disabled context and is tested there. Same-owner teardown is exclusive. Internal C locks alone do not make a waiter racing destroy/free safe.",
+    "Callback is Sync and static-owned. Cancel joins only this timer callback; independently queued work must own its own data/GPU/module references and be joined by its own lifecycle.",
+    "Invalid-context explicit close retains the usable owner and is tested. Invalid-context Drop deliberately retains payload/registration/module pin; leaking Drop is reviewed but not deliberately left behind in guest clean-unload tests.",
+    "Pending cancellation, actual callback delivery and repeated close are tested. Cancellation while a deliberately blocked callback is running and exhaustive restart/cancel races remain additional validation work.",
+    "Actual Linux5.15.0-202 x86_64/KVM timer behavior is measured. Other kernels, RT variants, low-memory allocation failures and actual RM event semantics require further coverage.",
+    "The CPU ROM allocation test verifies524289 bytes and representable-size rejection. PROM acquisition and physically contiguous firmware DMA bounds remain separate; the latter is still capped512KiB.",
+    "Nano C primitives are linked and checked in the production module. The complete GPU timer factory does not yet invoke the private Rust owner; unused Rust helper bodies may be eliminated.",
+    "Guest input binaries are exact and retained. Source snapshots are scoped; independent source work means this is not a hermetic full-tree build manifest.",
+    "No physical NVIDIA timer/MMIO initialization, GPU command submission, CUDA execution or full hardware/feature parity is claimed."
+  ],
+  "next": "OriginalRM ISR/deferred registration/work/event lifetime, actual kernelclock transport, priority-safe PROM source, and full-board BAR2 installed-root/TLB ownership remain incomplete."
+}

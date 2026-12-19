@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": true,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 88,
+  "largest_functions": [
+    [
+      "NV_RS_AUDIT_ARCH_GET",
+      88
+    ],
+    [
+      "NV_RS_AUDIT_ARCH_CLOSE",
+      40
+    ],
+    [
+      "NV_RS_AUDIT_ARCH_IMAGE",
+      8
+    ],
+    [
+      "NV_RS_AUDIT_ARCH_NEW",
+      8
+    ],
+    [
+      "NV_RS_AUDIT_ARCH_REFERENCES",
+      8
+    ]
+  ],
+  "object_sha256": "8ba36025c7a9e338be8ec8e9f62858bf9dce3a5f37389359cb22b223e7a728ad",
+  "undefined_symbols": [
+    "                 U __x86_return_thunk",
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context"
+  ],
+  "scope": "Compile-only actual ArchitectureRegistry<32> get/create/cache ownership, final-storage constructor, reads, external-reference preflight and cleanup under unchanged utils.mk production flags. Five real retained typed wrappers, no memcpy/memset threshold overrides. No module loading/GPU access. Fixed per-function stack check is not a full call-chain bound.",
+  "required_entrypoints": [
+    "NV_RS_AUDIT_ARCH_GET",
+    "NV_RS_AUDIT_ARCH_NEW",
+    "NV_RS_AUDIT_ARCH_CLOSE",
+    "NV_RS_AUDIT_ARCH_REFERENCES",
+    "NV_RS_AUDIT_ARCH_IMAGE"
+  ]
+}

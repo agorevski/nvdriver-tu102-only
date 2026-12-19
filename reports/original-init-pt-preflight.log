@@ -1,0 +1,2 @@
+[ perf record: Woken up 2 times to write data ]
+[ perf record: Captured and wrote 0.049 MB /home/geodd/nvidia-driver-rs/target/perf-pt-preflight.data ]

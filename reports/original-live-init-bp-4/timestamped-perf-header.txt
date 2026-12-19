@@ -1,0 +1,32 @@
+# ========
+# captured on    : Tue Nov 17 20:08:27 2026
+# header version : 1
+# data offset    : 712
+# data size      : 183904
+# feat offset    : 184616
+# hostname : geodd03
+# os release : 5.15.0-202-generic
+# perf version : 5.15.222
+# arch : x86_64
+# nrcpus online : 64
+# nrcpus avail : 64
+# cpudesc : Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz
+# cpuid : GenuineIntel,6,85,4
+# total memory : 263760268 kB
+# cmdline : /usr/lib/linux-tools-5.15.0-202/perf record --per-thread -T -o /home/geodd/nvidia-driver-rs/reports/original-live-init-bp-4/timestamped-perf.data -e mem:0xffffffffc2537040:x -e mem:0xffffffffc2536ffe:x -e mem:0xffffffffc20b7484:x -e mem:0xffffffffc20b761f:x --intr-regs=AX,DI,SI,DX -c 1 -m 512 --max-size 32M -- /home/geodd/nvidia-driver-rs/target/hardware-hello/native-hello /home/geodd/nvidia-driver-rs/target/hardware-hello/native_hello.sm70.cubin 0000:1a:00.0 317735713 
+# event : name = mem:0xffffffffc2537040:x, , id = { 4380 }, type = 5, size = 128, { sample_period, sample_freq } = 1, sample_type = IP|TID|TIME|ID|REGS_INTR, read_format = ID, disabled = 1, mmap = 1, comm = 1, enable_on_exec = 1, task = 1, sample_id_all = 1, exclude_guest = 1, mmap2 = 1, comm_exec = 1, ksymbol = 1, bpf_event = 1, bp_type = 4, { bp_addr, config1 } = 0xffffffffc2537040, { bp_len, config2 } = 0x8, sample_regs_intr = 0x39
+# event : name = mem:0xffffffffc2536ffe:x, , id = { 4381 }, type = 5, size = 128, { sample_period, sample_freq } = 1, sample_type = IP|TID|TIME|ID|REGS_INTR, read_format = ID, disabled = 1, enable_on_exec = 1, sample_id_all = 1, exclude_guest = 1, bp_type = 4, { bp_addr, config1 } = 0xffffffffc2536ffe, { bp_len, config2 } = 0x8, sample_regs_intr = 0x39
+# event : name = mem:0xffffffffc20b7484:x, , id = { 4382 }, type = 5, size = 128, { sample_period, sample_freq } = 1, sample_type = IP|TID|TIME|ID|REGS_INTR, read_format = ID, disabled = 1, enable_on_exec = 1, sample_id_all = 1, exclude_guest = 1, bp_type = 4, { bp_addr, config1 } = 0xffffffffc20b7484, { bp_len, config2 } = 0x8, sample_regs_intr = 0x39
+# event : name = mem:0xffffffffc20b761f:x, , id = { 4383 }, type = 5, size = 128, { sample_period, sample_freq } = 1, sample_type = IP|TID|TIME|ID|REGS_INTR, read_format = ID, disabled = 1, enable_on_exec = 1, sample_id_all = 1, exclude_guest = 1, bp_type = 4, { bp_addr, config1 } = 0xffffffffc20b761f, { bp_len, config2 } = 0x8, sample_regs_intr = 0x39
+# CPU_TOPOLOGY info available, use -I to display
+# NUMA_TOPOLOGY info available, use -I to display
+# pmu mappings: uncore_cha_1 = 26, uncore_irp_3 = 56, software = 1, uncore_cha_14 = 39, uncore_imc_5 = 17, uncore_m3upi_0 = 21, uncore_iio_free_running_5 = 52, uncore_irp_1 = 54, uncore_m2m_1 = 11, uncore_cha_12 = 37, uncore_imc_3 = 15, uncore_cha_8 = 33, uncore_iio_free_running_3 = 50, uncore_cha_10 = 35, uncore_imc_1 = 13, uncore_upi_1 = 19, power = 62, uncore_cha_6 = 31, uncore_iio_free_running_1 = 48, uncore_iio_4 = 45, uprobe = 7, cpu = 4, uncore_cha_4 = 29, uncore_iio_2 = 43, cstate_core = 60, breakpoint = 5, uncore_cha_2 = 27, uncore_irp_4 = 57, uncore_cha_15 = 40, uncore_m3upi_1 = 22, uncore_iio_0 = 41, tracepoint = 2, uncore_cha_0 = 25, uncore_irp_2 = 55, uncore_cha_13 = 38, cstate_pkg = 61, uncore_imc_4 = 16, uncore_cha_9 = 34, uncore_iio_free_running_4 = 51, uncore_ubox = 24, uncore_irp_0 = 53, uncore_m2m_0 = 10, uncore_cha_11 = 36, uncore_imc_2 = 14, uncore_upi_2 = 20, kprobe = 6, uncore_cha_7 = 32, uncore_iio_free_running_2 = 49, uncore_iio_5 = 46, uncore_imc_0 = 12, uncore_upi_0 = 18, uncore_cha_5 = 30, uncore_iio_free_running_0 = 47, uncore_pcu = 59, msr = 9, uncore_iio_3 = 44, intel_pt = 8, uncore_cha_3 = 28, uncore_irp_5 = 58, uncore_m3upi_2 = 23, uncore_iio_1 = 42
+# CACHE info available, use -I to display
+# time of first sample : 143562.271720
+# time of last sample : 143568.116377
+# sample duration :   5844.657 ms
+# MEM_TOPOLOGY info available, use -I to display
+# cpu pmu capabilities: branches=32, max_precise=3, pmu_name=skylake
+# missing features: TRACING_DATA BRANCH_STACK GROUP_DESC AUXTRACE STAT CLOCKID DIR_FORMAT COMPRESSED CLOCK_DATA HYBRID_TOPOLOGY HYBRID_CPU_PMU_CAPS 
+# ========
+#

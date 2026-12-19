@@ -1,0 +1,8 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "oracle_c_sha256": "1a7d9e178b8b731edcc0bf261a853b7ceaba37949cd7b43faf9077220f92824b",
+  "cases": 576,
+  "fnv1a64": "ae6450fcc77bbf18",
+  "domain": "2replacement modes x9depths x32dense/sparse seeds; both pools130records,592nodeflags,callbackorder and currentpool identity",
+  "limits": "Literal original inferred021074/021109/021101 C only. Callback bodies are recorders, not claimed original object behavior. No original machine code or hardware runs."
+}

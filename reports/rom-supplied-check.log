@@ -1,0 +1,11 @@
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo fmt --all -- --check
+error: couldn't find file `/home/geodd/nvidia-driver-rs/src/nvidia/src/mmu/fault_setup_tests.rs`
+  --> /home/geodd/nvidia-driver-rs/src/nvidia/src/mmu/fault_setup.rs:99:1
+   |
+99 | mod tests;
+   | ^^^^^^^^^^
+   |
+   = help: you might have meant to open `/home/geodd/nvidia-driver-rs/src/nvidia/src/mmu/fault_ring_tests.rs`
+
+Error writing files: failed to resolve mod `tests`: /home/geodd/nvidia-driver-rs/src/nvidia/src/mmu/fault_setup_tests.rs does not exist
+make: *** [Makefile:29: check] Error 1

@@ -1,0 +1,39 @@
+{
+ "scope": "GV100 engine HAL function tables and the OBJMC StateLoad body",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "implemented": [
+  "tools/gpu_engine_hal_bindings.py runs each engine class's original HAL binders and property initializers in isolation with chip HAL 0x23 and RM HAL 2 and records every function pointer and plain property value stored into the object: 4059 function slots and 346 properties across 51 classes. Bindings verified by hand earlier agree, and OBJFIFO+7c1 = 1 is reproduced.",
+  "reports/gpu-stage-engine-worklist.json maps each non-default engine stage slot to the body bound in its class vtable (398 slots, 290 unique bodies).",
+  "Core gpu::mc_load implements GV100 OBJMC StateLoad: PMC enable is read and written back with every engine bit set (or the alternate word when GPU+52fc and GPU+6d29 are set), a 2 microsecond delay follows, and PMC enable bit 30, the mask the GV100 translation selects for MC engine 2, is cleared unless the GPU+1f70 object exists with byte 190a clear."
+ ],
+ "verification": {
+  "original_mc_load_cases": 160,
+  "original_functions_executed": 13,
+  "binder_selected_slots": {
+   "0x150": "_nv043634rm",
+   "0x158": "_nv043619rm",
+   "0x180": "_nv043573rm",
+   "0x190": "_nv043639rm"
+  },
+  "oracle_sha256": "139c2c7799b5aa1dd796338f4a5e2b33718af2b4fd877bfdecd0e4cb86c00ef7",
+  "workspace_tests_passed": 524,
+  "strict_clippy_and_format_passed": true,
+  "consistent_physical_observation": "reports/original-register-states-b3.json shows PMC enable 0x42001120 with no client and 0x1fecdff1 as the first active value, which is 0xfffffffe written and bit 30 cleared."
+ },
+ "limits": [
+  "Production first open does not call the MC load; no engine object set exists yet. The kernel module is unchanged by this increment.",
+  "The binder pass treats only routines that store values without calling out as binders or property initializers. Five classes show no function slots and may be bound elsewhere.",
+  "The agreement with the sampled physical register values is circumstantial: the sampler sees states, not the writes that produced them."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/mc_load.rs": "eb28932ea9b219776a11abae636d988bc778118ef843ba5aadbe2ed368c5a1e3",
+  "tools/check_gpu_mc_load_binary.py": "ce52251dca10ca93a754c67ab1b436a66ade7c8d8093da5305432beadb87a9eb",
+  "tools/gpu_engine_hal_bindings.py": "67f1c899b2b991ef167ccdd2cff5c337c8ccaa59bb792f0951ac205568911b56",
+  "tools/gpu_stage_engine_worklist.py": "ca924b2cfed092cc9fb50bc2f92d4d11f101a3ec0f3736874165a1ab14a78479"
+ },
+ "reports": [
+  "reports/gpu-mc-load-original.json",
+  "reports/gv100-engine-hal-bindings.json",
+  "reports/gpu-stage-engine-worklist.json"
+ ]
+}

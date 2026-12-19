@@ -1,0 +1,45 @@
+{
+  "scope": "read-only concrete per-device timeout association design",
+  "implementation_changed": false,
+  "physical_gpu_access": false,
+  "recommended_identity": "private externalGpuLease-backed exactlogical/keyview underactualoperationmutex",
+  "persistent_state": "ownedpointerfreeRecord + scopedborrowedState; no selfreference or embeddedGpuLease",
+  "critical_cleanup_gap": "owned pendingRMinstance reservation on failedconstructorclose; idempotentallresourcefinalizer",
+  "native_os_parent": "actualtypedper-device9d8DeviceContext distinctfrom1e60SystemOs",
+  "timeout_key": "checkedAtomicU32 monotonicallynonreused; nevertruncatedregistrygeneration/index/PCIid",
+  "analysis": "reports/timer-timeout-association-design.txt",
+  "inspected": [
+    {
+      "path": "src/nvidia/kernel/gpu.rs",
+      "sha256": "60ed567eec9b2c8b3703c8ad5f814d8bb38da9c4f1e848a9caca13d57cca14af"
+    },
+    {
+      "path": "src/nvidia/kernel/gpu_registry.rs",
+      "sha256": "8091380dae9348ff1b657f4fb0c0eb832d4f76897c2e3f2063b3a61afaeec6da"
+    },
+    {
+      "path": "src/nvidia/kernel/pf_software.rs",
+      "sha256": "18082d9e98169e976a2b16f8257ba00744e2a38193022b6c868f0a076425a7fd"
+    },
+    {
+      "path": "src/nvidia/kernel/timeout_runtime.rs",
+      "sha256": "0e0d90ce5e8790b49ef386f0e3e2f8fbd9b4bda67ddbe53c94f479e7209b5070"
+    },
+    {
+      "path": "src/nvidia/kernel/registry.rs",
+      "sha256": "00e727660275fe19fa82e3bfbc1422364136571abada8c5c7b15ba1bb5420ab8"
+    },
+    {
+      "path": "src/nvidia/src/gpu/instances.rs",
+      "sha256": "d858a1d292fe7cc740873a9d0b62c6974fc80126e057d8adf49a9da0e6086d4c"
+    },
+    {
+      "path": "kernel-open/nvidia/gpu_owner.c",
+      "sha256": "4d074ed00a2e632d1d97b5a9dc42000e4fc664909f0d300d8cd14ea5e89ffba0"
+    },
+    {
+      "path": "kernel-open/nvidia/pci_driver.c",
+      "sha256": "029a27ae75475487b402c73d720c2d322ed9ee406d4f46a9fbca2a5fa6aed7c5"
+    }
+  ]
+}

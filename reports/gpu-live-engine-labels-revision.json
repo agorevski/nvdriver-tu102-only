@@ -1,0 +1,18 @@
+{
+  "previous_root_input_sha256": "29ce5c1025eb1e13ee3ddf2afab9b5a2b934a529539eacba873659f52f29354b",
+  "updated_root_input_sha256": "8d3b7c38ed58785e0a8078605ffde60f672292674005b97490db981e37cfb796",
+  "revision": "Root renamed timestamp field monotonic_ns to perf_time_ns and added sample_clock contract. Previous cross-clock interpretation is invalidated; numeric sample timestamps/callback/GPU/engine/stage identities unchanged.",
+  "verified_samples": 257,
+  "verified_fields": [
+    "numeric timestamp",
+    "sample",
+    "callback symbol",
+    "callback address",
+    "GPU owner",
+    "EngState owner",
+    "engine_ordinal0",
+    "stage",
+    "source_line"
+  ],
+  "new_sample_clock": "Recorder default perf clock; no claim of equivalence to CLOCK_MONOTONIC or timestamps from another run."
+}

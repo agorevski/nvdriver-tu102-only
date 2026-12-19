@@ -1,0 +1,98 @@
+Concrete first MMU registry call: Linux Base + constructed SYS OBJPFM NBSI
+
+The first selected040666 constructor registry call now has real source owners.
+This is CPU initialization before per-device NBSI table discovery, not a claim of
+GPU/FB StateInit or BAR2 activation. All original NVIDIA devices stay untouched.
+
+Linux Base ownership
+kernel-open/nvidia/registry_adapter.c/h owns per-context local/global typed records
+and snapshots the actual read-only module registry_dwords configuration. Source:
+matching580 unix/src/registry.c RmReadRegistryDword/regFindRegistryEntry and
+osapi.c rm_parse_option_string, plus kernel-open/nvidia/os-interface.c os_strtoul.
+Lookup is ASCII case-insensitive: local/global DWORD first, then local/global
+binary >=4 bytes. Missing returns executed NV_ERR_GENERICffff, preserving the
+output. Configuration removes whitespace, skips malformed pairs, accepts numeric
+prefixes and unsigned NvU32 wrapping, matching Linux simple_strtoul behavior.
+The new module parameter is this driver's actual configuration source, not a copy
+of the proprietary driver's live mutable registry. The selected MMU keys are not
+entries in NVIDIA nv_parms and use the generic DWORD path. Per-device option
+string parsing and unrelated parameter-table side effects are not claimed here.
+
+kernel/registry.rs retains the actual SYS OS reference and canonical PF parent
+identity. Every read validates that parent's actual1e60 OS link. Outer Linux
+unavailability remains distinct from an executed NV status. Partial open and
+invalid-context cleanup retain ownership until explicit close succeeds.
+CompleteRegistry executes Base first, then the mandatory actual NBSI reader on
+ANY nonzero Base status. No supplied NBSI reader yields outer unavailability;
+Base success never calls NBSI. There is no default not-found fallback.
+
+Actual NBSI source
+SYS210 is OBJPFM classb543ae. Its051104 constructor calls037439 on its NBSI
+subobject at58. The actual initializer sets maxOS1, hash seeds811c9dc5, perGPU
+source masks3b and NULL driver-table/cache/override pointers. A shared owned
+kernel/system_platform.rs now executes that initializer into real CPU backing,
+with reference-counted lifetime and32 monotonic perGPU table-init phase gates.
+The selected046528 DWORD registry wrapper calls029337->SYS210+58 and029338;
+when that OWNED constructed slot is NULL, the original returns NV56. That is an
+executed selected branch, not a substitute for an unavailable backend.
+PM90b returns3f; invalid GPU indexes returnffff; output remains unchanged.
+Original028858/028861 compute a case-folded, alternating-high-bit FNV variant;
+ordinary FNV-1a would be wrong. Empty keys use the stored full FNV seed.
+
+The source prefix is invalidated before actual table initialization begins.
+It never claims ACPI/ROM tables absent in the hardware, never returns ready
+from a reset skip and cannot be reused for later discovered driver tables.
+Actual initNbsiTable037440/ACPI/ROM/cache ownership is a later required stage.
+Matching580 osinit.c places initNbsiTable later in adapter initialization after
+HAL/X86-emulator/vendor-registry stages. The owning dispatcher must preserve
+actual construction order and stop using this prefix at that transition.
+The Rust owner represents the NBSI subobject/lifetime; other OBJPFM services
+and a callable native NVOC ABI are not claimed.
+
+Parent integration
+MmuInitialization sources current canonical GPU properties at configure_registry,
+not an old software-prefix snapshot. It attaches same-parent OS and LinuxRegistry
+owners. With the real constructed PlatformReference, constructor registry policy
+executes and reaches the next concrete MissingFramebufferOwner stage. No configured
+big-page capability is exposed until real FB+820 state and040636 policy finish.
+Mmu close retains actual registry/SYS dependencies on Linux cleanup refusal.
+The parent KernelGpu/SYS dispatcher must retain its own OS/PFM references beside
+PF links and serialize actual construction, removal and table initialization.
+
+Validation
+check_nbsi_prefix_binary.py --check executes original051104/037439 initializer,
+046528/029338 read path and028858/028861 hashes in private Unicorn memory:
+108 reads,9 hashes and the complete 900-byte initialized subobject match.
+Only diagnostics are modeled; no native kernel driver executes.
+Fresh complete REA evidence is reports/channel-mmu-nbsi-prefix-rea/index.json.
+The original constructor-policy oracle separately covers216 bigpage and160
+registry cases. Original OBJOS construction/initialization bytes also pass.
+Core tests compare whole NBSI image/hash/status cases and reject non-prefix slots.
+The actual C registry fixture verifies numeric parsing, scope/type precedence,
+unchanged failures and cleanup refusal. Rust/C fixture creates real PF/GpuArch/
+SYS owners, performs Base and NBSI fallback, completes the actual early MMU
+registry stage, rejects post-table-init lookup, and retains partial cleanup.
+Every actual Base open allocation failure unwinds without losing SYS ownership.
+Strict workspace and scoped host Clippy and owned formatting have passed;
+parent owns main-module/object/actual guest integration validation.
+
+Remaining shortest dependency
+The actual initialized GPU memory-size owner provides GPU1ed0+820 to040636.
+Its class/factory mapping remains to be proven from the GPU layout. Initial metadata zero or PCI BAR length must not
+stand in for this memory state. Parent GPU construction/registry policy must run
+in original order. Whole-board visible/hidden BAR2 policy, both fault sizes,
+partition/FIFO demand, real timeout/thread services and BAR2 scratch/other client
+mappings remain necessary before root bind/TLB/fault producer activation.
+No physical GPU access, IRQ, GR channel, kernel submission or CUDA parity claim.
+
+Coordination note: kernel_transport now owns additive typed-string methods in
+registry_adapter.c/h and kernel/registry.rs for SuppressClassList. DWORD semantics
+remain fixed. It may add the separately recovered046529 string prefix path,
+whose PM behavior differs from the DWORD wrapper; shared phase/lifetime gates
+must remain. This report's validation scope is the DWORD path described above.
+
+Invalidated association: a27aef/006623/022970/021618 was incorrectly linked
+to GPU1ed0. In022970 the parent has a display-side layout and resolves an
+ancestor GPU; its same numeric1ed0 offset is unrelated. Brightness handling in
+021618 exposed the mismatch. No production memory code used that class mapping.
+The independently executed040636 slot/arithmetic proof remains valid.

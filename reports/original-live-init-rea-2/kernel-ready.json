@@ -1,0 +1,165 @@
+{
+  "scope": "Only selected PID and inherited threads/children through event-fork. Entry probes and declared read-only fields; no driver rebinding, GPU reset, original memory writes, or service/persistence changes. Asynchronous kernel workers not inheriting the selected PID are not covered.",
+  "pid": 529889,
+  "pid_starttime": "14136471",
+  "probe_group": "nv_rs_init_532704",
+  "bindings_before": {
+    "0000:89:00.0": "nvidia",
+    "0000:88:00.0": "nvidia",
+    "0000:1b:00.0": "nvidia",
+    "0000:3e:00.0": "nvidia",
+    "0000:1a:00.0": "nvidia",
+    "0000:3d:00.0": "nvidia",
+    "0000:b3:00.0": "nvidia",
+    "0000:b2:00.0": "nvidia"
+  },
+  "clock_before": {
+    "monotonic_ns": 141672950580670,
+    "realtime_ns": 1794944208893813986
+  },
+  "kernel": "5.15.0-202-generic",
+  "nvidia_version": "NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.178.04  Tue Jul  7 12:38:21 UTC 2026\nGCC version:  gcc version 11.4.0 (Ubuntu 11.4.0-1ubuntu1~22.04.3) \n",
+  "errors": [
+    {
+      "symbol": "rm_init_adapter",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "rm_shutdown_adapter",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv000790rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv031364rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv030235rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv030241rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033663rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033665rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033300rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033662rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033231rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033664rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033298rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv033685rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv055403rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028309rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028308rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043609rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027753rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027729rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv017686rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv017682rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016741rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016753rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv016953rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028470rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043236rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043182rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv043215rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv027605rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv029864rm",
+      "error": "[Errno 22] Invalid argument"
+    },
+    {
+      "symbol": "_nv028607rm",
+      "error": "[Errno 22] Invalid argument"
+    }
+  ],
+  "registered": [
+    {
+      "event": "e00",
+      "symbol": "nv_open_device",
+      "definition": "p:nv_rs_init_532704/e00 nv_open_device arg1=%di:x64 arg2=%si:x64 arg3=%dx:x64 arg4=%cx:x64 arg5=%r8:x64 arg6=%r9:x64"
+    },
+    {
+      "event": "e01",
+      "symbol": "nv_close_device",
+      "definition": "p:nv_rs_init_532704/e01 nv_close_device arg1=%di:x64 arg2=%si:x64 arg3=%dx:x64 arg4=%cx:x64 arg5=%r8:x64 arg6=%r9:x64"
+    }
+  ],
+  "ready_monotonic_ns": 141675152788712
+}

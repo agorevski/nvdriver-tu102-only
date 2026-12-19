@@ -1,0 +1,58 @@
+{
+  "scope": "Concrete whole selected GV100 MC domain4 reset plus BIF/Bus transitive children; retained kernel owner, no FIFO/GR/channel admission",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": [
+    "reports/native-fifo-mc-rea/index.json",
+    "reports/native-fifo-mc-accessors-rea/index.json",
+    "reports/native-fifo-reset-oracle.json",
+    "reports/native-fifo-init-oracle.json"
+  ],
+  "source_binding": {
+    "entry": "028145\u2192028143\u2192043611 domain4/delay0;006001 selected MC130043609, MC138043605",
+    "BIF": "005948/005949/005950 selected608017686 and610017682",
+    "GPU": "Actual005978 instructions select208031264,210031094,218031092 for chipHAL35/runtime2; these use BAR0 config-shadow DWORDs, not Linux config word operations",
+    "Bus": "005951/005952/005953 selected220018640,210018450,370018468,230018641,228018636"
+  },
+  "implemented": [
+    "Read actual DWORD88004, retain original before first possibly-visible write, clear bit2, update real required GPU96c metadata provider",
+    "Read PMC_ENABLE200, retain original, clear PFIFO bit8, real OSdelay2us and executed TMR180delay0, restore original permitted bits, OSdelay2us, update GPU96c, restore exact saved command DWORD through88004",
+    "Exact domain4 MC138 has no bits15..34, so executes no engine-mask mutation; no different reset-domain fallback assumed",
+    "Bus220 error path1100 bit3 reads9084/9088, reports required diagnostics, W1C1100, updates owned Bus668 cache and writes1140, then actual9080/88714 receive-timeout policies;228 selected actual noop",
+    "Original executed OS/TMR status is ignored exactly, including65; outer unavailable MMIO/delay errors stop and retain all state",
+    "Domain4 kernel owner consumes real required Dependencies and GpuLease, verifies exact owner/guard identity, retains controller/module graph on failures, denies ordinary close/restart while failed",
+    "Explicit unsafe quiescence recovery restores saved PMC/command and marks Recovered separately from original Complete; no completion/semaphore or caller bool substitutes for real quiescence",
+    "No new PCI writer helper needed: proven selected path is DWORD config shadow, including original upper16 W1C effects. Kernel BIF318 bridge corrected to exact shadow88014/88018 before12d0 write"
+  ],
+  "validation": {
+    "original_whole_domain4_cases": 288,
+    "cases": "Original028145+028143+043611+selectedMC130/138/BIF/GPU/Bus instruction bodies execute. MMIO, OS/TMR delay and logging leaves are modeled; source metadata writes are recorded at actual instruction execution.",
+    "core_tests": "Whole original MMIO+metadata order, final cache/flag, and every register/delay failure preserving saved state and refusing restart",
+    "actual_kernel_rust_c_fixture": "9tests pass; main integration adds11 reset scenarios:success plus every10 C MMIO failure point, retained two module pins, close/restart refusal, explicit model quiescence restoration and dependency-close failure/retry",
+    "init_regression": "171 original init MMIO/ordering+42 whole CHID/TSG constructor cases; same-GPU actual C bridge capacity/guard/failure tests pass",
+    "deterministic_tools": [
+      "tools/generate_native_fifo_reset_oracle.py --check",
+      "tools/generate_native_fifo_init_oracle.py --check"
+    ],
+    "strict_checks": "Core all-target and direct kernel Rust/C fixture Clippy -Dwarnings pass; both deterministic --check generators pass"
+  },
+  "remaining": [
+    "Production Dependencies implementation must retain actual selected MC/BIF/KernelBif/Bus and OS/TMR/controller owners; the test provider is an explicit model, never real initialized hardware",
+    "Actual graph factory must supply true Bus668 cache and GPU96c ownership under same GPU operation mutex; no dummy NVOC private heap image or manufactured readiness bit is created",
+    "Full KernelFifo/OBJFIFO StateInit/Load parent still needs registered actual engine/runlist metadata,027770 disable/wait and027803 re-enable services, optional GPU1fc0168 constructor provenance, and required scheduler/GR/context/firmware/MMU graph",
+    "Shared canonical BAR2 owner is being integrated separately; no replacement root/VA alias accepted",
+    "No physical NVIDIA calls, reset, driver binding changes or full parity/readiness claim; no publishing NativeChannel without actual admission"
+  ],
+  "files_sha256": {
+    "src/nvidia/src/fifo/reset.rs": "54c761b2f6696a1bbdc96192d227be5da8fa446f509904c08618149468f940e3",
+    "src/nvidia/src/fifo/reset_vectors.rs": "5465f98795013af6fcc1ee0a1933da808b906caabb74b6ee258774be892624ee",
+    "src/nvidia/kernel/fifo_reset.rs": "ef46309c5d6a45200e08ac433655a08d34c1471ccbcfad6c443d64a82cbed318",
+    "src/nvidia/src/fifo/init.rs": "b7bd532bad29ff6b90b9dca94e8e0f2384d1715268950843ca1e5f51f756cf5c",
+    "src/nvidia/kernel/fifo_init.rs": "67fef962ed510bdf50caf66c861c8c3b4b3bb449d26accb96d8096bd3b71dbd8",
+    "tools/generate_native_fifo_reset_oracle.py": "a7bef6e8033d274d5065db6ecaeda0ae0aed2bf99e7cf6ced80fd9d64f77440c",
+    "tools/generate_native_fifo_init_oracle.py": "c0b1f0d527d0687610d8cddc6952fba66cd1b2ddca5cf0cbbcce99bb7b9cc0fe",
+    "tests/rom-fw-mock/fifo_methods.rs": "083748d9b35b6902efa0707d3b022e7e199899042dd60ffd5a952ee296132ef0",
+    "tests/rom-fw-mock/fixture.rs": "09a9f745f760b833ed9da6b7167abbbe1e5ef70e28892f1de2bb29df3af3119a",
+    "tests/rom-fw-mock/fixture.c": "de069fc12bd23a9d0dbf8d0def3ea07ad69592cf43e2fc547e0ecb5f6f573ae6",
+    "tests/dma-mock/rom_capture.c": "e34cc135677634b44f03382c6c4d686feb6ee85960e9d32246a3d0f512018a1b"
+  }
+}

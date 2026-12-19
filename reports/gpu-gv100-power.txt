@@ -1,0 +1,99 @@
+GV100 BIF power-policy StateLoad callback
+=======================================
+Original: 580.178.04 nv-kernel.o_binary, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA: 11 instruction Evidence records and exported evidence bundle under
+reports/gpu-gv100-power-rea/. Reproducer: tools/gpu_gv100_power_rea.py.
+No live hardware accesses were performed.
+
+Implemented path
+----------------
+New gpu/gv100_power.rs is exposed as gpu::gv100::power. It implements the whole
+GV100 BIF+0x2b8 callback _nv017282rm -> _nv017281rm selected inside StateLoad
+_nv017632rm, including the three selected nested callbacks, not all StateLoad.
+It is a concrete read/write algorithm rather than an unbound engine step list.
+
+Original callback order and predicates:
+1. Read BAR0+0x8c300 and unconditionally write back with bit4 cleared.
+2. Determine the link type using GPU+0x541e (3), else +0x541c (2), else boolean
+   +0x541b (1/0). The special platform predicate is !GPU+0x94c and either
+   link type1/3 or GPU+0x5420. Read BAR0+0x88610: bit0 is modeA, bit12 modeB.
+3. If BIF+0xa34 is set, the two 2-bit controls in +0xa38 override A and B
+   independently (1 enables, 2 disables, 0/3 retain). Bit31 clears software
+   GPU->+0x2068->+0x33f and GPU->+0x20e0->+0x14e before subsequent callbacks.
+   Otherwise read the initialized VBIOS device identifier via _nv060058rm.
+   Disable B for platform208+0x66 && GPU+0x940 && !GPU+0x91a. Otherwise,
+   on the special platform disable B for device IDs 0x13ba..0x13bc, or
+   !GPU+0x91a && globalRM+0x6f. On a nonspecial platform, disable B for
+   platform208+0x62 && !platform208+0x63 && !GPU+0x940.
+   Note that globalRM+0x6f is not platform208+0x6f.
+4. BIF+0x959 or +0x95a disables A. BIF+0x618 = _nv017821rm queries OBJFUSE
+   provider+0x118 key0xff00001f. Failed query or nonzero value disables B.
+5. Read BAR0+0x8c1c0 bits23:20. Value0 retains A/B; value1 disables B;
+   every other value disables both. Publish BIF+0x954=A and +0x955=B.
+6. BIF+0x628 = _nv017776rm always queries OBJFUSE key0xff000023. On successful
+   query with value !=1 and both modes disabled, call provider+0x130 with
+   arguments (0x57c,1,0). Query failure skips the write; write failure is ignored
+   by the original caller. These FUSE policy failure behaviors are retained.
+7. Set/clear BAR0+0x2241c mask0x81 according to A||B, writing only if changed.
+   Read BAR0+0x8841c. The next write is unconditional in every branch:
+   B: old &0xbfffdfff; A-only: (old &0xffffdfff)|0xc0000000;
+   disabled: old|0xc0006000.
+8. For B, replace BAR0+0x880a8 low4 with3, replace BAR0+0x8c1c0 bits19:16
+   with3, clear BAR0+0x8c2c0 mask0x800001, then invoke +0x2f8 = _nv017786rm
+   which independently rereads 0x8c2c0 and clears mask0x700000. The two separate
+   read/conditional-write pairs are preserved.
+   For A-only, replace 0x880a8 low4 with2 and 0x8c1c0 bits19:16 with2.
+   For disabled, replace only 0x8c1c0 bits19:16 with1.
+   A-only and disabled then set 0x8c2c0 bit23. Writes in this step occur only
+   when the register value changes.
+9. Read BAR0+0x8c040, then BAR0+0x88088. Clear 0x8c040 mask0xc0000 and
+   select 0x80000 for config bits19:16==1, 0x40000 for==2, zero otherwise.
+   The final 0x8c040 write is unconditional.
+
+Instruction-specific checks
+---------------------------
+Fresh _nv017281rm instructions at 0x62756ba subtract device ID0x13ba and compare
+unsigned <=2. The modeB-off path at 0x62758c2 tests R15B (modeA); it is not an
+arbitrary byte of the most recent register read, despite the decompiler's reused
+uVar8 variable. Since A-only requires A=true, this branch selects mode2. When
+the 0x880a8 value is already2, the alternative block at0x6275a2d rereads
+0x8c1c0 and joins the same mode2 update. Those reads are preserved.
+The dynamic children were selected by the prior original HAL-table evaluator,
+not guessed from nearby symbol numbers. Their fresh original instruction bodies
+are included in this investigation.
+
+Errors, timing and integration boundary
+--------------------------------------
+There is no poll, delay or timeout loop in these selected original callbacks.
+The original physical read helpers return raw dwords and log access failures;
+the checked Rust RegisterIo backend can return explicit errors. On such an error
+this implementation stops before subsequent operations, preserving earlier
+writes and software fields; it does not invent a reversible rollback. A checked
+VBIOS device-ID read also stops on error rather than guessing a policy input.
+Executed FUSE provider policy errors are consumed exactly where the original does so.
+
+PowerInputs deliberately has no Default. Every platform/GPU field must come
+from established initialized state. Unknown environments must be rejected by
+the owning caller, not represented by an all-false snapshot. Physical access
+requires exclusive device ownership, serialized register access, initialized
+BIF/VBIOS state, original interception rules, and a recovery owner. This code
+was not executed on a GPU. Parent StateLoad continues through many additional
+callbacks after _nv017282rm; complete GV100 boot and CUDA remain unproven.
+
+Validation
+----------
+25 GPU-module tests passed, including nine new power-policy tests. Tests cover
+exact firmware/register trace, all three operation branches, separate repeated
+0x8c2c0 RMWs, changed-value write elision versus mandatory writes, firmware error
+policy, capability invalid values, device-ID boundaries, link-type precedence,
+platform predicates, software override side effects, per-mode register-error
+injection at every operation, and final speed selection with unrelated-bit
+preservation. Strict workspace Clippy passed after the concurrent MMU lint was resolved.
+
+Provider correction and API follow-up
+-------------------------------------
+The earlier provider label was corrected using fresh original _nv030521rm:
+GPU+0x1e78 is class95ba71 OBJFUSE; VBIOS is class5dc772 at GPU+0x20c8.
+See gpu-gv100-load.txt for factory/vtable proof, direct FUSE translation,
+missing-backend versus executed-provider error types, and parent callback work.

@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": true,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 824,
+  "largest_functions": [
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_root",
+      824
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_buffers",
+      792
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::map_buffers",
+      568
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::constants",
+      440
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::qmd",
+      328
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
+      296
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      280
+    ],
+    [
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::path",
+      216
+    ],
+    [
+      "nv_rs_codegen_audit::native_program::populate",
+      216
+    ],
+    [
+      "<nv_rs_core::mmu::instance::UnpublishedInstance<nv_rs_codegen_audit::dma::LinuxDma, 1>>::commit_patches",
+      200
+    ],
+    [
+      "<nv_rs_codegen_audit::instance::LinuxInstance>::initialize_gv100_small_vm",
+      184
+    ],
+    [
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::allocate_node",
+      184
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::freeze",
+      168
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::write_buffer",
+      152
+    ],
+    [
+      "<nv_rs_codegen_audit::instance::LinuxInstance>::flush_system_memory",
+      136
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::build",
+      136
+    ],
+    [
+      "<nv_rs_core::dma::Manager<nv_rs_codegen_audit::dma::LinuxDma, 1>>::free",
+      136
+    ],
+    [
+      "<nv_rs_core::mmu::table_store::TableStore<nv_rs_codegen_audit::dma::LinuxDma, 5>>::recover",
+      104
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::prepare",
+      104
+    ],
+    [
+      "<nv_rs_core::dma::Manager<nv_rs_codegen_audit::dma::LinuxDma, 7>>::sync_for_device",
+      104
+    ]
+  ],
+  "object_sha256": "5e522838128ae8f5fac4368da32fb6fc4934bc60103837aea3ef66aac7a6504c",
+  "undefined_symbols": [
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context",
+    "                 U nv_rs_copy_owned",
+    "                 U nv_rs_dma_allocate",
+    "                 U nv_rs_dma_context_close",
+    "                 U nv_rs_dma_context_create",
+    "                 U nv_rs_dma_flush_sysmem",
+    "                 U nv_rs_dma_map",
+    "                 U nv_rs_dma_read",
+    "                 U nv_rs_dma_release",
+    "                 U nv_rs_dma_sync_cpu",
+    "                 U nv_rs_dma_sync_device",
+    "                 U nv_rs_dma_unmap",
+    "                 U nv_rs_dma_write",
+    "                 U nv_rs_gpu_module_get",
+    "                 U nv_rs_gpu_module_put",
+    "                 U nv_rs_gpu_registry_lock",
+    "                 U nv_rs_gpu_registry_unlock",
+    "                 U nv_rs_pci_read32"
+  ],
+  "scope": "Compile-only retained production SmallVm prepare/freeze/close and native payload composition/writers, with utils.mk production flags and no guest memcpy/memset threshold overrides. Conservative per-function frame accounting is not a complete call-chain stack proof. This object must never be loaded or executed."
+}

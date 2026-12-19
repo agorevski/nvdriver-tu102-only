@@ -1,0 +1,19 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "inferred_c_sha256": "1900d600d31e3cc92a52b6d835187335c450de0b292babfd3e6f29a8c22db793",
+  "variables": 26,
+  "expressions": 7971,
+  "operations": 4755,
+  "calls": {
+    "_nv020158rm": 0,
+    "_memory_engine_query": 1,
+    "_nv044886rm": 2,
+    "_nv047869rm": 3,
+    "_nv046745rm": 4,
+    "_nv045098rm": 5,
+    "_nv020418rm": 6,
+    "_nv020712rm": 7,
+    "_nv020711rm": 8
+  },
+  "limits": "Generated fulloriginalinferredC control/store program. Actualboundownedmemory/services and independentoriginalinstructionparity remain required. No native/GPU execution."
+}

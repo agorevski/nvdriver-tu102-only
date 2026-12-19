@@ -1,0 +1,14 @@
+[
+  {
+    "name": "_nv039307rm",
+    "address": "ram:0x062c5f50",
+    "evidence_id": "ev_0c0aefa796d351973c615cfc7aafefe4a56e9107a9f89effea5e77d811fcf647",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-bind-rea/_nv039307rm.rea.json"
+  },
+  {
+    "name": "_nv040843rm",
+    "address": "ram:0x06716ea0",
+    "evidence_id": "ev_60c05863ea3bd56e895873bc3b11d243bc0384cbd23cc03fe7b25e9ddc612004",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-bar2-bind-rea/_nv040843rm.rea.json"
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "status": "implemented-host-validated-not-hardware-active",
+  "scope": "selected GV100 PF monolithic nonpolling non-replayable coherent contiguous backing, no client shadow",
+  "production": [
+    "kernel-open/nvidia/dma_adapter.c",
+    "kernel-open/nvidia/dma_adapter.h",
+    "src/nvidia/kernel/dma.rs",
+    "src/nvidia/kernel/fault_ring.rs",
+    "src/nvidia/src/mmu/fault_ring.rs"
+  ],
+  "validation": {
+    "actual_c_checks": 4330,
+    "rust_actual_c_tests": 13,
+    "new_fault_tests": 5,
+    "original_whole_function_cases": 20,
+    "original_setter_bindings": 38,
+    "physical_gpu_access": false
+  },
+  "evidence": [
+    "reports/channel-fault-backing-rea/index.json",
+    "reports/fault-backing-binary.json",
+    "reports/channel-bindings-binary.json"
+  ],
+  "remaining": [
+    "fault base/size/enable programming with real cached GET/epoch",
+    "real FB delta/runtime and IRQ mask/enable/routing/install",
+    "stable storage and GPU/FIFO/shadow serialization",
+    "producer/IRQ/deferred quiescence proof before free",
+    "actual channel/TSG/GR owner lookup and RC engine-mask provider",
+    "actual access/TLS/locks, RC+100 operation81/83 and scheduler/binding/notify providers",
+    "hardware matrix beyond selected route"
+  ],
+  "details": "reports/channel-fault-linux-backing.txt"
+}

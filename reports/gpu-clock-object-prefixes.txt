@@ -1,0 +1,76 @@
+Clock object dependent prefix callbacks:021080/094/085/088/079
+
+Target580.178.04 original RM SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+This consumes the matching fresh13wrapper instruction records retained in
+gpu-gv100-clock-object-wrappers-rea/ from the preceding task. No duplicate
+Program session, original machine-code execution or hardware access was needed.
+
+Five actual bodies are now in the owned clock_objects dispatcher:
+021080: clear wordbc, then021095 (existing divider prefix +021096).
+021094: clear worda8, then021095.
+021085: clear qword68, then021096.
+021088: clear dword10c,word110,dwordd4,qworde0, in exactly that order, then021095.
+021079: clear only low dword50, then021082. Its initial upper dword is retained
+until the base reset succeeds; if the template is missing, Rust's outer guard
+stops after the low-dword clear, preserving the upper32bits and prior method.
+
+Original instructions directly establish widths, order and tail targets:
+021080 store636a6b3;tail636a6be->6350530.
+021094 store636d9c3;tail636d9ce->6350530.
+021085 store636f07e;tail636f08c->6354850.
+021088 stores63631e3/63631ef/63631f8/6363204;tail6363212->6350530.
+021079 store636a5be;tail636a5cc->6349430.
+The real nested single-child/template methods already translated are reused;
+no generic external callback replaces these new bodies. All raw/state fields
+come from mandatory owned providers and actual snapshots. Scalar prefix views
+are descriptive implementation names, not claims about unresolved original
+concrete class names. Clearing a qword field is not an invented object free.
+
+Scope/selection distinction: selected GV100 ClockManager+140 factory020153
+assigns021094 at per-level methodqwordf8,021085 at10e,021079 at93a, with the
+same deactivation binding in both predecessor-null/non-null template branches.
+021080 and021088 exist in original self-linked templates348/332 and340/355,
+and other original factories020150/020152 assign them. This checkpoint does
+NOT assert they are active GV100 objects. The dispatcher selects only actual
+resolved original method identities; it never defaults a card/slot to one of
+these methods. Full factory selection and active37slot construction remain
+required for each hardware/runtime route.
+
+WideDividerState has bounded decode through111 inclusive for021088's actual
+fields; truncated snapshots fail. Other fields/gaps remain unmodified. Prefix
+writes precede nested deactivation, and child writes after the prefix remain
+visible. If a child is unavailable, prior prefixes/base resets and temporary
+method8 remain committed, without a fabricated successful return/restoration.
+No empty object/state or successful backend default was added.
+
+Independent oracle gpu_clock_objects_oracle.c now includes all5literal inferred
+original bodies plus the preceding base/composite/single callbacks. 5632cases
+=11actual entry wrappers x8list counts x2mutation modes x32null/alias seeds.
+Leaf recorders mutate newly cleared fields after callback entry in one mode;
+self aliases instead observe the temporary return-only method. Compare all
+relevant exact-width fields, callback order and final bindings. FNV1a64=
+da8840f1710b4fb0. This executes synthetic objects and inferred original C,
+not original external methods, original machine code or devices. Actual field
+and method behavior is therefore proven within this oracle domain only.
+
+Nine focused Rust tests pass. New checks cover prefix partial writes under
+missing nested support,079low/upper-dword behavior under missing template,
+and exact bounded wide-field decode. 290workspace tests pass(283core+7other),
+strict workspace/all-target Clippy and fmt pass. The deterministic metadata
+check now verifies12actual .text method offsets and35self-linked template
+headers; the oracle --check validates the expanded5632case output. Unknown
+method identities remain External and require real implementation.
+
+Six candidate template callbacks remain untranslated:021081/083/086/091/092/
+093. Their fresh instructions are retained but that inventory alone does not
+close them. In particular records pointed-to by68/70 and mutable count/list
+semantics need real owned state, not fabricated flags or empty lists. Actual
+factory/registry lifetime, all active37bindings, other engine initialization,
+hardware recovery/validation, CUDA execution and full matrix parity remain
+unproven. No physicalGPU access or readiness claim occurred.
+
+Subsequent deactivation checkpoint: gpu-clock-object-remaining.txt translates
+081/083/086/091/092/093 and covers all35recovered template deactivation
+identities. Actual factory/registry/active37construction, diagnostics and
+other method roles remain required; this is not whole ClockManager parity.

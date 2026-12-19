@@ -1,0 +1,22 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261120T032846Z.json",
+ "run_log": "reports/post-reboot-20261120T032846Z.log",
+ "module_sha256": "e7a5e15836f1077d73c7c528575158b77af60dfe1877043a6b9d20e04f41db85",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 8,
+ "preconditions": "clean reboot at 03:10 UTC, kdump ready, watchdog running, tools/validate_all.sh 30/30 (741 tests) on this build, level 7 regression of this build passed at 03:27 UTC",
+ "result": "The ACR load stopped before SEC2 was started. Load status note 41430030 = 0x80000001, which the kernel code maps to acr_load::Error::Unsupported (an original branch the core module does not implement); the variant is not logged. No unload ran because no region read as set.",
+ "observations": {
+  "placement": "WPR primary 0x7fde80000, shadow 0x7fdda0000, PMU instance block 0x7fdf7e000, PMU surface 0x7fdb98000: all equal to the trace",
+  "regions": "0x100cd4 indexes read 08000000 08000001 00fffe02 00000003 1ffffe04 00000005 after the stop; region set reads 0 at entry, after the load, at the end of cleanup and after the final restore",
+  "sec2": "CPUCTL 0x10 (halted), mailboxes 0",
+  "pmu_cpuctl": "0x20 where the trace-based expectation after a completed load is 0x50; bit 4 (halted) is clear, i.e. the PMU was not halted when sampled",
+  "pci_command": "0x100502 at entry, 0x100506 with bus mastering, 0x100502 at the end",
+  "cleanup_bits": "7 (complete)"
+ },
+ "outcome": "Safe stop: nothing was locked, cleanup completed, the GPU returned to the original driver and the native CUDA baseline passed before and after. The tool reported passed: false as designed (a load not followed by a confirmed-clear unload). The machine did not restart.",
+ "likely_cause": "Inference, to be confirmed: the implementation notes list 'the PMU-not-halted path' among the branches acr_load returns Unsupported for, and PMU CPUCTL read 0x20 (not halted). In the traced original the PMU had been halted by earlier first-open work (the VBIOS/devinit arm) that this bring-up path does not perform.",
+ "next": "Log the Unsupported variant; establish with REA what the original does on that branch and what halts the PMU earlier in its first open; implement with an oracle; revalidate; rerun level 8. Level 9 was not started."
+}

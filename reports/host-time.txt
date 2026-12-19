@@ -1,0 +1,13 @@
+Exact580 Linux OS delay and CPU-yield services
+
+Rust preserves hard-IRQ20ms rejection, whole-ms/remainder-us busy-delay ordering, atomic-context yield rejection and one interruptible scheduling attempt. Original RM nanosecond wrapper floors ns/1000 and enforces minimum1us, including zero. Actual Linux C adapter supplies OS primitives. ThreadServices binds actual Linux clock and scheduling to existing node timeout policy; diagnostics remain required.
+
+Evidence:400 compiled unchanged shipped-source vectors,13 original ELF thunk executions,4 retained REA instruction records,2 core tests,4 Linux guest cases with109 unique assertions and8 process+8 hardirq OS checks per case. Workspace checkpoint300 tests; module build/object checks and116 live software checks+42 original-control comparisons pass. No physical binding changed.
+
+No actual RM thread-node registry, task-owned entry/exit lifetime, initialized physical GPU/timer owner, or timeout::Io provider is constructed by this change.
+Actual diagnostics are mandatory; test MissingDiagnostics returns NOT_SUPPORTED rather than invented success. Guest node/database are explicitly test-owned.
+Production scheduling Rust entry points remain internal and can be dead-stripped until an actual owner consumes them; guest fixture retains and executes them.
+Only exact580 Linux microsecond delay, CPU scheduling and nanosecond wrapper covered; millisecond os_delay is not implemented by this checkpoint.
+Guest evidence uses QEMU EDU and actual Linux OS primitives; it does not establish NVIDIA GPU execution, CUDA support or hardware parity.
+schedule_timeout may return early on signals; no minimum full-tick elapsed-time claim. Busy-delay elapsed-time precision is not measured.
+Illegal-yield diagnostic executes but original debug verbosity/text parity is not claimed. Linux5.15/x86_64 tested; older-kernel compatibility is not established.

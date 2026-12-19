@@ -1,0 +1,67 @@
+Selected580 timer scheduling016384, alarm059642, countdown059655
+
+Scope is only core gpu/timer/alarm.rs and its isolated tests/tools. No timer.rs
+exports, commonfiles, kernelproviders, sampling orphysicalGPU accesses changed.
+Actual selected006016 HAL35/PF-monolithic assignments are retained in
+reports/gpu-timer-bindings-binary.json and gpu-timer-validation.json:
+timer1e0=059642,1e8=059571,210=059655. Other variants are not silently selected.
+Fresh REA3 complete instruction records closed/reset at timer-alarm-rea/index.json;
+existing selected016384/059578 records in timer-load-selected-rea are reused.
+Existing timer-load-hal-rea and timer-alarm-lock-rea document the related HAL.
+
+016384 live control flow:
+Read timer24c; nonzero returns without reading248/time orprogramming hardware.
+If24c=0, read248; zero calls alarm1e0 withoriginal absolute64-bit deadline and
+writeflags0. Nonzero obtains059578 time(flags0), ignores executedstatus, uses
+unsigned64 comparison, choosesdelta0 whenexpired/equal, otherwise wraps thelow32
+subtraction, theninvokes210(countdown) withboth extraargs0. Selection isfresh on
+each call; a time callback's later248 mutation does notretroactivelychange the
+alreadychosen branch. No software snapshot overwrites thelive timerflags.
+
+059642 control flow:
+Actual030927 admits only(GPU908 &00ffff00)==0. It is a GPUsoftwareaccess-state
+predicate, NOT an RM-lock ownership check orMMIO offset. Rejection logs8d and
+returns executedstatus11, withno alarmwrite/time/pending. Actualowner/register
+synchronization remains mandatory independently. Onadmission each ofup to24
+attempts writeslow32(deadline) to9420 withforwarded64-bit writeflags; performs
+059579->059578 actualtime read; andonlyifnow>=deadline queriespending1e8(flags0).
+A futuredeadline ornonzeropendinglowbyte returns0. Otherwise nextdeadline is
+now+lateness withunsigned64 wrap; lateness begins250 anddoubles eachattempt.
+After24failedattempts diagnosticaf runsandtheoriginal returns0, NOT a timeout.
+Native instruction comparison verifies thefull24-write/time/pending behavior.
+
+059655 writes9428 once, low32(delta), preservingitsfifthargument aswriteflags.
+It doesnot invokeGPU908 predicate, readtime, querypending oraddanotherpolicygate.
+
+059578 executesactualGPU-state checks andsetsoutputu64::MAX onexecutedstatus0x10
+or0xf; both callers ignorethosestatuses andconsumeactualoutput. Io::TimeRead keeps
+that output +ExecutedStatus distinctfromunavailableprimitives. Production time,
+GPUownerlookup/cast, pending, MMIO anddiagnostic services remain mandatory.
+No defaultclock/time/pending/diagnostic orfake initializedprovider is supplied.
+
+Replacement failure contract:
+Caller retains State with theactualtimer owner. All outerunavailable failures
+quarantine thatstate, retainingattempt/completion counts, lastwrite/deadline and
+executedtime statuses. A retryreturns thesameoutererror withoutfurtherIO. An
+executedaccessrejection or24-retrylimit isnotunavailability. Realrecovery isstill
+anowner/backend obligation; replacement progress isnotanoriginalreadyfield.
+ScheduleReceipt recordsignored executedchild/time statuses; original016384 hasno
+NvStatus return. KernelStateLoad maydiscardonlyasuccessfullyexecutedreceipt.
+
+Independent validation:
+- tools/timer-alarm-oracle.py executeswhole original016384/059642/059655 plus
+  actual030927 and059578/579 instructions inisolatedUnicorn memory. Scripted
+  boundaries areownerlookup/cast, selectedrawclock+1b8, selectedpending+1e8,
+  053912registerwrite anddiagnostics. This isnotwholeinitializedtimer-owner proof.
+-125 nativecases covereveryretryposition1..24, future/pending exits, retrylimit,
+  deadlinewrap, rawnonzero flags, GPU908masked/unmasked bits, all64writeflags,
+  countdowntruncation and22caseswith executedtime errors. Everyordered flagread,
+  GPUaccesscheck, registerwrite, time output/status, pendingquery anddiagnostic
+  iscompared withtheactual Rustalgorithm; maximumwritecount is24.
+- tools/timer-alarm-test.sh runs3tests andstrictClippy ontheexactproductionfile,
+  including2448 unavailable-service injections acrossall tracedboundaries,
+  completedpartial-effect counts, quarantinedretry, andliveflag mutation.
+- Originaloracle --check andgeneratedvectors --check aredeterministic andpass.
+
+No callback delivery, IRQ completion, physicalregisterpolicy admission, initialized
+native-driver runtime, authenticatedfirmware orGPU/CUDA readiness isclaimed.

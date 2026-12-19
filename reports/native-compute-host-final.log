@@ -1,0 +1,8 @@
+
+running 3 tests
+test validates_page_namespaces_and_does_not_truncate_addresses ... ok
+test pushbuffer_targets_pcas_signaling_instead_of_legacy_delta_method ... ok
+test payload_matches_independent_vendor_header_packing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

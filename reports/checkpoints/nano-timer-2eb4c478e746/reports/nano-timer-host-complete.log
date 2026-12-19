@@ -1,0 +1,121 @@
+cd /home/geodd/nvidia-driver-rs && src/nvidia/kernel/run-host-fixtures.sh
+{"host_ffi_fixtures_passed":65,"kernel_loaded":false}
+cd /home/geodd/nvidia-driver-rs && tools/test_dma_bridge.sh
+DMA actual C adapter fixture: 4330 checks passed; allocations=75 frees=74
+
+running 21 tests
+test actual_linux_instance_backing_commits_root_words_and_flushes_sysmem ... ok
+test driver_reference_alone_destroys_removed_gpu_without_retry ... ok
+test actual_rust_backend_links_actual_c_adapter ... ok
+test fault_bar2_ffi::actual_owned_bar2_candidate_maps_all_rounded_pages_and_retains_frozen_owners ... ok
+test fault_ring_ffi::selected_get_words_match_whole_original_hal_instructions ... ok
+test fault_bar2_ffi::invalid_hidden_bounds_or_capacity_cannot_publish_mapping ... ok
+test fault_owner_ffi::active_owner_survives_ring_failure_until_explicit_quiesced_close ... ok
+test fault_ring_ffi::unpublished_and_invalid_preparation_keep_explicit_cleanup_available ... ok
+test fault_bar2_ffi::partial_table_capacity_failure_retains_target_and_reservation_for_cleanup ... ok
+test fault_owner_ffi::actual_default_size_registers_under_gpu_lock_determine_allocation_capacity ... ok
+test fault_owner_ffi::actual_factory_retains_same_gpu_and_module_before_any_activation ... ok
+test fault_owner_ffi::default_setup_uncertain_write_or_live_producer_retains_pin_without_allocation ... ok
+test fault_owner_ffi::foreign_pointer_and_invalid_preparation_return_gpu_pin_without_foreign_access ... ok
+test fault_ring_ffi::removal_blocks_shared_access_but_allows_quiesced_cleanup ... ok
+test fault_ring_ffi::actual_coherent_ring_transfer_wrap_clear_and_explicit_teardown ... ok
+test fault_ring_ffi::uncertain_get_and_close_failure_retain_packets_and_register_pins ... ok
+test final_gpu_lease_can_handoff_cleanup_from_another_thread ... ok
+test gpu_storage_leases_block_unique_close_and_retry_removed_cleanup ... ok
+test locked_register_owner_unlocks_before_cleanup_and_rechecks_removed_after_lock ... ok
+test probe_preparation_retains_and_releases_actual_adapter_lease ... ok
+test register_owner_retains_gpu_module_and_pci_and_blocks_removed_access ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && tools/test_system_memory_bridge.sh
+
+running 5 tests
+test allocation_error_and_gpu_lease_close_error_preserve_cleanup_owner ... ok
+test prepared_gpu_never_uses_c_allocation_even_when_policy_claims_ready ... ok
+test real_linux_c_adapter_allocate_sync_pin_close_and_namespace ... ok
+test removed_pci_does_not_publish_descriptor_and_prepare_failure_retains_gpu_lease ... ok
+test retaining_dma_constructor_returns_actual_context_for_explicit_close ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test actual_c_header_calls_rust_owner_and_actual_c_dma_adapter ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test actual_lease_runs_c_export_contract_and_prepared_gpu_allocates_nothing ... ok
+test mismatched_pci_is_rejected_before_any_context_is_acquired ... ok
+test owner_blocks_base_close_and_last_owner_close_finishes_removed_gpu ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_rom_capture_bridge.sh
+warning: trait `OwnedCandidate` is never used
+  --> tests/dma-mock/../../src/nvidia/kernel/rom.rs:19:18
+   |
+19 | pub unsafe trait OwnedCandidate {
+   |                  ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `clone_lifetime` and `with_tail_candidate` are never used
+  --> tests/dma-mock/../../src/nvidia/kernel/rom.rs:44:19
+   |
+43 | impl PromSnapshot {
+   | ----------------- methods in this implementation
+44 |     pub(super) fn clone_lifetime(&self) -> Result<GpuLease, i32> {
+   |                   ^^^^^^^^^^^^^^
+...
+48 |     pub(super) fn with_tail_candidate<T>(
+   |                   ^^^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+
+running 1 test
+test real_lease_capture_failure_cleanup_and_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_thread_state_bridge.sh
+
+running 4 tests
+test disabled_and_unimplemented_modes_do_not_manufacture_nodes ... ok
+test dynamic_callbacks_failures_task_identity_and_actual_lookup ... ok
+test multiple_actual_host_threads_do_not_alias_nodes_and_unlink_safely ... ok
+test original_owned_registration_fields_and_partial_failure_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_timer_init_bridge.sh
+
+running 1 test
+test actual_gpu_owner_lock_time_programming_partial_failure_and_removed_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_rom_fw_bridge.sh
+
+running 1 test
+test actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && tools/check_irq_mock.sh
+{"irq_adapter_mock_cases_passed":12,"hardware_exercised":false}
+cd /home/geodd/nvidia-driver-rs && tools/test_pci_bridge.sh
+{"production_pci_mock_checks":80,"physical_device_access":false}
+
+running 1 test
+test actual_rust_owner_queries_actual_c_adapter_without_mmio_or_reference_leaks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && mkdir -p target
+cd /home/geodd/nvidia-driver-rs && cc -std=c11 -Wall -Wextra -Werror -I src/nvidia/kernel src/nvidia/kernel/pci-fixtures.c -o target/pci-fixtures
+cd /home/geodd/nvidia-driver-rs && target/pci-fixtures
+{"production_pci_mock_checks":80,"physical_device_access":false}

@@ -1,0 +1,9 @@
+{
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/cuda-compute-exact-allocation-ioctl-payloads.jsonl",
+  "source_sha256": "798d87d83492bf5ade8c5ec70c949be5965ac7b2fe941f0ea77e6779971c0442",
+  "fixture_sha256": "cedac05e389e83f143ce543cc94f2bf7aaae626a70193e8e843c19c9b87bbab1",
+  "total_records": 1474,
+  "implemented_transport_records": 1121,
+  "other_request_records": 353,
+  "scope": "Test-only recorded backend injects historical outputs; this is not new driver execution or live conformance."
+}

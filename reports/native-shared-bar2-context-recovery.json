@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-17",
+  "scope": "Actual single mutable owner boundary for BAR2 bind/TLB/time/thread services; production initialized timer providers are still separate mandatory dependencies",
+  "API": {
+    "core": "Invalidate::poll_on<C:RegisterIo+timeout::Io+FlushServices>(&mut self,&mut C,&mut Session). Every register/clock/thread/flush reborrow is sequential. Invalidate::begin already accepts one timing context.",
+    "kernel": "WaitContext:RegisterIo+timeout::Io exposes operation(&self)->&LockedGpuRegisters for identity validation and gpu_id()->GpuId. SharedBar2::{begin_wait_on,poll_bind_on,begin_tlb_on,poll_tlb_on} receive one &mut context and Session; poll_tlb_on additionally requires actual FlushServices.",
+    "identity": "lock_state takes Option<&LockedGpuRegisters>, never an overlapping mutable guard. *_on validates exact retained GpuLease owner and runtime GpuId before any provider operation; actual Session identity checks remain. Option<&mut> cleanup callers explicitly use as_deref.",
+    "compatibility": "Existing split signatures preserved. Private timing-only SplitWait and separate actual SplitFlush adapters forward every operation; bind-only paths do not implement a fabricated/unused FlushServices. Core split poll forwards through actual register/timing/reset providers to poll_on. Original Linux errno bind-read errors remain Error::Gpu through the split adapter; combined RegisterIo providers preserve their own service NVstatus.",
+    "ownership": "No RefCell, raw alias, guard duplication, hidden acquisition or reacquisition added. Explicit existing unsafe activation/retirement admission and failure-retained backing semantics unchanged. No public initialized timer/reset success provider added.",
+    "root_timeout_policy": "Initial Invalidate::begin now uses begin_with(requested0,flags0x105=DEFAULT|BYPASS_THREAD_STATE|BYPASS_CPU_YIELD), exact original040843. With actual ordinaryLinuxdefault8 this resolves0x10d, sharing one local deadline through Space/Ack without thread/yield. Both paired FlushStart paths preserve begin(0,0), restoring actual default thread policy; BAR2bind default0 unchanged. Actual defaults are inherited, OS_TIMER is not forced."
+  },
+  "validation": {
+    "core": {
+      "passed": true,
+      "tests": 4,
+      "log": "reports/shared-bar2-context-core-tests.log",
+      "scope": "Existing original leaf differential vectors and target/paired-flush tests now execute combined production poll_on via split compatibility. New independent combined owner verifies reset->clock->trigger->state/blocked ordering and that unavailable reset stops before clock/write and marks Failed. New native-callsite-generated policy test verifies0x10d local expiry with no thread/yield, one shared Space/Ack deadline, and two default0 FB-flush waits with thread/yield despite elapsed local deadline."
+    },
+    "host": {
+      "passed": true,
+      "tests": 48,
+      "log": "reports/shared-bar2-context-host-tests.log",
+      "scope": "Actual C DMA4330predicates and48Rust tests. New OneContext borrows exactly one actual held LockedGpuRegisters; every register/time service checks actual C operation-lock held. BAR2/TLB MMIO delegates actual C model. Both OS_TIMER and GPU_TIMER modes use the SAME original core thread Node/Database/Services for yield/check/reset. Tests verify exact target/command/two-flush write order, two resets on same node address, wrong runtime ID rejected before service access, and unavailable thread reset quarantines root with23DMAallocations retained until explicit quiescence."
+    },
+    "strict_workspace_clippy": {
+      "passed": true,
+      "log": "reports/shared-bar2-context-core-clippy.log"
+    },
+    "strict_host_clippy": {
+      "passed": true,
+      "log": "reports/shared-bar2-context-host-clippy.log"
+    }
+  },
+  "evidence": {
+    "reused_original": [
+      "reports/bar2-tlb-binary.json",
+      "reports/bar2-bind-binary.json",
+      "reports/gpu-timeout-validation.json",
+      "reports/gpu-timer-validation.json",
+      "reports/gpu-timer-delay-validation.json",
+      "reports/timer-state-load-validation.json"
+    ],
+    "host_clock_scope": "PTIMER values are explicitly modeled; actual selected read_time_ns and delay::Service algorithms run against them using sequential context reborrows. Test recovery methods return unavailable, never fake successful TMR recovery. No claim of physical GPU timer access or a full kernel TMR owner.",
+    "host_thread_scope": "Same original-policy thread Node and service object, with actual core reset_current/check_current/yield_current; no claim this fixture constructs a real Linux Entry or task registry. Actual Linux thread owner was validated separately by root.",
+    "hardware": "No physical GPU MMIO, bind/unbind/reset, or code submission; no fabricated physical timer/readiness proof.",
+    "timeout_callsite_oracle": {
+      "tool": "tools/check_bar2_timeout_policy_binary.py --check",
+      "report": "reports/bar2-timeout-policy-binary.json",
+      "fixture": "src/nvidia/src/mmu/rm_tlb_timeout_vectors.rs",
+      "log": "reports/shared-bar2-timeout-policy-check.log",
+      "passed": true,
+      "scope": "Actual original argument-setup instruction slices execute privately under Unicorn and stop before059509 CALL. Captures requested/flags plusGPUData/token pointers and exactPC32 relocation. Not whole040843/018613 parent control-flow/admission or timeout execution."
+    }
+  },
+  "remaining": [
+    "Actual owned initialized GPU runtime/default-timeout producers and same-GPU current Entry/services/journal provider must construct a real WaitContext. Core interface alone is not a provider.",
+    "Concrete initialized TMR owner: stable state and register route, actual StateInitLocked, StateLoad event/alarm/OS lists, callback/IRQ lifetime and diagnostics. Existing timer_event Source/Relative is OS-relative scheduling only.",
+    "Actual parent-timer selection/retention and required cross-GPU lock hierarchy; no silent same-owner relabel or recursive acquisition.",
+    "Exact production retained-method codegen audit including combined paths, ordinary Entry-backed Linux integration and physical selected-GV100 validation before use.",
+    "Canonical BAR2/controller physical ownership, live mapping transaction and full driver/CUDA/hardware-matrix parity remain incomplete."
+  ],
+  "sha256": {
+    "src/nvidia/src/mmu/rm_tlb.rs": "66a59737e712efb82cbf7b21ca5e9b5a85dcefeae4869580c42603590f09e065",
+    "src/nvidia/src/mmu/rm_tlb_tests.rs": "33d44cb546c02e8788b0f166e605701b5f4dd96e0177555e83a73702ccaccb33",
+    "src/nvidia/kernel/shared_bar2.rs": "6b87023b6001dd0db41c2a694660e361b92dee7c66da151d6ffdb965d6379179",
+    "tests/dma-mock/shared_bar2_ffi.rs": "02a966e1ecb5cd5f08916de45e534b4d1f8b73006172fbd05d0c1f3fd174a59c",
+    "tools/check_bar2_timeout_policy_binary.py": "1559ec06227c83ab3fe2cd205158f5db9338a07f6d37e09bfe9e1206f1596760",
+    "src/nvidia/src/mmu/rm_tlb_timeout_vectors.rs": "97c9267671236a309c9113164167371837cdda1368357ab2b88444f7cf85d185"
+  },
+  "corrections": [
+    "Initial Invalidate::begin previously used flags0, incorrectly inheriting ordinary0xa rather than original040843 explicit0x105->0x10d. Corrected only initial TLB token; preserve pairedFBflush andBAR2bind default0.",
+    "The prior bar2-tlb-binary leaf oracle covers040639/040663/040941/040947/040949/018613 instruction/status behavior with modeled timeout helpers. It does NOT execute040843 parent, and its059509 hook recorded only set withoutrequested/flags. It did not establish parent timeout policy; do not reuse it as such proof."
+  ]
+}

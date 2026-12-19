@@ -1,0 +1,2 @@
+83 original instruction-emulated GV100 bindings verified
+88 original non-stall, 8 PTIMER acknowledgment, 20 PTIMER service, 32 FIFO rearm, 312 FIFO rotation, 1280 FIFO weighted, 144 runlist preemption, 189 FIFO switch, and 162 context command cases

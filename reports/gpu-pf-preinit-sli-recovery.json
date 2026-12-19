@@ -1,0 +1,46 @@
+{
+  "scope": "Concrete selected GPU+688 PF PreInit store, GPU+140 SLI illumination child and transitive GPU-group mask policy integrated in PF core path",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_rea": [
+    "gpu-pf-preinit-sli-rea/index.json",
+    "gpu-pf-preinit-timing-rea/index.json"
+  ],
+  "selected_callbacks": {
+    "gpu688_GV100_PF": "_nv030841rm stores20,000,000 to GPU+6b40 and returns void. Raw units/name are not established here.",
+    "gpu688_other_binding": "_nv030840rm stores8,000,000 to the same word. Required PreInitTimingBinding selects the actual original callback; no20M global default across cards.",
+    "gpu140_GV100_PF": "_nv030846rm initializes SLI illumination function0x9f. Other runtime bindings use exactNOT_SUPPORTED_nv030845rm, and PF entry already rejects non-PF runtime."
+  },
+  "concrete_policy": [
+    "Removed broad Call::Gpu688 and Call::Gpu140 delegation. PF PreInit performs the selected actual word store before policy guards, including guard rejection paths.",
+    "_nv031434/_nv031446: iterate actual ordered GPU groups, consider groups containing physical GPU bit, require active+1c, select greatest population strictly greater than prior best. Equal-population ties retain first iteration entry.",
+    "_nv030592/_nv031447/_nv031448: count registered device GPU-mask bits; fewer than2 uses physical GPU+0xc9c index, otherwise within-device+0xcb0. Preserve original masked32-bit shifts; this does not authorize arbitrary IDs.",
+    "SLI child resets+6ab0=ff, may publish auto mode2->display1 before group queries, then obtains actual group mask and current GPU bit. Zero group returns success without PWM operation; primary vs secondary/member vs nonmember branches preserve distinct function publication.",
+    "Direct-display mode chooses read/write using SLI cache+6abc. Fallback GPU mode intentionally chooses read/write from LOGO cache+6ab8 while reading/writing SLI cache+6abc. Primary success publishes function9f; secondary GPU path success leavesff; auto mode conversion and error-side effects match original.",
+    "Parent PF Load still ignores executed childNVstatus but propagates unavailable registry/HAL services as outerErr. No missing group/device query is replaced with zero."
+  ],
+  "ownership": [
+    "illumination_groups supplies a retained ordered slice from actual GPU-manager registry under RM/API lock. Caller prevents mutation/free/reordering during selection and complete child operation.",
+    "illumination_device_mask resolves actual registered device index from GPU state, never from PCI BDF or a fabricated single-device mask.",
+    "GPIO/display records and selected HAL bindings remain required, function-specific retained topology; no guessed Display-IP9, no fake MMIO success.",
+    "Physical PWM write remains the previously tracked required _nv024753 service with real GPIO mode/timer/poll/scheduler dependencies."
+  ],
+  "validation": {
+    "focused_pf_tests": 20,
+    "sli_original_instruction_cases": 6144,
+    "prior_logo_original_instruction_cases": 432,
+    "preinit_original_instruction_cases": 6,
+    "workspace_core_tests": 243,
+    "workspace_log": "gpu-pf-preinit-sli-workspace-tests.log",
+    "focused_log": "gpu-pf-preinit-sli-tests.log",
+    "original_oracle": "gpu-pf-sli-oracle.json",
+    "clippy": "workspace --all-targets -D warnings passed",
+    "format": "passed",
+    "python_syntax": "passed",
+    "sli_vectors_sha256": "03823426eb2ecb6e85f71812981eed5474d35de13237383cbc248f09a81dfbfc"
+  },
+  "evidence_limits": [
+    "SLI oracle executes original wrapper, actual GPU forwarding and selected display-read machine code in isolated Unicorn RAM. Group-mask/own-bit/route queries and physical write are explicit intercepted services; this is not complete GPU-runtime parity.",
+    "Largest-group/device-mask helper policy is fresh-REA instruction recovered and boundary-tested, but its ordered-registry/list and device lookup ownership are not yet supplied by a physical backend.",
+    "No physical GPU access, host binding change, hardware-ready publication or CUDA support is introduced."
+  ]
+}

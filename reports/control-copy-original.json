@@ -1,0 +1,57 @@
+{
+  "scope": "Software root and root query only; no GPU resources",
+  "driver_version": "580.178.04",
+  "records": [
+    {
+      "label": "valid_target_bad_pointer",
+      "before": "3f05d0c13f05d0c1020d000000000000ffffffffffffffff10000000a5a5a5a5",
+      "after": "3f05d0c13f05d0c1020d000000000000ffffffffffffffff100000001e000000",
+      "linux_errno": 0,
+      "status": 30
+    },
+    {
+      "label": "missing_target_bad_pointer",
+      "before": "3f05d0c1f0ffffff020d000000000000ffffffffffffffff10000000a5a5a5a5",
+      "after": "3f05d0c1f0ffffff020d000000000000ffffffffffffffff100000001e000000",
+      "linux_errno": 0,
+      "status": 30
+    },
+    {
+      "label": "bad_client_bad_pointer",
+      "before": "000000003f05d0c1020d000000000000ffffffffffffffff10000000a5a5a5a5",
+      "after": "000000003f05d0c1020d000000000000ffffffffffffffff1000000023000000",
+      "linux_errno": 0,
+      "status": 35
+    },
+    {
+      "label": "valid_target_null",
+      "before": "3f05d0c13f05d0c1020d000000000000000000000000000010000000a5a5a5a5",
+      "after": "3f05d0c13f05d0c1020d0000000000000000000000000000100000001f000000",
+      "linux_errno": 0,
+      "status": 31
+    },
+    {
+      "label": "missing_target_wrong_size",
+      "before": "3f05d0c1f0ffffff020d000000000000ffffffffffffffff0f000000a5a5a5a5",
+      "after": "3f05d0c1f0ffffff020d000000000000ffffffffffffffff0f0000001f000000",
+      "linux_errno": 0,
+      "status": 31
+    },
+    {
+      "label": "readonly_output_root",
+      "before": "3f05d0c13f05d0c1020d000000000000008017e15f7f000010000000a5a5a5a5",
+      "after": "3f05d0c13f05d0c1020d000000000000008017e15f7f0000100000001e000000",
+      "linux_errno": 0,
+      "status": 30,
+      "payload": "3f05d0c102000000a5a5a5a5a5a5a5a5"
+    },
+    {
+      "label": "readonly_output_missing",
+      "before": "3f05d0c13f05d0c1020d000000000000008017e15f7f000010000000a5a5a5a5",
+      "after": "3f05d0c13f05d0c1020d000000000000008017e15f7f00001000000057000000",
+      "linux_errno": 0,
+      "status": 87,
+      "payload": "f0ffffff02000000a5a5a5a5a5a5a5a5"
+    }
+  ]
+}

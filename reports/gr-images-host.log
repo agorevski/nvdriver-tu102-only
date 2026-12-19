@@ -1,0 +1,11 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/gr_netlist.rs (target/debug/build/nv-rs-core/3820ad798b667f16/out/gr_netlist-3820ad798b667f16)
+
+running 3 tests
+test malformed_inputs_and_resource_budgets_are_bounded ... ok
+test first_match_catalog_agrees_with_original_lookup_including_duplicates ... ok
+test production_decoder_feeds_actual_selected_catalog ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

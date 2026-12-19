@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "bdf": "0000:1a:00.0,0000:1b:00.0,0000:88:00.0,0000:89:00.0",
+  "bdfs": [
+    "0000:1a:00.0",
+    "0000:1b:00.0",
+    "0000:88:00.0",
+    "0000:89:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 211036.6,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "torch_version": "2.5.1+cu124",
+    "cuda_version": "12.4",
+    "cudnn_version": 90100,
+    "nccl_version": [
+      2,
+      21,
+      5
+    ],
+    "device_count": 4,
+    "device_name": "Tesla V100-SXM2-32GB",
+    "single_gpu": {
+      "fp32_gemm_digest": "07dea13076f292ef",
+      "fp16_gemm_digest": "cafbf8260be63792",
+      "cudnn_out_digest": "2d435abe130786cf",
+      "cudnn_grad_digest": "3e168c2151295ced",
+      "transformer_losses": [
+        2.058541,
+        1.985669,
+        1.916076
+      ],
+      "transformer_weight_digest": "fd2803c000921954",
+      "cuda_graph_digest": "416aca4b8e463325"
+    },
+    "nccl": {
+      "world_size": 4,
+      "all_synced": true,
+      "all_reduce_digest": "2841451840bbd434",
+      "broadcast_digest": "04441b72253f4938",
+      "all_gather_digest": "7e3258be4a615f2d",
+      "reduce_scatter_vals": [
+        10.0,
+        20.0,
+        30.0,
+        40.0
+      ],
+      "ddp_weight_digest": "3ff2846d6442b0ab"
+    }
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-0000_1a_00_0-0000_1b_00_0-0000_88_00_0-0000_89_00_0-rust.log"
+}

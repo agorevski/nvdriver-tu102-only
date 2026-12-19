@@ -1,0 +1,1 @@
+{"i386_software_control_cases_passed":5,"node":"/dev/nvidia-rsctl","scope":"ROOT_NVOS21_NVOS64_NULL_FREE_only"}

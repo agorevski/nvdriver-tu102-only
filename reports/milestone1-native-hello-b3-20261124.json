@@ -1,0 +1,71 @@
+{
+  "milestone": "Milestone 1: Real CUDA kernel execution on physical Tesla V100 through standalone Rust driver nvidia_rs.ko",
+  "timestamp_utc": "2026-11-24T20:32:00Z",
+  "evidence_category": "replacement_hardware_execution",
+  "passed": true,
+  "device": {
+    "bdf": "0000:b3:00.0",
+    "model": "Tesla V100-SXM2-32GB",
+    "pci_id": "10de:1db5",
+    "kernel": "5.15.0-204-generic"
+  },
+  "artifacts": {
+    "nvidia_rs_ko_sha256": "a80b2b1851c8649630f7b6cc2ff701257c9f915bf5670c524eb5b428b5c30040",
+    "native_hello_sha256": "47815ac177e93efd888ca8bccc3b47f5e73c01b4518ac9cd2217912eb12f2df6",
+    "cubin_sha256": "2da2fe78337788e5c8103837255d3dd79fe248ae26a3d4f51b5f3e6e05ccb7ac",
+    "libcuda_so_sha256": "dcdf334aeb177c95b3385b797c9b871d03a287895713c6d107f79096b0985aa9"
+  },
+  "isolation": {
+    "launcher": "tools/rmapi_namespace_launcher.py",
+    "dev_mount": "private tmpfs + bind /dev/nvidia-rs-rmapi-ctl, /dev/nvidia-rs-rmapi-gpu0, /dev/nvidia-rs-uvm; verified zero original-driver major 195 nodes",
+    "module_params": "pci_target=0000:b3:00.0 runtime_engines=1"
+  },
+  "workload_result": {
+    "command": "target/hardware-hello/native-hello target/hardware-hello/native_hello.sm70.cubin 0000:b3:00.0 317866785",
+    "exit_code": 0,
+    "stdout": {
+      "passed": true,
+      "driver_api_version": 13000,
+      "seed": 317866785,
+      "verified_words": 64,
+      "context_destroyed": true
+    }
+  },
+  "hardware_notes": {
+    "golden_context": {
+      "474f0001_status": "0x00000000",
+      "474f0002_steps": "0x00000007",
+      "474f0003_fecs_mb0": "0x00000001",
+      "474f0004_gr_status": "0x00000000"
+    },
+    "runtime_interrupts": "pmc=0x40008000 fifo=0x0 gr=0x0 grst=0x0 fault=0x0 pbdma0=0x0",
+    "teardown": {
+      "504d0070_sec2_unload": "0x00000000",
+      "4752001a_gr_unload": "0x00000000",
+      "504d0071_gr_state": "0x00000000",
+      "504d0072_pmu_unload": "0x00000003",
+      "41430040_acr_unload_status": "0x00000000",
+      "41430041_acr_wpr_check": "0x00000000"
+    }
+  },
+  "pre_run_original_baseline": {
+    "passed": true,
+    "verified_words": 64,
+    "context_destroyed": true
+  },
+  "post_run_original_baseline": {
+    "passed": true,
+    "verified_words": 64,
+    "context_destroyed": true,
+    "tainted": 12289,
+    "d_state_tasks": false
+  },
+  "validation_gate": {
+    "validate_all_sh": "30/30 PASS (767 passed, 0 failed)",
+    "mock_gv100_diff_py": "PASS (0 diffs, 28889 seeded registers)"
+  },
+  "logs": {
+    "dmesg": "target/stage8b/stage8b-v9.dmesg",
+    "strace": "target/stage8b/stage8b-v9.strace"
+  }
+}

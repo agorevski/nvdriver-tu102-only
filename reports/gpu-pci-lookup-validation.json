@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "implementation_sha256": {
+    "kernel-open/nvidia/pci_adapter.c": "37b02c06158be2fbb6a7461d75dfd1e2a9431c00aa0c519bcc160d1ba59a0e5b",
+    "kernel-open/nvidia/pci_adapter.h": "de1f1e3b7a413ebeeca30a32e99c2c92a547ce02a9a2081e2cacc8074dbecfe6",
+    "src/nvidia/kernel/pci.rs": "52655b4d3205df5847f96ca52a28c2cf04a32de697df307071fd42ba527f5b89",
+    "src/nvidia/kernel/pci_mock.h": "872d7af715519d9d077cc8cc9f2f5cdc041d66510ac8b68f6c49d2e1286c7934",
+    "src/nvidia/kernel/pci-fixtures.c": "0882e60099810357ee5b1fc4049061ba5a378bfe99f72dd40da280825992bbf0",
+    "tests/pci-mock/ffi.c": "5b7d6d095979e91b14f820519a037511b1af3073963fcafafcf87c36a0e72b41",
+    "tests/pci-mock/ffi.rs": "d0b2004be20d4db9199b821aacb3d619da4527eecffd2147d28ae27782f5a66f",
+    "tools/test_pci_bridge.sh": "0980d16da1a3e28c194e4faf9c0169a08415b638196abc727091dea6f87524be",
+    "reports/gpu-pci-lookup.txt": "d9ff9745e3f6a66e683ab0a24eb075c3ac9425d97b57413b323d303b4d17aa51"
+  },
+  "production_C_mock_checks": 80,
+  "actual_Rust_C_FFI_fixture_passed": true,
+  "native_kernel_C_object_build_passed": true,
+  "kernel_headers": "5.15.0-202-generic",
+  "strict_workspace_clippy_passed": true,
+  "balanced_target_references": true,
+  "physical_device_access": false,
+  "hardware_boot_proven": false,
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false,
+  "followup": "reports/gpu-gv100-l1ss-validation.json",
+  "presence_lookup_target_mmio_or_config_access": false,
+  "separate_readonly_target_config_primitive": true
+}

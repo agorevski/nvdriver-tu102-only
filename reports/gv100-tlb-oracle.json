@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "vectors": 450,
+  "execution": "Pure original C host method encoders only; no driver or GPU execution",
+  "callback_plumbing": "Original membar helper dispatch represented by finite callback shim; original GPU/SYS encoders unchanged",
+  "source_hashes": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_pascal_host.c": "c8d125fd53813d50c7fe97ce4b768333aea8f5bde35d51abfcd2f9c0554cf407",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_hal.c": "9e1c8c1e0e70d26328809713fc7af7f79e49a57a545ea474b36d70a07d56325d",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_push_macros.h": "e087d0c5ad76d616b0d087f0a4c7ed200f1933c014cf00fe9deb6a572b00c74d",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/clc06f.h": "708c3777a1dac7c65c48aa62de3a8fce38ab4d13da947f552eac6d7a58168382",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/clb06f.h": "48cba94a1edd05c55ef3b948a64a411a579bb7442d46938332d78cf3d6ab7ecc"
+  }
+}

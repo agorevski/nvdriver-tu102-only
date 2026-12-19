@@ -1,0 +1,65 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "bundle": "0x11401d8",
+      "tag": "0x23",
+      "status": 0,
+      "decoded_sha256": "f21f1cfbb8fffa8067685314367fc4c50f3f84dd99eda7c19db4292d9269b9d9",
+      "allocations": 6,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv026764rm",
+        "_nv028851rm",
+        "_nv035890rm",
+        "_nv035891rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm",
+        "_nv059713rm",
+        "_nv059714rm",
+        "_nv059715rm",
+        "_nv059716rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    },
+    {
+      "bundle": "0x11401d8",
+      "tag": "0x12",
+      "status": 0,
+      "decoded_sha256": "3196d0c5e8817736651f0d888951d4f7aca10dfa4dedd908bac760e8c3335faf",
+      "allocations": 1,
+      "original_functions_entered": [
+        "_nv017871rm",
+        "_nv017875rm",
+        "_nv017881rm",
+        "_nv049765rm",
+        "_nv052687rm",
+        "_nv052695rm",
+        "_nv052701rm",
+        "_nv052705rm"
+      ],
+      "external_process_precondition": "049765 executed in valid process context; isolated stub",
+      "external_cpu_services": [
+        "052687 allocation",
+        "052701 free",
+        "os_mem_set",
+        "os_mem_copy",
+        "diagnostics"
+      ]
+    }
+  ],
+  "physical_gpu_access": false,
+  "signature_authentication": false
+}

@@ -1,0 +1,33 @@
+{
+ "scope": "GV100 KernelMc Init and Load bodies, GPU object function table, and trivial HAL body classification",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "implemented": [
+  "Core gpu::kernel_mc implements KernelMc StateInitLocked (_nv041564rm) and StateLoad (_nv041565rm): the registry value PciLatencyTimerControl selects whether and how PCI configuration word 0xc bits 15:11 are written at Load.",
+  "tools/gpu_engine_hal_bindings.py resolves the GPU object's own table (246 slots) from binders _nv005978rm, _nv005980rm and _nv005982rm, reproducing the three GPU bindings known earlier.",
+  "tools/gpu_hal_stub_bodies.py classifies bound leaf bodies of at most 40 bytes without relocations by executing them: 2264 functions return a constant or nothing and touch no memory."
+ ],
+ "verification": {
+  "original_kernel_mc_cases": 256,
+  "oracle_sha256": "a0dc302c2ef8001262dd945a3c8b8b807ccc10379b1667a3f30e81c61a928ce8",
+  "workspace_tests_passed": 535,
+  "strict_clippy_and_format_passed": true,
+  "hal_slots_total": 4305,
+  "hal_slots_bound_to_constant_or_empty_bodies": 2320
+ },
+ "limits": [
+  "KernelMc is not called from first open. The registry, callback registration and PCI configuration access are fixture-supplied in the comparison.",
+  "A body classified as constant was run with two scratch argument sets only; one that branches on a register argument value without touching memory would be misclassified. The 40-byte limit makes that unlikely but it is not excluded.",
+  "The stub classification says what a slot's bound function does, not whether the slot is ever called."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/kernel_mc.rs": "88983565c036e062b37a93ae177ac67a2011db24b695f6746e69895be67b5e08",
+  "tools/check_gpu_kernel_mc_binary.py": "fe721996f50c6bb41971f7516657d2e1faa4a97b13a69867dbdd9e777257fdd4",
+  "tools/gpu_engine_hal_bindings.py": "2cc8e1e0250e62545ea6b379ef49e79140c5f3997cabe8dd362be27e320cf90c",
+  "tools/gpu_hal_stub_bodies.py": "e2683ee4a18bc38949e87cf7a2f2d26937920ff5143ad293dc44f4ba7cc3e9d3"
+ },
+ "reports": [
+  "reports/gpu-kernel-mc-original.json",
+  "reports/gv100-engine-hal-bindings.json",
+  "reports/gv100-hal-stub-bodies.json"
+ ]
+}

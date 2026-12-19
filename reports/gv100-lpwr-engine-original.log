@@ -1,0 +1,1 @@
+88 original non-stall, 8 PTIMER acknowledgment, 20 PTIMER service, 32 FIFO rearm, 312 FIFO rotation, 1280 FIFO weighted, 144 runlist preemption, 189 FIFO switch, 162 context command, 48 context wrapper, 36 LPWR, 24 physical mutex, and 80 LPWR engine cases

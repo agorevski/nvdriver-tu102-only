@@ -1,0 +1,495 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "fault_aperture": 0,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 1,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805504512,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805508608,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 2,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 0,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805504512,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 3,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 0,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805504512,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 1,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 30,
+      "index": -1,
+      "events": []
+    },
+    {
+      "fault_aperture": 4,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 30,
+      "index": -1,
+      "events": []
+    },
+    {
+      "fault_aperture": 3,
+      "fault_address": 28033024,
+      "gfid": 1,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 2,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805512704,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 2,
+      "fault_address": 28033024,
+      "gfid": 1,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 2,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805512704,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 2,
+      "fault_address": 28033024,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 33,
+      "index": -1,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805504512,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805508608,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 2,
+      "fault_address": 305422336,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 33,
+      "index": -1,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805504512,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805508608,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 0,
+      "fault_address": 28033024,
+      "gfid": 1,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ],
+        [
+          3,
+          28033024,
+          1,
+          true
+        ]
+      ],
+      "status": 33,
+      "index": -1,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805512704,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    },
+    {
+      "fault_aperture": 2,
+      "fault_address": 305418240,
+      "gfid": 0,
+      "records": [
+        [
+          2,
+          305418240,
+          0,
+          false
+        ],
+        [
+          3,
+          305418240,
+          0,
+          true
+        ],
+        [
+          0,
+          305418240,
+          0,
+          true
+        ]
+      ],
+      "status": 0,
+      "index": 1,
+      "events": [
+        {
+          "event": "device_address",
+          "descriptor": 1073806976,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "device_address",
+          "descriptor": 805508608,
+          "translation": 1,
+          "offset": 0
+        },
+        {
+          "event": "destroy_temporary_descriptor"
+        }
+      ]
+    }
+  ],
+  "scope": "Original040248 search,040815 aperture,039988 GFID and043846 normalized comparison instructions. Channel iterator, memory-descriptor device-visible address translation (AT_GPU=1,offset0) and temporary descriptor services mocked; no actual mapping/channel creation or hardware."
+}

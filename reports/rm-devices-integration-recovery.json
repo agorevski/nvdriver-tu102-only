@@ -1,0 +1,48 @@
+{
+  "scope": "Staged real per-file ordinary single-GPU PF NV01_DEVICE/NV20_SUBDEVICE constructor/resource backend and observed cuInit software controls; not attached to production protocol until real initialized GroupRegistration exists",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "implemented": [
+    "Exact56-byte0080 parameters, actual group-index owner resolution, saved sharing/security/VA policy, pending-recovery/access/watchdog/reset checks; transaction publishes only after prerequisites succeed",
+    "2080 parameter/default/range/duplicate policy;198 notification actions zeroed; actual stable per-GPU registration required before per-file publication",
+    "Child-first teardown; close errors retain complete registrations/group/GPU/module ownership; group_for_object clones exact generation capability for future channel/VA ownership",
+    "801402 x86 HostCaps derives from actual OBJCL hostbridge/coherence and KernelBus/BR04 facts; no captured response",
+    "800292 class query derives from actual registered class rows and initialized real suppression cache; adjacent duplicate semantics, padding preservation, API-lock validation, overflow200/NV3a",
+    "030463 one-time SuppressClassList registry/OOM/cache lifecycle with actual046884 wrapping hexadecimal scanner; unavailable required service leaves cache uninitialized",
+    "Actual matching580 Linux STRING base store type3 local/global precedence, exact output clearing/short-buffer/status; mandatory initial NBSI guarded fallback, no implicit empty source",
+    "CompleteRegistry.last_base_error preserves nonexecuted base Error without changing executed DWORD behavior"
+  ],
+  "independent_validation": {
+    "original_hostcaps_cases": 120,
+    "original_classlist_cases": 126,
+    "original_uncached_suppression_cases": 90,
+    "original_nbsi_string_cases": 160,
+    "kernel_rust_c_fixture": "5tests passed; real GpuLease, real operation guard/C PCI/DMA context; actual initialized runtime remains an explicit test semantic model",
+    "linux_registry_bridge": "6tests passed; actual C store, retained SystemOs/PfSoftware/PlatformReference, base success\u2192suppression\u2192class filtering and actual constructed-slot fallback; typed DWORD regression preserved",
+    "strict_clippy": "Both actual kernel fixture and actual registry fixture compile with -Dwarnings",
+    "determinism": [
+      "tools/generate_rm_device_controls_oracle.py --check",
+      "tools/check_registry_string_binary.py --check"
+    ],
+    "close_cleanup": "tools/test_file_cleanup.sh ASAN/UBSAN/leak fixture passes retained failures and exit join"
+  },
+  "production_dependencies": [
+    "Actual successful PreInit/Init/Load initialized Group capability and attached GPU-group namespace (root-owned boundary); prepared registry/PfSoftware cannot grant it",
+    "Actual stable global per-GPU subdevice registration owner and watchdog/access/security services",
+    "Actual initialized runtime registered class list and OBJCL/hostbridge facts",
+    "Real NBSI table ownership after per-GPU table initialization begins; initial NULL-slot prefix expires and cannot grant later empty suppression",
+    "Protocol still PerFileRm<64,NoHardware>; no production hardware dispatch or CUDA/native hello claim"
+  ],
+  "limits": [
+    "Only ordinary one-member PF monolithic route is implemented; SLI/RPC/other runtimes return explicit NOT_SUPPORTED",
+    "Control entry currently conservatively removal-gated by GpuLease identity/access; original NO_GPU_ACCESS CPU-only metadata after removal remains separate parity work",
+    "Per-file resource table capacity64 and underlying bounded tables remain partial parity limits",
+    "Class/suppression oracle CPU inputs and OS registry/allocation services are scripted, never physical GPU/native driver calls; actual registered class rows are never replaced by captured99-class list",
+    "Suppression256-byte buffer must be NUL-terminated; unsafe malformed raw registry data fails explicit Unterminated rather than reproducing out-of-bounds original scanning",
+    "Original physical V100 and original driver remain untouched"
+  ],
+  "source_guidance": {
+    "matching580": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/arch/nvalloc/unix/src/registry.c RmReadRegistryString; exact binary is authority",
+    "newer_checkout": "/home/geodd/open-gpu-kernel-modules (620.70.06) device_ctrl/kern_bus organization guidance only; newer ARM cache-flush/count differences not imported"
+  },
+  "rea": "reports/rm-device-controls-rea/index.json and reports/rm-device-runtime-rea/index.json"
+}

@@ -1,0 +1,42 @@
+"""Mutate real saved observations to check that incomplete runs fail closed."""
+import copy
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/vm"))
+from guest_results import validate_guest_results
+
+
+class ResultGate(unittest.TestCase):
+    def test_recorded_runs_and_tampered_evidence(self):
+        for iommu, suffix in ((False, ""), (True, "-iommu")):
+            report = json.loads((ROOT / f"reports/vm-adapter{suffix}-validation.json").read_text())
+            serial = (ROOT / f"reports/vm-adapter{suffix}-serial.log").read_text()
+            results = report["guest_results"]
+            with self.subTest(iommu=iommu, mutation="unchanged"):
+                self.assertEqual(validate_guest_results(results, serial, iommu), [])
+            for field, value in (("checks", 109), ("checks", 111), ("rust_backing_checks", 34),
+                                 ("gpu_cleanup_retries", 0), ("gpu_cleanup_retries", None),
+                                 ("gpu_register_checks", 0), ("gpu_register_checks", None),
+                                 ("gpu_operation_checks", 0), ("gpu_operation_checks", None),
+                                 ("dma_poll_reads", 0), ("dma_poll_reads", None),
+                                 ("host_os_checks", 0), ("host_os_checks", None),
+                                 ("thread_state_checks", 0), ("thread_state_checks", None), ("thread_state_checks", 11),
+                                 ("host_irq_checks", 0), ("host_irq_checks", None),
+                                 ("iommu_dma_domain", not iommu), ("gpu_parity", True),
+                                 ("dma_roundtrip_bytes", 0), ("irq_mode", 99)):
+                modified = copy.deepcopy(results)
+                modified[0][field] = value
+                with self.subTest(iommu=iommu, mutation=(field, value)):
+                    self.assertTrue(validate_guest_results(modified, serial, iommu))
+            for modified_serial in (serial.replace("NV_RS_VM_CLEAN_UNLOAD_4", "missing"),
+                                    serial + "\nNV_RS_VM_FAIL injected\n"):
+                self.assertTrue(validate_guest_results(results, modified_serial, iommu))
+            self.assertTrue(validate_guest_results(results[:1], serial, iommu))
+
+
+if __name__ == "__main__":
+    unittest.main()

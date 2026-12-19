@@ -1,0 +1,50 @@
+{
+  "scope": "CPU timeout configuration adapter; hardware bindings unchanged",
+  "rust_c_integration_tests": 8,
+  "pf_software_regression_tests": 6,
+  "strict_clippy": "passed",
+  "rustfmt": "passed",
+  "identity_lifetime_negative_compile": "passed; escaping local identity view rejected E0515",
+  "production_identity_provider": "required, not implemented",
+  "physical_gpu_access": false,
+  "engine_readiness": false,
+  "analysis": "reports/timer-timeout-runtime-analysis.txt",
+  "evidence": [
+    "reports/timer-timeout-provenance.json",
+    "reports/timeout-config-validation.json",
+    "reports/timer-timeout-registry-wrapper-rea",
+    "reports/timer-timeout-vgx-analysis.txt"
+  ],
+  "files": [
+    {
+      "path": "src/nvidia/kernel/timeout_runtime.rs",
+      "sha256": "604d88e1bd96d52252d9f3647f53f6ca12d3bfc9cb81fd4e47d7e007ba760a28"
+    },
+    {
+      "path": "src/nvidia/kernel/pf_software.rs",
+      "sha256": "18082d9e98169e976a2b16f8257ba00744e2a38193022b6c868f0a076425a7fd"
+    },
+    {
+      "path": "src/nvidia/kernel/registry.rs",
+      "sha256": "00e727660275fe19fa82e3bfbc1422364136571abada8c5c7b15ba1bb5420ab8"
+    },
+    {
+      "path": "tests/timeout-runtime/fixture.rs",
+      "sha256": "c23e9d9fe2c4a5ebb1e7a7d6076c15863d13ffc03b075009835e63eceae45d64"
+    },
+    {
+      "path": "tests/timeout-runtime/ffi.c",
+      "sha256": "d358d98cb930dfdaa0a1c29445bd1a1e1dde049a77b5d2887e39589d9d8bcd6a"
+    },
+    {
+      "path": "tools/test_timeout_runtime.sh",
+      "sha256": "7dcbc3d6d071d57e19a782a17fc636ac2aeed001deca48db15535a75c47932f7"
+    }
+  ],
+  "record_lifetime_negative_compile": "passed; escaping local record view rejected E0515",
+  "persistent_state": "pointer-freeRecord + scopedOperation; no lifetime-bearing persistent state",
+  "scope_failure_tests": [
+    "failed OS query quarantine survives record move and identity rebinding",
+    "pending unpublished Database survives operation drop"
+  ]
+}

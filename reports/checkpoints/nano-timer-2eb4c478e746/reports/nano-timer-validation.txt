@@ -1,0 +1,16 @@
+Owned Linux nano-timer checkpoint
+
+Actual Rust registration owns a C-allocated stable callback and GPU/module lease. Linux hrtimer cancellation joins callbacks before Rust destroys the callback, frees its storage and releases the GPU lease. Failed close retains ownership; no borrowed callback data or stack guard escapes.
+
+Four direct/IOMMU x MSI/INTx guest modes each pass123 outer assertions,29 timer predicates,45 shared-word predicates,5 CPU-ROM predicates and947 firmware predicates. IRQ-disabled start and failed IRQ-disabled close execute; a retained timer outlives GPU removal and every other external lease, and actual GPU cleanup/retry begins only when that timer closes. A524289-byte CPU-ROM buffer passes actual Linux allocation, zero and volatile traversal tests.
+
+- The actual OS timer uses synthetic atomic-counter callbacks in the guest. Original RM ISR/deferred threadState, actual NvState/GPU/TMR/event ownership, queued-work references, callback059567 and StateLoad restoration remain required.
+- Creation/cancel/destroy require process context; start supports IRQ-disabled context and is tested there. Same-owner teardown is exclusive. Internal C locks alone do not make a waiter racing destroy/free safe.
+- Callback is Sync and static-owned. Cancel joins only this timer callback; independently queued work must own its own data/GPU/module references and be joined by its own lifecycle.
+- Invalid-context explicit close retains the usable owner and is tested. Invalid-context Drop deliberately retains payload/registration/module pin; leaking Drop is reviewed but not deliberately left behind in guest clean-unload tests.
+- Pending cancellation, actual callback delivery and repeated close are tested. Cancellation while a deliberately blocked callback is running and exhaustive restart/cancel races remain additional validation work.
+- Actual Linux5.15.0-202 x86_64/KVM timer behavior is measured. Other kernels, RT variants, low-memory allocation failures and actual RM event semantics require further coverage.
+- The CPU ROM allocation test verifies524289 bytes and representable-size rejection. PROM acquisition and physically contiguous firmware DMA bounds remain separate; the latter is still capped512KiB.
+- Nano C primitives are linked and checked in the production module. The complete GPU timer factory does not yet invoke the private Rust owner; unused Rust helper bodies may be eliminated.
+- Guest input binaries are exact and retained. Source snapshots are scoped; independent source work means this is not a hermetic full-tree build manifest.
+- No physical NVIDIA timer/MMIO initialization, GPU command submission, CUDA execution or full hardware/feature parity is claimed.

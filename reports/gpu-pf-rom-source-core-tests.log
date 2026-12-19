@@ -1,0 +1,10 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.21s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 2 tests
+test gpu::rom_source::tests::unavailable_io_binding_and_unsupported_factory_never_commit_state ... ok
+test gpu::rom_source::tests::original_register_order_bit_policy_and_parent_state_updates_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.00s
+

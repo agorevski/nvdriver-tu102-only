@@ -1,0 +1,101 @@
+Typed clock input construction and selected PreInit020551
+=======================================================
+The production ClockStore::adopt_typed path now encodes explicit typed Rust
+GPU/MemorySystem/FUSE/graphics/platform/Clock inputs. It does not copy an RM
+object heap or execute numeric method pointers. New partial image roles enforce
+read/write field coverage: unencoded fields return unavailable even when their
+padding contains zero or A7. The encoder validates all object owner keys, linked
+identities, roles, writable spans, retained resource head and table owners before
+mutation. It records the selected020155/020153/021074 Rust method identities.
+This selected software binding is not a universal HAL choice or GPU-ready proof.
+
+Authoritative inputs remain explicit: actual graphics count, MemorySystem kind
+and engine-mask binding, FUSE query binding, observed platform identity/190a,
+ClockManager scalar1300, policy fields1498/14a0, actual table null/presence and
+retained independently constructed table/resource storage. No missing source is
+converted into zero/6/all-enabled defaults. The typed encoder covers the
+selected software factory subset; it is not a complete GPU or VBIOS table parser.
+Actual physical Providers and complete GPU-factory ownership remain required.
+
+New clock_resources.rs translates017001 node/payload allocation, zeroing, append
+and failure cleanup. It preserves the head captured before allocation and stores
+payload+8 before checking allocation failure. A malformed/cyclic logical list
+hits a distinct caller safety budget, not an invented original NV status.
+
+New clock_preinit.rs translates the complete selected020551 body, including:
+three real allocations100/6c0,200/2a498,30f/14; first-type100 lookup; captured
+MemorySystem/notification/platform owners; live registry-driven platform child
+mutations; CMOS/CML flags and strided memory records; kind8/16 notification;
+conditional1078 read; and Clock7d3/1070 stores. Original executed allocation
+failure returns51. Unavailable registry/hardware/allocation services stay outer
+errors with original partial storage/mutations retained. Training-record safety
+budget exhaustion is distinct from any original error or timeout. Complete020552
+and later PreInit wrapper/provider construction are not implied by this body.
+
+Fresh REA retained instruction evidence is in gpu-clock-owner-provenance-rea
+for020551/017001/020552, with function addresses/evidence IDs in index.json.
+The independent check_gpu_clock_preinit_binary.py executes original020551,
+017001 and029329 machine instructions in private Unicorn memory. OS allocation,
+memset/free, registry, diagnostics and1078 read are scripted leaf services.
+384 original cases vary allocation failures, initial zero/A5 bytes, memory kinds,
+platform/child presence, registry failure masks/values, record counts and read
+policy. Complete GPU/Clock/Memory/platform/child/allocation images and original
+return/allocation counts match the Rust translation. This establishes resulting
+state, not arbitrary external-callback mutation or physical GPU behavior.
+
+Validation: two focused PreInit tests pass; strict core all-target Clippy passes.
+The actual kernel ClockStore host test now encodes all input fields from typed
+Rust facts over A7 backing, checks unknown GPU/Memory/FUSE fields unavailable,
+and matches all72 retained original full-parent pool-image cases through real
+GpuLease/operation guards and reset. Eighteen allocation-failure positions,
+unavailable provider quarantine, removal and release-order checks still pass.
+Ninety-two provider/GPU owner destructions balance. Dedicated kernel transport
+clippy-driver passes. No physical GPU access occurred. Parent common module/VM
+validation is a separate checkpoint.
+
+Source guidance requested by user
+--------------------------------
+Consulted /home/geodd/open-gpu-kernel-modules: version.mk says620.70.06, not580.
+Its src/nvidia/Makefile builds portable nv-kernel.o from srcs.mk, separate from
+kernel-open Linux glue; GPU code uses explicit engine managers/owners and phase
+ordering. This supports our separation of core software algorithms from Linux
+allocation/lifetime adapters. The checkout lacks this legacy ClockManager
+implementation and cannot supply missing580 monolithic behavior. Matching580
+original artifact/REA remains authority for translated offsets and control flow.
+
+Shortest path to an actual GPU execution
+---------------------------------------
+KernelGpu::prepare currently ends after identity/tuple admission and LinuxDma;
+it never constructs the software GPU/engine graph or calls StatePreInit/Init/Load.
+The first absent production call is therefore the real PF-monolithic constructor
+path, not another optional clock callback. Selected GPU+a0 is030235. Original
+003368 invokes four return0 bases,005825 field initialization and030237;030237
+initializes identity/lists/containers, allocatesa0bytes and calls030235, which
+initializes two lists and allocates/zeroes2cbytes. These allocations must have
+actual owned Linux storage and recovery before the production path can advance.
+
+After construction, mandatory selected full PF wrapper031221 precedes the base
+PreInit pass;031501/031215 drive Init;031502/031218 drive full Load. Original
+GV100 Init/Load descriptors start VBIOS5dc77200, BIFd1c95600, KernelBifdbe52300,
+NvDebugDump7e80a200, ClockManagerbcadd300. The VBIOS base PreInit callback is a
+proven selected no-op, but does not make its Init/Load or the preceding full PF
+wrapper optional. Every instantiated engine callback and conditional branch
+must follow actual owner/HAL state; unimplemented callbacks cannot be declared
+absent or turned into executed NOT_SUPPORTED. Native cubin/CUDA hello additionally
+needs initialized memory/MMU, firmware/security, FIFO/channel/compute launch,
+completion/IRQ and teardown paths; this clock checkpoint does not provide them.
+
+OWNER-LABEL CORRECTION (2026-11-17): earlier Graphics/graphics labels for
+GPU+1f78 and child+664 are INVALIDATED. Actual030241 constructsclasscc4c31
+atGPU1f78; matching580 class metadata identifiesOBJBUS. Production interfaces
+now useBus/BusClockFacts/bus_count_664 and require the actualOBJBUS owner.
+Numericfield/access/order byte-oracle results remain valid, but they never
+proved a Graphics owner or a real initialized OBJBUS hardware binding. No
+clock/GPUhardware readiness was granted by these software-input proofs.
+
+SECOND OWNER-LABEL CORRECTION (2026-11-17): Platform/platform labels for
+GPU1f70 and child190a are INVALIDATED. Original030241 constructsclassd1755e
+atGPU1f70; matching580 g_eng_desc_nvoc.h identifiesOBJDISP. Corrected production
+interfaces useDisplay/DisplayClockFacts. SYS/OSplatform ownership is a separate
+class/link and must never satisfy this Display contract. Numericbyteproofs are
+unchanged; actualdisplay owner/property provenance is mandatory beforebinding.

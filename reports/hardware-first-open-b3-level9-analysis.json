@@ -1,0 +1,32 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261120T074603Z.json",
+ "run_log": "reports/post-reboot-20261120T074603Z.log",
+ "module_sha256": "cde5dc2767ac6ef2e68aa897eb511c8e57bc9e8715376b1be63d65d91b82315f",
+ "guest_module_sha256": "2f1f57e1fd4ece4aa4ac3419db71f58a551da27d64bd4dca09d0e4c4dc152e09",
+ "firmware": "container of 81 records extracted from the user's 580.178.04 driver object; full SHA-256 in the run report",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 9,
+ "validation": "tools/validate_all.sh 30/30 (742 tests) on this build; level 7 and level 8 runs of this build passed earlier the same day",
+ "results": {
+  "acr": "load and (at the end) unload as at level 8; regions confirmed cleared; the predicted SEC2 MAILBOX0 false alarm did not occur",
+  "pmu_start": "LS PMU load status 0; clock domain 0x13 = 540000 kHz, argument word 0x202fbf00 equal to the trace; state word 2",
+  "pmu_init": "INIT message received on the first service pass (pending 0x16), status 0; message words logged for the first time (word 0 = 0x00003c0f, word 9 = 0x1d74)",
+  "bootstrap_without_client_commands": "the unit-0x0a region request and the bootstrap requests for SEC2 (7), FECS (2) and GPCCS (3) all returned status 0 although none of the original's 241 PMU client commands was sent",
+  "sec2": "LS SEC2 load status 0; CPUCTL 0x60 afterwards",
+  "fecs_gpccs": "both started (CPUCTL 0x60); FECS ready value 1; discovery status 0; all four size queries answered: main 0x111800, zcull 0xf0c00, PM 0xb300, preempt 0x140e00, equal to the original trace; further sizes logged: spill 0x1c2000, beta CB 0x942c80, pagepool 0x20000, patch 0x5000",
+  "events": "exactly one event during the run: unit 0x0f type 0x01, 20 bytes, the detach acknowledgement during PMU unload; no unsolicited events during start-up",
+  "teardown": "SEC2 unload 0, graphics unload 0, memory quiesce 0, PMU unload with detach acknowledged and unbind status 0, ACR unload, cleanup bits 0x3f (complete), all nine steps completed, stage 0x00090000",
+  "differences": "none from the transcript-based or emulation-based expectations",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after; the machine did not restart"
+ },
+ "questions_answered_by_this_run": [
+  "The LS PMU firmware honours the region and bootstrap requests without the client commands (declared deviation holds for start-up).",
+  "The PMU interrupt bit is visible in 0x100 on this path (INIT arrived on the first pass).",
+  "A detached PMU acknowledges the unbind.",
+  "FECS and GPCCS reach ready with the PMU's client units uninitialised.",
+  "SEC2 MAILBOX0 does not break the ACR unload's status check after an LS SEC2 start and unload."
+ ],
+ "not_shown": "No channel was created, no golden context, no CUDA work through nvidia_rs. One run only; not repeated."
+}

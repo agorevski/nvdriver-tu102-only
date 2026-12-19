@@ -1,0 +1,44 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261119T062345Z.json",
+ "run_log": "reports/post-reboot-20261119T062345Z.log",
+ "module_sha256": "fa0e956a56ef370cd4f593287a6ed53eba4c65f4210d60ab6ba39cef31c1b1d3",
+ "guest_module_sha256": "82a4183d9780fb6c7e838abe5c7e39e1fa7e11e7d75ad11330fcd47a324c5891",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 6,
+ "validation_list": "tools/validate_all.sh passed before the run (596 workspace tests); FIFO load oracle regenerated identically (823 rows) and the comparison and transcript tests passed",
+ "results": {
+  "levels_1_to_5": "completed as before; computed placement equal to the trace",
+  "fifo_load": "executed status 0: 15 engine rows, 13 runlists, 14 PBDMAs, every preempt read clear; after the load 0x2140 = 0x61810101, 0x2100 = 0x40000000, 0x2a00 = 0x1fff, 0x2a04 = 0x800f4240, 0x2a0c = 0x803fffff as predicted",
+  "fifo_unload": "executed status 0; 0x2140, 0x2528, 0x2a00 and 0x2254 read 0 afterwards",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after"
+ },
+ "differences_from_expected": {
+  "first_read_088004": {
+   "expected": "00100506",
+   "observed": "00100502"
+  },
+  "after_load_0026e0": {
+   "expected": "0000c242",
+   "observed": "00004042"
+  },
+  "after_load_04010c": {
+   "expected": "fffff7ff",
+   "observed": "effff6ff"
+  },
+  "after_load_04014c": {
+   "expected": "ffffffff",
+   "observed": "8000001f"
+  },
+  "after_unload_0026ec": {
+   "expected": "0001fffe",
+   "observed": "0000fffe"
+  }
+ },
+ "notes_on_differences": "The expected values for registers the original only wrote are predictions of a read-back, not transcript reads; the differences listed are of that kind (the hardware does not return every written bit), plus 0x88004, which reads 0x100502 because this path leaves bus mastering off. None changed the executed path. They have not been checked against the original's own read-backs.",
+ "declared_differences": [
+  "Runlist buffer addresses start at 0x7fdf50000 rather than 0x7fdb70000 because this path makes no WPR or PMU request first.",
+  "The load is followed directly by the unload; no channel was created."
+ ]
+}

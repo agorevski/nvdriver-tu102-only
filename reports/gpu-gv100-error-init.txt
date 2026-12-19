@@ -1,0 +1,101 @@
+GV100 BIF error/control initialization _nv017188 -> _nv017186
+============================================================
+Original580.178.04 monolithic RM, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+15 fresh REA instruction records under gpu-gv100-error-init-rea/,
+gpu-gv100-error-clock-rea/ and gpu-gv100-error-policy-rea/ support this scope.
+Corrected runtime selection remains explicit; full hardware verification isfalse.
+No GPU or upstream PCI hardware access occurred.
+
+Concrete BIF body
+-----------------
+New gpu::gv100::load::error_init::initialize replaces opaque Nv017188 delegation.
+When !GPU4de4, selected +568=_nv017383 stores9f0=32a. Read own config88 and,
+when BIF994>1, function1 config88, before +560=_nv017182 read/conditional write
+8c384bit0. If the ClockManager object is present, execute its real selected
++1c0 preparation below. Then:
+* Read8d324; read8d328 and write(old LOW16)|01010000. Fresh original instruction
+  MOVZX R8D,AX at6277585 proves deliberate truncation, not a32bit preservingRMW.
+* Read config154. For byte97c==1 write(old&ffffff8f)|20, while preserving the
+  ORIGINAL read value for subsequent cache publication (no local overwrite).
+* +818=_nv017783 reads/writes137450=(old&7ff00000)|(9f0&fffff). The following
+  read snapshots the newly written value, not the pre-update register.
+* Read config658; read/write8e008=(old&~10)|8; write config658=(old&ffffffce)|f04.
+* Build base324=(old324&be)|(9ec*64000), with original wrapping32bit arithmetic;
+  write8d324=base324|e. Read/write function0 config88bit8; repeat function1 only
+  when994>1, preserving exact read/write order.
+* Publish9b4=base324|e and9bc=ORIGINAL154. GPU9a8 clears95e and records the exact
+  software status-table update described below. If !95e, cache9c0=saved450|bit31,
+  cache9b8=original154 (or masked|40 when97c==1), cache9b0=base324|(95f?f:4f),
+  and9e4=true. Else cache saved450/original154, base324|(95f?0:4e),9e4=false.
+Shared95f uses L1ssState's same field; this does not create inconsistent copies.
+
+The _nv017188 wrapper then ALWAYS reads/writes8d100 after executed core result:
+97bfalse writes old|ffff;97btrue writes(old&ffff0000)|ff. Core suppression still
+performs this wrapper mask. Checked unavailable/access failure stops rather than
+performing an additional mask write after lost access; partial state is retained.
+
+Actual ClockManager preparation and remaining cleanup
+-----------------------------------------------------
+The original ClockManager binders at chipHAL23 select +1c0=_nv020163, with
++1e0=_nv021388,+1c8=_nv020159,+1d0=_nv021142,+218=_nv021074. The symbolic
+binding evaluator/output are retained with this report. This chip-only binding
+is unaffected by the corrected RM runtime selector.
+
+_nv021388 reads1370a0; whenbit1 set, clears it and rereads. Ifbit16 is stillclear,
+start original requested interval14/flags82 timeout; selected _nv049819 is an
+actual no-op. Poll1370a0bit16, then check timeout with source linefe whilebusy.
+Actually executed status65 is returned insideOk, and the parent020163 ignores
+that executed status. Checked unavailable or finite safety-cap exhaustion stops.
+LoadIo's required begin_bif_timeout_with(interval,flags) preserves the exact
+nondefault request rather than guessing a wall-clock interval. The owning exact
+Token/Session engine interprets these flags and units.
+
+Then conditionally clear mask10030003 in1371c8 and1371cc, skip selected return-only
++1e8=_nv021132, conditionally set137c10mask1001, conditionally clear137c04bits1:0.
+Finally +218=_nv021074 returns without work if ClockManager8a0 isnull. If nonnull,
+RequiredCall::ClockManagerPoolReset is mandatory and has no default implementation:
+original021109 marks populated entries dirty across130 sixteen-byte entries;
+021101 unwinds active levels'37 object callbacks, clears each object's loadedbit,
+updates the active count and clears pool820/828. The full owned pool/callback
+implementation is NOT supplied in this scope. Unavailable cleanup stops before
+later BIF setup. A missing callback is never counted as executed success.
+ClockManagerSnapshot requires a bounded initialized original object snapshot;
+nullness is read without dereferencing raw pointers.
+
+Concrete software group-status update
+--------------------------------------
+For GPU9a8, original031133 forwards031134(group10,sentinelb33b1500,value1).
+Original .rela.text record at031134+5a targets.data+41120, the32record table.
+The selected row10 is(10,0,8,3,0,0): wordindex0,shift8,mask3. Thus the exact call
+updates GPU6d90=(old&~300)|100, without physical IO. tools/gpu_error_policy_table.py
+extracts and asserts this relocation-backed row; complete raw rows andsourcehash
+are retained in gpu-gv100-error-policy-table.json. Other policy groups are NOT
+implemented by this one case. The typed shared word must remain synchronized
+when later backend policy operations update that same owned GPU state.
+
+Validation and scope
+---------------------
+80 GPU-module tests and strict workspace Clippy pass. Six new tests cover the
+real register/cache values and function1 path, low16 truncation, original154
+preservation, wrapper masks with suppressedcore, nondefault timeout request,
+executed expiry versus safety failure, required nonempty cleanup unavailability,
+all cached95e/95f modes, relocation-derived software policy mask, every checked
+register failure position, and bounded original state decoding.
+
+Remaining original opaque BIF children are Nv017073, Nv030976(region0/8b000),
+Security108. Nonempty ClockManagerPoolReset is an exposed transitive requirement,
+so four required variants remain in total. Full ownership/timer/provider setup,
+monolithic PF transitive operations, boot, CUDA and hardware-matrix parity remain
+unproven. No Ready state or original-machine-code execution is claimed.
+
+Subsequent correction: gpu-gv100-register-policy.txt closes the two Nv030976 BIF
+regions; gpu-gv100-lpwr108.txt proves the selected child+108 is a return-only
+Lpwr child method. Prior KernelGsp/security labels were incorrect. Current
+opaque LoadIo::RequiredCall contains only ClockManagerPoolReset; external
+ownership/providers and actual hardware validation remain required.
+
+Subsequent pool checkpoint: gpu-clock-pool.txt translates021074/109/101
+state/reset order and removes opaque RequiredCall. The actual populated-pool
+object methods, child/template state and owned registry remain mandatory;
+this is not a claim that every ClockManager callback or hardware path works.

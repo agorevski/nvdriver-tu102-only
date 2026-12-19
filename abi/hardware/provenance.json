@@ -1,0 +1,20 @@
+{
+  "original_elf_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "blacklist": {
+    "section": ".rodata",
+    "section_offset": 81789824,
+    "stride": 24,
+    "count": 1388,
+    "device_offset": 0,
+    "subdevice_offset": 4,
+    "subvendor_offset": 6,
+    "legacy_branch_offset": 8,
+    "legacy_branch_mask": 31
+  },
+  "fixtures": {
+    "chip-tuples.json": "da500258801cbd7be5d7a7ce66ab295743e324624a929d0f3507763983f53a64",
+    "pci-blacklist.json": "1e31a889e49eb8b20a361b7728ccda1a70a7716739cf5dfda2d0537ec1496c6b",
+    "product-matrix.json": "1dd424c2e0706f286980cd5cd80ab81b69acefaaafe09e8822c41ddb689137a8"
+  },
+  "evidence": "analysis-580.178.04/reports/deep-hardware-init; exact original580.178.04 binary, not open-driver inferred replacement"
+}

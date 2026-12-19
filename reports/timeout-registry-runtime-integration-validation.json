@@ -1,0 +1,141 @@
+{
+  "passed": true,
+  "goal_complete": false,
+  "status": "partial_canonical_CPU_timeout_runtime_with_actual_registry_product_and_thread_configuration",
+  "checks": {
+    "whole_registry_native1620_cases": true,
+    "core_override_two_tests": true,
+    "worker_runtime_current_sources_match": true,
+    "actual_canonical_Rust_C_integration6": true,
+    "PF_regression6": true,
+    "runtime_strict_clippy_and_fmt": true,
+    "identity_lifetime_negative_compile": true,
+    "resolved_product_environment512_Make343_C8_Rust9": true,
+    "production43_retained_roots": true,
+    "new_actual_canonical_and_named_registry_roots_retained": true,
+    "current_module_empty_target_live_passed_unloaded": true,
+    "eight_original_GPU_bindings_unchanged": true,
+    "four_guest_modes_unchanged132_assertions_and32_OS_events": true,
+    "workspace462_results_passed": true,
+    "make_check_completed_exit0": true
+  },
+  "whole_registry_cases": 1620,
+  "whole_previous_default_cases": 512,
+  "core_workspace_pass_results_including_doc_tests": 462,
+  "fresh_registry_REA": [
+    {
+      "name": "_nv049786rm",
+      "address": "ram:0x061e33a0",
+      "evidence_id": "ev_027a59bf846f38844688c75569b3f14952010f43508aa0d7c622924897d04d6d",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-timeout-registry-wrapper-rea/_nv049786rm.rea.json"
+    },
+    {
+      "name": "_nv049787rm",
+      "address": "ram:0x06ed0b00",
+      "evidence_id": "ev_9d5a5abeb78aa8a56b255b003fe74dcbe5006429eea94c0ee04d94912ef9aea4",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-timeout-registry-wrapper-rea/_nv049787rm.rea.json"
+    },
+    {
+      "name": "_nv046528rm",
+      "address": "ram:0x061eb150",
+      "evidence_id": "ev_a19aaddf88c1aee629fb6d563636facf41efeda3fd15abc121295507cb81ecd8",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-timeout-registry-wrapper-rea/_nv046528rm.rea.json"
+    }
+  ],
+  "hypervisor_build_evidence": "reports/timer-timeout-vgx-validation.json",
+  "canonical_runtime_evidence": "reports/timer-timeout-runtime-validation.json",
+  "compiler_scope": "43 compile-only retained existing roots plus five actual canonical timeout field and named registry read methods; unchanged production flags. The full generic runtime factory is not instantiated in this audit. Object is never loaded; per-function frame limit is not a call-chain bound.",
+  "production_per_function_max_stack_bytes": 824,
+  "live_scope": "Live isolated control tests with empty pci_target. No GPU binding or DMA activation.",
+  "guest_scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and Rust-backed unpublished GV100-format page tables and coherent instance blocks in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
+  "module_sha256": "d6d3df5c86ca16d01a84b0774b9a7aecf2930194e0e6306386e15bfd7fc61356",
+  "source_sha256": {
+    "src/nvidia/src/gpu/timeout/config.rs": "6aa59b1eb878ae16c221bb34ae503dd4dccafe7ad7bab60984a319b0cf004b74",
+    "src/nvidia/src/gpu/timeout/config/registry.rs": "fa07901dee04981f82f427412b48606d85dd821bf502f37eb957ed55fa844a6d",
+    "src/nvidia/src/gpu/timeout/config/registry/tests.rs": "98f9cc093b9f607c729e092ceea154d2859a66a0b3ca6cb3ad044282de0260d4",
+    "src/nvidia/src/gpu/timeout/config/registry/vectors.rs": "787595742904dec8ff9834fb2b29d00f25725bb6462e322d0b8d05d75d0190d7",
+    "src/nvidia/kernel/timeout_runtime.rs": "0e0d90ce5e8790b49ef386f0e3e2f8fbd9b4bda67ddbe53c94f479e7209b5070",
+    "src/nvidia/kernel/pf_software.rs": "18082d9e98169e976a2b16f8257ba00744e2a38193022b6c868f0a076425a7fd",
+    "src/nvidia/kernel/registry.rs": "00e727660275fe19fa82e3bfbc1422364136571abada8c5c7b15ba1bb5420ab8",
+    "src/nvidia/kernel/thread_state.rs": "34e6d81473aac3dca0a28f00e98fb4ba8c22d190fc21e6b67c8660f005d7f82a",
+    "src/nvidia/kernel/hypervisor.rs": "09b3faa91aa5b88a032a53deb6f835a0c9cc425335667002db0cdf5e128d58e7",
+    "src/nvidia/kernel/lib.rs": "3104c75fbaad9d32ffb38b15e00eb2794d0c9a50e483acfb3ae1424e07c04fae",
+    "src/nvidia/kernel/codegen_audit.rs": "aed5b05d5ef66329cc2f00db56edf576aea10f0f5fea5b2b6f8d8f98fc6f04b0",
+    "src/nvidia/Makefile": "b8b6c1383c4ec5832bc5792694844b3515d47da8f10aaa3e58d44933f34e2772",
+    "Makefile": "370c90383d03f4f1a5553f6d6a834eadd1656479e678239a03fb169d6f7535b0",
+    "utils.mk": "c6042b05ff89908ad02f07d6262a135b116f63c66f96cd8d297b58c245652f90",
+    "tools/check_timeout_registry_binary.py": "1a30be688b3a7350c7bb0273f92973edf8ee13649b1632660ea51b2344e51a02",
+    "tools/timer-timeout-registry-wrapper-rea.py": "575826c38a67275992f58deeec97747b4b3ad07ce51e23e80a02f9f160e631e2",
+    "tools/check_native_codegen.py": "cf7c1f97019c301d5433a62003e514aadf3c248124ed31276d5e3f9f08bd3124",
+    "tools/timer-timeout-build-product.py": "c7412306e511e8b507391710e42b19f216117d87bd510d2676b072bd142a8095",
+    "tools/test_timer_timeout_vgx.py": "02696465cc9f8be4ffb513be318c2e06d4b7c03ed27cd65dde11809f1a3a188b",
+    "tools/test_timeout_runtime.sh": "2d3eb272b704073d8db69dd285b7fffd14974f9dfe6a3d5ffcb696ab7821c10f",
+    "tests/timeout-runtime/fixture.rs": "50b53f60e0b4057a130048126c9b55aa12b44b253f6ed1fab190d7352dc8dce3",
+    "tests/timeout-runtime/ffi.c": "d358d98cb930dfdaa0a1c29445bd1a1e1dde049a77b5d2887e39589d9d8bcd6a"
+  },
+  "evidence_sha256": {
+    "reports/timeout-registry-binary.json": "7184af8cbf1ee0eb515b9a4f01376fb6300e7e59b0a0c26daf86db8bc9ef4300",
+    "reports/timeout-registry-core-tests.log": "b77feb4e3937e8bb98cdfbabbd93db6ee772c4d2e51947590e08256a7b479b5f",
+    "reports/timeout-registry-oracle-check.log": "7184af8cbf1ee0eb515b9a4f01376fb6300e7e59b0a0c26daf86db8bc9ef4300",
+    "reports/timeout-registry-core-clippy.log": "f8f33950012fa983d4b73e5acf255caec18b2e7942f1e40224db3b9a527258e4",
+    "reports/timeout-registry-make-check.log": "37001876bc79eea45eb11189f2ae916b365a4ccfcc6ad77b1ae951f217bf6dd1",
+    "reports/timeout-registry-workspace-tests.log": "a60da3c6d73c37316e1e6070eb9e01be0c59943252a40fb8bb32a040e5877ef4",
+    "reports/timeout-registry-codegen-build.log": "b88b3742225a682dc5387151c876f2facb4b269d186af60f38b41e278821939d",
+    "reports/timeout-registry-codegen-check.log": "232a4f5605a96f826b5d3a36e155b5f733f77dd63a2038da323584a727366767",
+    "reports/native-path-codegen-validation.json": "981f1b03de12b77a33572dfe1df3e7ffcd4277ac40959e98daf7bd863b83e3ce",
+    "reports/timeout-registry-kernel-build.log": "fcf501c0085f123af736fe992c5209345c39830edda1df9b91864ba2aed450dc",
+    "reports/timeout-registry-live-control.json": "830db4dc60f85edf227f5f5da8e2399485bea45f4adf25c271bfcdf58a7c1949",
+    "reports/vm-adapter-validation.json": "24af95ed5622d0d31971beba17f66a8894099e3942e52b5cdde56d345174b18f",
+    "reports/vm-adapter-iommu-validation.json": "0660009ad616e0ea75ad3987e044eb973d044af5898280bc5fd9f17c2d06afcf",
+    "reports/timer-timeout-runtime-validation.json": "2e43dde3030f4a26adef5657cd3a642053a39653349b6ee7332f19be82039819",
+    "reports/timer-timeout-runtime-analysis.txt": "cb89b963561d8dd6b3a5d1ed5c318d0177c2d23224cb3fd8a6f34a09a242519c",
+    "reports/timer-timeout-vgx-validation.json": "714157ef2855ddb50248a949036ca388d40f2f0913f1baebbb34aba6e40639d2",
+    "reports/timer-timeout-vgx-analysis.txt": "2ce2a6ef65eb0a4860379ef6398b513a7372cc8c7f9bfd4eb3678c7d6b46f69b",
+    "reports/timer-timeout-vgx-binary-evidence.json": "4626fe8d48fff3ccef4ca66a9c14d18a824832bbf2b2e774bf336bf9daf5f3a2",
+    "reports/timer-timeout-association-design.txt": "01f8ca231a20b0c10dcdfdcd68160951c3aa7ace57ee3c1f481f0e605e49732c",
+    "reports/timer-timeout-association-design.json": "a234e51b2561361ccab6b04ea8fc2005465ca43f2d90c35745438efbf6934170",
+    "target/build-product/config.json": "60cfbcff4c50965834c7680a326acaa823993a1b82feaf2899e5a392b5c5d341"
+  },
+  "check_commands": [
+    {
+      "command": "make check",
+      "exit_code": 0,
+      "log": "reports/timeout-registry-make-check.log"
+    },
+    {
+      "command": "cargo test --workspace",
+      "exit_code": 0,
+      "log": "reports/timeout-registry-workspace-tests.log"
+    },
+    {
+      "command": "make modules",
+      "exit_code": 0,
+      "log": "reports/timeout-registry-kernel-build.log"
+    },
+    {
+      "command": "make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+      "exit_code": 0,
+      "log": "reports/timeout-registry-codegen-check.log"
+    },
+    {
+      "command": "sudo -n python3 tools/run_live_control.py (explicit empty pci_target)",
+      "exit_code": 0,
+      "log": "reports/timeout-registry-live-control.json"
+    }
+  ],
+  "new_behavior": [
+    "Original registry override policy preserves forcedzero vs missing, saturated ms/us conversion, already-scaled state and invalid-flags log/assert behavior. Actual CPU checkpoint stores occur before following external calls.",
+    "Canonical PF defaults and actual same-entry database/reset composition retain partial state and quarantine unavailable services. Named base errors are distinct from required NBSI fallback.",
+    "VGX predicate is resolved from actual immutable build product, including nonempty0/whitespace and Make override/rebuild semantics; no host virtualization guess."
+  ],
+  "remaining": [
+    "Module-wide software/instance/architecture/platform manager and operation-protected per-device PF/runtime graph still need construction at actual factory boundaries.",
+    "A real retained logical-GPU-to-nonreused-timeout-key Identity provider and persistent record/scoped operation layout must be installed. Current production Identity is mandatory and not implemented; fixture bindings are explicitly modeled.",
+    "Actual per-device GPU9d8/nv_state context must be owned and validated separately from SystemOs1e60; current registry CPU context is not that complete hardware association.",
+    "Failed-construction instance reservations must stay retained until all graph/DMA cleanup succeeds, and multi-resource close must be idempotent. See timer-timeout-association-design.",
+    "Actual thread/diagnostic/journal/flush providers, initialized TMR/alarm/OS lists and GPU-group deferred dispatch still required before physical waits and GPU launch.",
+    "Native channel/GR/firmware/controller bootstrap, CUDA, UVM/multiGPU/display/power/recovery and full applicable hardware/feature validation remain required."
+  ],
+  "hardware_execution_by_Rust": false,
+  "CUDA_supported": false
+}

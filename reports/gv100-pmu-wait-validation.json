@@ -1,0 +1,50 @@
+{
+  "scope": "Legacy GV100 PMU readiness predicate and wait using the same GPU timeout record",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-boot-wait-rea/index.json",
+    "reports/gv100-pmu-wait-dispatch-rea/index.json"
+  ],
+  "implemented": [
+    "Original _nv051854rm binds _nv015256rm to _nv052635rm. Readiness requires Falcon initialized at +0x583 and command provider fault clear at +0x48. A missing lifecycle object or a faulted provider stays unready.",
+    "Finite wait uses the existing timeout token with requested interval and flags zero, and checks source line 0x74b after servicing interrupts. On expiry the service takes one final pass. A newly ready Falcon returns success. Emulation wait requires the actual original unbounded policy when readiness has not already been reached.",
+    "Original _nv052478rm forms a 0xb3-bit mask of sources 0xe, 2, 1 and 7 and invokes _nv037739rm for one pass. It can additionally service the owned thermal source under its original flags. The Linux wrapper supplies the exact configured timeout data from the same pinned GPU, then releases the mutable software view before invoking handlers."
+  ],
+  "verification": {
+    "original_wait_cases": 48,
+    "original_scoped_irq_mask_verified": true,
+    "workspace_tests_passed": 502,
+    "strict_clippy_and_format_passed": true,
+    "timeout_runtime_tests_passed": 8,
+    "timeout_runtime_compile_fail_tests_passed": 2,
+    "kernel_audit_roots": 67,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_WAIT_ORACLE to target/pmu-wait-original.txt and run cargo test --workspace compare_original_pmu_wait -- --ignored.",
+    "Run sh tools/test_timeout_runtime.sh to check the timeout record and its ownership assumptions."
+  ],
+  "limits": [
+    "Original instructions execute the wait, lifecycle predicate and interrupt-mask selection with modeled timeout/clock and IRQ dispatch leaves. Rust differential tests execute the real timeout token with a modeled thread timeout and clock.",
+    "The Linux wrapper requires a configured canonical timeout record and the actual same-GPU clock, lifecycle and scoped interrupt dispatcher. The codegen audit retains this entry. Live first-open has yet to supply these providers and connect PMU readiness to hardware boot."
+  ],
+  "next_dependency": "Bind the _nv037739rm scoped service to the actual live PMC and PMU mailbox owner, including the optional thermal handling and same-GPU lock transition. Publish Falcon readiness from the actual _nv051847rm post-INIT lifecycle and connect the waiting startup path.",
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "c37fcfe8f7b3eb26826729bedbaa3a32a195d3b20fc189c3d3cba577a037bf5d",
+    "src/nvidia/src/gpu/pmu_wait.rs": "18618f1de2944768f8949f732c6f529f535c70097db82ad18d49d46615afa6ba",
+    "src/nvidia/src/gpu/pmu_wait_tests.rs": "a254875b0066f52a79d5348b1669f0dac03a5324b70bf8b547338fe2f8bcfd07",
+    "src/nvidia/src/gpu/timeout.rs": "adafbf44675a555d5fff4dd1fa5dfbef34ced0b87bb19b823f34cdd0c41281bc",
+    "src/nvidia/kernel/adapter_start.rs": "143ca5241addd2dba8098da381983c8e9273d7b6219452d1931f7b929ba0dd9a",
+    "src/nvidia/kernel/codegen_audit.rs": "c14c943270a02c849291685eff007e1c7074f8a9888cc5fefa43725bdd814058",
+    "src/nvidia/Makefile": "154704eb75feee361d4dbdc0a74bd85162a5f715ac5d128e53d9af893b13021c",
+    "tools/check_native_codegen.py": "0cdd542af1be71a1d653e1c617a0fb613d0a9b9a35021e4b101e322a43ed9bdc",
+    "tools/check_pmu_command_memory_binary.py": "753c877dd4197b779d4fd9d64d070fb2aeeee43c6ed8087d06b97ff11656732b",
+    "target/pmu-wait-original.txt": "fb465d914581078116b2a69598bd365b3ea6294116a8c26b500dccdb103b2487",
+    "target/codegen/audit.o": "bcfbc9dfb9e6f1fa5185e00b07cb4fc85e84b2acdc5f75aadab793a7d8d7e2f6",
+    "kernel-open/nvidia_rs.ko": "7645962038306df7d97fc3c9581c555eb937027dacecc746667698e5a01571c2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+ "pci": "0000:b3:00.0",
+ "driver": "nvidia",
+ "scope": "Read-only BAR0 PROM window 0x300000..0x380000 with 32-bit reads under the original driver.",
+ "bytes": 524288,
+ "sha256": "840004a281a4fe20f79c619d3b0c71f98d5080604c4044b651582826f8fdc898",
+ "stable_on_reread": true,
+ "signature": "55aa",
+ "pcir_offset": 368,
+ "pcir": "50434952de10b51d00001800000002037200010000000000",
+ "file": "target/physical/prom-b3.bin"
+}

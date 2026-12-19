@@ -1,0 +1,81 @@
+{
+  "scope": "One publication attempt on either GV100 legacy direct-DMEM PMU command queue, after INIT",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_parent_index": "reports/gv100-pmu-command-write-rea/index.json",
+  "rea_leaf_index": "reports/gv100-pmu-queue-publish-rea/index.json",
+  "rea_original_leaf_symbols": {
+    "_nv052162rm": "ev_2d1630b5f9cf9de5a26c60e235dcf661b538451cb7d42a381ff36de9921e9c8a",
+    "_nv028631rm": "ev_2e843d7d43579d7dc0fdc6ce02af4ddb9d277f6a8260ac5a32df807cd25b43f8",
+    "_nv028633rm": "ev_9e733eb671c84c17faec1d8a6e978087d082c078d16ed993a814014b9fb0442e",
+    "_nv013396rm": "ev_25e3eb2e0148aacf236760f43ceef2b7aac029233a9491b211e0c6a6dbc5a57e",
+    "_nv013397rm": "ev_4d505d4aad87e993d15299070c111f7a8365ba7d69afe5f667ab9d003eb70aa7",
+    "_nv013404rm": "ev_6e39a5e39e58c12d54d081bc12d70a9a202d92019f017a1275569f4abdc5894e",
+    "_nv013420rm": "ev_d34c2abbdbb2dde191b222ce125dcf1f9548ecb80a3f3b120ca57f86ab243aeb",
+    "_nv013424rm": "ev_09870e12bdcd8b13a69b310a1b435eac7478adce05bd9a1f76cff8f8803bdc8c",
+    "_nv028405rm": "ev_60f9b8732fa1753869785d8fe80a5729c03006acc02458046bcab1a93ca5d74a",
+    "_nv028407rm": "ev_a2b28f7e3fb2e471d20d8bec677fac53bc307e4660104865c924c424ced18080",
+    "_nv028409rm": "ev_5fdf86253270c2517dc87f497dd79241b41f54d46aa513bcd883ee89c843adb5",
+    "_nv028627rm": "ev_dfb4face3b01242ce2a928022eec26f42ad98f74ec64b7bd7a106a1710b5b114",
+    "_nv028452rm": "ev_88df9e1e596189f6a83eeea99fe86b4e276e269791da9fbc1b985af4a2ff46e7"
+  },
+  "implemented": [
+    "Use the INIT-owned high and low descriptors and the GV100 direct queue registers at 0x10a800/0x10a804 and 0x10a820/0x10a824.",
+    "Reserve the original alignment and one-byte gap, resample head after successful admission, write the rewind record as needed, copy the prepared frame, then advance head. The C/Rust fixture runs staging and publication through the same boot mailbox and checks the selected head and unchanged tail.",
+    "Distinguish a data transfer failure before publication from uncertain head publication. Preserve the command and all outstanding allocations on the latter and quarantine the publisher until reset."
+  ],
+  "verification": {
+    "workspace_tests_passed": 507,
+    "strict_clippy_and_format_passed": true,
+    "original_instruction_cases": {
+      "full": 1388,
+      "linear": 880,
+      "wrap": 228
+    },
+    "instruction_trace_sha256": "c319557cc331dcf0b9aec558d148882c546762095afef68fa99648e9a62df561",
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 73,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "module_sha256": "94be687212c1f6c56594e9dbe38fe36fcc74a169f83089065224e30e26a7dfe4",
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu.rs": "5e129b5da7c278a8a9df598a0b604b0a600a2b84f3fc088d92d3929ca43c87d1",
+    "src/nvidia/src/gpu/pmu_dmem.rs": "672773fdaeaa4aaf857640ad041f8fadff8613623cdfec4632087dd4436dc956",
+    "src/nvidia/src/gpu/pmu_queue.rs": "6bb39d5927ccde20f3945becdc2af46d53cced7072bd16adf3698af9bb513eb6",
+    "src/nvidia/src/gpu/pmu_queue_tests.rs": "7dfbd2f247cd99f63e62b6b84000a1814f3163aefd603934f9ac21a500a73df4",
+    "src/nvidia/kernel/pci.rs": "f30fd953271d69ded6477c1933b68e6d2982ad1522eeee216dbb2de0e8f75327",
+    "src/nvidia/kernel/codegen_audit.rs": "27634f3faac49aa42619f6b427d9cfd74cd2f34215c5aef3c17847a6ae69e277",
+    "src/nvidia/Makefile": "db877ad956f1486aeeea6675ef765c85d4f6f207cbf120ed326c36fdd3dbdd4b",
+    "tests/pci-mock/ffi.c": "69788db9b4f453cec8135f1aa40d02cd889a967446443ec3b88f1367331d7379",
+    "tests/pci-mock/ffi.rs": "a8dea8c225dcfdb627687eba533cd3af2a431bdadcc8b0af73a8a551bf00490a",
+    "tools/check_pmu_command_memory_binary.py": "ea0e1c79c7714aa3d0a2ea60227b77312abfd152f7ddfbc85f5ccc25e0d647e8",
+    "tools/check_native_codegen.py": "48dee0964416b347afc5b2de42bb045139f1368d6cdcfe5e9b78450c4ce7b9de"
+  },
+  "reports": [
+    "reports/gv100-pmu-queue-publish-original.log",
+    "reports/gv100-pmu-queue-publish-differential.log",
+    "reports/gv100-pmu-queue-publish-host.log",
+    "reports/gv100-pmu-queue-publish-pci.log",
+    "reports/gv100-pmu-queue-publish-codegen.json",
+    "reports/gv100-pmu-queue-publish-module.log",
+    "reports/gv100-pmu-queue-publish-live-control.json",
+    "reports/gv100-pmu-queue-publish-dmem-regression.log"
+  ],
+  "limits": [
+    "The oracle runs the actual direct-DMEM constructor, begin, push, rewind, cursor and close instructions with modeled register reads and writes. The outer PMU timeout, sequence ownership and reply path are outside this scope.",
+    "The rewind constructor writes unit 0 and size 4. It leaves the other two stack bytes untouched. The comparison normalizes those two bytes to zero and the Rust marker writes zero explicitly. Physical firmware acceptance remains to be tested.",
+    "The original push callback logs a transfer error and its caller advances the cursor. The Rust path stops before publication and returns the transfer error. This failure behavior is tested against the replacement ownership invariant and remains a parity difference to resolve with hardware evidence.",
+    "The normal module and empty-target smoke validate the diagnostic module. The publication adapter is compiled through the audit root and exercised by a host fixture. Real first-open, physical firmware execution, and CUDA remain pending."
+  ],
+  "reproduction": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_pmu_command_memory_binary.py",
+    "NV_RS_PMU_QUEUE_ORACLE=\"$PWD/target/pmu-queue-publish-original.txt\" cargo test --workspace compare_original_pmu_queue_publication -- --ignored",
+    "sh tools/test_pci_bridge.sh",
+    "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ],
+  "next_dependency_rea_index": "reports/gv100-pmu-sequence-rea/index.json"
+}

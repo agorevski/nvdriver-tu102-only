@@ -1,0 +1,50 @@
+{
+  "scope": "GV100 PF FIFO context wrapper and scoped power-reference transaction",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-context-rea/index.json",
+    "reports/gv100-fifo-context-power-rea/index.json",
+    "reports/original-live-init-pt-3/acr-early-fifo-all-calls.txt"
+  ],
+  "implemented": [
+    "_nv028192rm checks direct-route restriction and descriptor/runlist admission before power or MMIO. Its thread flag 8 branch skips LPWR acquisition. Otherwise the actual provider controls whether this call owns a temporary reference.",
+    "The Linux wrapper checks restriction again inside the context-pair lock and executes the existing WC fence and BAR0 submission. It releases any temporary LPWR reference outside that IRQ lock.",
+    "The original outer success masks an executed child error. The Rust result preserves outer success and records the child status and command phase independently. Unavailable operations remain outer errors.",
+    "A failed LPWR release keeps the reference retryable. The wrapper can retry release alone after an uncertain BAR write without replaying context submission."
+  ],
+  "verification": {
+    "workspace_tests_passed": 494,
+    "original_wrapper_instruction_cases": 48,
+    "strict_workspace_clippy_and_format_passed": true,
+    "host_cross_language_wrapper_test_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 60,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the original wrapper fixtures with tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_CONTEXT_WRAPPER_ORACLE to target/gv100-stall/original-fifo-context-wrapper.txt and run cargo test --workspace compare_original_fifo_context_wrapper -- --ignored.",
+    "Run tools/test_pci_bridge.sh, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The oracle executes the original wrapper and register child on fixture memory. It substitutes physical descriptor address lookup, LPWR acquire/release, and register access. The host fixture uses the production Rust and C lock/transport with a modeled power provider.",
+    "The normal module bytes are unchanged from the previous context command module and the real PMU/LPWR acquire/release provider is still required. The saved original V100 call trace includes _nv028192rm entering _nv027655rm on the native-hello run. It does not establish a replacement provider or prove that LPWR can be skipped.",
+    "The real memory-descriptor owner, TSG context bookkeeping in _nv015976rm/_nv015977rm, IRQ registration and physical validation remain pending. No replacement CUDA kernel ran."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo/context.rs": "ef3667db24d8ebeb72181fd6d9a0f2808a505b0d7975c791c8f099f463587e9f",
+    "src/nvidia/src/fifo/context_tests.rs": "24e1febdf9e39f39dc11cb9e6ed380614ef44acbe52eb1f36730137bf6a6cd5d",
+    "src/nvidia/src/fifo/preempt.rs": "c659fa0216feddb5d479904013fd466a38e26c026591fb8c0bb9c8d0ab4a361c",
+    "src/nvidia/kernel/pci.rs": "720dacc79b7e66c011f40271b814378825506913409d448873657fd64d2a88cd",
+    "src/nvidia/kernel/codegen_audit.rs": "2762c97d646ed108089700a2630b762399b6042009e1a096f767bd41f460a374",
+    "tests/pci-mock/ffi.rs": "87a60aaa9cbd79d0ccf17589250bcda9dcaeb8fd6435cdfab85610dd3dc2bbe3",
+    "src/nvidia/Makefile": "78a54330622185af7f1f138bc54ce1eb5ba696de46885adbc3aaf88a46081b96",
+    "tools/check_native_codegen.py": "f776970b4eae4aab21b993def75b2f3c5b9b6775ec3d99a44ec6a0d2df8dfa16",
+    "tools/check_gv100_nonstall_binary.py": "1a3aaaeaca7102baa4088c64561a5409f6f381562dd772ec3ed0ba9022c70ea9",
+    "target/gv100-stall/original-fifo-context-wrapper.txt": "3b98dac177dcdbbb627c953e0ed909872fd715c1bcdcd794e428dcea5d3cc20e",
+    "target/codegen/audit.o": "9b3e14e40a2199eb26642ba2a112935f1fdd3bb4165d08f90a993d890409e98f",
+    "kernel-open/nvidia_rs.ko": "c6f0d624c8c982187cef07c3eb226f91a2206490b115f0ce45248bcd5690fccf"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "Negative verifier test using a temporary modified copy; authentic captures unchanged.",
+  "mutation": "requested_root_field returnedhNew changed to0x12345678",
+  "comparator_exit": 1,
+  "detected_failures": [
+    {
+      "original_label": "requested_root_field",
+      "rust_label": "requested_root_field",
+      "passed": false,
+      "issues": [
+        "normalized response wrapper differs"
+      ]
+    }
+  ]
+}

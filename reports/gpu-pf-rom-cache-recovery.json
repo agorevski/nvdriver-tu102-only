@@ -1,0 +1,43 @@
+{
+  "scope": "Concrete global VBIOS image-cache ownership and exact handoff failure staging",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-capture-rea/index.json",
+  "functions": {
+    "handoff": "_nv059881rm",
+    "release": "_nv059882rm",
+    "shutdown": "_nv059883rm",
+    "lookup": "_nv059884rm"
+  },
+  "implementation": {
+    "core": "src/nvidia/src/gpu/rom_cache.rs",
+    "linux_storage": "src/nvidia/kernel/rom_cache.rs using actual narrow C kvzalloc/kvfree helper",
+    "capacity": "Original32object slots and32owner associations, high-water counts never reused on zero references",
+    "key": "Original pair(image length, supplied additive dword checksum). No byte comparison. Equal-key images overwrite old cached bytes and increment32bit reference count with wrap semantics.",
+    "allocation": "Always allocate and copy a candidate before cache lookup, including cache reuse. Candidate allocation failure51 leaves all state unchanged. Reuse frees candidate.",
+    "publication": "Object-cache exhaustion1a publishes nothing. Owner-table exhaustion1a happens after cache/new-reference/output publication; Handoff.published remainsSome on this error. Caller must retain resulting ownership and perform cleanup.",
+    "owner_reassignment": "Existing nonzero ownerkey association is overwritten without releasing its previous image reference (original disagreement logs omitted). Ownerkey0 skips association.",
+    "release": "Decrements cached count without freeing storage; zero count40, unknown4a. Lookup does not increment refs and zero-ref images remain present.",
+    "shutdown": "Frees all allocated cached images even if references remain; Rust borrowing prevents a data slice escaping cache lifetime. Future FFI must drain all external users first.",
+    "byte_access": "Borrowed bytes are tied to cache immutable borrow. A following exclusive handoff may overwrite them after borrow ends, exactly preserving cache semantics without raw aliasing."
+  },
+  "validation": {
+    "original_text_and_bss_operations": 83,
+    "original_shutdown_cleanup_cases": 3,
+    "oracle": "reports/gpu-pf-rom-cache-oracle.json",
+    "compared": "After every operation: status, whether output published, index, entry count, owner count, every8byte image, reference counts, checksums, owner associations. Original shutdown verifies every successful allocation freed exactly once and global owner/object/mutex counts cleared.",
+    "core_tests": 2,
+    "tests_log": "reports/gpu-pf-rom-cache-tests.log",
+    "linux_bridge": "reports/gpu-pf-rom-capture-host-tests.log also validates actual LinuxRomStorage allocation/collision overwrite/release/retention until cacheDrop",
+    "strict_workspace_clippy": "passed -D warnings"
+  },
+  "limits": [
+    "No global production cache instance, raw FFI pointers, source/factory selection or final pf::Images publication. Internal Rust code remains dead-stripped until actual constructor ownership is integrated.",
+    "Kernel storage supports only currently recovered512KiB allocation subset; other sizes fail51 explicitly.",
+    "Storage access serialization is required by Cache exclusive Rust ownership; actual future global registry needs the owned driver lock/module lifecycle.",
+    "Original stale raw pointer behavior is replaced with safe per-cache handles; numeric handles are not security capabilities. Cross-cache handles fail4a.",
+    "A malformed storage backend returning wrong-length allocation fails40 before publication; this safety check has no original equivalent. Production kv allocator returns exact length.",
+    "No hardware access or readiness claim.",
+    "_nv059879 and _nv000893 patch/DCB paths inspected with freshREA but not implemented in this cache step. Full constructor priority and patch/DCB/FWsecurity stages remain required.",
+    "Original logging text is not mirrored."
+  ]
+}

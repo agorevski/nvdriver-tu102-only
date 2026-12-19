@@ -1,0 +1,48 @@
+{
+  "scope": "GR/context investigation anchors, not GR execution or Rust initialization parity.",
+  "REA_records": "reports/native-gr-context-rea/index.json",
+  "actual_original_HAL_selection": "reports/native-gr-hal-selection.json",
+  "observed_selected_method_slots": 633,
+  "factor_inputs": {
+    "runtime": 3,
+    "chip": 35,
+    "limitation": "Matches physicalGV100 legacy factor encoding; selected object construction and lifecycle calls are not yet integrated."
+  },
+  "metadata_anchors": {
+    "Graphics": {
+      "class": "0xd334df",
+      "creator": "_nv006133rm",
+      "binding": "_nv005687rm",
+      "HALsetter": "_nv005883rm",
+      "constructor": "_nv003325rm"
+    },
+    "KernelGraphics": {
+      "class": "0xea3fa9",
+      "creator": "_nv006174rm"
+    },
+    "GraphicsManager": {
+      "class": "0x2f465a",
+      "creator": "_nv006136rm"
+    },
+    "KernelGraphicsManager": {
+      "class": "0xd22179",
+      "creator": "_nv006177rm"
+    }
+  },
+  "corrected_owner_labels": {
+    "GPU+0x1f78": "OBJBUS class0xcc4c31, not Graphics",
+    "GPU+0x1f70": "OBJDISP class0xd1755e, not SYS platform",
+    "GPU+0x1fd0": "KernelGraphicsManager class0xd22179"
+  },
+  "class_header_sha256": "f09ab2c161556e432b30ae2cd2dc62b258a261b15a11428f36b3920631e431ce",
+  "remaining": [
+    "Resolve actual GR lifecycle handlers and selected context-allocation/init path using the original closed artifact",
+    "Recover FECS/GPCCS mailbox sequencing and signed firmware dependencies",
+    "Build actual owned GR/context provider, integrate with firmware/VM/FIFO owners",
+    "Validate controlled native execution on physical hardware; full applicable feature/hardware matrix remains required"
+  ],
+  "selection_correction": "Earlier213slots covered only root005883 stores. Five invoked helpers required relocation too; complete patched original005883/886/887/888/889/890 nowproduce633slots. Oldpartial result didnot establish complete selection.",
+  "complete_selection_REA_records": "reports/native-gr-bindings-complete-rea/index.json",
+  "new_parent_code": "src/nvidia/src/gpu/gr_load.rs",
+  "new_parent_original_evidence": "reports/native-gr-load-original.json"
+}

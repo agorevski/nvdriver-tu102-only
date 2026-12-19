@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv005722rm",
+    "address": "ram:0x06d6ced0",
+    "evidence_id": "ev_164232a43d6f86e17b31cd5806ebc5205f890eb547926d8f7cb2ad20fc483d08",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-constructor-rea/_nv005722rm.rea.json"
+  },
+  {
+    "name": "_nv003368rm",
+    "address": "ram:0x06d6cde0",
+    "evidence_id": "ev_baf0fb6934f01e7e75936ffa376550aeddf5a1e1a5d34f3307829e97c9d376a8",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-constructor-rea/_nv003368rm.rea.json"
+  },
+  {
+    "name": "_nv031342rm",
+    "address": "ram:0x061ad650",
+    "evidence_id": "ev_85a903fb061d5d6267442574b4f6c869145292e3209e3ce930702a650761a5d2",
+    "file": "/home/geodd/nvidia-driver-rs/reports/gpu-constructor-rea/_nv031342rm.rea.json"
+  }
+]

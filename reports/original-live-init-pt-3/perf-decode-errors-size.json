@@ -1,0 +1,4 @@
+{
+  "discarded_repetitive_decode_output_bytes": 3033644195,
+  "reason": "Instruction-mismatch error flood; this decode is not valid sequence evidence. Original perf.data retained."
+}

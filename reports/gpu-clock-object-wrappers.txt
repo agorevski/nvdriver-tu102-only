@@ -1,0 +1,67 @@
+Clock object wrapper continuation: original021090 and021095
+
+Original580.178.04 RM SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+13fresh isolated REA instruction records retained in gpu-gv100-clock-object-
+wrappers-rea/, with index, close/reset and evidence bundle. This follows the
+matching original constructor020153 and common021096 evidence retained from
+the previous clock-object checkpoint; no original/hardware execution occurs.
+
+Production clock_objects dispatcher now executes two more actual bodies:
+021090: store byte80=0, then execute existing021096. Original instructions
+634dafe/storebyte and634db0c/tailjump prove the field width/order. Earlier
+field writes remain if a nested service later becomes unavailable.
+021095: store dword90=0, unaligned word95=0, qword88=0, in that order; then
+execute existing021096. Original stores at6350543,635054f,6350558 precede
+tailjump6350566. Byte94 is NOT cleared. DividerState keeps that gap byte
+explicitly, with a bounded little-endian decoder requiring actual bytes
+through96. These are divider-specific fields: composite objects instead use90
+as a child-list pointer. The API does not interpret one layout as the other.
+
+Both wrappers use the existing actual single-child deactivation: live child60,
+base header/scalar reset, temporary original021089, current child method call,
+and original saved method restoration after success. Child writes to80 or
+88/90/94/95 after the prefix remain visible; no cleanup pass incorrectly
+clears them again. Missing nested callback retains prefix/base changes and
+temporary method8. All fields and callbacks remain owned mandatory services;
+no new empty object, fabricated method, successful default or raw dispatch.
+
+Actual factory relevance: selected GV100 ClockManager+140 is020153 (prior
+original setter evaluation/evidence). The original factory assigns021090 at
+per-level method-qword indices e7/290/2ca, and021095 at2a1/33e. For these
+objects the preceding-object-null and nonnull branches use different template
+headers but assign the same respective deactivation body. See original cached
+inferred C and fresh retained complete020153 instruction record. This proves
+real factory callback bodies are translated, not merely candidate names.
+Whether each node is present in an actual active37-slot pool still depends on
+real construction flags/state, which are not guessed here.
+
+Independent validation expands the existing literal original-C object oracle
+with021090/021095. It now compares3072cases=6wrappers x8list counts x2mutation
+modes x32null/alias seeds. Original child recorders modify wrapper fields after
+the prefix in one mode, while self aliases reenter the temporary return-only
+method. Compare scalar/header fields, gap byte94, callback order, restored
+method8 and live links. FNV1a64=33669d6489c80050. No original external method,
+original machine code or physical device is executed by this oracle.
+Exact metadata generator now classifies7actual original .text offsets;35
+self-linked original templates/relocations remain checked. Unknown bindings
+still classify External and require real implementation. Seven focused Rust
+tests pass, including new prefix-failure retention and gap-byte decoder tests.
+285workspace tests pass(278core+7other), strict workspace/all-target Clippy and
+fmt pass. Both oracle/metadata deterministic --check commands pass.
+
+Fresh evidence also prepares the next11still-untranslated candidate template
+methods:021079/080/081/083/085/086/088/091/092/093/094. No implementation is
+claimed from that inventory alone. In particular021086 differs from021087:
+after021096 it visits list68 forward and rereads count70 after each callback,
+then restores saved method8. It must not reuse the fixed-count reverse-loop
+algorithm. Other methods clear additional fields, mark pointed-to records,
+or restore template headers conditionally; their actual typed state and child
+contracts remain necessary. Full selected factory construction/owned registry,
+complete37active bindings, other engine services, hardware recovery/validation,
+CUDA execution and full original hardware matrix parity remain unproven.
+
+Subsequent prefix checkpoint: gpu-clock-object-prefixes.txt adds actual021080/
+094/085/088/079 bodies, bringing recognized methods12 and5632oraclecases.
+Six candidate callback bodies and actual construction/ownership remain
+required; this is not a whole-hardware completion claim.

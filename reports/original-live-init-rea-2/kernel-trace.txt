@@ -1,0 +1,132 @@
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 120/120   #P:64
+#
+#                                _-----=> irqs-off
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+    native-hello-529889  [002] ..... 141736.780898: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f4eec3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f4d346c00
+    native-hello-529889  [002] ..... 141737.656621: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f4f2e0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f2f973800
+    native-hello-529889  [034] ..... 141738.425029: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f2186b008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f081a5400
+    native-hello-529889  [002] ..... 141739.196431: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f1e22b008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f0bfe6c00
+    native-hello-529889  [034] ..... 141739.977203: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f159fb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f159e3800
+    native-hello-529889  [034] ..... 141740.763641: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f1db40000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f0e06c000
+    native-hello-529889  [034] ..... 141741.635338: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f0dac8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f0da2a000
+    native-hello-529889  [002] ..... 141742.675556: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f37653008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f16be1800
+    native-hello-529889  [002] ..... 141743.732576: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f16bfb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f1e343800
+    native-hello-529889  [002] ..... 141743.737407: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e338000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f1e345800
+    native-hello-529889  [002] ..... 141743.764375: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e33b008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f1e340400
+    native-hello-529889  [002] ..... 141743.765498: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e3f3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f1e341000
+    native-hello-529889  [002] ..... 141743.771262: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3f0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f1e344000
+    native-hello-529889  [002] ..... 141743.775836: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3fb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7ac00
+    native-hello-529889  [002] ..... 141743.802701: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3f8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7d000
+    native-hello-529889  [002] ..... 141743.803712: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f20e80000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7a400
+    native-hello-529889  [002] ..... 141743.809801: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e83008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7f800
+    native-hello-529889  [002] ..... 141743.814648: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e88000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7ec00
+    native-hello-529889  [002] ..... 141743.841607: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e8b008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7c800
+    native-hello-529889  [002] ..... 141743.842648: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e93008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7b400
+    native-hello-529889  [002] ..... 141743.849169: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e90000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e78c00
+    native-hello-529889  [002] ..... 141743.854352: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e98000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20e7b000
+    native-hello-529889  [002] ..... 141743.881404: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e9b008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea7000
+    native-hello-529889  [002] ..... 141743.882438: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20ea8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea1400
+    native-hello-529889  [002] ..... 141743.889219: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eab008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea1c00
+    native-hello-529889  [002] ..... 141743.894740: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eb3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea2000
+    native-hello-529889  [002] ..... 141743.921768: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eb0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea7800
+    native-hello-529889  [002] ..... 141743.922806: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20ebb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea6c00
+    native-hello-529889  [002] ..... 141743.929882: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20eb8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea5c00
+    native-hello-529889  [002] ..... 141743.935861: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ec0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea7400
+    native-hello-529889  [002] ..... 141743.962730: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ec3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ea3000
+    native-hello-529889  [002] ..... 141743.963780: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ecb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed3c00
+    native-hello-529889  [002] ..... 141743.971222: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ec8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed1800
+    native-hello-529889  [002] ..... 141743.977605: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20edb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed4000
+    native-hello-529889  [002] ..... 141744.004551: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ed8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed0800
+    native-hello-529889  [002] ..... 141744.005584: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ee3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed4c00
+    native-hello-529889  [002] ..... 141744.013430: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ee0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed6000
+    native-hello-529889  [002] ..... 141744.019883: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20eeb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed4800
+    native-hello-529889  [002] ..... 141744.046860: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ee8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed5800
+    native-hello-529889  [002] ..... 141744.047928: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ef3008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f20ed2800
+    native-hello-529889  [002] ..... 141744.110968: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x257ab2ef1ca9cf7 arg5=0x3008 arg6=0xffff8c8f1e198500
+    native-hello-529889  [002] ..... 141744.129848: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0xec5b8cadf292db20 arg5=0x3008 arg6=0xffff8c8f1e1a4e00
+    native-hello-529889  [002] ..... 141744.153351: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x410f23cac9e43e68 arg5=0x3008 arg6=0xffff8c8f1e1b5500
+    native-hello-529889  [002] ..... 141744.182284: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x45486618ea7c394c arg5=0x3008 arg6=0xffff8c8f1e1bb300
+    native-hello-529889  [002] ..... 141744.216247: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0xc6a05a8fd5eba62f arg5=0x3008 arg6=0xffff8c8f1e1c6f00
+    native-hello-529889  [002] ..... 141744.242918: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x8e2ee36a5c9c8bc5 arg5=0x3008 arg6=0xffff8c8f215d5000
+    native-hello-529889  [002] ..... 141744.267005: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0xf0d8e69b767b3042 arg5=0x3008 arg6=0xffff8c8f215d5000
+    native-hello-529889  [002] ..... 141744.297826: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x30e0dee8c8659e99 arg5=0x3008 arg6=0xffff8c8f215e4c00
+    native-hello-529889  [002] ..... 141744.353556: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f20ef0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f28567000
+    native-hello-529889  [002] ..... 141744.427605: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46d10000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46d1d800
+    native-hello-529889  [002] ..... 141744.440188: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46d73008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46d7c000
+    native-hello-529889  [002] ..... 141744.452713: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46ddb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46de7800
+    native-hello-529889  [002] ..... 141744.465277: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46df0000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46e0d800
+    native-hello-529889  [002] ..... 141744.477748: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e23008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46e2f000
+    native-hello-529889  [002] ..... 141744.490378: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e40000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46e52400
+    native-hello-529889  [002] ..... 141744.503040: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e70000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f46e78800
+    native-hello-529889  [002] ..... 141744.545914: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f45dcb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f45dd7800
+    native-hello-529889  [002] ..... 141744.546666: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f455f8000 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f45dd6c00
+    native-hello-529889  [002] ..... 141744.547325: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f455fb008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f45607400
+    native-hello-529889  [002] ..... 141744.568711: e00: (nv_open_device+0x0/0xae0 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x0 arg5=0x3008 arg6=0xffff8c8f45607c00
+    native-hello-529889  [002] ..... 141744.578167: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f455f8000 arg3=0x0 arg4=0xffffcd75a000fd40 arg5=0x0 arg6=0xffff8c8f455fafc0
+    native-hello-529889  [002] ..... 141744.578589: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f455fb008 arg3=0x0 arg4=0xffffcd75a000fcf8 arg5=0x0 arg6=0xffff8c8f455fdfc8
+    native-hello-529889  [002] ..... 141744.579020: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f45dcb008 arg3=0x0 arg4=0xffffcd75a000fd68 arg5=0x0 arg6=0xffff8c8f45dcdfc8
+    native-hello-529889  [002] ..... 141744.579474: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f45183008 arg3=0x0 arg4=0xffffcd75a000fd40 arg5=0x0 arg6=0xffff8c8f45185fc8
+    native-hello-529889  [002] ..... 141744.591348: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46d10000 arg3=0x0 arg4=0xffffcd75a000fd08 arg5=0x0 arg6=0xffff8c8f46d12fc0
+    native-hello-529889  [002] ..... 141744.604134: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46d73008 arg3=0x0 arg4=0xffffcd75a000fcd0 arg5=0x0 arg6=0xffff8c8f46d75fc8
+    native-hello-529889  [002] ..... 141744.609708: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46ddb008 arg3=0x0 arg4=0xffffcd75a000fd10 arg5=0x0 arg6=0xffff8c8f46dddfc8
+    native-hello-529889  [002] ..... 141744.615157: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46df0000 arg3=0x0 arg4=0xffffcd75a000fcb0 arg5=0x0 arg6=0xffff8c8f46df2fc0
+    native-hello-529889  [002] ..... 141744.620596: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e23008 arg3=0x0 arg4=0xffffcd75a000fd50 arg5=0x0 arg6=0xffff8c8f46e25fc8
+    native-hello-529889  [002] ..... 141744.626003: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e40000 arg3=0x0 arg4=0xffffcd75a000fcf0 arg5=0x0 arg6=0xffff8c8f46e42fc0
+    native-hello-529889  [002] ..... 141744.631528: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f46e70000 arg3=0x0 arg4=0xffffcd75a000fd38 arg5=0x0 arg6=0xffff8c8f46e72fc0
+    native-hello-529889  [002] ..... 141744.653432: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f20ef0000 arg3=0x0 arg4=0x8000000000000007 arg5=0x200400000 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141744.667182: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20eeb008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f00212580 arg6=0xffff8cae86e6ee50
+    native-hello-529889  [002] ..... 141744.667186: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ee0000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6ee50
+    native-hello-529889  [002] ..... 141744.667188: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20edb008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6b2f0
+    native-hello-529889  [002] ..... 141744.667190: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ec8000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6b2f0
+    native-hello-529889  [002] ..... 141744.667193: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ec0000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68c58
+    native-hello-529889  [002] ..... 141744.667201: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20eb8000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e68c58
+    native-hello-529889  [002] ..... 141744.667204: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eb3008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6c7b8
+    native-hello-529889  [002] ..... 141744.667206: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eab008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6c7b8
+    native-hello-529889  [002] ..... 141744.667207: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e98000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6f738
+    native-hello-529889  [002] ..... 141744.667210: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e90000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6f738
+    native-hello-529889  [002] ..... 141744.667212: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e88000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6aff8
+    native-hello-529889  [002] ..... 141744.667214: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e83008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6aff8
+    native-hello-529889  [002] ..... 141744.667216: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3fb008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e69838
+    native-hello-529889  [002] ..... 141744.667218: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3f0000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e69838
+    native-hello-529889  [002] ..... 141744.667219: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e338000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141744.667220: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f16bfb008 arg3=0x0 arg4=0x0 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141744.667222: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f37653008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6ee50
+    native-hello-529889  [002] ..... 141744.667223: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f0dac8000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6b2f0
+    native-hello-529889  [002] ..... 141744.667225: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f1db40000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e68c58
+    native-hello-529889  [002] ..... 141744.667226: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f159fb008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6c7b8
+    native-hello-529889  [002] ..... 141744.667228: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f1e22b008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6f738
+    native-hello-529889  [002] ..... 141744.667229: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f2186b008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6aff8
+    native-hello-529889  [002] ..... 141744.667231: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f4f2e0000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e69838
+    native-hello-529889  [002] ..... 141744.667232: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f4eec3008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141744.690432: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x257ab2ef1ca9cf7 arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.709596: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0xec5b8cadf292db20 arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.727004: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x410f23cac9e43e68 arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.741829: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x45486618ea7c394c arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.759477: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0xc6a05a8fd5eba62f arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.767353: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x8e2ee36a5c9c8bc5 arg5=0x3008 arg6=0x0
+    native-hello-529889  [002] ..... 141744.778992: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0xf0d8e69b767b3042 arg5=0x3008 arg6=0x4
+    native-hello-529889  [002] ..... 141744.789973: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f45183008 arg3=0xffffffffc7a1c538 arg4=0x30e0dee8c8659e99 arg5=0x3008 arg6=0x4
+    native-hello-529889  [002] ..... 141744.790137: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e33b008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141744.790139: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f481f8000 arg2=0xffff8c8f1e3f3008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68668
+    native-hello-529889  [002] ..... 141745.034070: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f1e3f8000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e69838
+    native-hello-529889  [002] ..... 141745.034072: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48200000 arg2=0xffff8c8f20e80000 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e69838
+    native-hello-529889  [002] ..... 141745.277672: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e8b008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6aff8
+    native-hello-529889  [002] ..... 141745.277674: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f48208000 arg2=0xffff8c8f20e93008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e6aff8
+    native-hello-529889  [034] ..... 141745.521498: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20e9b008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6f738
+    native-hello-529889  [034] ..... 141745.521501: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8c8f3e6a0000 arg2=0xffff8c8f20ea8000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6f738
+    native-hello-529889  [034] ..... 141745.761570: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20eb0000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6c7b8
+    native-hello-529889  [034] ..... 141745.761573: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c60000 arg2=0xffff8c8f20ebb008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6c7b8
+    native-hello-529889  [002] ..... 141746.006035: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ec3008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68c58
+    native-hello-529889  [002] ..... 141746.006037: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8caec8c68000 arg2=0xffff8c8f20ecb008 arg3=0x0 arg4=0x8000000000000007 arg5=0xffff8c8f2f6475c0 arg6=0xffff8cae86e68c58
+    native-hello-529889  [034] ..... 141746.249589: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ed8000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6b2f0
+    native-hello-529889  [034] ..... 141746.249591: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae89ba0000 arg2=0xffff8c8f20ee3008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6b2f0
+    native-hello-529889  [034] ..... 141746.489042: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ee8000 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6ee50
+    native-hello-529889  [034] ..... 141746.489045: e01: (nv_close_device+0x0/0x180 [nvidia]) arg1=0xffff8cae8b4f0000 arg2=0xffff8c8f20ef3008 arg3=0x0 arg4=0x8000000000000007 arg5=0x1 arg6=0xffff8cae86e6ee50

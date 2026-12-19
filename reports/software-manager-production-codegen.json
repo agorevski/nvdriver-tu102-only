@@ -1,0 +1,58 @@
+{
+  "passed": false,
+  "checks": {
+    "actual_constructor_and_payload_roots_present": true,
+    "no_unsupported_GOT_relocations": false,
+    "no_SIMD_x87_registers": true,
+    "bounded_fixed_function_stack": true,
+    "no_dynamic_RSP_subtraction": true,
+    "no_unwind_sections": true
+  },
+  "largest_conservative_function_stack_bytes": 56,
+  "largest_functions": [
+    [
+      "software_manager_codegen::software_manager::initialize",
+      56
+    ],
+    [
+      "software_manager_codegen::software_manager::shutdown",
+      56
+    ],
+    [
+      "software_manager_codegen::scoped_key",
+      24
+    ],
+    [
+      "nv_rs_core::mmu::nbsi_prefix::initialize",
+      24
+    ],
+    [
+      "<software_manager_codegen::software_manager::Manager>::allocate_timeout_key",
+      8
+    ],
+    [
+      "<software_manager_codegen::software_manager::Manager>::reserve_device_range",
+      8
+    ],
+    [
+      "core::panicking::panic_const::panic_const_add_overflow",
+      8
+    ]
+  ],
+  "object_sha256": "a451c9f47cad5771e6722dd5b5a1a4b428a5c27aba0db1c25f8318d1c9f810ee",
+  "undefined_symbols": [
+    "                 U nv_rs_clock_store_alloc",
+    "                 U nv_rs_clock_store_free",
+    "                 U nv_rs_clock_store_process_context",
+    "                 U nv_rs_software_manager_lock",
+    "                 U nv_rs_software_manager_unlock"
+  ],
+  "scope": "Compile-only real manager initialize/shutdown/scoped closure/key/range roots, using exact utils.mk production flags. Never loaded/executed. Conservative individual frames, not whole call-chain proof.",
+  "required_entrypoints": [
+    "SM_INIT",
+    "SM_SHUT",
+    "SM_RANGE",
+    "SM_KEY",
+    "SM_WITH"
+  ]
+}

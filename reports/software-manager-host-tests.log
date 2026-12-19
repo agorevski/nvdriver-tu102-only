@@ -1,0 +1,12 @@
+
+running 7 tests
+test actual_architecture_cache_refs_and_failed_last_free_remain_owned_until_drain ... ok
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+test child_references_and_each_close_failure_retain_real_parents_until_retry ... ok
+test namespaces_and_timeout_ids_are_distinct_and_never_reused_after_failure_or_reinitialize ... ok
+test every_initial_allocation_failure_retains_partial_parents_for_retry_or_abort ... ok
+test pending_and_live_instances_block_shutdown_but_leave_cleanup_access_available ... ok
+test real_sleepable_mutex_serializes_callbacks_and_rejects_recursive_or_atomic_access ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

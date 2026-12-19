@@ -1,0 +1,27 @@
+{
+  "implemented": [
+    "RM-internal root entry copy/fill",
+    "VASpace-flag route",
+    "matching channel PDB update order and partial failure count",
+    "base/subcontext PDB fields",
+    "ATS provisioned-PASID encoding"
+  ],
+  "original_C_root_vectors": 336,
+  "original_C_PDB_HAL_vectors": 576,
+  "fresh_REA_indexes": [
+    "page-root-level-rea",
+    "page-root-callback-rea",
+    "page-root-channel-rea",
+    "page-root-instance-rea",
+    "page-root-write-rea",
+    "page-root-hal-rea"
+  ],
+  "hardware_execution": false,
+  "root_installed": false,
+  "details": "reports/root-migration.txt",
+  "original_proprietary_matches": {
+    "_nv040838rm": "GV100 PDB fields",
+    "_nv040837rm": "GP100 base PDB fields",
+    "_nv040830rm": "GV100 ATS fields"
+  }
+}

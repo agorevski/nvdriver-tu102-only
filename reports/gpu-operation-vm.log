@@ -1,0 +1,101 @@
+cd /home/geodd/nvidia-driver-rs && tools/vm/build_guest_test.sh
+make[1]: Entering directory '/usr/src/linux-headers-5.15.0-202-generic'
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/edu_adapter_test.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/pci_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/dma_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/irq_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/clock_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/thread_adapter.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/gpu_owner.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/gpu_close_fault.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/memory_copy.o
+  RUSTOBJ /home/geodd/nvidia-driver-rs/target/vm-module/rust_backing.o
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/page_table_oracle.o
+  LD [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.o
+  MODPOST /home/geodd/nvidia-driver-rs/target/vm-module/Module.symvers
+  CC [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.mod.o
+  LD [M]  /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko
+  BTF [M] /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko
+Skipping BTF generation for /home/geodd/nvidia-driver-rs/target/vm-module/nv_rs_edu_test.ko due to unavailability of vmlinux
+make[1]: Leaving directory '/usr/src/linux-headers-5.15.0-202-generic'
+Guest Rust object validation: {'no_unsupported_GOT_relocations': True, 'no_SIMD_x87_registers': True, 'no_Rust_unwind_sections': True, 'bounded_fixed_function_stack': True, 'no_dynamic_RSP_subtraction': True, 'entrypoint_present': True} maxframe= 776
+cd /home/geodd/nvidia-driver-rs && tools/vm/build_initramfs.sh
+cd /home/geodd/nvidia-driver-rs && python3 tools/vm/run_guest.py
+{
+  "passed": false,
+  "validation_errors": [
+    "result 0: expected 101 distinct assertions",
+    "result 1: expected 101 distinct assertions"
+  ],
+  "exit_code": 0,
+  "timeout": false,
+  "guest_results": [
+    {
+      "checks": 107,
+      "rust_backing_checks": 35,
+      "gpu_cleanup_retries": 1,
+      "gpu_register_checks": 11,
+      "gpu_operation_checks": 22,
+      "dma_poll_reads": 16,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 2,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    },
+    {
+      "checks": 107,
+      "rust_backing_checks": 35,
+      "gpu_cleanup_retries": 1,
+      "gpu_register_checks": 11,
+      "gpu_operation_checks": 22,
+      "dma_poll_reads": 16,
+      "dma_roundtrip_bytes": 64,
+      "irq_mode": 4,
+      "iommu_dma_domain": false,
+      "gpu_parity": false
+    }
+  ],
+  "command": [
+    "sudo",
+    "-n",
+    "-u",
+    "geodd",
+    "-g",
+    "kvm",
+    "qemu-system-x86_64",
+    "-machine",
+    "q35,accel=kvm",
+    "-cpu",
+    "host",
+    "-m",
+    "512",
+    "-smp",
+    "2",
+    "-nodefaults",
+    "-display",
+    "none",
+    "-serial",
+    "stdio",
+    "-monitor",
+    "none",
+    "-no-reboot",
+    "-nic",
+    "none",
+    "-device",
+    "edu,dma_mask=4294967295",
+    "-kernel",
+    "/home/geodd/nvidia-driver-rs/target/vm/vmlinuz",
+    "-initrd",
+    "/home/geodd/nvidia-driver-rs/target/vm/initramfs.cpio.gz",
+    "-append",
+    "console=ttyS0 rdinit=/init panic=-1 nokaslr"
+  ],
+  "scope": "Real Linux PCI/MMIO/coherent-DMA/IRQ adapters and Rust-backed unpublished GV100-format page tables and coherent instance blocks in QEMU EDU, not NVIDIA hardware or CUDA parity. Production adapter sources use guest-only EDU admission macro.",
+  "inputs": {
+    "target/vm/vmlinuz": "d820688f039cb28deea210c1c75eb377437ba832ddd415460b79b88d4bb02761",
+    "target/vm/initramfs.cpio.gz": "7b49d334c66a96d5d73b11c190e78aa973f8fd51cf17839500662319a3f4fba9",
+    "target/vm-module/nv_rs_edu_test.ko": "e29ee7c964ff52abae9aeaaa4f6fbf565d0c7a37c80f8f0acb2d1841a82f21ac"
+  },
+  "specification": "https://www.qemu.org/docs/master/specs/edu.html"
+}
+make: *** [Makefile:63: test-vm-adapters] Error 1

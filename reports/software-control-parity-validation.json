@@ -1,0 +1,28 @@
+{
+  "scope": "Bounded software-only CPU controls; not GPU/CUDA parity",
+  "loaded_differential": true,
+  "loaded_cases": 42,
+  "negative_comparator": true,
+  "host_FFI": {
+    "host_ffi_fixtures_passed": 65,
+    "kernel_loaded": false
+  },
+  "original_evidence": {
+    "software-controls-original-rea.json": "ev_41e8a9720637b5bc7dfb7e89d21513ccec1634b70062b24838d2f2b946f0ff7f",
+    "software-controls-followup-original-rea.json": "ev_5b0be32af56cc669b3e3b9197abe49e336968c96f0d2e0866a35951dc5e8158f",
+    "software-controls-replay-original-rea.json": "ev_ae64bf64485faecb40538e7ec8f55e713829697c7ac8f9ba4ba3bc660695bf0c",
+    "control-copy-original-rea.json": "ev_3aad62c7f25ba68da4518e471657ddf6a48047a10dbb663874b3be58d9f8f1b0"
+  },
+  "source_sha256": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/rmapi/control.c": "e6c44a621928620a1016f113a9dfd2a299d9e778d77bd5ff24822b22c1701513",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/rmapi/client_resource.c": "bea0ade8836094406ef9f73365c5884c2697878e54e9b7a8b057236847e25787",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/rmapi/rmapi_finn.c": "ce92b7d99507116ff1e2c1627a432a32c27fcf30503ed90b0001dc1bee770e08",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/libraries/resserv/src/rs_server.c": "246b6011cc34230765eccbdda040ce5a305f4f429f57b759f74f830aaa41b2dd",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/interface/rmapi/src/g_finn_rm_api.c": "61123beaad406ced73410440dce1d80a0e0cb2facd30ad666bd31ea056b42153"
+  },
+  "limits": [
+    "4096global client slots;64objects/file",
+    "NoGPUbackendimplementation",
+    "Preflight-vs-dispatch concurrency equivalence unproven"
+  ]
+}

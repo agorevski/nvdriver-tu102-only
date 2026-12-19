@@ -1,0 +1,35 @@
+028309→028308 is genuine OBJFIFO StateLoad. Original ACR WPR preparation invokes it early while constructing a FIFO-lite CeUtils channel; later top-level engine69 invokes FIFO StateLoad again. Engine70 wrapper004147 is DPAUX, not FIFO.
+
+Observed first bootstrap chain (bounded PT window):
+  line2471: _nv016753rm+0x1ed -> _nv019032rm+0x0
+  line2472: _nv019032rm+0x46 -> _nv043991rm+0x0
+  line2489: _nv043991rm+0x161 -> _nv006444rm+0x0
+  line2500: _nv006444rm+0xd9 -> _nv019130rm+0x0
+  line2725: _nv019130rm+0x9b -> _nv030544rm+0x0
+  line2728: _nv019130rm+0xb5 -> _nv028064rm+0x0
+  line2851: _nv028064rm+0x4c5 -> __x86_indirect_thunk_rax+0x0
+  line2859: _nv028309rm+0x38 -> _nv028308rm+0x0
+  line21961: _nv016753rm+0x216 -> _nv044027rm+0x0
+
+Class proof:004197 =OBJFIFO b02365;004147 =OBJDPAUX fd2ab9. Actual JSON ordinals69/70 respectively.
+
+016753 calls019039/019032 only inside shadow-present ACR386, GPU4de4==0 and ACR385!=0 branch. It is not proactive/unconditional on this observed parent path.
+016731 only overwrites385=(lowbyteDWORD)&1 when RMAcrUseCeForShadowCopy read returnsNV_OK. These captures do not expose the read status/value or constructor defaults; an explicit registryDWORD1 is NOT established.
+PT also observes016753+216 calling044027. This proves a transfer routine was invoked; it does not capture source/destination/length/status/content or establish completed/authenticated shadow copy.
+Explicit owned385=0 follows original CPU mapping/copy branch and skips this CEutils bootstrap for WPRshadow copy. Existing Rust CPU policy still requires its actual selected registry/configuration ownership; this does not eliminate normal FIFO/CE/GR admission later or establish default-configuration parity.
+
+Public580 CeUtils FIFO_LITE branch returnsNOT_SUPPORTED; proprietary580 has the observed bootstrap implementation.
+
+Exact original SHA, both classIDs, both Load-wrapper relocations, FIFO body relocation, zero flags/118 indirect callsite, eight independent live owner groups and local PT callchain assertions passed.
+
+REA evidence:
+_nv004147rm ev_9ce9f906921c63aff9d145cf3fc3dc26bf890b3f46cf901335d63f550e12ded9
+_nv004197rm ev_bb200aaec0537429a3711f0f48d95b6c4d12ddff6633ba9d7944bd4e8f39a030
+_nv028064rm ev_deee755c6a66d13a9c8e9c26e4d0f8e951e2a322c5be122cdd680d79e83ac1e7
+_nv019130rm ev_7f6d680ab4c975a50f95fef352deb333f5d0c5f4a805c6448f4e1e7734d056a2
+_nv019032rm ev_9ebd3241ffeb2cb556f3f0b662130793d5ad26f36be5c8972261a158ee11f349
+_nv043991rm ev_eeed0aedc7def57c4bacbe518139fdcfa142ddb2fc21f71adc41990e4e841236
+_nv006444rm ev_07c0b3410e8d6edd3a527b46ce156a7b2747d5e22960a05739858941705906fa
+_nv030544rm ev_fa22061824030a042ba33bacd83ba62c8cbf23a4fda6539f228d20dace72c340
+_nv016731rm ev_3a17ba0d0e687619c65b750d1678df40daad7623198b4140f171f94ae97e7139
+_nv016753rm ev_ab2cfda66146f68a5b2bc649f83ef496607ca6ef330d6305b16de029a51e76c0

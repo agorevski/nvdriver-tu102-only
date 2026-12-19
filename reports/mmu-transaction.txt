@@ -1,0 +1,47 @@
+MMU transaction and DMA adapter contract
+
+Implementation: src/nvidia/src/mmu/transaction.rs, exported through mmu module.
+
+Successful publication order:
+  prepare_update -> checked leaf stores -> publish_cpu_writes -> invalidate
+  -> wait_complete -> Ready
+prepare_update must wait the previous page-tree tracker and order previous
+accesses to backing before enabling mappings. The address-space/page-tree
+lock belongs to the caller. Publication backend methods are required and do
+not default to a successful no-op.
+
+A partial-write or publication failure leaves RecoveryRequired. Further commits
+are rejected, and backing must stay pinned. Recovery first quiesces address-
+space users and drains earlier submitted work, then restores each changed
+entry in reverse order, republishes, invalidates and waits for completion.
+Restored entries are individually recorded, so recovery can resume after a
+rollback write fails. No underlying store may take place when LeafWriter
+returns an error; this is part of its adapter contract.
+
+The failure/recovery policy is a conservative Rust design. It is not claimed
+as the original driver's exact error-recovery sequence. The original UVM code
+can retain entries for debugging after a fatal tracker/channel error; matching
+all externally observable failure behavior remains a separate parity task.
+
+Source corroboration:
+580.178.04 extracted/kernel/nvidia-uvm/uvm_mmu.c
+- lines1248 onward: tree lock and previous tracker wait before CPU clears.
+- lines1330 onward: CPU mb before TLB invalidation; tracker updated after push.
+- lines2099 onward: CPU mb orders earlier accesses before new mappings activate.
+- MMU format/PTE/PDE sources and hashes are retained under abi/mmu/.
+The source describes ordering requirements. Hardware backend behavior and GPU
+completion have not been exercised by this transaction test model.
+
+DmaAllocation records a device-visible address, allocation length, alignment,
+coherence and adapter-owned token. Range validation uses negotiated DMA mask,
+not merely PTE field width. The adapter must reject forged/stale ownership,
+keep backing pinned while mappings/commands reference it, and implement actual
+sync_for_device/sync_for_cpu as required by allocation coherence.
+No Linux DMA allocator or physical backing implementation is supplied here.
+
+Validation:
+13 MMU tests pass, including all1366 original C PTE/unmapped vectors and16
+Volta PDE vectors. Seven transaction tests cover publication ordering, each
+publication-stage failure, partial stores, failed/retried restoration, invalid
+plans, preparation failure and DMA-mask/slice bounds. Strict core Clippy passes.
+CPU models are not GPU execution tests or a proof of DMA/TLB safety.

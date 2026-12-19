@@ -1,0 +1,27 @@
+{
+  "scope": "Module startup, ordinary RM thread registry lifetime, and CPU timeout configuration",
+  "original_evidence": {
+    "id": "ev_ae4b69eebb2ae924bb20bcc6ea662e7a4c362f7eecf9518d208ece597e21f430",
+    "path": "reports/timer-timeout-provenance-rea/_nv049808rm.rea.json",
+    "sha256": "f5b3f5d0eac63a0b6eda76908e8efe35e2bc883514fa713b9944f259eb39402d"
+  },
+  "checks": {
+    "module_static_gate": true,
+    "empty_target_live_control": true,
+    "guest_modes_passed": 4,
+    "shutdown_rejects_active_borrow": true,
+    "configuration_persists_after_entry_release": true,
+    "guest_acceptance_gate": true
+  },
+  "artifacts_sha256": {
+    "src/nvidia/kernel/runtime_threads.rs": "4bdfa263e6470cff6dc6d6738f50d1c0a1df5fbfeb39596c8a6d765059368939",
+    "src/nvidia/kernel/lib.rs": "90c78bd0c60f060ac5c02239f531470791de1636d2bbc34f04bb6ff0ed76a3e7",
+    "kernel-open/nvidia/thread_adapter.c": "57ec609770350ad2af8a511d2014dab621ecf4a9917e86a9a8e4fc908c0fb274",
+    "kernel-open/nvidia_rs.ko": "5f8213b0994af496bd3ce6de474a561d0e0ba36fe1f0a28dda535c5bc667cbee",
+    "target/vm-module/nv_rs_edu_test.ko": "86df0d409c12a3a926f168ecd73915f6c972c212d6e7b30245a800ff811e47cc",
+    "reports/vm-adapter-validation.json": "41c173df8ce12b5eba5ac3c4dce9683ebabb3860856945cbbac6e16d5b62c3da",
+    "reports/vm-adapter-iommu-validation.json": "9fe92aa2787d1e60ae48a0844777b9647edacc80caab73fea848b17988209868",
+    "reports/runtime-threads-live-control.json": "6349b35ab0a81c28d9bf6c1b2a75076f4d060fee8c99a863125c5a42b5189bbb"
+  },
+  "remaining": "The production per-device adapter-open path still needs to acquire a current entry from the shared registry before initializing GPU timeouts."
+}

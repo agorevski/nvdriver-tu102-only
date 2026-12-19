@@ -1,0 +1,32 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA_records": 11,
+  "original_C_oracle_cases": 576,
+  "original_C_oracle_hash": "ae6450fcc77bbf18",
+  "focused_tests": 4,
+  "workspace_tests_passed": 258,
+  "core_tests_passed": 251,
+  "strict_workspace_all_target_clippy_passed": true,
+  "fmt_passed": true,
+  "files_sha256": {
+    "src/nvidia/src/gpu/clock_pool.rs": "826f239c1ba7c9325464ca2b38f39051e96aa24f21a4b71de5cbf5b99be49bce",
+    "src/nvidia/src/gpu/clock_pool_oracle.rs": "f9fef2449314ed7375dd40028166ff2b47fb779e4f432aeae00cbdc4c633146a",
+    "src/nvidia/src/gpu/gv100_load.rs": "9837109f0ff697ee27a42e351e9462b4e913767d65ec0094b853750ff71e3a7b",
+    "src/nvidia/src/gpu/gv100_error_init.rs": "df1e8340c58636c0829a716b67af0189b99e63925e957aed531b8d93b075dd72",
+    "tools/gpu_clock_pool_oracle.c": "1a7d9e178b8b731edcc0bf261a853b7ceaba37949cd7b43faf9077220f92824b",
+    "tools/gpu_generate_clock_pool_oracle.py": "639b7834a0ade8df0842c42b0eb04d2a145c33d6953e561986c7dbbd14b975d9"
+  },
+  "opaque_LoadIo_RequiredCall_enum_removed": true,
+  "actual_owned_pool_backend_available": false,
+  "next_dependencies": [
+    "owned method template/child object state",
+    "actual object+8 dispatch and nested021082/087/096/084 methods",
+    "actual live per-owner pool/node/object registry lifetime"
+  ],
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "limits": "Concrete parent reset/order/state translation only; callbacks remain mandatory unavailable operations unless provided with actual original state. No empty pool defaults.",
+  "superseded_for_common_object_bodies_by": "gpu-clock-objects-validation.json",
+  "actual_original_object_callbacks_implemented_at_that_checkpoint": false
+}

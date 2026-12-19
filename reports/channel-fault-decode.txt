@@ -1,0 +1,86 @@
+Selected GV100 deferred packet decode and exception dispatch
+
+Production: mmu/fault_decode.rs, integrated with mmu::fault_ring::Deferred.
+Parsed::decode implements exact selected _nv040870 packet extraction, GFID0,
+_nv040810 fault-type identity mapping0..15 (16..31 rejected), and _nv040954
+canonical address policy. Actual CPU VA shift, GPU maxVASize and OOR host
+architecture are mandatory policy inputs. Supported host OOR values are the
+original version's x86_64=0,PPC64LE=1,ARM=2,AArch64=3. No newer-source RISCV
+assignment or invalid OOR4 behavior is silently imported. CPU shift outside1..64
+is rejected by Rust, an explicit safety-bound input restriction.
+
+Instance address is bits63:12 of the packet's first64bits, aperture bits9:8;
+fault address is packet words2/3 with low12 cleared before canonicalization;
+timestamp words4/5; engine word6 low9; word7 type low5, access19:16,
+client14:8, client type20, GPC28:24, valid31, protected29, replayable7,
+replayable-enable30. Canonicalization uses CPU width when trailing_zeros of
+GPU maxVASize is at least CPU width, otherwise x86 uses48 and ARM/AArch64 use49;
+PPC remains unchanged. A zero maxVASize has trailing-zero count64 as original.
+Only decoded, defined parsed fields and low flag nibble have byte evidence;
+original uninitialized high nibble/padding are not copied into Rust semantics.
+
+SelectedDeferred constructs original88 initialized exception bytes and performs
+_nv040826's ordered decode -> diagnostic -> service -> poison decision/action.
+All external actions are mandatory; none has success defaults. Parse error maps
+to0x25. Poison fault type14 still tests/enacts containment after a service error;
+failed poison event takes precedence over the earlier service error. Successful
+poison processing preserves that service error. Error ID10 and location type0
+are original callback arguments, not invented completion values. Progress retains
+parsed packet, exception, current step and original service error. Ring failure
+retains the raw failed packet and blocks automatic duplicate recovery/notification.
+The diagnostic callback is fallible in Rust whereas original print is void; a
+Rust diagnostic failure stops before service and is an explicit added failure
+boundary, not claimed whole-handler original equivalence.
+
+Exact selected bindings, independently evaluated:
+tools/check_channel_bindings_binary.py executes original pure vtable setters
+with applied ELF relocations for GV100 HAL index0x23/PF-monolithic runtime2.
+32 bindings pass including KernelGmmu parse+2e8=_nv040870, print+2c0=_nv040871,
+sign extension+3b0=_nv040954, fault type+3b8=_nv040810, handler+410=_nv040826,
+notification+418=_nv040867, service+420=_nv040912 and recovery+430=_nv040907.
+The remote-translation wrapper _nv040910 and print wrapper _nv040872 are observed
+alternate constructor paths, not the evaluated selected implementation.
+
+Fresh REA evidence: channel-fault-decode-rea/index.json and
+channel-fault-decode-children-rea/index.json retain complete functions, assembly,
+references and evidence IDs. Existing channel-fault-handlers-rea includes040826.
+No original artifact is changed or executed natively. Existing project opens as
+private read-only copies with original-analysis coverage limitations retained.
+
+Independent instruction oracle tools/check_fault_decode_binary.py:
+Original parser, sign extension and fault-type helper execute768 cases
+(4host architectures x3CPU widths x2GPU-maxVA cases x32fault types). A fixed raw
+packet tests reserved truncation, high addresses, all flag bits and timestamps;
+these are bounded inputs, not exhaustive packet coverage. Original040826 executes
+32 cases covering valid/poison/invalid fault types and service/containment status
+precedence. Actual print/service/poison callbacks are deterministic mocks; exact
+initialized exception bytes and dispatched statuses are captured. This does not
+prove channel recovery, containment or event delivery. Rust tests compare defined
+parsed bytes, every initialized exception DWORD, status precedence and retained
+Ring->SelectedDeferred failures. Four focused tests pass; strict workspace Clippy
+and formatting pass at the checkpoint.
+
+Concrete remaining RC/reset dependencies from original evidence:
+_nv040248 looks up a real channel by instance descriptor: aperture0 maps to
+address-space2, aperture2/3 to1, other aperture returns0x1e; GFID must match;
+per-GPU channel instance descriptor aperture/address must compare equal. It uses
+actual channel iterator and memory-descriptor mapping/comparison; no placeholder
+channel ID or arbitrary first channel is valid. Lookup failure0x21, missing
+channel pointer, unavailable FIFO and invalid descriptor states remain distinct.
+_nv040912 obtains that channel. Monolithic path+430 enters selected040907 with
+the actual channel pointer; kernel-only paths use real client/device objects,
+control900105/906f0102 and resource-server/RC state instead. Those paths are not
+implemented by the packet decoder.
+_nv040907 needs actual channel engine descriptor/reset ID, merges engine-fault
+reset mask from RC HAL, marks bit6, records actual RC/channel exception state,
+updates real GR context fault metadata as needed, selects/releases actual GR
+instances and ultimately calls channel RC recovery028158. Copying masks or
+returning success would not replace those ownership/scheduling/reset actions.
+Current Actions::service/poison/notify stay mandatory and have no production
+implementation. Channel/instance owned registry, live contexts, locks, fault
+reset/IRQ lifecycle and concrete Linux fault-ring backend remain unimplemented.
+
+The original028339 stable-pointer branch can log deferred failure and return0;
+that observed wrapper behavior remains distinct from a proof of fault handling
+or drain. Neither this dispatcher nor Ring treats it as recovery success. Raw
+engine-cache selector17/inactive-lane gap remains explicit and unchanged.

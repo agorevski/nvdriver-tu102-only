@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": 36,
+  "functions": [
+    "_nv039508rm",
+    "_nv039556rm",
+    "_nv039394rm"
+  ],
+  "read_scope": "Actual039508 framebuffer-to-CPU word loop and window restoration; no extra PRAMIN flush Owned singleGPU physical/access conditions supplied to test memory, not inferred from bootID.",
+  "limits": "Original instructions in isolated synthetic memory only. No actual GPU, physicalVRAM reservation, CPU mapping or memory-controller readiness established."
+}

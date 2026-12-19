@@ -1,0 +1,62 @@
+Rust DMA and page-table execution inside Linux5.15 guest
+
+make test-vm-adapters now links tests/vm/rust_backing.rs into the guest-only
+EDU test module alongside the actual Linux PCI/DMA/IRQ adapters. It uses the
+production LinuxDma backend, core DMA Manager and UnpublishedRoot wrapper.
+The EDU admission macro remains confined to the guest test build.
+
+Observed execution
+- Direct-DMA guest: MSI and INTx cases both pass and unload cleanly.
+- IOMMU guest: MSI and INTx cases both pass and unload cleanly; the device is
+  verified to be attached to an IOMMU DMA domain.
+- Each of the four cases passes20Rust backing checks and64outer adapter checks.
+- Rust constructs a small GV100-format tree with five actual coherent DMA
+  allocations from the guest Linux DMA API, not malloc/mocked DMA calls.
+- Every hierarchy word is read back from coherent backing and compared with
+  the original C hwref macros, using actual returned child DMA addresses.
+- Root/address alignment,32-bit DMA limits, distinct table addresses, freeze/
+  edit refusal, thaw (unpublished tree), unmap/readback/recover, and explicit
+  backing/context cleanup succeed.
+- The same guest then performs the existing EDU64byte DMA roundtrip and IRQ
+  delivery test. No GV100 root is installed into EDU or any NVIDIA GPU.
+
+This validates real guest Linux API integration and Rust ownership behavior on
+an emulated PCI device. It does not validate NVIDIA MMIO, GMMU page walkers,
+GSP bootstrap, CUDA or physical GPU equivalence. No host GPU was rebound.
+
+Kernel-stack handling
+A caller-allocated heap workspace holds the large manager/root representations.
+Initialization and teardown are split into bounded helper functions and use
+nonconsuming initialize/drain_and_close methods rather than moving large error
+owners repeatedly on the kernel stack. A generated-code check measures fixed
+per-function stack reservations plus pushes; largest observed bound776bytes.
+This is not a proof of the full dynamic call-chain maximum.
+
+Code generation
+The first guest module exposed unsupported GOTPCREL relocations for compiler-
+generated memcpy/memset calls. Several guest-only codegen experiments were
+rejected; no relocation bytes were patched. The final build retains stable
+Rust1.100, the x86_64-unknown-none target and kernel code model. Two LLVM inline
+thresholds (--max-store-memcpy=4096 and --max-store-memset=4096) inline bounded
+memory operations. The final module has no GOT relocations, SIMD/x87 register
+use or Rust unwind sections. There are no remaining RUSTC_BOOTSTRAP/unstable
+flags, custom runtime symbol replacements or large-code-model exceptions.
+These settings are guest-only, not silently applied to the production build.
+The compiler path/hash/version and exact flags are recorded in
+vm-rust-object-validation.json. Build rejects unsupported GOT relocations,
+SIMD/x87, unwind data, dynamic stack subtraction and function bounds over1024
+before attempting a guest run.
+
+Failure boundary
+A negative Rust test result causes the C CHECK macro to panic the guest before
+freeing the workspace or attempting module unload. Such a failed test is
+terminal and its remaining resources are reclaimed by destroying that guest.
+The success results do not claim production cleanup for every initialization
+failure. Production methods preserve cleanup ownership for retry, and their
+failure behavior is separately tested in CPU models/FFI fixtures.
+
+Evidence
+reports/vm-adapter-validation.json and vm-adapter-serial.log
+reports/vm-adapter-iommu-validation.json and vm-adapter-iommu-serial.log
+reports/vm-rust-object-validation.json
+All guest reports bind the exact kernel/initramfs/module hashes.

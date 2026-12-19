@@ -1,0 +1,1016 @@
+{
+ "source": {
+  "object": "nv-kernel.o_binary",
+  "sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "method": "thunks and class predicates from tools/check_uvm_gpu_ops_binary.py (executed/relocated original instructions); ioctl layouts from tools/check_uvm_ioctl_layout.py (public headers, both source trees); phases from reading the public UVM source (delegated study, see uvm.md)"
+ },
+ "thunks": {
+  "rm_gpu_ops_address_space_create": "_nv046771rm",
+  "rm_gpu_ops_address_space_destroy": "_nv046772rm",
+  "rm_gpu_ops_bind_channel_resources": "_nv046776rm",
+  "rm_gpu_ops_ccsl_context_clear": "_nv046778rm",
+  "rm_gpu_ops_ccsl_context_init": "_nv046779rm",
+  "rm_gpu_ops_ccsl_decrypt": "_nv046780rm",
+  "rm_gpu_ops_ccsl_encrypt": "_nv046781rm",
+  "rm_gpu_ops_ccsl_encrypt_with_iv": "_nv046782rm",
+  "rm_gpu_ops_ccsl_increment_iv": "_nv046826rm",
+  "rm_gpu_ops_ccsl_log_encryption": "_nv046829rm",
+  "rm_gpu_ops_ccsl_query_message_pool": "_nv046852rm",
+  "rm_gpu_ops_ccsl_rotate_iv": "_nv046783rm",
+  "rm_gpu_ops_ccsl_rotate_key": "_nv046784rm",
+  "rm_gpu_ops_ccsl_sign": "_nv046785rm",
+  "rm_gpu_ops_channel_allocate": "_nv046786rm",
+  "rm_gpu_ops_channel_destroy": "_nv046787rm",
+  "rm_gpu_ops_create_session": "_nv046789rm",
+  "rm_gpu_ops_destroy_access_cntr_info": "_nv046790rm",
+  "rm_gpu_ops_destroy_fault_info": "_nv046791rm",
+  "rm_gpu_ops_destroy_session": "_nv046793rm",
+  "rm_gpu_ops_device_create": "_nv046795rm",
+  "rm_gpu_ops_device_destroy": "_nv046796rm",
+  "rm_gpu_ops_disable_access_cntr": "_nv046797rm",
+  "rm_gpu_ops_dup_address_space": "_nv046800rm",
+  "rm_gpu_ops_dup_allocation": "_nv046801rm",
+  "rm_gpu_ops_dup_memory": "_nv046802rm",
+  "rm_gpu_ops_enable_access_cntr": "_nv046803rm",
+  "rm_gpu_ops_flush_replayable_fault_buffer": "_nv046807rm",
+  "rm_gpu_ops_free_duped_handle": "_nv046808rm",
+  "rm_gpu_ops_get_channel_resource_ptes": "_nv046811rm",
+  "rm_gpu_ops_get_ecc_info": "_nv046812rm",
+  "rm_gpu_ops_get_external_alloc_phys_addrs": "_nv046814rm",
+  "rm_gpu_ops_get_external_alloc_ptes": "_nv046815rm",
+  "rm_gpu_ops_get_fb_info": "_nv046817rm",
+  "rm_gpu_ops_get_gpu_info": "_nv046818rm",
+  "rm_gpu_ops_get_non_replayable_faults": "_nv046820rm",
+  "rm_gpu_ops_get_nvlink_info": "_nv046821rm",
+  "rm_gpu_ops_get_p2p_caps": "_nv046822rm",
+  "rm_gpu_ops_get_pma_object": "_nv046823rm",
+  "rm_gpu_ops_has_pending_non_replayable_faults": "_nv046825rm",
+  "rm_gpu_ops_init_access_cntr_info": "_nv046827rm",
+  "rm_gpu_ops_init_fault_info": "_nv046828rm",
+  "rm_gpu_ops_memory_alloc_fb": "_nv046833rm",
+  "rm_gpu_ops_memory_alloc_sys": "_nv046834rm",
+  "rm_gpu_ops_memory_cpu_map": "_nv046836rm",
+  "rm_gpu_ops_memory_cpu_ummap": "_nv046837rm",
+  "rm_gpu_ops_memory_free": "_nv046838rm",
+  "rm_gpu_ops_own_page_fault_intr": "_nv046839rm",
+  "rm_gpu_ops_p2p_object_create": "_nv046840rm",
+  "rm_gpu_ops_p2p_object_destroy": "_nv046841rm",
+  "rm_gpu_ops_paging_channel_allocate": "_nv046842rm",
+  "rm_gpu_ops_paging_channel_destroy": "_nv046843rm",
+  "rm_gpu_ops_paging_channel_push_stream": "_nv046844rm",
+  "rm_gpu_ops_paging_channels_map": "_nv046845rm",
+  "rm_gpu_ops_paging_channels_unmap": "_nv046846rm",
+  "rm_gpu_ops_pma_alloc_pages": "_nv046847rm",
+  "rm_gpu_ops_pma_free_pages": "_nv046848rm",
+  "rm_gpu_ops_pma_pin_pages": "_nv046849rm",
+  "rm_gpu_ops_pma_register_callbacks": "_nv051475rm",
+  "rm_gpu_ops_pma_unregister_callbacks": "_nv051496rm",
+  "rm_gpu_ops_query_caps": "_nv046850rm",
+  "rm_gpu_ops_query_ces_caps": "_nv046851rm",
+  "rm_gpu_ops_release_channel": "_nv046853rm",
+  "rm_gpu_ops_report_fatal_error": "_nv046854rm",
+  "rm_gpu_ops_report_non_replayable_fault": "_nv046855rm",
+  "rm_gpu_ops_retain_channel": "_nv046857rm",
+  "rm_gpu_ops_service_device_interrupts_rm": "_nv046860rm",
+  "rm_gpu_ops_set_page_directory": "_nv046861rm",
+  "rm_gpu_ops_stop_channel": "_nv046863rm",
+  "rm_gpu_ops_toggle_prefetch_faults": "_nv046864rm",
+  "rm_gpu_ops_tsg_allocate": "_nv046865rm",
+  "rm_gpu_ops_tsg_destroy": "_nv046866rm",
+  "rm_gpu_ops_unset_page_directory": "_nv046867rm"
+ },
+ "device_class_kinds": {
+  "906f": "host",
+  "95a1": "sec2",
+  "a06f": "host",
+  "a16f": "host",
+  "b069": "fault_buffer",
+  "b06f": "host",
+  "b0b5": "copy_engine",
+  "b0c0": "compute",
+  "b1c0": "compute",
+  "c06f": "host",
+  "c0b5": "copy_engine",
+  "c0c0": "compute",
+  "c1b5": "copy_engine",
+  "c1c0": "compute",
+  "c365": "access_counter_buffer",
+  "c369": "fault_buffer",
+  "c36f": "host",
+  "c3b5": "copy_engine",
+  "c3c0": "compute",
+  "c46f": "host",
+  "c4c0": "compute",
+  "c56f": "host",
+  "c5b5": "copy_engine",
+  "c5c0": "compute",
+  "c6b5": "copy_engine",
+  "c6c0": "compute",
+  "c7b5": "copy_engine",
+  "c7c0": "compute",
+  "c86f": "host",
+  "c8b5": "copy_engine",
+  "c96f": "host",
+  "c9b5": "copy_engine",
+  "ca6f": "host",
+  "cab5": "copy_engine",
+  "cba2": "sec2",
+  "cbc0": "compute"
+ },
+ "ioctl_routes": [
+  {
+   "command": "0x30000001",
+   "name": "UVM_INITIALIZE",
+   "size": 16,
+   "status_offset": 8,
+   "needs_va_space": false,
+   "heap": false
+  },
+  {
+   "command": "0x4b",
+   "name": "UVM_MM_INITIALIZE",
+   "size": 8,
+   "status_offset": 4,
+   "needs_va_space": false,
+   "heap": false
+  },
+  {
+   "command": "0x27",
+   "name": "UVM_PAGEABLE_MEM_ACCESS",
+   "size": 8,
+   "status_offset": 4,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x46",
+   "name": "UVM_PAGEABLE_MEM_ACCESS_ON_GPU",
+   "size": 24,
+   "status_offset": 20,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x25",
+   "name": "UVM_REGISTER_GPU",
+   "size": 40,
+   "status_offset": 36,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x26",
+   "name": "UVM_UNREGISTER_GPU",
+   "size": 20,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x17",
+   "name": "UVM_CREATE_RANGE_GROUP",
+   "size": 16,
+   "status_offset": 8,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x18",
+   "name": "UVM_DESTROY_RANGE_GROUP",
+   "size": 16,
+   "status_offset": 8,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1d",
+   "name": "UVM_ENABLE_PEER_ACCESS",
+   "size": 36,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1e",
+   "name": "UVM_DISABLE_PEER_ACCESS",
+   "size": 36,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1f",
+   "name": "UVM_SET_RANGE_GROUP",
+   "size": 32,
+   "status_offset": 24,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x49",
+   "name": "UVM_CREATE_EXTERNAL_RANGE",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x21",
+   "name": "UVM_MAP_EXTERNAL_ALLOCATION",
+   "size": 9264,
+   "status_offset": 9260,
+   "needs_va_space": true,
+   "heap": true
+  },
+  {
+   "command": "0x4a",
+   "name": "UVM_MAP_EXTERNAL_SPARSE",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x22",
+   "name": "UVM_FREE",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x50",
+   "name": "UVM_DISCARD",
+   "size": 32,
+   "status_offset": 24,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x28",
+   "name": "UVM_PREVENT_MIGRATION_RANGE_GROUPS",
+   "size": 272,
+   "status_offset": 264,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x29",
+   "name": "UVM_ALLOW_MIGRATION_RANGE_GROUPS",
+   "size": 272,
+   "status_offset": 264,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2a",
+   "name": "UVM_SET_PREFERRED_LOCATION",
+   "size": 40,
+   "status_offset": 36,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2b",
+   "name": "UVM_UNSET_PREFERRED_LOCATION",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2e",
+   "name": "UVM_SET_ACCESSED_BY",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2f",
+   "name": "UVM_UNSET_ACCESSED_BY",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x19",
+   "name": "UVM_REGISTER_GPU_VASPACE",
+   "size": 32,
+   "status_offset": 28,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1a",
+   "name": "UVM_UNREGISTER_GPU_VASPACE",
+   "size": 20,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1b",
+   "name": "UVM_REGISTER_CHANNEL",
+   "size": 56,
+   "status_offset": 48,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x1c",
+   "name": "UVM_UNREGISTER_CHANNEL",
+   "size": 28,
+   "status_offset": 24,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2c",
+   "name": "UVM_ENABLE_READ_DUPLICATION",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x2d",
+   "name": "UVM_DISABLE_READ_DUPLICATION",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x33",
+   "name": "UVM_MIGRATE",
+   "size": 80,
+   "status_offset": 72,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x36",
+   "name": "UVM_ENABLE_SYSTEM_WIDE_ATOMICS",
+   "size": 20,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x37",
+   "name": "UVM_DISABLE_SYSTEM_WIDE_ATOMICS",
+   "size": 20,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x3e",
+   "name": "UVM_TOOLS_READ_PROCESS_MEMORY",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x3f",
+   "name": "UVM_TOOLS_WRITE_PROCESS_MEMORY",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x40",
+   "name": "UVM_TOOLS_GET_PROCESSOR_UUID_TABLE",
+   "size": 16,
+   "status_offset": 8,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x41",
+   "name": "UVM_MAP_DYNAMIC_PARALLELISM_REGION",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x42",
+   "name": "UVM_UNMAP_EXTERNAL",
+   "size": 40,
+   "status_offset": 32,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x35",
+   "name": "UVM_MIGRATE_RANGE_GROUP",
+   "size": 32,
+   "status_offset": 24,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x43",
+   "name": "UVM_TOOLS_FLUSH_EVENTS",
+   "size": 4,
+   "status_offset": 0,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x44",
+   "name": "UVM_ALLOC_SEMAPHORE_POOL",
+   "size": 9248,
+   "status_offset": 9240,
+   "needs_va_space": true,
+   "heap": true
+  },
+  {
+   "command": "0x45",
+   "name": "UVM_CLEAN_UP_ZOMBIE_RESOURCES",
+   "size": 4,
+   "status_offset": 0,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x47",
+   "name": "UVM_POPULATE_PAGEABLE",
+   "size": 24,
+   "status_offset": 20,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x48",
+   "name": "UVM_VALIDATE_VA_RANGE",
+   "size": 24,
+   "status_offset": 16,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x4d",
+   "name": "UVM_TOOLS_GET_PROCESSOR_UUID_TABLE_V2",
+   "size": 16,
+   "status_offset": 8,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x4e",
+   "name": "UVM_ALLOC_DEVICE_P2P",
+   "size": 56,
+   "status_offset": 52,
+   "needs_va_space": true,
+   "heap": false
+  },
+  {
+   "command": "0x4f",
+   "name": "UVM_CLEAR_ALL_ACCESS_COUNTERS",
+   "size": 4,
+   "status_offset": 0,
+   "needs_va_space": true,
+   "heap": false
+  }
+ ],
+ "ioctl_fields": {
+  "UVM_INITIALIZE": [
+   {
+    "name": "flags",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 8,
+    "size": 4
+   }
+  ],
+  "UVM_MM_INITIALIZE": [
+   {
+    "name": "uvmFd",
+    "offset": 0,
+    "size": 4
+   },
+   {
+    "name": "rmStatus",
+    "offset": 4,
+    "size": 4
+   }
+  ],
+  "UVM_PAGEABLE_MEM_ACCESS": [
+   {
+    "name": "pageableMemAccess",
+    "offset": 0,
+    "size": 1
+   },
+   {
+    "name": "rmStatus",
+    "offset": 4,
+    "size": 4
+   }
+  ],
+  "UVM_REGISTER_GPU": [
+   {
+    "name": "gpu_uuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "numaEnabled",
+    "offset": 16,
+    "size": 1
+   },
+   {
+    "name": "numaNodeId",
+    "offset": 20,
+    "size": 4
+   },
+   {
+    "name": "rmCtrlFd",
+    "offset": 24,
+    "size": 4
+   },
+   {
+    "name": "hClient",
+    "offset": 28,
+    "size": 4
+   },
+   {
+    "name": "hSmcPartRef",
+    "offset": 32,
+    "size": 4
+   },
+   {
+    "name": "rmStatus",
+    "offset": 36,
+    "size": 4
+   }
+  ],
+  "UVM_UNREGISTER_GPU": [
+   {
+    "name": "gpu_uuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "rmStatus",
+    "offset": 16,
+    "size": 4
+   }
+  ],
+  "UVM_CREATE_RANGE_GROUP": [
+   {
+    "name": "rangeGroupId",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 8,
+    "size": 4
+   }
+  ],
+  "UVM_DESTROY_RANGE_GROUP": [
+   {
+    "name": "rangeGroupId",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 8,
+    "size": 4
+   }
+  ],
+  "UVM_CREATE_EXTERNAL_RANGE": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 16,
+    "size": 4
+   }
+  ],
+  "UVM_MAP_EXTERNAL_ALLOCATION": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "offset",
+    "offset": 16,
+    "size": 8
+   },
+   {
+    "name": "perGpuAttributes",
+    "offset": 24,
+    "size": 9216
+   },
+   {
+    "name": "gpuAttributesCount",
+    "offset": 9240,
+    "size": 8
+   },
+   {
+    "name": "rmCtrlFd",
+    "offset": 9248,
+    "size": 4
+   },
+   {
+    "name": "hClient",
+    "offset": 9252,
+    "size": 4
+   },
+   {
+    "name": "hMemory",
+    "offset": 9256,
+    "size": 4
+   },
+   {
+    "name": "rmStatus",
+    "offset": 9260,
+    "size": 4
+   }
+  ],
+  "UVM_FREE": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 16,
+    "size": 4
+   }
+  ],
+  "UVM_REGISTER_GPU_VASPACE": [
+   {
+    "name": "gpuUuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "rmCtrlFd",
+    "offset": 16,
+    "size": 4
+   },
+   {
+    "name": "hClient",
+    "offset": 20,
+    "size": 4
+   },
+   {
+    "name": "hVaSpace",
+    "offset": 24,
+    "size": 4
+   },
+   {
+    "name": "rmStatus",
+    "offset": 28,
+    "size": 4
+   }
+  ],
+  "UVM_UNREGISTER_GPU_VASPACE": [
+   {
+    "name": "gpuUuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "rmStatus",
+    "offset": 16,
+    "size": 4
+   }
+  ],
+  "UVM_REGISTER_CHANNEL": [
+   {
+    "name": "gpuUuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "rmCtrlFd",
+    "offset": 16,
+    "size": 4
+   },
+   {
+    "name": "hClient",
+    "offset": 20,
+    "size": 4
+   },
+   {
+    "name": "hChannel",
+    "offset": 24,
+    "size": 4
+   },
+   {
+    "name": "base",
+    "offset": 32,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 40,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 48,
+    "size": 4
+   }
+  ],
+  "UVM_UNREGISTER_CHANNEL": [
+   {
+    "name": "gpuUuid",
+    "offset": 0,
+    "size": 16
+   },
+   {
+    "name": "hClient",
+    "offset": 16,
+    "size": 4
+   },
+   {
+    "name": "hChannel",
+    "offset": 20,
+    "size": 4
+   },
+   {
+    "name": "rmStatus",
+    "offset": 24,
+    "size": 4
+   }
+  ],
+  "UVM_MAP_DYNAMIC_PARALLELISM_REGION": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "gpuUuid",
+    "offset": 16,
+    "size": 16
+   },
+   {
+    "name": "rmStatus",
+    "offset": 32,
+    "size": 4
+   }
+  ],
+  "UVM_ALLOC_SEMAPHORE_POOL": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "perGpuAttributes",
+    "offset": 16,
+    "size": 9216
+   },
+   {
+    "name": "gpuAttributesCount",
+    "offset": 9232,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 9240,
+    "size": 4
+   }
+  ],
+  "UVM_VALIDATE_VA_RANGE": [
+   {
+    "name": "base",
+    "offset": 0,
+    "size": 8
+   },
+   {
+    "name": "length",
+    "offset": 8,
+    "size": 8
+   },
+   {
+    "name": "rmStatus",
+    "offset": 16,
+    "size": 4
+   }
+  ]
+ },
+ "native_hello_uvm_ioctls": {
+  "capture": "reports/native-hello-original-580/rea-ioctl-phases-v2.json",
+  "total": 171,
+  "all_results": 0,
+  "by_phase": [
+   [
+    "cuInit",
+    "UVM_INITIALIZE",
+    1
+   ],
+   [
+    "cuInit",
+    "UVM_MM_INITIALIZE",
+    1
+   ],
+   [
+    "cuInit",
+    "UVM_PAGEABLE_MEM_ACCESS",
+    1
+   ],
+   [
+    "cuInit",
+    "UVM_REGISTER_GPU",
+    1
+   ],
+   [
+    "cuInit",
+    "UVM_CREATE_RANGE_GROUP",
+    1
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_REGISTER_GPU_VASPACE",
+    1
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_CREATE_EXTERNAL_RANGE+UVM_MAP_EXTERNAL_ALLOCATION",
+    26
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_REGISTER_CHANNEL",
+    32
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_ALLOC_SEMAPHORE_POOL",
+    1
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_VALIDATE_VA_RANGE",
+    1
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_CREATE_RANGE_GROUP",
+    7
+   ],
+   [
+    "cuCtxCreate_v2",
+    "UVM_MAP_DYNAMIC_PARALLELISM_REGION",
+    1
+   ],
+   [
+    "cuMemAlloc_v2",
+    "UVM_CREATE_EXTERNAL_RANGE+UVM_MAP_EXTERNAL_ALLOCATION",
+    1
+   ],
+   [
+    "cuMemFree_v2",
+    "UVM_FREE",
+    1
+   ],
+   [
+    "cuCtxDestroy_v2",
+    "UVM_FREE",
+    28
+   ],
+   [
+    "cuCtxDestroy_v2",
+    "UVM_DESTROY_RANGE_GROUP",
+    7
+   ],
+   [
+    "cuCtxDestroy_v2",
+    "UVM_UNREGISTER_CHANNEL",
+    32
+   ],
+   [
+    "cuCtxDestroy_v2",
+    "UVM_UNREGISTER_GPU_VASPACE",
+    1
+   ]
+  ]
+ },
+ "stock_uvm_entry_points_by_phase": {
+  "module_load": [
+   "create_session"
+  ],
+  "register_gpu": [
+   "get_gpu_info",
+   "device_create",
+   "get_fb_info",
+   "init_fault_info",
+   "own_page_fault_intr",
+   "query_caps",
+   "address_space_create",
+   "get_ecc_info",
+   "get_nvlink_info",
+   "get_pma_object",
+   "pma_register_callbacks",
+   "memory_alloc_sys",
+   "memory_cpu_map",
+   "query_ces_caps",
+   "tsg_allocate",
+   "channel_allocate",
+   "pma_alloc_pages",
+   "set_page_directory"
+  ],
+  "register_gpu_second_gpu": [
+   "get_p2p_caps",
+   "dup_allocation"
+  ],
+  "register_gpu_nvlink_peer": [
+   "p2p_object_create"
+  ],
+  "register_gpu_vaspace": [
+   "dup_address_space",
+   "set_page_directory"
+  ],
+  "map_external_allocation": [
+   "dup_memory",
+   "get_external_alloc_ptes"
+  ],
+  "register_channel": [
+   "retain_channel",
+   "get_channel_resource_ptes",
+   "bind_channel_resources"
+  ],
+  "free": [
+   "free_duped_handle"
+  ],
+  "unregister_channel": [
+   "stop_channel",
+   "release_channel"
+  ],
+  "unregister_gpu_vaspace": [
+   "unset_page_directory",
+   "address_space_destroy"
+  ],
+  "last_gpu_reference": [
+   "channel_destroy",
+   "tsg_destroy",
+   "memory_cpu_ummap",
+   "memory_free",
+   "unset_page_directory",
+   "pma_free_pages",
+   "pma_unregister_callbacks",
+   "address_space_destroy",
+   "own_page_fault_intr",
+   "destroy_fault_info",
+   "device_destroy"
+  ],
+  "module_unload": [
+   "destroy_session"
+  ],
+  "interrupt_top_half": [
+   "has_pending_non_replayable_faults"
+  ]
+ },
+ "stock_uvm_distinct_entry_points_single_gpu": 40,
+ "implemented_in_rust": [
+  "create_session",
+  "destroy_session",
+  "get_gpu_info"
+ ]
+}

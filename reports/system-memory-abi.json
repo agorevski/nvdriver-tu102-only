@@ -1,0 +1,39 @@
+{
+  "header": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/common/sdk/nvidia/inc/nvos.h",
+  "size": 128,
+  "offsets": {
+    "owner": 0,
+    "type": 4,
+    "flags": 8,
+    "width": 12,
+    "height": 16,
+    "pitch": 20,
+    "attr": 24,
+    "attr2": 28,
+    "format": 32,
+    "comprCovg": 36,
+    "zcullCovg": 40,
+    "rangeLo": 48,
+    "rangeHi": 56,
+    "size": 64,
+    "alignment": 72,
+    "offset": 80,
+    "limit": 88,
+    "address": 96,
+    "ctagOffset": 104,
+    "hVASpace": 108,
+    "internalflags": 112,
+    "tag": 116,
+    "numaNode": 120
+  },
+  "compiler_checks": [
+    {
+      "abi": "x86_64",
+      "status": "passed"
+    },
+    {
+      "abi": "i386",
+      "status": "passed"
+    }
+  ]
+}

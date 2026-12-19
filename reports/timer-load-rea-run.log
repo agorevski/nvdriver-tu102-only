@@ -1,0 +1,6 @@
+_nv059665rm ev_bc2107d9abad8cdbf7e01888ac90dc6b6c301cb85106769b6af79b77765ebd6a
+_nv059660rm ev_270a0ecfe0fdeb2f9720c733674eb37e5ca28d4634f38ce44060c26fba49c174
+Traceback (most recent call last):
+  File "/home/geodd/nvidia-driver-rs/tools/thread_registry_rea.py", line 37, in <module>
+    row=next(r for r in rows if r['name']==name);address='ram:0x'+row['mapped_entry'];evidence=tool('read_function_instructions',{'procedure':address},OUT/(name+'.rea.json'))
+StopIteration

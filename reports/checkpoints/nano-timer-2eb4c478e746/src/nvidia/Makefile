@@ -1,0 +1,19 @@
+ROOT := $(abspath ../..)
+include $(ROOT)/utils.mk
+RUST_COMMON := $(filter-out --crate-type=lib --emit=obj,$(RUST_KERNEL_FLAGS)) -C embed-bitcode=yes
+OUT := $(ROOT)/kernel-open/nvidia
+ABI_SRC := $(ROOT)/src/common/abi/src/lib.rs
+CORE_SRC := $(shell find src -name '*.rs')
+.PHONY: all clean
+all: $(OUT)/nv-rust.o_binary
+$(OUT)/libnv_rs_abi.rlib: $(ABI_SRC) Makefile $(ROOT)/utils.mk
+	$(RUSTC) $(RUST_COMMON) --crate-name nv_rs_abi --crate-type=rlib $< -o $@
+$(OUT)/libnv_rs_core.rlib: src/lib.rs $(CORE_SRC) $(OUT)/libnv_rs_abi.rlib Makefile
+	$(RUSTC) $(RUST_COMMON) --crate-name nv_rs_core --crate-type=rlib $< --extern nv_rs_abi=$(OUT)/libnv_rs_abi.rlib -o $@
+$(OUT)/libnv_rs_kernel.a: kernel/lib.rs kernel/protocol.rs kernel/pci.rs kernel/dma.rs kernel/fault_ring.rs kernel/fault_owner.rs kernel/fault_bar2.rs kernel/irq.rs kernel/page_tables.rs kernel/instance.rs kernel/gpu.rs kernel/rom.rs kernel/rom_cache.rs kernel/rom_fw.rs kernel/rom_source.rs kernel/rom_acquire.rs kernel/clock.rs kernel/nano_timer.rs kernel/timer.rs kernel/scheduling.rs kernel/thread.rs kernel/thread_state.rs kernel/system_memory.rs kernel/system_memory_ffi.rs $(OUT)/libnv_rs_core.rlib $(OUT)/libnv_rs_abi.rlib $(ROOT)/rust-toolchain.toml
+	$(RUSTC) $(RUST_COMMON) --crate-type=staticlib -C lto=fat --crate-name nv_rs_kernel $< --extern nv_rs_abi=$(OUT)/libnv_rs_abi.rlib --extern nv_rs_core=$(OUT)/libnv_rs_core.rlib -L dependency=$(OUT) -o $@
+$(OUT)/nv-rust.o_binary: $(OUT)/libnv_rs_kernel.a
+	$(LD) -r --gc-sections --whole-archive $< --no-whole-archive $(foreach name,protocol_version gpu_capabilities device_size file_size state_align device_init file_open file_close ioctl nested_plan nested_copy_error rm_preflight rm_ioctl event_selftest pci_admitted gpu_state_size gpu_state_align gpu_prepare gpu_prepare_owned gpu_close gpu_set_cleanup gpu_mark_removed gpu_release_driver gpu_retry_cleanup sysmem_state_size sysmem_state_align sysmem_pin_size sysmem_pin_align sysmem_prepare sysmem_allocate sysmem_info sysmem_pin sysmem_unpin sysmem_sync sysmem_close,-u nv_rs_$(name)) -o $@
+	$(OBJCOPY) --remove-section=.llvmbc --remove-section=.llvmcmd --remove-section=.eh_frame --remove-section=.eh_frame_hdr --remove-section=.gcc_except_table $@
+clean:
+	$(RM) $(OUT)/libnv_rs_kernel.a $(OUT)/nv-rust.o_binary $(OUT)/libnv_rs_abi.rlib $(OUT)/libnv_rs_core.rlib

@@ -1,0 +1,56 @@
+{
+  "scope": "GV100 direct legacy PMU bootstrap DMEM read and Linux BAR0 binding",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-dmem-bar0-rea/index.json",
+    "reports/gv100-pmu-irq-route-rea/index.json"
+  ],
+  "implemented": [
+    "The selected extended Falcon transfer reads the DMEM protection boundary at 0x10a268, rejects transfers crossing the boundary, and enables auto-read at 0x10a1c0. Protected transfers check bits 29\u201331 after each word. Full and partial words preserve their original copy/error order.",
+    "The PCI adapter holds one per-device IRQ-safe lock around the tail read, both frame transfers, decode and tail publication. The port and control accesses use the existing IRQ-safe BAR0 primitives. A host fixture executes the full Rust/C receive path with an auto-increment model."
+  ],
+  "next_dependency": [
+    "GV100 PMU binder +0x288 selects _nv052510rm. The ordinary Falcon status leaf _nv028663rm ANDs registers base+8, +0x18 and +0x1c.",
+    "Status bit 0x40 in _nv052510rm first qualifies the special mailbox value 0xfeedfeed at 0x10a094. The normal message dispatch uses secondary vtable +0x38 (_nv004662rm), which adjusts to primary +0x68 (_nv052433rm). The original top-level handler also has deferred service and post-dispatch acknowledgment conditions.",
+    "Integrate the message-qualifying branch in the live same-GPU IRQ lifecycle and retain the receiver result in the Falcon owner. Then connect command publication and reply retirement. Additional interrupt sources and lifecycle transitions require separate validation."
+  ],
+  "verification": {
+    "original_dmem_cases": 120,
+    "original_queue_layout_regression_passed": true,
+    "original_allocator_regression_passed": true,
+    "workspace_tests_passed": 500,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 66,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the transcript with tools/check_pmu_command_memory_binary.py in the REA Python environment.",
+    "Set NV_RS_PMU_DMEM_ORACLE to target/pmu-dmem-original.txt and run cargo test --workspace compare_original_pmu_dmem_reads -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh to verify the BAR0 adapter and lock lifecycle against the modeled device."
+  ],
+  "limits": [
+    "Execution compares stock instructions with modeled MMIO values. The Rust/C fixture models an accessible BAR and does not access an NVIDIA device.",
+    "The binding requires an owned D0 BAR, extended legacy Falcon port zero, and a qualified pending bootstrap message. It does not implement first-open interrupt admission or activate the PMU. The Rust call is retained in the kernel audit object and the host fixture."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "90367ba5eebedac48206224d234e4663e11eb428cc01ae1882e536ac3b993974",
+    "src/nvidia/src/gpu/pmu_dmem.rs": "fee0c8cde8156ca44c9e84dfbf2424d8616c2ae774d9b5630835cda1a19a7fbf",
+    "src/nvidia/src/gpu/pmu_dmem_tests.rs": "96f0ebec09ec7f00bd579383e5bdb4b3d08531b8aaeab1dc2f4e8aa6d68c46cb",
+    "src/nvidia/src/gpu/pmu_init.rs": "20e86f8948e2bd3c89c4d9566a8be4d9a01f40e2b7df8795e7ba8a07200eeb8d",
+    "src/nvidia/kernel/pci.rs": "a41d088e9965e6f0ed6d85543ac13cc84f0978134fd0b68af5c6ec83fe3bced1",
+    "src/nvidia/kernel/codegen_audit.rs": "d1f03eaef249b9966d08002da8614ec6b9d9b127ac6a0289c6b4127c6f4af8ca",
+    "src/nvidia/kernel/pci_mock.h": "de7b9794fc176faba101d70268f3a4db0ba3295e59aaafe9154574c56702b9e9",
+    "kernel-open/nvidia/pci_adapter.c": "b554e9049eb0f74334cd5354fb066f35fe8c10d7cdf089515a9a54b6e947d25b",
+    "kernel-open/nvidia/pci_adapter.h": "f11df7c40c509d6dcd76c8609822eccbbba0a252356a2a86c6cba9b8ffd93173",
+    "tests/pci-mock/ffi.rs": "da3790c54f288cccb6f7e81f4c7f4e6174cce4f409fdf81b8bc1088fab54392b",
+    "tests/pci-mock/ffi.c": "f10e917525d04b5d83d9617e0dd53ef5f6567f0a3c0a1c2773c678b9b022d59c",
+    "tools/check_pmu_command_memory_binary.py": "ece7949921da7975628c1febe622e40f2f5ae7c898da376889d8326e631a6e83",
+    "target/pmu-dmem-original.txt": "e850b29972e5c6ea6446686e4e65d8bf8596327aff41e81cb736c135cee5ee63",
+    "target/codegen/audit.o": "5a81e6cbe32183df01e8f6cff9bd0b82822c86d67296d7ae1729d45613a0d991",
+    "kernel-open/nvidia_rs.ko": "7645962038306df7d97fc3c9581c555eb937027dacecc746667698e5a01571c2"
+  }
+}

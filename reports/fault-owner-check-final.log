@@ -1,0 +1,12 @@
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo fmt --all -- --check
+Diff in /home/geodd/nvidia-driver-rs/src/nvidia/src/gpu/clock_registry.rs:1120:
+         gv100::power::FusePolicy,
+         registers::RegisterIo,
+     };
+-    use super::*;
+     use super::level::Io as _;
++    use super::*;
+     use std::{boxed::Box, vec, vec::Vec};
+     struct Source {
+         image: Image,
+make: *** [Makefile:29: check] Error 1

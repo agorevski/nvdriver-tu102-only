@@ -1,0 +1,46 @@
+{
+  "scope": "GV100 physical PF legacy PMC1 non-stall dispatch and PTIMER callback acknowledgment",
+  "original_evidence": "reports/gv100-nonstall-original.json",
+  "behavior": [
+    "Original _nv037625rm samples PMC1 before testing reporting/table availability, after its rail gate. Original _nv037734rm qualifies reporting, liveness and reset first, then takes a fresh sample and services every matching table row in order. Service maintains the attempted engine set and continues after a callback failure.",
+    "The selected physical controller gate uses SET 0x164 and CLEAR 0x184. PMC1 is status input and per-engine source callbacks own acknowledgment.",
+    "The selected legacy timer wrapper _nv059625rm takes its timer lock, checks alarm or countdown, writes only bit 0 or bit 1 at PTIMER 0x9100 and releases the lock before the optional callback. The Rust leaf performs the conditional read and W1C; its caller owns the lock and callback.",
+    "The Linux IRQ BAR wrapper borrows the existing live PCI lease and uses the non-sleeping C accessors. Retained compile-only audit roots supply the unsafe IRQ ownership contract."
+  ],
+  "verification": {
+    "workspace_tests_passed": 482,
+    "original_nonstall_instruction_cases": 88,
+    "original_ptimer_instruction_cases": 8,
+    "strict_core_clippy": true,
+    "production_module_build": true,
+    "compile_only_audit_roots": 51,
+    "empty_target_load_unload_unchanged_original_bindings": 8
+  },
+  "limits": [
+    "Non-stall original instructions were run with modeled register values and service callbacks. Controller enable/rundown is checked by a Rust register trace against static evidence.",
+    "A real first-open owner must retain the PCI and D0 lifetime, publish engine services and routes, serialize the handler with reset/removal, and deliver real deferred callbacks.",
+    "The module smoke test uses an empty PCI target and does not exercise GPU IRQs, contexts, or CUDA."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/gv100_nonstall.rs": "191516bd7ceb3d801333ba88db5b5d8a0ab8358aa1dfc997a1619dae1ca3d7c9",
+    "src/nvidia/src/gpu/gv100.rs": "90f852a54a16aea1aa17c874a8304fc29a99e6aed5272fc6a59c3e3589ebb64a",
+    "src/nvidia/src/gpu/gv100_stall_routes.rs": "952b136ce6876d097e4304baa539e92625f132785373e68d9e6f8393d8e61833",
+    "src/nvidia/src/gpu/timer/interrupt.rs": "803e841f5cc791d5b13645d14cc881a1a76a7676f3ba753394f663234296d98e",
+    "src/nvidia/src/gpu/timer/interrupt_tests.rs": "483fc6840acece07609b9406c96c0632d678881b90a74d69098f50de4a0ed206",
+    "src/nvidia/kernel/pci.rs": "63da15a2cf01d82f859fd89bd9292f412f07f50eb68cd67acbc478d3bc3c7c06",
+    "src/nvidia/kernel/codegen_audit.rs": "8052d4578645042da626d98b1b1faf2472a3c21a0927d555cae7fc3ca7d6f6a2",
+    "src/nvidia/Makefile": "59b99b6e402aed245fe72030402bba24f57b25d5e329a52e1e8646a664547f04",
+    "tools/check_native_codegen.py": "048b5f8b34037ad54e497b784dcfe0b58da0be6be95158de090021476b2a3177",
+    "tools/check_gv100_nonstall_binary.py": "6b2fbb0ca5d3fc87c8ecf5ba38782f2758a058b52c8209c39bcab83e4e85a47b",
+    "reports/gv100-nonstall-original.json": "f7026d01750ecf4418d5adf2f469d91c0b2819866bb11c2f1fd7a9dce60510b0",
+    "target/gv100-stall/original-nonstall.txt": "c29f893c558471aa035547fc8aa1abac6605e19b1450902e44416517732ce633",
+    "target/gv100-stall/original-ptimer-ack.txt": "6dcd6d0354f76e70d05eb7999b1b598baf3be182af274e66af0c5313a03ae91d",
+    "reports/gv100-nonstall-differential.log": "7d2e94b261a7f0f1d2d24ad085c2ebfe02be31e0b124b64c2ab9defd98194b35",
+    "reports/gv100-nonstall-host.log": "ea7056ee271af1183a46d3ef2088f9b5ae622b456ec229525d54913e876b2734",
+    "reports/gv100-nonstall-module.log": "caad16a8b00b21a8258bca4bfc63d3a950648ff3d3359db88cee534ae520e1e9",
+    "reports/gv100-nonstall-codegen.json": "078481cd28ce98199f62cc97ac7574c14c69b9103be0a74786d15ebbaee15935",
+    "reports/gv100-nonstall-live-control.json": "3f5cd6bddab1e5c6958265674df48516a47d16ad3f62701276e9acf092491578",
+    "kernel-open/nvidia_rs.ko": "35c5d98bb34c933f04e290285b9c4bf7f6342f8f4a4a8c8f8d5df80227ac0f6f",
+    "target/codegen/audit.o": "94d1dea94189ec382f748ece45d9f1000f30f56e6da97fea0018bb2b6992ea60"
+  }
+}

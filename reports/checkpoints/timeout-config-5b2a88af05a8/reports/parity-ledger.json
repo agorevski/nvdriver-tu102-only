@@ -1,0 +1,481 @@
+{
+  "objective": "Standalone Rust NVIDIA580.178.04 kernel driver with proven full applicable hardware and feature parity",
+  "status": "active",
+  "completion_proven": false,
+  "hardware_scope": {
+    "product_rows": 1128,
+    "pci_device_ids": 449,
+    "runtime_validated_families": [],
+    "reference_runtime_only": [
+      "V100"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "kernel_interface",
+      "state": "partial_live_software_compat",
+      "code": [
+        "kernel-open/nvidia/diagnostic.c",
+        "src/nvidia/kernel/protocol.rs",
+        "src/nvidia/src/transport.rs"
+      ],
+      "evidence": [
+        "reports/kernel-host-fixtures.json",
+        "reports/live-control-session.json",
+        "reports/live-compat32-validation.json",
+        "reports/compat-layout-validation.json",
+        "reports/software-controls-live-comparison.json",
+        "reports/software-controls-comparator-negative.json",
+        "reports/software-control-parity-validation.json",
+        "reports/software-control-parity.txt"
+      ],
+      "remaining": "Actual GPU inventory/registration, full escape/control classes, display device interfaces and hardware-backed CUDA requests"
+    },
+    {
+      "id": "client_resource_management",
+      "state": "partial",
+      "code": [
+        "src/nvidia/src/rm.rs",
+        "src/nvidia/src/resources.rs",
+        "src/nvidia/src/device_resources.rs",
+        "src/nvidia/src/device_share.rs",
+        "src/nvidia/src/system_memory.rs"
+      ],
+      "remaining": "Full security model, privileged operations, OS references, child class constructors and original teardown priorities",
+      "evidence": [
+        "reports/original-client-lifecycle-with-class-query.json",
+        "reports/rm-manager-rea/index.json",
+        "reports/client-lifecycle-differential.json",
+        "reports/software-controls-live-comparison.json",
+        "reports/software-controls-comparator-negative.json",
+        "reports/device-resources-recovery.json",
+        "reports/device-share-recovery.json",
+        "reports/system-memory-recovery.json",
+        "reports/system-memory-abi.json",
+        "reports/gpu-lifetime-validation.json",
+        "reports/gpu-lifetime-independent-review.json"
+      ]
+    },
+    {
+      "id": "pci_dma_iommu",
+      "state": "partial_owned_MMIO_sequence_and_removal_drain_VM_validated",
+      "remaining": "Actual GPU IRQ HAL policy, physical PCI/DMA validation, interrupt-remapping/MSI-X coverage, power/hotplug and recovery",
+      "code": [
+        "kernel-open/nvidia/pci_adapter.c",
+        "kernel-open/nvidia/dma_adapter.c",
+        "kernel-open/nvidia/irq_adapter.c",
+        "src/nvidia/kernel/pci.rs",
+        "src/nvidia/kernel/dma.rs",
+        "src/nvidia/kernel/irq.rs",
+        "src/nvidia/kernel/gpu.rs",
+        "kernel-open/nvidia/pci_driver.c",
+        "src/nvidia/kernel/thread.rs",
+        "kernel-open/nvidia/thread_adapter.c",
+        "kernel-open/nvidia/gpu_owner.c",
+        "src/nvidia/kernel/system_memory_ffi.rs"
+      ],
+      "evidence": [
+        "reports/vm-adapter-validation.json",
+        "reports/vm-adapter-iommu-validation.json",
+        "reports/irq-adapter-validation.json",
+        "reports/pci-rust-preparation-validation.json",
+        "reports/gpu-pci-lookup-validation.json",
+        "reports/gpu-lifetime-validation.json",
+        "reports/gpu-lifetime-independent-review.json",
+        "reports/gpu-register-access-validation.json",
+        "reports/gpu-operation-validation.json",
+        "reports/rom-fw-linux-validation.json",
+        "reports/checkpoints/rom-fw-linux-3613305f7864/manifest.json",
+        "reports/channel-fault-linux-backing.json",
+        "reports/channel-fault-owned-factory.json",
+        "reports/fault-words-linux-validation.json",
+        "reports/supplied-fault-integration-validation.json",
+        "reports/channel-fault-default-setup.json",
+        "reports/native-foundation-integration-validation.json"
+      ]
+    },
+    {
+      "id": "gpu_initialization",
+      "state": "partial_PF_parent_algorithms_static_HAL_mapping_reconciled",
+      "code": [
+        "src/nvidia/src/gpu/gv100.rs",
+        "src/nvidia/src/gpu/gv100_power.rs",
+        "src/nvidia/src/gpu/gv100_load.rs",
+        "src/nvidia/src/gpu/timeout.rs",
+        "src/nvidia/src/gpu/gv100_access.rs",
+        "src/nvidia/src/gpu/gv100_link.rs",
+        "src/nvidia/src/gpu/thread_timeout.rs",
+        "src/nvidia/src/gpu/pf.rs",
+        "src/nvidia/src/gpu/gr_load.rs",
+        "src/nvidia/src/gpu/gr_netlist.rs",
+        "src/nvidia/src/gpu/gr_images.rs",
+        "src/nvidia/kernel/wpr_shadow.rs"
+      ],
+      "remaining": "Integrate actual GPU/SYS/clock owners into per-device open; selected ACR firmware/WPR VRAM, Falcon boot providers, GR context, FIFO/TSG and recovery before any physical launch. See native-kernel-critical-path.json.",
+      "evidence": [
+        "reports/gpu-gv100-power-validation.json",
+        "reports/gpu-gv100-load-validation.json",
+        "reports/gpu-gv100-load.txt",
+        "reports/gpu-gv100-load-children-validation.json",
+        "reports/gpu-gv100-load-children.txt",
+        "reports/gpu-gv100-link-validation.json",
+        "reports/gpu-gv100-link.txt",
+        "reports/gpu-timeout-validation.json",
+        "reports/gpu-timeout.txt",
+        "reports/gpu-gv100-access-validation.json",
+        "reports/gpu-gv100-clockmanager-validation.json",
+        "reports/gpu-thread-timeout-validation.json",
+        "reports/gpu-thread-timeout.txt",
+        "reports/gpu-gv100-hal-audit-validation.json",
+        "reports/gpu-pf-wrappers-validation.json",
+        "reports/gpu-pf-wrappers.txt",
+        "reports/gpu-gv100-l1ss-validation.json",
+        "reports/gpu-timer-validation.json",
+        "reports/gpu-timer.txt",
+        "reports/gpu-gv100-aspm-validation.json",
+        "reports/gpu-pf-illumination-recovery.json",
+        "reports/gpu-gv100-register-policy-validation.json",
+        "reports/gpu-gv100-lpwr108-validation.json",
+        "reports/gpu-pf-preinit-sli-recovery.json",
+        "reports/gpu-clock-pool-validation.json",
+        "reports/gpu-clock-objects-validation.json",
+        "reports/gpu-clock-object-wrappers-validation.json",
+        "reports/gpu-pf-pcirom-id-recovery.json",
+        "reports/gpu-pf-rom-capture-design.json",
+        "reports/timer-init-validation.json",
+        "reports/gpu-pf-rom-transform-recovery.json",
+        "reports/gpu-pf-rom-dcb-factory-recovery.json",
+        "reports/gpu-clock-native-placement-binary.json",
+        "reports/gpu-clock-factory-dependencies-validation.json",
+        "reports/rom-fw-linux-validation.json",
+        "reports/checkpoints/rom-fw-linux-3613305f7864/manifest.json",
+        "reports/gpu-pf-rom-fwcopy-recovery.json",
+        "reports/gpu-pf-rom-tail-recovery.json",
+        "reports/gpu-pf-rom-source-recovery.json",
+        "reports/supplied-fault-integration-validation.json",
+        "reports/channel-fault-default-setup.json",
+        "reports/gpu-pf-rom-supplied-recovery.json",
+        "reports/gpu-clock-registry-validation.json",
+        "reports/gpu-pf-rom-linux-registry-recovery.json",
+        "reports/native-gr-load-validation.json",
+        "reports/native-gr-hal-selection.json",
+        "reports/gr-netlist-validation.json",
+        "reports/gv100-gr-netlist.json",
+        "reports/gr-images-firmware-validation.json",
+        "reports/original-live-init-pt-3/live-initialization-timeline.json",
+        "reports/original-live-init-bp-4/timestamped-dispatch.json",
+        "reports/original-live-init-bp-4/validation.json",
+        "reports/gpu-engine-dispatch-sites.json",
+        "reports/original-live-initialization.txt",
+        "reports/gpu-live-engine-labels.json",
+        "reports/native-fifo-live-bootstrap-reconciliation.json",
+        "reports/native-foundation-integration-validation.json"
+      ],
+      "hal_selection_audit": "Static HAL/profile mapping and relocated table comparisons recovered. Original live engine dispatch and selected firmware function execution are now observed on local V100s; raw HAL selector fields and Rust physical initialization remain unproven. Mandatory transitive production children remain.",
+      "Linux_registry_write_status": {
+        "status": 56,
+        "argument_data_writes": false,
+        "provider_required": false,
+        "scope": "Actual049860 Linuxbody; 049785/internalbinaryregistry remain separate realstate dependencies."
+      },
+      "next_production_boundary": "kernel-open/nvidia/pci_driver.c currently stops after nv_rs_gpu_owner_create; actual per-device open/adapter initialization owner and full phase dispatch remain required.",
+      "original_live_initialization": {
+        "status": "observed_original_driver_only",
+        "driver": "580.178.04",
+        "first_platform": "eight local V100s; no other architecture validated",
+        "successful_native_cuda_runs_under_dispatch_capture": 2,
+        "dispatch_samples_per_run": 2056,
+        "gpu_object_groups_per_run": 8,
+        "per_gpu_stage_counts": {
+          "InitLocked": 78,
+          "InitUnlocked": 23,
+          "PreLoad": 78,
+          "Load": 78
+        },
+        "repeat_normalized_order_equal": true,
+        "lost_or_throttled_records_reported": 0,
+        "dispatch_contract": "Samples record attempted immediate callback, GPU object and engine object. No per-callback return status, downstream HAL completion or BDF mapping inferred. Separate Init and Load descriptor orders observed.",
+        "firmware_path": "Original live PT body execution includes GR netlist decode, FECS/GPCCS LS image construction, ACR HS package/WPR gather, early FIFO initialization, SEC2 HS boot parent, GR load and FECS mailbox poll. PT is size-limited and has376 overflow barriers; absence/nesting claims remain bounded.",
+        "clock_contract": "Default perf timestamps are kept in their own clock domain; no unverified direct timestamp join to Frida CLOCK_MONOTONIC.",
+        "rust_hardware_execution_proven": false,
+        "complete_driver_proven": false,
+        "class_label_coverage": {
+          "source_named_engine_objects": 68,
+          "unresolved_engine_objects": 10,
+          "raw_live_class_id_read": false,
+          "proof": "Intersection of actual immediate callback/vtable relocation metadata and exact580 source class IDs; no label guessed for shared defaults."
+        },
+        "early_fifo_dependency": "ACR016753 selected conditional CE branch initializes private FIFO_LITE CE utilities and invokes028309/028308 before normal OBJFIFO engine Load. Transfer entry044027 observed, completion/data/registryDWORD not inferred. Original CPU branch skips this CE bootstrap; route policy remains mandatory."
+      }
+    },
+    {
+      "id": "gpu_memory",
+      "state": "partial_unpublished_tables_and_sysmem_instances_VM_validated",
+      "code": [
+        "src/nvidia/src/mmu/table_store.rs",
+        "src/nvidia/kernel/page_tables.rs",
+        "src/nvidia/src/mmu/gv100.rs",
+        "src/nvidia/src/mmu/root_migration.rs",
+        "src/nvidia/src/mmu/ramin.rs",
+        "src/nvidia/src/mmu/instance.rs",
+        "src/nvidia/kernel/instance.rs"
+      ],
+      "remaining": "GPU root installation, real TLB completion, larger pages and remaining table-builder architectures, physical memory/VRAM ownership and validation",
+      "evidence": [
+        "reports/page-table-backing.json",
+        "reports/vm-adapter-validation.json",
+        "reports/vm-adapter-iommu-validation.json",
+        "reports/vm-rust-backing.json",
+        "reports/vm-rust-object-validation.json",
+        "reports/gv100-page-root.json",
+        "reports/gv100-page-root.txt",
+        "reports/gv100-tlb-oracle.json",
+        "reports/root-migration.json",
+        "reports/root-migration.txt",
+        "reports/instance-backing.json",
+        "reports/vm-instance-backing.json",
+        "reports/rom-fw-linux-validation.json",
+        "reports/checkpoints/rom-fw-linux-3613305f7864/manifest.json",
+        "reports/channel-fault-linux-backing.json",
+        "reports/channel-fault-owned-factory.json",
+        "reports/fault-words-linux-validation.json",
+        "reports/channel-fault-bar2-staging.json",
+        "reports/native-memory-vm-validation.json",
+        "reports/native-foundation-integration-validation.json"
+      ],
+      "ROM_firmware_scope": "Positive SYS cached/UC contiguous firmware backing through512KiB verified in guest Linux; no FB/WC allocator, physical NVIDIA DMA or final image publication."
+    },
+    {
+      "id": "channels_submission",
+      "state": "partial_owned_Linux_fault_and_unpublished_BAR2_staging_host_validated",
+      "code": [
+        "src/nvidia/src/channels.rs",
+        "src/nvidia/kernel/fault_ring.rs",
+        "src/nvidia/kernel/fault_owner.rs",
+        "src/nvidia/kernel/native_program.rs",
+        "src/nvidia/kernel/small_vm.rs",
+        "src/nvidia/src/compute/gv100.rs",
+        "src/nvidia/kernel/native_channel.rs",
+        "src/nvidia/kernel/fifo_methods.rs"
+      ],
+      "remaining": "Actual GPU fault producer requires a CPU-invisible BAR2 mapping, not raw system DMA address. Ring base/size/enable, real cached GET/epoch, IRQ installation/source routing, GPU/FIFO/shadow locks, channel/GR/RC/scheduler providers, USERD/runlists/submission and physical execution remain. Explicit quiesced cleanup is required.",
+      "evidence": [
+        "reports/engine-discovery.json",
+        "reports/channel-gv100-quiesce.json",
+        "reports/engine-cache.json",
+        "reports/engine-cache-consumer-audit.json",
+        "reports/channel-fault-service.json",
+        "reports/channel-fault-decode.json",
+        "reports/channel-fault-linux-backing.json",
+        "reports/channel-fault-owned-factory.json",
+        "reports/fault-words-linux-validation.json",
+        "reports/supplied-fault-integration-validation.json",
+        "reports/channel-fault-default-setup.json",
+        "reports/channel-fault-bar2-staging.json",
+        "reports/native-program-integration.json",
+        "reports/native-memory-vm-validation.json",
+        "reports/native-channel-composition.json",
+        "reports/native-foundation-integration-validation.json"
+      ]
+    },
+    {
+      "id": "events_sync",
+      "state": "partial",
+      "code": [
+        "src/nvidia/src/events.rs"
+      ],
+      "remaining": "Linux delivery integration, hardware notification, race/stress verification and GPU synchronization"
+    },
+    {
+      "id": "gsp",
+      "state": "unimplemented",
+      "remaining": "Firmware acquisition, authentication/bootstrap, RPC, queues, reset and applicable open-only GPUs"
+    },
+    {
+      "id": "uvm",
+      "state": "unimplemented",
+      "remaining": "Migration, faults, CPU/GPU mappings, HMM and managed allocation semantics"
+    },
+    {
+      "id": "cuda_execution",
+      "state": "original_native_sm70_baseline_verified_replacement_execution_unimplemented",
+      "remaining": "Actual replacement adapter initialization, owned engine graph/GR firmware/context, GPU address space, channel/mmap/submission and completion. Original baseline is not Rust-driver CUDA evidence.",
+      "evidence": [
+        "reports/native-hello-original-580/validation.json",
+        "reports/native-hello-original-580-single-gpu/validation.json",
+        "reports/native-hello-original-580/rea-ioctl-summary.json",
+        "reports/native-hello-original-580/rea-cubin-inventory.json"
+      ]
+    },
+    {
+      "id": "fault_reset_power",
+      "state": "unimplemented",
+      "remaining": "Fault handling, reset/recovery, runtime power and repeated failure tests",
+      "evidence": [
+        "reports/channel-mmu-rc-execution.json",
+        "reports/channel-group-recovery.json"
+      ]
+    },
+    {
+      "id": "multi_gpu_peer",
+      "state": "unimplemented",
+      "remaining": "Multiple independent GPUs, NVLink, P2P ownership, peer mappings and GPUDirect features"
+    },
+    {
+      "id": "display_drm_peermem",
+      "state": "unimplemented",
+      "remaining": "Applicable modeset/display, DRM/KMS and peer-memory interfaces and original behavior"
+    },
+    {
+      "id": "hardware_matrix",
+      "state": "inventory_only",
+      "code": [
+        "src/nvidia/src/hardware/generated.rs"
+      ],
+      "remaining": "Verified per-family initialization and feature behavior; product/subsystem-specific applicability and physical validation"
+    },
+    {
+      "id": "reproducible_build_install_recovery",
+      "state": "partial",
+      "evidence": [
+        "Makefile",
+        "rust-toolchain.toml",
+        "reports/gpu-lifetime-validation.json",
+        "reports/gpu-lifetime-independent-review.json"
+      ],
+      "remaining": "Validated active deployment and recovery in isolated boot environment; loaded-module provenance and performance baseline"
+    },
+    {
+      "id": "timer_services",
+      "state": "partial_defaults_policy_mutable_owned_thread_database_and_deferred_OS_events",
+      "code": [
+        "src/nvidia/src/gpu/timer.rs",
+        "src/nvidia/src/gpu/timeout.rs",
+        "src/nvidia/src/gpu/thread_timeout.rs",
+        "src/nvidia/src/gpu/timer/delay.rs",
+        "src/nvidia/src/gpu/host_time.rs",
+        "src/nvidia/kernel/scheduling.rs",
+        "kernel-open/nvidia/scheduling_adapter.c",
+        "src/nvidia/kernel/thread_state.rs",
+        "kernel-open/nvidia/thread_state_adapter.c",
+        "src/nvidia/src/gpu/timer/init.rs",
+        "src/nvidia/kernel/timer.rs",
+        "kernel-open/nvidia/clock_adapter.c",
+        "src/nvidia/src/gpu/timer/interrupt.rs",
+        "src/nvidia/kernel/nano_timer.rs",
+        "kernel-open/nvidia/nano_timer_adapter.c",
+        "src/nvidia/src/gpu/timer/load.rs",
+        "src/nvidia/src/gpu/timer/alarm.rs",
+        "src/nvidia/kernel/timer_event.rs",
+        "kernel-open/nvidia/nano_timer_adapter.h",
+        "kernel-open/nvidia/event_work_adapter.c",
+        "kernel-open/nvidia/event_work_adapter.h",
+        "src/nvidia/src/gpu/timeout/config.rs"
+      ],
+      "evidence": [
+        "reports/gpu-timer-validation.json",
+        "reports/gpu-timeout-validation.json",
+        "reports/gpu-thread-timeout-validation.json",
+        "reports/gpu-timer-delay-validation.json",
+        "reports/host-time-validation.json",
+        "reports/thread-registration-recovery.json",
+        "reports/thread-state-validation.json",
+        "reports/timer-init-validation.json",
+        "reports/timer-interrupt-validation.json",
+        "reports/timer-load-dependencies.json",
+        "reports/nano-timer-validation.json",
+        "reports/nano-timer-runtime-dependencies.json",
+        "reports/timer-alarm-validation.json",
+        "reports/timer-state-load-validation.json",
+        "reports/timer-alarm-context-validation.json",
+        "reports/timer-timeout-provenance.json",
+        "reports/native-shared-bar2-context-recovery.json",
+        "reports/bar2-timeout-policy-binary.json",
+        "reports/timer-os-event-integration-validation.json",
+        "reports/original-live-timer-init/validation.json",
+        "reports/timeout-config-validation.json"
+      ],
+      "remaining": "Actual retained GPU/runtime identity, instance and Linux hypervisor/registry outcomes must drive the implemented default/configuration policies and mutable ThreadRegistry through parent RM serialization. Still needs actual GPU-group lock, initialized TMR/active-list owners and concrete wait/flush/journal/recovery providers, then physical NVIDIA validation."
+    }
+  ],
+  "evidence_policy": "Unit, mock and recorded-fixture tests never establish hardware execution or behavioral parity. Original-driver CUDA tests are reference evidence only.",
+  "last_turn_classification": "progress",
+  "next_execution_dependency": "Wire real per-device open adapter ownership and initialized timer/thread/SYS-flush providers, then compose audited shared BAR2/FIFO/LSF owners through actual WPR policy, VRAM/controller admission and GR-context boot. No Rust GPU launch or CUDA proven; full hardware/feature matrix remains required.",
+  "invalidated_evidence": [
+    {
+      "claim": "Earlier41-object020153 placement graph",
+      "reason": "Decompiler stack slots were reassigned later in factory; earlier extracted C wrapper used wrong final call targets. Prior512 inferred-C cases did not prove original factory placement.",
+      "source": "/root/gpu_constructor original full020153 follow-up",
+      "affected_evidence": [
+        "reports/gpu-clock-owned-oracle.json",
+        "reports/gpu-clock-construction-validation.json"
+      ],
+      "scope": "Historical41-object placement remains invalidated. Corrected48-object placement and full selected020153 Rust byte-image producer have separate original-instruction evidence; canonical object dispatch and020155 production bridge remain incomplete.",
+      "corrected_evidence": [
+        "reports/gpu-clock-native-placement.txt",
+        "reports/gpu-clock-native-placement-binary.json",
+        "reports/gpu-clock-level-producer.txt",
+        "reports/gpu-clock-level-producer-validation.json"
+      ],
+      "corrected_original_full_level_runs": 256
+    },
+    {
+      "claim": "OBJBUS+1b0/+1b8 names018688/018492 identified as actual fault BAR2 mapper/unmapper",
+      "reason": "Actual GPU+1f80 points to KernelBus, not the OBJBUS class used by a sparse setter probe. Fresh REA confirms these two names implement different MMIO/PCI behavior.",
+      "scope": "Invalid mapping-target claim only; original040937 default-size implementation,160cases and actualDMAword tests are unaffected.",
+      "source": "/root/mmu_integration KernelBus follow-up; actual mapper resolution remains in progress"
+    },
+    {
+      "claim": "Linux049860 registry call observations described as real database writes/mandatory RegistryWriter service",
+      "reason": "Originaloracle formerly intercepted049860 andreturned0. ActualLinuxELF leaf returnsNV56 withnoargumentdataaccess orwrites. Caller ignoresstatus, sooutputvectorsunchanged; diagnosticcallobservations were notdatabaseeffects.",
+      "corrected_evidence": [
+        "reports/gpu-pf-rom-linux-registry-recovery.json",
+        "reports/gpu-pf-rom-linux-leaves-oracle.json"
+      ],
+      "scope": "ExactLinux049790/791/860 NV56 leaves nowimplemented without fictionalDBwrites; actual049785 andinternalbinaryregistry still need realNvState/globalowners."
+    },
+    {
+      "claim": "ClockManager+1300 treated as external clock-object header",
+      "reason": "Freshoriginal020549/550/670 proves it is PllSettleTime scalar, referenced at divider+80, not a child+60 header.",
+      "corrected_evidence": [
+        "reports/gpu-clock-registry.txt",
+        "reports/gpu-clock-registry-validation.json"
+      ],
+      "scope": "Constructorbyteimagesremainvalid; no external1300object shouldbeconstructed orrequired."
+    },
+    {
+      "claim": "GPU+1ed0 identified as a27aef/006623/022970 framebuffer owner",
+      "reason": "That offset belonged to a display brightness object. Actual030241/030244 selects class22ad47 MemoryManager; reservation state is mandatory for actual040636 policy.",
+      "corrected_evidence": [
+        "reports/channel-mmu-initialization-provider.txt",
+        "reports/channel-mmu-registry-provider.txt"
+      ],
+      "scope": "Prior040636 slot/policy vectors remain valid; no live reservation producer or configured-big-page capability is established."
+    },
+    {
+      "claim": "NVOS addressSpace2 treated as coherent SYS memory for ACR bootstrap",
+      "reason": "Actual NVOS allocation namespace is1=SYSMEM,2=FBMEM/VRAM. Hardware RAMIN aperture2=coherent SYS is a separate enum.",
+      "corrected_evidence": [
+        "reports/gpu-acr-bootstrap-validation.json"
+      ],
+      "scope": "Draft SYS bootstrap image invalidated and removed. Firmware unpack/signature byte evidence remains valid; real VRAM reservation and copy are required."
+    },
+    {
+      "claim": "Clock GPU+1f78 child called Graphics and GPU+1f70 called Platform",
+      "reason": "Actual030241 factory classes arecc4c31 OBJBUS andd1755e OBJDISP. These labels cannot identify a GR or SYS-platform owner.",
+      "corrected_evidence": [
+        "reports/native-gr-context-discovery.json"
+      ],
+      "scope": "Original instruction/byte oracle evidence remains valid; clock API owner names are being corrected without numeric changes."
+    },
+    {
+      "claim": "213GRmethodslots treated as complete GV100GRHAL selection",
+      "reason": "Original005883 calls five binding helpers; initial emulation relocated only the root function. Those helpers also require relocation and execution.",
+      "corrected_evidence": [
+        "reports/native-gr-hal-selection.json",
+        "reports/native-gr-bindings-complete-rea/index.json"
+      ],
+      "scope": "First213methodslots unchanged; full six-function selected path now633slots under two initial-memory patterns. No hardware or Rust fullGR parity claim."
+    }
+  ]
+}

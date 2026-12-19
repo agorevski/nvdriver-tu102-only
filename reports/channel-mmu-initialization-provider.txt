@@ -1,0 +1,66 @@
+Actual MMU parent initialization prefix and Linux SYS OBJOS supplier
+
+Exact 580.178.04 closed artifact SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA: channel-mmu-initialization-rea and channel-mmu-platform-link-rea.
+Native differential reports: mmu-initialization-binary.json, system-os-binary.json.
+
+Core mmu/init.rs implements actual040666 registry query/override ordering and
+040636 big-page selection, including GPU92c writeback and original wrapping u32
+arithmetic. Native216 page-policy cases and160 constructor registry cases pass.
+This is a selected software-policy stage, not completed whole MMU StateInit.
+Unsupported/missing registry services never become assumed absent keys or ready.
+The core decoder is policy-only; it cannot certify a live GPU/parent owner.
+
+kernel/mmu_init.rs sources the actual successful PfSoftware canonical image,
+profile and logical parent identity. It owns the selected format/property prefix,
+checks the same parent on continuation, and consumes a retained OsReference only
+when actual GPU1e60 links to that same SYS OS owner. Initial64K and format2 do not
+produce a configured-big-page/BoardPlan capability. Next MissingRegistryOwner is
+reported explicitly. Parent root owns the actual KernelGpu dispatcher attachment.
+
+SYS200/GPU1e60 was initially described generically as platform; exact class mapping
+corrects it to OBJOS (aa1d70), with byte54=bIsSimMods. Original031364 installs
+GPU1e60=058764(SYS), whose result is SYS200. Original058760 constructs OBJOS via
+006676 then021635. 006676 zeroes0x58 bytes;021635->049714 writes only4b/4e/4f true.
+Thus real Linux construction supplies false bIsSimMods, not guessed board state.
+Matching580 g_os_nvoc.h and unix/src/osunix.c independently corroborate this.
+
+kernel/system_os.rs owns actual CPU allocator storage and immutable Rust OS state,
+with shared references for SYS/PF/MMU. Explicit base close refuses live references
+or invalid process context; reference Drop only decrements the atomic count.
+No module pin is installed in a GPU driver base, avoiding unload self-deadlock.
+The root must retain its own OS reference beside the PF parent link plus a clone
+inside MMU, retire both before SYS close, and retain module execution context.
+If an unclosed base is lost while clients remain, storage is deliberately retained.
+Rust ownership replaces NVOC intrusive parent linkage; this is not a callable native
+OBJOS ABI. Whole original constructor/initializer16-byte properties match exactly.
+
+Host tests/pf-software/owned.rs runs real kernel PfSoftware/SystemOs/MMU with
+actual allocated canonical GPU and retained architecture-cache owners. It checks
+same-key architecture identity/lifetime, OBJOS properties and EBUSY/context cleanup,
+actual SYS->GPU1e60->MMU link, foreign-parent rejection and absence of premature
+64K configuration. Two combined tests pass; strict host Clippy passes. Core MMU3
+and OBJOS1 tests plus strict workspace Clippy pass. Original oracle --check tools:
+check_mmu_initialization_binary.py, check_system_os_binary.py.
+
+Next real dependency: Linux osReadRegistryDwordBase is unix/os.c -> RmReadRegistryDword
+in unix/registry.c. It searches case-insensitive local/global DWORD entries, then
+binary >=4; missing returns NV_ERR_GENERICffff without changing the destination.
+Original049786 then falls back on ANY base failure to046528 (NBSI). A real base
+registry owner does not license inventing absent NBSI or treating its unavailable
+service as executed not-found. Final040636 also needs the actual GPU memory-size owner at GPU1ed0+820; its class/factory association
+requires separate GPU-layout proof and initialized memory state.
+Full BAR2 demand still includes both fault buffers, partition and FIFO owners.
+No physical GPU, activation, IRQ, GR/channel or CUDA readiness is claimed.
+
+Subsequent checkpoint: reports/channel-mmu-registry-provider.txt closes the real
+Linux Base plus constructed OBJPFM NBSI source and reaches the initialized FB
+owner prerequisite. The missing-registry statements above describe this earlier
+checkpoint, not the latest source tree.
+
+Invalidated association: a27aef/006623/022970/021618 was incorrectly linked
+to GPU1ed0. In022970 the parent has a display-side layout and resolves an
+ancestor GPU; its same numeric1ed0 offset is unrelated. Brightness handling in
+021618 exposed the mismatch. No production memory code used that class mapping.
+The independently executed040636 slot/arithmetic proof remains valid.

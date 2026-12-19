@@ -1,0 +1,168 @@
+{
+  "original_artifact": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/nv-kernel.o_binary",
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "firmware": [
+    {
+      "path": "/lib/firmware/nvidia/gv100/acr/bl.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gp102/acr/bl.bin",
+      "bytes": 1280,
+      "sha256": "01326cc997716bebb0eab9fe1f463fffa0ee586079e4ca0e5bb096ab6fcfedab",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/acr/ucode_load.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/acr/ucode_load.bin",
+      "bytes": 18688,
+      "sha256": "b349f0355548716770531eb9082544bb84de059f17bbf3952fb09dd27d8673d4",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/acr/ucode_unload.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/acr/ucode_unload.bin",
+      "bytes": 6400,
+      "sha256": "6df87cfa73816b01711b6debd64fb0af9973e28ebe101f45e2da798ab8b5970b",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/acr/unload_bl.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gp102/acr/unload_bl.bin",
+      "bytes": 1280,
+      "sha256": "dcee20bfa564da6a8fadc21dd9e0087d45f630b8b18f8e296954a3b8f0e28173",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/fecs_bl.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/fecs_bl.bin",
+      "bytes": 576,
+      "sha256": "4f073068949007e5e65a64c25ac60e1a60910fbb2e33c02cd4f4ce7379ac5825",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/fecs_data.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/fecs_data.bin",
+      "bytes": 4788,
+      "sha256": "8912bf456eb0ca5e3026ab900003fe45a0795eaea29e7f26216dfc0ae1747431",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/fecs_inst.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/fecs_inst.bin",
+      "bytes": 25632,
+      "sha256": "00db0996214aa8f54450e4052af32c98b4c0fe29c0c6c4983d234025ddc1dab5",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/fecs_sig.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/fecs_sig.bin",
+      "bytes": 192,
+      "sha256": "8b636da582662995aa5ed3b8f530299a8aca801934657c85e6a031fb8fd1eab1",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/gpccs_bl.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gp107/gr/gpccs_bl.bin",
+      "bytes": 576,
+      "sha256": "302d719d56b68b5641d659b05a84dde870072c31ecf931491f5303ebce1d62c5",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/gpccs_data.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/gpccs_data.bin",
+      "bytes": 2128,
+      "sha256": "a2d5a7589728dd26feb213412bf99c4487b20e7f2a44cb1aefe1c50b3e893c4f",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/gpccs_inst.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/gpccs_inst.bin",
+      "bytes": 12643,
+      "sha256": "81ca0d73b1d5212cec30522a848326928f0c039d7b5b5caf44a423a42de6cecb",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/gpccs_sig.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/gpccs_sig.bin",
+      "bytes": 192,
+      "sha256": "b445350b653bc25a038aa27eeeb884052f038b289769489485ef03dcab4f1f96",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/sw_bundle_init.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/sw_bundle_init.bin",
+      "bytes": 7664,
+      "sha256": "70c048d1b8dff4d2ba0266eed440359e5b85d7802786b922772faad1286015cf",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/sw_ctx.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/sw_ctx.bin",
+      "bytes": 9756,
+      "sha256": "6dd5b1716f1c8ae1dae07508edbf3c06dfb845e7869e202307d64b20d422e6c0",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/sw_method_init.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/sw_method_init.bin",
+      "bytes": 12296,
+      "sha256": "891b0b9444432e20705b20fe9a7037c51ba13fdb522fc1a1b69657deed933f0d",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/gr/sw_nonctx.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/gr/sw_nonctx.bin",
+      "bytes": 2728,
+      "sha256": "005b247fe5b7316996cdc0ac5db7df7104f599056f72da90858dfd495ffb9115",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/nvdec/scrubber.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/nvdec/scrubber.bin",
+      "bytes": 4352,
+      "sha256": "64d157831ed50641ab05dff38afaa5950dd12a3d82ef80ad0aac9237451ec219",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/sec2/desc.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/sec2/desc.bin",
+      "bytes": 656,
+      "sha256": "e342eaf5673e41f5979d6062c89c8d36c7bec3b5be1af0c43f87ce575a8fec70",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/sec2/image.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/sec2/image.bin",
+      "bytes": 91136,
+      "sha256": "1ff237d56dd51aa2577261f324ae680b2e5f973d8217595a3a8929e4bea3a718",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    },
+    {
+      "path": "/lib/firmware/nvidia/gv100/sec2/sig.bin",
+      "resolved": "/usr/lib/firmware/nvidia/gv100/sec2/sig.bin",
+      "bytes": 192,
+      "sha256": "d7cf400a4fff6cb25896b713e6774488b5a7c8b77fa4b64abd2b31c8485ac4c9",
+      "whole_file_offset_in_original_RM": null,
+      "first64_offset_in_original_RM": null
+    }
+  ],
+  "scope": "Exact read-only file-byte search; no firmware load or GPU operation. A missing match does not establish absence of compressed, wrapped or transformed payload. Prefix matches do not prove whole payload or ABI compatibility.",
+  "matching580_firmware_proven": false
+}

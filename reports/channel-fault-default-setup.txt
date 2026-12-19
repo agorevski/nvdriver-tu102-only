@@ -1,0 +1,106 @@
+Selected GV100 default-capacity discovery and production allocation
+
+Production:
+src/nvidia/src/mmu/fault_setup.rs implements original040937 non-replayable
+(queue0) default-capacity register operations. SizePolicy::from_original_flags
+preserves the actual platform+54 / GPU90e / GPU4de2 predicate; there is no
+architecture-derived policy default. Hardware policy reads SIZE0x100e34, writes
+SET_DEFAULT bit30 while preserving other bits, then reads actual count. Special
+platform policy clears bit30, reads again, writes count0x2800 preserving high
+bits, reads back and returns the actual count. A custom count mismatch is
+recorded separately (original logs/asserts but returns the actual read count).
+The original returns count*32 logical bytes; Rust represents entries then
+LinuxFaultRing owns that byte count rounded to4KiB per original040715 before
+any full-page PTE can reference it. It does not assume hardware default size.
+
+DefaultSize records phase, failed phase, each read observation, attempted and
+completed writes, actual count and custom-readback mismatch. Unknown/failed bus
+operations retain this state and cannot be replayed. Preparation admission
+rejects an already enabled producer before any write and rejects zero observed
+capacity; these are explicit safety admissions beyond native040937, not claimed
+native live-producer/zero-capacity return equivalence. Unsupported runtimes are
+rejected. Current coherent backing has its existing16MiB allocation bound;
+observed larger capacities fail with their actual retained owner rather than
+being truncated. Actual platform policy provenance remains mandatory input.
+
+kernel/fault_owner.rs FaultOwner::prepare_default is the production integration:
+it consumes the actual GPU/module lease, validates same PCI/GV100 identity,
+acquires the real owned GPU operation lock, executes the actual register reads/
+writes, then creates coherent DMA backing for the observed capacity while that
+operation guard is still held. This closes the observation/allocation race.
+Failures retain register progress and GPU/module lease plus any partial DMA
+state; explicit unpublished cleanup is available because this sequence never
+enables a producer. It does not infer an operation lock from a success callback
+or manufacture an initialized hardware fault ring. A failed lock is unavailable
+before any register access. Caller must not recursively hold the operation lock.
+
+Recovered original setup chain (fresh REA, exact580 artifact):
+- _nv040727rm init: +368 default byte count, actual040711/040715 memory descriptor
+  allocation, RM shadow queue sized from that byte count, actual shadow lock.
+- _nv040729rm load: unless GPU69e4==4 (preserved FB path), calls +328 map and
+  +318 shadow-PUT initialization; then +358 enable. Failed enable invokes unmap.
+- _nv040732rm map: validates index and non-GSP-client route, sets actual memdesc
+  GPU page size via MemoryManager+358, calls OBJBUS+1b0 with real memdesc and
+  byte size, and stores returned virtual address at KernelGmmu+520. Only then
+  maps actual CPU backing and zeroes it. Segmented CPU and alternate RPC routes
+  exist and are not silently reduced to coherent contiguous allocation.
+- _nv040693rm enable: loads KernelGmmu+520 BAR2 virtual address, calls +390
+  high/low write, +368 default size, +240 size read, ORs enable bit31 and
+  non-replayable overflow-interrupt bit29, calls +388 size write, then unless
+  explicitly suppressed calls +398/+3a8 fault-interrupt configuration.
+- _nv040986rm high/low: writes0x100e28 high BEFORE0x100e24 low, queue stride0x14.
+  The argument is BAR2 virtual address. Raw coherent DMA address is not valid here.
+- _nv040989rm size write: writes0x100e34, and clears actual software cached GET
+  at KernelGmmu+548 when enable bit31 is clear. This is distinct from claiming
+  actual hardware GET/PUT or fault generation are synchronized.
+- _nv040697rm and040700 interrupt config read-modify-write0x100a2c, setting
+  non-replayable bits29 and30 respectively. These are not IRQ handler ownership
+  or Linux IRQ installation. No production success callback replaces them.
+- _nv040681rm disable: actual register-access sanity check; optionally polls
+  common fault busy bit30 with the original timeout, then clears enable bit31.
+  Timeout still reaches the disable write; it does not prove hardware DMA drained.
+- The sparse OBJBUS setter probe at+1b0/+1b8 yields018688/018492, but
+  fresh REA proves these are unrelated MMIO/PCI-status functions, NOT the
+  mapping/unmapping methods. GPU+1f80 points to KernelBus, a distinct class.
+  Resolving its actual mapper and bus/VA/MMU owner dependencies is next-stage
+  work. Do not use the OBJBUS probe as KernelBus mapping provenance.
+
+Evidence:
+reports/channel-fault-programming-rea, programming-children-rea,
+programming-map-rea and channel-fault-bar2-rea contain complete REA evidence.
+No original runtime code or physical GPU is executed. The selected pure-setter
+instruction oracle checks47 bindings, including all above programming pointers.
+check_fault_default_size_binary.py executes160 whole-original040937 cases:
+all8 actual policy flag combinations,5 disabled initial size states and4 modeled
+hardware capacities. Only register read/write and logging are mocked; hardware
+SET_DEFAULT behavior is an explicit model. Generated Rust vectors compare every
+size write, observed count and policy against the original. --check deterministically
+checks both report and vectors without regenerating them. No GPU default-capacity
+or hardware readback behavior is claimed proven by this CPU instruction oracle.
+
+Validation:
+- Core fault_setup4 tests pass, including160 original traces, policy selection,
+  every read/write failure point, attempted-vs-completed writes, no automatic
+  replay, live-producer admission, zero capacity and native logged mismatch.
+- tools/test_dma_bridge.sh:4330 C checks and18 actual Rust/C tests pass. New
+  production factory cases exercise hardware capacities4/128, custom10240,
+  uncertain actual C MMIO dispatch and already-enabled rejection. The C fixture
+  refuses size reads/writes without the operation lock and its actual coherent
+  allocator asserts that the lock remains held through allocation.
+- Strict workspace all-target Clippy passes. Host fixture Clippy -Dwarnings
+  passes with the pre-existing page_tables large ownership-error allowance.
+  New constructor retains its narrow documented ownership-error allowance.
+  Owned Rust formatting and deterministic original-vector checks pass.
+
+Remaining actual production integration:
+This checkpoint completes the default-size/allocation prerequisite only. Actual
+BAR2 VA allocator/mapping/PTE publication/root installation/TLB completion must
+own the exact coherent backing before fault-base programming. Need actual
+platform policy flags, fault-disabled/configuration state, true software GET/
+wrap generation and initialization of real shadow/IRQ owner storage. Actual
+high/low/enable/interrupt programming and Linux IRQ install/routing/synchronization
+are not yet wired into this owner; their source sequence is recovered above.
+The raw DMA bus address is deliberately never used as BAR2 fault base. Channel/
+TSG/instance/GR lookup, RC mask and operation81/83, scheduling/binding/notification
+providers remain required. No physical V100 access, producer activation, drain/
+reset/submission/CUDA or full-matrix readiness is claimed.

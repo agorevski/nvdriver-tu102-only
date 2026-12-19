@@ -1,0 +1,100 @@
+Selected GV100 RM BAR2 TLB / bus completion provider
+
+Scope and evidence
+Exact proprietary 580.178.04 nv-kernel.o_binary SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA dossiers: reports/channel-fault-bar2-tlb-rea/index.json and each
+_nv*.rea.json (complete inline Evidence). The second export's overwrite was
+refused; the individual updated 040941 dossier is authoritative, not the older
+bundle containing 040940. The script now explicitly allows bundle overwrite.
+
+Original pure setters, executed independently, prove 65 selected bindings:
+KernelGmmu +160=040639, +168=040663, +170=040941, +178=040947,
++180=040949; KernelBus +398=039552; OBJBUS +268=018613.
+Do not substitute 040940 for GV100: 040941 writes target high register 100cec.
+Existing original 040843 wrapper and 039638 mapper dossiers provide caller scope.
+
+Implementation
+Core mmu/rm_tlb.rs owns a bounded state machine for the admitted physical,
+monolithic, non-SLI, non-FW coherent per-root path. Its enclosing FaultBar2 owner
+retains the real same-GPU operation guard, target, tables, instance, DMA and module
+leases. begin_tlb_completion requires a completed virtual bind and frozen pins.
+The root comes from the actual owned LinuxDma table allocation, not a raw caller VA.
+Writes: 100cb8 = truncated low shifted PDB address; 100cec = address[59:40];
+100cbc = 800000c1. Real descriptor alignment/address bounds are checked first.
+Original 040947 sets command membar bits and returns two subsequent bus flushes;
+040949 executes NOT_SUPPORTED (56), which the original wrapper explicitly accepts.
+The owned selected branch implements that exact policy rather than calling a
+success-default HAL. Other address/flag/aperture/FW routes are not admitted.
+
+Space waits for 100c80[23:16] nonzero. Ack waits for bit 15. Both observe hardware
+completion before reset/detach, then propagate every executed timeout status.
+They share the original timeout token, checking source lines b2 and dd.
+Each of two flushes executes the real current-thread timeout reset, initializes
+its fresh timeout, writes 70000=1, checks actual GPU/reset/blocked91e state, then
+polls bits 1:0. Clear wins over a prior EXPIRED status. Other executed timeout
+statuses are ignored by this original loop. Reset/detach/blocked skips return a
+separate Skipped result; they never become hardware completion.
+
+kernel/fault_thread.rs connects the flush reset to the existing owning ordinary
+thread Entry::reset_timeout. 059492 is threadStateResetTimeout; flag 20 means
+TIMEOUT_INITIALIZED, not framebuffer completion. Its executed NV40 is ignored
+as in the original, but unavailable/foreign-thread services stop before trigger.
+The owned Entry still enforces current task and process context. Real timeout
+clock, current GPU state, blocked91e and selected-wrapper admission must come
+from initialized owners. No invented default providers are installed.
+
+Any failed read/write/timeout, reset skip or unavailable service retains every
+backing pin and operation guard. Explicit recovery may release CPU serialization
+without granting memory release; incomplete state is marked abandoned. Completing
+this operation drops only its CPU register guard. Root/instance/target pins stay.
+Unsafe thaw still requires every actual translation, producer and IRQ user to be
+quiesced. Physical retirement remains a separate explicit bind operation.
+
+Validation
+Original Unicorn oracle tools/check_bar2_tlb_binary.py --check executes whole
+040639/040663/040941/040947/040949/018613 instructions in private memory:
+120 traces plus 8 complete target/command cases. MMIO, timeout, thread reset and
+diagnostic callbacks are explicit models. No native driver or physical GPU runs.
+Two core tests compare original statuses and read counts, including full short
+reset field, unavailable/detached paths, ignored NV40, and expiry-clear ordering.
+Original FB timeout does two additional diagnostic reads and an error-recovery
+callback; those are recorded in the oracle. Production failure retains state
+for that diagnostic/recovery owner; those effects are NOT claimed implemented.
+Host bridge: 4330 C adapter assertions and 28 Rust/C tests pass. New actual C
+MMIO dispatch verifies low-before-high-before-trigger, acknowledgement, two flush
+writes, operation locking and retention of eight real allocations on an uncertain
+trigger error. Hardware completion is modeled in this host fixture.
+Parent owns main-module/object and actual Linux guest checks. No physical GPU
+access occurred. No IRQ, fault producer, channel or CUDA readiness is claimed.
+
+Requested open-source guidance
+Consulted ~/open-gpu-kernel-modules (version.mk = 620.70.06), especially
+src/nvidia/src/kernel/gpu/bus/kern_bus.c and gpu/mmu/arch/pascal/kern_gmmu_gp100.c.
+Its bus system-memory barrier architecture separates per-device flush and wrapper;
+its current Kernel RM route invokes physical RM through RPC and lacks the closed
+580 SLI fanout. It guides ownership/service structure, not selected closed580
+HAL values or completeness. Matching public580 reference remains separate;
+its unsupported open Volta family cannot replace the closed setter proof.
+
+Shortest actual V100 execution dependency
+Earliest production break is after nv_rs_gpu_owner_create in pci_driver.c:
+KernelGpu::prepare owns PCI/DMA and metadata only; no production dispatcher then
+constructs/runs the selected PF object graph, StateInit and whole-GPU StateLoad.
+The explicit existing probe message says engine initialization unavailable.
+The next supplier should be an owned initialized-PF runtime attached to that
+KernelGpu/GpuLease, retaining its ordinary-thread/timer/ROM/clock/MMU/FIFO state
+and pending cleanup. It must supply actual big-page configuration, whole-board
+visible/hidden demand (both fault rings, partitions and FIFO), runtime GPU ID,
+register routing, reset/attached/blocked flags, and timeout services under the
+same operation lock. Boot tuple alone cannot supply these values.
+Then construct/retain FaultOwner -> BoardPlan -> full tables -> instance -> bind
+-> this TLB completion provider, plus the CPU-visible BAR2 scratch/overfetch WAR
+and any other required BAR2 clients, before enabling fault producer/IRQ paths.
+For a minimal compute kernel, actual initialized FIFO/PBDMA/runlist discovery,
+channel/TSG/instance allocation and scheduling, GR context and required firmware
+loading, and an owned submission/completion path are still required. Existing
+BIF-only state_load_core is not whole-GPU/GR initialization. Do not rely on state
+left by the proprietary driver as proof of standalone initialization.
+The narrow next coding task is the owned PF initialization dispatcher/supplier,
+not widening oracle coverage. No user-device rebinding is authorized here.

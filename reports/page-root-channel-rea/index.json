@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv027751rm",
+    "address": "ram:0x06699060",
+    "evidence_id": "ev_4671af62fa93d02e7bb06e6f9404c4863627be36778b93ab9dc8124c02815de1",
+    "file": "/home/geodd/nvidia-driver-rs/reports/page-root-channel-rea/_nv027751rm.rea.json"
+  },
+  {
+    "name": "_nv052399rm",
+    "address": "ram:0x06b62df0",
+    "evidence_id": "ev_b3cc5ba04fab4c19117b38ebed1f6356c3fe9b175641407a85322d3fdbdfea52",
+    "file": "/home/geodd/nvidia-driver-rs/reports/page-root-channel-rea/_nv052399rm.rea.json"
+  },
+  {
+    "name": "_nv018581rm",
+    "address": "ram:0x062a77e0",
+    "evidence_id": "ev_9db4cc432a8929d7c7fed5e1cdeac4cb127d1ba265267d30f585d23dceb655ce",
+    "file": "/home/geodd/nvidia-driver-rs/reports/page-root-channel-rea/_nv018581rm.rea.json"
+  }
+]

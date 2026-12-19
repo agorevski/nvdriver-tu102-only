@@ -1,0 +1,48 @@
+{
+  "scope": "GV100 PF non-deferred runlist command, restriction gate and preempt wait",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-runlist-preempt-rea/index.json",
+    "reports/native-fifo-engine-next.json",
+    "reports/gv100-fifo-rotation-rea/index.json"
+  ],
+  "implemented": [
+    "The selected _nv028101rm completion path uses _nv040361rm restriction gates, emits the selected bit at 0x2638 and polls that bit. Selected pre-issue, completion and cleanup hooks return directly on GV100 PF.",
+    "The waiter checks the live timeout with source line 0x3e1 only when the bit remains set. Executed 0x65 maps to original status 3; other executed timeout-provider results lead to the recovered service hook.",
+    "A bounded poll retains issued state and the caller's timeout record. A failed command write records uncertainty and cannot be automatically replayed. The issue-only Linux bridge returns Pending for a successfully issued command that has not been polled.",
+    "The compile-only Linux entry validates the exact PCI owner and uses its non-sleeping BAR0 path. The initialized restriction tree, actual timeout record, recovery dispatcher and diagnostics are required caller inputs."
+  ],
+  "verification": {
+    "workspace_tests_passed": 490,
+    "original_instruction_cases": 144,
+    "strict_workspace_clippy_and_format_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 57,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the original fixtures using tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_PREEMPT_ORACLE to target/gv100-stall/original-runlist-preempt.txt and run cargo test --workspace compare_original_runlist_preempt -- --ignored.",
+    "Run cargo test --workspace, make modules, make -C src/nvidia audit-codegen and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The oracle executes the original non-deferred preemption instructions with selected HAL slots and scripted register, lookup, timeout and recovery boundaries. The diagnostic comparison tracks restriction/timeout events rather than every original log/assertion argument.",
+    "The original deferred callback registration branch of _nv028101rm is outside this implementation slice. The live selector, outgoing/incoming TSG context operations, restriction/timeout/recovery providers and hardware IRQ caller are not yet attached.",
+    "No physical preemption, channel quiescence or native/CUDA kernel execution has been validated through the replacement."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "7d41d370348935f1ba93010650df12eba1c7f45920d1899defcbdc5bb4543b80",
+    "src/nvidia/src/fifo/preempt.rs": "a36d33d4d2c74c5ecb60ae84921c33b593bcfcbbef5ae8d975caac1f0b078a78",
+    "src/nvidia/src/fifo/preempt_tests.rs": "9b4c9d7b70216764a58e887da13f583264e6c377414dab91dbc6264f048a4bb3",
+    "src/nvidia/kernel/fifo_init.rs": "5a75048815b2cd533297b3202f6063d2b7146d48b121767e7201855aaa714900",
+    "src/nvidia/kernel/codegen_audit.rs": "c0338b0ac61b9760afbf04a4484695dd18bdcd0ec42555b347b49fe1ea8b46f3",
+    "src/nvidia/Makefile": "69cc92c5ca6a43cc8d0a057feb7bf606a08b6b98d3ab7df6c3997a0df6e33094",
+    "tools/check_native_codegen.py": "901442e539b44ae7ae84b20b831bb009c017ec6d44ffc817ebde960f32d2d88c",
+    "tools/check_gv100_nonstall_binary.py": "1d0513524452fbe482d257aaa7c8aee8696979c06a528fd1812fc2c079521ecf",
+    "target/gv100-stall/original-runlist-preempt.txt": "f877d8844f2a939822b461b70f030f1841f8036e012bc594713a808e264dfef1",
+    "target/codegen/audit.o": "664d68571bc789e282e38f0894e7499cdfa3b531ed72b4ac13a1c4dabf8b080d",
+    "kernel-open/nvidia_rs.ko": "5a005090b9db36d64e5be9e617cdfea0b9b83bf54e7eb6e70710516b15e2328a"
+  }
+}

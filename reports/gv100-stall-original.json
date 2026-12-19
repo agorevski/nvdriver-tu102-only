@@ -1,0 +1,100 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "bindings": {
+    "0x148": "_nv037550rm",
+    "0x150": "_nv037527rm",
+    "0x248": "_nv037622rm",
+    "0x250": "_nv037744rm",
+    "0x300": "_nv037779rm",
+    "0x348": "_nv037760rm",
+    "0x350": "_nv037580rm",
+    "0x398": "_nv037753rm",
+    "0x3a0": "_nv037574rm",
+    "0x3a8": "_nv037553rm",
+    "0x3b0": "_nv037628rm",
+    "0x3b8": "_nv037747rm"
+  },
+  "objgmmu_mask_binding": {
+    "slot": "0x2c8",
+    "target": "_nv029411rm"
+  },
+  "functions": {
+    "_nv005896rm": {
+      "offset": 12877584,
+      "size": 9594
+    },
+    "_nv005975rm": {
+      "offset": 12515840,
+      "size": 8343
+    },
+    "_nv013845rm": {
+      "offset": 7997424,
+      "size": 237
+    },
+    "_nv029411rm": {
+      "offset": 5985696,
+      "size": 83
+    },
+    "_nv037527rm": {
+      "offset": 8001712,
+      "size": 56
+    },
+    "_nv037550rm": {
+      "offset": 7998368,
+      "size": 111
+    },
+    "_nv037553rm": {
+      "offset": 7998144,
+      "size": 216
+    },
+    "_nv037574rm": {
+      "offset": 7997952,
+      "size": 91
+    },
+    "_nv037576rm": {
+      "offset": 7970368,
+      "size": 22
+    },
+    "_nv037580rm": {
+      "offset": 7998048,
+      "size": 89
+    },
+    "_nv037622rm": {
+      "offset": 7993808,
+      "size": 229
+    },
+    "_nv037628rm": {
+      "offset": 7998912,
+      "size": 68
+    },
+    "_nv037744rm": {
+      "offset": 12876944,
+      "size": 5
+    },
+    "_nv037747rm": {
+      "offset": 8001056,
+      "size": 346
+    },
+    "_nv037753rm": {
+      "offset": 7997664,
+      "size": 131
+    },
+    "_nv037760rm": {
+      "offset": 7997808,
+      "size": 135
+    },
+    "_nv037772rm": {
+      "offset": 7973440,
+      "size": 171
+    },
+    "_nv037779rm": {
+      "offset": 7999008,
+      "size": 107
+    }
+  },
+  "trace_cases": 1152,
+  "trace_sha256": "d59fa5fadbacca0f524f63a327b1e6c44d470ab32149f84295053d079413a7f3",
+  "scope": "GV100 PF original stall programming instructions. Original GMMU source translation executes. MMIO writes are intercepted. No physical GPU access."
+}

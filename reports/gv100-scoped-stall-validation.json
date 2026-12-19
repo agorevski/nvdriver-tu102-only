@@ -1,0 +1,55 @@
+{
+  "scope": "GV100 one-pass scoped PMC stall dispatch for the legacy PMU readiness poll",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-scoped-stall-rea/index.json",
+    "reports/gv100-pmu-wait-dispatch-rea/index.json"
+  ],
+  "implemented": [
+    "Original _nv052478rm runs opportunistic thermal service before _nv037739rm. The selected path checks liveness after sampling the master register, installs interrupt context, samples PMC0, augments pending sources and intersects with the wait mask. It walks the initialized registry and checks liveness before each row.",
+    "Original GV100 _nv005896rm selects _nv037628rm for sampling, _nv037553rm for augmentation and _nv037700rm for a false secondary dispatch predicate. A selected thermal source may need completion after the source walk. The Rust owner retains the prior context through diagnostics and always attempts to restore it on an outer failure.",
+    "The physical BAR0 binding identifies engine 0xe as the PMU source, dispatches to the existing mailbox service when the owner admits inline dispatch, and samples residual Falcon status after a nonzero IRQ. The cross-language fixture drives the same path from PMC0 through INIT publication and subsequent runtime message dispatch."
+  ],
+  "verification": {
+    "original_scoped_dispatch_cases": 56,
+    "original_route_conversion_cases_generated": 432,
+    "workspace_tests_passed": 503,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 68,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_gv100_stall_routes_binary.py with the REA Python interpreter.",
+    "Set NV_RS_GV100_PMU_SCOPE_ORACLE to target/gv100-stall/original-pmu-scope.txt and run cargo test --workspace compare_original_scoped_pmu_dispatch -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh to exercise the concrete BAR0 bridge."
+  ],
+  "limits": [
+    "The original comparison executes the scoped wrapper, entry liveness check, PMC sample and translator, bitmap intersection and registry walk. Its source children, augment/thermal hooks, thread association and diagnostics are fixture-supplied. The fixture uses the fixed table in its recorded order.",
+    "The adapter requires an actual source registry, real interrupt context, additional source callbacks, lifecycle and PMC routing. It cannot automatically substitute inline handling for the deferred mode selected by _nv052477rm/_nv052485rm/_nv052479rm. The normal module smoke uses an empty target."
+  ],
+  "next_dependency": [
+    "Implement _nv052477rm eligibility and _nv052479rm deferred-route admission against the live PMU owner. The flag at +0x438, semaphore sleepability, the GPU power owner state and PMU deferral state qualify scheduling. Preserve the deferred-work flag through actual queueing and _nv015279rm completion.",
+    "Connect the first-open wait to this scope, with actual registry, thermal and PTIMER services. Publish boot readiness only after the selected _nv051847rm firmware lifecycle runs."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "3f8cd35f316a83e95e915fcb53e9fa674cd09554e0f406c1ddcec2da7a8a56ef",
+    "src/nvidia/src/gpu/stall_scope.rs": "14371760ef1fa279614ac9e49f9d74dd3e408cfe76fdee0a94bbfb59a7a7a5cb",
+    "src/nvidia/src/gpu/stall_scope_tests.rs": "ab96569b1c0ab8a6542dc3cd60bde06808050565aad9b687c71da813e67769c0",
+    "src/nvidia/src/gpu/gv100_stall_routes.rs": "eb35428396199f9cb98b4370c5c3ccf8303d9a951184785e70723e892769303d",
+    "src/nvidia/src/gpu/pmu_irq.rs": "9e280e9dbdd8a9ac1a0fcb13f87d270723e7b2c069ac9c3395a35ed365d1d55f",
+    "src/nvidia/kernel/pci.rs": "dd1e108379f3ba93c87dedf451d8fb50129ae6f56b0e489ee8d9cf2f19a2d017",
+    "src/nvidia/kernel/codegen_audit.rs": "c9d8f0f323adbd34258614a7e9100cbc494c8a19e8c69c58f49ffd2c697a9b13",
+    "src/nvidia/Makefile": "8e26a91490164f23521d2a880c23855bb409f29e2d36c5cca0b4194aa3e995cd",
+    "tools/check_native_codegen.py": "1c47053734a5563cb5607303c9b441861657200e8b674a4359f128fe5ea0a31a",
+    "tests/pci-mock/ffi.rs": "58a82d45c3e7a109e446824cda572d31f091e736ce723e36c6fe604cb4c6d0ff",
+    "tests/pci-mock/ffi.c": "b60f602f4bd25875e6f67d11147bf409a7bda1f2a59ed4ea23bfe73d34c14772",
+    "tools/check_gv100_stall_routes_binary.py": "f051851088fae8a93e4a4cb8b41a4d79d6ddbe57b8429cbde08e75321557c421",
+    "target/gv100-stall/original-pmu-scope.txt": "6a62a03cb5c7dc39f95d7a6b27e252e4ace0432acb97e04ed370ea7070f42a67",
+    "target/codegen/audit.o": "09d51960ee855313aea8ac5989800b3288daa2547454df37ba26049fbb5b5b5e",
+    "kernel-open/nvidia_rs.ko": "bae174bef466fbab7d0adf40bf49f2a0e98bc9f3ad3f8f2e4f500990f4d9bacd"
+  }
+}

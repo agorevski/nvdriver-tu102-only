@@ -1,0 +1,8 @@
+[
+  {
+    "name": "_nv006539rm",
+    "address": "ram:0x06ca21e0",
+    "evidence_id": "ev_26fcd863dd637453bbe6adc70f16732a633ccfd46e8a643bf06d7c10ae22e96f",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-kernelbus-constructor-rea/_nv006539rm.rea.json"
+  }
+]

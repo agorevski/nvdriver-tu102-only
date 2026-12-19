@@ -1,0 +1,100 @@
+Selected GV100 channel/PDB quiesce and cache-flush execution steps
+
+Implemented mmu/gv100_channel.rs:
+- Original CCSR channel status projection and checked actual read at
+  0x800004+channelId*8. The PDB caller's mask2 tests raw bit28; it is not a new
+  generic idle interpretation. All/any-mask semantics match the original.
+- Original engine/PBDMA group/channel-reference predicates, including current
+  versus next context, identifier-type and state combinations.
+- Physical GV100 PREEMPT issuance at0x2634, channelId or TSG bit24|tsgId. This is
+  issuance only, never reported as completed quiescence. IDs are12-bit checked.
+- Actual fault-buffer GET/PUT/GET snapshot reads at caller-provided FB delta+
+  0x100e2c/0x100e30+queue*20. Queue0 is NON-replayable; queue1 replayable. Pointers
+  are20bits. The actual software wrap epoch is acquired before/after reads to
+  reject empty-looking ABA snapshots. Pointer error/overflow flags are retained
+  independently; matching the original empty predicate does not authorize
+  ignoring them or resuming a channel.
+- FbFlush<P> retains the supplied owner/pin through trigger, read, timeout and
+  state failures. It uses existing timeout::Session, verifies GPU identity,
+  starts default timeout setup, writes0x70000=1, then polls low2bits. Actual
+  clear status wins over previously observed clock expiry, as in original
+  while-condition evaluation. Clock expiry and finite safety-cap exhaustion
+  stay distinct. A failed trigger may have reached hardware and retains a
+  RecoveryRequired owner. Reset/detach is Aborted, never Complete. A completed
+  FB flush is not a TLB operation or proof of whole-channel quiescence.
+
+Selected original factory/protocol chain, all exact580:
+GV100 chip HAL selector0x23, PF-monolithic runtime HAL selector2.
+OBJFIFO+370=_nv027712rm (post-PDB FIFO commit), +390=_nv027717rm (status),
++388=_nv028339rm (wait engines/faults), +410=_nv028059rm (PBDMA TSG state),
++408=_nv028037rm (engine channel/TSG state).
+KernelFifo+278=_nv040364rm (preempt). Its preparatory OBJFIFO+5d8/_nv027676rm
+and+5c0/_nv027678rm callbacks are original no-ops on this binding;
+KernelFifo+1f0/_nv040410rm is original true, selecting group preempt after valid
+channel-group checks. These no-ops are evidence of selected bindings, not stub
+implementations of unknown hardware work.
+OBJBUS+268=_nv018613rm writes/polls NV_UFLUSH_FB_FLUSH0x70000.
+KernelGmmu+228=_nv040880rm(GET),+238=_nv040884rm(PUT),+2e0=_nv040673rm
+(fault-buffer servicing),+408=_nv040917rm(deferred fault processing).
+
+_nv027751rm checks busy status, refreshes VASpace state and invokes
+channelCommitPdb_GM107/_nv019335rm before the above FIFO commit. _nv027712rm
+checks original group/runtime policy, may temporarily acquire/release a source6
+power/performance constraint through _nv027655rm, issues preempt, waits engine
+and MMU-fault work through _nv028339rm, then FB-flushes. _nv028339rm enumerates
+relevant engine IDs through _nv027856rm and EngineInfo getters, checks PBDMA
+status0x3080+index*4 and engine status0x2640+index*8 with original timeouts, and
+finally stabilizes NON-replayable fault-buffer pointers plus software epoch
+(KernelGmmu+0x6a0). If unstable, it services fault-buffer entries and retries.
+Those servicing callbacks are not TLB invalidation or assumed successful idle.
+
+Thread-timeout requirement:
+_nv018613rm first calls _nv059492rm (reset current RM thread-node timeout), then
+_nv059509rm default timeout setup. start_after_thread_reset deliberately requires
+that real reset to have already executed through the thread owner. Its executed
+NV status is ignored by the original, but an unavailable reset provider must not
+be represented as execution. Session::gpu_id getter adds a device-match check;
+poll with a foreign session retains the owner without accessing registers.
+_nv049819rm after timeoutCheck is an actual no-op in this binary. Timeout source
+line0x2a3 and original poll ordering are retained. Original reset/detach paths
+return NV_OK without proving flush completion; Rust explicitly records Aborted.
+This conservative checked result is not claimed identical original error parity.
+
+Evidence:
+Fresh REA indexes/bundles: channel-object-rea, channel-factory-rea,
+channel-bindings-rea, channel-commit-rea, channel-invalidate-rea,
+channel-cache-rea, channel-mmu-drain-rea. Large setter functions use REA's
+instruction view rather than exceeding the complete-response budget.
+
+Independent original-machine-instruction checks:
+tools/check_channel_bindings_binary.py executes only original pure setter
+instructions in isolated Unicorn memory, applying their original ELF
+relocations. Fifteen exact bindings are checked, including the runtime-specific
+KernelFifo and KernelGmmu targets. No target calls/native execution or hardware.
+See channel-bindings-binary.json.
+tools/check_channel_binary_oracle.py emulates original predicate instructions,
+intercepting only original register reads, object/engine lookup and diagnostic
+calls. It generates2496 predicate vectors across state bits, IDs and mask modes.
+Twenty original GET/PUT pointer cases check20-bit masking and exact queue/base
+register offsets. Six original FB-flush instruction cases check trigger/poll
+and timeout order: clear, pending->clear, expiry->clear, expired+busy, initial
+and mid-wait detach. Read counts1/3/2/4/0/2 and statuses0/0/0/0x65/0/0 are
+asserted. This is CPU instruction emulation with mocked dependencies, not real
+kernel/GPU execution or whole-driver behavioral parity. Original diagnostic
+assertion callbacks are intercepted; vectors describe returned bit projections
+when those callbacks return, not assertion side effects. See
+channel-binary-oracle.json and generated channel_oracle_vectors.rs.
+
+Remaining required execution dependencies:
+Owned channel/group construction, locks and actual scheduled/unscheduled state;
+engine/PBDMA discovery and precise engine-index resolution; power constraint
+acquisition/release; fault-buffer allocation, servicing and deferred actions;
+whole-PDB migration commit/rollback and actual channel submission. Raw physical
+methods require PF-monolithic runtime and the caller's real GPU/access/lock
+ownership. No host GPU was accessed or readiness bit enabled. VM files were unchanged in
+this channel phase.
+
+Validation: eight focused Rust tests, strict workspace all-target Clippy and
+format checks pass. Tests include noncopy owner retention on failed trigger,
+foreign-session rejection before registers, failed reads/removal, clock expiry
+versus safety cap, prior-expiry/clear-status race and software-epoch ABA.

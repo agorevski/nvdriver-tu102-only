@@ -1,0 +1,44 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.08s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 36 tests
+test gpu::rom::tests::source_requires_actual_supported_physical_policy ... ok
+test gpu::rom::tests::empty_large_and_byte_tails_do_not_access_hardware ... ok
+test gpu::rom::tests::aligned_capture_and_failure_are_explicit ... ok
+test gpu::rom_acquire::tests::explicit_storage_bounds_and_source_failure_retain_no_false_winner ... ok
+test gpu::rom_bit::tests::original_underflow_lengths_are_explicitly_rejected ... ok
+test gpu::rom_bit::tests::original_b_and_i_gate_statuses_match ... ok
+test gpu::rom_cache::tests::handles_are_bound_to_their_cache_owner ... ok
+test gpu::rom_dcb::tests::unchecked_original_pointer_does_not_escape_backing ... ok
+test gpu::rom_cache::tests::original_cache_bytes_references_associations_and_failure_staging ... ok
+test gpu::rom_dcb_factory::tests::unsupported_physical_or_runtime_binding_is_not_guessed ... ok
+test gpu::rom_dcb_factory::tests::original_legacy_source_priority_and_null_base_match ... ok
+test gpu::rom_descriptors::tests::capacity_and_bounds_cannot_publish_partial_lists ... ok
+test gpu::rom_acquire::tests::cache_wrong_phase_and_underflow_are_explicit_retained_safety_errors ... ok
+test gpu::rom_bit::tests::original_scan_checksum_and_existing_offset_match ... ok
+test gpu::rom_fw::tests::failed_cleanup_keeps_descriptor_and_blocks_false_existing_success ... ok
+test gpu::rom_acquire::tests::original_formatted_prom_accessor_values_and_order_match ... ok
+test gpu::rom_prom::tests::formatted_access_crossing_and_bounds_do_not_invent_narrow_mmio ... ok
+test gpu::rom_tail::tests::descriptor_order_size_and_safety_failure_preserve_staging ... ok
+test gpu::rom_source::tests::unavailable_io_binding_and_unsupported_factory_never_commit_state ... ok
+test gpu::rom_acquire::tests::original_physical_nvgi_rfrd_lookup_status_and_order_match ... ok
+test gpu::rom_transform::tests::unbacked_input_cannot_write_outside_allocation ... ok
+test gpu::rom_source::tests::original_register_order_bit_policy_and_parent_state_updates_match ... ok
+test gpu::rom_fw::tests::original_placement_ownership_bytes_arguments_and_failure_order_match ... ok
+test gpu::rom_validate::tests::untrusted_offsets_and_zero_length_chains_fail_safely ... ok
+test gpu::rom_transform::tests::register_failure_preserves_earlier_mutations_without_committing_length ... ok
+test gpu::rom_dcb::tests::original_header_bytes_status_and_gate_mutations_match ... ok
+test gpu::rom_dcb_factory::tests::complete_original_selected_factory_gate_matches_without_offset_stubs ... ok
+test gpu::rom_descriptors::tests::original_descriptor_cases_and_rollback_match ... ok
+test gpu::rom_validate::tests::original_instruction_cases_match_all_output_bytes ... ok
+test gpu::rom_patch::tests::original_transitive_replacement_policy_and_metadata_match ... ok
+test gpu::rom_tail::tests::complete_original_tail_statuses_bytes_metadata_cache_and_firmware_match ... ok
+test gpu::rom_transform::tests::original_candidate_every_byte_length_status_and_register_order_match ... ok
+test gpu::rom_acquire::tests::actual_original_cached_source_lookup_checksum_priority_and_owned_copy_match ... ok
+test gpu::rom_acquire::tests::full_original_supplied_prefix_priority_status_mutation_and_ownership_match ... ok
+test gpu::rom_descriptors::tests::original_normalization_status_length_and_every_byte_match ... ok
+test gpu::rom_acquire::tests::actual_original_prom_metadata_read_order_copy_validation_and_priority_match ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 350 filtered out; finished in 0.13s
+

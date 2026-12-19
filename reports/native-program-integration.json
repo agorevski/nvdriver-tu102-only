@@ -1,0 +1,42 @@
+{
+  "scope": "Production CPU composition of an unpublished native acceptance program into actual coherent SmallVm buffers. No GPU execution, firmware boot, GR initialization, channel publication or CUDA readiness.",
+  "checks": {
+    "actual_C_dma_fixture_31_tests": true,
+    "production_codegen": true,
+    "isolated_empty_target_live_controls": true,
+    "format": true
+  },
+  "strict_clippy": "Concurrent VRAM owner code has a range lint; responsible worker notified. No global strict-check pass claimed.",
+  "remaining": [
+    "Actual signed firmware/WPR boot with VRAM reservations and mandatory Falcon providers",
+    "GR context and FIFO/TSG hardware initialization",
+    "Controlled first physical bind with verified recovery",
+    "Native execution followed by full CUDA ABI and hardware/feature matrix parity"
+  ],
+  "sha256": {
+    "src/nvidia/kernel/native_program.rs": "b897e4fe726898f3f074caba501bec88311af6c91fcf83cd87bd46097e46298a",
+    "src/nvidia/kernel/small_vm.rs": "416925fc4a0d90db00b2a9cd5066c4da772f819be5da95e8f2ba8212d6099a8b",
+    "src/nvidia/kernel/codegen_audit.rs": "5f0cd24b9bf538cfcf7573940ee3503c8113428ca891c4b18ee46c0e1dde7397",
+    "src/nvidia/src/compute/gv100.rs": "4d3d441a225481561a40b7f3848345d90fa94fcfe5ae6b324dfc66d70a324fe2",
+    "src/nvidia/src/compute/native_hello_sm70.bin": "9e6e520eb021378e8cba3b99bcce763dc8a1bd72e36668c1391e940f39e3c71d",
+    "src/nvidia/src/channels.rs": "90a3365a664001831c446988ab0b8f45bd88aea9ee97f3f499267a46590298dc",
+    "tests/dma-mock/small_vm_ffi.rs": "883b9ec8d5cb8bf54a430835be025cafe95c94ad725681f667028c8df660d4de",
+    "src/nvidia/Makefile": "52e279a12495be0002ee660b53542c0162db8469de2c0295a2565d229a3c7d18",
+    "tools/check_native_codegen.py": "d4642b831d164b0917243e7e86140512430a0b66bb7ec9b8b46e0f48be6cd906",
+    "reports/native-program-dma-host.log": "73240a52342eb8ca45036d2d45ee4bd70beb5fb98ec51a5f36a5decbc698bc26",
+    "reports/native-program-codegen.log": "bc6bd30812a5368e8ebbe1341333a1c0498537abaf84a71fa58b2eb10f18486e",
+    "reports/native-program-codegen-build.log": "8f2400b411c34cb08fa1dd680341c971a3a39f50d804f561aeefe33eb27c7b7e",
+    "reports/native-path-codegen-validation.json": "827e0e4aac82f1f693d7d4bcb46a37ae27769037d6de7bd562254165aa9ea7a5",
+    "reports/native-program-module.log": "ec69262a54a547846599a6ebf3e50b91316e2093359791fe3f5b61804a16d049",
+    "reports/native-program-object-validation.json": "925040e71ba246087e3de286003ce556bc6f1f00f4d031d63780001a6bc51d51",
+    "reports/native-program-live-control.log": "2c69d4ccef2093e15e2a01cebce464b12d5bb29c2b3bcd5fc8f83f6497f9864e",
+    "reports/native-program-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kernel-open/nvidia_rs.ko": "daa779e70282faf584abaacf6a01896d5d4fc1617a281ea0c7817b9c739b0a85",
+    "target/codegen/audit.o": "5e522838128ae8f5fac4368da32fb6fc4934bc60103837aea3ef66aac7a6504c"
+  },
+  "later_strict_clippy": {
+    "report": "reports/native-memory-core-clippy.log",
+    "passed": true,
+    "scope": "Subsequent workspace check after VRAM range lint correction; frozen original checkpoint retains its original pending statement."
+  }
+}

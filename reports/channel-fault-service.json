@@ -1,0 +1,69 @@
+{
+  "scope": "Selected PF nonpolling nonreplayable RM-owned ring; no client shadow or hardware activation",
+  "evidence": [
+    {
+      "name": "_nv005915rm",
+      "address": "ram:0x06d5be50",
+      "evidence_id": "ev_05c768a566defa2b9abb8df85a58f409e10fc3dca6414f5339e9ce5f121980b8",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv005915rm.rea.json"
+    },
+    {
+      "name": "_nv013955rm",
+      "address": "ram:0x06718d10",
+      "evidence_id": "ev_32588c756bd706ffc46c4815256f54173142feed18f39dbd3e94bb891fc0694e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv013955rm.rea.json"
+    },
+    {
+      "name": "_nv019426rm",
+      "address": "ram:0x06c62720",
+      "evidence_id": "ev_0d4a3b4d145afdd2efbc140e0ecf2b8de9466db96c1d5a86a62bc360bf77f85a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv019426rm.rea.json"
+    },
+    {
+      "name": "_nv019428rm",
+      "address": "ram:0x06c62a40",
+      "evidence_id": "ev_012d5cbb53b28404a79beb6a6ce4decc6bfbe0dc40df6c022564c0afa6014673",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv019428rm.rea.json"
+    },
+    {
+      "name": "_nv040673rm",
+      "address": "ram:0x06719940",
+      "evidence_id": "ev_d6cff89283d98d5220e20673ae9880d7a06f34cff8de9a0c3c30ce2dfc9590f7",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv040673rm.rea.json"
+    },
+    {
+      "name": "_nv040917rm",
+      "address": "ram:0x0671afc0",
+      "evidence_id": "ev_db4ede344c1aa441147d2acdb9d49945ecf870f32039d53e888cad6213e1ab49",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-service-rea/_nv040917rm.rea.json"
+    },
+    {
+      "name": "_nv040826rm",
+      "address": "ram:0x0671ad80",
+      "evidence_id": "ev_ef52da91a44c6054c18945c3cdb6e4a501a6e0714d94563b384425968f63d696",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-handlers-rea/_nv040826rm.rea.json"
+    },
+    {
+      "name": "_nv040867rm",
+      "address": "ram:0x0671af00",
+      "evidence_id": "ev_0b976c1a79b9c5c1c92c9d10a9c15fb4334de339edca6bf04d3333389c68df1e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-handlers-rea/_nv040867rm.rea.json"
+    },
+    {
+      "name": "_nv019430rm",
+      "address": "ram:0x06c628f0",
+      "evidence_id": "ev_525fc2565feb0afe372576197994ea8710e7ddbb9fdab21516cadea3cc341b2d",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-handlers-rea/_nv019430rm.rea.json"
+    }
+  ],
+  "oracle": "reports/fault-deferred-binary.json",
+  "report": "reports/channel-fault-service.txt",
+  "remaining": [
+    "Linux coherent DMA fault-ring allocation/programming/IRQ integration",
+    "Client shadow routes and polling valid-bit behavior",
+    "Real packet decode/exception/channel RC/reset Deferred implementation",
+    "Original HAL factory runtime selection across hardware matrix",
+    "Fault overflow/error/reset cleanup owner",
+    "Full original failure/generation semantics in partial copy cases"
+  ]
+}

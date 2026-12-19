@@ -1,0 +1,125 @@
+{
+  "passed": true,
+  "status": "partial_timeout_producer_policy_and_mutable_owned_thread_database",
+  "checks": {
+    "four_original_REA_instruction_records_hash_match": true,
+    "512_whole_original_cases_regenerate_unchanged": true,
+    "four_core_tests_pass": true,
+    "five_actual_Rust_C_thread_owner_tests_pass": true,
+    "thread_owner_strict_clippy_pass": true,
+    "workspace_fmt_pass": true,
+    "workspace_strict_clippy_pass": true,
+    "workspace_460_test_pass_results": true,
+    "normal_module_static_gate_pass": true,
+    "constructor_codegen_gate_pass": true,
+    "guest_MSI_INTx_pass": true,
+    "guest-iommu_MSI_INTx_pass": true,
+    "module_hash_retains_prior_empty_target_live_test": true
+  },
+  "implemented": [
+    "Closed Linux049687 timeout/scale policy including VGX/GSP initialization and signed compute references",
+    "059486 setup preserving timeout_flags",
+    "059487 mode/mask and per-OS thread database configuration with wrapping scaling",
+    "059507 default initialization, overridden/scaled preservation, and required child execution/error distinction",
+    "Owned Registry database snapshot/publication under actual C map lock; current Entry reset/check/yield consume updated configuration without holding that lock across services"
+  ],
+  "original_REA": [
+    {
+      "function": "_nv049687rm",
+      "evidence_id": "ev_0272a0038f8f66e3210b70308d40fb3bf55d2c2cd84de3b5e43ecc157b3cc967",
+      "file": "reports/timer-timeout-provenance-rea/_nv049687rm.rea.json",
+      "sha256": "71bfd7c456d37975045a24ac982b27c072a2129f3165ee4b320e9c6ed493abcb"
+    },
+    {
+      "function": "_nv059486rm",
+      "evidence_id": "ev_dd9dc0e713d001b554df49fae2ae42ab092a320a12403cf17c178ca8bcd21c69",
+      "file": "reports/timer-timeout-provenance-rea/_nv059486rm.rea.json",
+      "sha256": "cdeb0dd43075aa3f61e52829883a74ef92c6c7d304bd3dd8f85b01352934849e"
+    },
+    {
+      "function": "_nv059487rm",
+      "evidence_id": "ev_25ad64b6f42888e86a5a28f822b40dfa2f7e2b3c4a06b1692ca1d5d3af8a7f5c",
+      "file": "reports/timer-timeout-provenance-rea/_nv059487rm.rea.json",
+      "sha256": "8c37c54cb717d29459d451c186de9dd343c0d436eebb9348bf21cdd00e7cd0d9"
+    },
+    {
+      "function": "_nv059507rm",
+      "evidence_id": "ev_75a7693b65eefe8f1b38332c8b3ccfd58cfcc9baa36433f6cbf56f733dbd33a4",
+      "file": "reports/timer-timeout-provenance-rea/_nv059507rm.rea.json",
+      "sha256": "701f15d4f78526708b768d6aa222e652c1e3b4ef07fca4c6e31c3c1bddc45f87"
+    }
+  ],
+  "whole_original_emulation": {
+    "passed": true,
+    "cases": 512,
+    "whole_original_functions": [
+      "_nv049687rm",
+      "_nv059486rm",
+      "_nv059487rm",
+      "_nv059507rm"
+    ],
+    "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+    "vectors_sha256": "e83e199a628d72c8595c2cd28110876ff5d03bec75b465b9af3eecba6d904817",
+    "rea_source_evidence": "reports/timer-timeout-provenance.json",
+    "scope": "Unicorn executes original whole functions including nested Linuxparams/configure calls. VGX detector and thread reset are scripted; no native kernel, hardware access, registry override or full GPU runtime readiness proof.",
+    "scripted_reset_statuses": [
+      101,
+      65535
+    ],
+    "inputs": "signed compute refs, all VGX/GSP/init/emulation/simulation branches, instance shift wrapping, scaling overflow, overridden/scaled preservation, startup flag preservation."
+  },
+  "scale_alias_correction": {
+    "timeout_data_offset_from_GPU_argument": "0x1e08",
+    "scale_offset_in_timeout_data": "0x10",
+    "same_GPU_field": "0x1e18",
+    "consequence": "059507 OS output writes the exact scale later read for default and thread-database scaling; no separate stale pre-call gpu_scale snapshot is permitted."
+  },
+  "host_owner_scope": "Five actual Rust/C ownership tests with modeled OS/task/clock inputs, including live Entry 4s->30s->4s publication and explicit reset. No physical GPU readiness or actual RM GPU-group lock implementation.",
+  "guest_scope": "Actual Linux Registry existing entry/lifetime tests and unchanged 32 OS-event checks pass MSI/INTx with and without IOMMU. New default-policy boundary tests run on host; the guest does not construct a GPU runtime default producer.",
+  "codegen_scope": "Existing retained constructor and diagnostic-module roots pass; the new default-policy functions are not claimed to be retained in that diagnostic module.",
+  "remaining": [
+    "Actual owned GPU runtime/PF software fields, retained timeout GpuId resolution and independent allocated GPU instance mapping",
+    "Actual Linux hypervisor detector and registry override059508/setup override059485 outcomes, not caller-invented absence",
+    "Connect actual defaults initialization and Registry publication/reset through the parent RM lifecycle and GPU-group serialization",
+    "Complete initialized TMR/active lists/deferred RM dispatch and concrete shared BAR2/FECS wait/flush/journal/recovery provider",
+    "Physical GPU launch, CUDA and complete hardware/feature matrix parity"
+  ],
+  "source_sha256": {
+    "src/nvidia/src/gpu/timeout.rs": "3be1967e12da7ec31513a1c81887ae5f143efbe2b7ef0451446005bce3a8fa43",
+    "src/nvidia/src/gpu/thread_timeout.rs": "2b10cd142131601dac06a844245c517229701abdac9e2cc7f53f2cef4269e5d8",
+    "src/nvidia/src/gpu/timeout/config.rs": "ae9d558d4120e6757a75d8a7011ee2cd8f76802ea784ca67ffd77f8cf321445b",
+    "src/nvidia/src/gpu/timeout/config/tests.rs": "0ed7d34224a5e59019e85f188f8f2f3c8a8d2db916432320874e0757647e89a0",
+    "src/nvidia/src/gpu/timeout/config/vectors.rs": "e83e199a628d72c8595c2cd28110876ff5d03bec75b465b9af3eecba6d904817",
+    "src/nvidia/kernel/thread_state.rs": "c0af87749880b3f909ad896d38cf07903c5c30c3c70e9e7f25c081195e8a0bf0",
+    "tests/thread-state/fixture.rs": "583795b1822a0e214649dc4644a0cab5cfebe2fc06436ef1558396c51e0f4133",
+    "tools/check_timeout_config_binary.py": "78e914b4778c5f74b13d77f5fc956b07c9fce1fa37becc7933a0e7634ee1db72",
+    "Makefile": "26be2eadb45515699c9b8a285b9baa9f4cef6d078637d0d48a39373876eac719"
+  },
+  "validation_artifacts_sha256": {
+    "reports/timeout-config-binary.json": "0ea3c7b705625dc6551093deb5f1345b38436e0e2f7d4dd012f86b54772fa1e6",
+    "reports/timeout-config-oracle-check.log": "0ea3c7b705625dc6551093deb5f1345b38436e0e2f7d4dd012f86b54772fa1e6",
+    "reports/timeout-config-tests.log": "9397becd2ee2fd844afa5cc6e314cda0308c4b4ce4b17e34744eea29e8b1d8db",
+    "reports/timeout-config-workspace-tests.log": "40a92da209260258fe08946fcbccdd2697e41015e0c0f08379204ee72af621e8",
+    "reports/timeout-config-clippy.log": "ee1d3fffa2022e962e63e0dbe4d35c9c198450a20c29fc09030f635dbb38bfcd",
+    "reports/timeout-config-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/timeout-config-thread-owner-tests.log": "8ccd0fcdd7f2b98fef81f55c589705ae2509dd68a17d7c7647f8446a5267769c",
+    "reports/timeout-config-thread-owner-clippy.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/timeout-config-kernel-build.log": "e69afb3f585633b7e160061945866985584baf4509e1fadadc2f562562b31bf1",
+    "reports/timeout-config-guest-build.log": "4a1b809fd110956462e52f84e409e1e8d3379283d717184735a8aafb50ab5915",
+    "reports/native-path-codegen-validation.json": "45be87723920a8eb87dafdcaedd471fe889618b0ed032073eaa8ac019008ad6f",
+    "reports/vm-adapter-validation.json": "087d4d5a4e80691adb6644a84748a62a5d9334e256e7db8c480480d988bf6221",
+    "reports/vm-adapter-iommu-validation.json": "41c6e0caccf01943e679574bbd8fbae241b9026cf8c597a6543d07f52590b4bb",
+    "reports/original-live-timer-init/validation.json": "12a982e98d5a7f76cff2f71456200bee8d3cb060566766d1240bf428e372f076"
+  },
+  "module_sha256": "963048f9c90eaf79aecc6bdec59b5a8e16126c083412938b1e63890ccb8a876f",
+  "reproduce": [
+    "tools/check_timeout_config_binary.py --check (use REA Python environment)",
+    "cargo test -p nv-rs-core gpu::timeout::config",
+    "sh tools/test_thread_state_bridge.sh",
+    "cargo test --workspace",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "make modules",
+    "sh tools/vm/build_guest_test.sh; sh tools/vm/build_initramfs.sh; python3 tools/vm/run_guest.py; python3 tools/vm/run_guest.py --iommu"
+  ],
+  "goal_complete": false
+}

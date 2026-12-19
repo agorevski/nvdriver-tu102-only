@@ -1,0 +1,26 @@
+[
+  {
+    "name": "_nv053812rm",
+    "address": "ram:0x06ba0cd0",
+    "evidence_id": "ev_bad4b877a65b200001a43351def36cc98140dca4eb58591a5dee993d129de352",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053812rm.rea.json"
+  },
+  {
+    "name": "_nv032736rm",
+    "address": "ram:0x067a9bf0",
+    "evidence_id": "ev_efdbcf42831b6540c941063510f013b0afb617d982d3998a340de5faeffeff79",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032736rm.rea.json"
+  },
+  {
+    "name": "_nv032737rm",
+    "address": "ram:0x0679fe90",
+    "evidence_id": "ev_bc0296e15aacf34f38e21454cfc345f05c8b112b2e4470c3a0ad246c93ef347b",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv032737rm.rea.json"
+  },
+  {
+    "name": "_nv053822rm",
+    "address": "ram:0x06ba0af0",
+    "evidence_id": "ev_50d3d89140c653cc6d7276347fb1a781b37b5132f400e697c5e6c60ac3860355",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-mmu-reset-rea/_nv053822rm.rea.json"
+  }
+]

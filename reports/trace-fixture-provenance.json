@@ -1,0 +1,7 @@
+{
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/cuda-compute-exact-allocation-ioctl-payloads.jsonl",
+  "sha256": "798d87d83492bf5ade8c5ec70c949be5965ac7b2fe941f0ea77e6779971c0442",
+  "scope": "Actual bounded GPU7 CUDA41->42trace.221allocation wrappers,203nested length observations,8actual policy query inputs/outputs. Test uses zero state only for observed selectors12/37; does not establish zero policy globally or execute driver.",
+  "allocation_cases": 221,
+  "policy_cases": 8
+}

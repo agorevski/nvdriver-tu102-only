@@ -1,0 +1,60 @@
+Software root-client/control parity expansion
+
+Fresh original-driver evidence
+software-controls-original-rea.json: baseline root query/error matrix.
+software-controls-followup-original-rea.json: reserved flags, requested handles
+and failed-parent rollback. software-controls-replay-original-rea.json: complete
+before/after wrappers and nested bytes for deterministic differential replay.
+control-copy-original-rea.json: seven nested user-copy/error-ordering cases.
+All requests allocate/query/free software root clients only. No GPU objects,
+GPU memory or hardware operations were requested.
+
+Recovered/implemented contracts
+- ROOT hObjectNew input is ignored. A zero hRoot allocates a generated client;
+  a nonzero hRoot is a caller-selected client ID. Duplicates are global across
+  file namespaces and return0x19. Root visibility for non-NULL queries remains
+  per-file; NULL command success alone never establishes shared ownership.
+- Generated clients use original c1d00000 base,20-bit index,1024bucket collision
+  stepping. A fixed4096-entry current registry prevents cross-file collisions;
+  this is an explicit bounded implementation, not original dynamic capacity.
+- Failed parent lookup consumes/returns the candidate hObjectNew but rolls
+  back its reservation. Requested hObjectNew is not a requested root ID.
+- GET_HANDLE_INFO0xd02:16-byte parameters; parent writes only low32bits of the
+  result union, preserving upper32bits. CLASSID writes zero-extended64bits.
+  Missing queried objects return0x57 before index validation; bad index0x1f.
+- GET_ADDR_SPACE_TYPE0xd01:12-byte parameters. A root is neither memory nor a
+  GPU resource, so returns0x31 with output unchanged. Missing object gives0x57.
+- Known root controls reject IRQL_RAISED/LOCK_BYPASS flags1/2 with0x1f; reserved
+  flags8/16/32 are ignored. Generated FINN does not support ROOT_CLIENT interface
+  0xd, so requested serialization reaches0x6a after input copy and validation.
+  This is a source-defined unsupported-interface rule, not a recorded reply stub.
+- Validation order is NULL fastpath, calling-context flags, client existence,
+  pointer/metadata length, nested copy-in, target/resource lookup, handler.
+  The adapter performs read-only preflight under its locks, releases locks for
+  user-copy and validates again at dispatch. Concurrent mutations across those
+  intervals remain a separate concurrency-equivalence question.
+- Nested copy-in failure is NV_INVALID_ADDRESS0x1e with Linuxreturn0, not
+  LinuxEFAULT. Copy-out failure overrides NV_OK with0x1e but preserves a prior
+  operation error. Outer wrapper faults remain LinuxEFAULT. Failed nested input
+  is never copied back from uninitialized kernel memory.
+
+Evidence and validation
+The isolated loaded Rust module and original driver were compared on42cases.
+Every request input, Linuxerrno, NVstatus, full wrapper output, nested output
+and padding matched. Only generated opaque client IDs and known backed parameter
+pointers are normalized. Explicit user-selected IDs remain exact. A temporary
+copy with a modified explicit-root result is rejected by the comparator.
+Authentic captures are unchanged. See software-controls-live-comparison.json
+and software-controls-comparator-negative.json.
+
+HostFFI65fixtures include partial/read-only copy regions, preflight error
+ordering, explicit ID collision, root cleanup, events, legacy allocation and
+32-bit-compatible structures. Actual live42case comparison and host fixtures
+have different scopes and must not be combined into a physical GPU claim.
+
+Remaining implementation boundaries
+The global client registry is bounded4096; per-file object storage64 is also
+bounded. Privilege/principal policy, dynamic allocation capacity, all other
+controls and full non-root backend construction are incomplete. GPU classes
+still require actual hardware backends. No CUDA or full driver parity is
+claimed by these software control tests.

@@ -1,0 +1,14 @@
+{
+  "scope": "C oracle evaluates actual shipped class macros and UVM host packing formula; not runtime GPU execution. Rust adds checked-input failures instead of truncation.",
+  "cases": 120,
+  "files": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nvtypes.h": "e3901c0991b3a3dc77fffc2269fee84661bdda8a5bc43c0fe70a620af05edd5b",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nvmisc.h": "6e02e315b3c5e715fc615c30db031a98303b09bd1f07b693095ee6bad82d199f",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/cla16f.h": "bad829681de7efa2b0b5a899cd0df4eed2a8e337098932fcfdfc61e4375dbe12",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/clc46f.h": "f969ba1f00b41ef941579a5afdeab3c91d8241832cee71adb167a3ff1dabb58e",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/clc86f.h": "698b3533cdeb95ab030428b6f7712a0870868ccc0e8f02f9137d78e5e1dfd297",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_maxwell_host.c": "184c79ac70133209a320b64dfa4896525066a3894423ad95848ba75d6c45ca76",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_turing_host.c": "2542e3dd1ce48c9b8c1edaecd4e2bbe09f9fa0e6adbd0a9e1974ff6ba7116147",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_hopper_host.c": "63afaf72e0993a75fc8e5630a6c609742d47a8da2fca97805dff7160860e2ea5"
+  }
+}

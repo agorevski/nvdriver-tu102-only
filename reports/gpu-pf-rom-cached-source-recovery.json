@@ -1,0 +1,53 @@
+{
+  "scope": "Actual owned global-cache source acquisition in059933; Linuxregistry leaves corrected andCPUu32storage enabled independently ofFWphysicalbounds",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": [
+    "reports/gpu-pf-rom-supplied-rea/index.json (full059933)",
+    "reports/gpu-pf-rom-capture-rea/_nv059884rm.rea.json",
+    "reports/gpu-pf-rom-linux-registry-rea/index.json"
+  ],
+  "implementation": {
+    "core": "rom_acquire::Attempt<S>::resume_cache accepts onlyprivateNeedCacheLookupcontinuation; retainsactualtemporary, capturedpolicy/factory/929 andsourceprovenance. It cannot bypassplatform994 registryblob orGPUdescriptor requirements.",
+    "lookup": "Actual existingCache::lookup returnsimage/length/checksum byGPU+d70ownerassociation without acquiringref. Constructor recomputescompleteLEdwordsum,ignores1..3byte suffix, requires>=4 forsafety; comparesactualstoredchecksum beforecopy.",
+    "hit": "Validchecksum growsactualownedtemporary onlyabove original80000capacity, copiesallimagebytes, sourceFDC=4,cache diagnostic1038=0. Legacy90f+no991/2c5/929 acceptswithoutreplacementgate; otherwise actualselected000893 gate runs,success selects, failure pausesatACPI withcopiedfallback retained. No preliminaryparse/normalize isadded tothis sourcepath.",
+    "miss": "LookupNV57 sets1038=30; checksumfailure sets27 (not a fakecachemiss). ExactshippedLinux049791 returns56; noDBqueryprovider or049790load occurs. RequiredPROM/ACPI continuation follows6bdd pluslegacy/forceflagpriority. Legacy90f+allforceflagsfalse bypasses6bddskip exactlyasoriginal.",
+    "errors": "Cachegrowthallocationfailure setsfd8=5,returnsNV51 andretainscacheunchangedafterfreeingoldtemporary. Wrongcontinuation isexplicitInvalidContinuationwithoutprioritybypass; tiny1..3byteimages returnretainedBounds ratherthanoriginalunsignedunderflow.",
+    "sourceproof": "PrivateSelected derivesfrom actualprioritydecision andcopiedownership, not a borrowedcachepointer orcallerwinnerflag. TemporarysourceID isretained, kernelCandidate reports4forcache/3forprovided. SuppliedCandidate remainscompatiblealias.",
+    "kernel": "kernelrom_acquire::Attempt::resume_cache holdsactualGPUoperation/lifetimeguard andsharedcacheborrow, requiresactualretainedsource-state/globalcache/GPUd70identity, checksremovalaftercommit; callerretainsAttempt onfailure. CandidateCPUallocation dropsbeforeGpuLease/modulepin. NormalproductionNoHardwareguard isunchanged.",
+    "tail": "SamegenericPipeline<OwnedCandidate> handlescachedsources throughactualtail/cachehandoff/FWcopy. Lookuprefstaysunchanged (including0); finalhandoff acquiresreference. Temporaryfreedaftertail whilepublishedcache/FWcleanup ownershipremains.",
+    "linux_registry": "ShippedLinux049860 storeand049790/791 load/query areprovenNV56/no-sideeffect leaves, notmandatoryDBwriter services. OptionalRegistryObserver recordscalls/statusonly. Platform049785binaryreadisdistinct realNvState/globalDBlookup andremainsunresolvedownershipwhenrequired."
+  },
+  "validation": {
+    "originalfullprefix_cases": 93,
+    "oracle": "reports/gpu-pf-rom-cached-source-oracle.json",
+    "tool": "tools/generate_pf_rom_cached_source_oracle.py",
+    "check": "passed --check withnoRustfixturewrite; reports/gpu-pf-rom-cached-source-check.log",
+    "executes": "Actual059933 fullprefix, originalglobalcache.text/.bss seededvia059881 andlookedupvia059884, actualchecksumloop/realloc/copy/priority/selected000893 andactualLinux049791 NV56 body. PureCPUallocation/copy/free/zero,serializedmutex,logs,NVOCidentity intercepted; pausesbeforePROM/ACPIhardware source.",
+    "compared": "Exactnextsource/status,sourceID/1038diagnostic,activebytesFNV/capacity,lookup/replacement/query/loadbehavior, BIT/primary/DCB/fd8/929/primaryvisibility,suppliedfallbackflag,actualallocationrequests,cachelookupreferencecount.",
+    "cases": "Matching/missing/foreignowner; valid/wrongchecksum; badimagechecksum/DCB/BIT/signature andNVGI; legacy/991/2c5/929/6bdd crossproduct; platform92b; preexistingdescriptors/BIT; PMUpresent/absent;524289-bytegrow andgrowfailure.",
+    "core_tests": 4,
+    "core_log": "reports/gpu-pf-rom-cached-source-core-tests.log (also80originalsuppliedregression)",
+    "safety": "Wrongphase cannot bypassregistrypriority; tinycacheimagebounds keepsowner/cacheanddeniesselectedconversion. Everytestdropsreturnedtemporary andasserts allstoragefreed.",
+    "actual_kernel_host": "reports/gpu-pf-rom-cached-source-host-tests.log; tools/test_rom_fw_bridge.sh, Rust-Dwarnings/C-Werror",
+    "host_cases": [
+      "RealLinuxRomStorageCallocation/cache/GpuLease andkernelresume_cache:512/524289-byte sourcebytescopiedexactly,sourceID4 andprivateSelected",
+      "Lookupdoesnotacquireref; tailhandoffdedup acquiresone, thenexplicitbalancedrelease andactualbufferfree",
+      "Zero-referencecachedentry remainsowned/readable, lookupkeeps0,tailhandoffacquires1 andcleanupreturns0 withoutdouble-release",
+      "512-byteactualSYSUC FWcopy succeeds;524289-byteCPUsource/cache succeeds whileseparatephysicalFWbounds explicitlyfailNVffff aftercachepublication, noFWpages orfalsecopy",
+      "Missingownerandbadchecksum retainemptytemporary, correct1038diagnostics andNextPROM/ACPI; actualquery56, no DBload; cannotmanufactureSelected",
+      "Allpriorprovided512/NVGI528/u32boundaries/PROM/WBfailure/removal/43directFWCassertionsstillpass"
+    ],
+    "strict_core_clippy": "passed reports/gpu-pf-rom-cached-source-clippy.log",
+    "owned_fmt": "passed reports/gpu-pf-rom-cached-source-format.log",
+    "parent_checks": "Commonbuild/module/LinuxVM/globalstatus areparent-owned; thisphaseperformsnophysicalNVIDIAcalls."
+  },
+  "remaining": [
+    "Actualplatform994 registryblob stillrequiresownedNvState9d8+globaltypedbinaryregistry;049785 isnot anunsupportedLinuxleaf andisnotreplaced byfiles/request_firmware.",
+    "Conditional GPU descriptor, ACPI and legacy physical provider continuations still require actual owning factory/services. NeedProm now has an owned in-place continuation with original probe/validation/priority evidence; see gpu-pf-rom-prom-recovery.json. Unsafe factory/eligibility prerequisites remain explicit.",
+    "KernelGpu hasnot constructedfullsourcefactory/globalcache lifetime; unsafehelpers requireactualgraph/policy/source-state/GPUd70andserializedcache owner. Sourcepolicy flags arenotderivedfrombootidentity.",
+    "Globalcache isownedRustCache withoriginal32slot/tablebounds; itsproducer/destructor andcross-GPUmoduleglobal lifetime remainactualowningprotocolobligations. Source function performsnoautomaticcache-reference increment orspeculativecleanup.",
+    "Coreselected meansoriginalsourceprioritypath, notvalidation/readiness orfinalpf::Images. Exactignoredparser/gate andcachedimage checksum semantics do notauthorizehardwareconsumers.",
+    "CPUallocationacceptsu32sizeswithactualfailuresemantics; physicalFWallocator remains<=512KiB untilitslargerregimeverified. Noallhardwarematrix orCUDAparityclaim.",
+    "FNVprojections covereveryactivebyte butarenoncryptographic. Source<4byteunderflow andstorage/boundsfailures areexplicitRustsafetyextensions,notfabricatedoriginalNVstatuses."
+  ]
+}

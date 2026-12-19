@@ -1,0 +1,18 @@
+[package]
+name = "nv-rs-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Opt-in lock-free diagnostic ring in `src/note.rs`. Off by default (and in
+# `nvidia_rs.ko`) so production and kernel builds pay zero global state,
+# atomics, cacheline contention, or stack overhead.
+note-ring = []
+
+[dependencies]
+nv-rs-abi = { path = "../common/abi" }

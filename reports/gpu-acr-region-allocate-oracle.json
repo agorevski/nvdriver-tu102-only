@@ -1,0 +1,348 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "cases": [
+    {
+      "system_primary": false,
+      "shadow": false,
+      "backup": false,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ]
+      ],
+      "primary": 612564992,
+      "secondary": 0,
+      "reserve": 0
+    },
+    {
+      "system_primary": false,
+      "shadow": false,
+      "backup": true,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          24,
+          612566016
+        ]
+      ],
+      "primary": 612566016,
+      "secondary": 0,
+      "reserve": 612564992
+    },
+    {
+      "system_primary": false,
+      "shadow": true,
+      "backup": false,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          23,
+          612566016
+        ]
+      ],
+      "primary": 612564992,
+      "secondary": 612566016,
+      "reserve": 0
+    },
+    {
+      "system_primary": false,
+      "shadow": true,
+      "backup": true,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          23,
+          612566016
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612567040
+        ],
+        [
+          "allocate",
+          24,
+          612567040
+        ]
+      ],
+      "primary": 612567040,
+      "secondary": 612566016,
+      "reserve": 612564992
+    },
+    {
+      "system_primary": true,
+      "shadow": false,
+      "backup": false,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          1,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ]
+      ],
+      "primary": 612564992,
+      "secondary": 0,
+      "reserve": 0
+    },
+    {
+      "system_primary": true,
+      "shadow": false,
+      "backup": true,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          1,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          24,
+          612566016
+        ]
+      ],
+      "primary": 612566016,
+      "secondary": 0,
+      "reserve": 612564992
+    },
+    {
+      "system_primary": true,
+      "shadow": true,
+      "backup": false,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          1,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          23,
+          612566016
+        ]
+      ],
+      "primary": 612564992,
+      "secondary": 612566016,
+      "reserve": 0
+    },
+    {
+      "system_primary": true,
+      "shadow": true,
+      "backup": true,
+      "declared": 74565,
+      "alignment": 65536,
+      "events": [
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          1,
+          1,
+          4,
+          612564992
+        ],
+        [
+          "allocate",
+          22,
+          612564992
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612566016
+        ],
+        [
+          "allocate",
+          23,
+          612566016
+        ],
+        [
+          "create",
+          131072,
+          65536,
+          1,
+          2,
+          1,
+          4,
+          612567040
+        ],
+        [
+          "allocate",
+          24,
+          612567040
+        ]
+      ],
+      "primary": 612567040,
+      "secondary": 612566016,
+      "reserve": 612564992
+    }
+  ],
+  "original_parent": "016953",
+  "scripted_leaves": [
+    "043694 descriptor creation",
+    "043691 real backing allocation"
+  ],
+  "physical_gpu_access": false,
+  "original_gpu_ready": false
+}

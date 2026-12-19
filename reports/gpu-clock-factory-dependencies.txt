@@ -1,0 +1,36 @@
+Clock factory direct dependency checkpoint — original580.178.04
+
+Original artifactSHA2565269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b. Fresh isolated REA savedProgram instruction records in reports/gpu-clock-factory-dependencies-rea. Session closed/reset; original Program and GPU untouched.
+
+Implemented in src/nvidia/src/gpu/clock_inputs.rs:
+044886 consumes owner-affine captured GPU1e78(FUSE) and1f78(graphics) identities, invokes actual FUSE118(queryff000035), distinguishes executed provider status from unavailable service, and preserves original diagnostic ordering. Executed failure calls loge461ce3/3e1000 and046747(status,3e) before returning it. Success reads actual captured graphics664 count. Zero calls original loge461ce3/450000 and046745(45), then rereads SAME captured object's LIVE count. Mask is~disabled & ((1u32 << (count&31))-1). This intentionally yields0 forcount32/64 and preserves x86 shift semantics; no guessed maximum or defaultpartitioncount. Backend failure is outerErr. Malformed typedProviderFailure(status0) is safely rejected. PartitionOwners::decode_original_layout validates real bounded GPU pointers against retained metadata without dereferencing raw addresses.
+
+020418 now reads bounded actual ClockManager810+index*8 pointer slot; observednull falls back to real slot0; bothnull runs mandatory originaldiagnostic then returnsNone. Nonzero unknown pointer is outerNOT_SUPPORTED, nevernull. Retained Table payloads carry sameGPUaffinity and unique actualidentity. Unknownlayout/shortsnapshot/out-of-boundsindex fails; no empty/defaulttable is supplied. Table contents must be decoded by future complete020153 consumer, not assumedfrompointerpresence. Safe bounds errors intentionally replace undefined memory access for malformed states.
+
+045098 now borrows a real MemorySystem byteimage and reads actualu32+4384 with owner/bounds checks. Missing/short/wrongowner cannot becomezero. This is actual existing objectstate, not a new synthetic MemorySystem.
+
+CacheAdapter concretely wires the previous clock_cache initializer into this044886 body and live capture after engine-mask query; it requires actual MemorySystem8c0 engine service and distinct original020153 query-failure diagnostic. A test executes success/failure nesteddiagnostics and confirms unavailable innerdiagnostic never becomes an executed provider failure and never runs outerdiagnostic.
+
+Fresh FUSE recovery, not yet a complete executable provider:
+Selected029006 ff000035 -> offsetd38, shift0, maskffff. 029045 explicitly EXEMPTS d38 from GPU4de4 suppression (do not apply existing BIF query1f/23 suppression rule to query35). Actual029047 maps offset&fff to BAR0+21000, so this offset is21d38. 029045 still invokes real028943 route selection and GPU1e70 powerguard; physical/indirect routing, provider ownership and guard cannot be discarded. PartitionIo therefore keeps actual FUSE118 mandatory. Existing BIF read_fuse_policy_physical does not supportquery35 and was not extended with an unsafe guessedroute. No hardware registers were read or written.
+
+Validation:
+Literal retained inferred044886/020418/045098 C compiled independently with FUSE/diagnosticrecorders, no originalmachineexecution.53040partition vectors (260counts including0..255,256,512,ffffffff,80000000 x34disabledmasks x3diagnosticmutationmodes x2executedstatuses),64actual pointerlayout vectors,512memory words =>53616cases FNV1a64=42bd03e2129303e2. Four focusedRusttests pass, including missingservices, unknown/staleaffinity, snapshotbounds andconcretecacheadapter. Regeneration: python3 tools/gpu_generate_clock_inputs_oracle.py --check. Workspace348tests (341core+7other), strict workspacealltargetClippy andfmt check passed at this shared-tree checkpoint. IndependentCcomparison validates translated directlogic only; recorders are not real FUSE/tableconstruction or hardwareinitialization.
+
+Remaining:
+Full selected020153 per-level objectfactory/37slotgraph and real table field/child bindings remain incomplete; clock_factory construct_level cannot be satisfied by nativehelper/cacheprefix alone. Kernel-owned actual FUSE, graphics, MemorySystem, clocktable producers/providers must still be bound. OwnedSlot Registry quarantine remains unchanged and enforced. No completeproductionpool publication or GPU readiness claim.
+
+OWNER-LABEL CORRECTION (2026-11-17): earlier Graphics/graphics labels for
+GPU+1f78 and child+664 are INVALIDATED. Actual030241 constructsclasscc4c31
+atGPU1f78; matching580 class metadata identifiesOBJBUS. Production interfaces
+now useBus/BusClockFacts/bus_count_664 and require the actualOBJBUS owner.
+Numericfield/access/order byte-oracle results remain valid, but they never
+proved a Graphics owner or a real initialized OBJBUS hardware binding. No
+clock/GPUhardware readiness was granted by these software-input proofs.
+
+SECOND OWNER-LABEL CORRECTION (2026-11-17): Platform/platform labels for
+GPU1f70 and child190a are INVALIDATED. Original030241 constructsclassd1755e
+atGPU1f70; matching580 g_eng_desc_nvoc.h identifiesOBJDISP. Corrected production
+interfaces useDisplay/DisplayClockFacts. SYS/OSplatform ownership is a separate
+class/link and must never satisfy this Display contract. Numericbyteproofs are
+unchanged; actualdisplay owner/property provenance is mandatory beforebinding.

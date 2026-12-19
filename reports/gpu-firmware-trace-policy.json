@@ -1,0 +1,28 @@
+{
+  "read_only": true,
+  "monotonic_ns": 142038011351848,
+  "running_kernel": "5.15.0-202-generic",
+  "config_lines": [
+    "CONFIG_KPROBES_ON_FTRACE=y",
+    "CONFIG_DYNAMIC_FTRACE=y",
+    "CONFIG_DYNAMIC_FTRACE_WITH_REGS=y",
+    "CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y",
+    "CONFIG_DYNAMIC_FTRACE_WITH_ARGS=y",
+    "# CONFIG_KPROBE_EVENTS_ON_NOTRACE is not set"
+  ],
+  "available_candidates": [
+    "nv_open_device [nvidia]",
+    "nv_close_device [nvidia]"
+  ],
+  "primary_reference": {
+    "url": "https://github.com/torvalds/linux/blob/v5.15/kernel/trace/trace_kprobe.c#L433",
+    "local_file": "/home/geodd/nvidia-driver-rs/analysis/trace-policy-linux-v5.15/trace_kprobe.c",
+    "sha256": "760d32984e3ca8a809cb28f40c6720385437310f54d4731bb3ec81f80586bb70",
+    "reference_release": "upstreamv5.15; exactUbuntupatchesnotcompared"
+  },
+  "upstream_verified_behavior": "__within_notrace_func normalizes suppliedaddress tofunctionentry then testsftrace_location_range overwholefunction; within_notrace_funccauses-EINVAL before register_kprobe whenDYNAMIC_FTRACE &&!KPROBE_EVENTS_ON_NOTRACE",
+  "inference": "Actualconfig plusavailableftracecandidates plusprivateEINVAL isconsistentwiththispolicy. ENDBR-alone cannotexplainnoENDBR043182 beingrejected too. Offset+4 preservesregistersnapshot forENDBRfunctions butdoesnotalterwholefunctionnotracepolicy.",
+  "first_live_capture": "reports/original-live-init-rea-1/kernel-capture.json had0registeredprobes; no firmwareabsenceconclusion",
+  "second_live_capture": "reports/original-live-init-rea-2/kernel-capture.json registeredonlynv_open/close; privateeventsunavailable, notobservedabsent",
+  "tracing_changed": false
+}

@@ -1,0 +1,74 @@
+Linux coherent DMA bridge
+
+Production files:
+  kernel-open/nvidia/dma_adapter.c and .h
+  src/nvidia/kernel/dma.rs
+
+C context creation accepts only the driver-owned PCI lease. It acquires a
+lease reference and a shared DMA-mask lease through nv_rs_pci_dma_acquire.
+Mask renegotiation is prevented while DMA contexts exist. It releases both
+only after every coherent allocation has been explicitly unmapped and freed.
+It does not take ownership of GPUs bound to the installed NVIDIA driver.
+
+Allocation uses dma_alloc_coherent on that device, validates DMA address
+alignment/overflow/mask, clears backing before exposure and returns opaque
+integer tokens instead of raw CPU pointers. A bounded64slot context and16MiB
+perallocation limit are implementation limits, not claimed original limits.
+The token namespace is atomic and global across contexts; it never wraps and
+rejects exhaustion. Thus matching token values cannot alias across contexts.
+
+The coherent mapping already exists when allocate succeeds. map is a checked
+logical activation, with dma_wmb ordering initialized backing. unmap is the
+reverse logical transition; release calls dma_free_coherent exactly once.
+release refuses mapped backing; close refuses live backing. Errors retain
+previously owned resources. Device removal rejects new alloc/map requests;
+removal observed immediately after allocation triggers cleanup and ENODEV.
+Existing cleanup remains permitted after removal. The owner must serialize
+context close against operations; the C mutex does not protect context pointer
+lifetime from callers violating that ownership contract.
+
+sync_for_device and sync_for_cpu validate the backing/mapping/offset/length
+and use dma_wmb/dma_rmb respectively for coherent backing. These are ordering
+barriers, not GPU completion waits. The Rust manager's mapping and in-flight
+pins must remain until actual GPU page-table invalidation and work completion.
+No CUDA execution, page-table activation or physical GPU DMA was performed.
+
+Rust LinuxDma implements the core Backend trait through the real C ABI.
+Construction is unsafe and requires a valid owned PCI lease; subsequent core
+operations carry backend-owned tokens. Explicit close returns its backend on
+failure so resources can be retried. No fallible automatic Drop frees backing.
+FFI sizes are checked on both sides: backing40bytes, mapping24bytes.
+
+Validation
+- The actual production C source is compiled with mocked Linux allocation,
+  lease and DMA APIs.4,298 assertions pass, including zeroing, bounds, failed
+  allocation, removal races, stale/forged/cross-context tokens, resource
+  exhaustion and teardown. Most checks validate every byte of cleared backing;
+  this assertion count is not a count of independent scenarios.
+- A Rust-to-C fixture runs the actual LinuxDma implementation and core Manager
+  against that same C source with mocks. Allocation,map,sync,pins,free,shutdown
+  and failed-close ownership recovery pass.
+- Linux5.15 headers compile dma_adapter.o successfully.
+- tools/test_dma_bridge.sh reproduces host C and Rust/FFI checks.
+Mocks do not prove real DMA, IOMMU, cache or device-removal correctness.
+No real PCI device or DMA allocation was used in these tests.
+
+Remaining integration
+Select a safely owned PCI device and prove its initialization/recovery path,
+wire device-specific mask/segment constraints, exercise real coherent DMA and
+GPU completion, implement streaming/scatter-gather modes as applicable, and
+connect MMU transactions to concrete address-space/TLB operations. Full driver
+parity remains unproven; these files supply an actual Linux API boundary.
+
+CPU backing access
+C read/write functions validate context, opaque backing identity, offset and
+length before copying between actual coherent memory and kernel-owned copied
+buffers. They do not expose raw CPU addresses. Read/write use dma_rmb/dma_wmb
+for coherent ordering; the caller still proves GPU quiescence. Bounds, overflow,
+wrong-token and destination-canary cases are exercised in the actual C fixture.
+The Rust manager now provides safe initialization/readback through an opaque
+CpuAccess permit. Only the manager can construct this permit, after confirming
+that neither GPU-mapping nor in-flight pins exist. LinuxDma consumes the permit
+to call its explicitly unsafe raw backing access functions. This is not a
+protocol for concurrently modifying live GPU page tables. FFI tests verify
+actual Rust-to-C byte copies, bounds errors and Busy while a work pin exists.

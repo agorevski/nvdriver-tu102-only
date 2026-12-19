@@ -1,0 +1,60 @@
+{
+  "scope": "Owned unpublished GV1004K coherent SYS VM for first native compute, not installed or executable hardware readiness",
+  "date": "2026-11-17",
+  "production": {
+    "owner": "SmallVm retains same raw KernelGpu ownership via GpuLease; physical PCI profile validated from captured actual boot/PCI facts; unsupported virtualization rejected",
+    "allocation": "7 coherent4096 target pages;5 coherent table pages;1 coherent4096 instance page; all actual32-bit per-PCI negotiated DMA context; independent of MMU49-bit capacity",
+    "roles": [
+      "code",
+      "constants",
+      "output",
+      "qmd",
+      "completion",
+      "pushbuffer",
+      "gpfifo"
+    ],
+    "layout": "Distinct contiguous4K virtual pages in one2MiB region; completion below2^40; limit below/equal2^49; actualDMA mappings supply PTE addresses, never exposed as BAR2 VA",
+    "instance": "SYS coherent volatile format2 base PDB and one active subcontext0,64 total subcontext rows; inactive rows low/high1; ATS disabled; valid mask1; actual VA limit at208/20c",
+    "ownership": "freeze retains mapping pins for every target/table/instance; partial failures retain owner and all initialized children; close refused until explicit actual GPU quiescence; completion match does not thaw",
+    "completion": "coherent READ_ONCE completion; dma_rmb after matching nonzero expected; output READ_ONCE permitted only after observed release with caller requirement no later GPU producer",
+    "ramfc": "bounded5-word journaled transaction, whitelist first200 and210/214/218/220/224, cannot mutate PDB/limit/ATS/subcontext fields"
+  },
+  "evidence": {
+    "primary_reference": "Pinned LinuxV5.15 subdev/mmu/gf100,gp100,gv100 VMM join algorithms; exact580 abi/mmu/*dev_ram.h+volta_dev_mmu.h macros",
+    "original_scope": "Existing independent original580 PDB/ATS and PTE instruction/header oracles prove entry encodings. Minimal SYS-only memory policy and join order is selected Linux hardware guidance, not claim of original complete constructor/control flow parity. No MemoryManager size/reservation inferred.",
+    "host": "reports/native-small-vm-host-tests.log: actual RustSmallVm -> actual C DMA adapter -> host OS coherent allocator model; independent C full4096 instance and7PTE byte comparisons, all13allocation failure points and cleanup/module pin retention, shared device-producer completion/output and close retry",
+    "physical": "No original-driver-bound GPU touched; no root/PDB/runlist submitted to hardware"
+  },
+  "remaining_execution_dependencies": [
+    "Actual globally owned initialized MMU/BAR2 and full hidden-window ownership; fault method pointer is BAR2VA, not this VM GPUVA or raw DMA",
+    "Actual channel/group/FIFO/engine initialization and RAMFC binding, runlist submission, GR context and appropriate TLB/engine invalidation",
+    "Actual protected VRAM WPR/shadow/firmware bootstrap/GR context; no owned VRAM allocator provided here",
+    "Actual IRQ/fault servicing and complete hardware quiescence before safe release",
+    "RealLinux guest execution of this SmallVm path; host/codegen validation is not guest or GPU proof"
+  ],
+  "hashes": {
+    "src/nvidia/kernel/small_vm.rs": "416925fc4a0d90db00b2a9cd5066c4da772f819be5da95e8f2ba8212d6099a8b",
+    "src/nvidia/kernel/instance.rs": "a3898ce306da652aed1fb616eb963c063d0f2fe4e1280778adec16df94a32537",
+    "src/nvidia/src/mmu/instance.rs": "833f963fd529d3669253a4ceb48363ccfebf0dfa07da7e2425da48b67c1a2a34",
+    "tests/dma-mock/small_vm_ffi.rs": "88f7656e21cdfd50549e307abf489da43866a437a0b398d050ce118b922d0eb1",
+    "tests/dma-mock/page_table_oracle.c": "499592e3f128e5ca34b5d6575c77e2bf84cd7819dd453413901811911fb8644f",
+    "tests/dma-mock/dma_mock.h": "98972c7bd598253f74b2ac300316301098c74898a78e11fc2f86e37ad92119ad",
+    "tests/dma-mock/ffi.c": "bc146c10b6dd0eb4c43c2d072de39a6fc102ba08e8e273950699105bedd97c3f",
+    "src/nvidia/src/dma.rs": "48359be3c03c7c724ba24ff1b59ebdd950cbf574ad98500105850a9b3a0c9c57",
+    "src/nvidia/src/mmu/table_store.rs": "df40acc2423711e82d5278bbe4f3825feecc2df3b34081d17243bc91a6a0d5de",
+    "src/nvidia/kernel/page_tables.rs": "9c1c12fc5b42d7fa685d432042c63f2e343a5c6f30a14d7e10e8805f24f65d9d"
+  },
+  "codegen": {
+    "report": "reports/native-path-codegen-validation.json",
+    "production_flags": "utils.mk unchanged; no guest memory-copy LLVM threshold flags",
+    "passed": true,
+    "largest_fixed_frame_bytes": 824,
+    "fixes": [
+      "Manager slot construction into final fields",
+      "Bounded SmallVm owner construction helpers",
+      "Table path output references, eliminating large tuple-array moves",
+      "Retaining table pins written into final owner, eliminating Result-array memcpy and enum-tag memset"
+    ],
+    "limitations": "Per-function conservative fixed frame gate; not a complete call-chain stack proof; no actualguest or physicalGPU execution ofSmallVm."
+  }
+}

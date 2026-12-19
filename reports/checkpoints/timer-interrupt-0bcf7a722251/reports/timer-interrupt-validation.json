@@ -1,0 +1,53 @@
+{
+  "status": "selected_timer_interrupt_HAL_implemented",
+  "passed": true,
+  "original_instruction_cases": 84,
+  "original_oracle": "reports/timer-interrupt-original.json",
+  "REA": "reports/timer-load-hal-rea/index.json",
+  "selected_bindings": "reports/gpu-timer-bindings-binary.json",
+  "implementation": [
+    "src/nvidia/src/gpu/timer/interrupt.rs",
+    "src/nvidia/src/gpu/timer/interrupt_tests.rs",
+    "src/nvidia/src/gpu/timer/interrupt_vectors.rs",
+    "src/nvidia/kernel/timer.rs"
+  ],
+  "core_tests": 2,
+  "actual_kernel_host_scenarios": 1,
+  "workspace_tests_checkpoint": 367,
+  "module_sha256": "0bcf7a722251eca190077ababfd725ed00e8f20402663e046a58ce2b7213cb7c",
+  "live_control_checks": 116,
+  "software_control_comparisons": 42,
+  "physical_NVIDIA_bindings_unchanged": true,
+  "validation": {
+    "strict_workspace_clippy": 0,
+    "strict_actual_kernel_fixture_clippy": 0,
+    "original_vector_check": 0,
+    "actual_kernel_host_fixture": 0,
+    "workspace_tests": 0,
+    "module_build": 0,
+    "object_check": 0,
+    "live_control": 0
+  },
+  "source_snapshot_sha256": {
+    "src/nvidia/src/gpu/timer/interrupt.rs": "27f09bd5a3b688f5a6667ee345a4fb038281ae696f884219cf5800dd9a2e4e3f",
+    "src/nvidia/src/gpu/timer/interrupt_tests.rs": "42959c75ebdfc80c83b0f722991c44baac9d0d6b31a63dfa48aca25449389480",
+    "src/nvidia/src/gpu/timer/interrupt_vectors.rs": "d39c62511e07b2a5c60ad1050f5073e531e60b6b1b5dc28fc672022ecf2a3b1e",
+    "src/nvidia/kernel/timer.rs": "8c8c0f16b821e890a3070c27346c2c9507fc8c36c753bd109bb78481ee54d818",
+    "tests/dma-mock/timer_init.c": "1316e8a4b75154587167a30defefddb976974deee959b0f87d9925f93308b52b",
+    "tests/dma-mock/timer_init.rs": "a193dcfb18cbbefa54ef443aefe38a7d628be99b416534af1e46c47742be100b",
+    "tools/check_gpu_timer_interrupt_binary.py": "b5c3794d42319bfd8ca59fd616997d231d342a1911478ae3d91bb73cf27030cf",
+    "tools/check_gpu_timer_bindings_binary.py": "af7f7f4c711c632f7113b0177893d4854597a44fe254f898350f9ae80af6782e",
+    "Makefile": "d9776beeffc1518b874de31c7721b85442bc3fb17280ee38e38bc7f8e98ea770"
+  },
+  "remaining_evidence": "reports/timer-load-dependencies.json",
+  "limits": [
+    "Only selected GV100 PF pending and enable leaves are implemented here. Original hardware query, enable, marker and operation order are compared with scripted register primitives.",
+    "Linux backend requires actual factory/runtime eligibility and original register routing to resolve to this PCI BAR. Boot identity and the operation mutex do not establish the original global RM lock policy or a display-owned/multi-GPU register route.",
+    "Complete StateLoad remains required: actual event list ownership, alarm programming and selected time getter, OS nano-timer scheduling/cancellation and callback execution.",
+    "Host fixture exercises actual Rust GpuLease/LockedGpuRegisters and C recorders; it does not access NVIDIA hardware. Unavailable primitive errors are distinct from original executed return0.",
+    "Full make check passed at earlier ROM firmware checkpoint; new timer vector and binding checks passed separately. Independent source work continues.",
+    "No physical timer IRQ behavior, NVIDIA GPU execution, CUDA support or complete parity is claimed."
+  ],
+  "full_driver_complete": false,
+  "CUDA_supported": false
+}

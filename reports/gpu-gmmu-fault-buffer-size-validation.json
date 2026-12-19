@@ -1,0 +1,48 @@
+{
+ "scope": "GV100 KernelGmmu function at +368 (_nv040937rm), trace lines 37591 to 37596",
+ "evidence_category": "instruction emulation",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "implemented": [
+  "Core gpu::gmmu_fault_buffer_size::fault_buffer_size(&mut S, Inputs { gpu_1e60_54, gpu_90e, gpu_4de2 }, index) -> Result<u32, NvStatus>: reads register 0x100e34 + 0x14 * index, writes it back with bit 30 set, reads again and returns the low twenty bits times 32. For index 0 with (byte 54 of the GPU+1e60 object and GPU+90e) or GPU+4de2 set it instead clears bit 30, sets the low field to 0x2800 and logs when that does not read back."
+ ],
+ "verification": {
+  "original_cases": 3334,
+  "cases_by_path": {
+   "index_0_rewrite": 1225,
+   "indexed": 2109
+  },
+  "oracle_sha256": "e70edb5af90002a9d64490dac7cc09522f258ac4add6413e380c8c6444007b73",
+  "oracle_regenerates_identically": true,
+  "original_functions_executed": [
+   "_nv005914rm",
+   "_nv040937rm"
+  ],
+  "binder_selected_slots": {
+   "KernelGmmu+0x368": "_nv040937rm"
+  },
+  "fixture_supplied": [
+   "_nv053907rm",
+   "_nv053912rm",
+   "_nv047869rm",
+   "_nv046745rm"
+  ],
+  "physical_trace_reproduced": "Index 0 with reads 60002061, 60002061 and index 1 with reads 40001800, 40001800 give R/W/R of 0x100e34 and 0x100e48 with the traced values, in the original instructions and in the Rust unit test.",
+  "tests_passed": 3,
+  "workspace_tests_passed": 564,
+  "strict_clippy_and_format_passed": true
+ },
+ "naming": "The matching public header kernel-open/nvidia-uvm/hwref/volta/gv100/dev_fb.h names 0x100e34 + i*20 NV_PFB_PRI_MMU_FAULT_BUFFER_SIZE(i) with VAL 19:0 and SET_DEFAULT 30:30. No public body for this function was found.",
+ "limits": [
+  "The caller was not established. The pseudocode of _nv040795rm (KernelGmmu+128 on GV100) loops over indexes and calls +368 for each index whose _nv040722rm type is 2, which fits the two traced calls; this was not checked in the disassembly or by a harness.",
+  "On the traced V100 the non-rewriting branch ran for index 0, so (byte 54 of GPU+1e60 and GPU+90e) and GPU+4de2 were not set; inferred from the trace.",
+  "The GPU+1e60 pointer is read untested by the original; the Rust takes its byte as an input.",
+  "Production first open does not call this; the kernel module is unchanged."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/gmmu_fault_buffer_size.rs": "0b593a7daaf38bee9b446c91201831d9545822a2ae96c4f1f19645878cedb45c",
+  "tools/check_gpu_gmmu_fault_buffer_size_binary.py": "3752f00bee2d6390055f4149a1f8d23193f58acf8c44d63c0787dd246340a211"
+ },
+ "reports": [
+  "reports/gpu-gmmu-fault-buffer-size-original.json"
+ ]
+}

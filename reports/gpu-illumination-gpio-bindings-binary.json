@@ -1,0 +1,400 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "architecture_HAL_index": "0x23",
+  "runtime_HAL_index": 2,
+  "runtime": "PF monolithic",
+  "pure_setter_relocations_applied": 211,
+  "setters": {
+    "DISP": [
+      "_nv005976rm"
+    ]
+  },
+  "verified_bindings": [
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x2b0",
+      "target": "_nv029937rm",
+      "target_text_offset": "0x9e96b0"
+    }
+  ],
+  "execution": "Original pure assignment instructions only in isolated Unicorn memory; no driver function calls, native execution or hardware access"
+}

@@ -1,0 +1,784 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "architecture_HAL_index": "0x23",
+  "runtime_HAL_index": 2,
+  "runtime": "PF monolithic",
+  "pure_setter_relocations_applied": 461,
+  "setters": {
+    "DISP": [
+      "_nv005966rm"
+    ]
+  },
+  "verified_bindings": [
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024753rm",
+      "target_text_offset": "0x369200"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023428rm",
+      "target_text_offset": "0x3690e0"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e0",
+      "target": "_nv024751rm",
+      "target_text_offset": "0xb6c820"
+    },
+    {
+      "class": "DISP",
+      "offset": "0x11e8",
+      "target": "_nv023426rm",
+      "target_text_offset": "0xb6c830"
+    }
+  ],
+  "execution": "Original pure assignment instructions only in isolated Unicorn memory; no driver function calls, native execution or hardware access"
+}

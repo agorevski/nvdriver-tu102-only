@@ -1,0 +1,28 @@
+{
+ "evidence_category": "replacement hardware execution (analysis of an existing run)",
+ "run_report": "reports/hardware-first-open-b3-20261120T074431Z.json",
+ "run_log": "reports/post-reboot-20261120T074431Z.log",
+ "module_sha256": "cde5dc2767ac6ef2e68aa897eb511c8e57bc9e8715376b1be63d65d91b82315f",
+ "guest_module_sha256": "2f1f57e1fd4ece4aa4ac3419db71f58a551da27d64bd4dca09d0e4c4dc152e09",
+ "firmware": "container of 81 records; full SHA-256 in the run report",
+ "device": "0000:b3:00.0 (Tesla V100)",
+ "kernel": "5.15.0-203-generic",
+ "bringup_level": 8,
+ "validation": "tools/validate_all.sh 30/30 (742 tests) on this build; level 7 regression of this build passed at 04:07 UTC",
+ "results": {
+  "pmu_stop_request": "PMU CPUCTL 0x20 (running) and scratch 6 = 0x22081045 (field 15:12 = 1) before the load, so the original's stop request was taken: wait status 0; scratch 6 read 0x22082045 afterwards (field 2, the value the original's trace shows) and PMU CPUCTL 0x50",
+  "load": "status 0; SEC2 CPUCTL 0x10 with both mailboxes 0; region registers 0x100cd4 indexes 0-5 = 080000c0 080000c1 07fde802 07fdf403 1ffffe04 00000005, equal to the original trace (region 1 = 0x7fde80000-0x7fdf5ffff); no difference from the expected values",
+  "declared_deviation_outcome": "the HS ACR accepted the shadow written by the CPU-copy branch (the traced original used a copy-engine channel)",
+  "unload": "status 0, executed on the PMU from a system-memory image at bus address 0x5eafa000; PMU mailbox 0, CPUCTL 0x10 afterwards; region registers back to 08000000 08000001 00fffe02 00000003 1ffffe04 00000005 (region 1 empty), the same words read before any load",
+  "cleanup": "complete (bits 7); PCI command back to 0x100502; regions read empty at the end of cleanup and after the final restore",
+  "restore": "GPU back on the original driver; native CUDA baseline passed before and after; the machine did not restart"
+ },
+ "first_time_on_hardware": [
+  "SEC2 executed NVIDIA's signed HS ACR image under nvidia_rs",
+  "protected regions set by this driver",
+  "the ACR unlock, previously emulation evidence only",
+  "the PMU stop request branch, which the traced original never took",
+  "DMA to a system-memory buffer with bus mastering enabled by this driver"
+ ],
+ "not_shown": "No LS firmware was started; no FECS/GPCCS; no channel; no CUDA work through nvidia_rs."
+}

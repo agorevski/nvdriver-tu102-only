@@ -1,0 +1,12 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running tests/fecs_mailbox.rs (target/debug/build/nv-rs-core/c048e995296b4f13/out/fecs_mailbox-c048e995296b4f13)
+
+running 4 tests
+test submission_masks_method_and_preserves_zero_clear_and_failure_order ... ok
+test predicates_match_whole_original_instructions_and_diagnostic_order ... ok
+test whole_original_poll_sequences_include_final_read_after_expiration ... ok
+test unavailable_services_and_bad_mailbox_never_report_completion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

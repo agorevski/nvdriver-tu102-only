@@ -1,0 +1,9 @@
+
+running 4 tests
+test acquired_worker_lease_outlives_unpublication_and_base_release ... ok
+test full_registry_rejects_without_consuming_driver_base ... ok
+test foreign_pci_and_invalid_output_are_rejected_without_publication ... ok
+test generation_lookup_retirement_and_retained_gpu_lifetime ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

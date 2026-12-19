@@ -1,0 +1,32 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "scope": "Owned native41helper subgraph;020155parent lifecycle;020153basecacheprefix only",
+  "rea_index": "reports/gpu-gv100-clock-construction-rea/index.json",
+  "owned_unavailable_quarantine": true,
+  "full020153": false,
+  "production_full_pool_publication": false,
+  "physical_gpu_io": false,
+  "hardware_ready": false,
+  "tests": {
+    "workspace": 339,
+    "core": 332,
+    "other": 7,
+    "clippy_workspace_all_targets": "pass",
+    "fmt": "pass",
+    "native_literal_c_cases": 512,
+    "parent_literal_c_cases": 1536,
+    "cache_literal_c_cases": 4488
+  },
+  "source_files": {
+    "src/nvidia/src/gpu/clock_owned.rs": "945712d62df749b6193832feeefe4ea404f71158e8c35e75079d7b6b842d802c",
+    "src/nvidia/src/gpu/clock_owned_templates.rs": "ad371f97d8acdbe18fc53bad1b337a5b99c29f608422ca26b4c321a1ede11277",
+    "src/nvidia/src/gpu/clock_factory.rs": "be9d5e97f170c1f0243b74ca02e76fc7bbc07d78b224d75427bc3e09831520a8",
+    "src/nvidia/src/gpu/clock_cache.rs": "860bc7b3051fea2294a182859b1393892c8b17427f654163be0bc0f5acf98e8b",
+    "src/nvidia/src/gpu/clock_cache_data.rs": "02a68875098693e820738ed2994d677ea62aae8d1aebf300c011a363c58db46a"
+  },
+  "limits": "Original inferredC and callbackrecorders; not originalmachineexecution or physicalhardwareparity. Parent levelproducer remains a fixture. Fullfactory/providers mandatory.",
+  "native_helper_placement_claim_status": "INVALIDATED historical41graph; corrected48graph in gpu-clock-native-placement-binary.json",
+  "invalidated_oracle_fnv1a64": "2f67b063e4bf8da5",
+  "source_hashes_status": "Historical pre-correction checkpoint",
+  "clock1300_interpretation": "INVALIDATED header assumption: actualPllSettleTime scalar; gpu-clock-registry.txt"
+}

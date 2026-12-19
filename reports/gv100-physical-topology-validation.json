@@ -1,0 +1,74 @@
+{
+ "scope": "Physical GV100 topology decode, packed firmware container and loader, read-only register baseline",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "findings": [
+  "A read-only BAR0 snapshot of 0000:b3:00.0 under the original driver (reports/hardware-inventory-original-b3.json) is the first physical register data in the project. Its device-info table holds two devices without FIFO engine metadata: type 18 with no engine, runlist or fault ID, and type 20.",
+  "The Rust engine decoder rejected that table, and the earlier instruction comparison used only modelled chains with KernelFifo+7c1 clear. The selected GV100 property binder _nv005820rm (chip HAL 0x23) sets KernelFifo+7c1, and the original constructor _nv027760rm then skips a device without metadata instead of returning 0x56.",
+  "The original leaves the last skipped device's reset bit, interrupt bit, device type, instance and PBDMA fault IDs in the staging row that becomes the SOFTWARE record. On this GPU the SOFTWARE record therefore carries interrupt bit 27 and device type 20.",
+  "Register 100ce0 reads 0x20a, which the existing size formula decodes to 32 GiB, matching the board."
+ ],
+ "implemented": [
+  "Core mmu::engine_discovery skips metadata-less devices when KernelFifo+7c1 is set, reads the fault ID only for host engines as _nv028098rm does, and carries the trailing skipped device into the SOFTWARE record. The physical read path sets the property for GV100 PF.",
+  "tools/check_engine_cache_binary.py runs the original binder and constructor on the physical snapshot. The Rust table matches the original's 16 records (15 hardware engines and SOFTWARE).",
+  "tools/extract_gv100_firmware.py copies the stored bytes of 59 packed firmware descriptors from the user's 580.178.04 kernel object into one container. All 60 previously recovered payload files match it byte for byte.",
+  "Core gpu::firmware_pack parses and bounds-checks the container; every packed record decodes with the production unpacker. Kernel firmware_pack loads it with request_firmware. The opt-in inventory reports whether the container is installed.",
+  "tools/read_gpu_registers.py takes the same read-only register inventory through sysfs under any driver."
+ ],
+ "verification": {
+  "physical_topology": {
+   "records": 16,
+   "kernel_fifo_7c1": 1,
+   "register_reads": 81,
+   "source": "reports/hardware-inventory-original-b3.json"
+  },
+  "firmware_container": {
+   "records": 59,
+   "bytes": 93476,
+   "sha256": "d0cc11446bf4c2422a47845216535f001fa51b868f541d54d9fbd3fbf28cb4e6"
+  },
+  "workspace_tests_passed": 522,
+  "strict_clippy_and_format_passed": true,
+  "host_fixture_scripts_passed": 5,
+  "module_build_and_object_gate_passed": true,
+  "kernel_codegen_audit_passed": true,
+  "native_codegen_check_passed": true,
+  "module_sha256": "64e75c472ec3a163c2bd54b19a742e2fefabab591714e0c214ee76ee6bee66c9",
+  "guest_module_sha256": "01f20f988e7ff858d246eea5688b1e8da50e392c31802153842afb25da26db3c",
+  "guest_configurations_passed": 4,
+  "guest_result_gate_passed": true,
+  "empty_target_smoke_passed": true
+ },
+ "limits": [
+  "The register snapshot was taken under the original driver with no client attached. No register was read or written by nvidia_rs on a physical GPU.",
+  "The original also marks PBDMA-valid bits and the highest runlist while processing a skipped device. On this table they coincide with accepted engines; the Rust decoder does not model them separately.",
+  "When no device is skipped after the last accepted engine, the original SOFTWARE record's untouched columns are uninitialized heap in the original and zero in Rust.",
+  "The firmware container is not consumed by any initialization step yet, and the kernel loader has run only in builds, not against an installed file. Taking the payloads from the user's driver object is a working assumption awaiting the user's confirmation.",
+  "Topology from one V100 does not establish other boards or architectures."
+ ],
+ "invalidated": [
+  "Earlier engine discovery and engine cache evidence covered only modelled device-info chains with KernelFifo+7c1 clear. Its unknown-device rejection does not describe GV100."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/mmu/engine_discovery.rs": "794934e96ea01e241968f5dbd2376066e9cc4beebb1be5e5953f74e088f2e407",
+  "src/nvidia/src/mmu/engine_cache.rs": "19db6d6dcde205e528aeeb29208abaf68debbc5af2864833ba034f01271bbd3e",
+  "src/nvidia/src/gpu/firmware_pack.rs": "023ad08ae05a538ea8905e2b3797cb255232b8516c887a065b8914aede535bb5",
+  "src/nvidia/kernel/firmware_pack.rs": "d9f899c8cee173bb84afed688c985688fbb0c7d984b4df884d21cbc9aa70cc42",
+  "src/nvidia/kernel/adapter_start.rs": "0905889cad156f342a830a5f3fe040890deb8761a0f39c82aa312d3268d8d4c5",
+  "kernel-open/nvidia/gpu_owner.c": "658d2fc16436807a226ec4067988bd2e841583b684b26a57514613da59e407de",
+  "tools/check_engine_cache_binary.py": "d8c76762790a3e63cd9ec86d6cc7c7afa59c7e702f460eb83988468a1af4dbc8",
+  "tools/extract_gv100_firmware.py": "33d35b5faa6cff87ecf89c9bfdfb8c66a723dbee0a28d32081f5fab302575d00",
+  "tools/read_gpu_registers.py": "716508000b27867a2375a3ea894fc7df6d375c3038c30cea6fddc6f825c2fa86"
+ },
+ "reports": [
+  "reports/hardware-inventory-original-b3.json",
+  "reports/engine-cache-binary.json",
+  "reports/gv100-firmware-pack.json",
+  "reports/gv100-physical-topology-modules.log",
+  "reports/gv100-physical-topology-codegen.json",
+  "reports/gv100-physical-topology-guest-build.log",
+  "reports/gv100-physical-topology-qemu.log",
+  "reports/gv100-physical-topology-qemu-iommu.log",
+  "reports/gv100-physical-topology-gate.log",
+  "reports/gv100-physical-topology-live-control.json"
+ ]
+}

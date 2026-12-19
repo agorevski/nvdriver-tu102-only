@@ -1,0 +1,82 @@
+Closed580 OS nano callback context: IRQ enqueue, deferred locked service
+
+Conclusion: kernel/timer_event.rs must split IRQ enqueue from process-context
+service. Its inspectedCallbackState::fire unlinks/invokes/clearsqueuedbit inside
+hrtimer context, which does not match original580. EvenifDispatch::invoke merely
+queues the real callback, clearingbit4 immediately afterinvoke returns is wrong:
+059566 clearsbit4 onlyAFTER theactualRM callback executes. This investigation
+made no production/sampling/trace changes.
+
+Original closedRM chain (artifact5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b):
+059558(timer,event)->owner lookup/cast->049592(NvState,event,event+10)
+ ->nv_create_nano_timer stores actualevent and selectedLinux callbackclosure.
+Linux timer callback ->nvidia_nano_timer_callback ->rm_run_nano_timer_callback
+ ->actualGPU sanity/ISR-deferred threadnode ->049781(GPU,016381,event,1001)
+ ->alloc24B workitem, savegpuInstancec9c/function/event; flags1001 become1003
+ ->os_queue_work_item(actualNvState9d8+2c0 queue orNULL/global).
+The IRQ/RM-entry path does NOT removeOSlist entries, invokepTimeProc orclearbit4.
+
+Linuxos_queue_work_item allocatesOSqueue wrapper atomically andschedules
+nv_kthread_q_schedule_q_item. nv_kthread_q appendsattail andconsumesfromhead
+underirqsave-spinlock; itsworker executesitems inprocesscontext. Per-device queue
+isusedwhenprovided; otherwiseglobal queue. This isnotinlinecallbackdispatch.
+
+os_execute_work_item ->rm_execute_work_item setsordinarythreadnode(flags0),
+061090 acquires requestedGPU-group DEVICE lock (inputflags1003 includes1000),
+then invokes016381(gpuInstance,event). Workerlookup031398 obtainsactualGPU,
+then059567(GPU,GPU1f60,event). Aftercallback theworker releaseslocks061091 and
+freesworkitem. Flagbit2(DONT_FREE_DATA) preserves eventparameterstorage.
+Inputmacro names: DONT_FREE_PARAMS bit0 andLOCK_GPU_GROUP_DEVICE bit12;
+NVworkitemREQUIRES_GPU bit0,DONT_FREE_DATA bit1, soinput1001 ->stored1003.
+No API/sema lock isrequested bythese1001 flags; do notinventthem.
+
+059567 deferred eventservice:
+-Event mustexist andbeeligibleOS timer: timer24a nonzero OReventflags18 bit8.
+-059562 scansactualOSactivelisthead258/next48 andrequires actualmembership.
+ Inuse30 isdiagnostic, NOT a sufficient membershipcriterion orsoleadmissiongate.
+-Member: removehead orpredecessornext link, eventnext48=0,inuse30=0.
+-Then059566(GPU,timer,event) validates actualnonnullpTimeProc at0, callsit,
+ andONLYAFTERactualcallbackreturns clearsflags18 bit4 byANDfffffffb.
+-No eligibility/membership: executedstatus3f, noinvoke/noqueuedbitclear.
+-Missing actualcallback:059566 logsandreturns3f; doesnotclearqueuedbit.
+ Queuefailure inIRQ logs/returns; itdoesnotclearqueuedbit orfakeeventservice.
+
+Required replacement structure:
+1IRQ callback onlyqueues ownedservicework, preservingevent flags/list andretaining
+ GPU/module/event dependencies throughworker completion oractualcancellation.
+2Deferred processworker obtainsactualsameGPU/timer serialization, revalidates
+ eligibility/listmembership, unlinks, invokes actualcallback, thenclearsbit4.
+3Cancel/detach/close mustjoin/canceltheLinux timer AND independentlyretain/drain
+ separatelyqueuedwork beforepayload/GPUpin release. Timer-cancel join alone does
+ notjoin alreadyqueuedRM work. Anunavailablequeue/list/provider cannotreturn a
+ successful servicedreceipt. Real eventcallback mayreschedule/mutateflags; keep
+ originalpost-callbackAND semantics, notapre-clear forIRQorqueuepublication.
+
+Important CLOSED/open Linux sourcevariant correction:
+Actualextracted closed580 kernel/nvidia/nv-nano-timer.c:33 defines
+NV_NANO_TIMER_USE_HRTIMER0; matchingpublic580 kernel-open source defines1.
+These files differonlyatthatmacro. Installedoriginal580nvidia.ko confirms the
+JIFfy branch independently: nv_create relocations includeinit_timer_key,
+nv_jiffy_timer_callback_typed_data andnvidia_nano_timer_callback; hrtimer typed
+callback symbolisabsent. nv_start references__usecs_to_jiffies,jiffies,mod_timer;
+nv_cancel references timer_delete_sync. Evidence:timer-alarm-context-os-evidence.json.
+Thusonthisoriginalhost callbackcomesfromtimer_list/TIMERsoftirq, nothrtimer.
+Closedstart converts time_us=(u32)(time_ns/1000), thenusecs_to_jiffies, thenmod_timer
+atjiffies+delta. Existinghrtimer owner tests proveanOSprimitive, notclosed580
+nano-timer timingparity. PriorclaimthatthisclosedOS backendusedCLOCK_MONOTONIC
+hrtimer-relative timing isINVALIDATED; matchingopen-sourcebranchwasguidanceonly.
+Bothcompiled/sourcebranchesstilldeferRMservice throughthesameworkerpath.
+
+Evidence/provenance:
+-ReusedclosedREA nano-timer-dispatch-rea rm_run_nano_timer_callback and
+ nano-timer-dispatch-children-rea049781/016381/030926/thread context.
+-Fresh7completeinstructionrecords timer-alarm-context-rea/index.json for
+ creation059558/049592, list/service059562/059567, workerentryrm_execute_work_item,
+ andlockacquire/release061090/061091. Closed/reset evidencebundle retained.
+-Exact580publictimer_ostimer.c141-164 confirmscallbackTHENflagsclear;
+ timer.c1922-1947 confirmsmembership/unlinkbeforeservice; thesealignclosedinstructions.
+-Exact580osapi.c3322-3367 explainsIRQ->workitem, and3411+ workerthread entry;
+ os-interface.c1157-1199 implementsactualkthreadqueue. locks_common.c165-193
+ documentsGPU_GROUP_DEVICE selection matching061090 flags.
+-No newlivecallback observation orwholedeferred-work executionproof isclaimed;
+ this isoriginalinstruction/source/installedELFrelocation evidence. No GPUwrites.

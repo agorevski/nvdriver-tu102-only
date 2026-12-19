@@ -1,0 +1,8 @@
+[
+  {
+    "name": "_nv006160rm",
+    "address": "ram:0x06ca24c0",
+    "evidence_id": "ev_17d50a3367423a387df50644ec8f80a4b3889e57237b6880d1dcdd0930cf7184",
+    "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-kernelbus-rea/_nv006160rm.rea.json"
+  }
+]

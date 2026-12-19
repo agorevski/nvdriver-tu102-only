@@ -1,0 +1,13 @@
+{
+  "cubin_sha256": "2da2fe78337788e5c8103837255d3dd79fe248ae26a3d4f51b5f3e6e05ccb7ac",
+  "text_sha256": "9e6e520eb021378e8cba3b99bcce763dc8a1bd72e36668c1391e940f39e3c71d",
+  "text_bytes": 256,
+  "registers": 8,
+  "shared": 0,
+  "local": 0,
+  "stack": 0,
+  "constant0_bytes": 368,
+  "source": "tests/hardware/native_hello.cu",
+  "baseline": "reports/native-hello-original-580/validation.json",
+  "note": "Kernel metadata independently observed via nvcc11.5/cuobjdump. This is shader content, not firmware or GPU initialization."
+}

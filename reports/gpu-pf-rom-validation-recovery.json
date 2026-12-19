@@ -1,0 +1,51 @@
+{
+  "scope": "Original CPU-image validation, descriptor transaction and NVGI prefix normalization; owned snapshot stage integration",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea": "reports/gpu-pf-rom-capture-rea/index.json",
+  "functions": {
+    "validator": "_nv059839rm",
+    "npde": "_nv000307rm",
+    "descriptor_constructor": "_nv060125rm forced CPU branch, GPU+921=false and GV100+168=_nv060195rm=false",
+    "image_locator": "_nv059939rm via CPU reader _nv054392rm/_nv054394rm",
+    "prefix_normalizer": "_nv016399rm",
+    "bit_discovery": "_nv000892rm and _nv000890rm through actual original formatted-reader stack"
+  },
+  "implemented": {
+    "validator": "Accepted ROM/data signatures, sourceflag combinations, suitable display/PCI matching, vendor gate, CodeType3 early stop, image sizes/chain termination, optional NPDE overrides/checksumskip, checksum strict/warning/platform policy, image-type bits, exact0x58 diagnostic mutations and consumed length",
+    "descriptors": "Transaction over fresh owned CPU image, relative offsets/lengths/extensions/code types; checksum overlap suppression; NVGI/RFRD lookup; CodeType70 ISBN candidate/fallback; original invalid-data diagnostics24/26/27/28; no partial list publication",
+    "normalizer": "Original selected prefix removal via memmove semantics, zero vacated tail, update declared size, preserve byte mutation/size even on final bad-signature failure",
+    "owned_snapshot": "Methods validate_image/normalize_prefix/descriptors use owned allocation and removal-gated GPUlease. Pure CPU stages do not acquire MMIO or publish VBIOS.",
+    "BIT": "Scan original ffb8 BIT\\0 marker; checksum header-length bytes; exact preexisting-offset preservation, offset0 sentinel and length3 special branch; original formatted scalar bounds behavior zeroed whole scalar"
+  },
+  "source_policy_evidence": {
+    "existing": "_nv059933rm nonzeroVBIOS+2e8 wins after its preload step",
+    "supplied": "provided bytes sourceid3 wins before named firmware/cache/hardware stages when policy allows",
+    "prom": "PROM sourceid7 uses _nv059839rm flags0x21; not a universal default",
+    "legacy": "physical0xc0000 sourceid8 uses flags0x23",
+    "acpi": "_nv000306rm uses flags0x26 at its validation stage",
+    "replacement_validation": "_nv000893rm uses flags0x27 and depends on _nv000892, optional _nv000891, DCB child callbacks and possible _nv000071 patch",
+    "promotion_blocked": "Original conditional source priority plus _nv059879/_nv000893 patch policy (including _nv000891 BIT table content cross-check/DCB callbacks), _nv059881 cached owner handoff and VBIOS+260 FWsecurity copy remain required; no pf::Images method/token added."
+  },
+  "validation": {
+    "validator_cases": 218,
+    "descriptor_cases": 218,
+    "prefix_normalization_cases": 408,
+    "combined_original_instruction_cases": 1206,
+    "new_core_tests": 7,
+    "owned_lease_host_test": "reports/gpu-pf-rom-capture-host-tests.log; additionally valid captured512byte image passes actual snapshot stages, removed owner denies metadata requests; valid captured image also locates real BIT0x80 and preserves preexisting99, removed owner denies BIT query",
+    "workspace_clippy": "passed -D warnings",
+    "files_formatted": true,
+    "BIT_cases": 362,
+    "focused_ROM_tests_including_prior_capture": 10
+  },
+  "safety_differences": [
+    "Original unchecked out-of-backing reads become explicit SafetyError::Bounds, never fabricated NV status",
+    "Original nonprogressing chains become SafetyError::NonProgressing",
+    "Descriptor capacity N is explicit bounded storage failure, not original dynamic allocation behavior. Original allocation failure may skip a descriptor and retain diagnostic5; not claimed matched",
+    "No physical NVIDIA access or GPU ready claim",
+    "Runtime/source/factory/engine-quiescence proof remains externally owned; CPU stages do not grant that proof",
+    "Original debuglog text/order is not reproduced by these CPU return-value/diagnostic algorithms",
+    "Normalization output oracle compares every output byte via FNV1a64 projection plus exact status/length; projection is not cryptographic identity proof",
+    "Original BIT scan lengths<3 underflow its unsigned loop bound; Rust explicitly rejects them with Bounds"
+  ]
+}

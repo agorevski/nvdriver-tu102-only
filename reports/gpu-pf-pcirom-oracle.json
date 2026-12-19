@@ -1,0 +1,5423 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "functions_executed": [
+    "_nv030207rm",
+    "_nv060058rm",
+    "_nv060179rm",
+    "_nv000068rm",
+    "_nv000069rm",
+    "_nv000070rm"
+  ],
+  "cases": 540,
+  "format": "original .rodata w\\0 string and original format w parser",
+  "interceptions": [
+    "NVOC ancestor/typecast resolve already-owned GPU",
+    "pure memset zero-fill",
+    "logging callbacks"
+  ],
+  "excluded": [
+    "Missing images or VBIOS+50 disabled leave original getter scratch uninitialized; no deterministic parity assertion for these states."
+  ],
+  "rows": [
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": -1,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 0,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 8,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 25,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 16962,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 26,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 32,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 64,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": -1,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 0,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 6
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 16,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 22
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 32,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 38
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 0,
+      "status": 0,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 0,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 0,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 7605,
+      "pci": 65535,
+      "status": 64,
+      "rom_device": 7605,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 0,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 504,
+      "status": 64,
+      "rom_device": 65535,
+      "second_offset": 65541
+    },
+    {
+      "primary": 65544,
+      "fallback": 64,
+      "pointer": 65535,
+      "device": 65535,
+      "pci": 65535,
+      "status": 0,
+      "rom_device": 65535,
+      "second_offset": 65541
+    }
+  ]
+}

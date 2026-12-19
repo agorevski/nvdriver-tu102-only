@@ -1,0 +1,263 @@
+{
+  "implemented_files": [
+    "src/nvidia/src/mmu.rs",
+    "src/nvidia/src/mmu/tests.rs",
+    "src/nvidia/src/mmu/oracle_vectors.rs",
+    "src/nvidia/src/mmu/pde_oracle_vectors.rs",
+    "tools/check_mmu_oracle.py",
+    "abi/mmu/provenance.json"
+  ],
+  "validation": {
+    "unit_tests_passed": 6,
+    "actual_C_PTE_and_unmapped_vectors": 1366,
+    "actual_C_Volta_PDE_vectors": 16,
+    "no_std_rlib_compile_passed": true,
+    "fresh_REA_functions": 11,
+    "fresh_REA_queries": 22,
+    "source_hashes_verified": true,
+    "no_hardware_writes": true
+  },
+  "bringup_findings": [
+    {
+      "procedure": "_nv031506rm",
+      "finding": "Does not boot hardware: gets per-thread/context slot5 with _nv059515rm, fails0x1a on null, otherwise writes1 to slot and returns0. This is prerequisite software context, not GSP bootstrap."
+    },
+    {
+      "procedure": "_nv054107rm",
+      "finding": "Adapter index must be<=31; bitmask prevents duplicate registration(status0x40). Allocates per-index synchronization/record data; allocation failures0x1a/0x51 and rollback. These allocations must exist before GPU object construction."
+    },
+    {
+      "procedure": "_nv031364rm",
+      "finding": "First requires _nv054248rm guard else0x2f. PCI path reads BAR0 offsets0,0xa00,4; if boot1[17:16]==1 additionally reads0x8f020 and classifies bits[13:12]. Derives client-role argument from request_fw_client_rm and architecture; calls _nv031399rm for HAL key, _nv006647rm to construct object, then _nv030179rm for chip-factory lookup/metadata assignment. On failure destroys constructed object using _nv006815rm."
+    },
+    {
+      "procedure": "_nv031364rm",
+      "finding": "After successful construction/init, appends object+adapterindex to registry offset0x3f230 in16-byte records and increments count at0x3f430. Copies mapped BAR0 pointer into GPU+0xe30, BAR0 physical+0xd40, other aperture info into+0xd48/+0xd50/+0xd58. If optional mapping absent establishes BAR0+0x700000 view with size0x100000. These are observed assignments, not a safe recommendation to map/write those addresses."
+    },
+    {
+      "procedure": "_nv031398rm",
+      "finding": "Looks up adapterindex in registry and returns only if contextslot5==1 or object+0x90d flag nonzero. Thus missing software context can make an existing GPU object appear absent."
+    },
+    {
+      "procedure": "_nv031492rm",
+      "finding": "Requires GPU index at+0xcac<32 and registry pointer at+0x970+index*8; calls _nv031342rm when present. Not a complete MMIO initializer."
+    },
+    {
+      "procedure": "_nv006647rm",
+      "finding": "Allocates and zeros GPU object0x6e70bytes, installs construction flags and links parent (unless parentnull/flag1). Calls _nv005722rm vtable setup then _nv003368rm constructor; failure unlinks and either frees or zeros object according flag2. These two handlers, not _nv030179rm, are immediate construction blockers."
+    },
+    {
+      "procedure": "_nv030179rm",
+      "finding": "Not a hardware boot routine: stores boot0 and boot42 atGPU+0xde0/+0xde4, calls _nv034616rm tuple lookup storing index at+0x9e8, then _nv034617rm reads factory slot+0x48+index*8 and stores it atGPU+0x1e68."
+    }
+  ],
+  "next_required_RM_functions": [
+    "_nv005722rm per-object vtable construction invoked by _nv006647rm",
+    "_nv003368rm constructor invoked by _nv006647rm before registry publication",
+    "_nv031342rm registered GPU transition after private-state setup",
+    "_nv049623rm and _nv049556rm OS/backend binding after object fields populated"
+  ],
+  "publication_order_source": {
+    "path": "abi/mmu/mmu.c",
+    "original": "extracted/kernel/nvidia-uvm/uvm_mmu.c:680",
+    "sequence": [
+      "Hold page-tree lock and wait existing tracker",
+      "Initialize child table memory",
+      "CPU mb before PDE publication",
+      "Write PDEs bottom-up",
+      "Submit work, whose barrier orders CPU PDE writes before TLB invalidate",
+      "host_hal tlb_invalidate_all(PDB address,invalidate depth,UVM_MEMBAR_NONE)",
+      "End push/update tracker; completion still required"
+    ]
+  },
+  "limitations": [
+    "This code builds CPU-side encoded tables only; no physical-memory allocator or kernel DMA mapping implemented.",
+    "System address width58 is encoding field capacity, not claim any GPU supports58-bit system physical addresses; actual chip/platform DMA limits must narrow caller addresses.",
+    "Volta+ vid/peer address limited47 by exact UVM47-bit addressing comment; Volta PDE video table pointers limited37 by header layout.",
+    "Maxwell ReadWrite and ReadWriteAtomic encode identically; decoder canonicalizes to ReadWriteAtomic because format has no atomic-disable field.",
+    "Maxwell capability lists union of separate64K/128K modes; mixed big-page mode setup not provided.",
+    "Walker is explicit Volta4K/64K/2M layout traversal only; caller must know installed leaf layout; no mixed-page fallback resolution.",
+    "Ordinary uncompressed pitch/generic-memory entries only; sparse, reflected, encrypted, privilege and compressed entries rejected.",
+    "Leaf planner lacks directory allocation; publisher trait has no hardware implementation. Software rollback cannot undo already submitted GPU work.",
+    "Original-RM hardware boot is not implemented. Exact initialization ordering/MMIO writes/timing/interrupt/DMA/VBIOS interactions remain unresolved in next listed functions.",
+    "Root must add pub mod mmu; module tested through standalone wrapper to respect root lib ownership."
+  ],
+  "fresh_evidence": [
+    {
+      "procedure": "_nv031359rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061a77f0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031359rm.read_function_instructions.json",
+      "evidence_id": "ev_7b0e459f368c250c5faacdbc3e1ad3ee8344c770b0fb6ae21a5c614bef42b95b",
+      "sha256": "decaf76e99008c1cb2fb975e99d4e34428350d5c3e6a9f8f57678440db85f851"
+    },
+    {
+      "procedure": "_nv031359rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061a77f0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031359rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_85e52622e485dc36d255443c5061a86de7e37a31e10c97de7b0daf08245788cd",
+      "sha256": "afdbc60ea1c8abfd3da9b458e9e6dea4d430354c676c533eb32b46db0c5c6f2d"
+    },
+    {
+      "procedure": "_nv031506rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061a7760",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031506rm.read_function_instructions.json",
+      "evidence_id": "ev_dd5b914a3a89ee662176d4ace6fcbb9fa24e4c14c4f5909f73357a43d2923774",
+      "sha256": "42d7d85939af504f15a3e6aee5f5a7b35bd0ae5a6b4f8e69e6bb68a400f2e0ab"
+    },
+    {
+      "procedure": "_nv031506rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061a7760",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031506rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_69c8f7d349c0f2002e5b3dfcb6ed805831fc384625e318427d1647dabc81150f",
+      "sha256": "39271964e5e5ee6789bd69543bf2c2219c5c3547e92a496199302378e11e91d1"
+    },
+    {
+      "procedure": "_nv031377rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061aaae0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031377rm.read_function_instructions.json",
+      "evidence_id": "ev_2bb340fc7d8c4c43738934b9ac22d53a5d71130706086ad68cdf2d5f19a8406f",
+      "sha256": "f1d1fb7e6cb51ad7a88dc89995d4d0c1064577b505fcce5a90ea154f0aab8891"
+    },
+    {
+      "procedure": "_nv031377rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061aaae0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031377rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_edec831464f8a8a38f7885d55130f1f2f4b46ed3398129fe1213d58b32f21d42",
+      "sha256": "abd42b2aed96d58e29b89f2844eed46528ec0049a0a1d4e59e04ccb7fd14a295"
+    },
+    {
+      "procedure": "_nv054107rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x06187c20",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv054107rm.read_function_instructions.json",
+      "evidence_id": "ev_f031c1b572a289189460be840ab864c8b5f9bef2fe0c9a360fb47e0b062a5bdf",
+      "sha256": "6cf69f0ef4054d87e0c73273ef816472dc848a5635a26b0d31acd5c52742293f"
+    },
+    {
+      "procedure": "_nv054107rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x06187c20",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv054107rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_8920396917b554a9cc03722558d5dadbbb8360379d13852ef3b490a71ad821d4",
+      "sha256": "ce7c17f2f6efbd2fad8b5bb1b812e3b21a9859c4582f240558a3aaaae5abdc57"
+    },
+    {
+      "procedure": "_nv031505rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061a77a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031505rm.read_function_instructions.json",
+      "evidence_id": "ev_8d180cd13eabfa92e7a8bc8c98b33789c3e7f8679c11ac8cbb4d9ef9e32f4e10",
+      "sha256": "abd69f6808961aaae6c9b9845dc5578b020c0db11e73d75c987b8ece6fccddad"
+    },
+    {
+      "procedure": "_nv031505rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061a77a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea/_nv031505rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_b49279a52b9962826259f832eae697651055ea662d6f474d219ad795cab4fe4d",
+      "sha256": "d042c95a6574e8c668a0f258a9dfe904d2e73a89ae404b9b88dce6fba2b66f28"
+    },
+    {
+      "procedure": "_nv031364rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061ab910",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031364rm.read_function_instructions.json",
+      "evidence_id": "ev_72a8741d0088bc4a4e1ee09566d7ea6915d2c65aef9ed55fa9a89ed3575cf67a",
+      "sha256": "04ebf84239f47553d9f78f06ed329e7183293e2ad0cc06780700d9198c26d13e"
+    },
+    {
+      "procedure": "_nv031364rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061ab910",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031364rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_068920bafd8f36be81c99bebcc1e0b7bf175a91b8a4a7813cb4bca954070c22c",
+      "sha256": "bfee3b76aac655b1dbbe96ffd0bc8f71ea4669da98b24930a9525cd82437e4c2"
+    },
+    {
+      "procedure": "_nv031492rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061a90a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031492rm.read_function_instructions.json",
+      "evidence_id": "ev_f1720aab7f5ae28adfa3d69f30bd78e1c6d85c2dd0aa781d55fe3a5748d286f3",
+      "sha256": "a21524f959b808629539f3b80918cfa127fadda82ebaf2f6088ab939d33b4f87"
+    },
+    {
+      "procedure": "_nv031492rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061a90a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031492rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_4fc03e22fdce38d2189b770b512b000d92c47f4621c8fabe841f6d5bdb31c888",
+      "sha256": "69f28c49a97d6cf4dc46171171b64121b6648d811b3002afaac0e33c835fe9dc"
+    },
+    {
+      "procedure": "_nv031398rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x061a78a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031398rm.read_function_instructions.json",
+      "evidence_id": "ev_a8e6ec96c42614d96480b5f8f4b0111e4f96483bd67758a7ac3281f4b2d37ac9",
+      "sha256": "ec5cb013fdd54a892d6e1176720c49eb9360812249285368935d9310b4857db1"
+    },
+    {
+      "procedure": "_nv031398rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x061a78a0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-next/_nv031398rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_7f85a344f7b3a9153a36a641b5bd7109a34ea6aef259ba2e162b77f93b579ace",
+      "sha256": "807250e2fa92428e18a34d702264227f91fe6dc7c4997905e7a16b4b51c0f68b"
+    },
+    {
+      "procedure": "_nv006647rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x06d6cfd0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv006647rm.read_function_instructions.json",
+      "evidence_id": "ev_e96660b54247a4768318c568c2d56f68bfe6b0d0915e678dd3468733ba5d265d",
+      "sha256": "ff4726a8feee04049f751c7ed7270d37faf94ae1c9f7b4e6063a19188e51520c"
+    },
+    {
+      "procedure": "_nv006647rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x06d6cfd0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv006647rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_27815794e9dedfc64b6dc9d442c7f7ea030c5ca6ddf9d25f8c9e57df684d7be5",
+      "sha256": "8a53105cdfdd91157011d7c8a31bebd4e6aec4f8681f7a5cbf00db4d336138ce"
+    },
+    {
+      "procedure": "_nv034617rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x06179cc0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv034617rm.read_function_instructions.json",
+      "evidence_id": "ev_e7d37c149ab5d8b0726ca8b4b9a5be0183183d954ecc25d55b2bbd352f2a10cd",
+      "sha256": "a554f62b0afc8d6545776974d114ea1ae37600d620b204585f2293c2a61cafc8"
+    },
+    {
+      "procedure": "_nv034617rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x06179cc0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv034617rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_6e87210d269a5d5219e20fd3905b620ee68619c18276e81dbfae59a012871845",
+      "sha256": "85e982bdc55fd797f5501fcd066e66324a874641e4b2fd2fb0af311a6dda43d6"
+    },
+    {
+      "procedure": "_nv030179rm",
+      "kind": "read_function_instructions",
+      "address": "ram:0x067440c0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv030179rm.read_function_instructions.json",
+      "evidence_id": "ev_cdc941feb849e53b0211cb53f1980a4899a4517bb33daa48b0bec4b8430fdf3b",
+      "sha256": "abe5c3a75218b60f83c344a6332a30719b99c49bdec6d69d61e495518b64ffc2"
+    },
+    {
+      "procedure": "_nv030179rm",
+      "kind": "procedure_pseudo_code",
+      "address": "ram:0x067440c0",
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/mmu-bringup-rea-factory/_nv030179rm.procedure_pseudo_code.json",
+      "evidence_id": "ev_540a97208662156be15996636a279e9c600943d9b10b3725901c0a23d0336689",
+      "sha256": "a16d6b84278f64713da80677dc3febdeadb3f54093b86f82353fc572d6b176d2"
+    }
+  ]
+}

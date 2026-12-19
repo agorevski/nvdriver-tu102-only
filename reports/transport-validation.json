@@ -1,0 +1,27 @@
+{
+  "tests_passed": 39,
+  "workspace_clippy_warnings_denied_passed": true,
+  "fresh_REA_functions": [
+    {
+      "name": "_nv014198rm",
+      "evidence_id": "ev_b587ad8f5d806f05f5716bfd232e1357d882618dbb4a7c68a57f0e72b6b14bc5",
+      "source_digest_matches": true
+    },
+    {
+      "name": "_nv054262rm",
+      "evidence_id": "ev_745a43d69681c5e2465da656ab8e6278d59bdc03407f9c1926e3ae0f7f35132c",
+      "source_digest_matches": true
+    },
+    {
+      "name": "_nv054236rm",
+      "evidence_id": "ev_55a522a7aa0968786e1b05e4e606559f3a6307c3fc56cd2173814c61dcb5db3d",
+      "source_digest_matches": true
+    }
+  ],
+  "live_hardware_execution": false,
+  "ABI_and_transport_sha256": {
+    "src/common/abi/src/lib.rs": "6a6578b725af277dfaed96be85a4b321af8419924f0ddb06a9cbc2a352d31344",
+    "src/nvidia/src/transport.rs": "41ce638662c3366d8012a479c69ce05b47c2a33796c2eccf43627d03f3f6e466",
+    "src/nvidia/tests/fixtures/transport-trace.bin": "cedac05e389e83f143ce543cc94f2bf7aaae626a70193e8e843c19c9b87bbab1"
+  }
+}

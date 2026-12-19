@@ -1,0 +1,93 @@
+Owned selected053812/053822 MMU RC issue sequence
+
+Production: mmu/mmu_recovery.rs. Execution owns a pending actual channel Recovery
+borrow, ordered engine resource owners, backend and partial access/GR tokens.
+It requires the actual GPU-scoped published engine cache and actual registered
+engine objects; the cache is not used to fabricate live RC engine instances.
+No engine/GR/channel operation has a success default, and no production Linux
+backend is supplied by this checkpoint. Actual access/global locks, selected
+GR state, task/module/device lifetime and the caller's initialized recovery
+timeout must be owned by backend token types. Every original OBJFIFO+100 operation
+uses that same timeout; the independent emulator asserts this argument.
+
+Completed issue-control algorithm:
+- Validate selected PF-monolithic policy, same GPU for channel/cache/engine list,
+  valid61-bit requested mask and prior owned GR/GPC history stage where required.
+- Capture/deactivate original access mode through required enter_access service.
+- For requested bits51..58 in ascending order, select actual GR instance0..7,
+  issue OBJFIFO+100 operation0x81 (MMU fault) or0x83 (alternate), record processed bit,
+  and restore actual saved GR state.
+- Walk ordered actual RC list1 objects. Resolve each descriptor through original
+  engine-cache column5 and issue the selected operation if requested. Duplicates
+  are preserved, including GR operation once by mask then again by list entry.
+- Emit original forbidden3/4/5-bit diagnostic when necessary. Required bit6
+  service invokes real028131 behavior, then clears bit6 from remaining mask and
+  records it processed. Alternate mode additionally calls real remaining-engine
+  reset with original flag1 semantics.
+- Compute unhandled = remaining & !processed, emit diagnostics in ascending bit
+  order, and restore the original access mode. Missing/unhandled work is never
+  acknowledged as a successful drain or reset.
+Returned Issued means these service calls returned, not hardware completion,
+reset readiness or CUDA execution. The channel remains Prepared/pending and
+cannot be removed/reprepared. There is no reset-complete state/API here.
+
+Failure ownership:
+Acquisition errors must return a partial owned token when state changed; None
+asserts no acquisition effect. Errors stop further issue, preserve masks, phase,
+actual object owners and selected/access tokens and mark channel recovery failed.
+No automatic replay is possible. Explicit restore_after_failure attempts only
+actual GR/access restoration; failed restoration retains its token for a later
+safe backend cleanup attempt, without reissuing engine/channel operations.
+Backend token implementations must retain active resources on Drop and enforce
+any acquiring-task affinity. These are mandatory contracts for a future actual
+kernel adapter, not properties inferred from scalar test resources.
+
+Executed result versus unavailability:
+Selected<Gr> carries actual native status and an owned usable GR context;
+restore's inner result certifies safe token retirement and usable access. Known
+executed select/restore errors are recorded and continuation matches original.
+If TLS/lock/context ownership cannot be established, outer AttemptFailure or
+ControlFailure retains its token and optional known executed status; that is
+unavailability/unsafe continuation, not an invented original NV failure return.
+Actual bit6 helper status is recorded/ignored before original bit6 mask changes.
+Actual engine-table lookup failure is diagnosed/recorded and skipped as original.
+Unhandled diagnostics leave explicit Issued.unhandled, not an invented outer
+error or reset/drain proof. Missing operations, diagnostics or safe owners still
+stop with retained resources. No real kernel backend is provided here.
+
+Evidence and independent differential validation:
+channel-fault-mmu-reset-rea/index.json contains complete053812/053822 evidence.
+channel-fault-mask-ops-rea/index.json freshly resolves original61-bit AND017882,
+XOR017903, OR017894 and empty017898 operations plus actual bit6 service028131.
+Thus the unhandled equation is proven from original AND then XOR, not guessed.
+tools/check_mmu_rc_sequence_binary.py executes whole original053812 and053822,
+with original61-bit zero/set/clear/test/OR/AND/XOR/empty primitive instructions.
+288 cases span GR bit patterns, CE2 mask, forbidden/unhandled bits, duplicate
+ordered engine lists, operation81/83 and declared alternate-reset mask mutation.
+Actual access/selection, list/resource getters, cache translation, OBJFIFO+100 HAL,
+bit6 recovery and alternate reset use deterministic mocks. Exact event ordering,
+processed/remaining/unhandled masks and identical timeout pointer are captured.
+No native driver, real reset, MMIO or physical GPU executes.
+Generated mmu_rc_sequence_vectors.rs compares all288 original traces and masks
+against Rust. Nine focused Rust tests additionally exercise backend failure at
+every issue/acquisition/restoration stage, partial-token retention, failed cleanup
+retention, GPU/policy/prior-state guards, unknown lookup, forbidden/unhandled
+service failure and non-replay of partial effects.
+Final status-refinement validation: strict workspace Clippy and352 workspace
+tests (345core+7others) pass; owned files formatted. Global formatting awaits
+other-owner ROM edits.
+
+Concrete remaining actual execution dependencies:
+Actual OBJFIFO+100 engine/GR HAL factory and operation implementations; live RC engine
+list1 discovery/casts/context ownership; actual global031390/031482 mode plus
+RC/thread/GR lock hierarchy;034063/034062 selection TLS and restore behavior;
+real recovery timeout from053788; alternate OBJFIFO+2c0 engine reset; actual bit6
+028131 channel-group service. Fresh028131 evidence shows it requires active RC
+channel group to match the owned channel, walks actual resource-server sibling
+channels, invokes FIFO+368,028132 and019368, then028266 or owned scheduling engine
+021390/021443, finallyFIFO+2c8. Several earlier errors are only logged and its
+returned status is itself ignored by053812. No placeholder callback success
+stands in for these actions. Scheduler/runtime/group construction, actual Linux
+DMA fault-ring/IRQ lifecycle and outer RC event/notification remain required.
+Physical-GPU execution, reset proof, CUDA and full hardware-matrix parity remain
+unproven. Raw selector17 inactive-lane engine-cache gap remains unchanged.

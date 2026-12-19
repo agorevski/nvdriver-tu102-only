@@ -1,0 +1,46 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fixture_sha256": "3551d086b63cc124e2298cdaf0b85ed9f6e238268c0d89408f2caf6c746ac2e3",
+  "owner_metadata": {
+    "symbol": "_nv003037rm",
+    "bytes": 4656,
+    "class_id": "0x112230",
+    "public_name": "Lpwr"
+  },
+  "child_metadata": {
+    "symbol": "_nv002888rm",
+    "bytes": 80144,
+    "class_id": "0x8ae552",
+    "name": "unresolved; use numeric class ID"
+  },
+  "owner_original_vtable": {
+    "section_offset": "0x4dc5160",
+    "state_init_offset": "0xf0",
+    "state_init_function": "_nv042751rm"
+  },
+  "GV100_chip_HAL": "0x23",
+  "selected_runtime_bindings": [
+    "chip23 RM0 +108=_nv019295rm",
+    "chip23 RM1 +108=_nv019295rm",
+    "chip23 RM2 +108=_nv019295rm"
+  ],
+  "other_chip_counterexamples": [
+    "chip34 RM0 +108=_nv019288rm",
+    "chip34 RM1 +108=_nv019288rm",
+    "chip34 RM2 +108=_nv019288rm",
+    "chip3d RM0 +108=_nv019290rm",
+    "chip3d RM1 +108=_nv019290rm",
+    "chip3d RM2 +108=_nv019290rm",
+    "chip3c RM0 +108=_nv019294rm",
+    "chip3c RM1 +108=_nv019294rm",
+    "chip3c RM2 +108=_nv019294rm"
+  ],
+  "selected_function": "_nv019295rm",
+  "original_text_bytes": "f30f1efac3",
+  "limits": [
+    "Compiled literal inferred original HAL setter with address-only callbacks. No original constructor execution.",
+    "Original selected callback bytes are verified ENDBR64; RET, so no memory/state/IO effects.",
+    "Full Lpwr/child initialization and actual constructed input objects remain required elsewhere.",
+    "No hardware or original machine-code execution."
+  ]
+}

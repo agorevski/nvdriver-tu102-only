@@ -1,0 +1,45 @@
+{
+  "scope": "Owned Rust original033664 parent sequencing only, not the actual initialization033298/firmware/context child implementations, GR readiness, physical execution or CUDA parity.",
+  "checks": {
+    "576_original_parent_cases": true,
+    "host_two_tests_pass": true,
+    "strict_workspace_clippy": true,
+    "format": true
+  },
+  "unavailable_service_injection_cases": 3476,
+  "ownership": "ManuallyDrop retains provider after abandonment; explicit mandatory provider quiescence is required for teardown. A failed quiescence returns the full owner. Enclosing kernel integration must keep quarantined owners reachable; no physical cancellation/reset recovery is established.",
+  "remaining": [
+    "Actual033298 selected GR initialization and hardware resource providers",
+    "Actual Falcon ownership and authenticated firmware bootstrap",
+    "Physical native launch and cleanup, complete CUDA ABI and full applicable feature/hardware matrix"
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/gr_load.rs": "99205d3b5295bc175dbe851580cc004a7ee4fbebcb330b673792c63152f71d9c",
+    "src/nvidia/tests/gr_load.rs": "cfdf57c9856a5c3b84780e83ff678c2b226de203693dc208fe84fe56063348a2",
+    "src/nvidia/tests/data/gr_load_vectors.rs": "8e8b5ed54a7d88724cf4693162a3dd079a243aeb2c7ed2344b9f7291453528a2",
+    "tools/generate_gr_load_oracle.py": "e6358cb11a52473e9c4c1e8926e14d363c3aaa6d8657ef94813a29cce25675cd",
+    "reports/native-gr-load-original.json": "a48c493d37ffa6af31db7214be2375bf2bdc977ef5014da95e4e90aeabf3355f",
+    "reports/native-gr-load-original.log": "0a1869d303f52ceaae98fd2049f14b0300fc552fe2996b0e0eb4e3e4dee7faff",
+    "reports/native-gr-load-original-check.log": "0a1869d303f52ceaae98fd2049f14b0300fc552fe2996b0e0eb4e3e4dee7faff",
+    "reports/native-gr-load-host.log": "2e2c16d7dc09d9d1ff66b7d9f3189f76d6eb77f7966042b401f9da9a829d40d5",
+    "reports/gr-load-netlist-clippy.log": "e255cf61cfd4e69766c62cfbc62cf438afff44952563bf705fc02f7e7f992b59",
+    "reports/gr-load-netlist-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/gr-load-netlist-workspace.log": "ebcbbfea0acd39b2d482c94a7711346190a9a44aded8384a3d8d85006929e291",
+    "reports/native-gr-load-rea/_nv033298rm.rea.json": "1930b721879b46ea9bfc5ae08abfd61ed42c3941b573f9317e769c042d7043c5",
+    "reports/native-gr-load-rea/_nv033664rm.rea.json": "02131135e52e552609108d228a66889e98d04c52947e13f9755805c186f0638b",
+    "reports/native-gr-load-rea/_nv033665rm.rea.json": "70eaa1cdab909741498dfe9f6c3479a12dc7d1b3cdc9b34faf7064574d78283c",
+    "reports/native-gr-load-rea/rea-evidence-bundle-1794940092120872426.json": "98263c16510d94f12b794750c6dba9434521527f72eace29177f38df0828ec71",
+    "reports/native-gr-load-rea/rea-reset.json": "d51a36c1f911157d5a26338e06e93aa91c3f060778322bcbefa25b780e9e93d3",
+    "reports/native-gr-load-rea/rea-server-identity.json": "b3092b4faf9e4a1a27f0ff90f281efad4c481661d41663342cb5402b45978d86",
+    "reports/native-gr-load-rea/_nv033663rm.rea.json": "a77e7b4fd479bdb18c3f34a268e157304252bb7fc13cf1e6b2f278568c18abb4",
+    "reports/native-gr-load-rea/rea-close-binary.json": "0855f184512eeacefac8398861ecc4861b7527feb4ab9c38615f656bef8fdffc",
+    "reports/native-gr-load-rea/index.json": "241daa5b7d2fcda3c64d99a67a137295804ee7a9e0b705169126834f166b43a5",
+    "reports/native-gr-load-rea/_nv033662rm.rea.json": "7d3455e13783822d04d220fa8c31f5a70b0a6f9533758b2e7b6894a77b2b497c",
+    "reports/native-gr-load-rea/_nv033668rm.rea.json": "1256363c0142f72c2f30c5eddf3ec3afd8b8d8e09fa95421bb3b8d63ad0f18dc",
+    "reports/native-gr-load-rea/rea-open-binary.json": "770f1e37f9084ed35b1998d936dc98c3117afdefebcd8f38416bd951e0196b10",
+    "reports/native-gr-load-rea/_nv033300rm.rea.json": "45a572e40d8549beca08a39002f1d40ee52e33043a3a0874194a0f4ad121fe33",
+    "reports/native-gr-load-rea/rea-stderr.log": "2495476c0b26a63fd92b30176c371cf462a3c425fdd2b0a8c9f8aa1bdeb01e9b",
+    "reports/native-gr-load-rea/_nv033671rm.rea.json": "d0d940cb4ae62e8831ee65208605362d1f3f3a1cc4f8d7b29260519f8fb0ac63"
+  },
+  "next_original_initialization_frontier": "StateInit033663 ->033300normal-policy netlist decode ->033662 ->selectedce8=033232 ->033231 region consumers. StateLoad033665 ->033664 ->033298 follows those prerequisites; the implemented load parent does not substitute for StateInit."
+}

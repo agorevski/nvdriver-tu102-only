@@ -1,0 +1,6 @@
+{
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reports/proprietary-all-resource-descriptors.json",
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "record_count": 279,
+  "scope": "All static resource descriptor records in shipped580.178.04 proprietary RM; not runtime coverage or claim all hardware behavior. External class IDs are resource/API classes, not PCI device IDs."
+}

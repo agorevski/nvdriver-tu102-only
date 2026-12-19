@@ -1,0 +1,155 @@
+{
+ "scope": "ROM image decoders on a physical GV100 VBIOS",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "physical_capture": {
+  "pci": "0000:b3:00.0",
+  "driver": "nvidia",
+  "scope": "Read-only BAR0 PROM window 0x300000..0x380000 with 32-bit reads under the original driver.",
+  "bytes": 524288,
+  "sha256": "840004a281a4fe20f79c619d3b0c71f98d5080604c4044b651582826f8fdc898",
+  "stable_on_reread": true,
+  "signature": "55aa",
+  "pcir_offset": 368,
+  "pcir": "50434952de10b51d00001800000002037200010000000000",
+  "file": "target/physical/prom-b3.bin"
+ },
+ "findings": [
+  "The BAR0 PROM window at 0x300000 is readable under the original driver without any write. A 0x80000-byte capture with 32-bit reads was stable across two passes.",
+  "The original descriptor constructor _nv060125rm, run on that capture, returns success with six images: legacy x86, EFI, two with code type 0xe0 and two with code type 0x70.",
+  "Core rom_descriptors::parse_owned_gv100 returns the same six descriptors. Core rom_validate::validate matches the original validator _nv059839rm on the capture for ten flag and platform combinations, including every byte of the 88-byte diagnostic record: success, 0xe400 bytes consumed, image type mask 1. rom_bit::locate finds the BIT header at 0x1b0 with valid versions."
+ ],
+ "verification": {
+  "original_physical_descriptors": {
+   "image_sha256": "840004a281a4fe20f79c619d3b0c71f98d5080604c4044b651582826f8fdc898",
+   "status": 0,
+   "descriptors": [
+    [
+     0,
+     58368,
+     392,
+     0
+    ],
+    [
+     58368,
+     71680,
+     56,
+     3
+    ],
+    [
+     130048,
+     69120,
+     216,
+     224
+    ],
+    [
+     199168,
+     56832,
+     56,
+     224
+    ],
+    [
+     256000,
+     4096,
+     56,
+     112
+    ],
+    [
+     260096,
+     66048,
+     3554,
+     112
+    ]
+   ]
+  },
+  "rust_matches_original": true,
+  "test": "NV_RS_PHYSICAL_PROM=target/physical/prom-b3.bin cargo test -p nv-rs-core --lib gpu::rom_ -- --include-ignored",
+  "original_physical_validator_cases": [
+   {
+    "flags": 0,
+    "platform": 0,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 0,
+    "platform": 1,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 1,
+    "platform": 0,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 1,
+    "platform": 1,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 4,
+    "platform": 0,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 4,
+    "platform": 1,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 5,
+    "platform": 0,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 5,
+    "platform": 1,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 33,
+    "platform": 0,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   },
+   {
+    "flags": 33,
+    "platform": 1,
+    "status": 0,
+    "consumed": 58368,
+    "types": 1
+   }
+  ]
+ },
+ "limits": [
+  "The descriptor list and the image validator are compared with the original on the physical image. BIT location ran in Rust on it and gave a plausible result, but was not compared with the original there, and BIT table contents and DCB parsing were not exercised.",
+  "The capture is one board's VBIOS, taken through the PROM window under the original driver. It is kept under target/ and is not redistributed.",
+  "No Rust driver code read the PROM on hardware."
+ ],
+ "tested_sources_sha256": {
+  "src/nvidia/src/gpu/rom_descriptors.rs": "ca8d94af5c0c08bc5995da07260872fca211594891897f819844e2efd34bed11",
+  "src/nvidia/src/gpu/rom_validate.rs": "75d98e2ba3482775180781768fffef7d75555fdee78d405407ef3288690ab14e",
+  "tools/generate_pf_rom_descriptor_oracle.py": "90d3391e61c79edce939a1da714046d05cdaa5250cba22494aefea4c9cc6f6c8",
+  "tools/generate_pf_rom_validation_oracle.py": "63209fbcc0f2f1f79af0d5acc44c31ad78500f09547448029b82b80d5f136a20"
+ },
+ "reports": [
+  "reports/physical-prom-b3.json",
+  "reports/gpu-pf-rom-descriptor-oracle.json",
+  "reports/gpu-pf-rom-validation-oracle.json"
+ ]
+}

@@ -1,0 +1,4446 @@
+{
+ "evidence_category": "instruction emulation of the original object; planning evidence",
+ "tool": "tools/check_gpu_engine_live_binary.py SURVEY",
+ "method": "per (class, slot): the original passes _nv031220rm, _nv031215rm, _nv031217rm over the GPU the original constructs, with that one callback (every instance) executed as original code and every other non-default callback a recorder returning 0. Register reads: last read before the pass in the physical transcript, else the first read; writes not applied.",
+ "limits": "the state each callback sees is the constructed one, not a first open's; a completed callback with no register access is not thereby a constant; `stopped` names what ended the emulation (a register the transcript never read, an open-layer symbol without a fixture, an unmapped access, a wait).",
+ "callbacks": [
+  {
+   "class_id": "5dc772",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 60193,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv059948rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJVBIOS"
+  },
+  {
+   "class_id": "d1c956",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 17796,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv017202rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJBIF"
+  },
+  {
+   "class_id": "d1c956",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 17792,
+   "reads": 5,
+   "writes": 0,
+   "registers_read": [
+    "213f4",
+    "88088",
+    "88488",
+    "8c1c0",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 34,
+   "callees": [
+    "_nv000247rm",
+    "_nv012135rm",
+    "_nv017195rm",
+    "_nv017575rm",
+    "_nv017578rm",
+    "_nv030939rm",
+    "_nv046529rm",
+    "_nv046885rm",
+    "_nv046886rm",
+    "_nv047867rm",
+    "_nv047869rm",
+    "_nv049668rm",
+    "_nv049690rm",
+    "registry:PCIEPowerControl",
+    "registry:PCIEPowerControl_0000000000000000",
+    "registry:PCIEPowerControl_0000000000000000_10de1db5124910de",
+    "registry:RMEnableASPMDT"
+   ],
+   "body_state_changes": 50,
+   "objects_changed": [
+    "OBJBIF"
+   ],
+   "diagnostics": [],
+   "class": "OBJBIF"
+  },
+  {
+   "class_id": "d1c956",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "register 0x8b980 has no transcript value",
+   "instances": 1,
+   "statuses": [],
+   "body": 17793,
+   "reads": 29,
+   "writes": 20,
+   "registers_read": [
+    "200",
+    "21250",
+    "2157c",
+    "2241c",
+    "8807c",
+    "88080",
+    "88088",
+    "880a8",
+    "8814c",
+    "88150",
+    "8841c",
+    "88484",
+    "88610",
+    "88708",
+    "8b940",
+    "8c040",
+    "8c1c0",
+    "8c2c0",
+    "8c300",
+    "8c384",
+    "8d900",
+    "1373a0"
+   ],
+   "registers_written": [
+    "88080",
+    "8814c",
+    "88150",
+    "8841c",
+    "88484",
+    "884b8",
+    "88708",
+    "8b940",
+    "8c040",
+    "8c300",
+    "8c384",
+    "8d900"
+   ],
+   "callee_calls": 11,
+   "callees": [
+    "_nv017092rm",
+    "_nv017148rm",
+    "_nv017320rm",
+    "_nv017569rm",
+    "_nv017571rm",
+    "_nv017632rm",
+    "_nv017691rm",
+    "_nv017815rm",
+    "_nv017825rm",
+    "_nv047869rm",
+    "_nv054300rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJBIF"
+  },
+  {
+   "class_id": "d1c956",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "register 0x9410 has no transcript value",
+   "instances": 1,
+   "statuses": [],
+   "body": 17795,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv017790rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJBIF"
+  },
+  {
+   "class_id": "dbe523",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "unexpected external os_pat_supported",
+   "instances": 1,
+   "statuses": [],
+   "body": 39251,
+   "reads": 0,
+   "writes": 2,
+   "registers_read": [],
+   "registers_written": [
+    "8800c",
+    "88030"
+   ],
+   "callee_calls": 5,
+   "callees": [
+    "_nv039185rm",
+    "_nv039188rm",
+    "_nv049712rm",
+    "_nv058764rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelBif"
+   ],
+   "diagnostics": [],
+   "class": "KernelBif"
+  },
+  {
+   "class_id": "dbe523",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 39252,
+   "reads": 3,
+   "writes": 0,
+   "registers_read": [
+    "88080",
+    "88424",
+    "88430"
+   ],
+   "registers_written": [],
+   "callee_calls": 6,
+   "callees": [
+    "_nv039092rm",
+    "_nv039133rm",
+    "_nv039178rm",
+    "_nv039250rm",
+    "_nv039268rm",
+    "_nv049813rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJTMR"
+   ],
+   "diagnostics": [],
+   "class": "KernelBif"
+  },
+  {
+   "class_id": "dbe523",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 39254,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv039181rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelBif"
+  },
+  {
+   "class_id": "7e80a2",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 46909,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv046906rm",
+    "_nv053858rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "NvDebugDump"
+  },
+  {
+   "class_id": "bcadd3",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 21152,
+   "reads": 6,
+   "writes": 0,
+   "registers_read": [
+    "21c14",
+    "21d38",
+    "2243c",
+    "101000",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 8,
+   "callees": [
+    "_nv000235rm",
+    "_nv020155rm",
+    "_nv020312rm",
+    "_nv020547rm",
+    "_nv020548rm",
+    "_nv020988rm",
+    "_nv054113rm",
+    "_nv056279rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "ClockManager",
+    "GPU",
+    "OBJDCB",
+    "OBJSEQ"
+   ],
+   "diagnostics": [
+    "A45",
+    "A3fd",
+    "A40c",
+    "A5d4",
+    "A5e3",
+    "A610",
+    "A69d",
+    "A8b2",
+    "A8ca",
+    "A968",
+    "A988",
+    "Aaa1",
+    "Aab9",
+    "Ac87",
+    "Ac96",
+    "A3fd",
+    "A40c",
+    "A5d4",
+    "A5e3",
+    "A610"
+   ],
+   "class": "ClockManager"
+  },
+  {
+   "class_id": "bcadd3",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 21153,
+   "reads": 6,
+   "writes": 0,
+   "registers_read": [
+    "137f20",
+    "137f24",
+    "137f28"
+   ],
+   "registers_written": [],
+   "callee_calls": 27,
+   "callees": [
+    "_nv019811rm",
+    "_nv019920rm",
+    "_nv019941rm",
+    "_nv019943rm",
+    "_nv019963rm",
+    "_nv019984rm",
+    "_nv019994rm",
+    "_nv019997rm",
+    "_nv020010rm",
+    "_nv020018rm",
+    "_nv020023rm",
+    "_nv020032rm",
+    "_nv020046rm",
+    "_nv020053rm",
+    "_nv020410rm",
+    "_nv020488rm",
+    "_nv020537rm",
+    "_nv020550rm",
+    "_nv020677rm",
+    "_nv020706rm",
+    "_nv020708rm",
+    "_nv020725rm",
+    "_nv020726rm",
+    "_nv031344rm",
+    "_nv054113rm",
+    "_nv060037rm",
+    "registry:RmCLFCDisable"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "ClockManager",
+    "OBJGPULOG"
+   ],
+   "diagnostics": [],
+   "class": "ClockManager"
+  },
+  {
+   "class_id": "bcadd3",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x101cd2af _nv020626rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 21154,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "_nv019812rm",
+    "_nv020584rm",
+    "_nv021074rm",
+    "_nv056228rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "ClockManager"
+   ],
+   "diagnostics": [],
+   "class": "ClockManager"
+  },
+  {
+   "class_id": "894574",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 51784,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv036736rm",
+    "_nv036741rm",
+    "_nv051535rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "I2c"
+   ],
+   "diagnostics": [],
+   "class": "Pmgr"
+  },
+  {
+   "class_id": "894574",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 51782,
+   "reads": 8,
+   "writes": 7,
+   "registers_read": [
+    "d97c",
+    "d9cc",
+    "da1c",
+    "da6c",
+    "dabc",
+    "db0c",
+    "db5c",
+    "10a040"
+   ],
+   "registers_written": [
+    "d97c",
+    "d9cc",
+    "da1c",
+    "da6c",
+    "dabc",
+    "db0c",
+    "db5c"
+   ],
+   "callee_calls": 15,
+   "callees": [
+    "_nv026332rm",
+    "_nv049536rm",
+    "_nv051501rm",
+    "_nv051521rm",
+    "_nv051533rm",
+    "_nv051553rm",
+    "_nv051579rm",
+    "_nv051629rm",
+    "_nv051664rm",
+    "_nv051675rm",
+    "_nv051679rm",
+    "_nv051697rm",
+    "_nv051734rm",
+    "_nv051743rm",
+    "_nv051780rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "Pmgr"
+   ],
+   "diagnostics": [],
+   "class": "Pmgr"
+  },
+  {
+   "class_id": "894574",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x10952daf _nv051665rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 51783,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv051502rm",
+    "_nv051534rm",
+    "_nv051665rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Pmgr"
+  },
+  {
+   "class_id": "a68120",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "ffff"
+   ],
+   "body": 60807,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 6,
+   "callees": [
+    "_nv047869rm",
+    "_nv060129rm",
+    "_nv060808rm",
+    "_nv060929rm",
+    "_nv060938rm",
+    "registry:DisablePexLinkSpeedWAR"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "OBJVOLT"
+   ],
+   "diagnostics": [],
+   "class": "OBJVOLT"
+  },
+  {
+   "class_id": "a68120",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 60810,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJVOLT"
+  },
+  {
+   "class_id": "9aad0e",
+   "slot": "PreInitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43631,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv031034rm",
+    "registry:DisableGrAuto"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJMC"
+  },
+  {
+   "class_id": "9aad0e",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43628,
+   "reads": 10,
+   "writes": 10,
+   "registers_read": [
+    "d7a0",
+    "d7a4",
+    "d7a8",
+    "d7ac",
+    "d7b0",
+    "d7b4",
+    "d7b8",
+    "d7bc",
+    "d7c0",
+    "d7c4"
+   ],
+   "registers_written": [
+    "d014",
+    "d034",
+    "d074",
+    "d094",
+    "d0b4",
+    "d0d4",
+    "d0f4",
+    "d114",
+    "d134",
+    "dc28"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv036695rm",
+    "_nv044918rm",
+    "_nv054113rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "I2c"
+   ],
+   "diagnostics": [],
+   "class": "OBJMC"
+  },
+  {
+   "class_id": "9aad0e",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43629,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 5,
+   "callees": [
+    "_nv054113rm",
+    "registry:EnableCoreVoltage",
+    "registry:RMSkipRCOnExceptions",
+    "registry:RmEnablePreException",
+    "registry:RmOverrideIdleSlowdownSettings"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJMC"
+  },
+  {
+   "class_id": "9aad0e",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43630,
+   "reads": 2,
+   "writes": 2,
+   "registers_read": [
+    "200"
+   ],
+   "registers_written": [
+    "200"
+   ],
+   "callee_calls": 2,
+   "callees": [
+    "_nv049598rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJMC"
+  },
+  {
+   "class_id": "3827ff",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41564,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv046906rm",
+    "registry:PciLatencyTimerControl"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "KernelMc",
+    "NvDebugDump"
+   ],
+   "diagnostics": [],
+   "class": "KernelMc"
+  },
+  {
+   "class_id": "3827ff",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41565,
+   "reads": 1,
+   "writes": 1,
+   "registers_read": [
+    "8800c"
+   ],
+   "registers_written": [
+    "8800c"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv030428rm",
+    "_nv031094rm",
+    "_nv031264rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelMc"
+  },
+  {
+   "class_id": "c06e44",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 37777,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 86,
+   "callees": [
+    "_nv003653rm",
+    "_nv003778rm",
+    "_nv003834rm",
+    "_nv003851rm",
+    "_nv003987rm",
+    "_nv004032rm",
+    "_nv004049rm",
+    "_nv004077rm",
+    "_nv004088rm",
+    "_nv004103rm",
+    "_nv004150rm",
+    "_nv004200rm",
+    "_nv004217rm",
+    "_nv004223rm",
+    "_nv004263rm",
+    "_nv004336rm",
+    "_nv004465rm",
+    "_nv004486rm",
+    "_nv004490rm",
+    "_nv004563rm",
+    "_nv004693rm",
+    "_nv004702rm",
+    "_nv004772rm",
+    "_nv030645rm",
+    "_nv031139rm",
+    "_nv037657rm",
+    "_nv042691rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "Intr"
+   ],
+   "diagnostics": [],
+   "class": "Intr"
+  },
+  {
+   "class_id": "c06e44",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 37772,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 6,
+   "objects_changed": [
+    "GPU",
+    "Intr",
+    "KernelGmmu"
+   ],
+   "diagnostics": [],
+   "class": "Intr"
+  },
+  {
+   "class_id": "c06e44",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 37773,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "registry:RM654663",
+    "registry:RMDisablePerIntrDPCQueueing",
+    "registry:RMIntrDetailedLogs",
+    "registry:RMIntrLockingMode"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "Intr"
+   ],
+   "diagnostics": [],
+   "class": "Intr"
+  },
+  {
+   "class_id": "c06e44",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 37775,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Intr"
+  },
+  {
+   "class_id": "9ddede",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59666,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJTMR"
+  },
+  {
+   "class_id": "9ddede",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59663,
+   "reads": 1,
+   "writes": 2,
+   "registers_read": [
+    "9430"
+   ],
+   "registers_written": [
+    "9400",
+    "9410"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv049684rm"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "OBJTMR"
+   ],
+   "diagnostics": [],
+   "class": "OBJTMR"
+  },
+  {
+   "class_id": "9ddede",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59664,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv006684rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJTMR"
+   ],
+   "diagnostics": [],
+   "class": "OBJTMR"
+  },
+  {
+   "class_id": "9ddede",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59665,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJTMR"
+  },
+  {
+   "class_id": "6c1e56",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59396,
+   "reads": 10,
+   "writes": 17,
+   "registers_read": [
+    "d604",
+    "d964",
+    "d9b4",
+    "da04",
+    "da54",
+    "daa4",
+    "daf4",
+    "db44",
+    "204a0",
+    "20798"
+   ],
+   "registers_written": [
+    "d604",
+    "d964",
+    "d9b4",
+    "da04",
+    "da54",
+    "daa4",
+    "daf4",
+    "db44",
+    "dc08",
+    "dc88"
+   ],
+   "callee_calls": 16,
+   "callees": [
+    "_nv030152rm",
+    "_nv052626rm",
+    "_nv053004rm",
+    "_nv058838rm",
+    "_nv058847rm",
+    "_nv059047rm",
+    "_nv059089rm",
+    "_nv059142rm",
+    "_nv059214rm",
+    "_nv059298rm",
+    "_nv059382rm",
+    "_nv059411rm",
+    "_nv059430rm",
+    "_nv059438rm",
+    "_nv059442rm",
+    "_nv059504rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "OBJGPIO",
+    "Pmu",
+    "Therm"
+   ],
+   "diagnostics": [],
+   "class": "Therm"
+  },
+  {
+   "class_id": "6c1e56",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "register 0x9410 has no transcript value",
+   "instances": 1,
+   "statuses": [],
+   "body": 59397,
+   "reads": 0,
+   "writes": 1,
+   "registers_read": [],
+   "registers_written": [
+    "206b8"
+   ],
+   "callee_calls": 14,
+   "callees": [
+    "_nv016137rm",
+    "_nv030153rm",
+    "_nv030977rm",
+    "_nv047867rm",
+    "_nv059071rm",
+    "_nv059095rm",
+    "_nv059418rm",
+    "_nv059451rm",
+    "_nv059497rm",
+    "registry:ExtTempHighLimit",
+    "registry:LocalTempHighLimit",
+    "registry:ThermalPolicySW1",
+    "registry:ThermalSBH1",
+    "registry:ThermalSBH2"
+   ],
+   "body_state_changes": 16,
+   "objects_changed": [
+    "GPU",
+    "Therm"
+   ],
+   "diagnostics": [],
+   "class": "Therm"
+  },
+  {
+   "class_id": "bb32b9",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 35792,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJHSHUBMANAGER"
+  },
+  {
+   "class_id": "5b3331",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 35860,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 5,
+   "callees": [
+    "_nv035645rm",
+    "_nv035668rm",
+    "_nv035675rm",
+    "_nv035779rm",
+    "_nv041838rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "Hshub[0]"
+   ],
+   "diagnostics": [],
+   "class": "Hshub"
+  },
+  {
+   "class_id": "5b3331",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 35861,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv035779rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Hshub"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 45895,
+   "reads": 59,
+   "writes": 0,
+   "registers_read": [
+    "21228",
+    "2167c",
+    "21c00",
+    "21c14",
+    "21c18",
+    "2243c",
+    "100b14",
+    "100b18",
+    "100ce0",
+    "118fb0",
+    "12006c",
+    "120074",
+    "1373a0",
+    "17e000",
+    "17e27c",
+    "17e3f4",
+    "409660",
+    "9a016c",
+    "9a0470",
+    "9a050c",
+    "9a0590"
+   ],
+   "registers_written": [],
+   "callee_calls": 18,
+   "callees": [
+    "_nv030195rm",
+    "_nv030912rm",
+    "_nv043742rm",
+    "_nv043995rm",
+    "_nv044497rm",
+    "_nv044618rm",
+    "_nv045239rm",
+    "_nv045274rm",
+    "_nv045277rm",
+    "_nv045292rm",
+    "_nv045300rm",
+    "_nv045419rm",
+    "_nv045514rm",
+    "_nv045521rm",
+    "_nv045868rm",
+    "registry:RMCompbitBackingSize",
+    "registry:RMZBCFlushEnable",
+    "registry:RmProtectedMemorySizeInMB"
+   ],
+   "body_state_changes": 3,
+   "objects_changed": [
+    "GPU",
+    "GraphicsManager",
+    "MemoryManager",
+    "MemorySystem"
+   ],
+   "diagnostics": [
+    "A5a4",
+    "A905"
+   ],
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "PreInitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 45897,
+   "reads": 3,
+   "writes": 0,
+   "registers_read": [
+    "21c14",
+    "2243c",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 45,
+   "callees": [
+    "_nv000299rm",
+    "_nv019141rm",
+    "_nv019282rm",
+    "_nv030176rm",
+    "_nv044391rm",
+    "registry:ForceP2P",
+    "registry:NvLinkPeerThroughL2",
+    "registry:RMAERRForceDisable",
+    "registry:RMAltL2ArbCYA",
+    "registry:RMAsrEnable",
+    "registry:RMAsrWakeup",
+    "registry:RMAssertOnEccErrors",
+    "registry:RMBug1790718War",
+    "registry:RMDisableFbAddressRetraining",
+    "registry:RMDisableIntrIllegalCompstatAccess",
+    "registry:RMDisableLRCCoalescing",
+    "registry:RMDisablePostL2Compression",
+    "registry:RMDisableRCOnDBE",
+    "registry:RMDisableWarBug1761410",
+    "registry:RMDisableZBCDefaultLoad",
+    "registry:RMDisplayRemapSupport",
+    "registry:RMFermiL2CacheBypass",
+    "registry:RMG5xL2VidmemPromote",
+    "registry:RMIsoCommitUnallocate",
+    "registry:RML2MaxWaysSysmem",
+    "registry:RML2PreFill",
+    "registry:RMROPL2FuseMaskForFModel",
+    "registry:RMSysmemSelectAtomicsConfig",
+    "registry:RMSysmemSelectAtomicsConfigNcoh",
+    "registry:RmAllowComptagZero",
+    "registry:RmEnableL2CohErrorIntr",
+    "registry:RmOrigFbReqSize"
+   ],
+   "body_state_changes": 4,
+   "objects_changed": [
+    "GPU",
+    "MemorySystem"
+   ],
+   "diagnostics": [],
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Unhandled CPU exception (UC_ERR_EXCEPTION) at 0x1048ea7d _nv044284rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 45882,
+   "reads": 4,
+   "writes": 3,
+   "registers_read": [
+    "200",
+    "100c80",
+    "12006c",
+    "17e2b0"
+   ],
+   "registers_written": [
+    "200",
+    "100c80",
+    "17e2b0"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv045881rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "A191",
+    "A1af"
+   ],
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 45883,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv000182rm",
+    "_nv000234rm",
+    "_nv047868rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "no end within 240 s (a wait the fixtures never satisfy)",
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "174e21",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 45894,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "MemorySystem"
+  },
+  {
+   "class_id": "7faff1",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41691,
+   "reads": 46,
+   "writes": 0,
+   "registers_read": [
+    "21c00",
+    "21c14",
+    "2243c",
+    "12006c",
+    "120074",
+    "1373a0",
+    "14058c",
+    "17e000",
+    "17e27c",
+    "17e480",
+    "9a016c"
+   ],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv041632rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GPU",
+    "KernelMemorySystem",
+    "MemorySystem"
+   ],
+   "diagnostics": [],
+   "class": "KernelMemorySystem"
+  },
+  {
+   "class_id": "7faff1",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 41688,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv041625rm",
+    "_nv046747rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "S1f.115"
+   ],
+   "class": "KernelMemorySystem"
+  },
+  {
+   "class_id": "7faff1",
+   "slot": "PreLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41692,
+   "reads": 1,
+   "writes": 1,
+   "registers_read": [
+    "100c10"
+   ],
+   "registers_written": [
+    "100c10"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv041665rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelMemorySystem"
+  },
+  {
+   "class_id": "7faff1",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41689,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelMemorySystem"
+  },
+  {
+   "class_id": "7faff1",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "unexpected external nv_get_device_memory_config",
+   "instances": 1,
+   "statuses": [],
+   "body": 41690,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv049754rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelMemorySystem"
+  },
+  {
+   "class_id": "22ad47",
+   "slot": "PreInitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x104cc78e _nv044123rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 44123,
+   "reads": 7,
+   "writes": 2,
+   "registers_read": [
+    "2008",
+    "100a0c",
+    "100e34",
+    "100e48",
+    "104028"
+   ],
+   "registers_written": [
+    "100e34",
+    "100e48"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv044065rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelBus",
+    "MemoryManager"
+   ],
+   "diagnostics": [],
+   "class": "MemoryManager"
+  },
+  {
+   "class_id": "22ad47",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 44120,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv043997rm",
+    "_nv046747rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "S1f.50d",
+    "S1f.30c"
+   ],
+   "class": "MemoryManager"
+  },
+  {
+   "class_id": "22ad47",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 44121,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv043864rm",
+    "_nv043876rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "MemoryManager"
+  },
+  {
+   "class_id": "22ad47",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 44122,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "MemoryManager"
+  },
+  {
+   "class_id": "790a3c",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 47702,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv047612rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU",
+    "Nvlink"
+   ],
+   "diagnostics": [],
+   "class": "Nvlink"
+  },
+  {
+   "class_id": "790a3c",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 47699,
+   "reads": 43,
+   "writes": 13,
+   "registers_read": [
+    "15f8",
+    "1371c4",
+    "1fbc00",
+    "1fbc04",
+    "1fbc08",
+    "1fbc18",
+    "a00140",
+    "a00220",
+    "a00240",
+    "a00254",
+    "a00268",
+    "a0027c",
+    "a00290",
+    "a002a4",
+    "a06008",
+    "a06044",
+    "a06080",
+    "a06830",
+    "a10000",
+    "a16c00",
+    "a18000",
+    "a1ec00",
+    "a20000",
+    "a26c00",
+    "a28000",
+    "a2ec00",
+    "a30000",
+    "a36c00",
+    "a38000",
+    "a3ec00"
+   ],
+   "registers_written": [
+    "15f8",
+    "1371c4",
+    "a00220",
+    "a00240",
+    "a00254",
+    "a00268",
+    "a0027c",
+    "a00290",
+    "a002a4",
+    "a044b0",
+    "a06818",
+    "a0681c"
+   ],
+   "callee_calls": 62,
+   "callees": [
+    "_nv005245rm",
+    "_nv006684rm",
+    "_nv020782rm",
+    "_nv035754rm",
+    "_nv035784rm",
+    "_nv038211rm",
+    "_nv041840rm",
+    "_nv047178rm",
+    "_nv047187rm",
+    "_nv047196rm",
+    "_nv047225rm",
+    "_nv047229rm",
+    "_nv047264rm",
+    "_nv047361rm",
+    "_nv047422rm",
+    "_nv047564rm",
+    "_nv047587rm",
+    "_nv047625rm",
+    "_nv047684rm",
+    "_nv047685rm",
+    "_nv047698rm",
+    "_nv049086rm",
+    "_nv049684rm",
+    "_nv049688rm",
+    "_nv051762rm",
+    "_nv056228rm"
+   ],
+   "body_state_changes": 16,
+   "objects_changed": [
+    "Nvlink"
+   ],
+   "diagnostics": [],
+   "class": "Nvlink"
+  },
+  {
+   "class_id": "790a3c",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 47700,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv029571rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Nvlink"
+  },
+  {
+   "class_id": "a576e2",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 34705,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "OBJHDACODEC"
+   ],
+   "diagnostics": [],
+   "class": "OBJHDACODEC"
+  },
+  {
+   "class_id": "a576e2",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 34708,
+   "reads": 0,
+   "writes": 1,
+   "registers_read": [],
+   "registers_written": [
+    "10ecc0"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv003747rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJHDACODEC"
+  },
+  {
+   "class_id": "d7a41d",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 29562,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 7,
+   "callees": [
+    "_nv029392rm",
+    "_nv043694rm",
+    "_nv043743rm",
+    "_nv046747rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "S1f.c7",
+    "S1f.101"
+   ],
+   "class": "OBJGMMU"
+  },
+  {
+   "class_id": "d7a41d",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 29563,
+   "reads": 1,
+   "writes": 1,
+   "registers_read": [
+    "100a2c"
+   ],
+   "registers_written": [
+    "100a2c"
+   ],
+   "callee_calls": 8,
+   "callees": [
+    "_nv029390rm",
+    "_nv029427rm",
+    "_nv029429rm",
+    "_nv029437rm",
+    "_nv029439rm",
+    "_nv029497rm",
+    "_nv029558rm",
+    "_nv029597rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJGMMU"
+  },
+  {
+   "class_id": "d7a41d",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 29564,
+   "reads": 3,
+   "writes": 2,
+   "registers_read": [
+    "122454",
+    "8f0a3c"
+   ],
+   "registers_written": [
+    "8f0a3c"
+   ],
+   "callee_calls": 1,
+   "callees": [
+    "_nv029430rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJGMMU"
+  },
+  {
+   "class_id": "29362f",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 40957,
+   "reads": 6,
+   "writes": 3,
+   "registers_read": [
+    "100e34",
+    "100e48"
+   ],
+   "registers_written": [
+    "100e34",
+    "100e48"
+   ],
+   "callee_calls": 5,
+   "callees": [
+    "_nv013558rm",
+    "_nv040727rm",
+    "_nv046747rm",
+    "_nv047869rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "KernelGmmu"
+   ],
+   "diagnostics": [
+    "S1f.ca"
+   ],
+   "class": "KernelGmmu"
+  },
+  {
+   "class_id": "29362f",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x105c1ac0 _nv043720rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 40958,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv040729rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "A11a3"
+   ],
+   "class": "KernelGmmu"
+  },
+  {
+   "class_id": "29362f",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1004b474 _nv034563rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 40959,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv031331rm",
+    "_nv031407rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelGmmu"
+  },
+  {
+   "class_id": "cc4c31",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18656,
+   "reads": 12,
+   "writes": 2,
+   "registers_read": [
+    "2008",
+    "22430",
+    "22434",
+    "22438",
+    "100a0c",
+    "100e34",
+    "100e48",
+    "104028",
+    "120070",
+    "120078"
+   ],
+   "registers_written": [
+    "100e34",
+    "100e48"
+   ],
+   "callee_calls": 2,
+   "callees": [
+    "_nv034073rm",
+    "_nv039317rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "KernelBus",
+    "OBJBUS"
+   ],
+   "diagnostics": [],
+   "class": "OBJBUS"
+  },
+  {
+   "class_id": "cc4c31",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18653,
+   "reads": 14,
+   "writes": 0,
+   "registers_read": [
+    "2125c",
+    "21260",
+    "21264",
+    "21268",
+    "2126c",
+    "21270",
+    "21274",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv030482rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJBUS"
+   ],
+   "diagnostics": [],
+   "class": "OBJBUS"
+  },
+  {
+   "class_id": "cc4c31",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18654,
+   "reads": 3,
+   "writes": 12,
+   "registers_read": [
+    "1100",
+    "9080",
+    "88714"
+   ],
+   "registers_written": [
+    "1140",
+    "1900",
+    "1904",
+    "1908",
+    "190c",
+    "1910",
+    "1914",
+    "1918",
+    "191c",
+    "1c00",
+    "1c04"
+   ],
+   "callee_calls": 7,
+   "callees": [
+    "_nv019141rm",
+    "_nv019282rm",
+    "_nv030976rm",
+    "_nv030977rm",
+    "_nv036619rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GPU",
+    "OBJBUS"
+   ],
+   "diagnostics": [],
+   "class": "OBJBUS"
+  },
+  {
+   "class_id": "cc4c31",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18655,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJBUS"
+  },
+  {
+   "class_id": "d2ac57",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 39599,
+   "reads": 4,
+   "writes": 0,
+   "registers_read": [
+    "1708",
+    "8860c",
+    "88610",
+    "10100c"
+   ],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "_nv039334rm",
+    "_nv039375rm",
+    "_nv039376rm",
+    "_nv039468rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelBus"
+   ],
+   "diagnostics": [],
+   "class": "KernelBus"
+  },
+  {
+   "class_id": "d2ac57",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1014e859 _nv039592rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 39595,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv039592rm",
+    "_nv044135rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelBus"
+  },
+  {
+   "class_id": "d2ac57",
+   "slot": "PreLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 39600,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelBus"
+  },
+  {
+   "class_id": "d2ac57",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 39596,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv039312rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelBus"
+  },
+  {
+   "class_id": "d2ac57",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1004b474 _nv034563rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 39597,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv039462rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelBus"
+  },
+  {
+   "class_id": "8a20bf",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 27306,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJFBFLCN"
+  },
+  {
+   "class_id": "8a20bf",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 27308,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "_nv027265rm",
+    "_nv028797rm",
+    "_nv052999rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "NvDebugDump",
+    "OBJFBFLCN"
+   ],
+   "diagnostics": [],
+   "class": "OBJFBFLCN"
+  },
+  {
+   "class_id": "8a20bf",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 27311,
+   "reads": 9,
+   "writes": 6,
+   "registers_read": [
+    "9a4040",
+    "9a4048",
+    "9a407c",
+    "9a4100",
+    "9a410c",
+    "9a412c"
+   ],
+   "registers_written": [
+    "9a4014",
+    "9a4040",
+    "9a407c",
+    "9a4084",
+    "9a4100"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv027289rm",
+    "_nv028572rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "S1f.971"
+   ],
+   "class": "OBJFBFLCN"
+  },
+  {
+   "class_id": "8a20bf",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "no end within 240 s (a wait the fixtures never satisfy)",
+   "class": "OBJFBFLCN"
+  },
+  {
+   "class_id": "899e48",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 26118,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv026109rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "VirtMemAllocator"
+   ],
+   "diagnostics": [],
+   "class": "VirtMemAllocator"
+  },
+  {
+   "class_id": "899e48",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 26119,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "VirtMemAllocator"
+  },
+  {
+   "class_id": "55952e",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 0,
+   "statuses": [],
+   "body": null,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelDisplay"
+  },
+  {
+   "class_id": "55952e",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 0,
+   "statuses": [],
+   "body": null,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelDisplay"
+  },
+  {
+   "class_id": "55952e",
+   "slot": "Load",
+   "completed": true,
+   "instances": 0,
+   "statuses": [],
+   "body": null,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelDisplay"
+  },
+  {
+   "class_id": "add018",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 27162,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 11,
+   "callees": [
+    "_nv013275rm",
+    "_nv013276rm",
+    "_nv013315rm",
+    "_nv013320rm",
+    "_nv027000rm",
+    "_nv027045rm",
+    "_nv027150rm",
+    "_nv027151rm",
+    "_nv027163rm",
+    "_nv030022rm"
+   ],
+   "body_state_changes": 3,
+   "objects_changed": [
+    "Fan"
+   ],
+   "diagnostics": [],
+   "class": "Fan"
+  },
+  {
+   "class_id": "add018",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 27165,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Fan"
+  },
+  {
+   "class_id": "2f465a",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 34082,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 26,
+   "callees": [
+    "_nv000260rm",
+    "_nv000333rm",
+    "_nv033962rm",
+    "registry:RMDebugOverrideSMCHwGpcReorder",
+    "registry:RMDebugSMCDynamicTpcFs",
+    "registry:RMDebugSetSMCMode",
+    "registry:RmSkipSkylineChecker",
+    "registry:RmSkylineInstCount",
+    "registry:RmVgpcSingletonMask",
+    "registry:RmVgpcSingletonMaskEighth",
+    "registry:RmVgpcSingletonMaskHalf",
+    "registry:RmVgpcSingletonMaskMiniHalf",
+    "registry:RmVgpcSingletonMaskMiniQuarter",
+    "registry:RmVgpcSingletonMaskQuarter",
+    "registry:RmVgpcSkyline",
+    "registry:RmVgpcSkyline1",
+    "registry:RmVgpcSkylineEighth",
+    "registry:RmVgpcSkylineEighth1",
+    "registry:RmVgpcSkylineHalf",
+    "registry:RmVgpcSkylineHalf1",
+    "registry:RmVgpcSkylineMiniHalf",
+    "registry:RmVgpcSkylineMiniHalf1",
+    "registry:RmVgpcSkylineMiniQuarter",
+    "registry:RmVgpcSkylineMiniQuarter1",
+    "registry:RmVgpcSkylineQuarter",
+    "registry:RmVgpcSkylineQuarter1"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "GraphicsManager"
+  },
+  {
+   "class_id": "2f465a",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 34083,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv034085rm",
+    "_nv046151rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "GraphicsManager"
+  },
+  {
+   "class_id": "fd75d0",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 46207,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv041842rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "MIGManager"
+  },
+  {
+   "class_id": "1c1bf",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41881,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv041814rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelMIGManager"
+  },
+  {
+   "class_id": "d334df",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 33667,
+   "reads": 2,
+   "writes": 31,
+   "registers_read": [
+    "200"
+   ],
+   "registers_written": [
+    "13c820",
+    "13c920",
+    "13cbe0",
+    "13dc04",
+    "4041f0",
+    "4041f4",
+    "405860",
+    "405864",
+    "40590c",
+    "405910",
+    "405bf0",
+    "405bf4",
+    "406000",
+    "406004",
+    "407000",
+    "407004",
+    "4078c0",
+    "4078c4",
+    "408040",
+    "408044",
+    "408810",
+    "408814",
+    "4089a8",
+    "4089ac",
+    "408a24",
+    "408a80",
+    "408a84",
+    "40917c",
+    "409890",
+    "409894",
+    "4098b0"
+   ],
+   "callee_calls": 9,
+   "callees": [
+    "_nv031723rm",
+    "_nv031724rm",
+    "_nv031779rm",
+    "_nv033245rm",
+    "_nv033433rm",
+    "_nv033505rm",
+    "_nv041838rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GPU",
+    "GraphicsManager",
+    "Graphics[0]"
+   ],
+   "diagnostics": [
+    "Aa53",
+    "Aa53"
+   ],
+   "class": "Graphics"
+  },
+  {
+   "class_id": "d334df",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "register 0x1070 has no transcript value",
+   "instances": 1,
+   "statuses": [],
+   "body": 33663,
+   "reads": 1,
+   "writes": 1,
+   "registers_read": [
+    "200"
+   ],
+   "registers_written": [
+    "400100"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv033300rm",
+    "_nv033662rm",
+    "_nv041838rm"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "GraphicsManager",
+    "Graphics[0]"
+   ],
+   "diagnostics": [
+    "Aa53",
+    "Aa53",
+    "Aa53",
+    "Aa53",
+    "Aa53",
+    "Aa53"
+   ],
+   "class": "Graphics"
+  },
+  {
+   "class_id": "d334df",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1048d870 _nv045272rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 33665,
+   "reads": 1,
+   "writes": 1,
+   "registers_read": [
+    "400500"
+   ],
+   "registers_written": [
+    "400500"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv033664rm",
+    "_nv041838rm",
+    "_nv059509rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "Aa53",
+    "A9f4",
+    "A9f5"
+   ],
+   "class": "Graphics"
+  },
+  {
+   "class_id": "ea3fa9",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41066,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv030463rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "KernelGraphics[0]"
+   ],
+   "diagnostics": [],
+   "class": "KernelGraphics"
+  },
+  {
+   "class_id": "ea3fa9",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41067,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv027520rm",
+    "_nv030608rm",
+    "_nv040200rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelFifo"
+   ],
+   "diagnostics": [],
+   "class": "KernelGraphics"
+  },
+  {
+   "class_id": "ea3fa9",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x10662df1 _nv032933rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 41068,
+   "reads": 41,
+   "writes": 0,
+   "registers_read": [
+    "200",
+    "21c1c",
+    "22430",
+    "1373a0",
+    "404030",
+    "500c30",
+    "500c34",
+    "500c38",
+    "508c30",
+    "508c34",
+    "508c38",
+    "510c30",
+    "510c34",
+    "510c38",
+    "518c30",
+    "518c34",
+    "518c38",
+    "520c30",
+    "520c34",
+    "520c38",
+    "528c30",
+    "528c34",
+    "528c38"
+   ],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv041042rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "Aa53",
+    "Aa53",
+    "Aa60",
+    "A2158",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "Aa60",
+    "A2252",
+    "A17e7",
+    "A2252",
+    "A17e7"
+   ],
+   "class": "KernelGraphics"
+  },
+  {
+   "class_id": "9a25e4",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43239,
+   "reads": 2,
+   "writes": 0,
+   "registers_read": [
+    "21434",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv030951rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJLSFM"
+  },
+  {
+   "class_id": "9a25e4",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43236,
+   "reads": 13,
+   "writes": 0,
+   "registers_read": [
+    "21644",
+    "10ac08"
+   ],
+   "registers_written": [],
+   "callee_calls": 36,
+   "callees": [
+    "_nv005245rm",
+    "_nv016941rm",
+    "_nv016949rm",
+    "_nv030464rm",
+    "_nv043182rm",
+    "_nv043197rm",
+    "_nv043212rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "OBJACR",
+    "OBJLSFM"
+   ],
+   "diagnostics": [
+    "A27d"
+   ],
+   "class": "OBJLSFM"
+  },
+  {
+   "class_id": "9a25e4",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43238,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJLSFM"
+  },
+  {
+   "class_id": "db32a1",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 16961,
+   "reads": 5,
+   "writes": 4,
+   "registers_read": [
+    "100cd4",
+    "10ac08"
+   ],
+   "registers_written": [
+    "100cd4"
+   ],
+   "callee_calls": 4,
+   "callees": [
+    "_nv016733rm",
+    "_nv016735rm",
+    "_nv016960rm",
+    "_nv016972rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJACR"
+   ],
+   "diagnostics": [
+    "S1f.b5"
+   ],
+   "class": "OBJACR"
+  },
+  {
+   "class_id": "db32a1",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 16955,
+   "reads": 2,
+   "writes": 0,
+   "registers_read": [
+    "21434",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 7,
+   "callees": [
+    "_nv016937rm",
+    "_nv016940rm",
+    "_nv016953rm",
+    "_nv030951rm",
+    "registry:RMCreateAcrRegion1",
+    "registry:RMCreateAcrRegion2",
+    "registry:RMPsdlCertSize"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJACR"
+   ],
+   "diagnostics": [],
+   "class": "OBJACR"
+  },
+  {
+   "class_id": "db32a1",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "no end within 240 s (a wait the fixtures never satisfy)",
+   "class": "OBJACR"
+  },
+  {
+   "class_id": "e1639",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "56"
+   ],
+   "body": 37356,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv036925rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJINFOROM"
+  },
+  {
+   "class_id": "e1639",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 37346,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 17,
+   "callees": [
+    "_nv017001rm",
+    "_nv031075rm",
+    "_nv036881rm",
+    "_nv037095rm",
+    "_nv037132rm",
+    "_nv037134rm",
+    "_nv037246rm",
+    "_nv037282rm",
+    "_nv047868rm",
+    "_nv047869rm",
+    "_nv052687rm",
+    "_nv052701rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "MemorySystem",
+    "OBJINFOROM"
+   ],
+   "diagnostics": [],
+   "class": "OBJINFOROM"
+  },
+  {
+   "class_id": "e1639",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "56"
+   ],
+   "body": 37348,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv036916rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJINFOROM"
+  },
+  {
+   "class_id": "f3d722",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 52516,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Pmu"
+  },
+  {
+   "class_id": "f3d722",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1004b474 _nv034563rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 51858,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv052645rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Pmu"
+  },
+  {
+   "class_id": "f3d722",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 51860,
+   "reads": 23,
+   "writes": 11,
+   "registers_read": [
+    "0",
+    "1598",
+    "2240c",
+    "10a040",
+    "10a04c",
+    "10a100",
+    "10a10c",
+    "10a3c0",
+    "10a3c4",
+    "1221fc"
+   ],
+   "registers_written": [
+    "10a010",
+    "10a014",
+    "10a01c",
+    "10a040",
+    "10a134",
+    "10a3c0",
+    "10aa70",
+    "10aa74",
+    "10ae74"
+   ],
+   "callee_calls": 7,
+   "callees": [
+    "_nv029200rm",
+    "_nv047869rm",
+    "_nv052192rm",
+    "_nv052253rm",
+    "_nv052305rm",
+    "_nv052412rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU"
+   ],
+   "diagnostics": [
+    "S1f.3e"
+   ],
+   "class": "Pmu"
+  },
+  {
+   "class_id": "f3d722",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 51861,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Pmu"
+  },
+  {
+   "class_id": "ab9d7d",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 42134,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelPmu"
+  },
+  {
+   "class_id": "112230",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43154,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv042964rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Lpwr"
+  },
+  {
+   "class_id": "112230",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x109cb340 _nv060963rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 43150,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv043181rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Lpwr"
+  },
+  {
+   "class_id": "112230",
+   "slot": "PreLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43155,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 16,
+   "callees": [
+    "_nv014047rm",
+    "_nv019318rm",
+    "_nv042890rm",
+    "_nv042917rm",
+    "_nv042937rm",
+    "_nv042971rm",
+    "_nv043166rm",
+    "_nv053226rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "Lpwr"
+   ],
+   "diagnostics": [],
+   "class": "Lpwr"
+  },
+  {
+   "class_id": "112230",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43151,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv051365rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Lpwr"
+  },
+  {
+   "class_id": "112230",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 43152,
+   "reads": 0,
+   "writes": 3,
+   "registers_read": [],
+   "registers_written": [
+    "10e07c",
+    "10e17c",
+    "1200a8"
+   ],
+   "callee_calls": 5,
+   "callees": [
+    "_nv014048rm",
+    "_nv019317rm",
+    "_nv042890rm",
+    "_nv043010rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU"
+   ],
+   "diagnostics": [],
+   "class": "Lpwr"
+  },
+  {
+   "class_id": "4507c4",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) at 0x0 None",
+   "instances": 1,
+   "statuses": [],
+   "body": 29250,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv006498rm",
+    "_nv013463rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GCX"
+   ],
+   "diagnostics": [],
+   "class": "GCX"
+  },
+  {
+   "class_id": "4507c4",
+   "slot": "PreLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 29252,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv029254rm"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "GCX"
+   ],
+   "diagnostics": [],
+   "class": "GCX"
+  },
+  {
+   "class_id": "4507c4",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 29251,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "GCX"
+  },
+  {
+   "class_id": "ed0b65",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x1085236e _nv050980rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 50986,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 9,
+   "callees": [
+    "_nv050321rm",
+    "_nv050705rm",
+    "_nv050732rm",
+    "_nv050980rm",
+    "_nv051038rm",
+    "_nv051981rm",
+    "_nv052626rm",
+    "registry:AllowMaxPerf",
+    "registry:RMDisablePStates"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "Perf",
+    "Pmu"
+   ],
+   "diagnostics": [],
+   "class": "Perf"
+  },
+  {
+   "class_id": "ed0b65",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x10861b49 _nv050987rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 50987,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "_nv050687rm",
+    "_nv050733rm",
+    "_nv051039rm",
+    "_nv053004rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Perf"
+  },
+  {
+   "class_id": "ed0b65",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 50988,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv050734rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "Perf"
+  },
+  {
+   "class_id": "c53a57",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 42120,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv042117rm",
+    "_nv051131rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelPerf"
+   ],
+   "diagnostics": [],
+   "class": "KernelPerf"
+  },
+  {
+   "class_id": "c53a57",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 42121,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv042117rm",
+    "_nv051132rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelPerf"
+   ],
+   "diagnostics": [],
+   "class": "KernelPerf"
+  },
+  {
+   "class_id": "8f99e1",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18405,
+   "reads": 4,
+   "writes": 0,
+   "registers_read": [
+    "21500",
+    "21644",
+    "85304",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 11,
+   "callees": [
+    "_nv018387rm",
+    "_nv018388rm",
+    "_nv029006rm",
+    "_nv046913rm",
+    "_nv046969rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "OBJBSP[0]"
+   ],
+   "diagnostics": [],
+   "class": "OBJBSP"
+  },
+  {
+   "class_id": "8f99e1",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18407,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 8,
+   "callees": [
+    "_nv019141rm",
+    "_nv019166rm",
+    "_nv019240rm",
+    "_nv019244rm",
+    "_nv019282rm",
+    "_nv028797rm",
+    "_nv053817rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU",
+    "NvDebugDump",
+    "OBJRC"
+   ],
+   "diagnostics": [],
+   "class": "OBJBSP"
+  },
+  {
+   "class_id": "8f99e1",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 18410,
+   "reads": 2,
+   "writes": 8,
+   "registers_read": [
+    "21644"
+   ],
+   "registers_written": [
+    "84014",
+    "84134",
+    "84674",
+    "85320",
+    "85324",
+    "85328",
+    "8532c",
+    "85330"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv028572rm",
+    "_nv046984rm",
+    "_nv055985rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GPU",
+    "OBJBSP[0]"
+   ],
+   "diagnostics": [],
+   "class": "OBJBSP"
+  },
+  {
+   "class_id": "8dd911",
+   "slot": "PreInitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 19420,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 2,
+   "callees": [
+    "_nv019415rm",
+    "_nv054301rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJCIPHER"
+  },
+  {
+   "class_id": "793ceb",
+   "slot": "PreInitLocked",
+   "completed": true,
+   "instances": 9,
+   "statuses": [
+    "0"
+   ],
+   "body": 19109,
+   "reads": 18,
+   "writes": 18,
+   "registers_read": [
+    "200",
+    "104414",
+    "104494",
+    "104514",
+    "104594",
+    "104614",
+    "104694",
+    "104714",
+    "104794",
+    "104814"
+   ],
+   "registers_written": [
+    "200",
+    "104414",
+    "104494",
+    "104514",
+    "104594",
+    "104614",
+    "104694",
+    "104714",
+    "104794",
+    "104814"
+   ],
+   "callee_calls": 9,
+   "callees": [
+    "_nv019098rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJCE"
+  },
+  {
+   "class_id": "793ceb",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 9,
+   "statuses": [
+    "0"
+   ],
+   "body": 19107,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 54,
+   "callees": [
+    "_nv018857rm",
+    "_nv019141rm",
+    "_nv019166rm",
+    "_nv019282rm",
+    "_nv053817rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU",
+    "OBJRC"
+   ],
+   "diagnostics": [],
+   "class": "OBJCE"
+  },
+  {
+   "class_id": "793ceb",
+   "slot": "PreLoad",
+   "completed": true,
+   "instances": 9,
+   "statuses": [
+    "0"
+   ],
+   "body": 19113,
+   "reads": 9,
+   "writes": 11,
+   "registers_read": [
+    "104414",
+    "104494",
+    "104514",
+    "104594",
+    "104614",
+    "104694",
+    "104714",
+    "104794",
+    "104814"
+   ],
+   "registers_written": [
+    "104200",
+    "104204",
+    "104414",
+    "104494",
+    "104514",
+    "104594",
+    "104614",
+    "104694",
+    "104714",
+    "104794",
+    "104814"
+   ],
+   "callee_calls": 29,
+   "callees": [
+    "_nv019105rm",
+    "_nv019112rm",
+    "_nv030976rm",
+    "_nv030977rm",
+    "_nv037825rm"
+   ],
+   "body_state_changes": 10,
+   "objects_changed": [
+    "GPU",
+    "OBJCE[0]",
+    "OBJCE[1]",
+    "OBJCE[2]",
+    "OBJCE[3]",
+    "OBJCE[4]",
+    "OBJCE[5]",
+    "OBJCE[6]",
+    "OBJCE[7]",
+    "OBJCE[8]"
+   ],
+   "diagnostics": [],
+   "class": "OBJCE"
+  },
+  {
+   "class_id": "242aca",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 9,
+   "statuses": [
+    "0"
+   ],
+   "body": 39835,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 9,
+   "callees": [
+    "_nv030875rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelCE"
+  },
+  {
+   "class_id": "242aca",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1a"
+   ],
+   "body": 39837,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 6,
+   "callees": [
+    "_nv039705rm",
+    "_nv039762rm",
+    "_nv039840rm",
+    "_nv046747rm",
+    "_nv047869rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 2,
+   "objects_changed": [
+    "KernelCE[0]"
+   ],
+   "diagnostics": [
+    "S1a.4f"
+   ],
+   "class": "KernelCE"
+  },
+  {
+   "class_id": "e97b6c",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 3,
+   "statuses": [
+    "0"
+   ],
+   "body": 46437,
+   "reads": 6,
+   "writes": 0,
+   "registers_read": [
+    "21610",
+    "1373a0"
+   ],
+   "registers_written": [],
+   "callee_calls": 9,
+   "callees": [
+    "_nv029006rm",
+    "_nv052687rm"
+   ],
+   "body_state_changes": 3,
+   "objects_changed": [
+    "OBJMSENC[0]",
+    "OBJMSENC[1]",
+    "OBJMSENC[2]"
+   ],
+   "diagnostics": [],
+   "class": "OBJMSENC"
+  },
+  {
+   "class_id": "e97b6c",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 3,
+   "statuses": [
+    "0"
+   ],
+   "body": 46438,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 24,
+   "callees": [
+    "_nv019141rm",
+    "_nv019166rm",
+    "_nv019248rm",
+    "_nv019250rm",
+    "_nv019282rm",
+    "_nv028797rm",
+    "_nv053817rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU",
+    "NvDebugDump",
+    "OBJRC"
+   ],
+   "diagnostics": [],
+   "class": "OBJMSENC"
+  },
+  {
+   "class_id": "e97b6c",
+   "slot": "Load",
+   "completed": true,
+   "instances": 3,
+   "statuses": [
+    "0"
+   ],
+   "body": 46443,
+   "reads": 0,
+   "writes": 24,
+   "registers_read": [],
+   "registers_written": [
+    "1c8014",
+    "1c8134",
+    "1c8874",
+    "1c8f20",
+    "1c8f24",
+    "1c9200",
+    "1c9204",
+    "1c9208",
+    "1cc014",
+    "1cc134",
+    "1cc874",
+    "1ccf20",
+    "1ccf24",
+    "1cd200",
+    "1cd204",
+    "1cd208",
+    "1d0014",
+    "1d0134",
+    "1d0874",
+    "1d0f20",
+    "1d0f24",
+    "1d1200",
+    "1d1204",
+    "1d1208"
+   ],
+   "callee_calls": 9,
+   "callees": [
+    "_nv028572rm",
+    "_nv030195rm",
+    "_nv046424rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU"
+   ],
+   "diagnostics": [],
+   "class": "OBJMSENC"
+  },
+  {
+   "class_id": "28c408",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 55926,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 5,
+   "callees": [
+    "_nv028639rm",
+    "_nv028658rm",
+    "_nv028797rm",
+    "_nv053817rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "NvDebugDump",
+    "OBJRC",
+    "OBJSEC2"
+   ],
+   "diagnostics": [],
+   "class": "OBJSEC2"
+  },
+  {
+   "class_id": "28c408",
+   "slot": "Load",
+   "completed": false,
+   "stopped": "no end within 240 s (a wait the fixtures never satisfy)",
+   "class": "OBJSEC2"
+  },
+  {
+   "class_id": "28c408",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 55934,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJSEC2"
+  },
+  {
+   "class_id": "f3e155",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 40424,
+   "reads": 1,
+   "writes": 0,
+   "registers_read": [
+    "2008"
+   ],
+   "registers_written": [],
+   "callee_calls": 6,
+   "callees": [
+    "_nv040227rm",
+    "_nv040247rm",
+    "_nv040322rm",
+    "_nv042153rm",
+    "_nv043257rm",
+    "_nv052691rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "KernelFifo",
+    "KernelRc"
+   ],
+   "diagnostics": [],
+   "class": "KernelFifo"
+  },
+  {
+   "class_id": "f3e155",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 40425,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelFifo"
+  },
+  {
+   "class_id": "f3e155",
+   "slot": "PostLoad",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x105112c0 _nv040234rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 40427,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 1,
+   "callees": [
+    "_nv040366rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "KernelFifo"
+  },
+  {
+   "class_id": "b02365",
+   "slot": "InitLocked",
+   "completed": false,
+   "stopped": "Invalid memory read (UC_ERR_READ_UNMAPPED) at 0x105112c0 _nv040234rm",
+   "instances": 1,
+   "statuses": [],
+   "body": 28307,
+   "reads": 1,
+   "writes": 2,
+   "registers_read": [
+    "9140"
+   ],
+   "registers_written": [
+    "9100",
+    "9140"
+   ],
+   "callee_calls": 2,
+   "callees": [
+    "_nv028306rm",
+    "_nv053815rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "OBJRC"
+   ],
+   "diagnostics": [],
+   "class": "OBJFIFO"
+  },
+  {
+   "class_id": "b02365",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "1f"
+   ],
+   "body": 28309,
+   "reads": 24,
+   "writes": 82,
+   "registers_read": [
+    "200",
+    "1100",
+    "2630",
+    "2640",
+    "3080",
+    "9080",
+    "4013c",
+    "4213c",
+    "4413c",
+    "4613c",
+    "4813c",
+    "4a13c",
+    "4c13c",
+    "4e13c",
+    "5013c",
+    "5213c",
+    "5413c",
+    "5613c",
+    "5813c",
+    "5a13c",
+    "88004",
+    "88014",
+    "88018",
+    "88714"
+   ],
+   "registers_written": [
+    "200",
+    "1140",
+    "12d0",
+    "2100",
+    "2140",
+    "2528",
+    "2630",
+    "26e0",
+    "26ec",
+    "40108",
+    "4010c",
+    "4013c",
+    "40148",
+    "4014c",
+    "42108",
+    "4210c",
+    "4213c",
+    "42148",
+    "4214c",
+    "44108",
+    "4410c",
+    "4413c",
+    "44148",
+    "4414c",
+    "46108",
+    "4610c",
+    "4613c",
+    "46148",
+    "4614c",
+    "48108",
+    "4810c",
+    "4813c",
+    "48148",
+    "4814c",
+    "4a108",
+    "4a10c",
+    "4a13c",
+    "4a148",
+    "4a14c",
+    "4c108",
+    "4c10c",
+    "4c13c",
+    "4c148",
+    "4c14c",
+    "4e108",
+    "4e10c",
+    "4e13c",
+    "4e148",
+    "4e14c",
+    "50108",
+    "5010c",
+    "5013c",
+    "50148",
+    "5014c",
+    "52108",
+    "5210c",
+    "5213c",
+    "52148",
+    "5214c",
+    "54108",
+    "5410c",
+    "5413c",
+    "54148",
+    "5414c",
+    "56108",
+    "5610c",
+    "5613c",
+    "56148",
+    "5614c",
+    "58108",
+    "5810c",
+    "5813c",
+    "58148",
+    "5814c",
+    "5a108",
+    "5a10c",
+    "5a13c",
+    "5a148",
+    "5a14c",
+    "88004"
+   ],
+   "callee_calls": 3,
+   "callees": [
+    "_nv028308rm",
+    "_nv047869rm",
+    "_nv059509rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [
+    "GPU",
+    "KernelBif",
+    "OBJBUS",
+    "OBJFIFO"
+   ],
+   "diagnostics": [
+    "A53d",
+    "S1f.a15",
+    "S1f.ce1",
+    "S1f.4b8",
+    "S1f.10a3"
+   ],
+   "class": "OBJFIFO"
+  },
+  {
+   "class_id": "b02365",
+   "slot": "PostLoad",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "51"
+   ],
+   "body": 28310,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv028210rm",
+    "_nv046747rm",
+    "_nv047869rm"
+   ],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [
+    "S51.184"
+   ],
+   "class": "OBJFIFO"
+  },
+  {
+   "class_id": "fd2ab9",
+   "slot": "InitLocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 26428,
+   "reads": 0,
+   "writes": 2,
+   "registers_read": [],
+   "registers_written": [
+    "dc60",
+    "dc68"
+   ],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJDPAUX"
+  },
+  {
+   "class_id": "fd2ab9",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 26431,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 0,
+   "callees": [],
+   "body_state_changes": 0,
+   "objects_changed": [],
+   "diagnostics": [],
+   "class": "OBJDPAUX"
+  },
+  {
+   "class_id": "f9a17d",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 59806,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 3,
+   "callees": [
+    "_nv052687rm",
+    "_nv054239rm",
+    "_nv054281rm"
+   ],
+   "body_state_changes": 3,
+   "objects_changed": [
+    "GPU",
+    "OBJUVM"
+   ],
+   "diagnostics": [],
+   "class": "OBJUVM"
+  },
+  {
+   "class_id": "c8c00f",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 41551,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 4,
+   "callees": [
+    "_nv006684rm",
+    "_nv041543rm",
+    "_nv052687rm",
+    "registry:RmHwpmExtendedBuffer"
+   ],
+   "body_state_changes": 7,
+   "objects_changed": [
+    "KernelHwpm"
+   ],
+   "diagnostics": [],
+   "class": "KernelHwpm"
+  },
+  {
+   "class_id": "97e43b",
+   "slot": "InitUnlocked",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "51"
+   ],
+   "body": 36573,
+   "reads": 0,
+   "writes": 0,
+   "registers_read": [],
+   "registers_written": [],
+   "callee_calls": 24,
+   "callees": [
+    "_nv006679rm",
+    "_nv006684rm",
+    "_nv030946rm",
+    "_nv036289rm",
+    "_nv036293rm",
+    "_nv036317rm",
+    "_nv036416rm",
+    "_nv036423rm",
+    "_nv036434rm",
+    "_nv036446rm",
+    "_nv036449rm",
+    "_nv036572rm",
+    "_nv051430rm",
+    "_nv052687rm",
+    "registry:RmHwpmExtendedBuffer",
+    "registry:RmProfilerControl",
+    "registry:RmProfilerFeature"
+   ],
+   "body_state_changes": 7,
+   "objects_changed": [
+    "OBJHWPM"
+   ],
+   "diagnostics": [],
+   "class": "OBJHWPM"
+  },
+  {
+   "class_id": "97e43b",
+   "slot": "Load",
+   "completed": true,
+   "instances": 1,
+   "statuses": [
+    "0"
+   ],
+   "body": 36574,
+   "reads": 0,
+   "writes": 31,
+   "registers_read": [],
+   "registers_written": [
+    "244018",
+    "244218",
+    "244418",
+    "244618",
+    "244818",
+    "244a18",
+    "246018",
+    "246218",
+    "246418",
+    "246618",
+    "246818",
+    "246a18",
+    "246c18",
+    "246e18",
+    "248018",
+    "24a124"
+   ],
+   "callee_calls": 2,
+   "callees": [
+    "_nv030977rm",
+    "_nv036137rm"
+   ],
+   "body_state_changes": 1,
+   "objects_changed": [
+    "GPU",
+    "OBJHWPM"
+   ],
+   "diagnostics": [],
+   "class": "OBJHWPM"
+  }
+ ]
+}

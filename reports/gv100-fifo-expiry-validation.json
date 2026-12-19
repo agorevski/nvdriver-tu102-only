@@ -1,0 +1,50 @@
+{
+  "scope": "GV100 PF FIFO expiry ID lifetime and selected round-robin member policy",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-fifo-deadline-rea/index.json",
+    "reports/gv100-fifo-rotation-rea/index.json"
+  ],
+  "implemented": [
+    "The deadline service records an in-flight expiry under the FIFO lock before removing the live heap entry. ID release under that same lock returns Busy and preserves the token while an inline callback is outstanding.",
+    "The service clears the expiry pin on both completion and an aborting callback error. A success clears it in the next sampling lock interval, retaining the original callback-outside-lock ordering.",
+    "The selected mode 1 rotation implements eligible-member scan, quota reload and decrement, the index-zero choice, and the post-rotation switch predicate. It works directly over borrowed member storage."
+  ],
+  "verification": {
+    "workspace_tests_passed": 488,
+    "original_rotation_and_switch_cases": 312,
+    "host_pci_checks": 95,
+    "host_cross_language_fifo_blocked_release_and_retry_passed": true,
+    "module_build_passed": true,
+    "audit_roots": 55,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Generate the oracle with tools/check_gv100_nonstall_binary.py in the REA Python environment.",
+    "Set NV_RS_GV100_FIFO_ROTATION_ORACLE to target/gv100-stall/original-fifo-rotation.txt. Run cargo test --workspace compare_original_fifo_rotation -- --ignored.",
+    "Run tools/test_pci_bridge.sh, make modules, make -C src/nvidia audit-codegen, and tools/check_native_codegen.py."
+  ],
+  "limits": [
+    "The expiry-ID pin is replacement-side lifetime protection. The test models process-context teardown colliding with synchronous expiry. Work handed off from the callback requires additional ownership and drain.",
+    "The original binary comparison covers policy mode 1 and the switch predicate. It models TSG/member memory and does not execute outgoing/incoming context operations or either reset path.",
+    "A hardware caller must supply the live TSG mapping and lock, remaining scheduler modes, selected context-switch and runlist operations, diagnostics, IRQ registration and actual recovery. The hardware was not bound to the replacement."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "2ab48afacaa2c7824d89db79d9bf6b4abbdbf46bd75e26febdc7089840e444a4",
+    "src/nvidia/src/fifo/deadline.rs": "693ce5fa75034b1182d4e4c4659ab46187fc5e148d534eccde397a5bfcd882ab",
+    "src/nvidia/src/fifo/deadline_tests.rs": "0fa7f825c84b0c3871c071792e501261bacb5060100724e8f9b48db282e128b1",
+    "src/nvidia/src/fifo/timeslice.rs": "a7fa6491cb3a066599ee9b594fa707ccc08ae8b7f7c129984c20e7124bf9b3d4",
+    "src/nvidia/src/fifo/timeslice_tests.rs": "af18bc3a82786b51dd0297deba4fce2ef80f10673432d9d7fa56b15fd415da6e",
+    "src/nvidia/kernel/fifo_ids.rs": "199ee28000607d98e83a25b5690a6976039a845bf51edf57b3b2a0d78a8c75da",
+    "src/nvidia/kernel/codegen_audit.rs": "6ed02ca85a596f66a4aa84f3dd542c3c25d8eee98286ec5796feff5a7031ea15",
+    "src/nvidia/Makefile": "44774766443416c325ab48f33a3e442dc1000b3dc43b89f0a02f72419bb5f113",
+    "tools/check_native_codegen.py": "360ee3098b71aaf99621d773c6effba789a132ffe4ed829c0d9a56e713d491c0",
+    "tools/check_gv100_nonstall_binary.py": "aa3e0c3f70e0725f01afae0625de1374e97da78817d69af3600c612c8e8a8948",
+    "tests/pci-mock/ffi.rs": "2870076934af63cec2d5cc4a377578bb7c4e82591a2dce1e27d5b3294581991d",
+    "target/gv100-stall/original-fifo-rotation.txt": "db1e39451acaa04bf14ff8f2f74bb0facea2406770afaf1a7c59f0035d12de75",
+    "target/codegen/audit.o": "aeeadee8be8bce893ebe35f43cfa6a4518b705b2b5fb4db56f2d3456a391b6ba",
+    "kernel-open/nvidia_rs.ko": "acbcb7b9ee18dbc6faa29df39c1d5d5e987048109417e57f3a20fa7a19640881"
+  }
+}

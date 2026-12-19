@@ -1,0 +1,20 @@
+[
+  {
+    "name": "_nv059562rm",
+    "address": "ram:0x06c023f0",
+    "evidence_id": "ev_1ca0ecbe053758b9d42abf500454a9615e8cea60f3c7f2a3e9cbfb7a43b848a2",
+    "file": "/home/geodd/nvidia-driver-rs/reports/nano-event-lifecycle-rea/_nv059562rm.rea.json"
+  },
+  {
+    "name": "_nv059566rm",
+    "address": "ram:0x06c03ab0",
+    "evidence_id": "ev_4e953fd529f1e688296cf988a46c3859311ba1042031b30b0be7f1d728ba2a2e",
+    "file": "/home/geodd/nvidia-driver-rs/reports/nano-event-lifecycle-rea/_nv059566rm.rea.json"
+  },
+  {
+    "name": "_nv059492rm",
+    "address": "ram:0x0617b8d0",
+    "evidence_id": "ev_ba642eedd0b81cc0f5e9436e3baee3f14f3db3fc1e4057495eb4d6826ef420d9",
+    "file": "/home/geodd/nvidia-driver-rs/reports/nano-event-lifecycle-rea/_nv059492rm.rea.json"
+  }
+]

@@ -1,0 +1,102 @@
+Selected GV100 fault BAR2 ownership and coherent PTE staging
+
+Production:
+New kernel/fault_bar2.rs FaultBar2<R,N> composes actual FaultOwner, a dedicated
+CPU-invisible VA reservation (existing checked VaSpace) and a real LinuxDma-backed
+UnpublishedRoot. initialize validates an actual never-activated fault extent and
+same-device DMA-mask/PCI authority, reserves its page-rounded length, creates a
+real coherent table context and writes every 4KiB leaf into actual DMA memory.
+The target allocation and table allocation contexts are distinct; both retain
+the same GPU/PCI domain and the enclosing actual GPU/module lease throughout.
+The root is explicitly the currently implemented full49-bit format2 tree. It is
+NOT claimed to match an installed BAR2 root shape or preserve other pre-existing
+BAR2 mappings; a dedicated unpublished address space is an explicit admission.
+No PTE publication is performed into a live root. Existing transaction rollback
+retains any earlier pages/tables and target backing on failure; automatic replay
+is refused. Cleanup drains page tables before target allocation and VA release.
+Failures retain the remaining contexts and actual GPU/module lease. Freeze pins
+all table allocations and prevents ordinary cleanup. Thaw requires explicit
+actual root/walk/translation/producer/IRQ quiescence; no completion is fabricated.
+Partial freeze before owner-ID allocation leaves no bogus thaw token retained.
+
+Mapping byte shape:
+LinuxFaultRing now explicitly owns fault backing rounded to4KiB, matching native
+040715 descriptor creation. A129-entry buffer owns8192 bytes, so a whole final
+PTE page cannot refer to unowned padding. Logical packet count remains129.
+The selected PTE is valid, coherent sysmem, GPU-uncached, zero kind/RO/atomic-
+disable. Every leaf points to the actual DMA/IOMMU address, while the reserved
+BAR2 virtual address is separate. No raw DMA address is used as virtual fault
+base. Device-visible width is still enforced by DMA API/negotiated mask and MMU
+format separately. Actual instance/root/TLB installation remains a required step.
+
+Important resolved provenance corrections:
+1) GPU+1f80 is KernelBus, NOT OBJBUS. Sparse OBJBUS+1b0/+1b8 probes previously
+   yielded018688/018492, but fresh REA proves those functions are unrelated MMIO
+   and PCI-status operations. They must never be used as BAR2 mapper evidence.
+   Original KernelBus classIDd2ac57 resolves through classdef002993 ->create006160
+   ->006539 ->selected pure setters005902/005903. Actual KernelBus+1b0 is039500
+   and+1b8 is039626. The selected instruction oracle now checks the distinct class.
+2) Matching public580 source excludes GV100 from its sysmem-fault-GPU-uncached
+   property mask, consistent with open-driver hardware scope. The CLOSED actual
+  005794 initializer uses mask0xf9f8ffe8 for group1 and explicitly sets byte468=1
+   for chipindex0x23. Native constructor006552 actually calls that initializer.
+   REA and original-instruction emulation verify this; public source alone would
+   incorrectly choose a cached PTE for this selected closed-driver branch.
+
+Actual original mapper/walk and remaining hardware sequence:
+- 039332 constructs hidden heap from actual KernelBus45e0..45e8 inclusive range.
+- 039500 calls the actual hidden heap allocator (owner0x6e76726d), then selected
+  KernelBus+138=039638 with actual memdesc page-array extent and flags9. Failed
+  walk update invokes heap free and zeros returned VA. Native cleanup does not
+  provide a rollback/completion proof for unknown partial hardware side effects.
+- 039626 frees hidden VA only; it does not itself clear PTEs, invalidate TLBs or
+  wait for a producer. Matching580 public source corroborates these facts.
+- 039638 installs selected format2 memdesc-derived PTEs through actual mmuWalkMap,
+  restores user context/bootstrap state, then flushes CPU WC and actual selected
+  bus flush/sysmembar before original040843 TLB invalidation. These are real
+  dependencies; no success callback substitutes for them in FaultBar2.
+- Hidden range size039316 sums BOTH actual default fault-buffer sizes, real
+  partition/FIFO/fault-method contributions and page rounding. One non-replayable
+  buffer's size cannot establish the actual hidden aperture window.
+- Actual virtual BAR2 bind is039307 (KernelBus+418). It derives instance aperture
+  from040815 and actual instance address, writes0x1714 as
+  ((aperture&3)<<28)|((address>>12)&0x0fffffff)|0xc0000000,
+  flushes CPU WC and polls0x1710 until bits0xc clear, with original timeout and
+  spin loop. Reset/sanity skip paths exist. FaultBar2 does not issue this yet.
+- Actual040843 invalidation requires original sanity/runtime/global-state policy,
+  real PDB descriptor and selected methods+160,+178,+180,+168, timeout, bus flush
+  and optional firmware route. Existing UVM host-method encoder is not proof of
+  this RM BAR2 completion path. These actual methods remain next integration work.
+
+Evidence:
+Reports/channel-fault-kernelbus*-rea, channel-fault-bar2-mapper-rea,
+channel-fault-bar2-walk-rea, channel-fault-bar2-bind-rea and
+channel-fault-gmmu-properties-rea contain complete fresh exact-artifact REA.
+The supplied reference tree is analysis-580.178.04/reference/
+open-gpu-kernel-modules-580.178.04, not the unrelated620 working checkout.
+The original pure assignment oracle now verifies49 selected bindings plus actual
+closed GV100 byte468==1. No native driver code or physical NVIDIA GPU is run.
+
+Validation:
+- tools/test_dma_bridge.sh:4330 actual C checks and21 actual Rust/C tests pass.
+  Three new staging tests cover129 entries/two PTE pages across a2MiB boundary,
+  actual coherent PTE bytes against shipped Volta C hwref macros, distinct VA
+  versus DMA address, seven held target/table allocations, freeze preventing
+  free, removal+explicit thaw, context-close failure retaining target/module pin,
+  retry cleanup, partial table-capacity rollback/no replay, invalid bounds and
+  insufficient hidden capacity. OS/PCI/DMA are modeled; real Rust owner and actual
+  production C adapter code execute. No physical DMA mapping is activated.
+- Host fixture Clippy -Dwarnings passes with the existing page_tables large-owner
+  error allowance; owned Rust formatting passes. Parent owns common module/VM
+  integration and production kernel/guest regressions after this checkpoint.
+
+Remaining:
+The constructor requires actual dedicated hidden-range authority and a never-
+activated target; it does not infer current global BAR2 state from numeric bounds.
+Need actual complete BAR2 root format/level/VA-limit selection, preserving or
+constructing every other BAR2 mapping, instance creation/flush/bind, RM TLB/bus
+flush completion and selected hidden-range/FIFO policy assembly. Then fault
+base/enable/IRQ programming and synchronized teardown can be connected. Real
+channel/TSG/GR/RC/scheduling/binding/notification providers are still mandatory.
+This is actual coherent mapping preparation, not an active BAR2 mapping, fault
+producer, drain/reset/submission/CUDA or full-hardware-matrix completion claim.

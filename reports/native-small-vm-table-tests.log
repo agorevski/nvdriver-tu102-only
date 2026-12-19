@@ -1,0 +1,41 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.68s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 9 tests
+test mmu::table_store::tests::capacity_and_architecture_fail_without_dangling_links ... ok
+test mmu::table_store::tests::shutdown_failure_cannot_resume_table_editing ... ok
+test mmu::table_store::tests::bottom_up_published_tree_and_adjacent_mapping ... ok
+test mmu::table_store::tests::pin_set_identity_prevents_foreign_and_empty_thaw ... ok
+test mmu::table_store::tests::retained_pin_storage_cannot_be_replaced_or_used_for_foreign_tree ... ok
+test mmu::table_store::tests::cleanup_failure_blocks_root_and_retains_allocations ... ok
+test mmu::table_store::tests::sparse_replacement_rolls_back_to_sparse_and_never_discards_live_pte ... ok
+test mmu::table_store::tests::valid_va_and_address_boundaries_reject_before_allocating ... ok
+test mmu::table_store::tests::rollback_each_partial_write_and_free_created_backing ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out; finished in 0.00s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

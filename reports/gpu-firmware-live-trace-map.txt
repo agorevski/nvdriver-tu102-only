@@ -1,0 +1,64 @@
+Original580 live firmware trace map (read-only preparation)
+
+Artifact SHA 5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b
+Only root owns tracing; this helper creates no probes and makes no GPU access.
+
+Entry ABI: x86-64 SysV. GPU isarg1/RDI for the selected functions below;
+this is a call-contract fact, not independent runtime pointer validation.
+Ghidra addresses in JSON are provenance, not live kernel addresses.
+
+Symbol       Stage                               Other key entry arguments
+_nv043236rm LSFM StateInit client enumeration/placement and request1 registration; RSI=LSFM
+_nv043182rm per-client prepared firmware/header construction; RSI=LSFM, RDX=Falcon
+_nv027605rm selected FECS image/metadata/signature source; RSI=FECS provider, RDX=output138-byte descriptor
+_nv029864rm selected GPCCS image/metadata/signature source; RSI=GPCCS provider, RDX=output138-byte descriptor
+_nv016949rm register actual ACR request (id1 for LSFM aggregate); RSI=ACR, RDX=6-u32 request specification, RCX=optional output-owned-node handle
+_nv016731rm ACR region-table construction/policy; RSI=ACR
+_nv016953rm actual ACR primary/shadow/backup region allocations; RSI=ACR
+_nv043215rm normal LSFM WPR population (headers, descriptors, client image copy); RSI=LSFM, RDX=aggregate/region memory descriptor
+_nv043231rm resolve included client and invoke actual boot descriptor callback; RSI=LSFM, RDX=owned client node
+_nv028829rm selected FECS/GPCCS interface70 descriptor forwarding; RSI=Ucode interface; Falcon at+18, RDX=prepared image descriptor, RCX=output boot descriptor, R8=output size pointer
+_nv028607rm actual84-byte Falcon boot descriptor construction; RSI=Falcon, RDX=prepared image descriptor, RCX=output84-byte descriptor, R8=output size pointer
+_nv016741rm HS firmware selection, patch/package, WPR gather and SEC2 launch parent; RSI=ACR, EDX=firmware operation/mode u32, RCX=optional source/argument preserved by parent; not assumed GPU
+_nv016905rm actual selected HS packed descriptor acquisition/unpack; RSI=ACR, EDX=operation/mode, RCX=output prepared HS descriptor
+_nv016965rm patch HS signatures using actual selected assets; RSI=ACR, RDX=decoded image, RCX=production signature storage, R8=debug signature storage, R9=patch-location pointer, stack=6 remaining scalar/pointer inputs; do not infer from register leftovers
+_nv016753rm WPR metadata gather and selected CPU/CE shadow copy; RSI=ACR, RDX=output descriptor buffer
+_nv028470rm selected SEC2 HS parent reset/VM/DMEM/IMEM/start/wait; RSI=Falcon, RDX=mutable84-byte boot descriptor; not an image allocation, ECX=DMA index, R8D=scalar forwarded input5, R9D=scalar forwarded input6 to Falcon258 setup, stack_arg7_at_entry_RSP_plus8=nonzero forces virtual-DMA path; both branches still clock/reset, stack_arg8_at_entry_RSP_plus16=wait-completion input u32, stack_arg9_at_entry_RSP_plus24=primary image allocation/memdesc, stack_arg10_at_entry_RSP_plus32=optional second image allocation/memdesc
+_nv028467rm Falcon reset hold/release operation; RSI=Falcon, EDX=hold/release scalar
+_nv028420rm create owned90f1 Falcon VM and bind resource owners; RSI=Falcon
+_nv028379rm map actual image allocation in owned Falcon VM; RSI=Falcon, RDX=bus owner, RCX=image allocation/memdesc, R8=output GPU VA pointer
+_nv028759rm Falcon instance binding; RSI=Falcon, EDX=instance/address-space selector
+_nv028452rm actual parent DMEM-copy virtual forwarder; RSI=Falcon, EDX=offset, RCX=source bytes, R8D=byte count, R9D=transfer flag, stack_arg7=port
+_nv028457rm selected DMEM transfer body; RSI=Falcon, EDX=offset, RCX=source bytes, R8D=byte count, R9D=transfer flag, stack_arg7=port
+_nv028523rm selected IMEM code transfer; RSI=Falcon, RDX=IMEM offset, RCX=source bytes, R8D=byte count, R9D=port, stack=remaining tag/security inputs
+_nv028764rm Falcon CPU start; RSI=Falcon
+_nv028781rm HS completion wait plus teardown route; RSI=Falcon, RDX=image/mapping-related ownership input, RCX=optional second ownership input
+
+Two earlier informal descriptions are INVALIDATED:016953 takesGPU/ACR, notRegion/GPU.
+028470 has10 actualargs; RDXis84-byte mutablebootdescriptor; ECX/R8/R9 are32-bit
+scalars; primary/optional image memdescs arestackargs9/10, notRCX. Input7 chooses
+virtual-DMA handling, not suppression of clock/reset; both branches reset1/0/1.
+
+Direct field snapshots in JSON are width-tagged and owner-specific. Avoidnested
+pointer dereferences until the matching actual object contract is established.
+The map intentionally uses neutral names for unproven flag meanings. LSFM190 is
+a protocol route, not GSP presence. FECS1c8/GPCCS1f8 are netlist indices, not IDs.
+
+Interpretation:
+- Ghidra addresses and ELF offsets are static provenance, never loadedkernel addresses.
+- Entry argument type is not proof pointer belongs to target GPU; validate callsite/runtime module/artifact first.
+- kretprobe register args may be clobbered; retain entry arguments for return state snapshots.
+- Void functions RAX must not be interpreted as NvStatus.
+- CUDA may create worker TIDs; exactPID filtering may omit them.
+- An already initialized adapter may run CUDA context/launch without any cold LSFM/ACR/WPR/Falcon calls; zero such events is bounded negative evidence only.
+- Partialorder edges below follow selected static callsites and tested original software branches; actual trace determines exercised order, branches and nesting.
+
+Static partial-order anchors:
+043236 -> 043182 -> 027605 or029864 via028614
+043236 -> 016949
+043215 -> 043231 -> 028829 -> 028607
+016741 -> 016905 -> 016965 ifmode requires
+016741 -> 016753 -> 028470
+028470 -> 028467 x3 in both parent routes -> 028420 -> 028379 -> 028759 -> 028452->028457 -> 028523 -> 028764 -> 028781
+
+Machine-readable evidence/hash/field details:gpu-firmware-live-trace-map.json.

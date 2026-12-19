@@ -1,0 +1,72 @@
+{
+  "scope": "Owned software channel instance lookup and selected monolithic RC preparation, no reset/completion",
+  "evidence": [
+    {
+      "name": "_nv040815rm",
+      "address": "ram:0x067172d0",
+      "evidence_id": "ev_b99f0c9a26190a3546bc26a92bb1117dca17161b3d7734bd7d6750f47c5d54a2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv040815rm.rea.json"
+    },
+    {
+      "name": "_nv043846rm",
+      "address": "ram:0x06658e30",
+      "evidence_id": "ev_181e3f3af701cce4b5e255b2978103b3c60b70ab480b5bebedd97fc35370f08e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv043846rm.rea.json"
+    },
+    {
+      "name": "_nv043721rm",
+      "address": "ram:0x0672f780",
+      "evidence_id": "ev_fa8e995fae0a3cd5f0def940c3657e5abc565c9db8256a12f8864f86dae45c0e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv043721rm.rea.json"
+    },
+    {
+      "name": "_nv039988rm",
+      "address": "ram:0x06678b70",
+      "evidence_id": "ev_2235c75bf2909a2b42f69f85fe06730f508a2647e10da138931f2124f9e7a485",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv039988rm.rea.json"
+    },
+    {
+      "name": "_nv039984rm",
+      "address": "ram:0x06689360",
+      "evidence_id": "ev_86c4b937fdb910cc841d5eefe3157c8924b3922e0b0e32fef0273ac7ec657dd0",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv039984rm.rea.json"
+    },
+    {
+      "name": "_nv031390rm",
+      "address": "ram:0x061b0620",
+      "evidence_id": "ev_045f0744ab3a0b9c2dbdfc3d044923e95fe614a57a91ce395a9f72ef2885b5d1",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv031390rm.rea.json"
+    },
+    {
+      "name": "_nv039974rm",
+      "address": "ram:0x06679570",
+      "evidence_id": "ev_b906a247e1d3589f3ff7c5a24ea8013d87dc7d11010775be003726a3f2677a1a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/channel-fault-lookup-rea/_nv039974rm.rea.json"
+    }
+  ],
+  "lookup_oracle": "fault-channel-lookup-binary.json",
+  "rc_prefix_oracle": "fault-rc-prepare-binary.json",
+  "focused_tests": 5,
+  "lookup_cases": 11,
+  "rc_prefix_cases": 24,
+  "remaining": [
+    "Real channel/instance allocation and registry integration",
+    "Actual device-visible descriptor translation",
+    "Original global FIFO/access/RC serialization",
+    "Actual RC HAL fault-engine mask",
+    "Live RC object publication and fault-source cancellation",
+    "GR-context/instance and channel028158 recovery",
+    "Linux fault ring/IRQ and service/event implementations"
+  ],
+  "unchanged_gaps": [
+    "028339 ignored deferred failure is not drain proof",
+    "Raw engine cache selector17 inactive-lane gap"
+  ],
+  "validation": {
+    "fmt": true,
+    "strict_workspace_clippy": true,
+    "workspace_tests": 309,
+    "core_tests": 302,
+    "focused_tests": 5
+  }
+}

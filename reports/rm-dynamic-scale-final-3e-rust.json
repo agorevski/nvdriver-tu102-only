@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "bdf": "0000:3e:00.0",
+  "bdfs": [
+    "0000:3e:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 185994.0,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "device_bufs_total": 3200,
+    "waves": 12,
+    "simultaneous_contexts": 6,
+    "total_contexts": 72,
+    "simultaneous_streams": 288,
+    "total_streams": 3456,
+    "simultaneous_events": 1152,
+    "total_events": 13824,
+    "digest": "0xf6b741e847e6f028"
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-0000_3e_00_0-rust.log"
+}

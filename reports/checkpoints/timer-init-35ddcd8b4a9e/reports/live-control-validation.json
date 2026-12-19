@@ -1,0 +1,473 @@
+{
+  "scope": "Live execution of isolated Rust control module, not GPU/CUDA behavior. No proprietary kernel implementation used by these ioctls.",
+  "passed": true,
+  "checks": [
+    {
+      "check": "version query",
+      "passed": true
+    },
+    {
+      "check": "mismatched version EINVAL",
+      "passed": true
+    },
+    {
+      "check": "mismatch still copies correct version",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "per-file roots distinct",
+      "passed": true
+    },
+    {
+      "check": "foreign client rejected",
+      "passed": true
+    },
+    {
+      "check": "event allocation",
+      "passed": true
+    },
+    {
+      "check": "duplicate event status",
+      "passed": true
+    },
+    {
+      "check": "unimplemented GPU allocation returns NOT_SUPPORTED",
+      "passed": true
+    },
+    {
+      "check": "nested copy fault NV_INVALID_ADDRESS",
+      "passed": true
+    },
+    {
+      "check": "malformed control wrapper EINVAL",
+      "passed": true
+    },
+    {
+      "check": "unknown request ENOTTY",
+      "passed": true
+    },
+    {
+      "check": "root free ignores unused parent",
+      "passed": true
+    },
+    {
+      "check": "root free purges client events",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "root allocation NV_OK",
+      "passed": true
+    },
+    {
+      "check": "100 repeated client lifecycles",
+      "passed": true
+    }
+  ],
+  "module_sha256": "35ddcd8b4a9e37c814e8bedd7ab669dfe3ffad8a456b80add4f7725b7fe6188d",
+  "loaded_module_version": "0.2.0",
+  "original_nvidia_version": "580.178.04"
+}

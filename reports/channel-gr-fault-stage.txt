@@ -1,0 +1,98 @@
+Owned selected GR unicast fault-history stage and RC execution trace
+
+Production: mmu/gr_fault.rs plus FaultChannels Recovery<Runtime<R,G>> integration.
+The actual registered channel resource can now own a GR unicast-context resource
+G and its fault metadata. Context construction requires actual GPU identity and
+owned resources; it does not allocate/bind an executable GR context. Per-channel
+resource-server/context-handle resolution and real GR selection remain required
+at integration. No default context is created for absent resources.
+
+Completed software stage:
+Selected KernelGmmu+428 original040797 packs type low5, client low7 into14:8,
+access low4 into19:16, client type20, GPC low5 into28:24, replayable flag into7,
+protected flag into29 and valid flag into31. Replayable-enable is not copied.
+Original041138 writes GR unicast+598 valid,+59c fault-info, four16-byte entries
+at+5a0 (address,type,access),+5e0 head,+5e4 tail. It advances head mod4 and evicts
+tail when equal. Thus four physical slots retain at most three live records.
+The Rust History owns exactly these fields, serializes their80-byte region,
+performs the exact wrap/eviction update and provides bounded chronological
+access. Imported snapshots reject invalid indices/bool before mutation. Original
+invalid indices set latest valid/info before assertion/no append; this added
+safe-state restriction is explicit, not malformed-state parity.
+
+Recovery::record_gr_context uses original040907 admission: descriptor prefix
+0xd334df and exception's GPC byte nonzero. It requires a real owned context for
+this GPU and fails/retains the pending channel on missing/foreign context. Its
+journal prevents duplicate append on re-entry. A successful record leaves
+RecoveryState::Prepared; removal remains Busy. No successful reset or service
+completion is supplied. All history/resources stay owned, including errors.
+
+Fresh original evidence:
+channel-fault-recovery-rea/index.json:040907 downstream028158, GR context lookup
+041110, unicast history041138, GR instance select/restore034063/034062.
+channel-fault-recovery-children-rea/index.json:040797 packet-info projection,
+041124 actual per-GPU unicast selection,033242 GR error-reason bit and053789.
+channel-fault-rc-execution-rea/index.json:053788 execution dispatcher,053785
+channel error notification,053801 RC classification and042141 recovery policy.
+Evidence IDs, assembly, references and private-project limitations are retained
+in each record. Original artifact bytes are not changed or executed natively.
+
+Independent differential oracle:
+tools/check_gr_fault_binary.py executes original040797,041138 and041124 machine
+instructions in isolated Unicorn. Only GPU-index getter and diagnostics are
+mocked. 256 valid combinations (4head x4tail x16flags) compare exact initialized
+80-byte metadata regions, including varied field masking. Original per-GPU
+unicast stride0x5e8 is exercised at indices0/1 and the other unicast's metadata
+must remain unchanged. 144 malformed head/tail observations capture original
+latest-info mutation plus diagnostic behavior; safe Rust rejects those inputs.
+These tests do not execute GPU registers, GR contexts or resets. Four Rust tests
+cover differential bytes, wrap/eviction, exactly-once owned-channel recording,
+missing/foreign context failure retention and removal blocking. 33 original pure
+vtable binding checks include evaluated GV100/PF-monolithic+428=040797.
+Final local validation: formatting, strict workspace all-target Clippy and313
+workspace tests (306core+7others) pass.
+
+Actual unresolved recovery execution, not replaced with a callback success:
+041110 resolves a real resource-server object using channel+268 context handle
+or channel user object+148 fallback; class0x7ead09 lookup/cast must succeed.
+041124 requires the context's backing allocation and chooses actual GPU index
+with unicast stride0x5e8. Those construction/binding operations are not supplied
+by this CPU context wrapper. Original034063/034062 additionally depend on actual
+GPU partition policy, per-thread TLS selection and live GR manager locks/HALs.
+040907 can select a GR instance before a later context lookup error returns;
+that early return does not itself prove selection restoration. This checkpoint
+does not acquire such selection or claim a live selection guard.
+
+028158 copies real RC mask, may replace MMU reason0x1f by0x2c after selected GR
+register bit predicate033242, emits engine-mask records and enters053789.
+053789 owns live channel/group/device/RC global state, original lock hierarchy,
+notification/event policy, GR/HAL operations and selected recovery053788. It
+saves/restores original RC active channel/group/error state; some error exits
+occur after earlier side effects, so a simple reset-complete callback is not
+an implementation. 053788 reason0x1f enters053812, followed by032736/032737 GR
+state handling. This concrete subchain is retained for the next execution work.
+040907 ignores028158's returned status before its final GR restore result;
+that observed wrapper return cannot prove underlying reset success. Likewise
+028339's ignored deferred failure remains separate from drain proof.
+
+Physical-GPU work, runtime/channel construction, original global/GR locks,
+concrete Linux fault-ring/IRQ lifecycle, actual RC/GR reset operations and real
+service/event Actions remain required. Raw selector17 inactive-lane cache gap
+is unchanged and explicit. No CUDA/reset-ready or whole-hardware parity claim.
+
+Read-only exact MMU execution follow-up:
+channel-fault-mmu-reset-rea/index.json retains053812,053822,032736,032737.
+053812 visits actual GR mask bits51..58. For each it selects the GR instance,
+issues RC+100 operation0x81 on the MMU-fault path (0x83 alternate), marks the
+processed bit and attempts restore. It also walks the actual RC engine object
+list through053822. Mask bit6 invokes028131 then is cleared; unsupported bit
+checks/logging and global031482 access-mode restoration follow. The original
+can continue after logged select/restore errors and void HAL calls. A future
+Rust executing transaction must retain actual leases/partial effects and stop
+on uncertainty, not equate those logs or an outer zero with reset completion.
+032736 really returns constant0x10001, while032737 conditionally reads actual
+selected GR register0x400500 when GR object's+50 flag is zero, then returns0.
+These exact original operations do not themselves prove the MMU/channel was
+reset, and no substitute success implementation was added here. Actual RC+100
+HAL,053822 engine objects,028131 channel recovery, global/thread/GR ownership
+and physical device access remain prerequisites for this next executing stage.

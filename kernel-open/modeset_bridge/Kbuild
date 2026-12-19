@@ -1,0 +1,6 @@
+# Standalone RM<->Modeset symbol bridge module for stock nvidia-modeset.ko / nvidia-drm.ko conformance.
+# Kept separate from nvidia_rs.ko so nvidia_rs.ko can load side-by-side with
+# stock nvidia.ko during Dual-GPU Parity runs without colliding on the global
+# EXPORT_SYMBOL(nvidia_get_rm_ops) namespace.
+obj-m += nvidia_rs_modeset_bridge.o
+nvidia_rs_modeset_bridge-y := modeset_bridge.o

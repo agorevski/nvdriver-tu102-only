@@ -1,0 +1,10 @@
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.24s
+     Running tests/gr_load.rs (target/debug/build/nv-rs-core/16eaf4401098ac85/out/gr_load-16eaf4401098ac85)
+
+running 2 tests
+test complete_original_load_parent_sequences_and_statuses ... ok
+test unavailable_children_quarantine_resources_and_failed_quiescence_retains_owner ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

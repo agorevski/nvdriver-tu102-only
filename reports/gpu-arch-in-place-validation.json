@@ -1,0 +1,33 @@
+{
+  "scope": "Production in-place architecture cache codegen correction; no hardware execution",
+  "core_architecture_tests": 2,
+  "existing_pf_owner_tests": 6,
+  "strict_core_all_target_clippy": true,
+  "strict_pf_host_fixture_clippy": true,
+  "rustfmt": true,
+  "codegen_report": "reports/gpu-arch-production-codegen.json",
+  "no_compiler_flag_or_threshold_change": true,
+  "common_build_not_claimed": true,
+  "files": [
+    {
+      "path": "src/nvidia/src/gpu/gpu_arch.rs",
+      "sha256": "7805dcb9e76ebe1fc3afa258c89b76651f487192cd33fe55f6af71ce4d494e35"
+    },
+    {
+      "path": "src/nvidia/kernel/gpu_arch.rs",
+      "sha256": "3d9aa1754ce69281928ab7ed9e3fc65632fb196b2d9bc33768579a71fe7c1402"
+    },
+    {
+      "path": "tests/gpu-arch-codegen.rs",
+      "sha256": "9ec624dd625eed7aa73bd75ac9b73a72ad94cea155f8a0a828ae205a28a3ed9a"
+    },
+    {
+      "path": "tools/test_gpu_arch_codegen.sh",
+      "sha256": "b3c600712ef25d740741aab9974f088a1c3fbaa1628a81d52fc497fa755aa0cf"
+    },
+    {
+      "path": "reports/gpu-arch-production-codegen.json",
+      "sha256": "5bb098c8960b99fa8e918b52a4f610b071dae74c576e0ba010618dd7c15f7a76"
+    }
+  ]
+}

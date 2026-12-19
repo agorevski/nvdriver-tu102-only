@@ -1,0 +1,19 @@
+Diff in /home/geodd/nvidia-driver-rs/src/nvidia/src/gpu/clock_registry.rs:1120:
+         gv100::power::FusePolicy,
+         registers::RegisterIo,
+     };
+-    use super::*;
+     use super::level::Io as _;
++    use super::*;
+     use std::{boxed::Box, vec, vec::Vec};
+     struct Source {
+         image: Image,
+Diff in /home/geodd/nvidia-driver-rs/src/nvidia/src/gpu/clock_registry.rs:1234:
+             missing_policy: false,
+             warnings: Vec::new(),
+         };
+-        source.store(CLOCK+0x8a0,64,0).unwrap();
++        source.store(CLOCK + 0x8a0, 64, 0).unwrap();
+         source.store(CLOCK + 0x140, 64, 0x0637c590).unwrap();
+         source.store(CLOCK + 0x218, 64, 0x06346b00).unwrap();
+         source.store(CLOCK + 0x800, 64, TABLE + 0x10000).unwrap();

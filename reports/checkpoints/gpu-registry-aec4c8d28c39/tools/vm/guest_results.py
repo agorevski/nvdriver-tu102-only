@@ -1,0 +1,59 @@
+"""Acceptance checks for the bounded EDU adapter experiment, not GPU parity."""
+
+
+def validate_guest_results(results, serial, iommu):
+    errors = []
+    if len(results) != 2:
+        return ["expected one MSI and one INTx result"]
+    if [r.get("irq_mode") for r in results] != [2, 4]:
+        errors.append("expected ordered MSI and INTx results")
+    for index, result in enumerate(results):
+        # Source's fixed path: 38 probe + 2*11 transfer + 70 GPU
+        # lifetime assertions. Variable DMA polling reads are counted separately.
+        if result.get("checks") != 130:
+            errors.append(f"result {index}: expected 130 distinct assertions")
+        for field, minimum in (("rust_backing_checks", 35),
+                               ("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
+                               ("gpu_operation_checks", 22),
+                               ("dma_poll_reads", 2)):
+            value = result.get(field)
+            if type(value) is not int or value < minimum:
+                errors.append(f"result {index}: missing/incomplete {field}")
+        for field, minimum in (("host_os_checks", 9), ("host_irq_checks", 8)):
+            value=result.get(field)
+            if type(value) is not int or value<minimum:
+                errors.append(f"result {index}: missing/incomplete {field}")
+        if type(result.get("fault_word_checks")) is not int or result["fault_word_checks"] != 45:
+            errors.append(f"result {index}: missing/incomplete fault_word_checks")
+        if type(result.get("nano_timer_checks")) is not int or result["nano_timer_checks"] != 29:
+            errors.append(f"result {index}: missing/incomplete nano_timer_checks")
+        if type(result.get("rom_cpu_checks")) is not int or result["rom_cpu_checks"] != 5:
+            errors.append(f"result {index}: missing/incomplete rom_cpu_checks")
+        if type(result.get("gpu_registry_checks")) is not int or result["gpu_registry_checks"] != 10:
+            errors.append(f"result {index}: missing/incomplete gpu_registry_checks")
+        if type(result.get("gpu_registry_cleanup_retries")) is not int or result["gpu_registry_cleanup_retries"] != 1:
+            errors.append(f"result {index}: missing/incomplete gpu_registry_cleanup_retries")
+        if result.get("thread_state_checks") != 12:
+            errors.append(f"result {index}: missing/incomplete thread_state_checks")
+        for field,expected in (("rom_fw_uc_pages",133),("rom_fw_cached_pages",2),
+                                ("rom_fw_wb_pages",135),("rom_fw_wb_retries",1),
+                                ("rom_fw_dma_bytes",12305),("rom_fw_removed",1)):
+            if result.get(field)!=expected:
+                errors.append(f"result {index}: missing/incomplete {field}")
+        if type(result.get("rom_fw_checks")) is not int or result["rom_fw_checks"]!=947:
+            errors.append(f"result {index}: missing/incomplete rom_fw_checks")
+        if result.get("iommu_dma_domain") is not iommu:
+            errors.append(f"result {index}: unexpected DMA domain")
+        if result.get("gpu_parity") is not False:
+            errors.append(f"result {index}: invalid GPU parity claim")
+        if result.get("dma_roundtrip_bytes") != 64:
+            errors.append(f"result {index}: missing DMA round trip")
+    for mode in (2, 4):
+        if f"NV_RS_VM_CLEAN_UNLOAD_{mode}" not in serial:
+            errors.append(f"missing clean unload for IRQ mode {mode}")
+    if "NV_RS_VM_FAIL" in serial or "Kernel panic" in serial:
+        errors.append("guest reported a failure")
+    for bad in ("refcount_t: underflow", "BUG: scheduling while atomic", "use-after-free"):
+        if bad in serial:
+            errors.append("guest reported a lifetime/context violation: " + bad)
+    return errors

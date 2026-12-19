@@ -1,0 +1,134 @@
+{
+  "status": "selected_proprietary_timer_init_and_owned_kernel_IO_implemented",
+  "passed": true,
+  "scope": "Selected initialization body and actual OS/MMIO ownership primitives; partial driver subsystem",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA": [
+    {
+      "name": "_nv006696rm",
+      "address": "ram:0x06e1aae0",
+      "evidence_id": "ev_d8a84bd8750ac89ea70c92c709b2e508730c046748e5bd6f516544a60cafedf2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-init-rea/_nv006696rm.rea.json"
+    },
+    {
+      "name": "_nv059663rm",
+      "address": "ram:0x06c03040",
+      "evidence_id": "ev_e881cae420ca1c051dfb83b3984295bd0a6345aff3cde4cbb3e3f7789285648c",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-init-rea/_nv059663rm.rea.json"
+    },
+    {
+      "name": "_nv059661rm",
+      "address": "ram:0x06c04810",
+      "evidence_id": "ev_4e36713da8df005e849a1fac4aa5e0d1f2d43bd0424553febddb8eb579dfe5b2",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-init-rea/_nv059661rm.rea.json"
+    },
+    {
+      "name": "_nv059665rm",
+      "address": "ram:0x06c030e0",
+      "evidence_id": "ev_bc2107d9abad8cdbf7e01888ac90dc6b6c301cb85106769b6af79b77765ebd6a",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-init-rea/_nv059665rm.rea.json"
+    },
+    {
+      "name": "_nv049684rm",
+      "address": "ram:0x06ecebb0",
+      "evidence_id": "ev_e6508d875af20e1bba2e54f90e6a9204a6aada066d1759b33688e7c0277c7c3e",
+      "file": "/home/geodd/nvidia-driver-rs/reports/timer-init-rea/_nv049684rm.rea.json"
+    }
+  ],
+  "static_bindings": [
+    {
+      "constructor": "_nv006696rm",
+      "relocation_text_offset": "0xcab422",
+      "table_rodata_offset": "0x4dcf4a0",
+      "slot": "0x168",
+      "target": "_nv059663rm",
+      "target_text_offset": "0xa93830"
+    },
+    {
+      "constructor": "_nv006696rm",
+      "relocation_text_offset": "0xcab422",
+      "table_rodata_offset": "0x4dcf4a0",
+      "slot": "0x178",
+      "target": "_nv059665rm",
+      "target_text_offset": "0xa938d0"
+    }
+  ],
+  "selected_HAL_programming_binding": "reports/gpu-timer-bindings-binary.json:OBJTMR+190=059661",
+  "original_instruction_cases": 2175,
+  "original_instruction_oracle": "reports/timer-init-original.json",
+  "original_source_clock_conversion_cases": 35,
+  "source_clock_evidence": "reports/system-time-source.json",
+  "focused_core_tests": 2,
+  "owned_kernel_host_tests": 1,
+  "workspace_tests_checkpoint": 352,
+  "VM_reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json"
+  ],
+  "VM_cases": 4,
+  "VM_unique_assertions_per_case": 110,
+  "VM_process_OS_checks_per_case": 9,
+  "VM_owned_thread_checks_per_case": 12,
+  "module_sha256": "35ddcd8b4a9e37c814e8bedd7ab669dfe3ffad8a456b80add4f7725b7fe6188d",
+  "live_control_checks": 116,
+  "software_differential_cases": 42,
+  "physical_NVIDIA_bindings_unchanged": true,
+  "full_driver_complete": false,
+  "CUDA_supported": false,
+  "source_snapshot_sha256": {
+    "src/nvidia/src/gpu/timer.rs": "a8881bc5337574d6287b2f6af91d98df50a668a706e78b2aed5b643af28898d2",
+    "src/nvidia/src/gpu/timer/init.rs": "9575cd4abb3c8a35022143277148508f0739ddb86f5726c43f14de052ad9a9ae",
+    "src/nvidia/src/gpu/timer/init_tests.rs": "b4323dcabfdd3886c34838f30c7559f67ae6579eccad396e3179efa7e837977f",
+    "src/nvidia/src/gpu/timer/init_vectors.rs": "9adfcd4bb337f5ff76c825df55a01fefbc2abac6425f59fb66cc6648a7d789b6",
+    "src/nvidia/kernel/timer.rs": "c7c57005a6f1b5a4598d552d5cf6dcefff817d0b6d6f62542b524ab483520692",
+    "src/nvidia/kernel/clock.rs": "d22ce57ee9d95d6c7011f21a561c404428520d542de4904e9e511c119db4e02a",
+    "kernel-open/nvidia/clock_adapter.c": "75c4860b5016af8a7378ab4ef0db0ec13b8543792789c9ee5c6d6d240f26d19a",
+    "kernel-open/nvidia/clock_adapter.h": "888ddf499fcaa13e65884d71bebf3796963f5ce30248912e040eb7f04d8efcb7",
+    "src/nvidia/kernel/lib.rs": "54ea00824f2f0041d196159dd63840db58c47584675fd15f661b24fe0f8e37e1",
+    "src/nvidia/Makefile": "9b3e84f54ef3e86057d0992dd9f0dde37c711b2284372459616d0c05d22fc773",
+    "tools/check_gpu_timer_init_binary.py": "ab7510dbc7c4ce73c90dc617597bb1c3bae50cd14575580198a848d3745b0949",
+    "tools/check_gpu_timer_bindings_binary.py": "153d4184dc3b2b2472ff9686017dc3f6e84ae3f61dba5ef9396813938fa35b7a",
+    "tools/check_system_time_source.py": "1dadfeed99a713bf8ad620e6841a9621819212b73124087cc2ee5791904cbc95",
+    "tools/test_timer_init_bridge.sh": "ddef85e883e8326c1d83fb58b4f62a66a5d6655ae092509a2dd9f643af345405",
+    "tests/dma-mock/timer_init.rs": "1a0b006ba2ecd10cc04577bb50478006af0a4c9f174c3aff5b4be6dd9c0e90d9",
+    "tests/dma-mock/timer_init.c": "08a8aa58e3fd919772984decd3b2179754f00715a823c9461ef7abb0dc085893",
+    "tests/vm/rust_backing.rs": "f5f4ea4b98feac45775bfc1ed11e638a9b199f1d1e080da73ecd9db20472ece4",
+    "tests/vm/edu_adapter_test.c": "93ee3a092a751dc9547c2697a9493d4aa255796cec15d11e5fdb1883bce7bec6",
+    "tests/vm/test_result_gate.py": "f3245374771578010b50dbe67144f261826603a27436e5af714cdd904228a7d7",
+    "tools/vm/guest_results.py": "c6c1022a6ba4c2d874f18c86d05d394fb5e3a0e935b962078a0652871deb7876",
+    "Makefile": "68808617ea6eed6a6f7c60300a05f0e67283ad5ef801729ac87d3c29ec7eb40a"
+  },
+  "validation_logs": [
+    "reports/timer-init-tests.log",
+    "reports/timer-init-host.log",
+    "reports/timer-init-kernel-clippy.log",
+    "reports/timer-init-host-adapters.log",
+    "reports/timer-init-check.log",
+    "reports/timer-init-workspace.log",
+    "reports/timer-init-clippy.log",
+    "reports/timer-init-module.log",
+    "reports/timer-init-vm.log"
+  ],
+  "limits": [
+    "Only selected proprietary GV100 PF-monolithic059663/059661 initialization is implemented here; other runtime/chip variants require their own bindings/implementations. Staticvtable+168/+178 and per-objectHAL+190 are different mechanisms.",
+    "059665 StateLoad pending-event restoration, full actual timer constructor/event ownership and GPU engine-provider wiring remain required. This initialization body alone is not timer readiness or completed recovery.",
+    "Selected control diagnostics/assertion configuration is a mandatory supplied service, not a success default. Original oracle intercepts those leaves and lets assertions return; real assertion/trap/verbosity policy is not established.",
+    "Root InitBackend requires the actual direct physical-register route, runtime/factory eligibility, original policy locks and live selection fields. Boot identity alone is not PF proof. No physical PTIMER initialization was executed.",
+    "Outer primitive unavailability is replacement-only quarantine: partial marker/writes remain, retries fail. It is not claimed as original executed-NVstatus behavior; the executed helper6b is ignored exactly as original.",
+    "Kernel-provider host fixture executes actual Rust GPU/lock/DMA lifetime with C MMIO/system-time recorders. The Linux guest executes the actual clock adapter and existing OS/PCI/DMA/IRQ owners, not NVIDIA timer MMIO.",
+    "Core compares original status, I/O order/values and final busy state. Original emulator also observes busy1 at primitives; this does not establish concurrent real-hardware behavior.",
+    "The passing workspace/make/module results are scoped checkpoints while independent clock/ROM/recovery source advances. Historical41-object clockplacement proof is explicitly invalidated; corrected placement evidence is separate from full Rust factory completion.",
+    "No initialized physical GPU, command submission, CUDA execution, full hardware matrix support or full driver parity is claimed."
+  ],
+  "reproduce": [
+    "make check",
+    "sh tools/test_timer_init_bridge.sh",
+    "make test-host-adapters",
+    "make test-vm-adapters",
+    "make test",
+    "make modules",
+    "python3 src/nvidia/kernel/verify-object.py",
+    "sudo -n python3 tools/run_live_control.py",
+    "python3 tools/compare_software_controls.py"
+  ]
+}

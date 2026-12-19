@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["src/common/abi", "src/nvidia", "src/tools/nvdriver-tune"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+rust-version = "1.100"
+version = "0.1.0"
+
+# Edition 2024 makes clippy suggest let chains for every nested `if`; keep the migration behavior-neutral.
+[workspace.lints.clippy]
+collapsible_if = "allow"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+opt-level = 2
+overflow-checks = true

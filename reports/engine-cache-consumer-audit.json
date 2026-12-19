@@ -1,0 +1,55 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "verified_count_gated": {
+    "_nv040255rm": "PBDMA selector17 checks numPbdmas and reads only active0/1 lanes; instruction mutation probe returns0x57 for inactive-only IDs.",
+    "_nv028339rm": "Channel quiesce loops returned IDs with index<numPbdmas; complete REA source chain verified.",
+    "_nv027765rm": "CE normalizer loops active IDs by count; original instruction oracle compares defined outputs.",
+    "_nv040300rm": "RUNLIST/descriptor/INDEX list lookup returns raw pointer plus count. Verified RUNLIST3 active count/value invariant under inactive-lane mutation."
+  },
+  "not_count_gated": {
+    "_nv027763rm": "SOFTWARE helper copies both ID words unconditionally then copies count. Inactive byte differences propagate.",
+    "_nv040300rm raw input17": "Treats selector17 as raw column17; original instruction counterexample status changes0->0x1f under inactive-lane mutation. Rust typed list lookup rejects this selector."
+  },
+  "other_consumers": {
+    "_nv040300rm": {
+      "evidence_id": "ev_2de75e3529f26a40e02282b84dffec2d9d96de8a8b9b9c4ca9a9b0eac391c6dc",
+      "recorded_callers": [
+        "_nv040297rm",
+        "_nv013942rm",
+        "_nv027768rm",
+        "_nv027826rm",
+        "_nv027763rm",
+        "_nv027871rm",
+        "_nv027872rm",
+        "_nv027856rm",
+        "_nv027878rm",
+        "_nv027794rm",
+        "_nv027876rm",
+        "_nv027978rm",
+        "_nv028223rm",
+        "_nv028137rm",
+        "_nv027795rm",
+        "_nv028224rm",
+        "_nv028138rm",
+        "_nv053810rm",
+        "_nv053802rm",
+        "_nv053803rm"
+      ],
+      "coverage": "Recorded direct relationships only; indirect/unrecognized callers remain unproven."
+    },
+    "_nv027856rm": {
+      "evidence_id": "ev_7d8ac3a5e60cae0a09352cc3f28c25868989b814f59a72eceb70ed1aabc90820",
+      "recorded_callers": [
+        "_nv027677rm",
+        "_nv027879rm",
+        "_nv028339rm",
+        "_nv027880rm",
+        "_nv027877rm",
+        "_nv046211rm"
+      ],
+      "coverage": "Recorded direct relationships only; indirect/unrecognized callers remain unproven."
+    }
+  },
+  "global_semantic_equivalence_claimed": false,
+  "conclusion": "Parity tests compare explicit count-valid field invariants; inactive bytes are initialized deterministically in Rust. Untested consumers and raw-selector observations remain a parity gap."
+}

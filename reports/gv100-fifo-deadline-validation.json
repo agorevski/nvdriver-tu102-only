@@ -1,0 +1,63 @@
+{
+  "scope": "Legacy GV100 physical PF FIFO deadline storage, expiry sequencing and timer rearm",
+  "original_rm_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": [
+    "reports/gv100-fifo-deadline-rea/index.json",
+    "reports/gv100-ptimer-service-rea/index.json"
+  ],
+  "original_functions": {
+    "queue_insert": [
+      "_nv015999rm",
+      "_nv043258rm",
+      "_nv014055rm"
+    ],
+    "queue_cancel": [
+      "_nv055562rm",
+      "_nv043273rm"
+    ],
+    "queue_service": [
+      "_nv015998rm"
+    ],
+    "timer_rearm": [
+      "_nv016000rm"
+    ]
+  },
+  "verification": {
+    "workspace_tests_passed": 487,
+    "ordered_map_comparison_operations": 20000,
+    "original_instruction_rearm_cases": 32,
+    "ignored_original_comparison_tests_passed_with_oracles": 7,
+    "strict_workspace_clippy_passed": true,
+    "workspace_format_passed": true,
+    "production_module_passed": true,
+    "audit_roots": 52,
+    "audit_max_frame_bytes": 824,
+    "empty_target_smoke_passed": true,
+    "original_gpu_bindings_unchanged": 8
+  },
+  "reproduction": [
+    "Use the REA Python environment to execute tools/check_gv100_nonstall_binary.py.",
+    "Set NV_RS_GV100_FIFO_REARM_ORACLE to the generated target/gv100-stall/original-fifo-rearm.txt and run cargo test --workspace compare_original_fifo_rearm -- --ignored.",
+    "Run cargo test --workspace, make modules, make -C src/nvidia audit-codegen, and tools/check_native_codegen.py."
+  ],
+  "implementation_choices_and_limits": [
+    "The preallocated indexed heap uses the current FIFO namespace ceiling of 4096 groups. It matches numeric key order and duplicate rejection. A duplicate reinsert reports an error with the group unqueued; the original sets its marker before insertion failure and emits diagnostics. The replacement deliberately keeps actual membership consistent and still needs equivalent diagnostics.",
+    "The queue's schedule primitive is atomic within its caller's FIFO lock interval. The original reschedule takes a separate removal lock interval. A live adapter must resolve whether that interval is externally observable before claiming concurrent parity.",
+    "The original _nv016000rm instructions run with scripted head lookup, lock leaves, PTIMER sample and final HAL call. Expiry service and queue ordering have modeled tests. The original expiry dispatcher, cancellation and insertion are static evidence here.",
+    "The Rust Linux timer wrapper can deliver the FIFO callback when supplied with a live owner. First-open queue allocation, real FIFO IRQ lock, live timer sample/program, actual TSG lookup/expiry, teardown and registration are still pending.",
+    "No replacement GPU interrupt or CUDA kernel ran. The live check loaded the module with an empty PCI target."
+  ],
+  "sha256": {
+    "src/nvidia/src/fifo.rs": "79572e1681032eacdcd52eb8a5063609fd5f56ba80cc84654e916992bc6aae98",
+    "src/nvidia/src/fifo/deadline.rs": "474a71e06d1702e2815ee226c73927cdde3d6fe64e7f587325391da5fdcca906",
+    "src/nvidia/src/fifo/deadline_tests.rs": "b6840c2ee9a3267c32dab8945c86612e000c8d55e0d38fd81a230bce4cff3c06",
+    "src/nvidia/kernel/timer.rs": "36aa5e5fbbe5a46b5b9b8820f3e56004de4ad8e909eee0548900080c333ea7a4",
+    "src/nvidia/kernel/codegen_audit.rs": "5c3a204e8bdbb43b5e8e5b6ed3101edb41add08b686d9987b4c4e3f5e362df44",
+    "src/nvidia/Makefile": "9341addf408e61c8e82981850a0e8b6f7f506d5c045c872f1835d4c503dea601",
+    "tools/check_native_codegen.py": "c269fe11b43f49cc2811432b347074d263e24a23d1b479aa742af46279d796a8",
+    "tools/check_gv100_nonstall_binary.py": "81a5659aa93ea167f2fde6f38dfd34e53bfc8adc0925a89acb36c19f112961ad",
+    "target/gv100-stall/original-fifo-rearm.txt": "c034fe5943fdd37704f9ea843a4b38a72083d17443c023c0d5a106a24614d785",
+    "target/codegen/audit.o": "46d3f9d2c0d7d1ea92c8ed72372822584fd4db3ba0220a1ad6347e2ed8253669",
+    "kernel-open/nvidia_rs.ko": "65cbfda947bf0dfd635e51e7535ca46c340f5f46ed96daed60876d97f10951c3"
+  }
+}

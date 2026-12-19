@@ -1,0 +1,140 @@
+{
+  "passed": true,
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "fresh_REA_records": [
+    {
+      "name": "_nv006052rm",
+      "address": "ram:0x06d61a40",
+      "evidence_id": "ev_70fb9a8f6aa7711fcbd78f80dfac375c0d4815952c1a8a5681efd86708e1e4e9",
+      "file": "reports/gpu-gv100-rea/_nv006052rm.rea.json",
+      "sha256": "81d04dfeac5155591b0e00e00a58cb67ff312ecde31a533c431e51f35ac85926"
+    },
+    {
+      "name": "_nv030434rm",
+      "address": "ram:0x06761190",
+      "evidence_id": "ev_148817d9f585095b621b6f5881d1c4ef396055f34180c9e9092a7f7ca955c6da",
+      "file": "reports/gpu-gv100-rea/_nv030434rm.rea.json",
+      "sha256": "ffdf86e842317a482c59aebe3f2de2ea879684db68a593f1df24765a374760d1"
+    },
+    {
+      "name": "_nv030452rm",
+      "address": "ram:0x06761ca0",
+      "evidence_id": "ev_bf80d21706bf65cca90b76ffcdf8e38cca0938bb2a026e65982efbccbd08c82e",
+      "file": "reports/gpu-gv100-rea/_nv030452rm.rea.json",
+      "sha256": "0ee9153fae7650ff76c4b7fdd92383eff022eb88066d65b0ae351af07b3fbed9"
+    },
+    {
+      "name": "_nv005978rm",
+      "address": "ram:0x06d623b0",
+      "evidence_id": "ev_483433327134576e7c29605d9375e2d9ac9f637a082b1fe424dad8f838ef1ab8",
+      "file": "reports/gpu-gv100-rea/_nv005978rm.rea.json",
+      "sha256": "053f78c1f83b5c335f7d74b5d5d5b213065bdb91cda9d4c622139cd890823186"
+    },
+    {
+      "name": "_nv005948rm",
+      "address": "ram:0x06c88b40",
+      "evidence_id": "ev_5a6bbbcb14fe351a483c54f14d872895aa089d5b1b1d48baa86929abde72dc2f",
+      "file": "reports/gpu-gv100-bif-rea/_nv005948rm.rea.json",
+      "sha256": "5009b7aa02ce33490941550cb82d91950a3b249afc44f7ad132d8251b9148b04"
+    },
+    {
+      "name": "_nv005949rm",
+      "address": "ram:0x06c8d450",
+      "evidence_id": "ev_c96d24be44e316153af55428399bfe41f5d392430be8599e721456992ba6647e",
+      "file": "reports/gpu-gv100-bif-rea/_nv005949rm.rea.json",
+      "sha256": "b0fef769362017316d13ec26f120c75b501fecac3cc3ffb0c5386e20375d0b00"
+    },
+    {
+      "name": "_nv005950rm",
+      "address": "ram:0x06c8bb40",
+      "evidence_id": "ev_ca98e0623d6325b7418cd6ce81cd2fe7934c05da6b717649235e0114490c7ee3",
+      "file": "reports/gpu-gv100-bif-rea/_nv005950rm.rea.json",
+      "sha256": "f6ed9d2b679f55b0b28bdc8637f1c489638dea3e6c77e87bf492200150bdf212"
+    },
+    {
+      "name": "_nv004042rm",
+      "address": "ram:0x06c887c0",
+      "evidence_id": "ev_de4b92b6e8e76186fbec6439045e33724c8870649232d892087038bbc0e00eb2",
+      "file": "reports/gpu-gv100-bif-rea/_nv004042rm.rea.json",
+      "sha256": "4b1d915772bc4f14598b5736762b21e309d0a09f652142eede6b16e030bfd746"
+    },
+    {
+      "name": "_nv017792rm",
+      "address": "ram:0x06267d50",
+      "evidence_id": "ev_17ec84d511f19d3540eb6312d285867dd56ceccb578e22ee7bd34583ecf83f62",
+      "file": "reports/gpu-gv100-bif-rea/_nv017792rm.rea.json",
+      "sha256": "e9876482f7b21b92746e833d7ff6c6581832f1670131a3ba6fa1f44d09cd09a2"
+    },
+    {
+      "name": "_nv017578rm",
+      "address": "ram:0x06274ec0",
+      "evidence_id": "ev_a72fe07f458bc143c8b642c0f819f1e346cb56791aaee1e0a5414533cf181040",
+      "file": "reports/gpu-gv100-bif-rea/_nv017578rm.rea.json",
+      "sha256": "19de4ffe842e4ea806b0c65fbba92898a4ef1cec2f7c3266f579def907f9e58a"
+    },
+    {
+      "name": "_nv017567rm",
+      "address": "ram:0x062763a0",
+      "evidence_id": "ev_de33b05a82eb41d7ee279652e493ad98851823ebe2edb4abce093962c6840318",
+      "file": "reports/gpu-gv100-bif-rea/_nv017567rm.rea.json",
+      "sha256": "6d675e624d5650ef26baf1980610e320bb73dcbedf3955de3cdf15ae6aa92dd4"
+    },
+    {
+      "name": "_nv017701rm",
+      "address": "ram:0x06276330",
+      "evidence_id": "ev_a81b5df9ee3f4ea0f41debe28c7eb9bace3877503b1866aa400d2a096d8d6039",
+      "file": "reports/gpu-gv100-bif-rea/_nv017701rm.rea.json",
+      "sha256": "b35fdd9bc6311bb365a629aea2116230adaaa1e6f6a2dc758a2a4dde668b2bf9"
+    },
+    {
+      "name": "_nv017320rm",
+      "address": "ram:0x0627b3d0",
+      "evidence_id": "ev_e101964b2e4b563eeb15600868bbec93839ccaf48a177124469791091e527524",
+      "file": "reports/gpu-gv100-bif-rea/_nv017320rm.rea.json",
+      "sha256": "d05ee234cf7875968027c1db74491e47002df4c1b5539d90fad9a1d76460bacd"
+    },
+    {
+      "name": "_nv017644rm",
+      "address": "ram:0x06274560",
+      "evidence_id": "ev_e00f031c8ee713ad6a18030db4515ea58be47949913e9fd3659884269a9ce302",
+      "file": "reports/gpu-gv100-bif-rea/_nv017644rm.rea.json",
+      "sha256": "4d2c21cdad1f59734ca852ac92c7e85cbab5008df040c89ef92fa422ece559e3"
+    },
+    {
+      "name": "_nv017654rm",
+      "address": "ram:0x06278e30",
+      "evidence_id": "ev_6a442907b6b6b5dd3db4c50b9ea9140a6b406297d480ef880eab6a278386c1fb",
+      "file": "reports/gpu-gv100-bif-rea/_nv017654rm.rea.json",
+      "sha256": "1701d8385c86577e86796403ed71627be738c150e010dae325583bf5df40defa"
+    },
+    {
+      "name": "_nv017657rm",
+      "address": "ram:0x06278de0",
+      "evidence_id": "ev_5279591949365479c6717ebf57b3aa5538886da08fe41ac26118741002ef7f11",
+      "file": "reports/gpu-gv100-bif-rea/_nv017657rm.rea.json",
+      "sha256": "a9da934b3a42ef3323435969fd8939ac76ef6ce68c3655debd188302495e4d1e"
+    }
+  ],
+  "implementation_sha256": {
+    "src/nvidia/src/gpu/gv100.rs": "fe4dbcc2dc75ed9b6d17e583ad4454d6981c1e17f5b4a196e8985f2e7fd8cb84",
+    "src/nvidia/src/gpu/gv100_data.rs": "fc707390c8814a52cfeff13638f6854f49243e401473d0e293402fabec993a09",
+    "tools/gpu_generate_gv100.py": "9b201924fc25c9485ece878b6674381029c82e95c326b7e22e9720cd3f816141",
+    "tools/gpu_gv100_bindings_eval.c": "8eed20a0935c0bf5e992da85e7c0c113fdb6eac6ec4c4e1d6067e38accbd632d",
+    "reports/gpu-gv100-tables.json": "9249310bcd1b8dc6b21d0d69c151047c04ca2d3e88e1da249ac1daf58b332a52",
+    "reports/gpu-gv100-bif-bindings.txt": "97d9118656a2ad055a9e5c3d9b085dfdc93a5c64adf31a761edeeb2d33961c60"
+  },
+  "gpu_module_tests_passed": 16,
+  "new_GV100_tests": 6,
+  "strict_workspace_clippy_passed": true,
+  "original_order_records": 100,
+  "original_presence_classes": 75,
+  "phase_descriptors_each": 81,
+  "physical_register_writes_performed": false,
+  "actual_hardware_boot_complete": false,
+  "verified_poll_or_rollback_contract": false,
+  "full_matrix_parity_proven": false,
+  "followup": "reports/gpu-gv100-error-init-validation.json",
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false
+}

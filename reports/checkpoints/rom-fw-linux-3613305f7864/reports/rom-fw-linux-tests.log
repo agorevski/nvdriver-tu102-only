@@ -1,0 +1,416 @@
+cd /home/geodd/nvidia-driver-rs && /home/geodd/.cargo/bin/cargo test --workspace
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+     Running unittests src/lib.rs (target/debug/build/nv-rs-abi/aef440380133d238/out/nv_rs_abi-aef440380133d238)
+
+running 2 tests
+test tests::native_layouts ... ok
+test tests::malformed_lengths_and_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/nv-rs-core/f9a1ba13d35304a6/out/nv_rs_core-f9a1ba13d35304a6)
+
+running 358 tests
+test channels::tests::methods_validate ... ok
+test channels::tests::reject_truncation_and_segment_crossing ... ok
+test channels::tests::architecture_privilege_differs ... ok
+test controls::tests::invalid_policy_pairs_do_not_hide_status ... ok
+test controls::policy_tests::original_bits_and_unknown_fallback ... ok
+test controls::tests::licensing_widening_and_preserved_bytes ... ok
+test controls::tests::predicate_family_boundaries ... ok
+test device_resources::tests::defaults_and_reserved_ranges_match_original ... ok
+test device_resources::tests::stale_cookies_and_invalid_group_cannot_acquire_resources ... ok
+test device_resources::tests::failed_destroy_retains_tree_for_retry ... ok
+test device_resources::tests::duplicate_subdevice_is_per_parent_and_virtual_device_is_per_client ... ok
+test device_resources::tests::foreign_security_precedes_zero_va_size_and_never_calls_gpu_constructor ... ok
+test device_resources::tests::prepared_gpu_and_failed_security_do_not_publish_objects ... ok
+test device_share::tests::foreign_client_validation_applies_strict_identity_but_roots_are_exempt ... ok
+test device_share::tests::failed_share_ref_keeps_root_and_failed_release_retains_owner ... ok
+test device_share::tests::absent_client_and_missing_device_are_distinct_and_global_va_is_retained ... ok
+test device_share::tests::foreign_share_lazily_initializes_root_and_holds_independent_refs ... ok
+test device_share::tests::lazy_private_plan_converts_flags_and_preserves_hardware_limits ... ok
+test device_share::tests::linux_security_matches_euid_or_pid_and_rejects_absent_tokens ... ok
+test device_resources::tests::tree_passes_resolved_ids_and_destroys_children_first ... ok
+test device_share::tests::saved_size_validation_does_not_eagerly_validate_big_page_flags ... ok
+test device_share::tests::strict_identity_outranks_kernel_bypass_and_os_token_status_survives ... ok
+test device_share::tests::uninitialized_share_chains_rejected_but_initialized_chains_allowed ... ok
+test dma::tests::foreign_handles_and_pins_do_not_cross_device ... ok
+test dma::tests::generation_and_pin_overflow_fail_without_mutation ... ok
+test dma::tests::invalid_constraints_and_requests_allocate_nothing ... ok
+test dma::tests::invalid_dma_mapping_is_cleaned_or_retained_explicitly ... ok
+test dma::tests::mapping_and_inflight_pins_block_free ... ok
+test dma::tests::mapping_failure_and_cleanup_failure_keep_allocation_token ... ok
+test dma::tests::release_failure_retains_unmapped_backing_and_never_reunmaps ... ok
+test dma::tests::shutdown_failure_returns_live_manager ... ok
+test dma::tests::synchronization_checks_subranges_and_calls_even_for_adapter_policy ... ok
+test dma::tests::unmap_failure_retains_mapping_and_backing ... ok
+test events::tests::callback_can_race_free_and_close_without_destroying_pins ... ok
+test events::tests::cross_instance_handles_and_pin_cannot_alias ... ok
+test events::tests::deferred_free_and_generation_prevent_stale_reuse ... ok
+test events::tests::duplicate_key_crosses_files_and_underflow_does_not_mutate ... ok
+test events::tests::ordinary_release_cannot_consume_posting_pin ... ok
+test events::tests::overflow_is_transactional_and_exhausted_generations_retire ... ok
+test events::tests::references_and_two_posts_drain_independently ... ok
+test gpu::bringup::tests::fatal_failure_stops_later_engines ... ok
+test gpu::bringup::tests::hal_order_and_optional_engines ... ok
+test gpu::bringup::tests::lock_failures_cannot_publish ... ok
+test gpu::bringup::tests::unavailable_locked_or_unlocked_callback_is_never_optional_skip ... ok
+test gpu::clock_cache::tests::unavailable_provider_retains_prefix_without_guessed_patches ... ok
+test gpu::clock_factory::tests::unavailable_reset_retains_original_published_state_and_completed_nodes ... ok
+test gpu::clock_factory::tests::unresolved_level_or_registry_never_publishes_partial_pool ... ok
+test gpu::clock_inputs::tests::concrete_cache_adapter_executes_nested_query_and_failure_diagnostics ... ok
+test gpu::clock_inputs::tests::original_layout_binding_rejects_wrong_or_short_snapshot ... ok
+test gpu::clock_inputs::tests::unavailable_services_and_unknown_owners_are_not_executed_failures_or_null ... ok
+test gpu::clock_level_memory::tests::actual_region_aliasing_width_bounds_and_permissions_are_enforced ... ok
+test gpu::clock_level_memory::tests::distinct_rust_slices_cannot_claim_overlapping_or_cross_owner_identities ... ok
+test gpu::clock_objects::tests::bounded_object_and_template_decode_requires_real_bindings ... ok
+test gpu::clock_objects::tests::divider_decode_preserves_the_unmodified_gap_byte ... ok
+test gpu::clock_objects::tests::conditional_header_retains_scalars_and_partial_fixed_binding_failure ... ok
+test gpu::clock_objects::tests::dependent_prefixes_commit_before_unavailable_child_and_keep_other_fields ... ok
+test gpu::clock_objects::tests::wide_divider_decode_requires_all_real_prefix_field_bytes ... ok
+test gpu::clock_objects::tests::full_u8_list_extent_has_exact_forward_and_reverse_limits ... ok
+test gpu::clock_objects::tests::shared_record_marks_are_unconditional_and_stop_at_missing_second_pointer ... ok
+test gpu::clock_objects::tests::missing_template_or_list_never_uses_an_empty_fallback ... ok
+test gpu::clock_owned::tests::actual_clock_prerequisite_requires_header_without_inspecting_unrelated_parent ... ok
+test gpu::clock_objects::tests::unavailable_nested_method_retains_temporary_binding_and_prior_writes ... ok
+test gpu::clock_objects::tests::populated_pool_executes_actual_known_object_bodies_before_clearing_node ... ok
+test gpu::clock_objects::tests::zero_value_assertion_requires_real_service_before_flag_clear ... ok
+test gpu::clock_owned::tests::existing_store_lookup_never_allocates_or_skips_matching_null_payload ... ok
+test gpu::clock_objects::tests::wrapper_prefix_writes_survive_missing_nested_body ... ok
+test gpu::gv100::bif_tests::read_failure_stops_and_never_writes ... ok
+test gpu::gv100::bif_tests::rmw_preserves_unrelated_bits ... ok
+test gpu::clock_pool::tests::malformed_or_missing_owned_state_never_becomes_empty_success ... ok
+test gpu::gv100::bif_tests::original_read_order_and_retained_software_state ... ok
+test gpu::clock_pool::tests::unavailable_callback_preserves_partial_dirty_and_node_state ... ok
+test gpu::gv100::load::register_policy::tests::failed_write_retains_policy_and_override_seen ... ok
+test gpu::gv100::load::register_policy::tests::policy_and_child_flag_updates_between_regions_are_observed ... ok
+test gpu::gv100::load::register_policy::tests::bounded_decode_requires_actual_present_child_snapshots ... ok
+test gpu::gv100::load::tests::access_decoder_checks_optional_peer_and_preserves_packed_address ... ok
+test gpu::gv100::load::tests::access_os_query_order_and_unavailability_are_preserved ... ok
+test gpu::gv100::load::tests::aspm_deferred_original_one_second_deadline_and_two_phase_callback_are_exact ... ok
+test gpu::gv100::load::tests::access_status_precedence_and_all_software_authorizations ... ok
+test gpu::clock_owned::tests::read_failure_retains_real_constructor_header_and_partial_state ... ok
+test gpu::clock_owned::tests::unavailable_owned_dispatch_is_quarantined_even_for_later_noop ... ok
+test gpu::clock_pool::tests::bounded_decode_resolves_every_actual_node_pointer ... ok
+test gpu::clock_owned::tests::storage_owner_and_generation_are_enforced_without_empty_pool_success ... ok
+test gpu::gv100::load::tests::capability_skip_group_requirements_and_late_register_programming ... ok
+test gpu::gv100::load::aspm::tests::literal_original_c_policy_bodies_match_all8192_recorded_calls ... ok
+test gpu::gv100::load::tests::aspm_owned_write_unavailability_and_executed_failure_have_different_paths ... ok
+test gpu::gv100::load::tests::error_init_policy_and_all_cached_enable_modes_follow_original_inputs ... ok
+test gpu::gv100::load::tests::fatal_configuration_errors_map_to_original_parent_status ... ok
+test gpu::gv100::load::tests::l1ss_runtime_routes_do_not_apply_pf_pcie_predicate_to_vf ... ok
+test gpu::gv100::load::tests::aspm_timer_and_scheduler_unavailability_cannot_masquerade_as_executed_failures ... ok
+test gpu::gv100::load::tests::timing_poll_order_success_actual_expiry_and_safety_exhaustion_are_distinct ... ok
+test gpu::gv100::load::tests::l1ss_upstream_read_failure_absent_device_and_write_failure_stay_distinct ... ok
+test gpu::gv100::load::tests::l1ss_bounded_snapshot_decoders_preserve_upstream_bdf_and_cached_state ... ok
+test gpu::gv100::load::tests::aspm_immediate_upstream_before_own_saves_prior_low_bits_and_only_replaces_bit1 ... ok
+test gpu::gv100::power::tests::disabled_exact_provider_and_register_order ... ok
+test gpu::gv100::load::tests::error_init_decoders_require_actual_clock_pool_and_full_state_snapshots ... ok
+test gpu::gv100::power::tests::every_register_failure_stops_without_followup_or_false_success ... ok
+test gpu::gv100::load::tests::aspm_gpu_time_guard_and_policy_decoder_require_real_state ... ok
+test gpu::gv100::power::tests::final_speed_mapping_preserves_all_unrelated_bits ... ok
+test gpu::gv100::power::tests::bounded_original_layout_and_option_rom_device_id_decoding ... ok
+test gpu::gv100::power::tests::fuse_failures_and_capabilities_disable_only_verified_modes ... ok
+test gpu::gv100::load::tests::branch_predicates_publish_95e_969_and_program_both_children ... ok
+test gpu::gv100::load::tests::eleven_link_retries_keep_target_and_failure_restores_saved_register ... ok
+test gpu::gv100::load::tests::l1ss_reads_all_upstream_words_then_writes_base_not_cached_enable_variants ... ok
+test gpu::gv100::power::tests::link_type_priority_and_bif_disable_flags ... ok
+test gpu::gv100::load::tests::error_init_suppressed_core_still_executes_selected_wrapper_mask ... ok
+test gpu::gv100::load::tests::error_init_exact_truncation_dual_function_enables_and_cache_values ... ok
+test gpu::gv100::load::tests::parent_policy_write_order_and_selected_child_noop ... ok
+test gpu::gv100::load::tests::l1ss_early_skip_metadata_absence_and_zero_caps_do_not_invent_success ... ok
+test gpu::gv100::load::tests::error_init_clock_sequence_consumes_real_expiry_but_not_unavailable_cleanup ... ok
+test gpu::gv100::load::tests::link_training_success_orders_three_phases_and_restores_controls ... ok
+test gpu::gv100::load::tests::l1ss_disabled_status_override_timing_and_own_function_fallback ... ok
+test gpu::gv100::power::tests::mode_a_and_write_elision_do_not_elide_unconditional_writes ... ok
+test gpu::gv100::load::tests::link_access_unavailable_modes_and_safety_expiry_are_distinct ... ok
+test gpu::gv100::power::tests::mode_b_has_two_distinct_8c2c0_updates_and_preserves_other_bits ... ok
+test gpu::gv100::load::tests::error_init_every_checked_operation_failure_stops_without_followup ... ok
+test gpu::gv100::power::tests::override_bypasses_device_id_and_retains_exact_software_side_effects ... ok
+test gpu::gv100::power::tests::physical_fuse_provider_mapping_mask_and_suppression ... ok
+test gpu::gv100::power::tests::unavailable_fuse_backend_does_not_become_consumed_provider_failure ... ok
+test gpu::gv100::load::tests::platform_detection_and_both_substate_latency_branches ... ok
+test gpu::gv100::tests::original_table_bounds_and_first_engine ... ok
+test gpu::host_time::tests::unavailable_services_are_not_executed_success_or_context_rejection ... ok
+test gpu::gv100::tests::unload_destroy_reverse_instances_and_terminal_vbios ... ok
+test gpu::gv100::load::tests::link_mode_and_lane_masks_match_original_table_for_all_selected_modes ... ok
+test gpu::gv100::power::tests::platform_and_device_id_predicate_boundaries ... ok
+test gpu::gv100::tests::polymorphic_metadata_and_instance_boundaries ... ok
+test gpu::pf::illumination::tests::early_display_selection_survives_missing_owned_group_registry ... ok
+test gpu::host_time::tests::unchanged_original_linux_source_vectors_match_status_and_primitive_calls ... ok
+test gpu::pf::illumination::tests::gpio_mask_bounds_and_vbios_route_are_required_before_pwm_selection ... ok
+test gpu::pf::illumination::tests::largest_active_group_retains_first_tie_and_device_count_selects_index_kind ... ok
+test gpu::pf::illumination::tests::unavailable_topology_does_not_become_an_executed_success ... ok
+test gpu::gv100::load::register_policy::tests::literal_original_c_oracle_3072_cases ... ok
+test gpu::pf::pcirom::tests::first_read_range_error_still_reads_word_six_and_present_empty_primary_wins ... ok
+test gpu::pf::pcirom::tests::undefined_original_scratch_states_are_not_fabricated_as_valid_device_ids ... ok
+test gpu::pf::tests::absent_illumination_service_stops_parent_even_though_executed_status_is_diagnostic ... ok
+test gpu::pf::illumination::tests::original_elf_wrapper_and_selected_read_callback_match_all_vectors ... ok
+test gpu::pf::tests::attachment_and_runtime_precede_hardware_operations ... ok
+test gpu::pf::tests::board_table_uses_low_word_and_does_not_recompute_after_subsidiary_work ... ok
+test gpu::pf::tests::every_missing_required_child_stops_without_completed_status ... ok
+test gpu::pf::tests::exact_pf_load_order_and_state_publications ... ok
+test gpu::pf::tests::fatal_and_diagnostic_statuses_are_distinct ... ok
+test gpu::pf::tests::missing_group_and_device_registry_are_not_silent_empty_groups ... ok
+test gpu::pf::tests::preinit_failure_prevents_base_and_status_changes ... ok
+test gpu::pf::tests::selected_pf_preinit_order_and_cpu_signature_policy ... ok
+test gpu::pf::tests::rom_device_mismatch_is_diagnostic_and_latched_after_completed_load ... ok
+test gpu::pf::tests::selected_preinit_timing_store_precedes_rejection_without_service_defaults ... ok
+test gpu::pf::tests::recovered_preinit_guard_and_exact_pascal_predicate ... ok
+test gpu::pf::tests::unavailable_image_or_missing_current_vbios_stops_before_base_load ... ok
+test gpu::pf::tests::unavailable_policy_queries_never_become_optional_status_or_false ... ok
+test gpu::pf::tests::unsupported_admission_is_not_unavailable_and_can_remain_diagnostic ... ok
+test gpu::pf::tests::vbios_failure_predicate_and_first_error_retention ... ok
+test gpu::pf::pcirom::tests::original_comparison_getter_and_format_reader_match_all_instruction_vectors ... ok
+test gpu::registers::tests::exact_mapping_and_dword_rounding ... ok
+test gpu::registers::tests::invalid_offsets_no_io_statuses_differ ... ok
+test gpu::registers::tests::suppressed_function_and_backend_errors ... ok
+test gpu::rom::tests::aligned_capture_and_failure_are_explicit ... ok
+test gpu::rom::tests::empty_large_and_byte_tails_do_not_access_hardware ... ok
+test gpu::rom::tests::source_requires_actual_supported_physical_policy ... ok
+test gpu::rom_bit::tests::original_underflow_lengths_are_explicitly_rejected ... ok
+test gpu::rom_cache::tests::handles_are_bound_to_their_cache_owner ... ok
+test gpu::rom_bit::tests::original_b_and_i_gate_statuses_match ... ok
+test gpu::rom_dcb::tests::unchecked_original_pointer_does_not_escape_backing ... ok
+test gpu::rom_dcb_factory::tests::original_legacy_source_priority_and_null_base_match ... ok
+test gpu::rom_dcb_factory::tests::unsupported_physical_or_runtime_binding_is_not_guessed ... ok
+test gpu::rom_cache::tests::original_cache_bytes_references_associations_and_failure_staging ... ok
+test gpu::clock_level::tests::unavailable_partial_constructor_is_quarantined_before_any_retry ... ok
+test gpu::rom_descriptors::tests::capacity_and_bounds_cannot_publish_partial_lists ... ok
+test gpu::rom_fw::tests::failed_cleanup_keeps_descriptor_and_blocks_false_existing_success ... ok
+test gpu::rom_source::tests::unavailable_io_binding_and_unsupported_factory_never_commit_state ... ok
+test gpu::rom_source::tests::original_register_order_bit_policy_and_parent_state_updates_match ... ok
+test gpu::clock_level::tests::factory_level_order_and_pool_identity_cannot_be_reused ... ok
+test gpu::rom_tail::tests::descriptor_order_size_and_safety_failure_preserve_staging ... ok
+test gpu::rom_transform::tests::unbacked_input_cannot_write_outside_allocation ... ok
+test gpu::rom_transform::tests::register_failure_preserves_earlier_mutations_without_committing_length ... ok
+test gpu::rom_validate::tests::untrusted_offsets_and_zero_length_chains_fail_safely ... ok
+test gpu::rom_bit::tests::original_scan_checksum_and_existing_offset_match ... ok
+test gpu::rom_fw::tests::original_placement_ownership_bytes_arguments_and_failure_order_match ... ok
+test gpu::tests::construction_is_not_readiness ... ok
+test gpu::tests::every_failure_rolls_back_completed_bases ... ok
+test gpu::tests::readiness_shutdown_and_reuse ... ok
+test gpu::tests::runtime_routes_never_default_unknown_to_vf_or_force_monolithic ... ok
+test gpu::tests::tokens_are_registry_owned ... ok
+test gpu::thread_timeout::tests::entry_time_and_compute_deadline_survive_non_compute_checks_and_reset ... ok
+test gpu::rom_dcb::tests::original_header_bytes_status_and_gate_mutations_match ... ok
+test gpu::clock_level::tests::executed_object_journal_records_actual_headers_and_quarantines_capacity_failure ... ok
+test gpu::thread_timeout::tests::yield_lookup_and_schedule_policies_preserve_actual_failures ... ok
+test gpu::timeout::tests::bif_session_failed_restart_cannot_reuse_previous_token ... ok
+test gpu::thread_timeout::tests::expired_reset_updates_deadlines_but_returns_original_timeout ... ok
+test gpu::thread_timeout::tests::unchanged_original_c_node_init_and_check ... ok
+test gpu::timeout::tests::explicit_clock_stop_interval_and_flags_keep_thread_fallback_policy ... ok
+test gpu::thread_timeout::tests::invalid_mode_retains_partial_init_without_publishing_initialized_flag ... ok
+test gpu::thread_timeout::tests::lookup_availability_and_executed_errors_remain_distinct ... ok
+test gpu::timeout::tests::reset_early_exit_has_no_timeout_publication_or_services ... ok
+test gpu::timeout::tests::parent_timer_low_reset_byte_and_attachment_checks_are_distinct ... ok
+test gpu::timeout::tests::shared_thread_deadline_is_not_restarted_or_replaced_by_local_expiry ... ok
+test gpu::timeout::tests::timer_parent_selection_and_wrapping_deadline ... ok
+test gpu::timeout::tests::unavailable_thread_service_never_becomes_executed_fallback ... ok
+test gpu::timer::delay::tests::stalled_timer_and_failed_sample_never_claim_completed_delay ... ok
+test gpu::timer::delay::tests::original_delay_instruction_vectors_match_modes_guards_polling_and_diagnostics ... ok
+test gpu::pf::illumination::tests::original_sli_wrapper_matches_all_cache_group_and_display_vectors ... ok
+test gpu::timer::init::tests::unavailable_services_keep_partial_busy_state_and_quarantine_all_retries ... ok
+test gpu::timer::tests::failed_access_and_safety_limit_never_become_zero_samples_or_recovery ... ok
+test gpu::timer::tests::original_low_reader_vectors_fall_back_without_masking_invalid_time ... ok
+test gpu::timer::tests::owned_delay_service_uses_actual_low_fallback_and_full_register_sampling ... ok
+test gpu::timer::tests::original_instruction_vectors_preserve_reads_values_recovery_and_wrapping ... ok
+test gpu::timer::tests::unavailable_recovery_retains_error_count_and_does_not_claim_execution ... ok
+test gpu::rom_dcb_factory::tests::complete_original_selected_factory_gate_matches_without_offset_stubs ... ok
+test hardware::tests::blacklist_and_class ... ok
+test hardware::tests::firmware_fallback ... ok
+test gpu::timer::init::tests::original_full_wrapper_and_programming_instructions_match_status_fields_and_order ... ok
+test hardware::tests::register_order_and_rejection ... ok
+test hardware::tests::wrapper_overrides ... ok
+test inventory::tests::complete_entries_tail_and_unassigned_fields ... ok
+test inventory::tests::empty_driver_is_not_the_product_matrix ... ok
+test gpu::rom_patch::tests::original_transitive_replacement_policy_and_metadata_match ... ok
+test inventory::tests::excluded_counts_for_capacity_and_zero_before_failure ... ok
+test hardware::tests::policy_boundaries ... ok
+test memory::tests::alignment_holes_and_reuse ... ok
+test memory::tests::cross_space_tokens_cannot_release_another_reservation ... ok
+test memory::tests::failures_do_not_reserve ... ok
+test memory::tests::independent_page_sizes ... ok
+test mmu::engine_cache::tests::capacity_failure_retains_staging_and_cleanup_enables_retry ... ok
+test gpu::rom_descriptors::tests::original_descriptor_cases_and_rollback_match ... ok
+test hardware::tests::tuples_require_factory ... ok
+test mmu::engine_cache::tests::malformed_partial_build_stays_unpublished_and_owned ... ok
+test mmu::engine_cache::tests::original_constructor_count_valid_fields_and_software_source_match ... ok
+test gpu::rom_validate::tests::original_instruction_cases_match_all_output_bytes ... ok
+test mmu::engine_discovery::tests::actual_bounded_register_read_order_and_failures ... ok
+test gpu::timeout::tests::original_c_policy_vectors ... ok
+test mmu::engine_cache::tests::publication_is_idempotent_and_foreign_owner_tokens_never_alias ... ok
+test mmu::engine_discovery::tests::discovered_runlist_routes_drive_ordered_real_status_reads ... ok
+test mmu::engine_discovery::tests::extracted_metadata_matches_original_instruction_lookups ... ok
+test mmu::engine_discovery::tests::hardware_chain_decoder_keeps_real_routes_and_static_metadata ... ok
+test mmu::engine_discovery::tests::malformed_chain_routes_and_cached_record_shapes_fail_explicitly ... ok
+test mmu::engine_discovery::tests::original_instruction_data_entry_decoder_cases ... ok
+test mmu::engine_discovery::tests::original_ce_normalizer_preserves_complete_record_bytes ... ok
+test mmu::fault_channels::tests::actual_resource_owner_and_exception_remain_retained_after_prepared_failure ... ok
+test mmu::fault_channels::tests::foreign_and_reused_tokens_cannot_remove_owned_channel_resources ... ok
+test mmu::fault_channels::tests::missing_or_foreign_unicast_context_fails_with_owned_channel_still_retained ... ok
+test mmu::engine_discovery::tests::original_instruction_engine_translation_and_pbdma_lookup ... ok
+test mmu::fault_channels::tests::original_lookup_normalizes_sysmem_but_preserves_video_address_and_gfid ... ok
+test mmu::fault_channels::tests::original_rc_preparation_prefix_mask_assembly_matches ... ok
+test mmu::fault_channels::tests::owned_gr_recording_stage_is_exactly_once_and_does_not_complete_reset ... ok
+test mmu::fault_channels::tests::wrong_gpu_mask_or_unresolved_engine_does_not_start_recovery ... ok
+test mmu::fault_decode::tests::decode_rejects_unknown_fault_types_and_retains_replayable_flags ... ok
+test mmu::fault_decode::tests::original_handler_exception_bytes_and_poison_status_precedence_match ... ok
+test mmu::fault_decode::tests::ring_retains_failed_selected_handler_and_blocks_duplicate_recovery ... ok
+test mmu::fault_ring::tests::backend_errors_never_publish_success_or_release_owned_packet_state ... ok
+test mmu::fault_ring::tests::copy_failure_retains_shadow_and_hw_without_restarting ... ok
+test mmu::fault_ring::tests::handler_error_retains_failed_packet_and_does_not_notify_or_claim_drain ... ok
+test mmu::fault_ring::tests::original_deferred_status_remaining_queue_and_notification_vectors ... ok
+test mmu::fault_ring::tests::unsupported_route_returns_backing_without_claiming_an_empty_ring ... ok
+test mmu::fault_ring::tests::wrapped_transfer_orders_copy_clear_fences_pending_and_get ... ok
+test mmu::gr_fault::tests::wrapped_history_keeps_three_latest_faults_and_rejects_corrupt_indices ... ok
+test mmu::fault_decode::tests::original_parser_instruction_fields_and_canonicalization_match ... ok
+test mmu::group_recovery::tests::direct_sibling_recovery_writes_selected_ccsr_and_preserves_owned_partial_state ... ok
+test mmu::group_recovery::tests::executed_errors_are_retained_and_ignored_separately_from_unavailability ... ok
+test mmu::group_recovery::tests::failed_scheduler_resume_retains_zero_reference_transition_and_actual_owners ... ok
+test mmu::group_recovery::tests::original_policy_guards_and_skip_branch_are_not_assumed_empty_drain ... ok
+test mmu::group_recovery::tests::original_scheduler_message_defined_bytes_and_completion_kind_match ... ok
+test mmu::group_recovery::tests::scheduler_pause_preempt_resume_uses_real_reply_and_clear_wins_expiry ... ok
+test mmu::gv100::tests::barriers_and_ack_change_with_gpu_property ... ok
+test mmu::gv100::tests::failed_completion_retains_submission_and_never_marks_complete ... ok
+test mmu::gv100::tests::invalid_commands_do_not_mutate_output ... ok
+test mmu::gv100::tests::exact_shipped_c_method_vectors ... ok
+test mmu::gv100::tests::none_membar_has_no_false_completion_words ... ok
+test mmu::gv100::tests::root_control_matches_explicit_wrapper_fields ... ok
+test mmu::gv100_channel::tests::actual_fb_trigger_poll_and_prior_expiry_order ... ok
+test mmu::gv100_channel::tests::exact_nonreplayable_fault_snapshot_order_and_epoch_stability ... ok
+test mmu::gv100_channel::tests::failed_trigger_read_or_gpu_removal_retains_incomplete_owner ... ok
+test mmu::gv100_channel::tests::failed_trigger_retains_noncopy_resource_until_explicit_owner_recovery ... ok
+test mmu::gv100_channel::tests::foreign_gpu_timeout_sessions_are_rejected_before_register_access ... ok
+test gpu::rom_tail::tests::complete_original_tail_statuses_bytes_metadata_cache_and_firmware_match ... ok
+test mmu::gv100_channel::tests::original_binary_instruction_predicates ... ok
+test mmu::gv100_channel::tests::physical_preempt_and_status_offsets_preserve_hardware_meaning ... ok
+test mmu::gv100_channel::tests::timeout_and_safety_cap_keep_owner_and_never_become_complete ... ok
+test mmu::instance::tests::actual_memory_order_and_explicit_flush_freeze_gates ... ok
+test mmu::group_recovery::tests::whole_original_group_route_order_fields_and_counter_vectors_match ... ok
+test mmu::instance::tests::flush_and_free_failures_retain_ownership_without_false_publication ... ok
+test mmu::instance::tests::malformed_updates_do_not_write_and_foreign_pins_are_retained ... ok
+test mmu::instance::tests::rollback_failure_retains_journal_and_restored_flush_must_be_repeated ... ok
+test mmu::mmu_recovery::tests::actual_bit6_error_is_recorded_and_original_processing_continues ... ok
+test mmu::gr_fault::tests::original_packing_and_unicast_fault_history_bytes_match ... ok
+test mmu::instance::tests::each_partial_cpu_write_is_recovered_including_failed_word ... ok
+test mmu::mmu_recovery::tests::executed_select_restore_statuses_continue_only_with_owned_usable_context ... ok
+test mmu::mmu_recovery::tests::failed_forbidden_or_unhandled_diagnostic_retains_access_for_cleanup ... ok
+test mmu::mmu_recovery::tests::failed_restoration_keeps_tokens_and_unsupported_context_issues_no_operations ... ok
+test mmu::mmu_recovery::tests::known_executed_error_without_usable_scope_remains_unavailable_and_retained ... ok
+test mmu::mmu_recovery::tests::selected_sequence_preserves_original_double_gr_and_list_operations ... ok
+test mmu::mmu_recovery::tests::partial_failures_retain_control_and_channel_ownership_until_explicit_restore ... ok
+test mmu::mmu_recovery::tests::unknown_engine_and_unhandled_bits_cannot_be_acknowledged_as_reset_success ... ok
+test mmu::ramin::tests::ats_hal_subcontexts_disable_on_null_and_keep_disabled_pasid ... ok
+test mmu::ramin::tests::exact_base_and_subcontext_offsets_and_control_bits ... ok
+test mmu::ramin::tests::teardown_bounds_and_ats_do_not_manufacture_valid_roots ... ok
+test mmu::ramin::tests::original_c_pdb_hal_vectors ... ok
+test mmu::root_migration::tests::every_backend_failure_stops_and_partial_commit_is_retained ... ok
+test mmu::root_migration::tests::exact_channel_filter_busy_and_commit_order ... ok
+test mmu::root_migration::tests::external_entries_remain_untouched_in_growth_and_shrink ... ok
+test mmu::root_migration::tests::original_callback_flags_preserve_branch_priority ... ok
+test mmu::root_migration::tests::original_c_shared_management_vectors ... ok
+test mmu::table_store::tests::capacity_and_architecture_fail_without_dangling_links ... ok
+test mmu::table_store::tests::cleanup_failure_blocks_root_and_retains_allocations ... ok
+test mmu::table_store::tests::pin_set_identity_prevents_foreign_and_empty_thaw ... ok
+test mmu::table_store::tests::bottom_up_published_tree_and_adjacent_mapping ... ok
+test mmu::table_store::tests::valid_va_and_address_boundaries_reject_before_allocating ... ok
+test mmu::table_store::tests::shutdown_failure_cannot_resume_table_editing ... ok
+test mmu::tests::inherited_encoders ... ok
+test mmu::tests::invalid_bits_alignment_width ... ok
+test mmu::table_store::tests::rollback_each_partial_write_and_free_created_backing ... ok
+test mmu::tests::plan_and_rollback ... ok
+test mmu::tests::volta_pde_actual_c ... ok
+test mmu::tests::volta_software_walk ... ok
+test mmu::transaction::tests::dma_ranges_use_actual_mask_not_pte_encoding_capacity ... ok
+test mmu::transaction::tests::failure_at_each_publication_stage_blocks_new_updates ... ok
+test mmu::transaction::tests::first_write_failure_is_unpublished_and_reusable ... ok
+test mmu::transaction::tests::malformed_plan_never_writes ... ok
+test mmu::transaction::tests::partial_write_and_recovery_failure_remain_pinned ... ok
+test mmu::transaction::tests::preparation_failure_precedes_any_page_store ... ok
+test mmu::transaction::tests::successful_commit_orders_visibility_and_completion ... ok
+test resources::tests::known_legacy_sizes_and_null_policy ... ok
+test mmu::tests::actual_c_differential ... ok
+test rm::tests::child_before_parent_and_destroy_retry ... ok
+test rm::tests::failed_construct_and_capacity_do_not_publish ... ok
+test rm::tests::free_ignores_unused_parent_argument_like_original_wrapper ... ok
+test rm::tests::original_control_error_ordering_and_preserved_output ... ok
+test resources::tests::all_classes_unique ... ok
+test rm::tests::original_software_client_contracts ... ok
+test rm::tests::parent_class_duplicates_and_missing_control ... ok
+test rm::tests::root_output_parameter_and_exhaustion ... ok
+test system_memory::tests::close_retains_pinned_descriptors_and_drains_orphan_cleanup_on_retry ... ok
+test system_memory::tests::failed_map_and_failed_rollback_retain_explicit_cleanup_owner ... ok
+test system_memory::tests::initial_failures_do_not_mutate_then_invalid_owner_observes_normalization ... ok
+test rm::tests::roots_are_file_owned_and_not_gpu_success ... ok
+test system_memory::tests::mapped_and_inflight_pins_block_free_and_failed_release_is_retriable ... ok
+test memory::tests::exhaustive_small_arena_matches_page_bitmap ... ok
+test system_memory::tests::source_error_order_and_iso_mutations_survive_failures ... ok
+test rm::tests::requested_client_id_and_failed_parent_reservation_rollback ... ok
+test system_memory::tests::unknown_features_and_unready_gpu_allocate_nothing ... ok
+test system_memory::tests::valid_allocation_rounds_size_uses_dma_address_and_preserves_padding_offset ... ok
+test transport::tests::alloc_class_size_status_and_padding ... ok
+test transport::tests::control_dual_status_and_malformed_buffers ... ok
+test transport::tests::free_preserves_backend_failure_and_rejects_nested ... ok
+test transport::tests::legacy_allocation_maps_status_and_implicit_params_without_rights ... ok
+test transport::tests::null_control_bypasses_backend_and_unreadable_parameters ... ok
+test transport::tests::null_required_missing_copy_and_overflow ... ok
+test transport::tests::unsupported_flags_rights_and_unknown_class_do_not_call_backend ... ok
+test hardware::tests::matrix_specificity_and_scope ... ok
+test mmu::mmu_recovery::tests::original_full_mmu_issue_sequence_events_and_masks_match ... ok
+test gpu::gv100::load::tests::aspm_alarm_state_and_operations_match1152_literal_original_c_cases ... ok
+test gpu::rom_transform::tests::original_candidate_every_byte_length_status_and_register_order_match ... ok
+test gpu::rom_descriptors::tests::original_normalization_status_length_and_every_byte_match ... ok
+test gpu::clock_inputs::tests::original_c_53616_query_table_and_memory_cases ... ok
+test gpu::clock_objects::tests::original_c_8704_cases_with_alias_reentry_and_live_field_mutation ... ok
+test gpu::clock_owned::tests::original_c_512_native_factory_helper_graphs_with_owned_dispatch ... ok
+test gpu::clock_pool::tests::original_c_oracle_576_dense_sparse_replacement_cases ... ok
+test gpu::clock_factory::tests::original_c_1536_parent_lifecycle_policy_and_reset_cases ... ok
+test gpu::clock_cache::tests::original_c_4488_cache_prefix_cases ... ok
+test gpu::clock_level::tests::whole_owned_factory_image_matches_256_original_instruction_executions ... ok
+test gpu::clock_level::tests::concrete_borrowed_region_backend_matches_all_original_factory_images ... ok
+
+test result: ok. 358 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+
+     Running tests/gpfifo_oracle.rs (target/debug/build/nv-rs-core/0c9d0a50c32c793d/out/gpfifo_oracle-0c9d0a50c32c793d)
+
+running 1 test
+test shipped_c_header_oracle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recorded_trace.rs (target/debug/build/nv-rs-core/88e722299a482ebb/out/recorded_trace-88e722299a482ebb)
+
+running 2 tests
+test recorded_policy_queries ... ok
+test recorded_allocation_wrappers_and_nested_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/software_control_replay.rs (target/debug/build/nv-rs-core/fc3b7d7ddef50f42/out/software_control_replay-fc3b7d7ddef50f42)
+
+running 1 test
+test original_software_control_trace ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transport_replay.rs (target/debug/build/nv-rs-core/d7f9c3b08c77efd8/out/transport_replay-d7f9c3b08c77efd8)
+
+running 1 test
+test all_recorded_buffers_with_recorded_backend ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nv_rs_abi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nv_rs_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

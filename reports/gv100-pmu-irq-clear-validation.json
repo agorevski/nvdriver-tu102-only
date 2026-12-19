@@ -1,0 +1,50 @@
+{
+  "scope": "Selected GV100 legacy direct Falcon IRQ clear and diagnostic leaves",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-irq-leaves-rea/index.json",
+    "reports/gv100-pmu-irq-service-rea/index.json",
+    "reports/gv100-pmu-boot-wait-rea/index.json"
+  ],
+  "implemented": [
+    "The actual _nv006032rm binder for chip selector 0x23 selects _nv052215rm at child +0xc0 (PMU+0xac0). The handler writes the full qualified status to the interrupt-clear register 0x10a004 after servicing source callbacks. The queue recheck and optional interrupt-set write follow.",
+    "Original _nv006031rm selects _nv052008rm and _nv052021rm for the diagnostic child. The predicate returns false and the service is a no-op on this route, eliminating the need for synthetic diagnostic callbacks.",
+    "The Rust IRQ now sends the clear through the admitted BAR0 register provider and retains an uncertain clear failure so recovery cannot replay an already dispatched firmware message."
+  ],
+  "verification": {
+    "original_inline_cases_with_bound_irq_clear": 144,
+    "workspace_tests_passed": 502,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 66,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_IRQ_CLEAR_ORACLE to target/pmu-irq-clear-original.txt and run cargo test --workspace compare_original_pmu_irq_service -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh to validate the Rust/C BAR0 clear and set through the simulated device."
+  ],
+  "limits": [
+    "Original instructions execute the selected status, clear and diagnostic leaves, with supplied MMIO, bit 4/5 recovery, runtime message and queue-empty operations. The Linux fixture models BAR0 and does not physically run the PMU.",
+    "The live first-open IRQ registration, boot ownership, error-source callbacks, firmware reply processing and command submission remain pending. The normal kernel module smoke used an empty target."
+  ],
+  "next_dependency": [
+    "_nv051854rm waits on _nv015256rm, which requires the associated Falcon initialized byte +0x583 and the associated provider +0x48 clear. _nv051847rm publishes the initialized byte while handling INIT. Consuming a frame alone is insufficient for that readiness predicate.",
+    "_nv052635rm checks readiness before waiting, then services the scoped interrupt sources through _nv052478rm before each subsequent readiness check. The finite path takes a real GPU timeout record, checks it after yielding, and services once more on expiry. The route admission, locks and clock must come from the actual startup caller."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu/pmu_irq.rs": "cc74a1b33340dd2a20b736fcbd977932d559b6337837bc2ae5c79094f64b50ba",
+    "src/nvidia/src/gpu/pmu_irq_tests.rs": "6c319f5249663fb4acd19c40dce10fa9f398d58fb782c8c69e6c4eabeb148ed3",
+    "src/nvidia/kernel/pci.rs": "7ba8f144ae3beee5589d4c9abb65384a566ac5178b105e127e32812e717cf755",
+    "src/nvidia/kernel/codegen_audit.rs": "5f5120b3d6bbc61b05e5d959a2cac362fbba03c2eac80e5345da9564ddd9ac13",
+    "tests/pci-mock/ffi.rs": "33daebb9a3d61801d4290c51d6a90c8b1f0a3b58b73f904a780c934ecb7b3716",
+    "tests/pci-mock/ffi.c": "5fa1b9cda89631d7d2d9562fce5cceb12ed883bb08daca34be6bf53ba1de024a",
+    "tools/check_pmu_command_memory_binary.py": "9ae42af9be009e431c67bb901bbeaa6ca2da61c09f23167fac5efd1afbd1eefa",
+    "target/pmu-irq-clear-original.txt": "b45bcc641b04133aead01b07bf6a605d82d712f62428c4263a2ad9cdf738eb7a",
+    "target/codegen/audit.o": "1df5c4c359b46401eb193107ddf5aeb4ece15d4165df0df459486a261bb28a63",
+    "kernel-open/nvidia_rs.ko": "7645962038306df7d97fc3c9581c555eb937027dacecc746667698e5a01571c2"
+  }
+}

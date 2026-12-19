@@ -1,0 +1,43 @@
+{
+  "matches": [
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x24",
+      "installed": "/lib/firmware/nvidia/gv100/acr/ucode_load.bin",
+      "decoded_in_installed": -1,
+      "installed_in_decoded": -1,
+      "matching_nontrivial_256byte_chunks": [
+        [
+          14848,
+          15360
+        ]
+      ]
+    },
+    {
+      "bundle": "0x11430c8",
+      "tag": "0x26",
+      "installed": "/lib/firmware/nvidia/gv100/acr/ucode_load.bin",
+      "decoded_in_installed": -1,
+      "installed_in_decoded": -1,
+      "matching_nontrivial_256byte_chunks": [
+        [
+          14848,
+          15360
+        ]
+      ]
+    }
+  ],
+  "candidate_pairs_compared": 120,
+  "statement": "Matching chunks do not prove full compatibility or signature validity; no match does not prove absent transformed content.",
+  "physical_gpu_access": false,
+  "selected_primary_vs_installed_container": {
+    "installed": "/lib/firmware/nvidia/gv100/acr/ucode_load.bin",
+    "header_magic": 4318,
+    "header_version": 1,
+    "header_data_offset": 512,
+    "data_bytes": 18176,
+    "first_different_byte": 21,
+    "equal_corresponding_bytes": 6369,
+    "whole_data_equal": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "owned-parent-prefix-and-real-linux-OBJOS-not-hardware-ready",
+  "native_policy_cases": 216,
+  "native_registry_cases": 160,
+  "native_os_properties": 16,
+  "host_pf_system_mmu_tests": 2,
+  "core_mmu_tests": 4,
+  "core_os_tests": 1,
+  "system_class": "OBJOS aa1d70",
+  "system_link": "SYS200 -> GPU1e60",
+  "first_missing": "initialized FB owner for040636, after real Base/NBSI registry stage",
+  "details": "reports/channel-mmu-initialization-provider.txt",
+  "subsequent_registry_supplier": "reports/channel-mmu-registry-provider.json"
+}

@@ -1,0 +1,16 @@
+Hardware gate implementation580.178.04
+
+Implemented in src/nvidia/src/hardware.rs (no allocation, unsafe code or dependencies):
+-1128 product/subsystem rows,449 device IDs, specific matches before generic fallback.
+-1388 original proprietary .rodata blacklist records (not1184 documentation exclusions).
+-Original display-class/vendor/device legacy admission predicate; unknown IDs can pass this initial predicate.
+-113 original chip tuples and caller-supplied nonnull factory slots; zero boot42 disallowed on architecture matching path.
+-Read-only RegisterReader trait and mock with observed offset order0,4,0xa00; all-one boot0&boot42 rejection and tuple admission only.
+-Firmware capability thresholds, special architecture/implementation default-disable, mode/fallback policy, global all override, vGPU fallback restriction and explicit later override inputs.
+-Firmware acquisition outcome with monolithic fallback/missing-required-image outcomes; no claim firmware boot completed.
+
+Fixtures and provenance in abi/hardware. tools/generate_hardware.py verifies all fixture hashes and original ELF SHA256 before deterministic regeneration (--check supported). The recovered binary section offset and field layout are retained in provenance.json. Static evidence from analysis-580.178.04/reports/deep-hardware-init and fresh REA18function/36query bundle under its evidence directory.
+
+Validation: cargo test -p nv-rs-core hardware --lib:7passed; generator --check passed. Tests cover every product specificity row and every chip tuple/factory slot, firmware architecture/mode/SOC/vGPU boundaries, fallback outcomes, all-one rejection and register order. Zero-valued placeholder tuple is intentionally non-admissible without nonzero boot42.
+
+Remaining: these gates do not initialize GPUs. Mapping/barriers/access safety, full legacy-architecture and GRID/vGPU register predicates, HAL object methods/construction, per-chip MMIO writes and timeouts, DMA/interrupt/reset/shutdown, GSP image authentication/upload/boot/RPC, post-init failure fallback and actual hardware equivalence remain unimplemented. Later firmware wrapper overrides are explicit caller facts, not guessed register discovery. Product route metadata does not advertise implemented Rust support.

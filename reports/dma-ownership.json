@@ -1,0 +1,21 @@
+{
+  "scope": "Safe CPU-side device-bound DMA ownership manager, actual Linux DMA adapter still unimplemented",
+  "tests_passed": 10,
+  "strict_clippy_passed": true,
+  "source": "src/nvidia/src/dma.rs",
+  "source_sha256": "d7ea5e31e3a8b1bcb429ae4e0cf7ad9f24b4b5c604d73c5d613cda2b90bc7598",
+  "Linux_DMA_header": {
+    "path": "/usr/src/linux-headers-5.15.0-202/include/linux/dma-mapping.h",
+    "sha256": "e60714e2bc29fa75225dc0fed5147d88a34ebc5345b6607c75bb5fad8c0cb625"
+  },
+  "live_DMA_performed": false,
+  "GPU_execution_validated": false,
+  "remaining": [
+    "Linux coherent/streaming DMA bridge",
+    "PCI ownership, IOMMU mapping and mask negotiation",
+    "Per-device segment constraints",
+    "Actual GPU completion/pin integration",
+    "Scatter/gather backend"
+  ],
+  "Linux_DMA_bridge": "kernel-open/nvidia/dma_adapter.c +src/nvidia/kernel/dma.rs compile/host-FFI verified; real DMA remains untested"
+}

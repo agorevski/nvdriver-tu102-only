@@ -1,0 +1,26 @@
+[
+  {
+    "name": "_nv022139rm",
+    "address": "ram:0x0673f940",
+    "evidence_id": "ev_ce17d6a29647afd49a5ac0b0b85b6a0085124a14363168ca3340319cd766be55",
+    "file": "/home/geodd/nvidia-driver-rs/reports/device-constructors-rea/_nv022139rm.rea.json"
+  },
+  {
+    "name": "_nv003425rm",
+    "address": "ram:0x06d70ac0",
+    "evidence_id": "ev_30d8ceb7990b3621ad2bd8554998adcbc8981ef9d59e3403271317151e210822",
+    "file": "/home/geodd/nvidia-driver-rs/reports/device-constructors-rea/_nv003425rm.rea.json"
+  },
+  {
+    "name": "_nv006462rm",
+    "address": "ram:0x06d6e9a0",
+    "evidence_id": "ev_7dff025d98ae98b136bf794a079d519af8c7780ca5be5124b6921b06bcdceb4a",
+    "file": "/home/geodd/nvidia-driver-rs/reports/device-constructors-rea/_nv006462rm.rea.json"
+  },
+  {
+    "name": "_nv006783rm",
+    "address": "ram:0x06d70b60",
+    "evidence_id": "ev_5a9a6066d9872713456dadabeb6b83a072eb773c16e5d214c5dcc73e019a9caf",
+    "file": "/home/geodd/nvidia-driver-rs/reports/device-constructors-rea/_nv006783rm.rea.json"
+  }
+]

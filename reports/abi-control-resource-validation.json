@@ -1,0 +1,12 @@
+{
+  "generator_outputs_reproducible": true,
+  "sha256": {
+    "src/common/abi/src/lib.rs": "6a6578b725af277dfaed96be85a4b321af8419924f0ddb06a9cbc2a352d31344",
+    "src/nvidia/src/resources.rs": "d8efbbba60f3c3153c3c838e7edd09c8a8a5204db8b52cfdd4f4c11d78b99cc1",
+    "src/nvidia/src/controls/policy_data.rs": "58f3600ad4a6bbb8772da367d4331b2ed342432d77990e076f26a02738327bf6",
+    "src/nvidia/tests/recorded_trace.rs": "aaa0e9b3c63a47c317504fcd9dbe847436c7e787af15cf9032ade8a207fa94c6"
+  },
+  "scope": "15wiretypes including12Linuxtransports plusNVOS54/64/00;279exactresourceclasses;146packedpolicyrecords;recordedcontrol/allocation andtransportfixturechecks.",
+  "test_command": "cargo test --workspace",
+  "clippy": "cargo clippy --workspace --all-targets -- -D warnings passed with pinned Rust1.100"
+}

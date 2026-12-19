@@ -1,0 +1,63 @@
+{
+  "scope": "Cold GV100 PMC masking and verified readback before requesting Linux IRQ handlers",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_index": "reports/gv100-cold-pmc-rea/index.json",
+  "next_stage_rea_index": "reports/gv100-hardware-stages-rea/index.json",
+  "prior_first_open": "reports/gv100-first-open-irq-validation.json",
+  "implemented": [
+    "After physical GV100 admission and while holding D0 and the open gate, sample both enable registers. If either has a live bit, use the cold full-PF stall mask and the selected non-stall rundown writes. Verify that both enable registers are zero before Linux registration.",
+    "Return a precise error on all-ones device loss, BAR access failure or a remaining enabled source. The path makes no writes to pending-event registers and leaves any successfully masked sources disabled on failure.",
+    "The original instruction harness verifies selector 0x23 and monolithic RM bindings, executes the original 32-bit ownership seed, and captures the direct stall and non-stall mask writes before a HUB producer is registered. The Rust mask matches the complete four-write transcript.",
+    "The outer closed init wrapper calls _nv031503rm, _nv031501rm, and _nv031502rm in order. The new REA index captures their lock, state, and callback boundaries for the next first-open integration."
+  ],
+  "verification": {
+    "workspace_tests_passed": 512,
+    "strict_clippy_and_format_passed": true,
+    "original_cold_write_trace_cases": 1,
+    "original_stall_regression_cases": 1152,
+    "cold_trace_sha256": "77a4894624c119849d7ec3e282ec75235a45f4217e9d4c55ea3ae060383cac7c",
+    "irq_mock_cases": 20,
+    "kernel_audit_roots": 75,
+    "module_build_passed": true,
+    "module_sha256": "bfede7453152c9897fa2c0442163f7e5eb241977817302ac0af69d367acac357",
+    "guest_module_sha256": "ceb70c1fe4a880abd0053be2cbe280aa0893d9c09a0c19d161420a2546243ed7",
+    "guest_configurations_passed": 4,
+    "guest_result_gate_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The cold register sequence combines original selected leaves. The extra readback gate and refusal to enable sources on startup failure are replacement lifetime behavior. On-hardware acceptance of the register sequence is unverified.",
+    "The guest exercises Linux first open and IRQ teardown with an explicit EDU profile. Its build does not issue NVIDIA register accesses. Host register transcripts cover the production mask path.",
+    "Physical interrupt dispatch, engine startup and CUDA are pending. All physical NVIDIA GPUs stayed with the original driver."
+  ],
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu/gv100_stall.rs": "3c0d3fb66e5348d6f7d03a416bfdae87507e9008359c1c063856318270fa0db6",
+    "src/nvidia/src/gpu/gv100_nonstall.rs": "c5c8f1ae0b9e5811070112886fa3ad531b76f259ca4a11545086bd9fe1b9ffb4",
+    "src/nvidia/kernel/irq.rs": "2020b891bed96f161759800ecfd4834b07c78715c957d3f09a9470b4a2467f62",
+    "tools/check_gv100_stall_binary.py": "82428d3dc93f865db05eee1317308e9f538415f984dd44322aac8134d5065451"
+  },
+  "reports": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json",
+    "reports/gv100-cold-pmc-host.log",
+    "reports/gv100-cold-pmc-module.log",
+    "reports/gv100-cold-pmc-codegen.json",
+    "reports/gv100-cold-pmc-original.log",
+    "reports/gv100-cold-pmc-differential.log",
+    "reports/gv100-cold-pmc-guest-build.log",
+    "reports/gv100-cold-pmc-qemu.log",
+    "reports/gv100-cold-pmc-qemu-iommu.log",
+    "reports/gv100-cold-pmc-result-gate.log",
+    "reports/gv100-cold-pmc-live-control.json"
+  ],
+  "reproduction": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_gv100_stall_binary.py",
+    "NV_RS_GV100_COLD_PMC_ORACLE=\"$PWD/target/gv100-stall/cold-mask-original.txt\" cargo test -p nv-rs-core compare_original_cold_pmc_mask -- --ignored",
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sh tools/vm/build_guest_test.sh && sh tools/vm/build_initramfs.sh",
+    "python3 tools/vm/run_guest.py && python3 tools/vm/run_guest.py --iommu",
+    "python3 tests/vm/test_result_gate.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

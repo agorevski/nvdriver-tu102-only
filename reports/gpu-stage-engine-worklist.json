@@ -1,0 +1,3999 @@
+{
+ "source": "reports/gpu-live-engine-labels.json",
+ "source_sha256": "eae5cdb2531fec32c55ac1c5670072f43304dfd07b5fd7a26d0c8e18ac944b29",
+ "scope": "Observed immediate engine callbacks on the first GV100 object group under the original driver. Callbacks are wrappers that may dispatch to a selected HAL body. No PreInit callbacks, completion status or Rust coverage is recorded.",
+ "engine_count": 78,
+ "engines_with_callbacks": 69,
+ "callback_attempts": 139,
+ "unique_callbacks": 101,
+ "unique_callbacks_by_stage": {
+  "InitUnlocked": [
+   "_nv003460rm",
+   "_nv003737rm",
+   "_nv003866rm",
+   "_nv003978rm",
+   "_nv004058rm",
+   "_nv004092rm",
+   "_nv004176rm",
+   "_nv004283rm",
+   "_nv004308rm",
+   "_nv004318rm",
+   "_nv004436rm",
+   "_nv004478rm",
+   "_nv004489rm"
+  ],
+  "InitLocked": [
+   "_nv003459rm",
+   "_nv003565rm",
+   "_nv003576rm",
+   "_nv003637rm",
+   "_nv003642rm",
+   "_nv003726rm",
+   "_nv003736rm",
+   "_nv003758rm",
+   "_nv003764rm",
+   "_nv003775rm",
+   "_nv003818rm",
+   "_nv003828rm",
+   "_nv003845rm",
+   "_nv003869rm",
+   "_nv003871rm",
+   "_nv003875rm",
+   "_nv003891rm",
+   "_nv003896rm",
+   "_nv003920rm",
+   "_nv003933rm",
+   "_nv003953rm",
+   "_nv003977rm",
+   "_nv004022rm",
+   "_nv004036rm",
+   "_nv004042rm",
+   "_nv004057rm",
+   "_nv004080rm",
+   "_nv004146rm",
+   "_nv004175rm",
+   "_nv004196rm",
+   "_nv004209rm",
+   "_nv004259rm",
+   "_nv004281rm",
+   "_nv004302rm",
+   "_nv004307rm",
+   "_nv004317rm",
+   "_nv004477rm",
+   "_nv004501rm",
+   "_nv004536rm",
+   "_nv004557rm",
+   "_nv004585rm",
+   "_nv004785rm",
+   "_nv004805rm"
+  ],
+  "PreLoad": [
+   "_nv003578rm",
+   "_nv003769rm",
+   "_nv003879rm",
+   "_nv003925rm",
+   "_nv004095rm"
+  ],
+  "Load": [
+   "_nv003461rm",
+   "_nv003566rm",
+   "_nv003643rm",
+   "_nv003727rm",
+   "_nv003738rm",
+   "_nv003759rm",
+   "_nv003765rm",
+   "_nv003776rm",
+   "_nv003819rm",
+   "_nv003829rm",
+   "_nv003846rm",
+   "_nv003872rm",
+   "_nv003876rm",
+   "_nv003884rm",
+   "_nv003892rm",
+   "_nv003921rm",
+   "_nv003954rm",
+   "_nv003979rm",
+   "_nv004025rm",
+   "_nv004037rm",
+   "_nv004043rm",
+   "_nv004059rm",
+   "_nv004081rm",
+   "_nv004147rm",
+   "_nv004177rm",
+   "_nv004197rm",
+   "_nv004210rm",
+   "_nv004260rm",
+   "_nv004284rm",
+   "_nv004287rm",
+   "_nv004303rm",
+   "_nv004309rm",
+   "_nv004319rm",
+   "_nv004437rm",
+   "_nv004479rm",
+   "_nv004502rm",
+   "_nv004537rm",
+   "_nv004558rm",
+   "_nv004586rm",
+   "_nv004786rm"
+  ]
+ },
+ "engines": [
+  {
+   "engine_ordinal0": 0,
+   "class_label": null,
+   "load_position0": 0,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 1,
+   "class_label": "OBJBIF",
+   "load_position0": 1,
+   "callbacks": {
+    "InitLocked": "_nv004042rm",
+    "Load": "_nv004043rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d94018",
+   "static_slots": {
+    "ConstructEngine": "_nv004040rm",
+    "PreInitLocked": "_nv004045rm",
+    "InitLocked": "_nv004042rm",
+    "Load": "_nv004043rm",
+    "PostLoad": "_nv004044rm",
+    "Unload": "_nv004046rm",
+    "StateDestroy": "_nv004041rm"
+   },
+   "class_vtable_rodata_offset": "0x4d94000",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004040rm",
+     "vtable_slot": "0x190",
+     "body": "_nv017157rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004045rm",
+     "vtable_slot": "0x198",
+     "body": "_nv017796rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004042rm",
+     "vtable_slot": "0x1a0",
+     "body": "_nv017792rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004043rm",
+     "vtable_slot": "0x1a8",
+     "body": "_nv017793rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004044rm",
+     "body": "_nv004044rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv004046rm",
+     "body": "_nv004046rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004041rm",
+     "vtable_slot": "0x1b0",
+     "body": "_nv017791rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 2,
+   "class_label": "KernelBif",
+   "load_position0": 2,
+   "callbacks": {
+    "InitLocked": "_nv003758rm",
+    "Load": "_nv003759rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d946b8",
+   "static_slots": {
+    "ConstructEngine": "_nv003757rm",
+    "InitLocked": "_nv003758rm",
+    "Load": "_nv003759rm",
+    "PostLoad": "_nv003760rm",
+    "Unload": "_nv003761rm"
+   },
+   "class_vtable_rodata_offset": "0x4d946a0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003757rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv039104rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003758rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv039251rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003759rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv039252rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003760rm",
+     "body": "_nv003760rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003761rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv039255rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 3,
+   "class_label": "NvDebugDump",
+   "load_position0": 3,
+   "callbacks": {
+    "InitLocked": "_nv004022rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc3218",
+   "static_slots": {
+    "ConstructEngine": "_nv004021rm",
+    "InitLocked": "_nv004022rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc3200",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004021rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv046897rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004022rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv046909rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 4,
+   "class_label": "ClockManager",
+   "load_position0": 4,
+   "callbacks": {
+    "InitUnlocked": "_nv003460rm",
+    "InitLocked": "_nv003459rm",
+    "Load": "_nv003461rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d974d8",
+   "static_slots": {
+    "ConstructEngine": "_nv003457rm",
+    "InitLocked": "_nv003459rm",
+    "InitUnlocked": "_nv003460rm",
+    "Load": "_nv003461rm",
+    "Unload": "_nv003462rm",
+    "StateDestroy": "_nv003458rm"
+   },
+   "class_vtable_rodata_offset": "0x4d974c0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003457rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv020141rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003459rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv021152rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003460rm",
+     "vtable_slot": "0x100",
+     "body": "_nv021153rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003461rm",
+     "vtable_slot": "0x108",
+     "body": "_nv021154rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003462rm",
+     "body": "_nv003462rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003458rm",
+     "vtable_slot": "0x110",
+     "body": "_nv021151rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 5,
+   "class_label": "Pmgr",
+   "load_position0": 5,
+   "callbacks": {
+    "InitLocked": "_nv004557rm",
+    "Load": "_nv004558rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc5d98",
+   "static_slots": {
+    "ConstructEngine": "_nv004555rm",
+    "PreInitLocked": "_nv004559rm",
+    "InitLocked": "_nv004557rm",
+    "Load": "_nv004558rm",
+    "Unload": "_nv004560rm",
+    "StateDestroy": "_nv004556rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc5d80",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004555rm",
+     "vtable_slot": "0x1c8",
+     "body": "_nv051507rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004559rm",
+     "vtable_slot": "0x1d0",
+     "body": "_nv051784rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004557rm",
+     "vtable_slot": "0x1d8",
+     "body": "_nv051782rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004558rm",
+     "vtable_slot": "0x1e0",
+     "body": "_nv051783rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004560rm",
+     "vtable_slot": "0x1e8",
+     "body": "_nv051785rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004556rm",
+     "vtable_slot": "0x1f0",
+     "body": "_nv051781rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 6,
+   "class_label": "OBJVOLT",
+   "load_position0": 6,
+   "callbacks": {
+    "InitLocked": "_nv004501rm",
+    "Load": "_nv004502rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc7778",
+   "static_slots": {
+    "InitLocked": "_nv004501rm",
+    "Load": "_nv004502rm",
+    "Unload": "_nv004503rm",
+    "StateDestroy": "_nv004500rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc7760",
+   "bodies": {
+    "InitLocked": {
+     "wrapper": "_nv004501rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv060807rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004502rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv060810rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004503rm",
+     "vtable_slot": "0x100",
+     "body": "_nv060812rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004500rm",
+     "vtable_slot": "0x108",
+     "body": "_nv060806rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 7,
+   "class_label": "OBJMC",
+   "load_position0": 7,
+   "callbacks": {
+    "InitUnlocked": "_nv004308rm",
+    "InitLocked": "_nv004307rm",
+    "Load": "_nv004309rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbf038",
+   "static_slots": {
+    "ConstructEngine": "_nv004305rm",
+    "PreInitUnlocked": "_nv004310rm",
+    "InitLocked": "_nv004307rm",
+    "InitUnlocked": "_nv004308rm",
+    "Load": "_nv004309rm",
+    "StateDestroy": "_nv004306rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbf020",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004305rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv043560rm",
+     "kind": "class-vtable"
+    },
+    "PreInitUnlocked": {
+     "wrapper": "_nv004310rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv043631rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004307rm",
+     "vtable_slot": "0x100",
+     "body": "_nv043628rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004308rm",
+     "vtable_slot": "0x108",
+     "body": "_nv043629rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004309rm",
+     "vtable_slot": "0x110",
+     "body": "_nv043630rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004306rm",
+     "vtable_slot": "0x118",
+     "body": "_nv043626rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 8,
+   "class_label": "KernelMc",
+   "load_position0": 8,
+   "callbacks": {
+    "InitLocked": "_nv003871rm",
+    "Load": "_nv003872rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbf5f8",
+   "static_slots": {
+    "InitLocked": "_nv003871rm",
+    "Load": "_nv003872rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbf5e0",
+   "bodies": {
+    "InitLocked": {
+     "wrapper": "_nv003871rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv041564rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003872rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv041565rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 9,
+   "class_label": null,
+   "load_position0": 9,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 10,
+   "class_label": null,
+   "load_position0": 10,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 11,
+   "class_label": "Intr",
+   "load_position0": 11,
+   "callbacks": {
+    "InitUnlocked": "_nv003737rm",
+    "InitLocked": "_nv003736rm",
+    "Load": "_nv003738rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbe9b8",
+   "static_slots": {
+    "ConstructEngine": "_nv003734rm",
+    "PreInitLocked": "_nv003739rm",
+    "InitLocked": "_nv003736rm",
+    "InitUnlocked": "_nv003737rm",
+    "Load": "_nv003738rm",
+    "Unload": "_nv003740rm",
+    "StateDestroy": "_nv003735rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbe9a0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003734rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv037522rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003739rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv037777rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003736rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv037772rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003737rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv037773rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003738rm",
+     "body": "_nv003738rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003740rm",
+     "body": "_nv003740rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003735rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv037771rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 12,
+   "class_label": "OBJTMR",
+   "load_position0": 12,
+   "callbacks": {
+    "InitUnlocked": "_nv004478rm",
+    "InitLocked": "_nv004477rm",
+    "Load": "_nv004479rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcf4b8",
+   "static_slots": {
+    "ConstructEngine": "_nv004475rm",
+    "PreInitLocked": "_nv004480rm",
+    "InitLocked": "_nv004477rm",
+    "InitUnlocked": "_nv004478rm",
+    "Load": "_nv004479rm",
+    "Unload": "_nv004481rm",
+    "StateDestroy": "_nv004476rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcf4a0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004475rm",
+     "vtable_slot": "0x158",
+     "body": "_nv059547rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004480rm",
+     "vtable_slot": "0x160",
+     "body": "_nv059666rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004477rm",
+     "vtable_slot": "0x168",
+     "body": "_nv059663rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004478rm",
+     "vtable_slot": "0x170",
+     "body": "_nv059664rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004479rm",
+     "vtable_slot": "0x178",
+     "body": "_nv059665rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004481rm",
+     "vtable_slot": "0x180",
+     "body": "_nv059667rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004476rm",
+     "vtable_slot": "0x188",
+     "body": "_nv059662rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 13,
+   "class_label": "Therm",
+   "load_position0": 13,
+   "callbacks": {
+    "InitLocked": "_nv004785rm",
+    "Load": "_nv004786rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dce9f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004783rm",
+    "InitLocked": "_nv004785rm",
+    "Load": "_nv004786rm",
+    "Unload": "_nv004787rm",
+    "StateDestroy": "_nv004784rm"
+   },
+   "class_vtable_rodata_offset": "0x4dce9e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004783rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv058930rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004785rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv059396rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004786rm",
+     "vtable_slot": "0x100",
+     "body": "_nv059397rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004787rm",
+     "vtable_slot": "0x108",
+     "body": "_nv059399rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004784rm",
+     "vtable_slot": "0x110",
+     "body": "_nv059395rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 14,
+   "class_label": "OBJHSHUBMANAGER",
+   "load_position0": 14,
+   "callbacks": {
+    "InitLocked": "_nv004281rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc3d98",
+   "static_slots": {
+    "InitLocked": "_nv004281rm",
+    "StateDestroy": "_nv004280rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc3d80",
+   "bodies": {
+    "InitLocked": {
+     "wrapper": "_nv004281rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv035792rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004280rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv035791rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 15,
+   "class_label": "Hshub",
+   "load_position0": 15,
+   "callbacks": {
+    "InitLocked": "_nv003726rm",
+    "Load": "_nv003727rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc3f38",
+   "static_slots": {
+    "ConstructEngine": "_nv003723rm",
+    "InitLocked": "_nv003726rm",
+    "Load": "_nv003727rm",
+    "StateDestroy": "_nv003725rm",
+    "IsPresent": "_nv003724rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc3f20",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003723rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv035667rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003726rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv035860rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003727rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv035861rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003725rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv035859rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003724rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv035775rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 16,
+   "class_label": "MemorySystem",
+   "load_position0": 16,
+   "callbacks": {
+    "InitUnlocked": "_nv003978rm",
+    "InitLocked": "_nv003977rm",
+    "Load": "_nv003979rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da1c78",
+   "static_slots": {
+    "ConstructEngine": "_nv003975rm",
+    "PreInitLocked": "_nv003981rm",
+    "PreInitUnlocked": "_nv003982rm",
+    "InitLocked": "_nv003977rm",
+    "InitUnlocked": "_nv003978rm",
+    "Load": "_nv003979rm",
+    "PostLoad": "_nv003980rm",
+    "PreUnload": "_nv003983rm",
+    "Unload": "_nv003984rm",
+    "StateDestroy": "_nv003976rm"
+   },
+   "class_vtable_rodata_offset": "0x4da1c60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003975rm",
+     "vtable_slot": "0x180",
+     "body": "_nv044436rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003981rm",
+     "body": "_nv003981rm",
+     "kind": "direct"
+    },
+    "PreInitUnlocked": {
+     "wrapper": "_nv003982rm",
+     "vtable_slot": "0x188",
+     "body": "_nv045897rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003977rm",
+     "vtable_slot": "0x190",
+     "body": "_nv045882rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003978rm",
+     "vtable_slot": "0x198",
+     "body": "_nv045883rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003979rm",
+     "vtable_slot": "0x1a0",
+     "body": "_nv045893rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003980rm",
+     "vtable_slot": "0x1a8",
+     "body": "_nv045894rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003983rm",
+     "vtable_slot": "0x1b0",
+     "body": "_nv045898rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003984rm",
+     "vtable_slot": "0x1f0",
+     "body": "_nv045899rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003976rm",
+     "vtable_slot": "0x1b8",
+     "body": "_nv045879rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 17,
+   "class_label": "KernelMemorySystem",
+   "load_position0": 17,
+   "callbacks": {
+    "InitLocked": "_nv003875rm",
+    "PreLoad": "_nv003879rm",
+    "Load": "_nv003876rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da2318",
+   "static_slots": {
+    "ConstructEngine": "_nv003873rm",
+    "PreInitLocked": "_nv003878rm",
+    "InitLocked": "_nv003875rm",
+    "PreLoad": "_nv003879rm",
+    "Load": "_nv003876rm",
+    "PostLoad": "_nv003877rm",
+    "PreUnload": "_nv003880rm",
+    "Unload": "_nv003881rm",
+    "StateDestroy": "_nv003874rm"
+   },
+   "class_vtable_rodata_offset": "0x4da2300",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003873rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv041583rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003878rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv041691rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003875rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv041688rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv003879rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv041692rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003876rm",
+     "vtable_slot": "0xe0",
+     "body": "_nv041689rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003877rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv041690rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003880rm",
+     "vtable_slot": "0xe8",
+     "body": "_nv041693rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003881rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv041694rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003874rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv041687rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 18,
+   "class_label": "MemoryManager",
+   "load_position0": 18,
+   "callbacks": {
+    "InitLocked": "_nv003953rm",
+    "Load": "_nv003954rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da2998",
+   "static_slots": {
+    "ConstructEngine": "_nv003951rm",
+    "PreInitLocked": "_nv003956rm",
+    "InitLocked": "_nv003953rm",
+    "Load": "_nv003954rm",
+    "PostLoad": "_nv003955rm",
+    "PreUnload": "_nv003957rm",
+    "Unload": "_nv003958rm",
+    "StateDestroy": "_nv003952rm"
+   },
+   "class_vtable_rodata_offset": "0x4da2980",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003951rm",
+     "vtable_slot": "0x100",
+     "body": "_nv043850rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003956rm",
+     "vtable_slot": "0x108",
+     "body": "_nv044123rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003953rm",
+     "vtable_slot": "0x110",
+     "body": "_nv044120rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003954rm",
+     "vtable_slot": "0x118",
+     "body": "_nv044121rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003955rm",
+     "vtable_slot": "0x120",
+     "body": "_nv044122rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003957rm",
+     "vtable_slot": "0x128",
+     "body": "_nv044124rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003958rm",
+     "vtable_slot": "0x130",
+     "body": "_nv044125rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003952rm",
+     "vtable_slot": "0x138",
+     "body": "_nv044119rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 19,
+   "class_label": "Nvlink",
+   "load_position0": 19,
+   "callbacks": {
+    "Load": "_nv004025rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc37f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004023rm",
+    "PreInitLocked": "_nv004028rm",
+    "Load": "_nv004025rm",
+    "PostLoad": "_nv004026rm",
+    "Unload": "_nv004029rm",
+    "PostUnload": "_nv004027rm",
+    "IsPresent": "_nv004024rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc37e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004023rm",
+     "vtable_slot": "0x148",
+     "body": "_nv047197rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004028rm",
+     "vtable_slot": "0x150",
+     "body": "_nv047702rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004025rm",
+     "vtable_slot": "0x158",
+     "body": "_nv047699rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004026rm",
+     "vtable_slot": "0x160",
+     "body": "_nv047700rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004029rm",
+     "vtable_slot": "0x168",
+     "body": "_nv047705rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004027rm",
+     "vtable_slot": "0x170",
+     "body": "_nv047701rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv004024rm",
+     "vtable_slot": "0x178",
+     "body": "_nv047433rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 20,
+   "class_label": "KernelNvlink",
+   "load_position0": 20,
+   "callbacks": {
+    "Load": "_nv003884rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc3a78",
+   "static_slots": {
+    "ConstructEngine": "_nv003882rm",
+    "PreInitLocked": "_nv003887rm",
+    "Load": "_nv003884rm",
+    "PostLoad": "_nv003885rm",
+    "Unload": "_nv003888rm",
+    "PostUnload": "_nv003886rm",
+    "IsPresent": "_nv003883rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc3a60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003882rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv041910rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003887rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv042087rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003884rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv042082rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003885rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv042085rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003888rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv042088rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv003886rm",
+     "vtable_slot": "0xe0",
+     "body": "_nv042086rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003883rm",
+     "body": "_nv003883rm",
+     "kind": "direct"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 21,
+   "class_label": "OBJHDACODEC",
+   "load_position0": 21,
+   "callbacks": {
+    "InitLocked": "_nv004259rm",
+    "Load": "_nv004260rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcca58",
+   "static_slots": {
+    "ConstructEngine": "_nv004258rm",
+    "InitLocked": "_nv004259rm",
+    "Load": "_nv004260rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcca40",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004258rm",
+     "vtable_slot": "0x148",
+     "body": "_nv034654rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004259rm",
+     "vtable_slot": "0x150",
+     "body": "_nv034705rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004260rm",
+     "body": "_nv004260rm",
+     "kind": "direct"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 22,
+   "class_label": "OBJGMMU",
+   "load_position0": 22,
+   "callbacks": {
+    "InitLocked": "_nv004209rm",
+    "Load": "_nv004210rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da92b8",
+   "static_slots": {
+    "ConstructEngine": "_nv004207rm",
+    "InitLocked": "_nv004209rm",
+    "Load": "_nv004210rm",
+    "PostLoad": "_nv004211rm",
+    "PreUnload": "_nv004212rm",
+    "Unload": "_nv004213rm",
+    "StateDestroy": "_nv004208rm"
+   },
+   "class_vtable_rodata_offset": "0x4da92a0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004207rm",
+     "vtable_slot": "0x148",
+     "body": "_nv029403rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004209rm",
+     "vtable_slot": "0x150",
+     "body": "_nv029562rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004210rm",
+     "vtable_slot": "0x158",
+     "body": "_nv029563rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004211rm",
+     "vtable_slot": "0x180",
+     "body": "_nv029564rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv004212rm",
+     "vtable_slot": "0x188",
+     "body": "_nv029565rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004213rm",
+     "vtable_slot": "0x160",
+     "body": "_nv029566rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004208rm",
+     "vtable_slot": "0x168",
+     "body": "_nv029559rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 23,
+   "class_label": "KernelGmmu",
+   "load_position0": 23,
+   "callbacks": {
+    "InitLocked": "_nv003828rm",
+    "Load": "_nv003829rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da80d8",
+   "static_slots": {
+    "ConstructEngine": "_nv003826rm",
+    "InitLocked": "_nv003828rm",
+    "Load": "_nv003829rm",
+    "PostLoad": "_nv003830rm",
+    "PreUnload": "_nv003831rm",
+    "Unload": "_nv003832rm",
+    "StateDestroy": "_nv003827rm"
+   },
+   "class_vtable_rodata_offset": "0x4da80c0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003826rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv040666rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003828rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv040957rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003829rm",
+     "vtable_slot": "0x100",
+     "body": "_nv040958rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003830rm",
+     "vtable_slot": "0x110",
+     "body": "_nv040959rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003831rm",
+     "vtable_slot": "0x118",
+     "body": "_nv040960rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003832rm",
+     "vtable_slot": "0x108",
+     "body": "_nv040961rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003827rm",
+     "vtable_slot": "0x120",
+     "body": "_nv040956rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 24,
+   "class_label": "OBJBUS",
+   "load_position0": 24,
+   "callbacks": {
+    "InitLocked": "_nv004080rm",
+    "Load": "_nv004081rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d95338",
+   "static_slots": {
+    "ConstructEngine": "_nv004079rm",
+    "PreInitLocked": "_nv004083rm",
+    "InitLocked": "_nv004080rm",
+    "Load": "_nv004081rm",
+    "PostLoad": "_nv004082rm",
+    "PreUnload": "_nv004084rm",
+    "Unload": "_nv004085rm"
+   },
+   "class_vtable_rodata_offset": "0x4d95320",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004079rm",
+     "vtable_slot": "0x148",
+     "body": "_nv018445rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004083rm",
+     "vtable_slot": "0x170",
+     "body": "_nv018656rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004080rm",
+     "vtable_slot": "0x178",
+     "body": "_nv018653rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004081rm",
+     "vtable_slot": "0x150",
+     "body": "_nv018654rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004082rm",
+     "vtable_slot": "0x180",
+     "body": "_nv018655rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv004084rm",
+     "vtable_slot": "0x188",
+     "body": "_nv018657rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004085rm",
+     "vtable_slot": "0x158",
+     "body": "_nv018658rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 25,
+   "class_label": "KernelBus",
+   "load_position0": 25,
+   "callbacks": {
+    "InitLocked": "_nv003764rm",
+    "PreLoad": "_nv003769rm",
+    "Load": "_nv003765rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d95c18",
+   "static_slots": {
+    "ConstructEngine": "_nv003762rm",
+    "PreInitLocked": "_nv003768rm",
+    "InitLocked": "_nv003764rm",
+    "PreLoad": "_nv003769rm",
+    "Load": "_nv003765rm",
+    "PostLoad": "_nv003766rm",
+    "PreUnload": "_nv003770rm",
+    "Unload": "_nv003771rm",
+    "PostUnload": "_nv003767rm",
+    "StateDestroy": "_nv003763rm"
+   },
+   "class_vtable_rodata_offset": "0x4d95c00",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003762rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv039327rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003768rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv039599rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003764rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv039595rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv003769rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv039600rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003765rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv039596rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003766rm",
+     "vtable_slot": "0xe0",
+     "body": "_nv039597rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003770rm",
+     "vtable_slot": "0xe8",
+     "body": "_nv039601rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003771rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039602rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv003767rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039598rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003763rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039591rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 26,
+   "class_label": "OBJFBFLCN",
+   "load_position0": 30,
+   "callbacks": {
+    "InitUnlocked": "_nv004176rm",
+    "InitLocked": "_nv004175rm",
+    "Load": "_nv004177rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da3218",
+   "static_slots": {
+    "ConstructEngine": "_nv004173rm",
+    "InitLocked": "_nv004175rm",
+    "InitUnlocked": "_nv004176rm",
+    "Load": "_nv004177rm",
+    "PostLoad": "_nv004178rm",
+    "Unload": "_nv004179rm",
+    "StateDestroy": "_nv004174rm"
+   },
+   "class_vtable_rodata_offset": "0x4da3200",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004173rm",
+     "vtable_slot": "0x218",
+     "body": "_nv027196rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004175rm",
+     "vtable_slot": "0x220",
+     "body": "_nv027306rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004176rm",
+     "vtable_slot": "0x228",
+     "body": "_nv027308rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004177rm",
+     "body": "_nv004177rm",
+     "kind": "direct"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004178rm",
+     "vtable_slot": "0x230",
+     "body": "_nv027312rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004179rm",
+     "body": "_nv004179rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004174rm",
+     "vtable_slot": "0x238",
+     "body": "_nv027305rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 27,
+   "class_label": "VirtMemAllocator",
+   "load_position0": 35,
+   "callbacks": {
+    "InitLocked": "_nv004805rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da0d18",
+   "static_slots": {
+    "ConstructEngine": "_nv004804rm",
+    "InitLocked": "_nv004805rm",
+    "PostLoad": "_nv004806rm"
+   },
+   "class_vtable_rodata_offset": "0x4da0d00",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004804rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv026097rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004805rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv026118rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004806rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv026119rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 28,
+   "class_label": "Fan",
+   "load_position0": 45,
+   "callbacks": {
+    "InitLocked": "_nv003565rm",
+    "Load": "_nv003566rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da1698",
+   "static_slots": {
+    "ConstructEngine": "_nv003563rm",
+    "InitLocked": "_nv003565rm",
+    "Load": "_nv003566rm",
+    "Unload": "_nv003567rm",
+    "StateDestroy": "_nv003564rm"
+   },
+   "class_vtable_rodata_offset": "0x4da1680",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003563rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv027001rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003565rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv027162rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003566rm",
+     "vtable_slot": "0x100",
+     "body": "_nv027165rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003567rm",
+     "vtable_slot": "0x108",
+     "body": "_nv027167rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003564rm",
+     "vtable_slot": "0x110",
+     "body": "_nv027161rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 29,
+   "class_label": "GraphicsManager",
+   "load_position0": 36,
+   "callbacks": {
+    "InitLocked": "_nv003637rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4db8db8",
+   "static_slots": {
+    "ConstructEngine": "_nv003636rm",
+    "InitLocked": "_nv003637rm",
+    "PostLoad": "_nv003638rm",
+    "Unload": "_nv003639rm"
+   },
+   "class_vtable_rodata_offset": "0x4db8da0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003636rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv033946rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003637rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv034082rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003638rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv034083rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003639rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv034084rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 30,
+   "class_label": "MIGManager",
+   "load_position0": 37,
+   "callbacks": {
+    "InitLocked": "_nv003933rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4db9f98",
+   "static_slots": {
+    "ConstructEngine": "_nv003932rm",
+    "InitLocked": "_nv003933rm",
+    "Unload": "_nv003934rm"
+   },
+   "class_vtable_rodata_offset": "0x4db9f80",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003932rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv046091rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003933rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv046207rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003934rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv046208rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 31,
+   "class_label": "KernelMIGManager",
+   "load_position0": 38,
+   "callbacks": {
+    "InitLocked": "_nv003869rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4db9838",
+   "static_slots": {
+    "ConstructEngine": "_nv003868rm",
+    "InitLocked": "_nv003869rm",
+    "Unload": "_nv003870rm"
+   },
+   "class_vtable_rodata_offset": "0x4db9820",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003868rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv041718rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003869rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv041881rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003870rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv041882rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 32,
+   "class_label": null,
+   "load_position0": 39,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 33,
+   "class_label": "Graphics",
+   "load_position0": 40,
+   "callbacks": {
+    "InitLocked": "_nv003642rm",
+    "Load": "_nv003643rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4db58b8",
+   "static_slots": {
+    "ConstructEngine": "_nv003640rm",
+    "PreInitLocked": "_nv003645rm",
+    "InitLocked": "_nv003642rm",
+    "Load": "_nv003643rm",
+    "PreUnload": "_nv003646rm",
+    "Unload": "_nv003647rm",
+    "PostUnload": "_nv003644rm",
+    "StateDestroy": "_nv003641rm"
+   },
+   "class_vtable_rodata_offset": "0x4db58a0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003640rm",
+     "vtable_slot": "0x1b0",
+     "body": "_nv031719rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003645rm",
+     "vtable_slot": "0x1b8",
+     "body": "_nv033667rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003642rm",
+     "vtable_slot": "0x1c0",
+     "body": "_nv033663rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003643rm",
+     "vtable_slot": "0x1c8",
+     "body": "_nv033665rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003646rm",
+     "vtable_slot": "0x1f0",
+     "body": "_nv033668rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003647rm",
+     "vtable_slot": "0x1d0",
+     "body": "_nv033671rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv003644rm",
+     "vtable_slot": "0x1f8",
+     "body": "_nv033666rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003641rm",
+     "vtable_slot": "0x1d8",
+     "body": "_nv033661rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 34,
+   "class_label": "KernelGraphics",
+   "load_position0": 41,
+   "callbacks": {
+    "InitLocked": "_nv003845rm",
+    "Load": "_nv003846rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4db7318",
+   "static_slots": {
+    "ConstructEngine": "_nv003842rm",
+    "InitLocked": "_nv003845rm",
+    "Load": "_nv003846rm",
+    "PostLoad": "_nv003847rm",
+    "PreUnload": "_nv003848rm",
+    "Unload": "_nv003849rm",
+    "StateDestroy": "_nv003844rm",
+    "IsPresent": "_nv003843rm"
+   },
+   "class_vtable_rodata_offset": "0x4db7300",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003842rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv041005rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003845rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv041066rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003846rm",
+     "vtable_slot": "0x100",
+     "body": "_nv041067rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003847rm",
+     "vtable_slot": "0x128",
+     "body": "_nv041068rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003848rm",
+     "vtable_slot": "0x108",
+     "body": "_nv041069rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003849rm",
+     "vtable_slot": "0x110",
+     "body": "_nv041070rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003844rm",
+     "vtable_slot": "0x118",
+     "body": "_nv041065rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003843rm",
+     "vtable_slot": "0x120",
+     "body": "_nv041039rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 35,
+   "class_label": "OBJLSFM",
+   "load_position0": 26,
+   "callbacks": {
+    "InitLocked": "_nv004302rm",
+    "Load": "_nv004303rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbee78",
+   "static_slots": {
+    "ConstructEngine": "_nv004300rm",
+    "PreInitLocked": "_nv004304rm",
+    "InitLocked": "_nv004302rm",
+    "Load": "_nv004303rm",
+    "StateDestroy": "_nv004301rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbee60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004300rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv043185rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004304rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv043239rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004302rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv043236rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004303rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv043238rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004301rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv043234rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 36,
+   "class_label": "OBJACR",
+   "load_position0": 27,
+   "callbacks": {
+    "InitLocked": "_nv004036rm",
+    "Load": "_nv004037rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcc138",
+   "static_slots": {
+    "ConstructEngine": "_nv004034rm",
+    "PreInitLocked": "_nv004038rm",
+    "InitLocked": "_nv004036rm",
+    "Load": "_nv004037rm",
+    "Unload": "_nv004039rm",
+    "StateDestroy": "_nv004035rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcc120",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004034rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv016731rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004038rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv016961rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004036rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv016955rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004037rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv016956rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004039rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv016962rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004035rm",
+     "vtable_slot": "0xe0",
+     "body": "_nv016954rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 37,
+   "class_label": "OBJINFOROM",
+   "load_position0": 42,
+   "callbacks": {
+    "Load": "_nv004287rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbe3f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004285rm",
+    "PreInitLocked": "_nv004289rm",
+    "Load": "_nv004287rm",
+    "PostLoad": "_nv004288rm",
+    "PreUnload": "_nv004290rm",
+    "Unload": "_nv004291rm",
+    "StateDestroy": "_nv004286rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbe3e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004285rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv036924rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004289rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv037356rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004287rm",
+     "body": "_nv004287rm",
+     "kind": "direct"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004288rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv037348rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv004290rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv037357rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004291rm",
+     "body": "_nv004291rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004286rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv037342rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 38,
+   "class_label": null,
+   "load_position0": 28,
+   "callbacks": {
+    "InitLocked": "_nv004585rm",
+    "Load": "_nv004586rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc8a50",
+   "static_slots": {
+    "ConstructEngine": "_nv004668rm",
+    "PreInitLocked": "_nv004671rm",
+    "InitLocked": "_nv004585rm",
+    "Load": "_nv004586rm",
+    "PostLoad": "_nv004587rm",
+    "Unload": "_nv004672rm",
+    "PostUnload": "_nv004670rm",
+    "StateDestroy": "_nv004669rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc8a20",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004668rm",
+     "vtable_slot": "0x368",
+     "body": "_nv004593rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004671rm",
+     "vtable_slot": "0x370",
+     "body": "_nv004595rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004585rm",
+     "vtable_slot": "0x570",
+     "body": "_nv051858rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004586rm",
+     "vtable_slot": "0x580",
+     "body": "_nv051860rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004587rm",
+     "vtable_slot": "0x588",
+     "body": "_nv051861rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004672rm",
+     "vtable_slot": "0x380",
+     "body": "_nv051982rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "body": "_nv004670rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004669rm",
+     "vtable_slot": "0x378",
+     "body": "_nv004594rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 39,
+   "class_label": "KernelPmu",
+   "load_position0": 29,
+   "callbacks": {
+    "InitLocked": "_nv003896rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcb258",
+   "static_slots": {
+    "ConstructEngine": "_nv003894rm",
+    "InitLocked": "_nv003896rm",
+    "StateDestroy": "_nv003895rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcb240",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003894rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv042123rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003896rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv042134rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003895rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv042133rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 40,
+   "class_label": "Lpwr",
+   "load_position0": 31,
+   "callbacks": {
+    "InitLocked": "_nv003920rm",
+    "PreLoad": "_nv003925rm",
+    "Load": "_nv003921rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc5178",
+   "static_slots": {
+    "ConstructEngine": "_nv003918rm",
+    "PreInitLocked": "_nv003924rm",
+    "InitLocked": "_nv003920rm",
+    "PreLoad": "_nv003925rm",
+    "Load": "_nv003921rm",
+    "PostLoad": "_nv003922rm",
+    "PreUnload": "_nv003926rm",
+    "Unload": "_nv003927rm",
+    "PostUnload": "_nv003923rm",
+    "StateDestroy": "_nv003919rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc5160",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003918rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv042751rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003924rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv043154rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003920rm",
+     "vtable_slot": "0x100",
+     "body": "_nv043150rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv003925rm",
+     "vtable_slot": "0x108",
+     "body": "_nv043155rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003921rm",
+     "vtable_slot": "0x110",
+     "body": "_nv043151rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003922rm",
+     "vtable_slot": "0x118",
+     "body": "_nv043152rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003926rm",
+     "vtable_slot": "0x120",
+     "body": "_nv043156rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003927rm",
+     "vtable_slot": "0x128",
+     "body": "_nv043157rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv003923rm",
+     "vtable_slot": "0x130",
+     "body": "_nv043153rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003919rm",
+     "vtable_slot": "0x138",
+     "body": "_nv043149rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 41,
+   "class_label": "GCX",
+   "load_position0": 32,
+   "callbacks": {
+    "InitLocked": "_nv003576rm",
+    "PreLoad": "_nv003578rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcb7f8",
+   "static_slots": {
+    "ConstructEngine": "_nv003574rm",
+    "InitLocked": "_nv003576rm",
+    "PreLoad": "_nv003578rm",
+    "PostLoad": "_nv003577rm",
+    "Unload": "_nv003579rm",
+    "StateDestroy": "_nv003575rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcb7e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003574rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv029131rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003576rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv029250rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv003578rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv029252rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003577rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv029251rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003579rm",
+     "vtable_slot": "0xe0",
+     "body": "_nv029253rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003575rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv029249rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 42,
+   "class_label": "Perf",
+   "load_position0": 33,
+   "callbacks": {
+    "InitLocked": "_nv004536rm",
+    "Load": "_nv004537rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc40f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004534rm",
+    "InitLocked": "_nv004536rm",
+    "Load": "_nv004537rm",
+    "PostLoad": "_nv004538rm",
+    "Unload": "_nv004539rm",
+    "StateDestroy": "_nv004535rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc40e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004534rm",
+     "vtable_slot": "0x108",
+     "body": "_nv050383rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004536rm",
+     "vtable_slot": "0x110",
+     "body": "_nv050986rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004537rm",
+     "vtable_slot": "0x118",
+     "body": "_nv050987rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004538rm",
+     "vtable_slot": "0x120",
+     "body": "_nv050988rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004539rm",
+     "vtable_slot": "0x128",
+     "body": "_nv050989rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004535rm",
+     "vtable_slot": "0x130",
+     "body": "_nv050985rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 43,
+   "class_label": "KernelPerf",
+   "load_position0": 34,
+   "callbacks": {
+    "InitLocked": "_nv003891rm",
+    "Load": "_nv003892rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc4bd8",
+   "static_slots": {
+    "ConstructEngine": "_nv003889rm",
+    "InitLocked": "_nv003891rm",
+    "Load": "_nv003892rm",
+    "Unload": "_nv003893rm",
+    "StateDestroy": "_nv003890rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc4bc0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003889rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv042114rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003891rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv042120rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003892rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv042121rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003893rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv042122rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003890rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv042119rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 44,
+   "class_label": "OBJBSP",
+   "load_position0": 43,
+   "callbacks": {
+    "InitUnlocked": "_nv004058rm",
+    "InitLocked": "_nv004057rm",
+    "Load": "_nv004059rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d94858",
+   "static_slots": {
+    "ConstructEngine": "_nv004055rm",
+    "InitLocked": "_nv004057rm",
+    "InitUnlocked": "_nv004058rm",
+    "Load": "_nv004059rm",
+    "Unload": "_nv004060rm",
+    "StateDestroy": "_nv004056rm"
+   },
+   "class_vtable_rodata_offset": "0x4d94840",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004055rm",
+     "vtable_slot": "0x2c8",
+     "body": "_nv018171rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004057rm",
+     "vtable_slot": "0x2d0",
+     "body": "_nv018405rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004058rm",
+     "vtable_slot": "0x2d8",
+     "body": "_nv018407rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004059rm",
+     "body": "_nv004059rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv004060rm",
+     "body": "_nv004060rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004056rm",
+     "vtable_slot": "0x2e0",
+     "body": "_nv018404rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 45,
+   "class_label": null,
+   "load_position0": 44,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 46,
+   "class_label": "OBJCE",
+   "load_position0": 46,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 47,
+   "class_label": "OBJCE",
+   "load_position0": 47,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 48,
+   "class_label": "OBJCE",
+   "load_position0": 48,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 49,
+   "class_label": "OBJCE",
+   "load_position0": 49,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 50,
+   "class_label": "OBJCE",
+   "load_position0": 50,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 51,
+   "class_label": "OBJCE",
+   "load_position0": 51,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 52,
+   "class_label": "OBJCE",
+   "load_position0": 52,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 53,
+   "class_label": "OBJCE",
+   "load_position0": 53,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 54,
+   "class_label": "OBJCE",
+   "load_position0": 54,
+   "callbacks": {
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d965f8",
+   "static_slots": {
+    "ConstructEngine": "_nv004090rm",
+    "PreInitLocked": "_nv004094rm",
+    "InitUnlocked": "_nv004092rm",
+    "PreLoad": "_nv004095rm",
+    "PostUnload": "_nv004093rm",
+    "StateDestroy": "_nv004091rm"
+   },
+   "class_vtable_rodata_offset": "0x4d965e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "vtable_slot": "0x168",
+     "body": "_nv018837rm",
+     "kind": "class-vtable"
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "vtable_slot": "0x180",
+     "body": "_nv019109rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "vtable_slot": "0x170",
+     "body": "_nv019107rm",
+     "kind": "class-vtable"
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "vtable_slot": "0x188",
+     "body": "_nv019113rm",
+     "kind": "class-vtable"
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "vtable_slot": "0x190",
+     "body": "_nv019108rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "vtable_slot": "0x198",
+     "body": "_nv019106rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 55,
+   "class_label": "KernelCE",
+   "load_position0": 55,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 56,
+   "class_label": "KernelCE",
+   "load_position0": 56,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 57,
+   "class_label": "KernelCE",
+   "load_position0": 57,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 58,
+   "class_label": "KernelCE",
+   "load_position0": 58,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 59,
+   "class_label": "KernelCE",
+   "load_position0": 59,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 60,
+   "class_label": "KernelCE",
+   "load_position0": 60,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 61,
+   "class_label": "KernelCE",
+   "load_position0": 61,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 62,
+   "class_label": "KernelCE",
+   "load_position0": 62,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 63,
+   "class_label": "KernelCE",
+   "load_position0": 63,
+   "callbacks": {
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4d96e78",
+   "static_slots": {
+    "ConstructEngine": "_nv003772rm",
+    "InitLocked": "_nv003775rm",
+    "Load": "_nv003776rm",
+    "Unload": "_nv003777rm",
+    "StateDestroy": "_nv003774rm",
+    "IsPresent": "_nv003773rm"
+   },
+   "class_vtable_rodata_offset": "0x4d96e60",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv039703rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "vtable_slot": "0x100",
+     "body": "_nv039835rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "vtable_slot": "0x108",
+     "body": "_nv039834rm",
+     "kind": "class-vtable"
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv039788rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 64,
+   "class_label": "OBJMSENC",
+   "load_position0": 64,
+   "callbacks": {
+    "InitUnlocked": "_nv004318rm",
+    "InitLocked": "_nv004317rm",
+    "Load": "_nv004319rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc1438",
+   "static_slots": {
+    "ConstructEngine": "_nv004315rm",
+    "InitLocked": "_nv004317rm",
+    "InitUnlocked": "_nv004318rm",
+    "Load": "_nv004319rm",
+    "Unload": "_nv004320rm",
+    "StateDestroy": "_nv004316rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc1420",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004315rm",
+     "vtable_slot": "0x2c8",
+     "body": "_nv046273rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004317rm",
+     "vtable_slot": "0x2d0",
+     "body": "_nv046437rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004318rm",
+     "vtable_slot": "0x2d8",
+     "body": "_nv046438rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004319rm",
+     "body": "_nv004319rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv004320rm",
+     "body": "_nv004320rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004316rm",
+     "vtable_slot": "0x2e0",
+     "body": "_nv046436rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 65,
+   "class_label": "OBJMSENC",
+   "load_position0": 65,
+   "callbacks": {
+    "InitUnlocked": "_nv004318rm",
+    "InitLocked": "_nv004317rm",
+    "Load": "_nv004319rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc1438",
+   "static_slots": {
+    "ConstructEngine": "_nv004315rm",
+    "InitLocked": "_nv004317rm",
+    "InitUnlocked": "_nv004318rm",
+    "Load": "_nv004319rm",
+    "Unload": "_nv004320rm",
+    "StateDestroy": "_nv004316rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc1420",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004315rm",
+     "vtable_slot": "0x2c8",
+     "body": "_nv046273rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004317rm",
+     "vtable_slot": "0x2d0",
+     "body": "_nv046437rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004318rm",
+     "vtable_slot": "0x2d8",
+     "body": "_nv046438rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004319rm",
+     "body": "_nv004319rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv004320rm",
+     "body": "_nv004320rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004316rm",
+     "vtable_slot": "0x2e0",
+     "body": "_nv046436rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 66,
+   "class_label": "OBJMSENC",
+   "load_position0": 66,
+   "callbacks": {
+    "InitUnlocked": "_nv004318rm",
+    "InitLocked": "_nv004317rm",
+    "Load": "_nv004319rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc1438",
+   "static_slots": {
+    "ConstructEngine": "_nv004315rm",
+    "InitLocked": "_nv004317rm",
+    "InitUnlocked": "_nv004318rm",
+    "Load": "_nv004319rm",
+    "Unload": "_nv004320rm",
+    "StateDestroy": "_nv004316rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc1420",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004315rm",
+     "vtable_slot": "0x2c8",
+     "body": "_nv046273rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004317rm",
+     "vtable_slot": "0x2d0",
+     "body": "_nv046437rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004318rm",
+     "vtable_slot": "0x2d8",
+     "body": "_nv046438rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004319rm",
+     "body": "_nv004319rm",
+     "kind": "direct"
+    },
+    "Unload": {
+     "wrapper": "_nv004320rm",
+     "body": "_nv004320rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004316rm",
+     "vtable_slot": "0x2e0",
+     "body": "_nv046436rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 67,
+   "class_label": "OBJSEC2",
+   "load_position0": 67,
+   "callbacks": {
+    "InitUnlocked": "_nv004436rm",
+    "Load": "_nv004437rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dccd98",
+   "static_slots": {
+    "ConstructEngine": "_nv004434rm",
+    "InitUnlocked": "_nv004436rm",
+    "Load": "_nv004437rm",
+    "PostLoad": "_nv004438rm",
+    "Unload": "_nv004439rm",
+    "StateDestroy": "_nv004435rm"
+   },
+   "class_vtable_rodata_offset": "0x4dccd80",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004434rm",
+     "vtable_slot": "0x310",
+     "body": "_nv055607rm",
+     "kind": "class-vtable"
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004436rm",
+     "vtable_slot": "0x318",
+     "body": "_nv055926rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004437rm",
+     "body": "_nv004437rm",
+     "kind": "direct"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004438rm",
+     "vtable_slot": "0x378",
+     "body": "_nv055934rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004439rm",
+     "body": "_nv004439rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004435rm",
+     "vtable_slot": "0x320",
+     "body": "_nv055924rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 68,
+   "class_label": "KernelFifo",
+   "load_position0": 68,
+   "callbacks": {
+    "InitLocked": "_nv003818rm",
+    "Load": "_nv003819rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da35f8",
+   "static_slots": {
+    "ConstructEngine": "_nv003816rm",
+    "InitLocked": "_nv003818rm",
+    "Load": "_nv003819rm",
+    "PostLoad": "_nv003820rm",
+    "PreUnload": "_nv003821rm",
+    "Unload": "_nv003822rm",
+    "StateDestroy": "_nv003817rm"
+   },
+   "class_vtable_rodata_offset": "0x4da35e0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv003816rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv040243rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv003818rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv040424rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv003819rm",
+     "body": "_nv003819rm",
+     "kind": "direct"
+    },
+    "PostLoad": {
+     "wrapper": "_nv003820rm",
+     "vtable_slot": "0xd0",
+     "body": "_nv040427rm",
+     "kind": "class-vtable"
+    },
+    "PreUnload": {
+     "wrapper": "_nv003821rm",
+     "vtable_slot": "0xd8",
+     "body": "_nv040428rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv003822rm",
+     "body": "_nv003822rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003817rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv040423rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 69,
+   "class_label": "OBJFIFO",
+   "load_position0": 69,
+   "callbacks": {
+    "InitLocked": "_nv004196rm",
+    "Load": "_nv004197rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4da5d98",
+   "static_slots": {
+    "ConstructEngine": "_nv004194rm",
+    "InitLocked": "_nv004196rm",
+    "Load": "_nv004197rm",
+    "PostLoad": "_nv004198rm",
+    "Unload": "_nv004199rm",
+    "StateDestroy": "_nv004195rm"
+   },
+   "class_vtable_rodata_offset": "0x4da5d80",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004194rm",
+     "vtable_slot": "0x108",
+     "body": "_nv027761rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004196rm",
+     "vtable_slot": "0x110",
+     "body": "_nv028307rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004197rm",
+     "vtable_slot": "0x118",
+     "body": "_nv028309rm",
+     "kind": "class-vtable"
+    },
+    "PostLoad": {
+     "wrapper": "_nv004198rm",
+     "vtable_slot": "0x130",
+     "body": "_nv028310rm",
+     "kind": "class-vtable"
+    },
+    "Unload": {
+     "wrapper": "_nv004199rm",
+     "vtable_slot": "0x120",
+     "body": "_nv028312rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004195rm",
+     "vtable_slot": "0x128",
+     "body": "_nv028305rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 70,
+   "class_label": "OBJDPAUX",
+   "load_position0": 70,
+   "callbacks": {
+    "InitLocked": "_nv004146rm",
+    "Load": "_nv004147rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dc6fd8",
+   "static_slots": {
+    "ConstructEngine": "_nv004144rm",
+    "InitLocked": "_nv004146rm",
+    "Load": "_nv004147rm",
+    "StateDestroy": "_nv004145rm"
+   },
+   "class_vtable_rodata_offset": "0x4dc6fc0",
+   "bodies": {
+    "ConstructEngine": {
+     "wrapper": "_nv004144rm",
+     "vtable_slot": "0x148",
+     "body": "_nv026169rm",
+     "kind": "class-vtable"
+    },
+    "InitLocked": {
+     "wrapper": "_nv004146rm",
+     "body": "_nv004146rm",
+     "kind": "direct"
+    },
+    "Load": {
+     "wrapper": "_nv004147rm",
+     "body": "_nv004147rm",
+     "kind": "direct"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004145rm",
+     "body": "_nv004145rm",
+     "kind": "direct"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 71,
+   "class_label": "OBJUVM",
+   "load_position0": 71,
+   "callbacks": {
+    "InitUnlocked": "_nv004489rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dcf738",
+   "static_slots": {
+    "InitUnlocked": "_nv004489rm",
+    "StateDestroy": "_nv004488rm"
+   },
+   "class_vtable_rodata_offset": "0x4dcf720",
+   "bodies": {
+    "InitUnlocked": {
+     "wrapper": "_nv004489rm",
+     "vtable_slot": "0xf8",
+     "body": "_nv059806rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004488rm",
+     "vtable_slot": "0xf0",
+     "body": "_nv059805rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 72,
+   "class_label": null,
+   "load_position0": 72,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 73,
+   "class_label": null,
+   "load_position0": 73,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 74,
+   "class_label": "KernelHwpm",
+   "load_position0": 74,
+   "callbacks": {
+    "InitUnlocked": "_nv003866rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbc778",
+   "static_slots": {
+    "InitUnlocked": "_nv003866rm",
+    "StateDestroy": "_nv003865rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbc760",
+   "bodies": {
+    "InitUnlocked": {
+     "wrapper": "_nv003866rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv041551rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003865rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv041550rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 75,
+   "class_label": "OBJHWPM",
+   "load_position0": 75,
+   "callbacks": {
+    "InitUnlocked": "_nv004283rm",
+    "Load": "_nv004284rm"
+   },
+   "metadata_engstate_rodata_offset": "0x4dbe1b8",
+   "static_slots": {
+    "InitUnlocked": "_nv004283rm",
+    "Load": "_nv004284rm",
+    "StateDestroy": "_nv004282rm"
+   },
+   "class_vtable_rodata_offset": "0x4dbe1a0",
+   "bodies": {
+    "InitUnlocked": {
+     "wrapper": "_nv004283rm",
+     "vtable_slot": "0xb8",
+     "body": "_nv036573rm",
+     "kind": "class-vtable"
+    },
+    "Load": {
+     "wrapper": "_nv004284rm",
+     "vtable_slot": "0xc0",
+     "body": "_nv036574rm",
+     "kind": "class-vtable"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004282rm",
+     "vtable_slot": "0xc8",
+     "body": "_nv036572rm",
+     "kind": "class-vtable"
+    }
+   }
+  },
+  {
+   "engine_ordinal0": 76,
+   "class_label": null,
+   "load_position0": 76,
+   "callbacks": {},
+   "static_slots": null
+  },
+  {
+   "engine_ordinal0": 77,
+   "class_label": null,
+   "load_position0": 77,
+   "callbacks": {},
+   "static_slots": null
+  }
+ ],
+ "static_scope": "static_slots lists every engine-state vtable slot that differs from the most common target for that slot, read from the original relocations. It is null where the capture did not identify one class. The four captured stages agree with the static slots for every engine listed. A static slot is not evidence that the callback ran.",
+ "static_default_targets": {
+  "ConstructEngine": "_nv026833rm",
+  "InitMissing": "_nv026837rm",
+  "PreInitLocked": "_nv026848rm",
+  "PreInitUnlocked": "_nv026849rm",
+  "InitLocked": "_nv026842rm",
+  "InitUnlocked": "_nv026843rm",
+  "PreLoad": "_nv026851rm",
+  "Load": "_nv026845rm",
+  "PostLoad": "_nv026846rm",
+  "PreUnload": "_nv026852rm",
+  "Unload": "_nv026853rm",
+  "PostUnload": "_nv026847rm",
+  "StateDestroy": "_nv026841rm",
+  "IsPresent": "_nv026838rm"
+ },
+ "static_non_default_slots": {
+  "ConstructEngine": 63,
+  "PreInitLocked": 26,
+  "InitLocked": 53,
+  "Load": 50,
+  "PostLoad": 23,
+  "Unload": 47,
+  "StateDestroy": 58,
+  "InitUnlocked": 23,
+  "PreInitUnlocked": 2,
+  "IsPresent": 13,
+  "PreUnload": 12,
+  "PreLoad": 13,
+  "PostUnload": 15
+ },
+ "engines_with_static_slots": 69,
+ "body_scope": "bodies maps each non-default slot to the function bound in the class vtable that the wrapper jumps through, read statically. That function may itself select a HAL variant by chip at run time; the binding shown is the class's static table, not a traced call.",
+ "body_kinds": {
+  "class-vtable": 351,
+  "direct": 47
+ },
+ "unique_bodies": 290
+}

@@ -1,0 +1,29 @@
+cd /home/geodd/nvidia-driver-rs && src/nvidia/kernel/run-host-fixtures.sh
+warning: unused imports: `NonZeroU64` and `Ordering`
+ --> src/nvidia/src/gpu/clock_registry.rs:8:23
+  |
+8 |     num::{NonZeroU32, NonZeroU64},
+  |                       ^^^^^^^^^^
+9 |     sync::atomic::{AtomicU32, Ordering},
+  |                               ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0618]: expected function, found `u64`
+   --> src/nvidia/src/gpu/clock_registry.rs:491:30
+    |
+110 | fn method(pointer: u64) -> Result<Option<pool::MethodId>, NvStatus> {
+    | ------------------------------------------------------------------- this function of the same name is available here, but it's shadowed by the local binding
+...
+478 |     fn dispatch(&mut self, object: u64, method: u64) -> Result<(), NvStatus> {
+    |                                         ------ `method` has type `u64`
+...
+491 |                 let method = method(pointer)?.ok_or(INVALID)?;
+    |                              ^^^^^^---------
+    |                              |
+    |                              call expression requires function
+
+error: aborting due to 1 previous error; 1 warning emitted
+
+For more information about this error, try `rustc --explain E0618`.
+make: *** [Makefile:66: test-host-adapters] Error 1

@@ -1,0 +1,24 @@
+{
+  "status": "corrected_finite_Linux_OS_tests_passed_actual_RM_dispatch_provider_remains",
+  "invalidated_claims": [
+    "Direct hrtimer callback is the closed580 RM callback service",
+    "Closed580 nano timing equals the matching open-source hrtimer variant"
+  ],
+  "new_original_evidence": "reports/timer-alarm-context-validation.json",
+  "required_corrections": [
+    "jiffy-mode OS primitive for current closed artifact",
+    "IRQ enqueue only, no list removal/callback/queued-bit clear",
+    "deferred worker ordinary-thread/GPU-group-device guard and eligibility/list service",
+    "timer cancellation plus independent work join before payload destruction"
+  ],
+  "prototype_evidence": "reports/timer-os-event-prototype-direct",
+  "prototype_scope": "Primitive tests still establish their finite direct-IRQ behavior, not original-driver callback parity",
+  "completed_corrections": [
+    "Closed-profile jiffy primitive selected by OS event Source",
+    "IRQ enqueues only; independent ordered-worker service",
+    "Worker must acquire a supplied dispatch guard before eligibility/list/callback/queued-bit processing",
+    "Close detaches, joins timer IRQ, drains independent queued work, then destroys payload",
+    "QEMU dispatch uses real same-GPU C operation mutex and explicit one-event test membership; it is not original GPU_GROUP_DEVICE or ordinary RM ThreadRegistry"
+  ],
+  "validation": "reports/timer-os-event-integration-validation.json"
+}

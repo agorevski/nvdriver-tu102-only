@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "cases": 512,
+  "whole_original_functions": [
+    "_nv049687rm",
+    "_nv059486rm",
+    "_nv059487rm",
+    "_nv059507rm"
+  ],
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "vectors_sha256": "e83e199a628d72c8595c2cd28110876ff5d03bec75b465b9af3eecba6d904817",
+  "rea_source_evidence": "reports/timer-timeout-provenance.json",
+  "scope": "Unicorn executes original whole functions including nested Linuxparams/configure calls. VGX detector and thread reset are scripted; no native kernel, hardware access, registry override or full GPU runtime readiness proof.",
+  "scripted_reset_statuses": [
+    101,
+    65535
+  ],
+  "inputs": "signed compute refs, all VGX/GSP/init/emulation/simulation branches, instance shift wrapping, scaling overflow, overridden/scaled preservation, startup flag preservation."
+}

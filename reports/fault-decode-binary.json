@@ -1,0 +1,772 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "parser_cases": 768,
+  "handler_cases": [
+    {
+      "fault_type": 0,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 0,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914496
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0000000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 0,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        },
+        {
+          "event": "poison_event",
+          "id": 10,
+          "location": 0
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 85,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        },
+        {
+          "event": "poison_event",
+          "id": 10,
+          "location": 0
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 64,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        },
+        {
+          "event": "poison_event",
+          "id": 10,
+          "location": 0
+        }
+      ]
+    },
+    {
+      "fault_type": 14,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 85,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914510
+      ],
+      "events": [
+        {
+          "event": "print",
+          "engine": 7,
+          "exception": "004023810080ffff0e00000006000000010000000200000004000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "event": "service"
+        },
+        {
+          "event": "poison_enabled"
+        },
+        {
+          "event": "poison_event",
+          "id": 10,
+          "location": 0
+        }
+      ]
+    },
+    {
+      "fault_type": 16,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 16,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914512
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 0,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 0,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 64,
+      "poison_enabled": false,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 0,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    },
+    {
+      "fault_type": 31,
+      "service_status": 64,
+      "poison_enabled": true,
+      "poison_status": 85,
+      "status": 37,
+      "packet": [
+        305418752,
+        0,
+        2166571008,
+        3735912448,
+        1,
+        2,
+        7,
+        3791914527
+      ],
+      "events": []
+    }
+  ],
+  "scope": "Original parser, selected sign extension/fault type and handler instructions; OS CPU shift, print, service/RC and poison callbacks mocked. No hardware/reset/notification success claimed. Defined parsed fields and all initialized exception bytes compared."
+}

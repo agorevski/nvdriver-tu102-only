@@ -1,0 +1,65 @@
+{
+  "scope": "CPU-only exact extracted closed580 shell/C vs actual Rust provider and Make parser; no GPU activity",
+  "original_shell_environment_cases": 512,
+  "make_command_line_cases": 343,
+  "compiled_original_c_profiles": 8,
+  "compiled_rust_profiles": 9,
+  "unresolved_receipt_rejected": true,
+  "sources": [
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/conftest.sh",
+      "sha256": "1fef0f05becc1901172fa331b8797e291d6dbc16d43975a65f8629846bc69bbf"
+    },
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/os-interface.c",
+      "sha256": "e3790661e17cbb0bbb427a034e716f792241de8d1945361da0a77ccd0fd2fee9"
+    },
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv-linux.h",
+      "sha256": "16b7612d2a0f70708b1400e569a1b5d4b726c0218657d13de34e10c710f9169c"
+    }
+  ],
+  "incremental_role_change_rebuild": true,
+  "unchanged_receipt_no_rebuild": true,
+  "original_default_target_preserved": true,
+  "original_first_prerequisite_preserved": true,
+  "strict_provider_clippy": true,
+  "rustfmt": true,
+  "final_rust_profiles_rechecked": 9,
+  "hardware_execution": false,
+  "whole_original_timeout_algorithm_claimed": false,
+  "implementation_and_evidence": [
+    {
+      "path": "src/nvidia/kernel/hypervisor.rs",
+      "sha256": "09b3faa91aa5b88a032a53deb6f835a0c9cc425335667002db0cdf5e128d58e7"
+    },
+    {
+      "path": "utils.mk",
+      "sha256": "c6042b05ff89908ad02f07d6262a135b116f63c66f96cd8d297b58c245652f90"
+    },
+    {
+      "path": "tools/timer-timeout-build-product.py",
+      "sha256": "c7412306e511e8b507391710e42b19f216117d87bd510d2676b072bd142a8095"
+    },
+    {
+      "path": "tools/test_timer_timeout_vgx.py",
+      "sha256": "02696465cc9f8be4ffb513be318c2e06d4b7c03ed27cd65dde11809f1a3a188b"
+    },
+    {
+      "path": "tests/timer-timeout-vgx/provider.rs",
+      "sha256": "cb0ffd1159bfdbaf07ae13668e1a988eefdbf5d5b8edfa486d1a6dadcc4d0c33"
+    },
+    {
+      "path": "tools/timer-timeout-vgx-evidence.py",
+      "sha256": "a6f564ca364b4c3feff4a8ff01e413d283dad2cc6764ccf6a82996f160c15aac"
+    },
+    {
+      "path": "reports/timer-timeout-vgx-binary-evidence.json",
+      "sha256": "4626fe8d48fff3ccef4ca66a9c14d18a824832bbf2b2e774bf336bf9daf5f3a2"
+    },
+    {
+      "path": "reports/timer-timeout-vgx-rea/_nv036619rm.rea.json",
+      "sha256": "9e9422f56c4408daa5f24f5b145f214f5a43b47f91cef3b72dc6e5b3f723424f"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "scope": "Normal legacy GV100 runtime PMU DMEM receive, command output readback and retirement through Linux BAR0",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_reply_index": "reports/gv100-pmu-reply-rea/index.json",
+  "rea_dispatch_index": "reports/gv100-pmu-sequence-rea/index.json",
+  "rea_wait_index": "reports/gv100-pmu-command-wait-rea/index.json",
+  "implemented": [
+    "The message receiver uses logical queue 2 and its INIT-owned range. It reads the original 0x10a4c8/0x10a4cc registers, handles a rewind marker, and publishes the next tail after reading a complete frame.",
+    "The IRQ owner dispatches events and recognizes command completion from the original two embedded discriminator bytes. It resolves the sequence, reads command memory under the same Falcon port lock and translates the firmware status byte. The notification flag follows the low-bit rule. The callback runs outside the port lock before the slot and DMEM allocation become reusable.",
+    "The C/Rust fixture enters through the scoped IRQ service, reads modeled BAR0 frame and reply words, delivers a nonzero firmware status and a separate event, advances the real adapter tail and confirms that the former allocation is reusable."
+  ],
+  "verification": {
+    "workspace_tests_passed": 509,
+    "strict_clippy_and_format_passed": true,
+    "original_receive_cases": 68,
+    "original_status_translation_cases": 256,
+    "trace_sha256": {
+      "target/pmu-reply-receive-original.txt": "7b1d528b522d82995cf1d36d80ef5a97190e49023f51037ba19ea683472d4b39",
+      "target/pmu-reply-status-original.txt": "10e6fc956b4035a2c68ac82e441fb2683e63d24ac315b463fb317004178ea26e"
+    },
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 74,
+    "kernel_audit_stack_bytes": 824,
+    "kernel_dispatch_stack_bytes": 712,
+    "module_build_passed": true,
+    "module_sha256": "aca7d338b2e0b99cb029fa5e8ad31cdfdb00ffd61186d848573afa3849a6d6fd",
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "limits": [
+    "The original instruction receiver runs with a modeled firmware memory image and cursors. Status translation compares every byte independently. Specialized response data and retirement are exercised through the Linux host fixture. Firmware was not run by the Rust driver.",
+    "Malformed or truncated frames and bad cursor geometry preserve tail for recovery. An uncertain tail write quarantines the receiver. The original can advance on some malformed inputs. Rust bounds each IRQ drain to the queue capacity in headers and uses existing reassertion for additional arrivals.",
+    "The real first-open caller must provision scratch capacity for its retained input lengths, bind host event and command completion consumers, and implement the original condition-provider checks. Timeout, queue admission and response wait integration, cancellation state and physical initialization remain pending."
+  ],
+  "reports": [
+    "reports/gv100-pmu-reply-original.log",
+    "reports/gv100-pmu-reply-differential.log",
+    "reports/gv100-pmu-reply-transport-regression.log",
+    "reports/gv100-pmu-reply-host.log",
+    "reports/gv100-pmu-reply-pci.log",
+    "reports/gv100-pmu-reply-module.log",
+    "reports/gv100-pmu-reply-codegen.json",
+    "reports/gv100-pmu-reply-live-control.json"
+  ],
+  "tested_sources_sha256": {
+    "src/nvidia/src/gpu.rs": "2edb3d04a984dbc73f35c97f23500222adc269ae9b2ab7aa07cf63d90b1a8c8a",
+    "src/nvidia/src/gpu/pmu_dmem.rs": "66c23f540f90218b25d0ef8763603601bebe2a140167dfbdc20ae54caaa196cd",
+    "src/nvidia/src/gpu/pmu_reply.rs": "95f811627497a0c5749b4ae557498d5a73d0fa9d1f15889568057332ab6dc930",
+    "src/nvidia/src/gpu/pmu_reply_tests.rs": "73117d60fc3ed6e70c98c0c83b359fb14f189659ca89598e50f3a6c621a8856c",
+    "src/nvidia/src/gpu/pmu_sequence.rs": "a6fbd87685849a8850afb69ee1007bbfe96c437b16ef2f9195a1f53247ce5bbb",
+    "src/nvidia/src/gpu/pmu_sequence_tests.rs": "9e47855af2b61f162a4a1807147c85df5e111408add7501f678ff1d5f1027dae",
+    "src/nvidia/kernel/pci.rs": "859ec9c61bd8d4e08335dce113be16c2518093a9687178a17c6b9e7f05be377b",
+    "tests/pci-mock/ffi.c": "50f162b3ab956b6b63fb18254e205db5ddcdd97d4557b16a1d96874af4ba7489",
+    "tests/pci-mock/ffi.rs": "91e8a3261c255c5fb763b1512c207898b4cf2a1ec5cb197e3d0478f5b6d72f60",
+    "tools/check_pmu_command_memory_binary.py": "ac2880d7999aa501f2795e1bab297fa339223885e763cfff3ec91b5087e45313"
+  },
+  "reproduction": [
+    "/home/geodd/.local/opt/rea-python/bin/python tools/check_pmu_command_memory_binary.py",
+    "NV_RS_PMU_REPLY_ORACLE=\"$PWD/target/pmu-reply-receive-original.txt\" NV_RS_PMU_REPLY_STATUS_ORACLE=\"$PWD/target/pmu-reply-status-original.txt\" cargo test --workspace compare_original_pmu_reply -- --ignored",
+    "sh tools/test_pci_bridge.sh",
+    "cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "make modules && make -C src/nvidia audit-codegen && python3 tools/check_native_codegen.py",
+    "sudo -n python3 tools/run_live_control.py"
+  ]
+}

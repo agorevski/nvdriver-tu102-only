@@ -1,0 +1,602 @@
+{
+  "passed": true,
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "vectors": 24,
+  "functions": {
+    "_nv059597rm": [
+      11095056,
+      275
+    ],
+    "_nv059609rm": [
+      11095968,
+      45
+    ],
+    "_nv059606rm": [
+      11096016,
+      45
+    ],
+    "_nv059608rm": [
+      11094368,
+      28
+    ],
+    "_nv059605rm": [
+      11094400,
+      28
+    ],
+    "_nv059598rm": [
+      11095344,
+      97
+    ]
+  },
+  "cases": [
+    {
+      "usermode": false,
+      "retry": 0,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          0
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": false,
+      "retry": 0,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          0
+        ]
+      ],
+      "value": 0,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          4294967264
+        ]
+      ],
+      "value": 4294967264,
+      "final_error": 0,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          4294967264
+        ]
+      ],
+      "value": 4294967264,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          7
+        ],
+        [
+          37888,
+          32
+        ],
+        [
+          37904,
+          7
+        ]
+      ],
+      "value": 32,
+      "final_error": 0,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          7
+        ],
+        [
+          37888,
+          32
+        ],
+        [
+          37904,
+          7
+        ]
+      ],
+      "value": 32,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          4294967295
+        ],
+        [
+          37904,
+          7
+        ],
+        [
+          37888,
+          1
+        ],
+        [
+          37888,
+          3
+        ]
+      ],
+      "value": 0,
+      "final_error": 1,
+      "recovery": true,
+      "warning": 4294967295
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          4294967295
+        ],
+        [
+          37904,
+          7
+        ],
+        [
+          37888,
+          1
+        ],
+        [
+          37888,
+          3
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": true,
+      "warning": 4294967295
+    },
+    {
+      "usermode": false,
+      "retry": 0,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          7
+        ]
+      ],
+      "value": 0,
+      "final_error": 1,
+      "recovery": true,
+      "warning": 1
+    },
+    {
+      "usermode": false,
+      "retry": 0,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          7
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": true,
+      "warning": 1
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          4294967295
+        ],
+        [
+          37888,
+          4294967264
+        ],
+        [
+          37904,
+          0
+        ],
+        [
+          37904,
+          0
+        ],
+        [
+          37888,
+          32
+        ],
+        [
+          37904,
+          0
+        ]
+      ],
+      "value": 32,
+      "final_error": 0,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": false,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          37888,
+          1
+        ],
+        [
+          37904,
+          4294967295
+        ],
+        [
+          37888,
+          4294967264
+        ],
+        [
+          37904,
+          0
+        ],
+        [
+          37904,
+          0
+        ],
+        [
+          37888,
+          32
+        ],
+        [
+          37904,
+          0
+        ]
+      ],
+      "value": 32,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 0,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          0
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": true,
+      "retry": 0,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          0
+        ]
+      ],
+      "value": 0,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          4294967264
+        ]
+      ],
+      "value": 4294967264,
+      "final_error": 0,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          4294967264
+        ]
+      ],
+      "value": 4294967264,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": null
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          7
+        ],
+        [
+          8454272,
+          32
+        ],
+        [
+          8454276,
+          7
+        ]
+      ],
+      "value": 32,
+      "final_error": 0,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          7
+        ],
+        [
+          8454272,
+          32
+        ],
+        [
+          8454276,
+          7
+        ]
+      ],
+      "value": 32,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          4294967295
+        ],
+        [
+          8454276,
+          7
+        ],
+        [
+          8454272,
+          1
+        ],
+        [
+          8454272,
+          3
+        ]
+      ],
+      "value": 0,
+      "final_error": 1,
+      "recovery": true,
+      "warning": 4294967295
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          4294967295
+        ],
+        [
+          8454276,
+          7
+        ],
+        [
+          8454272,
+          1
+        ],
+        [
+          8454272,
+          3
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": true,
+      "warning": 4294967295
+    },
+    {
+      "usermode": true,
+      "retry": 0,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          7
+        ]
+      ],
+      "value": 0,
+      "final_error": 1,
+      "recovery": true,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 0,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          7
+        ]
+      ],
+      "value": 0,
+      "final_error": 0,
+      "recovery": true,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 0,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          4294967295
+        ],
+        [
+          8454272,
+          4294967264
+        ],
+        [
+          8454276,
+          0
+        ],
+        [
+          8454276,
+          0
+        ],
+        [
+          8454272,
+          32
+        ],
+        [
+          8454276,
+          0
+        ]
+      ],
+      "value": 32,
+      "final_error": 0,
+      "recovery": false,
+      "warning": 1
+    },
+    {
+      "usermode": true,
+      "retry": 2,
+      "initial_error": 4294967295,
+      "reads": [
+        [
+          8454272,
+          1
+        ],
+        [
+          8454276,
+          4294967295
+        ],
+        [
+          8454272,
+          4294967264
+        ],
+        [
+          8454276,
+          0
+        ],
+        [
+          8454276,
+          0
+        ],
+        [
+          8454272,
+          32
+        ],
+        [
+          8454276,
+          0
+        ]
+      ],
+      "value": 32,
+      "final_error": 4294967295,
+      "recovery": false,
+      "warning": 1
+    }
+  ],
+  "execution": "Original low/full timer reader instructions only under Unicorn; MMIO, diagnostics and reset callbacks intercepted; no GPU or native driver execution."
+}

@@ -1,0 +1,36 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "kernel_owned_clock_store_implemented": true,
+  "actual_gpu_lease_and_operation_guard": true,
+  "scoped_borrowed_transport": true,
+  "checked_graph_resume": true,
+  "failure_quarantine": true,
+  "focused_host_tests": 1,
+  "allocation_failure_positions": 18,
+  "provider_and_gpu_owner_destructions": 20,
+  "actual_original_pool_image_vector": 18,
+  "host_test": "pass",
+  "strict_transport_clippy": "pass",
+  "fresh_rea_functions": [
+    "020551",
+    "017001",
+    "020552"
+  ],
+  "typed_rust_input_assembler_implemented": false,
+  "production_physical_providers_bound": false,
+  "complete_gpu_factory_caller_bound": false,
+  "physical_gpu_execution": false,
+  "hardware_ready": false,
+  "full_hardware_matrix": false,
+  "common_module_vm_validation": "parent checkpoint required",
+  "sources_sha256": {
+    "src/nvidia/kernel/clock_store.rs": "5a479ca23a658dd80d8bada392bf5fe74006b78e78f437f41b1479696e93a171",
+    "src/nvidia/kernel/clock_store_transport.rs": "bbba33e4fe9105f35955e6396a6b418ecb5aa46cb22a5902337303bf5d5cc330",
+    "kernel-open/nvidia/clock_store_adapter.c": "86ec69330f55739ebb91423760b053607b5413f52fcd822287a246126e20de74",
+    "kernel-open/nvidia/clock_store_adapter.h": "36cfd9fe403b02f288d9cdf73414cbe6b4128dd50c9b87b3703bb26d629ec6b2",
+    "src/nvidia/src/gpu/clock_registry.rs": "97a867f52d7048b84534d51f7c7d8eadcfc37dafff60e7dd67ab988228e36f08",
+    "tests/dma-mock/clock_store.rs": "75eedabe0489a981104c2d8d54493877c2e8e27364a8339c3806dfba0a594fe6",
+    "tests/dma-mock/clock_store.c": "1e7696530b64746580ec501bc7a69f04f7a80e0597a9f1c54396fb0da5455b8b",
+    "tools/test_clock_store.sh": "df98f9f79c71d7bb817774eb83fa1728a91084fe8d53f2d5b84eed9e287e34bf"
+  }
+}

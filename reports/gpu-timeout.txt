@@ -1,0 +1,29 @@
+Configured timeout engine and exact Linux clock
+
+Implemented original _nv059509 timeoutSet, _nv059505 timeoutCheck and
+_nv012297 local policy. Fresh REA proves _nv059468 throttle is return-only.
+Token selects OS/GPU elapsed or delay modes, configured defaults, thread-state
+fallback, reset early exits, status flags and journal order. CPU deadlines pad
+with the actual coarse tick and use wrapping u64 arithmetic, matching original.
+The context reset test uses the full word918; local timer sanity only byte918.
+Timer GPU selection requires real parent power/resume/reset state.
+
+Io methods are mandatory. An unavailable thread service is an outer failure;
+an actually executed thread INVALID_STATE may use the original local fallback.
+Session supplies BIF begin/check with a configured finite poll cap, and a failed
+restart invalidates the prior token. No cap manufactures original timeout65.
+
+Exact binary relocations bind _nv049665 to os_get_monotonic_time_ns and
+_nv049664 to os_get_monotonic_tick_resolution_ns. Matching public Linux source
+uses jiffies rather than the high-resolution raw clock. clock_adapter.c follows
+that implementation. Rust LinuxClock called it in each MSI/INTx direct/IOMMU
+guest test, checking a nonzero tick and nondecreasing coarse clock.
+
+Seven focused tests and 2304 unchanged matching-public-C vectors passed. The
+oracle compares deadline, flags, selected GPU and returned status/state, with
+clocks/thread services supplied as controlled inputs. It does not execute the
+original RM or prove GPU timing. `make check` regenerates and verifies vectors.
+
+The initialized physical GPU owner, thread-state owner and GPU timer services
+remain missing. This does not make GV100 initialization or CUDA operational.
+Evidence identities, source hashes and limits: gpu-timeout-validation.json.

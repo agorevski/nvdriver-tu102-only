@@ -1,0 +1,193 @@
+{
+  "read_only": true,
+  "cache_dir": "/root/.debug/[kernel.kcore]/a3aac8f0306fd819566d868c7c422dbdcf1e7d42/2026111719514581",
+  "module_line": "nvidia 104128512 2 nvidia_uvm,nvidia_modeset, Live 0xffffffffc1abb000 (POE)",
+  "module_text_base": "0xffffffffc1abb000",
+  "initial_mismatch_code_comparisons": [
+    {
+      "ip": "0xffffffffc1ae6d5e",
+      "module_offset": "0x2bd5e",
+      "symbol": "_nv059469rm",
+      "symbol_offset": "0x2e",
+      "cached_code_present": true,
+      "runtime_hex": "7428ba010000004489ee4889c7e8b0f6",
+      "installed_file_hex": "7428ba010000004489ee4889c7e80000",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": 14,
+          "type": 2,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc1ae648c",
+      "module_offset": "0x2b48c",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x6c",
+      "cached_code_present": true,
+      "runtime_hex": "750641834c2448204c89e7e8e448d500",
+      "installed_file_hex": "750641834c2448204c89e7e800000000",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": -6,
+          "type": 2,
+          "symbol": ""
+        },
+        {
+          "relative_to_ip": 12,
+          "type": 2,
+          "symbol": "_nv049648rm"
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc1ae6532",
+      "module_offset": "0x2b532",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x112",
+      "cached_code_present": true,
+      "runtime_hex": "c30f1f44000049c7042400000000488b",
+      "installed_file_hex": "c30f1f44000049c7042400000000488b",
+      "equal": true,
+      "near_relocations": []
+    },
+    {
+      "ip": "0xffffffffc1ae648c",
+      "module_offset": "0x2b48c",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x6c",
+      "cached_code_present": true,
+      "runtime_hex": "750641834c2448204c89e7e8e448d500",
+      "installed_file_hex": "750641834c2448204c89e7e800000000",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": -6,
+          "type": 2,
+          "symbol": ""
+        },
+        {
+          "relative_to_ip": 12,
+          "type": 2,
+          "symbol": "_nv049648rm"
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc1ae633a",
+      "module_offset": "0x2b33a",
+      "symbol": "_nv016370rm",
+      "symbol_offset": "0x8a",
+      "cached_code_present": true,
+      "runtime_hex": "74344d69e440420f004531c04d69ed40",
+      "installed_file_hex": "74344d69e440420f004531c04d69ed40",
+      "equal": true,
+      "near_relocations": []
+    },
+    {
+      "ip": "0xffffffffc1ae64b2",
+      "module_offset": "0x2b4b2",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x92",
+      "cached_code_present": true,
+      "runtime_hex": "0f83a8000000488b3d51d6f305488b5c",
+      "installed_file_hex": "0f83a8000000488b3d00000000488b5c",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": 9,
+          "type": 2,
+          "symbol": "_nv059471rm"
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc1ae64de",
+      "module_offset": "0x2b4de",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0xbe",
+      "cached_code_present": true,
+      "runtime_hex": "745841c644240c018b1564d6f305488b",
+      "installed_file_hex": "745841c644240c018b1500000000488b",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": -6,
+          "type": 2,
+          "symbol": "_nv043258rm"
+        },
+        {
+          "relative_to_ip": 10,
+          "type": 2,
+          "symbol": "_nv059471rm"
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc1ae6532",
+      "module_offset": "0x2b532",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x112",
+      "cached_code_present": true,
+      "runtime_hex": "c30f1f44000049c7042400000000488b",
+      "installed_file_hex": "c30f1f44000049c7042400000000488b",
+      "equal": true,
+      "near_relocations": []
+    },
+    {
+      "ip": "0xffffffffc1ae6532",
+      "module_offset": "0x2b532",
+      "symbol": "_nv016372rm",
+      "symbol_offset": "0x112",
+      "cached_code_present": true,
+      "runtime_hex": "c30f1f44000049c7042400000000488b",
+      "installed_file_hex": "c30f1f44000049c7042400000000488b",
+      "equal": true,
+      "near_relocations": []
+    },
+    {
+      "ip": "0xffffffffc2840b15",
+      "module_offset": "0xd85b15",
+      "symbol": "rm_ioctl",
+      "symbol_offset": "0x95",
+      "cached_code_present": true,
+      "runtime_hex": "741d31c048c7c6d87473c7bf04000000",
+      "installed_file_hex": "741d31c048c7c600000000bf04000000",
+      "equal": false,
+      "near_relocations": [
+        {
+          "relative_to_ip": 7,
+          "type": 11,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "ip": "0xffffffffc283922e",
+      "module_offset": "0xd7e22e",
+      "symbol": "_nv000800rm",
+      "symbol_offset": "0x12e",
+      "cached_code_present": true,
+      "runtime_hex": "c34183fc340f842f0700004183fc350f",
+      "installed_file_hex": "c34183fc340f842f0700004183fc350f",
+      "equal": true,
+      "near_relocations": []
+    },
+    {
+      "ip": "0xffffffffc1b6a3b1",
+      "module_offset": "0xaf3b1",
+      "symbol": "_nv054202rm",
+      "symbol_offset": "0x81",
+      "cached_code_present": true,
+      "runtime_hex": "c3662e0f1f8400000000000f1f4000f3",
+      "installed_file_hex": "c3662e0f1f8400000000000f1f4000f3",
+      "equal": true,
+      "near_relocations": []
+    }
+  ],
+  "claim": "Read-only cached runtime instruction comparison; no decoded execution sequence or call hits validated by this comparison.",
+  "tracing_changed": false
+}

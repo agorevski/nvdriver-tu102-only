@@ -1,0 +1,48 @@
+{
+  "scope": "Concrete selected GV100 ordinary SYS method-buffer allocation, lazy map/retained cleanup and actual RAMFC handoff; production shared BAR2 mapper still required",
+  "files": [
+    "src/nvidia/kernel/fifo_methods.rs",
+    "src/nvidia/src/fifo/methods.rs",
+    "src/nvidia/src/fifo/method_vectors.rs",
+    "tests/rom-fw-mock/fifo_methods.rs"
+  ],
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "evidence": {
+    "rea": "reports/native-fifo-method-rea/index.json",
+    "original_instruction_oracle": "reports/native-fifo-method-size-oracle.json",
+    "selected_ce": "005954 runtime2/chip35: +320=018880, +378=018898",
+    "selected_runqueue_getter": "KernelFifo+190=040337 returns2",
+    "size": "018880 truncates actual EngineInfo virtual field+28 to16bits, popcounts;018898 rounds((count*13+2)*135) to4096",
+    "source580": "kernel/fifo/arch/volta/kernel_channel_group_gv100.c: allocate both2 SYS cached buffers, then map requested runqueue lazily using4KiB AT_GPU pages/invisible BAR2 flags0/gfidPF"
+  },
+  "implemented": [
+    "Two actual LinuxDma SYS buffers allocated/zeroed/flushed with same-GPU/PCI and module lifetime; allocator failures retain context/backing for retry",
+    "Mapping starts only at explicit map_queue; repeated cached mapping does not insert again; unused queue1 never blocks queue0",
+    "Mandatory same-root Bar2Mapper returns cleanup owner even on failed partial insertion; address is checked49-bit BAR2 virtual, never ordinary VMVA or DMA",
+    "Borrowed LockedGpuRegisters passed to insert and removal; no nested operation mutex acquisition. Auto close vs close_with_operation handle caller lock ownership; foreign retained GPU storage guard rejected before mutation",
+    "A missing removal guard permits only provably unbound/unpublished CPU retirement; real required TLB work must fail rather than be skipped",
+    "Mapping/DMA pins persist through failed insert/remove/provider close; published consumer blocks release until unsafe actual GPU-quiescence proof",
+    "Safe same-GPU bind_to_ramfc writes checked BAR2 address220/224 into actual SmallVm instance; frozen VM rejects it",
+    "Mapper tokens and module leases are deliberately retained if explicit cleanup is omitted"
+  ],
+  "validation": {
+    "original_ce_cases": 563,
+    "actual_hal_setters": {
+      "CE320": "018880",
+      "CE378": "018898",
+      "KernelFifo190": "040337"
+    },
+    "host_bridge": "9tests passed: actual Rust/C backing/lease/VM integration; queue0-only, bothqueues, partial second-map failure, cachedmap, borrowed sameGPU guard, distinct-owner guard rejection despite same PCI identity, removal/provider-close retry and exact RAMFC49-bit value with frozen rejection",
+    "strict_kernel_clippy": "passes -Dwarnings for actual fixture source",
+    "deterministic_check": "tools/generate_native_method_size_oracle.py --check"
+  },
+  "boundaries": [
+    "Only BAR2 insertion/removal is a test semantic model; real LinuxDma backing and kernel owner code execute against the actual C adapters",
+    "No production Bar2Mapper implementation is present; it must retain the genuine shared global BAR2 root, unique invisible VA reservations, exact PTE cache/volatility policy and actual TLB/consumer retirement",
+    "No replacement per-method BAR2 root, invented free VA, ordinary SmallVm mapping alias, success default or GPU-readiness boolean is accepted",
+    "New mappings after consumer publication remain unsupported in this first-native subset; cached addresses remain available",
+    "Ordinary SYS cached path only; SRIOV/GSP/FB override/contingency retry/suspend behavior are not full-parity implementations",
+    "No NVIDIA physical access, binding, original-driver replacement, IRQ/channel submission or native kernel execution; main NoHardware gate remains"
+  ],
+  "gp_entry_proof": "reports/native-gpfifo-privilege-proof.json (50 actual shipped C setter cases; Volta kernel channel uses MaxwellKernel PRIV bit8)"
+}

@@ -1,0 +1,101 @@
+{
+  "status": "timeout_policy_implemented_linux_coarse_clock_guest_validated",
+  "original_rm_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_records": [
+    {
+      "file": "reports/gpu-gv100-load-timing-rea/_nv030933rm.rea.json",
+      "evidence_id": "ev_116a57eb80ddefaaecc74c611359a6436a3dfc25faf7190dfcaed5227d96feb4",
+      "sha256": "f28f11c92f7b409627a42cba8e6ae0b6c5b997307915185b7273f0d2108dbc89"
+    },
+    {
+      "file": "reports/gpu-gv100-load-timing-rea/_nv031281rm.rea.json",
+      "evidence_id": "ev_7fba5fa137a802559411258d7351020d91cc5bc42942acadb8f14b01504ccc25",
+      "sha256": "c193caf1c86c0036adaad48cda3dd0c50ad879286b5af41875156f273d697669"
+    },
+    {
+      "file": "reports/gpu-gv100-load-timing-rea/_nv059505rm.rea.json",
+      "evidence_id": "ev_53cfcc0bd26f86ca6492de20d9451753c0050c7c736fb2478c860c749383cf81",
+      "sha256": "3f431d6bab7d79b29d603e0eadadc3dded8d13fc96b71fb1c5b5e1b869d85447"
+    },
+    {
+      "file": "reports/gpu-gv100-load-timing-rea/_nv059509rm.rea.json",
+      "evidence_id": "ev_6b9a201b35f5869f5d1b354888a38dbd36657054b69be331713b651c18ddf1ef",
+      "sha256": "036781dda92165644aa84257884e9414f36ceb90c19a863d6c4ea44a214d6efe"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv012297rm.rea.json",
+      "evidence_id": "ev_7eb91df518586e24eec0725d9d78aefec0a97c9ebc6d4c6a27cd9c30d70da221",
+      "sha256": "b0456ec32c1253d67fac1960271b9c51f926556c312f65c75ed14a58b636a214"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv049664rm.rea.json",
+      "evidence_id": "ev_0f30fc0c3f930f02bd1f9045f3ae160abaac6545279a037cc4d4400ce48c6cb5",
+      "sha256": "954176e6fc0f7db6071d562c431728ea974d8edc96e8bae281a19885b5aa50c0"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv049665rm.rea.json",
+      "evidence_id": "ev_9bdfe99fc86b247f8c747a5a7f25429964b3d212a6f265b20896d68582a430db",
+      "sha256": "098bd478f7d8fae9a845c4999cf5b64e9d0dd4bb6297136c1b0cbf91af9d5691"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv059468rm.rea.json",
+      "evidence_id": "ev_fb48147aa8017f2bb4202a4bf2840e34f6979786e7c9087cb4e49ac608e7c03a",
+      "sha256": "956a73c2fb2ec7ec20433ddc9b13fb0250aeb00e4937d400f857447901c8d5fa"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv059470rm.rea.json",
+      "evidence_id": "ev_bf60df2710117854eecd3ba417569d2c36e91f48085d1f83bf86740689494bd1",
+      "sha256": "a72ceeaf6c3eb913e8f8e53f1856814f9b2a85ab8a7f0fb874701a1a879ccd3e"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv059488rm.rea.json",
+      "evidence_id": "ev_246e668c15bc466274d046af12d9f295188b1d691ca881871783733c8c9f1171",
+      "sha256": "695556a133ae9028e844ade568e2c4c6e35b8c4d442999c39b497779cd548f6e"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv059494rm.rea.json",
+      "evidence_id": "ev_57b3c9264bc2f0f0ea6cb1df364eb2073ef79b545c7f5b3cf8d52285a8de6977",
+      "sha256": "fdd958ffeaa2871c6e025cb573400aea1c5e3d5977525d889d34d8a5ff932e03"
+    },
+    {
+      "file": "reports/gpu-timeout-rea/_nv059579rm.rea.json",
+      "evidence_id": "ev_7132aa8834ea925d80c9a40517ce20de86963daacbafb010d380b7d727b0a40a",
+      "sha256": "61cbe2b7676381c4cad381ca1ae871ca2a2641a0a5cef155261e00988bf9b93f"
+    }
+  ],
+  "policy_tests_passed": 7,
+  "C_policy_vectors": 2304,
+  "C_oracle": "reports/gpu-timeout-oracle.json",
+  "OS_relocation_evidence": "reports/gpu-timeout-os-relocations.json",
+  "VM_evidence": [
+    "reports/vm-adapter-validation.json",
+    "reports/vm-adapter-iommu-validation.json"
+  ],
+  "kernel_clock_services": [
+    "Original jiffies_to_timespec64(jiffies) monotonic path",
+    "Original jiffies_to_usecs(1)*1000 tick padding"
+  ],
+  "source_sha256": {
+    "src/nvidia/src/gpu/timeout.rs": "7d28c1a6d6f0a59b772407d6d040eaa52c89911effb43f3c6a2b3ab0ebe7c3e4",
+    "src/nvidia/src/gpu/timeout_tests.rs": "c37657357a5fd03956298d74713f3a2281fe3ed457e84b0e7c75fc9199586a03",
+    "kernel-open/nvidia/clock_adapter.c": "efc289a99d33dc70dcf83ce2fef5f2616473c171b636b1f6bcce0b094cc15d07",
+    "kernel-open/nvidia/clock_adapter.h": "f569638ecad6701c9dfc53a530e34639ad5941c931c860ed842261e665f509a9",
+    "src/nvidia/kernel/clock.rs": "3374f8868843334f132912108d3d1a09bc94ed55bef2557b2923ba26174309ef",
+    "tools/generate_timeout_oracle.py": "4e0482e2fafea15e047884cdd28ff7a378a7f3116f91f83c79f8c527c722872d",
+    "tests/oracles/timeout-shim.h": "f86c4a181034f12cd6c5173599c4c7ab4a7859c5729ffb15052bf739d1eef0fe",
+    "tests/oracles/timeout-vectors.rs": "21a69d741990eb4fdffc9563578163ac90bbaa8ccea75b3f6fd4bdd2b69c47c1",
+    "tests/vm/rust_backing.rs": "74062701a29fb4ad6d8558a436e7a304ad50fb0a0ef11ff05766011865f3e018"
+  },
+  "limitations": [
+    "C oracle runs unchanged matching public functions against mocked services, not original RM machine code.",
+    "Linux clock helpers executed in guests; no NVIDIA timer or physical GPU access.",
+    "Configured Session implements BIF begin/check policy but no initialized physical GPU backend is wired.",
+    "Thread-state deadline/yield/journal and selected GPU clock/delay services remain mandatory Io operations without success defaults.",
+    "Default timeout configuration producers and real RM thread ownership still need integration.",
+    "Whole driver/CUDA parity remains incomplete."
+  ],
+  "HAL_variant_selection_verified": false,
+  "HAL_variant_audit": "reports/gpu-gv100-hal-audit.txt",
+  "hardware_runtime_variant_proven": false,
+  "followup": "reports/gpu-gv100-l1ss-validation.json"
+}

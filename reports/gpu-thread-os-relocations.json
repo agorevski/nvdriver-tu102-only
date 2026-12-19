@@ -1,0 +1,6 @@
+{
+  "relocations": [
+    "0000000000af9089  0000f27f00000002 R_X86_64_PC32          0000000000000000 os_get_current_thread - 4",
+    "0000000000d5fcce  0000f27f00000002 R_X86_64_PC32          0000000000000000 os_get_current_thread - 4"
+  ]
+}

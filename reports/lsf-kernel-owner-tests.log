@@ -1,0 +1,21 @@
+     Locking 2 packages to highest compatible versions
+   Compiling nv-rs-abi v0.1.0 (/home/geodd/nvidia-driver-rs/src/common/abi)
+   Compiling nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+   Compiling nv-lsf-image-owner-test v0.1.0 (/tmp/tmp.14UXAgNihi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.98s
+     Running /home/geodd/nvidia-driver-rs/tests/lsf-image/owned.rs (/tmp/tmp.14UXAgNihi/target/debug/build/nv-lsf-image-owner-test/0422df3f3711e609/out/owner-0422df3f3711e609)
+
+running 6 tests
+test bounded_header_arithmetic_never_wraps_or_partially_overwrites_short_output ... ok
+test selected_original_boot_descriptor_bytes_and_physical_address_width_match ... ok
+test unsupported_mode_wrong_assets_and_metadata_are_rejected_before_output ... ok
+test actual_original_headers_placement_and_request_registration_match ... ok
+test independent_cpu_owner_retains_failed_cleanup_and_quarantines_bytes ... ok
+test original_whole_producer_images_and_layouts_match ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking nv-rs-abi v0.1.0 (/home/geodd/nvidia-driver-rs/src/common/abi)
+    Checking nv-rs-core v0.1.0 (/home/geodd/nvidia-driver-rs/src/nvidia)
+    Checking nv-lsf-image-owner-test v0.1.0 (/tmp/tmp.14UXAgNihi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.93s

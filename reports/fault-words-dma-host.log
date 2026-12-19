@@ -1,0 +1,19 @@
+DMA actual C adapter fixture: 4330 checks passed; allocations=75 frees=74
+
+running 13 tests
+test actual_linux_instance_backing_commits_root_words_and_flushes_sysmem ... ok
+test actual_rust_backend_links_actual_c_adapter ... ok
+test driver_reference_alone_destroys_removed_gpu_without_retry ... ok
+test fault_ring_ffi::selected_get_words_match_whole_original_hal_instructions ... ok
+test fault_ring_ffi::actual_coherent_ring_transfer_wrap_clear_and_explicit_teardown ... ok
+test fault_ring_ffi::removal_blocks_shared_access_but_allows_quiesced_cleanup ... ok
+test fault_ring_ffi::unpublished_and_invalid_preparation_keep_explicit_cleanup_available ... ok
+test fault_ring_ffi::uncertain_get_and_close_failure_retain_packets_and_register_pins ... ok
+test locked_register_owner_unlocks_before_cleanup_and_rechecks_removed_after_lock ... ok
+test register_owner_retains_gpu_module_and_pci_and_blocks_removed_access ... ok
+test gpu_storage_leases_block_unique_close_and_retry_removed_cleanup ... ok
+test final_gpu_lease_can_handoff_cleanup_from_another_thread ... ok
+test probe_preparation_retains_and_releases_actual_adapter_lease ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

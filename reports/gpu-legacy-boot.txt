@@ -1,0 +1,106 @@
+Actual BOOT/HAL binding, primary register aperture and selected PMU reset
+=====================================================================
+The selected software GPU now retains a real canonical OBJHAL alongside its
+shared immutable GpuArch owner. This is a50-byte root-form006656 object with the
+actual053989 moduleDescriptor setup identity0113b3f0. The two setup labels and
+205 immutable054818 interface labels come from hash-pinned ELF relocations.
+Labels are metadata, never executable original pointers or proof that their
+Rust method bodies exist. Parent/cache links remain explicit Rust ownership.
+
+PfSoftware::bind_legacy_boot implements actual030179: store BOOT0/BOOT42 at
+GPUde0/de4, select with original034616's113 tuple ordering and actual registered
+HAL presence, then write index9e8 and retained HAL identity1e68 via034617. Only
+GV100 index35 is registered by this selected implementation. No match produces
+executed original56 while retaining prior lookup fields; unavailable ownership
+stays an outer transport error. Other hardware/runtime implementations are still
+required for the full matrix; a static product match does not supply them.
+
+Primary mapping/access ownership
+--------------------------------
+The actual PCI owner's BAR0 mapping provider is supplied by the parent through
+GpuLease::bar0_mapping. Unsafe attach_primary_mapping requires the same retained
+PCI mapping/operation context and installs actual kernel base, physical base,
+nonzero checked32-bit length and normal-PCI mapping count. Kernel addresses stay
+internal and must never be copied to UAPI. This code neither maps another
+driver's memory nor dereferences numeric native metadata pointers.
+
+construct_primary_register_access implements the normal-PCI053897/030477 prefix:
+set GPU4120 to its actual owner, preserve/cache actual mapping0 identity in1d98,
+construct an owned88-byte006535/003332/037840 register-aperture object, then publish
+its identity in1d30. Actual allocation failure returns executed51 and retains the
+original prefix mutations. Missing mapping, unsupported SOC route or invalid
+ownership remain outer errors. A successful object is CPU aperture ownership,
+not physical access authorization or GPU readiness. All physical operations
+still use the real checked RegisterIo backend and its actual prerequisites.
+
+The aperture has no backlease to its containing GPU. It closes before GPU CPU
+buffers and retained architecture references; invalid-context failure retains
+storage for recovery. Root's common attach/runtime code supplies actual ownership
+and serializes this stage. These routines do not initialize unused management
+objects merely to reproduce private heap layouts.
+
+First actual hardware reset body
+--------------------------------
+Pinned Linux v5.15 Nouveau GV100 device data selects gp102 PMU and gp108 ACR/SEC2;
+GR uses FECS/GPCCS and signed ACR/WPR bootstrap. This is useful primary-source
+recipe guidance, not an authority to substitute register sequences or firmware.
+In particular gp102_pmu_reset performs bit0 RMW at10a3c0. Original580006032 with
+actual chipHAL23 selects callback+78=_nv052252, which writes the WHOLE register
+to resetbool and performs exactly10 readbacks. Nearby052251 is a different HAL's
+RMW-and-wait body and is not the selected GV100 reset implementation.
+
+New gpu/pmu_reset.rs translates that selected052252 transcript exactly. It adds
+no pulse ordering, guessed delay, read-value interpretation or invented timeout.
+All-one read data is ignored as in the original. An unavailable write records
+WriteAttempted because a generic failing transport cannot prove no hardware
+side effect; a read failure retains the number of completed readbacks. There
+is no success-default recovery or synthesized original status.
+
+This leaf is NOT a complete PMU reset or firmware bootstrap. Original selected
+high-level052194 first calls GPU7c0 (030971, arg1 reads1221fc), then callback+80
+(052248 reads10a3c4 bit4); failed permission returns original1b before reset.
+Disable also requires an actual child through owner5d8/vtable+d0 unless actual
+flag3a7; enable performs reset(false) and a required owner370 callback unless
+actualflag3af. These owners/hooks, secure WPR VRAM, ACR image ABI/signature state,
+GR firmware/context, memory/MMU and FIFO/runlist submission remain real work.
+No inferred flags or missing callbacks are supplied as defaults.
+
+Firmware constraint
+-------------------
+The parent's installed-GV100 firmware inventory found no whole-file or first64
+byte exact match in the580 ELF. That does not prove absence: wrapping,
+compression or transformations may apply. Installed Nouveau firmware files are
+NOT claimed to match580 or be ready to boot. The pinned Nouveau headers/loaders
+are recipe references pending original580 firmware/ABI comparison.
+
+Evidence and validation
+-----------------------
+Fresh REA gpu-legacy-boot-rea contains13 retained instruction records, including
+030179/034616/617,053989/006656/054818,053897/030477/006535/037840 and006032/052252/
+052223. Its index retains addresses/evidence IDs; the provider was closed and
+investigation saved. Original artifact SHA256 remains
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+
+Expanded independent original-instruction oracle executes80 complete030179
+bindings and205054818 interface copies, plus6 whole053897 normal-PCI prefix
+cases with actual006535/003332/037840 and scripted allocation failures. Canonical
+Rust HAL/aperture images and the actual kernel owner's prefix fields/statuses
+match. Root-form OBJHAL construction is original006656;053989's direct setup
+assignment is reproduced from original evidence, while its native parent manager
+is not emulated. The original006032 setter is executed before admitting052252;
+16 real reset-body transcripts match write/read order and data over zero/nonzero
+argument bytes and varied read values. MMIO leaves are private recorders only.
+Earlier381 metadata stores,64 PF and2 GpuArch cases still pass in the same oracle.
+
+Four focused new core tests pass (HAL, aperture, reset transcript, reset error
+progress). Host fixture now passes5 tests, including6 original prefix cases,
+shared CPU lifetime/cleanup, actual SYS/PF/MMU prerequisites and allocation errors.
+Strict core all-target Clippy, dedicated kernel fixture Clippy and whole-project
+formatting pass. Both metadata generators --check pass. No physical GPU access
+or original kernel driver execution occurred.
+
+Immediate next minimal native-execution work is signed ACR/WPR/Falcon bootstrap,
+real GR/context topology and FIFO submission with polled completion using owned
+SYS code/constant/output buffers. IRQ and final closed-driver userspace parity
+remain later required milestones. No native cubin/CUDA hello, completed
+StateInit/Load, full hardware matrix or driver parity is claimed here.

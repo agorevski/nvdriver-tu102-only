@@ -1,0 +1,151 @@
+GV100 parent BIF StateLoad, FUSE identity, and first VBIOS PreInit
+==============================================================
+Target: original monolithic NVIDIA580.178.04 nv-kernel.o_binary, SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+No live GPU reads or writes were performed. Fresh REA instruction records,
+actual Evidence IDs, private saved-Program identity and exported evidence bundles
+are retained in gpu-gv100-load-rea/, gpu-gv100-load-extra-rea/,
+gpu-gv100-fuse-rea/, gpu-gv100-preinit-rea/.
+
+Corrected provider identity, proven from original
+------------------------------------------------
+_nv030521rm maps class95ba71 to GPU+0x1e78 and class5dc772 to GPU+0x20c8.
+Exact580 public class-ID headers name these OBJFUSE and OBJVBIOS respectively;
+original GV100 presence metadata independently contains both exact IDs.
+The original policy callbacks _nv017821/_nv017776 use OBJFUSE, not VBIOS.
+The prior power report's label was wrong and has been corrected. The VBIOS
+reader _nv060058 genuinely uses GPU+0x20c8 and is a separate operation.
+
+FUSE class-info _nv003106rm -> creator adapter _nv006265rm -> _nv006644rm
+allocates0x318, initializes EngState, and calls HAL binder _nv005974rm.
+A source-derived symbolic evaluation of this actual binder at HALindex0x23
+selects +0x118=_nv029006rm, +0x130=_nv029061rm, +0x100=_nv029045rm,
++0x168=_nv029047rm. The evaluator and its output are retained as
+ tools/gpu_gv100_fuse_bindings_eval.c / reports/gpu-gv100-fuse-bindings.txt.
+It executes inferred pointer-selection arithmetic with symbolic callees, not
+original RM machine code or hardware.
+
+_nv029006 maps policy keyff00001f to offset0x250, shift0, mask1, and keyff000023
+to offset0x57c, shift0, mask1. It calls +0x100 to read. _nv029047 translates
+offset to (offset&0xfff)+0x21000. Therefore the verified direct physical route
+reads BAR0+0x21250 or +0x2157c and returns bit0. _nv029061 translates the
+requested0x57c write through the same function, giving BAR0+0x2157c=value1.
+Both read/write routines suppress these offsets when GPU+0x4de4 is set;
+reads produce zero and writes do nothing. _nv028943 can select an alternate
+provider instance from OBJFUSE+0x2f0/+0x2ec, and the physical route additionally
+checks GPU+0x1e70 power state. The direct helpers do not bypass those prerequisites:
+the owning backend must select and validate the direct route before calling.
+No FUSE access has been executed on hardware.
+
+PowerIo now has explicit FUSE methods. fuse_policy returns an outer Result and
+FusePolicy::{Value,ProviderFailure}. Only an actually executed ProviderFailure
+is consumed as original policy failure. Unavailable/backend failures stop.
+fuse_write_57c similarly distinguishes outer unavailable failure from an actual
+executed status. This prevents unimplemented providers being treated as harmless
+failed original queries. read_fuse_policy_physical/write_fuse_57c_physical expose
+the exact selected physical operations without inventing a provider instance.
+
+Real PowerInputs decoding
+-------------------------
+PowerInputs::decode_original_layout decodes the exact GPU/platform/global
+software offsets from bounded trusted snapshots. PowerState similarly decodes
+BIF fields plus the two referenced engine fields. Short buffers fail; unknown
+fields are not assigned defaults. The platform object is explicitly separate
+from the global RM object. These decoders do not follow original kernel pointers
+and cannot infer initialized driver software policy from PCI identity alone.
+The owning runtime still needs to establish/populate its equivalent typed state.
+
+device_id_from_validated_rom implements _nv060058's actual two-word algorithm:
+read little-endian word atROM+0x18, then word at that offset+6. The original
+format token at Program0x05d67a97 is "w". The checked helper requires an already
+validated VBIOS image and rejects out-of-range reads; it does not invent ROM data.
+
+Full parent ordered algorithm
+-----------------------------
+New gpu::gv100::load::state_load_core translates all parent control flow of
+_nv017632rm. It calls the implemented power policy first, then directly executes
+proven +0x4f0/+0x500 register operations at0x8b940,0x8c384,configuration0x708.
+The optional flags&4 path requires _nv017073 then clears configuration0x64 bits1:0.
+It checks MC enable register0x200 bit5; original assertion becomes a checked
+NV_ERR_INVALID_STATE(0x40) stop. It directly implements _nv017287, then implements
+_nv017302 when BIF+0x952 is set (configuration0x484 bit1,0x41c bit23).
+
+Configuration0x7c read failure, and conditional0x80 read failure, map to original
+parent status0xffff and stop. If0x7c bit5 and !platform+0x58, write0x80 bit8.
+The exact _nv017424/_nv017430 software/platform predicates are translated.
+Their selected children _nv017290,_nv017297,_nv017074 directly update
+0x88150/0x8b980 in original order; +0x788=_nv017329 is proven return0.
+The four-state selection for _nv017755 uses BIF+0x956/+0x955/+0x954 and is skipped
+only by the original present-engine330/33f condition. Group count is required
+when platform+0x4e asks for it; an unknown count is never assumed one GPU.
+The code then implements _nv017309 at0x88150, _nv017173 atconfiguration0x14c,
+and conditional _nv017200 atconfiguration0x144. Required policy-array and
+security callbacks occur in order, followed by required _nv017188/_nv017626.
+
+The remainder directly implements _nv017808 at0x88144, configuration0x658,
+required region0x8b000 policy arrays, _nv017192 at0x8b8c0, optional engine2058
+callback, implemented _nv017646/_nv017634, conditional _nv017297 clear path with
+BIF+0x96a publication, proven no-op _nv017067/_nv017561, and conditional
+_nv017562 at0x8b800. No Ready state is published by this callback.
+
+Remaining required children, explicit rather than stubs
+------------------------------------------------------
+LoadIo::required_call has no default. These original children/subsystems remain
+required: _nv017073,_nv017755,_nv030976(region0/8b000), security+0x108,
+_nv017188,_nv017626, optional engine2058+0x1e8. Backend must
+update LoadState when an executed child changes fields. Outer Err indicates
+unavailable/access failure and always stops. Ok(status) indicates actual original
+child execution; those statuses are ignored exactly where the parent ignores
+them. This translates the full parent algorithm, not all transitive children.
+Whole StateLoad and GPU boot remain incomplete until these implementations and
+prior construction, engine prerequisites and recovery are present.
+Checked register backend faults stop with existing writes/state retained, even
+where original void/raw-read callees merely logged a fault. No rollback, poll or
+timeout is invented. Complex backend-required children may have their own timing
+contracts, which must be recovered before they can be executed.
+
+First GV100 VBIOS PreInit
+------------------------
+The original BASE GPU PreInit pass _nv031220, called only after mandatory
+PF monolithic _nv031221 setup, uses GPU+0xda0 ordered descriptors;
+first descriptor is OBJVBIOS0x5dc77200, subject to constructed engine lookup.
+_nv026850 verifies the GPU lock, skips unlocked preinit if its slot is default,
+then invokes EngState vtable+0x40. VBIOS creator _nv006319->_nv006698 installs
+primary vtable at Program0x05eb5360 and EngState subobject+8 table0x05eb5378.
+Original .rodata relocations map EngState+0x40 to _nv004494 and primary+0xb8 to
+_nv060193. The wrapper subtracts8 and dispatches that primary slot. _nv060193
+calls object+0x1e8 and only executes _nv059951 when that predicate is true.
+HAL binder _nv006018 at GV1000x23 selects _nv059948, which returns false.
+Thus this selected first-engine PreInit callback genuinely returns0 without
+parsing tables. vbios_pre_init_monolithic_gv100 records this exact no-op case;
+it does not stand in for VBIOS construction or later initialization. The separate
+source-derived VBIOS binder evaluator/output are retained for reproduction.
+
+Engine pass availability audit
+------------------------------
+EngineBackend init_locked/init_unlocked now return Result<ExecutedStatus,NvStatus>.
+Only ExecutedStatus::completed(NOT_SUPPORTED) can take the original optional-skip
+path. An outer unavailable NOT_SUPPORTED returns failure and cannot increment
+unsupported or publish initialization. Unlock/relock handling remains ordered,
+and unavailable unlocked calls still reacquire the lock before returning.
+
+Validation
+----------
+34 GPU-module tests and strict workspace Clippy passed. New tests verify parent
+required-call order, every missing required child, original fatal config statuses,
+capability/platform/group-count conditions, late register updates, exact provider
+mapping/suppression, bounded state/ROM decoding, FUSE backend availability, and
+locked/unlocked engine availability. No hardware readiness or CUDA parity claim.
+
+Further transitive progress: see gpu-gv100-load-children.txt for the three newly
+implemented children and actual configured-timer 88a20 status poll.
+
+HAL selection correction: prior RM HALindex0 evaluator labels were wrong.
+PF monolithic runtime3 maps to index2 in the ORIGINAL constructor. See
+gpu-gv100-hal-audit.txt; base passes are not complete physical GPU phases.
+
+Subsequent correction: gpu-gv100-register-policy.txt closes the two Nv030976 BIF
+regions; gpu-gv100-lpwr108.txt proves the selected child+108 is a return-only
+Lpwr child method. Prior KernelGsp/security labels were incorrect. Current
+opaque LoadIo::RequiredCall contains only ClockManagerPoolReset; external
+ownership/providers and actual hardware validation remain required.

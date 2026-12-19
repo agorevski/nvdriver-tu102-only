@@ -1,0 +1,106 @@
+Isolated kernel validation of OS adapters
+
+Run make test-vm-adapters on this workstation. It builds a guest-only test
+module from the production PCI, DMA and IRQ C sources, creates a minimal
+BusyBox initramfs and boots the installed Linux kernel in QEMU/KVM. The test
+module is admitted only to QEMU's EDU device (1234:11e8). No host GPU or PCI
+device is passed through. The production build's NVIDIA admission predicate
+is not replaced: NV_RS_PCI_TEST_EDU exists only in this guest test build.
+
+The guest verifies BAR MMIO, coherent allocation and a 64-byte DMA round trip,
+MSI and shared INTx delivery, interrupt acknowledgement and clean unload.
+A second boot enables an emulated Intel IOMMU and requires a DMA-translating
+Linux domain for both IRQ tests. Interrupt remapping is disabled in that
+scenario, so it is not covered. MSI-X is covered by mocked adapter tests only;
+the EDU device does not provide the production GPU's MSI-X layout.
+
+Definitions: https://www.qemu.org/docs/master/specs/edu.html
+The installed QEMU version and its -device help are authoritative for local
+configuration. Guest sources check actual results; kernel panic or absence
+of success/unload markers is a failed run. The runner also checks QEMU's exit
+status and records hashes of the kernel, initramfs and module inputs.
+
+Results are reports/vm-adapter-validation.json and
+reports/vm-adapter-iommu-validation.json, with complete serial logs.
+The guest also runs the actual Rust LinuxDma, unpublished page-table and
+coherent instance backing, GPU lifetime and SystemMemory preparation paths.
+Synthetic V100 metadata admits the EDU-backed lifetime fixture; no NVIDIA
+register access or engine initialization is exercised. Prepared GPU state
+continues to reject SystemMemory allocation as unready.
+
+Removal is tested with an outstanding external GPU lease and SystemMemory
+owner. After owners drain, an injected one-time DMA-context close failure
+must retain the final cleanup reference and schedule a delayed retry.
+Queue destruction begins before waiting for that retry, exercising the
+production teardown wait and clean module unload. This finite fault does
+not establish recovery from permanent failure or physical GPU removal.
+
+The runner requires exactly113 distinct assertions (35 probe, twice11
+transfer,56 GPU lifetime), at least35 Rust checks,11 register-owner checks,
+22 operation-mutex checks,
+9 process-context OS-service checks,12 owned-thread-state checks,
+and at least8 hard-IRQ OS-service checks,
+one cleanup retry, the expected DMA domain, both IRQ modes and clean unload.
+Every DMA-status polling read is still checked, but the variable iteration
+count is reported separately as dma_poll_reads (minimum2). Earlier raw check
+counts included repeated polling and therefore were scheduling-dependent.
+tests/vm/test_result_gate.py mutates saved observations to ensure missing
+retry, incomplete checks, a false parity claim or missing unload fails.
+
+The owned Rust register backend writes/reads only EDU's documented inversion
+register. GPU removal rejects its reads/writes even before the C PCI removal
+mark. It then retains GPU/PCI/module lifetime after other owners drop, and
+the final register-owner drop triggers the deliberately failed cleanup/retry.
+This uses synthetic V100 admission metadata, not physical NVIDIA registers.
+
+The operation-mutex fixture holds LockedGpuRegisters on the probe task while
+a kthread begins removal. It requires an observed mutex waiter and incomplete
+removal, verifies GPU removal rejects new and existing Rust access while C PCI
+access remains live, then drops the guard on its acquiring task. The worker
+finishes PCI removal and is joined before its stack context is released.
+An acquisition with IRQs disabled must fail before attempting the held mutex.
+A separate acquisition task is queued first while the holder is active; the
+fixture observes one waiter before starting removal and two afterwards. When
+the holder unlocks, that pre-existing acquisition must reject removed state
+after its lock wait. Both tasks receive references before wakeup and are joined
+before the fixture releases their stack contexts. Guards remain task-local.
+This proves this bounded lock/drain sequence, not the original RM lock hierarchy
+or hardware engine quiescence. Nonblocking context diagnostics do not replace
+the caller's sleepable-context and lock-order obligations.
+
+These tests establish emulated OS-adapter and Rust ownership behavior, not
+NVIDIA register, engine, firmware, CUDA, or full hardware parity.
+
+The owned ordinary-thread registry fixture uses the actual Linux allocation,
+retained task/module and IRQ-saving spinlock adapters. It checks duplicate
+registration, registered timeout access and FIFO callback cleanup before module
+unload. Its timeout database is explicit fixture configuration, not an invented
+production RM global. Registry ISR routing and GPU deferred work are not covered.
+
+The ninth process OS-service check calls the actual Linux wall-clock adapter,
+validating a nonzero current seconds sample and canonical microseconds. The
+exact seconds-wrap/usecond-truncation policy is separately compared against
+compiled unchanged shipped Linux source. No PTIMER initialization registers
+are written on EDU; the selected init backend uses MMIO/clock recorder leaves
+in its owned GPU host fixture. Physical timer programming remains untested.
+
+Firmware-copy Linux validation
+The guest compiles the actual SYS firmware-copy adapter and uses real buddy
+allocations, set_memory_uc/wb, PFN enumeration, direct-map PTE observation,
+and streaming DMA. Each IRQ/IOMMU mode requires947 firmware predicates:
+133 UC and2 cached allocation-page observations,135 WB-before-free page
+observations, one deliberately failed WB call with retained UC pages/retry,
+and retained-resource cleanup after logical PCI removal. These are page
+observations, not counts of distinct reused PFNs. Device DMA reads all12305
+source bytes through an independent coherent return buffer, using interior
+2KiB EDU scratch transfers (QEMU6.2 rejects a full4096-byte end boundary).
+The512KiB UC case additionally checks64KiB DMA alignment. Test-only hooks
+return raw PTE/PFN facts and observe WB immediately before physical free;
+the production module contains none of those hooks. Initial crashed full-
+scratch attempts remain archived in reports/rom-fw-first-window*-serial.log.
+
+Guest PFN/PTE facts do not establish host-physical contiguity, effective MTRR
+cache policy, forced SWIOTLB target backing or physical NVIDIA support.
+Removal is a logical adapter mark with the PCI device still present; physical
+PCI hot-unplug/IOMMU detach remains untested. The unsafe FW close contract
+requires actual device-consumer quiescence before unmap/free.

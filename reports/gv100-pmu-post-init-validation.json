@@ -1,0 +1,56 @@
+{
+  "scope": "Legacy PMU post-INIT lifecycle and same-GPU readiness wait composition",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-post-init-rea/index.json",
+    "reports/gv100-pmu-boot-wait-rea/index.json"
+  ],
+  "implemented": [
+    "The mailbox owner advances the validated frame once and keeps the decoded queue and allocator state. It executes metadata refresh, selected timer configuration, queue installation, the Falcon descriptor update, client notification and power-ready publication in the recovered order.",
+    "The selected timer config copies exactly 20 payload bytes at +0x24, or supplies the original cleared config when firmware data is suppressed. Byte 0 nonzero plus unsupported bits in byte 0xa invalidates those two bytes and emits a diagnostic.",
+    "The Falcon initialized flag is published before client notification. An executed late failure leaves that flag set and retains the original failure status. The IRQ can acknowledge an executed failure and the startup wait reports it using the retained phase. Failed lifecycle state blocks runtime message dispatch and INIT replay.",
+    "The Linux startup wrapper verifies that the timeout lease and BAR0 owner refer to the same GPU. It reads the retained Falcon lifecycle and invokes the scoped PMC0 service that owns the mailbox. The cross-language fixture checks that exact lifecycle before and after INIT."
+  ],
+  "verification": {
+    "original_post_init_cases": 36,
+    "workspace_tests_passed": 505,
+    "strict_clippy_and_format_passed": true,
+    "cross_language_pci_fixture_passed": true,
+    "kernel_audit_roots": 71,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_POST_INIT_ORACLE to target/pmu-post-init-original.txt and run cargo test --workspace compare_original_pmu_post_init -- --ignored.",
+    "Run sh tools/test_pci_bridge.sh to verify lifecycle publication over the modeled Linux BAR0 route."
+  ],
+  "limits": [
+    "Original instruction comparison runs _nv051847rm, timer parser _nv059880rm, and Falcon value setter _nv028435rm with fixture-supplied metadata, client notifications and queue ownership. The Linux fixture models the GPU MMIO and live callbacks.",
+    "The core retains the Falcon flag independently of the late failure for comparison. The Linux startup wrapper explicitly propagates the boot-stage failure to prevent readiness being treated as whole-adapter success. Invalid framing and uncertain MMIO also use explicit recovery handling.",
+    "The live first-open owner, real metadata and notification callbacks, command posting and runtime reply providers are still required. The normal module build reports unused first-open entry points because only the codegen audit retains the composed startup wait. No GPU used the replacement."
+  ],
+  "next_dependency": [
+    "Supply the selected _nv052268rm metadata backing and _nv051824rm client notification (platform event 0x2d followed by the retained client chain). Connect the power-ready flags to the actual same-GPU owner.",
+    "Call the composed startup wait after the real Falcon start phase and register the interrupt owner. Implement the legacy command publication/reply path, then validate hardware execution with a verified recovery route."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "15f7e5ba7df562052ff52323e38da6375e7462bb583c23e829be8029388007f3",
+    "src/nvidia/src/gpu/pmu_post_init.rs": "5fb533b146819245c630fcd375802d0785d4f8311b5b4f2406214d125f7e16ac",
+    "src/nvidia/src/gpu/pmu_post_init_tests.rs": "f3e0360a57071bd08a7dc06ae77ccbff845db0b12be8accc0fbe2b0153fc3d37",
+    "src/nvidia/src/gpu/pmu_init.rs": "87da40737f630b8c5ba0c3e8c741a0c067e534aec857da8583bfed8c0557f21c",
+    "src/nvidia/src/gpu/pmu_irq.rs": "6fe10a791756270e0b80c46206f4389c83719214acfa95269bf0956ea1993762",
+    "src/nvidia/kernel/pci.rs": "0c320c21c0c73747bc35a218d031b84f566dbdc372d599095e0bc08c9674e34b",
+    "src/nvidia/kernel/adapter_start.rs": "c5358111b800631c8fa3ad4b49a2c7bc9c43f294bf79b3b4bfe29c0af3006ecf",
+    "src/nvidia/kernel/codegen_audit.rs": "2461e330c0c621040a358052001534fee2ae4766fd51282b3621230b54d94f9f",
+    "src/nvidia/Makefile": "514a772f5441d70bc219b7ab26eedecc587f874742c311452d7580a394c0fdfa",
+    "tools/check_native_codegen.py": "488dcf5dbe150057f19294f675128f6a3f6a0d6b7ae2e6b56005f53e3797cf61",
+    "tests/pci-mock/ffi.rs": "38c84958106d5b8e288e3d22d44346a5d2c34f628223afed8d1156390140a7b4",
+    "tools/check_pmu_command_memory_binary.py": "5cfcdb9c05aa602d451877e386de27f498b0a70a15fb07d9ee21d888d63b4bcd",
+    "target/pmu-post-init-original.txt": "cacb15cde36c73e34d1a606a0e851c625a22b57ba2655882d1e63d0dc6867fa3",
+    "target/codegen/audit.o": "71bb19afc349b4bbddafc18553c414ddad788a0ec75b84a26e5c9917937a95ea",
+    "kernel-open/nvidia_rs.ko": "94be687212c1f6c56594e9dbe38fe36fcc74a169f83089065224e30e26a7dfe4"
+  }
+}

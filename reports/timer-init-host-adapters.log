@@ -1,0 +1,80 @@
+cd /home/geodd/nvidia-driver-rs && src/nvidia/kernel/run-host-fixtures.sh
+{"host_ffi_fixtures_passed":65,"kernel_loaded":false}
+cd /home/geodd/nvidia-driver-rs && tools/test_dma_bridge.sh
+DMA actual C adapter fixture: 4305 checks passed; allocations=74 frees=73
+
+running 8 tests
+test driver_reference_alone_destroys_removed_gpu_without_retry ... ok
+test actual_linux_instance_backing_commits_root_words_and_flushes_sysmem ... ok
+test final_gpu_lease_can_handoff_cleanup_from_another_thread ... ok
+test gpu_storage_leases_block_unique_close_and_retry_removed_cleanup ... ok
+test actual_rust_backend_links_actual_c_adapter ... ok
+test probe_preparation_retains_and_releases_actual_adapter_lease ... ok
+test locked_register_owner_unlocks_before_cleanup_and_rechecks_removed_after_lock ... ok
+test register_owner_retains_gpu_module_and_pci_and_blocks_removed_access ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && tools/test_system_memory_bridge.sh
+
+running 5 tests
+test allocation_error_and_gpu_lease_close_error_preserve_cleanup_owner ... ok
+test real_linux_c_adapter_allocate_sync_pin_close_and_namespace ... ok
+test prepared_gpu_never_uses_c_allocation_even_when_policy_claims_ready ... ok
+test removed_pci_does_not_publish_descriptor_and_prepare_failure_retains_gpu_lease ... ok
+test retaining_dma_constructor_returns_actual_context_for_explicit_close ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test actual_c_header_calls_rust_owner_and_actual_c_dma_adapter ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test actual_lease_runs_c_export_contract_and_prepared_gpu_allocates_nothing ... ok
+test owner_blocks_base_close_and_last_owner_close_finishes_removed_gpu ... ok
+test mismatched_pci_is_rejected_before_any_context_is_acquired ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_rom_capture_bridge.sh
+
+running 1 test
+test real_lease_capture_failure_cleanup_and_removal ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_thread_state_bridge.sh
+
+running 4 tests
+test disabled_and_unimplemented_modes_do_not_manufacture_nodes ... ok
+test dynamic_callbacks_failures_task_identity_and_actual_lookup ... ok
+test multiple_actual_host_threads_do_not_alias_nodes_and_unlink_safely ... ok
+test original_owned_registration_fields_and_partial_failure_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && sh tools/test_timer_init_bridge.sh
+
+running 1 test
+test actual_gpu_owner_lock_time_programming_partial_failure_and_removed_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && tools/check_irq_mock.sh
+{"irq_adapter_mock_cases_passed":12,"hardware_exercised":false}
+cd /home/geodd/nvidia-driver-rs && tools/test_pci_bridge.sh
+{"production_pci_mock_checks":80,"physical_device_access":false}
+
+running 1 test
+test actual_rust_owner_queries_actual_c_adapter_without_mmio_or_reference_leaks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd /home/geodd/nvidia-driver-rs && mkdir -p target
+cd /home/geodd/nvidia-driver-rs && cc -std=c11 -Wall -Wextra -Werror -I src/nvidia/kernel src/nvidia/kernel/pci-fixtures.c -o target/pci-fixtures
+cd /home/geodd/nvidia-driver-rs && target/pci-fixtures
+{"production_pci_mock_checks":80,"physical_device_access":false}

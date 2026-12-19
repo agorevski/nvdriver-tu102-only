@@ -1,0 +1,456 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "records": [
+    {
+      "engine": "FECS",
+      "setter": "_nv005875rm",
+      "initializer": "_nv005777rm",
+      "selector10_chipHAL": 35,
+      "selector12": 0,
+      "methods": [
+        {
+          "offset": 112,
+          "method": "_nv027634rm",
+          "mapped": "0x6799690"
+        },
+        {
+          "offset": 120,
+          "method": "_nv027638rm",
+          "mapped": "0x679b0f0"
+        },
+        {
+          "offset": 128,
+          "method": "_nv027343rm",
+          "mapped": "0x679adf0"
+        },
+        {
+          "offset": 136,
+          "method": "_nv027611rm",
+          "mapped": "0x679acd0"
+        },
+        {
+          "offset": 144,
+          "method": "_nv027352rm",
+          "mapped": "0x679ad30"
+        },
+        {
+          "offset": 152,
+          "method": "_nv027400rm",
+          "mapped": "0x6d89070"
+        },
+        {
+          "offset": 160,
+          "method": "_nv027395rm",
+          "mapped": "0x6d8b8c0"
+        },
+        {
+          "offset": 168,
+          "method": "_nv027429rm",
+          "mapped": "0x6d8b8d0"
+        },
+        {
+          "offset": 176,
+          "method": "_nv027416rm",
+          "mapped": "0x6d8b8e0"
+        },
+        {
+          "offset": 184,
+          "method": "_nv027449rm",
+          "mapped": "0x6d8b8f0"
+        },
+        {
+          "offset": 192,
+          "method": "_nv027439rm",
+          "mapped": "0x6d8b900"
+        },
+        {
+          "offset": 200,
+          "method": "_nv027461rm",
+          "mapped": "0x6180ab0"
+        },
+        {
+          "offset": 208,
+          "method": "_nv027456rm",
+          "mapped": "0x6d8b920"
+        },
+        {
+          "offset": 216,
+          "method": "_nv027477rm",
+          "mapped": "0x6d8b930"
+        },
+        {
+          "offset": 224,
+          "method": "_nv027492rm",
+          "mapped": "0x6d8b940"
+        },
+        {
+          "offset": 232,
+          "method": "_nv027505rm",
+          "mapped": "0x6d8b950"
+        },
+        {
+          "offset": 240,
+          "method": "_nv027517rm",
+          "mapped": "0x6d8b960"
+        },
+        {
+          "offset": 248,
+          "method": "_nv027472rm",
+          "mapped": "0x6d8b970"
+        },
+        {
+          "offset": 256,
+          "method": "_nv027487rm",
+          "mapped": "0x6d8b980"
+        },
+        {
+          "offset": 264,
+          "method": "_nv027500rm",
+          "mapped": "0x6d8b990"
+        },
+        {
+          "offset": 272,
+          "method": "_nv027512rm",
+          "mapped": "0x6d8b9a0"
+        },
+        {
+          "offset": 280,
+          "method": "_nv027464rm",
+          "mapped": "0x6d8b9b0"
+        },
+        {
+          "offset": 288,
+          "method": "_nv027519rm",
+          "mapped": "0x6d8b9c0"
+        },
+        {
+          "offset": 296,
+          "method": "_nv027365rm",
+          "mapped": "0x6d8b9d0"
+        },
+        {
+          "offset": 304,
+          "method": "_nv027387rm",
+          "mapped": "0x6181210"
+        },
+        {
+          "offset": 312,
+          "method": "_nv027376rm",
+          "mapped": "0x6181370"
+        },
+        {
+          "offset": 320,
+          "method": "_nv027525rm",
+          "mapped": "0x6d8b9e0"
+        },
+        {
+          "offset": 328,
+          "method": "_nv027538rm",
+          "mapped": "0x6d8b9f0"
+        },
+        {
+          "offset": 336,
+          "method": "_nv027546rm",
+          "mapped": "0x6d8ba00"
+        },
+        {
+          "offset": 344,
+          "method": "_nv027551rm",
+          "mapped": "0x6d8ba10"
+        },
+        {
+          "offset": 352,
+          "method": "_nv027562rm",
+          "mapped": "0x6d8ba20"
+        },
+        {
+          "offset": 360,
+          "method": "_nv027566rm",
+          "mapped": "0x6d8ba30"
+        },
+        {
+          "offset": 368,
+          "method": "_nv027568rm",
+          "mapped": "0x6d8ba40"
+        },
+        {
+          "offset": 376,
+          "method": "_nv027575rm",
+          "mapped": "0x6d8ba50"
+        },
+        {
+          "offset": 384,
+          "method": "_nv027585rm",
+          "mapped": "0x6d8ba60"
+        },
+        {
+          "offset": 392,
+          "method": "_nv027593rm",
+          "mapped": "0x6d8ba70"
+        },
+        {
+          "offset": 400,
+          "method": "_nv027600rm",
+          "mapped": "0x6d8b8a0"
+        },
+        {
+          "offset": 408,
+          "method": "_nv027627rm",
+          "mapped": "0x6d8b8b0"
+        },
+        {
+          "offset": 416,
+          "method": "_nv027554rm",
+          "mapped": "0x679aaa0"
+        },
+        {
+          "offset": 424,
+          "method": "_nv027614rm",
+          "mapped": "0x6d89090"
+        },
+        {
+          "offset": 432,
+          "method": "_nv027620rm",
+          "mapped": "0x6d890a0"
+        },
+        {
+          "offset": 440,
+          "method": "_nv027603rm",
+          "mapped": "0x679b130"
+        },
+        {
+          "offset": 448,
+          "method": null,
+          "mapped": "0"
+        }
+      ],
+      "properties_1c8_220": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "engine": "GPCCS",
+      "setter": "_nv005879rm",
+      "initializer": "_nv005781rm",
+      "selector10_chipHAL": 35,
+      "selector12": 0,
+      "methods": [
+        {
+          "offset": 112,
+          "method": "_nv029623rm",
+          "mapped": "0x679ba90"
+        },
+        {
+          "offset": 120,
+          "method": "_nv029625rm",
+          "mapped": "0x679bb20"
+        },
+        {
+          "offset": 128,
+          "method": "_nv029884rm",
+          "mapped": "0x679bb70"
+        },
+        {
+          "offset": 136,
+          "method": "_nv029887rm",
+          "mapped": "0x679bbe0"
+        },
+        {
+          "offset": 144,
+          "method": "_nv029881rm",
+          "mapped": "0x679b570"
+        },
+        {
+          "offset": 152,
+          "method": "_nv029620rm",
+          "mapped": "0x679bcb0"
+        },
+        {
+          "offset": 160,
+          "method": "_nv029866rm",
+          "mapped": "0x679cea0"
+        },
+        {
+          "offset": 168,
+          "method": "_nv029662rm",
+          "mapped": "0x6d8bdf0"
+        },
+        {
+          "offset": 176,
+          "method": "_nv029657rm",
+          "mapped": "0x6d8e650"
+        },
+        {
+          "offset": 184,
+          "method": "_nv029691rm",
+          "mapped": "0x6d8e660"
+        },
+        {
+          "offset": 192,
+          "method": "_nv029678rm",
+          "mapped": "0x6d8e670"
+        },
+        {
+          "offset": 200,
+          "method": "_nv029711rm",
+          "mapped": "0x6d8e680"
+        },
+        {
+          "offset": 208,
+          "method": "_nv029701rm",
+          "mapped": "0x6d8e690"
+        },
+        {
+          "offset": 216,
+          "method": "_nv029723rm",
+          "mapped": "0x6182090"
+        },
+        {
+          "offset": 224,
+          "method": "_nv029718rm",
+          "mapped": "0x6d8e6b0"
+        },
+        {
+          "offset": 232,
+          "method": "_nv029809rm",
+          "mapped": "0x6d8e6c0"
+        },
+        {
+          "offset": 240,
+          "method": "_nv029811rm",
+          "mapped": "0x6d8e6d0"
+        },
+        {
+          "offset": 248,
+          "method": "_nv029731rm",
+          "mapped": "0x6d8e6e0"
+        },
+        {
+          "offset": 256,
+          "method": "_nv029746rm",
+          "mapped": "0x6d8e6f0"
+        },
+        {
+          "offset": 264,
+          "method": "_nv029759rm",
+          "mapped": "0x6d8e700"
+        },
+        {
+          "offset": 272,
+          "method": "_nv029771rm",
+          "mapped": "0x6d8e710"
+        },
+        {
+          "offset": 280,
+          "method": "_nv029736rm",
+          "mapped": "0x6d8e720"
+        },
+        {
+          "offset": 288,
+          "method": "_nv029751rm",
+          "mapped": "0x6d8e730"
+        },
+        {
+          "offset": 296,
+          "method": "_nv029764rm",
+          "mapped": "0x6d8e740"
+        },
+        {
+          "offset": 304,
+          "method": "_nv029776rm",
+          "mapped": "0x6d8e750"
+        },
+        {
+          "offset": 312,
+          "method": "_nv029629rm",
+          "mapped": "0x6d8e760"
+        },
+        {
+          "offset": 320,
+          "method": "_nv029649rm",
+          "mapped": "0x6182790"
+        },
+        {
+          "offset": 328,
+          "method": "_nv029639rm",
+          "mapped": "0x61828d0"
+        },
+        {
+          "offset": 336,
+          "method": "_nv029781rm",
+          "mapped": "0x6d8e770"
+        },
+        {
+          "offset": 344,
+          "method": "_nv029794rm",
+          "mapped": "0x6d8e780"
+        },
+        {
+          "offset": 352,
+          "method": "_nv029802rm",
+          "mapped": "0x6d8e790"
+        },
+        {
+          "offset": 360,
+          "method": "_nv029807rm",
+          "mapped": "0x6d8e7a0"
+        },
+        {
+          "offset": 368,
+          "method": "_nv029823rm",
+          "mapped": "0x6d8e7b0"
+        },
+        {
+          "offset": 376,
+          "method": "_nv029827rm",
+          "mapped": "0x6d8e7c0"
+        },
+        {
+          "offset": 384,
+          "method": "_nv029829rm",
+          "mapped": "0x6d8e7d0"
+        },
+        {
+          "offset": 392,
+          "method": "_nv029836rm",
+          "mapped": "0x6d8e7e0"
+        },
+        {
+          "offset": 400,
+          "method": "_nv029846rm",
+          "mapped": "0x6d8e7f0"
+        },
+        {
+          "offset": 408,
+          "method": "_nv029854rm",
+          "mapped": "0x6d8e800"
+        },
+        {
+          "offset": 416,
+          "method": "_nv029861rm",
+          "mapped": "0x6d8e630"
+        },
+        {
+          "offset": 424,
+          "method": "_nv029864rm",
+          "mapped": "0x679bf30"
+        },
+        {
+          "offset": 432,
+          "method": "_nv029877rm",
+          "mapped": "0x6d8e810"
+        },
+        {
+          "offset": 440,
+          "method": "_nv029814rm",
+          "mapped": "0x679ce60"
+        },
+        {
+          "offset": 448,
+          "method": "_nv029868rm",
+          "mapped": "0x6d8be20"
+        }
+      ],
+      "properties_1c8_220": "20c6c110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "physical_gpu_access": false
+}

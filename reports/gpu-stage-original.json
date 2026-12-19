@@ -1,0 +1,33 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "executed": [
+    "_nv031503rm",
+    "_nv031501rm",
+    "_nv031502rm",
+    "_nv031486rm",
+    "_nv030927rm",
+    "_nv030214rm"
+  ],
+  "fixture_supplied": [
+    "_nv054115rm",
+    "_nv054117rm",
+    "_nv031215rm",
+    "_nv052721rm",
+    "_nv052725rm",
+    "_nv047869rm",
+    "_nv046745rm",
+    "_nv046747rm",
+    "_nv038618rm",
+    "_nv033863rm",
+    "_nv026825rm",
+    "_nv060518rm",
+    "GPU+b0 body",
+    "GPU+b8 body"
+  ],
+  "pre_init_cases": 2880,
+  "init_cases": 24,
+  "load_cases": 13836,
+  "oracle": "target/gpu-stage/original-stage.txt",
+  "oracle_sha256": "5e0a2e331537e30ad9e9e5dfbe439b975ddf16deb06abb112cf7c19f203b65ff",
+  "scope": "Original lock interval, PreInit gate, Load tail ordering and saved init status. The lock, stage bodies, tail callees, manager mutex and diagnostics are fixture-supplied; no hardware or engine behavior is exercised."
+}

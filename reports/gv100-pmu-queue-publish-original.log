@@ -1,0 +1,9 @@
+2012 original commands, legacy GV100 binder and both vtable relocation routes
+36 original legacy PMU INIT queue layouts
+120 original GV100 PMU DMEM read cases
+120 original GV100 PMU DMEM write cases
+2496 original GV100 PMU queue publications
+144 original GV100 PMU inline interrupt cases
+48 original PMU bring-up wait cases
+97 original PMU deferral and worker admission cases
+36 original PMU post-INIT cases

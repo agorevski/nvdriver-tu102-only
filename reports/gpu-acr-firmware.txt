@@ -1,0 +1,107 @@
+580.178.04 selected GV100 ACR packed payload preparation (CPU-only)
+
+Artifact: extracted/kernel/nvidia/nv-kernel.o_binary SHA256
+5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b.
+Fresh REA records are in gpu-acr-firmware-rea (12 functions) and
+ gpu-acr-bootstrap-rea (8 functions); both sessions closed/reset and retain
+complete original instruction records, not only inferred pseudocode.
+
+Selection and actual prerequisites
+Original005947/005809 executed with chipHAL35, RMHAL2 in private Unicorn RAM.
+Selected ACR+128=016931, +1f0=016889 returning tagged bundle011430c8,
++370=016945 (actual constant0). Initial flags37f=1,382=1,385=1,386=1;
+ACR398 initially0. 016931 only enters bootstrap after real preflight/region
+setup and ACR398!=0. A physical/non-vGPU case with unchanged37f/388 selects
+mode1; this is conditional, not proof current production has reached it.
+016905 mode1 chooses011430c8 when actual383/384 are clear. Production image
+is tag26 with metadata1a, debug24/19, fallback23/18. Other modes/getters are
+retained in gpu-acr-selected-bindings.json; they are not blanket defaults.
+
+Packed descriptor layout and decoding
+017872 tagged array: countu32 at0, entries16bytes, tag at8+16i, pointer16+16i.
+Descriptor declared decoded bytes at0, stored bytes word4, storage pointer8,
+flags at10hex. Flagbit0 selects raw DEFLATE. The compressed stored byte count
+includes8 trailer bytes in these12 compressed descriptors; stream-consumed
+length excludes those bytes. Storage is interior ELF data without standalone
+STT_OBJECT; extraction bounds every range to its actual ELF section and the
+explicit descriptor stored size. Whole-file/first64 binary searches cannot
+rule out compressed contents.
+012101 primary rounds allocation to256; metadata requires4-byte size alignment.
+Original017881->017871/875->059713/715/716 performs real raw-DEFLATE streaming
+with32KiB history. 017881 frees stream/Huffman/window state on completion.
+28 actual descriptors from6 selected/candidate bundles produce66936bytes.
+Both Python zlib and execution of the original whole017881 graph produce exact
+same bytes, with256bytes of output padding preserved. Allocation/free, valid
+process-context precondition049765, CPUcopy/set and diagnostics are explicit
+scripted services; actual original decoder instructions execute in isolation.
+No original kernel driver or physical GPU executed.
+
+Production translation and validation
+src/nvidia/src/gpu/firmware_unpack.rs is bounded no_std stored/fixed/dynamic
+DEFLATE with caller-owned scratch, output/block/symbol budgets, checked sizes,
+and partial failure counters. It requires a complete stream; the original
+streaming routine can stop after its declared output count. Malformed-input
+acceptance parity is therefore NOT claimed. Allocation rounding overflow is
+rejected instead of reproducing unsafe original wrapping.
+48 independent zlib corpora cover level0/1/6/9, fixed/default, incompressible,
+large repeats/overlap and32KiB history; all28 actual original descriptors also
+match. Each checks exact bytes, allocation padding, consumed bounds, truncation
+at three consumed-stream cuts and output-budget rejection. Container trailing
+bytes are deliberately not treated as part of the raw DEFLATE stream.
+
+Original016965 is separately translated by firmware_signature.rs. Real policy
+inputs select production/debug signatures and versioned word placement. 80
+original instruction vectors cover count1..4, zero/normal/excess version,
+production/debug, and aligned/unaligned destination. Original word truncation
+is preserved; unsafe bounds/wrapping are rejected before writes. Actual
+ACR+370 returns0 for selected GV100. Derived PMU setter006035 (called by005743)
+selects+3d8=052308 for chip35. 052308 reads10ac08 and returns bit20; concrete
+read_debug_fuse performs that single read with transport errors preserved.
+36 original read vectors cover all32 single bits plus boundary patterns.
+No assertion that this copied signature is authenticated is made.
+
+kernel/firmware.rs owns CPU image+heap scratch through existing Linux CPU
+allocation/free services. Scratch is released before successful publication;
+failed allocation/decode/cleanup retains allocations needed for later cleanup.
+Failed objects never expose decoded bytes. Applying a signature is mutable CPU
+preparation only. Host production-owner test covers allocation failures at both
+stages, malformed decode, invalid context, explicit allocation cap, failed-free
+retention/retry, and signature bounds preserving bytes. It does not retain a
+GpuLease back-reference or publish any hardware-ready state.
+
+Installed firmware comparison and architecture guidance
+Pinned primary Linux v5.15 Nouveau gp108 ACR uses gp102 WPR layout/allocation,
+11 WPRv1 headers,256-byte headers/BLD and4096-byte image alignment. It allocates
+shadow+protected halves, configures WPR region1/readmaskf/writemaskc/client2,
+then uses SEC2 Falcon HS bootstrap; SEC2 later queues ACR falcon-bootstrap
+commands for FECS/GPCCS. These are guidance, not replacement580 contracts.
+Current ~/open-gpu-kernel-modules is620.70.06, with kernel/arch service ownership
+and generated HAL selection useful for organization; its GSP-era firmware and
+lifecycle cannot establish closed580 GV100 compatibility.
+Installed gv100/acr/ucode_load.bin has NVFW header version1, data offset512,
+data size18176, matching recovered primary length. The image differs first at
+byte21;6369/18176 bytes agree at matching offsets. Only one nontrivial256-byte
+aligned chunk is shared (recovered offset14848, installed offset15360). No
+whole decoded payload match was found across20 installed files. This neither
+proves transformed components absent nor authorizes using the different image.
+
+Immediate actual dependencies still required
+1. Selected580 SEC2/FECS/GPCCS low-security payload getters and descriptor ABI;
+   current28 descriptors cover HS ACR/candidate bundles, not all engine firmware.
+2. Actual WPR/shadow VRAM allocation, topology, protection/privilege ownership,
+   real region/preflight initialization (398 and other flags), and recovery.
+3. Original016741 signature patch inputs from actual PMU mode/provider, then
+   043694/043691 FBMEM/VRAM image descriptor, mapping/copy and selected SEC2 Falcon
+   vtable+248 authenticated execution. No generic success delegate substitutes.
+4. Real GR/FIFO/context/MMU activation, SYS buffers and polled submission before
+   native sm70 cubin; full CUDA ABI and whole hardware matrix remain required.
+No GPU read/write/reset, firmware authentication, WPR ownership, completed
+StateInit/Load, native cubin/CUDA hello or full parity is claimed.
+
+Correction in subsequent investigation (2026-11-17): a transient draft inferred
+addressSpace2 asSYS. That inference and draft SYS packaging are INVALIDATED.
+Original014072 explicitly routes2 throughFB043803/060574 and1/7 throughOS049548;
+publicSDK also documentsSYSMEM1/FBMEM2. Frozen unpack/signature proof did not
+depend on this inference. New acr_image uses mandatory real framebuffer
+allocation/mapping providers; no coherentSYS fallback remains. Original016953
+primary usesFBMEM2 when392false, SYSMEM1 when392true; shadow usesFBMEM2 flags4.

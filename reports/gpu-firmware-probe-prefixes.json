@@ -1,0 +1,517 @@
+{
+  "read_only": true,
+  "installed_module_file": "/lib/modules/5.15.0-202-generic/updates/dkms/nvidia.ko",
+  "installed_module_sha256": "50a766abdcc0f1a006f03d9dc1319f2b48de356800ca56662baaadc964bfd05c",
+  "prefixes": [
+    {
+      "symbol": "_nv043236rm",
+      "module_text_offset": "0x7c8290",
+      "prefix_hex": "f30f1efa41574156415541544989fc534883ed30488b8718",
+      "first_instructions": [
+        "7c8290:\tf3 0f 1e fa          \tendbr64",
+        "7c8294:\t41 57                \tpush   %r15",
+        "7c8296:\t41 56                \tpush   %r14",
+        "7c8298:\t41 55                \tpush   %r13",
+        "7c829a:\t41 54                \tpush   %r12",
+        "7c829c:\t49 89 fc             \tmov    %rdi,%r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv043182rm",
+      "module_text_offset": "0x7c7c00",
+      "prefix_hex": "41574989f74889d641564989fe415541544989d4534883ed",
+      "first_instructions": [
+        "7c7c00:\t41 57                \tpush   %r15",
+        "7c7c02:\t49 89 f7             \tmov    %rsi,%r15",
+        "7c7c05:\t48 89 d6             \tmov    %rdx,%rsi",
+        "7c7c08:\t41 56                \tpush   %r14",
+        "7c7c0a:\t49 89 fe             \tmov    %rdi,%r14",
+        "7c7c0d:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": false,
+      "offset4_preserves_all_entry_registers_and_RSP": false,
+      "offset4_safe_instruction_boundary": false,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv027605rm",
+      "module_text_offset": "0x64a3a0",
+      "prefix_hex": "f30f1efa41574989ff4156415541544989f4534883c58048",
+      "first_instructions": [
+        "64a3a0:\tf3 0f 1e fa          \tendbr64",
+        "64a3a4:\t41 57                \tpush   %r15",
+        "64a3a6:\t49 89 ff             \tmov    %rdi,%r15",
+        "64a3a9:\t41 56                \tpush   %r14",
+        "64a3ab:\t41 55                \tpush   %r13",
+        "64a3ad:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv029864rm",
+      "module_text_offset": "0x64c7f0",
+      "prefix_hex": "f30f1efa41574989ff4156415541544989f4534883c58048",
+      "first_instructions": [
+        "64c7f0:\tf3 0f 1e fa          \tendbr64",
+        "64c7f4:\t41 57                \tpush   %r15",
+        "64c7f6:\t49 89 ff             \tmov    %rdi,%r15",
+        "64c7f9:\t41 56                \tpush   %r14",
+        "64c7fb:\t41 55                \tpush   %r13",
+        "64c7fd:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016949rm",
+      "module_text_offset": "0xa5c0b0",
+      "prefix_hex": "f30f1efa4156b8ffff00004989ce41554989f541544989d4",
+      "first_instructions": [
+        "a5c0b0:\tf3 0f 1e fa          \tendbr64",
+        "a5c0b4:\t41 56                \tpush   %r14",
+        "a5c0b6:\tb8 ff ff 00 00       \tmov    $0xffff,%eax",
+        "a5c0bb:\t49 89 ce             \tmov    %rcx,%r14",
+        "a5c0be:\t41 55                \tpush   %r13",
+        "a5c0c0:\t49 89 f5             \tmov    %rsi,%r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016731rm",
+      "module_text_offset": "0xa5a700",
+      "prefix_hex": "f30f1efa4157415641554989f541544989fc534883ed1048",
+      "first_instructions": [
+        "a5a700:\tf3 0f 1e fa          \tendbr64",
+        "a5a704:\t41 57                \tpush   %r15",
+        "a5a706:\t41 56                \tpush   %r14",
+        "a5a708:\t41 55                \tpush   %r13",
+        "a5a70a:\t49 89 f5             \tmov    %rsi,%r13",
+        "a5a70d:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016953rm",
+      "module_text_offset": "0xa5ff40",
+      "prefix_hex": "f30f1efa4157415641be0100000041554989fd4154534883",
+      "first_instructions": [
+        "a5ff40:\tf3 0f 1e fa          \tendbr64",
+        "a5ff44:\t41 57                \tpush   %r15",
+        "a5ff46:\t41 56                \tpush   %r14",
+        "a5ff48:\t41 be 01 00 00 00    \tmov    $0x1,%r14d",
+        "a5ff4e:\t41 55                \tpush   %r13",
+        "a5ff50:\t49 89 fd             \tmov    %rdi,%r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv043215rm",
+      "module_text_offset": "0x7c8a00",
+      "prefix_hex": "f30f1efa4157415641554989f54889d64154534883ed5048",
+      "first_instructions": [
+        "7c8a00:\tf3 0f 1e fa          \tendbr64",
+        "7c8a04:\t41 57                \tpush   %r15",
+        "7c8a06:\t41 56                \tpush   %r14",
+        "7c8a08:\t41 55                \tpush   %r13",
+        "7c8a0a:\t49 89 f5             \tmov    %rsi,%r13",
+        "7c8a0d:\t48 89 d6             \tmov    %rdx,%rsi"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv043231rm",
+      "module_text_offset": "0x7c77d0",
+      "prefix_hex": "f30f1efa41574531ff41564c8d7208415541544989fc5348",
+      "first_instructions": [
+        "7c77d0:\tf3 0f 1e fa          \tendbr64",
+        "7c77d4:\t41 57                \tpush   %r15",
+        "7c77d6:\t45 31 ff             \txor    %r15d,%r15d",
+        "7c77d9:\t41 56                \tpush   %r14",
+        "7c77db:\t4c 8d 72 08          \tlea    0x8(%rdx),%r14",
+        "7c77df:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028829rm",
+      "module_text_offset": "0xa7c9d0",
+      "prefix_hex": "f30f1efa488b7618e9000000000f1f00f30f1efa41545348",
+      "first_instructions": [
+        "a7c9d0:\tf3 0f 1e fa          \tendbr64",
+        "a7c9d4:\t48 8b 76 18          \tmov    0x18(%rsi),%rsi",
+        "a7c9d8:\te9 00 00 00 00       \tjmp    a7c9dd <_nv028829rm+0xd>"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028607rm",
+      "module_text_offset": "0x58e510",
+      "prefix_hex": "f30f1efa41574989f1415641554989fd41544989d4534883",
+      "first_instructions": [
+        "58e510:\tf3 0f 1e fa          \tendbr64",
+        "58e514:\t41 57                \tpush   %r15",
+        "58e516:\t49 89 f1             \tmov    %rsi,%r9",
+        "58e519:\t41 56                \tpush   %r14",
+        "58e51b:\t41 55                \tpush   %r13",
+        "58e51d:\t49 89 fd             \tmov    %rdi,%r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016741rm",
+      "module_text_offset": "0xa5e030",
+      "prefix_hex": "f30f1efa415731c04189d7415641554989f541544989fc53",
+      "first_instructions": [
+        "a5e030:\tf3 0f 1e fa          \tendbr64",
+        "a5e034:\t41 57                \tpush   %r15",
+        "a5e036:\t31 c0                \txor    %eax,%eax",
+        "a5e038:\t41 89 d7             \tmov    %edx,%r15d",
+        "a5e03b:\t41 56                \tpush   %r14",
+        "a5e03d:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016905rm",
+      "module_text_offset": "0xa5ce30",
+      "prefix_hex": "f30f1efa41574531ff415641554989fd41544989f4534883",
+      "first_instructions": [
+        "a5ce30:\tf3 0f 1e fa          \tendbr64",
+        "a5ce34:\t41 57                \tpush   %r15",
+        "a5ce36:\t45 31 ff             \txor    %r15d,%r15d",
+        "a5ce39:\t41 56                \tpush   %r14",
+        "a5ce3b:\t41 55                \tpush   %r13",
+        "a5ce3d:\t49 89 fd             \tmov    %rdi,%r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016965rm",
+      "module_text_offset": "0xa5cc50",
+      "prefix_hex": "f30f1efa41574989f7415641554d89cd41544989d431d253",
+      "first_instructions": [
+        "a5cc50:\tf3 0f 1e fa          \tendbr64",
+        "a5cc54:\t41 57                \tpush   %r15",
+        "a5cc56:\t49 89 f7             \tmov    %rsi,%r15",
+        "a5cc59:\t41 56                \tpush   %r14",
+        "a5cc5b:\t41 55                \tpush   %r13",
+        "a5cc5d:\t4d 89 cd             \tmov    %r9,%r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv016753rm",
+      "module_text_offset": "0xa63230",
+      "prefix_hex": "f30f1efa4157415641554989f54154534883c58080be9103",
+      "first_instructions": [
+        "a63230:\tf3 0f 1e fa          \tendbr64",
+        "a63234:\t41 57                \tpush   %r15",
+        "a63236:\t41 56                \tpush   %r14",
+        "a63238:\t41 55                \tpush   %r13",
+        "a6323a:\t49 89 f5             \tmov    %rsi,%r13",
+        "a6323d:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028470rm",
+      "module_text_offset": "0x59fdd0",
+      "prefix_hex": "f30f1efa415741564989d6415541544989fc534883ed408b",
+      "first_instructions": [
+        "59fdd0:\tf3 0f 1e fa          \tendbr64",
+        "59fdd4:\t41 57                \tpush   %r15",
+        "59fdd6:\t41 56                \tpush   %r14",
+        "59fdd8:\t49 89 d6             \tmov    %rdx,%r14",
+        "59fddb:\t41 55                \tpush   %r13",
+        "59fddd:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028467rm",
+      "module_text_offset": "0x597540",
+      "prefix_hex": "f30f1efa41574189d24189d741564989fe415541544989f4",
+      "first_instructions": [
+        "597540:\tf3 0f 1e fa          \tendbr64",
+        "597544:\t41 57                \tpush   %r15",
+        "597546:\t41 89 d2             \tmov    %edx,%r10d",
+        "597549:\t41 89 d7             \tmov    %edx,%r15d",
+        "59754c:\t41 56                \tpush   %r14",
+        "59754e:\t49 89 fe             \tmov    %rdi,%r14"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028420rm",
+      "module_text_offset": "0x5a0440",
+      "prefix_hex": "f30f1efa415741564989fe41554154534883ed20488b0500",
+      "first_instructions": [
+        "5a0440:\tf3 0f 1e fa          \tendbr64",
+        "5a0444:\t41 57                \tpush   %r15",
+        "5a0446:\t41 56                \tpush   %r14",
+        "5a0448:\t49 89 fe             \tmov    %rdi,%r14",
+        "5a044b:\t41 55                \tpush   %r13",
+        "5a044d:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028379rm",
+      "module_text_offset": "0x5a05c0",
+      "prefix_hex": "f30f1efa41574989f141564531f641554989cd41544989fc",
+      "first_instructions": [
+        "5a05c0:\tf3 0f 1e fa          \tendbr64",
+        "5a05c4:\t41 57                \tpush   %r15",
+        "5a05c6:\t49 89 f1             \tmov    %rsi,%r9",
+        "5a05c9:\t41 56                \tpush   %r14",
+        "5a05cb:\t45 31 f6             \txor    %r14d,%r14d",
+        "5a05ce:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028759rm",
+      "module_text_offset": "0x59f6d0",
+      "prefix_hex": "f30f1efa41564989fe415541544989f45389d34883ec088b",
+      "first_instructions": [
+        "59f6d0:\tf3 0f 1e fa          \tendbr64",
+        "59f6d4:\t41 56                \tpush   %r14",
+        "59f6d6:\t49 89 fe             \tmov    %rdi,%r14",
+        "59f6d9:\t41 55                \tpush   %r13",
+        "59f6db:\t41 54                \tpush   %r12",
+        "59f6dd:\t49 89 f4             \tmov    %rsi,%r12"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028452rm",
+      "module_text_offset": "0x58e4f0",
+      "prefix_hex": "f30f1efa4883ec10450fb6c9488b86e00100006a00e80000",
+      "first_instructions": [
+        "58e4f0:\tf3 0f 1e fa          \tendbr64",
+        "58e4f4:\t48 83 ec 10          \tsub    $0x10,%rsp",
+        "58e4f8:\t45 0f b6 c9          \tmovzbl %r9b,%r9d",
+        "58e4fc:\t48 8b 86 e0 01 00 00 \tmov    0x1e0(%rsi),%rax",
+        "58e503:\t6a 00                \tpush   $0x0",
+        "58e505:\te8 00 00 00 00       \tcall   58e50a <_nv028452rm+0x1a>"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028457rm",
+      "module_text_offset": "0x5a1230",
+      "prefix_hex": "f30f1efa41574989ff41564189d641554989f541544589cc",
+      "first_instructions": [
+        "5a1230:\tf3 0f 1e fa          \tendbr64",
+        "5a1234:\t41 57                \tpush   %r15",
+        "5a1236:\t49 89 ff             \tmov    %rdi,%r15",
+        "5a1239:\t41 56                \tpush   %r14",
+        "5a123b:\t41 89 d6             \tmov    %edx,%r14d",
+        "5a123e:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028523rm",
+      "module_text_offset": "0x597c00",
+      "prefix_hex": "f30f1efa41574589cf41564989ce41554989fd41544989f4",
+      "first_instructions": [
+        "597c00:\tf3 0f 1e fa          \tendbr64",
+        "597c04:\t41 57                \tpush   %r15",
+        "597c06:\t45 89 cf             \tmov    %r9d,%r15d",
+        "597c09:\t41 56                \tpush   %r14",
+        "597c0b:\t49 89 ce             \tmov    %rcx,%r14",
+        "597c0e:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028764rm",
+      "module_text_offset": "0x59efa0",
+      "prefix_hex": "f30f1efa41554989fd41544989f44883ec088b8650060000",
+      "first_instructions": [
+        "59efa0:\tf3 0f 1e fa          \tendbr64",
+        "59efa4:\t41 55                \tpush   %r13",
+        "59efa6:\t49 89 fd             \tmov    %rdi,%r13",
+        "59efa9:\t41 54                \tpush   %r12",
+        "59efab:\t49 89 f4             \tmov    %rsi,%r12",
+        "59efae:\t48 83 ec 08          \tsub    $0x8,%rsp"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv028781rm",
+      "module_text_offset": "0x59fc70",
+      "prefix_hex": "f30f1efa41574989ff41564989ce41554989d541544531e4",
+      "first_instructions": [
+        "59fc70:\tf3 0f 1e fa          \tendbr64",
+        "59fc74:\t41 57                \tpush   %r15",
+        "59fc76:\t49 89 ff             \tmov    %rdi,%r15",
+        "59fc79:\t41 56                \tpush   %r14",
+        "59fc7b:\t49 89 ce             \tmov    %rcx,%r14",
+        "59fc7e:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "rm_init_adapter",
+      "module_text_offset": "0xd84ab0",
+      "prefix_hex": "f30f1efa4156415541544989f4534889fb4881ecb8000000",
+      "first_instructions": [
+        "d84ab0:\tf3 0f 1e fa          \tendbr64",
+        "d84ab4:\t41 56                \tpush   %r14",
+        "d84ab6:\t41 55                \tpush   %r13",
+        "d84ab8:\t41 54                \tpush   %r12",
+        "d84aba:\t49 89 f4             \tmov    %rsi,%r12",
+        "d84abd:\t53                   \tpush   %rbx"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "_nv000790rm",
+      "module_text_offset": "0xd8dd40",
+      "prefix_hex": "f30f1efa415731c0b90800000048c7c60000000041564155",
+      "first_instructions": [
+        "d8dd40:\tf3 0f 1e fa          \tendbr64",
+        "d8dd44:\t41 57                \tpush   %r15",
+        "d8dd46:\t31 c0                \txor    %eax,%eax",
+        "d8dd48:\tb9 08 00 00 00       \tmov    $0x8,%ecx",
+        "d8dd4d:\t48 c7 c6 00 00 00 00 \tmov    $0x0,%rsi",
+        "d8dd54:\t41 56                \tpush   %r14"
+      ],
+      "endbr64_at_entry": true,
+      "offset4_preserves_all_entry_registers_and_RSP": true,
+      "offset4_safe_instruction_boundary": true,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "nv_open_device",
+      "module_text_offset": "0x2500",
+      "prefix_hex": "e800000000554889e54157415641554154534883ec28488b",
+      "first_instructions": [
+        "2500:\te8 00 00 00 00       \tcall   2505 <nv_open_device+0x5>",
+        "2505:\t55                   \tpush   %rbp",
+        "2506:\t48 89 e5             \tmov    %rsp,%rbp",
+        "2509:\t41 57                \tpush   %r15",
+        "250b:\t41 56                \tpush   %r14",
+        "250d:\t41 55                \tpush   %r13"
+      ],
+      "endbr64_at_entry": false,
+      "offset4_preserves_all_entry_registers_and_RSP": false,
+      "offset4_safe_instruction_boundary": false,
+      "trace_registration_guaranteed": false
+    },
+    {
+      "symbol": "nv_close_device",
+      "module_text_offset": "0x37b0",
+      "prefix_hex": "e800000000554889e5415641554154488b4708488b901003",
+      "first_instructions": [
+        "37b0:\te8 00 00 00 00       \tcall   37b5 <nv_close_device+0x5>",
+        "37b5:\t55                   \tpush   %rbp",
+        "37b6:\t48 89 e5             \tmov    %rsp,%rbp",
+        "37b9:\t41 56                \tpush   %r14",
+        "37bb:\t41 55                \tpush   %r13",
+        "37bd:\t41 54                \tpush   %r12"
+      ],
+      "endbr64_at_entry": false,
+      "offset4_preserves_all_entry_registers_and_RSP": false,
+      "offset4_safe_instruction_boundary": false,
+      "trace_registration_guaranteed": false
+    }
+  ],
+  "entry_fentry_relocations": [
+    {
+      "symbol": "nv_open_device",
+      "relocation_offset_from_entry": 1,
+      "target": "__fentry__"
+    },
+    {
+      "symbol": "nv_close_device",
+      "relocation_offset_from_entry": 1,
+      "target": "__fentry__"
+    }
+  ],
+  "interpretation": [
+    "ENDBR64 is4bytes and has no architectural register/SP mutation. A probe at+4 lands on the next original instruction and sees entry registers/RSP.",
+    "This is an instruction-boundary/snapshot contract only; kernel trace policy, decoder and module lifetime still control registration.",
+    "RM code uses a customRBP frame area; RBP must not be assumed a conventional frame pointer or C unwinding proof.",
+    "A probe after the first push changes entry stackargument offsets. Exact+4 avoids that for ENDBR-prefixed entries.",
+    "Public wrapperfentry versus privateRM nofentry is consistent with NOTRACE policy rejection; installedprefix evidence alone cannot prove rejection cause."
+  ],
+  "tracing_changed": false
+}

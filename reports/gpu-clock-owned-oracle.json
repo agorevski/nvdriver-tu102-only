@@ -1,0 +1,8 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "oracle_c_sha256": "7d94634a4724804aeb63bf7c57366471103442a3108da471261713107611aa36",
+  "cases": 512,
+  "fnv1a64": "90ae69f847f0f925",
+  "domain": "2unchanged globalClockManager snapshot modes x256boot/seed vectors;48actual nativehelper objects before/afterdeactivation",
+  "limits": "Literal original inferred020711/020712 constructors and021081/021091deactivation C only. Read101000 is a recorder, not hardware; full020153 factory is not executed. No original machine code or hardware runs."
+}

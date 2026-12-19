@@ -1,0 +1,14 @@
+make -C /home/geodd/nvidia-driver-rs/src/nvidia all
+make[1]: Entering directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/geodd/nvidia-driver-rs/src/nvidia'
+make -C /lib/modules/5.15.0-202-generic/build M=/home/geodd/nvidia-driver-rs/kernel-open modules
+make[1]: Entering directory '/usr/src/linux-headers-5.15.0-202-generic'
+  CC [M]  /home/geodd/nvidia-driver-rs/kernel-open/nvidia/clock_store_adapter.o
+  LD [M]  /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.o
+  MODPOST /home/geodd/nvidia-driver-rs/kernel-open/Module.symvers
+  CC [M]  /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.mod.o
+  LD [M]  /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko
+  BTF [M] /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko
+Skipping BTF generation for /home/geodd/nvidia-driver-rs/kernel-open/nvidia_rs.ko due to unavailability of vmlinux
+make[1]: Leaving directory '/usr/src/linux-headers-5.15.0-202-generic'

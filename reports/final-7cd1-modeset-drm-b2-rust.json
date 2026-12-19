@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "bdf": "0000:b2:00.0",
+  "bdfs": [
+    "0000:b2:00.0"
+  ],
+  "driver": "rust",
+  "elapsed_ms": 16150.8,
+  "timed_out": false,
+  "qemu_rc": 0,
+  "guest_run_rc": 0,
+  "rmmod_ok": true,
+  "clean_unload": true,
+  "suite_result": {
+    "passed": true,
+    "modeset_drm_clean": true,
+    "card0": true,
+    "renderD128": true
+  },
+  "log": "/home/geodd/nvidia-driver-rs/reports/vfio-guest-0000_b2_00_0-rust.log"
+}

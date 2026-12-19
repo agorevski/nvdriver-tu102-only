@@ -1,0 +1,3 @@
+31 original PROM prefix cases
+Negative deterministic check correctly rejected in-memory fixture mismatch
+Authentic generated vectors were never changed

@@ -1,0 +1,413 @@
+{
+  "constructor": "030241",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "exact580_header_sha256": "f09ab2c161556e432b30ae2cd2dc62b258a261b15a11428f36b3920631e431ce",
+  "owner_assignments": [
+    {
+      "gpu_offset": "0x1e70",
+      "class_id": "0xd73cf9",
+      "exact580_class": "Jtag"
+    },
+    {
+      "gpu_offset": "0x1e78",
+      "class_id": "0x95ba71",
+      "exact580_class": "OBJFUSE"
+    },
+    {
+      "gpu_offset": "0x1e80",
+      "class_id": "0xba06f5",
+      "exact580_class": "Pxuc"
+    },
+    {
+      "gpu_offset": "0x1e88",
+      "class_id": "0xd1c956",
+      "exact580_class": "OBJBIF"
+    },
+    {
+      "gpu_offset": "0x1e90",
+      "class_id": "0xdbe523",
+      "exact580_class": "KernelBif"
+    },
+    {
+      "gpu_offset": "0x1e98",
+      "class_id": "0x2487e2",
+      "exact580_class": "Nne"
+    },
+    {
+      "gpu_offset": "0x1f60",
+      "class_id": "0x9ddede",
+      "exact580_class": "OBJTMR"
+    },
+    {
+      "gpu_offset": "0x23b0",
+      "class_id": "0x87fb96",
+      "exact580_class": "KernelFsp"
+    },
+    {
+      "gpu_offset": "0x23b8",
+      "class_id": "0x261ee8",
+      "exact580_class": "Spdm"
+    },
+    {
+      "gpu_offset": "0x1ea0",
+      "class_id": "0x9aad0e",
+      "exact580_class": "OBJMC"
+    },
+    {
+      "gpu_offset": "0x1ea8",
+      "class_id": "0x3827ff",
+      "exact580_class": "KernelMc"
+    },
+    {
+      "gpu_offset": "0x1eb0",
+      "class_id": "0x4c57c4",
+      "exact580_class": "PrivRing"
+    },
+    {
+      "gpu_offset": "0x1eb8",
+      "class_id": "0x5ca633",
+      "exact580_class": "SwIntr"
+    },
+    {
+      "gpu_offset": "0x1ec0",
+      "class_id": "0x174e21",
+      "exact580_class": "MemorySystem"
+    },
+    {
+      "gpu_offset": "0x1ec8",
+      "class_id": "0x7faff1",
+      "exact580_class": "KernelMemorySystem"
+    },
+    {
+      "gpu_offset": "0x1ed0",
+      "class_id": "0x22ad47",
+      "exact580_class": "MemoryManager"
+    },
+    {
+      "gpu_offset": "0x1ed8",
+      "class_id": "0x8a20bf",
+      "exact580_class": "OBJFBFLCN"
+    },
+    {
+      "gpu_offset": "0x1ee0",
+      "class_id": "0xbb32b9",
+      "exact580_class": "OBJHSHUBMANAGER"
+    },
+    {
+      "gpu_offset": "0x1f48",
+      "class_id": "0x45da4a",
+      "exact580_class": "OBJSEQ"
+    },
+    {
+      "gpu_offset": "0x1f50",
+      "class_id": "0x9d93b2",
+      "exact580_class": null
+    },
+    {
+      "gpu_offset": "0x1f58",
+      "class_id": "0x55952e",
+      "exact580_class": "KernelDisplay"
+    },
+    {
+      "gpu_offset": "0x1f68",
+      "class_id": "0x4a89e4",
+      "exact580_class": null
+    },
+    {
+      "gpu_offset": "0x1f70",
+      "class_id": "0xd1755e",
+      "exact580_class": "OBJDISP"
+    },
+    {
+      "gpu_offset": "0x1f78",
+      "class_id": "0xcc4c31",
+      "exact580_class": "OBJBUS"
+    },
+    {
+      "gpu_offset": "0x1f80",
+      "class_id": "0xd2ac57",
+      "exact580_class": "KernelBus"
+    },
+    {
+      "gpu_offset": "0x1f88",
+      "class_id": "0xd7a41d",
+      "exact580_class": "OBJGMMU"
+    },
+    {
+      "gpu_offset": "0x1f90",
+      "class_id": "0x29362f",
+      "exact580_class": "KernelGmmu"
+    },
+    {
+      "gpu_offset": "0x1f98",
+      "class_id": "0x2f36c9",
+      "exact580_class": "KernelSec2"
+    },
+    {
+      "gpu_offset": "0x1fa0",
+      "class_id": "0x311d4e",
+      "exact580_class": "KernelGsp"
+    },
+    {
+      "gpu_offset": "0x1fa8",
+      "class_id": "0x61649c",
+      "exact580_class": "OBJDCECLIENTRM"
+    },
+    {
+      "gpu_offset": "0x1fb0",
+      "class_id": "0x899e48",
+      "exact580_class": "VirtMemAllocator"
+    },
+    {
+      "gpu_offset": "0x1fb8",
+      "class_id": "0x2f465a",
+      "exact580_class": "GraphicsManager"
+    },
+    {
+      "gpu_offset": "0x1fc8",
+      "class_id": "0x1c1bf",
+      "exact580_class": "KernelMIGManager"
+    },
+    {
+      "gpu_offset": "0x1fd0",
+      "class_id": "0xd22179",
+      "exact580_class": "KernelGraphicsManager"
+    },
+    {
+      "gpu_offset": "0x2058",
+      "class_id": "0xbcadd3",
+      "exact580_class": "ClockManager"
+    },
+    {
+      "gpu_offset": "0x2060",
+      "class_id": "0xadd018",
+      "exact580_class": "Fan"
+    },
+    {
+      "gpu_offset": "0x2068",
+      "class_id": "0xed0b65",
+      "exact580_class": "Perf"
+    },
+    {
+      "gpu_offset": "0x2070",
+      "class_id": "0xc53a57",
+      "exact580_class": "KernelPerf"
+    },
+    {
+      "gpu_offset": "0x2078",
+      "class_id": "0x6c1e56",
+      "exact580_class": "Therm"
+    },
+    {
+      "gpu_offset": "0x20c0",
+      "class_id": "0x8dd911",
+      "exact580_class": "OBJCIPHER"
+    },
+    {
+      "gpu_offset": "0x20c8",
+      "class_id": "0x5dc772",
+      "exact580_class": null
+    },
+    {
+      "gpu_offset": "0x20d0",
+      "class_id": "0xf931d4",
+      "exact580_class": "OBJDCB"
+    },
+    {
+      "gpu_offset": "0x20d8",
+      "class_id": "0x5c7b5",
+      "exact580_class": "OBJGPIO"
+    },
+    {
+      "gpu_offset": "0x20e0",
+      "class_id": "0xa68120",
+      "exact580_class": "OBJVOLT"
+    },
+    {
+      "gpu_offset": "0x20e8",
+      "class_id": "0x48e035",
+      "exact580_class": "I2c"
+    },
+    {
+      "gpu_offset": "0x20f0",
+      "class_id": "0x824313",
+      "exact580_class": "Spi"
+    },
+    {
+      "gpu_offset": "0x20f8",
+      "class_id": "0x4888db",
+      "exact580_class": "KernelRc"
+    },
+    {
+      "gpu_offset": "0x2100",
+      "class_id": "0x42d150",
+      "exact580_class": "OBJRC"
+    },
+    {
+      "gpu_offset": "0x2108",
+      "class_id": "0xbbc45d",
+      "exact580_class": "Stereo"
+    },
+    {
+      "gpu_offset": "0x2120",
+      "class_id": "0xf3d722",
+      "exact580_class": "Pmu"
+    },
+    {
+      "gpu_offset": "0x2128",
+      "class_id": "0xab9d7d",
+      "exact580_class": "KernelPmu"
+    },
+    {
+      "gpu_offset": "0x22b0",
+      "class_id": "0xd3bfb4",
+      "exact580_class": "OBJHDA"
+    },
+    {
+      "gpu_offset": "0x22b8",
+      "class_id": "0xa576e2",
+      "exact580_class": "OBJHDACODEC"
+    },
+    {
+      "gpu_offset": "0x22c0",
+      "class_id": "0x4507c4",
+      "exact580_class": "GCX"
+    },
+    {
+      "gpu_offset": "0x22c8",
+      "class_id": "0x112230",
+      "exact580_class": "Lpwr"
+    },
+    {
+      "gpu_offset": "0x22d0",
+      "class_id": "0xf3e155",
+      "exact580_class": "KernelFifo"
+    },
+    {
+      "gpu_offset": "0x22d8",
+      "class_id": "0xb02365",
+      "exact580_class": "OBJFIFO"
+    },
+    {
+      "gpu_offset": "0x22e0",
+      "class_id": "0xe1639",
+      "exact580_class": "OBJINFOROM"
+    },
+    {
+      "gpu_offset": "0x22e8",
+      "class_id": "0x894574",
+      "exact580_class": "Pmgr"
+    },
+    {
+      "gpu_offset": "0x22f0",
+      "class_id": "0xf9a17d",
+      "exact580_class": "OBJUVM"
+    },
+    {
+      "gpu_offset": "0x22f8",
+      "class_id": "0x7e80a2",
+      "exact580_class": null
+    },
+    {
+      "gpu_offset": "0x2300",
+      "class_id": "0x12018b",
+      "exact580_class": "SMDebugger"
+    },
+    {
+      "gpu_offset": "0x2308",
+      "class_id": "0x28c408",
+      "exact580_class": "OBJSEC2"
+    },
+    {
+      "gpu_offset": "0x2310",
+      "class_id": "0x9a25e4",
+      "exact580_class": "OBJLSFM"
+    },
+    {
+      "gpu_offset": "0x2318",
+      "class_id": "0xdb32a1",
+      "exact580_class": "OBJACR"
+    },
+    {
+      "gpu_offset": "0x2320",
+      "class_id": "0xce6818",
+      "exact580_class": "KernelNvlink"
+    },
+    {
+      "gpu_offset": "0x2330",
+      "class_id": "0xdd19be",
+      "exact580_class": "OBJGPULOG"
+    },
+    {
+      "gpu_offset": "0x2338",
+      "class_id": "0x2b424b",
+      "exact580_class": "OBJGPUMON"
+    },
+    {
+      "gpu_offset": "0x2340",
+      "class_id": "0x97e43b",
+      "exact580_class": "OBJHWPM"
+    },
+    {
+      "gpu_offset": "0x2348",
+      "class_id": "0xc8c00f",
+      "exact580_class": "KernelHwpm"
+    },
+    {
+      "gpu_offset": "0x2350",
+      "class_id": "0x20fd5a",
+      "exact580_class": "OBJGRIDDISPLAYLESS"
+    },
+    {
+      "gpu_offset": "0x2358",
+      "class_id": "0x95a6f5",
+      "exact580_class": "OBJSWENG"
+    },
+    {
+      "gpu_offset": "0x2360",
+      "class_id": "0xdf8918",
+      "exact580_class": "OBJVMMU"
+    },
+    {
+      "gpu_offset": "0x23a8",
+      "class_id": "0xd39158",
+      "exact580_class": "OBJFSP"
+    },
+    {
+      "gpu_offset": "0x23c8",
+      "class_id": "0xda3de4",
+      "exact580_class": "Gsp"
+    },
+    {
+      "gpu_offset": "0x23d0",
+      "class_id": "0xdd7bab",
+      "exact580_class": "OBJOFA"
+    },
+    {
+      "gpu_offset": "0x23e0",
+      "class_id": "0x76a297",
+      "exact580_class": null
+    },
+    {
+      "gpu_offset": "0x23e8",
+      "class_id": "0x5d5b68",
+      "exact580_class": "KernelCcu"
+    },
+    {
+      "gpu_offset": "0x2430",
+      "class_id": "0xa9fc13",
+      "exact580_class": "KernelHFRP"
+    },
+    {
+      "gpu_offset": "0x2438",
+      "class_id": "0x38e80e",
+      "exact580_class": null
+    }
+  ],
+  "invalidated_names": {
+    "GPU1f78": "Graphics corrected toOBJBUS",
+    "GPU1f70": "Platform corrected toOBJDISP"
+  },
+  "hardware_binding_proven": false,
+  "original_byte_oracles_changed": false
+}

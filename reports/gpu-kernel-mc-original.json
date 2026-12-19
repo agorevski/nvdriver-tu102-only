@@ -1,0 +1,18 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "executed": [
+    "_nv041564rm",
+    "_nv041565rm"
+  ],
+  "fixture_supplied": [
+    "_nv049786rm",
+    "_nv046906rm",
+    "GPU+200",
+    "GPU+208",
+    "GPU+210"
+  ],
+  "cases": 256,
+  "oracle": "target/gpu-stage/original-kernel-mc.txt",
+  "oracle_sha256": "a0dc302c2ef8001262dd945a3c8b8b807ccc10379b1667a3f30e81c61a928ce8",
+  "scope": "Original GV100 KernelMc StateInitLocked and StateLoad. The registry, the callback registration and PCI configuration access are fixture-supplied."
+}

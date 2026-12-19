@@ -1,0 +1,10 @@
+
+running 5 tests
+test disabled_and_unimplemented_modes_do_not_manufacture_nodes ... ok
+test dynamic_callbacks_failures_task_identity_and_actual_lookup ... ok
+test multiple_actual_host_threads_do_not_alias_nodes_and_unlink_safely ... ok
+test original_owned_registration_fields_and_partial_failure_order ... ok
+test owned_current_entry_uses_published_compute_configuration_after_explicit_reset ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

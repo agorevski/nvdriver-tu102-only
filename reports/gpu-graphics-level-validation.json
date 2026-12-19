@@ -1,0 +1,336 @@
+{
+ "date": "2026-11-19",
+ "scope": "Bring-up level 7: Graphics InitLocked producers, StateLoad with the MemorySystem ZBC service and StateUnload on hardware, between the host load and the host unload of level 6; the providers of every service those bodies call; the renumbering of the ACR level to 8.",
+ "evidence_category": "instruction emulation of the original; one physical register transcript of the original; assembly read with REA Ghidra of the bodies listed. Nothing here ran on hardware: the level is compiled, statically checked and its providers are tested in core; kernel/gr_bringup.rs itself is executed by no test.",
+ "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+ "evidence_labels": {
+  "A": "instructions read (REA Ghidra procedure_assembly / read_bytes, evidence ids given, or objdump of the object)",
+  "D": "Ghidra pseudocode only",
+  "T": "physical transcript target/trace/b3-bar0.txt",
+  "E": "original instructions executed by a harness of this repository",
+  "I": "inference"
+ },
+ "renumbering": {
+  "before": "1 MC load, 2 timer init, 3 engine reset, 4 BAR2 setup, 5 NVDEC HS run, 6 FIFO host load, 7 ACR load + unload",
+  "after": "1 to 6 unchanged, 7 Graphics InitLocked + load + unload, 8 ACR load + unload",
+  "level_8_does_not_run_the_graphics_level": "bringup=8 runs levels 1 to 6 and the ACR level exactly as bringup=7 did before, without the Graphics level, so the experiment that awaits the user's approval is the one that was reviewed. Making it cumulative is a one-line change in adapter_start::upper_levels and a decision for the main session.",
+  "changed": [
+   "kernel-open/nvidia/gpu_owner.c: text of the bringup parameter",
+   "src/nvidia/kernel/adapter_start.rs: Upper (level, graphics), upper_levels, direct_bringup (level 7 -> gr_bringup inside the BAR2 step; ACR at level >= 8; acr_bringup::not_run only at level >= 8)",
+   "src/nvidia/kernel/acr_bringup.rs: stage values 0x00070000/0x00070001 -> 0x00080000/0x00080001, comments; note codes 4143xxxx and the alarm value dead0007 unchanged",
+   "src/nvidia/kernel/fifo_bringup.rs: run() takes an optional level to run between the load and the unload (trait Between); FIRST_OPEN_GPU_911 is pub(crate)",
+   "tools/run_hardware_first_open.py: help text, ACR stage decoding and expectation (00080000), the level 8 wording, the new level 7 section",
+   "reports/gpu-acr-level7-validation.json and reports/gpu-acr-unload-validation.json: a correction key; their text is not rewritten"
+  ],
+  "not_changed": [
+   "HANDOFF.md and reports/parity-ledger.json (not this agent's to edit) still call the ACR level 7",
+   "analysis/closed-driver-580/acr-load-implementation-notes.md still calls it level 7 (another author's dossier)",
+   "tools/post_reboot.sh passes BRINGUP through and encodes no number"
+  ],
+  "bringup_0_to_6": "Register behaviour unchanged. direct_bringup takes the same path for level <= 6 (the BAR2 step without upper levels, then nvdec_bringup::run and fifo_bringup::run); fifo_bringup::run gets None for the new argument and then makes the same accesses as before. No core routine the lower levels reach was changed (gr_init, gr_load_sequence, memsys_zbc and gr_level are reached only from level 7). Established by reading the diff, not by a hardware run."
+ },
+ "providers": {
+  "fifo_engine_status": {
+   "original": "_nv027871rm (call site in _nv033729rm: descriptor 0xd334df00 | instance, argument 4 zero, &busy, argument 6 zero, stack word zero) -> _nv040300rm, KernelFifo+1b8 _nv040256rm, OBJFIFO+3e8 _nv027923rm, OBJFIFO+400 _nv027859rm, OBJFIFO+3f8 _nv028084rm",
+   "gv100_result": "reads 0x3080 + 4 * (first PBDMA of the engine) and 0x2640 + 8 * (FIFO id); busy = bit 15 of the second word; a failed table lookup returns 0x1f and leaves busy untouched",
+   "evidence": "A (REA ev_d0a8332bd116da85..., ev_c4f9ddf713140639...), D for the leaf bodies, E 161 rows, T seven pairs in lines 156720-158348",
+   "core": "gpu::gr_level::engine_busy",
+   "resolved": true
+  },
+  "vbios_override_table": {
+   "original": "_nv000194rm with _nv059988rm, _nv060166rm, _nv060179rm; OBJVBIOS+438 from BIT token 'P' version 2 in _nv037435rm (dword 24 of the token data); OBJVBIOS+124c from _nv059989rm; OBJVBIOS+1250 in _nv059933rm",
+   "gv100_result": {
+    "sha256": "840004a281a4fe20f79c619d3b0c71f98d5080604c4044b651582826f8fdc898",
+    "bit_offset": "0x1b0",
+    "parser_status": "0x0",
+    "OBJVBIOS+438": "0x21a33",
+    "OBJVBIOS+124c": "0x11800",
+    "OBJVBIOS+1250": "0xe400",
+    "table_offset": "0x33233",
+    "table_header": "20040920",
+    "entries": [
+     "000800000008001910",
+     "000c00000008001910",
+     "000700000014000000",
+     "000d00000014000000",
+     "000800000008001910",
+     "000c00000008001910",
+     "0009000000d0026633",
+     "000a000000f7f40c0c",
+     "000b00000000000000",
+     "000e00000002000000",
+     "00050000000b000000",
+     "00060000000200040f",
+     "000000008000000000",
+     "000000ffff9c73cecc",
+     "000100ffff44444404",
+     "000200ffff00000000",
+     "000300ffff00000000",
+     "000400ffff00000000",
+     "000500ffff00000000",
+     "000600ffff00000000",
+     "000700ffff00000000",
+     "000800ffff00000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000",
+     "000000000000000000"
+    ],
+    "_nv000194rm": {
+     "status": "0x0",
+     "version": "0x20",
+     "count": 0
+    }
+   },
+   "reading": "The V100 VBIOS has the table (version 0x20, 32 entries of 9 bytes), and every entry's id byte is zero, so _nv000194rm returns status 0 with no entry and _nv033629rm writes nothing. The level reads the image through the PROM window (reads only) and refuses before its first write when the table has entries.",
+   "evidence": "A (format strings, REA read_bytes ev_3804ba159fa8a429...; the store to OBJVBIOS+438 at _nv037435rm+0x16ae), D, E rows V, W, D and on the captured image WP and VP, T (no write between lines 157077 and 157078). The +1250 rule and the image length OBJVBIOS+2f0 are D only",
+   "core": "gpu::gr_level::{bit_perf_table_438, vbios_expansion, vbios_overrides}",
+   "resolved": true,
+   "limits": [
+    "entries of a table are not applied (Graphics+10b8 not read): refused",
+    "a table read past the end of the image list is refused, because the length the original holds was not established",
+    "the PROM window has not been read by this driver on hardware before; an unreadable or different image shows as a refusal (image list or BIT header) before any write"
+   ]
+  },
+  "lpwr_query": {
+   "original": "_nv042917rm(gpu, Lpwr+11c0 object, 0, 2); the object and its dword +e0 come from _nv021616rm in the Lpwr constructor _nv042751rm",
+   "gv100_result": "false, unconditionally: +e0 is 0 from construction on because Pmu+5de is never set on a GV100 (Pmu+330 _nv052503rm and +340 _nv052489rm do not store it); +130 is 0x53fc9fbe",
+   "why_the_traced_run_took_no_pmu_path": "bit 0 of +e0 is clear, so the first test of _nv042917rm fails",
+   "evidence": "A (REA ev_c101033974230c62..., ev_a896eb0e2490a701...), E rows Q and P, T (no PMU access after line 158241)",
+   "core": "gpu::gr_level::{pg_controls, lpwr_feature_supported}",
+   "resolved": true,
+   "not_established": "a writer of +e0 outside the Lpwr code region through an untraced pointer (no OR-type store to that displacement exists in the object)"
+  },
+  "falcon_functions": {
+   "original": "_nv027641rm and GPCCS+80 _nv029884rm -> _nv028572rm; _nv027643rm and GPCCS+88 _nv029887rm -> Falcon+90 _nv028773rm -> _nv028772rm -> _nv028467rm -> _nv028539rm, _nv028746rm",
+   "gv100_result": {
+    "load": "no register access; stores the register base (0x409000, 0x41a000) and returns 0xffff, which _nv033664rm does not test",
+    "unload": "per Falcon: read base+48; write it with bits 1:0 clear only when that changes it; 1 us; base+14 = 0xffffffff; status 0"
+   },
+   "falcon_state_before_the_load": {
+    "fecs": {
+     "F+10": 1,
+     "F+11": 1,
+     "Falcon+3a2": 1,
+     "Falcon+3a5": 1,
+     "Falcon+3a6": 1,
+     "Falcon+3b7": 0,
+     "Falcon+548 before the load": 0,
+     "Falcon+650": 1,
+     "Falcon+5ec": "0x5ee8dc00",
+     "Falcon+90": "_nv028773rm"
+    },
+    "gpccs": {
+     "F+10": 1,
+     "F+11": 1,
+     "Falcon+3a2": 1,
+     "Falcon+3a5": 1,
+     "Falcon+3a6": 1,
+     "Falcon+3b7": 0,
+     "Falcon+548 before the load": 0,
+     "Falcon+650": 1,
+     "Falcon+5ec": "0x4781e800",
+     "Falcon+90": "_nv028773rm"
+    }
+   },
+   "evidence": "A (REA ev_93216b45ed9b5b86..., ev_17fb6e67d2cab8f5...), E rows X, T (lines 158244 and 158245 adjacent); _nv029887rm itself D",
+   "core": "gpu::gr_level::{FALCON_LOAD_STATUS, falcon_unload}",
+   "resolved": true,
+   "harness_correction": "tools/check_gpu_graphics_load_binary.py answers every dynamic cast with its argument, so the Falcon creators bound their function tables with a word of the Graphics object as selector; the 'GPCCS base 0' of reports/gpu-graphics-unload-validation.json came from that, not from a missing Falcon init. No oracle row depended on it."
+  },
+  "fuse_query_ff000034": {
+   "original": "OBJFUSE+118 _nv029006rm (word 0xc1c, shift 0, mask 0xffffffff) through OBJFUSE+100 _nv029045rm (Jtag function _nv039060rm on register 0x1373a0, then register 0x21000 + offset)",
+   "gv100_result": "register 0x21c1c; 0 on the traced V100",
+   "evidence": "D, E rows F, T lines 166286-166335",
+   "core": "gpu::gr_level::{fuse_read, fuse_gpc_mask}",
+   "resolved": true,
+   "limits": [
+    "GPU+4de4 set (the original then answers most words without an access): refused"
+   ]
+  },
+  "sm_id_tables": {
+   "original": "Graphics+b18 _nv033220rm, _nv033477rm, Graphics+a90 _nv032985rm",
+   "gv100_result": "no register access; status 0 on the V100 words; 0xffff or 0x40 on PPC words that disagree with the TPC counts",
+   "evidence": "D, E (init oracle: every N row, with the table per TPC)",
+   "core": "gpu::gr_init::{sm_ids, init_locked_into}",
+   "resolved": true
+  },
+  "clock_gating_pass": {
+   "original": "_nv033505rm",
+   "result": "resolved with the existing providers: Lpwr+269, +280 = 0, +272 = 1 in the corrected reports/gv100-engine-hal-bindings.json; table offsets are BAR0 offsets on this board; Graphics+c78 is the GPC count",
+   "evidence": "E reports/gpu-clock-gating-providers-validation.json, T lines 158245-158348",
+   "resolved": true,
+   "left_as_before": "three stores with displacement 0x269 in routines of other objects were not followed (providers report)"
+  },
+  "buffer_addresses": {
+   "original": "OBJGMMU+410 then +408 (GPU+1f88), allocated by _nv029562rm in the order +408 (tag 0x84), +410 (tag 0x85)",
+   "result": "placement::Placement::mmu_write_page then mmu_read_page; 64 KiB; target 0, flag 0",
+   "evidence": "D, E placement and load oracles, T lines 156726-156737",
+   "resolved": true
+  },
+  "pmgr_call_in_the_load": {
+   "original": "_nv051499rm(gpu, GPU+22e8 object)",
+   "gv100_result": "returns 0 at once: Pmgr+2c8 is 1 from _nv005851rm",
+   "evidence": "A (REA ev_03e3763c27c07d09...), E rows M, T (no access between lines 157127 and 157128)",
+   "core": "gpu::gr_level::pmgr_051499_acts",
+   "resolved": true,
+   "note": "not in the task list; found because the level must say whether the GPU+22e8 object exists, which the load refuses unless the call is a no-op"
+  }
+ },
+ "inputs_taken_as_constants": {
+  "Jtag+108 = 1": "E reports/gpu-lsfm-mask-validation.json",
+  "OBJMC, Lpwr, Lpwr+11c0 object, Pmgr present": "first-open-spine child table; the original ran these bodies on this board",
+  "MemorySystem+8cb2 = 1, +1339 = +8cd0 = 0": "E reports/gpu-graphics-zbc-validation.json",
+  "OBJRC+164 = OBJRC+168 = 0": "D (their writers are the error reporting routines) and T (the traced run took the idle waits of the colour step). Weakest input: with 0x2b and a non-zero second word the colour step would skip its idle wait.",
+  "GPU+911 = 1": "A (as level 6: _nv000790rm stores it before any stage)",
+  "Graphics+15c9 set, +15ca, +15e5, +18d4 clear": "E init oracle (registry key RMZcullEqualScreenDistOnFS is read and refused)"
+ },
+ "oracles": {
+  "level": {
+   "tool": "tools/check_gpu_graphics_level_binary.py",
+   "tool_sha256": "423b514be8b0f760382e7522f799674459999feb3d8944e950cc6aec80110b61",
+   "file": "target/gpu-stage/original-graphics-level.txt",
+   "sha256": "d2628e8404ad19a9f5f7c0267440af1ca202669653050aeef7a59f313079c8c8",
+   "rows_by_kind": {
+    "T": 1,
+    "E": 161,
+    "X": 68,
+    "F": 96,
+    "Q": 2,
+    "P": 9,
+    "M": 6,
+    "V": 140,
+    "W": 120,
+    "D": 48,
+    "WP": 1,
+    "VP": 1
+   },
+   "original_report": "reports/gpu-graphics-level-original.json",
+   "new": true
+  },
+  "init": {
+   "tool": "tools/check_gpu_graphics_init_binary.py",
+   "tool_sha256": "afaefa39a1bb237d1f22ba54d18cc14c5c31eeb2874c54d668945d503797f3d2",
+   "file": "target/gpu-stage/original-graphics-init.txt",
+   "sha256_before": "19f96a33065d1bfe1408801c0f5de3d740c2e6e2b7d45d24ad2e28bf5daefe6f",
+   "sha256": "8b38165d6f2651f769b7016596689a4ba5723385762e7faeaadba959d658fe21",
+   "rows_by_kind": {
+    "K": 1,
+    "V": 1,
+    "B": 24,
+    "N": 316
+   },
+   "change": "one field added per row: the SM-id table of GRinfo+578 (gpc:tpc:physical per TPC); nothing else changed"
+  },
+  "unchanged": {
+   "load": "23919b0b6614b772f37ac154f62a5cc02d0d6283445359b69c1ee069b11d3304",
+   "zbc": "1e979f045f3d20198e2ab8a2ce7181300e1fda2022299c6291bcfc6a64348de6",
+   "unload": "ae5b125942591c626dd691c4bd8bb68eb25bb6586f6915f95728a1a4ef8e4ef6"
+  }
+ },
+ "core": {
+  "src/nvidia/src/gpu/gr_level.rs": "8ad81067922e13ff6e0df5cf55daa80b55edd08b638ec28acdf3de006ffdfd47",
+  "src/nvidia/src/gpu/gr_level_tests.rs": "7b6da65ef52acb19c028a5995b8e466332cbf0653741ece8195d780080226d13",
+  "src/nvidia/src/gpu/gr_init.rs": "3a2c7c9a72a9cc00ef538900ecb45e07ce1cee05be6a0981a5ef89917f0dd7ba",
+  "src/nvidia/src/gpu/gr_init_tests.rs": "4107fa33dd221ff2518e3a98e0e41738b6928683d536ad172c980729b69c6a88",
+  "src/nvidia/src/gpu/gr_load_sequence.rs": "d7d30c28a2e3b8d07a4c94daa4349c89c4f01693348d370526e26a2c9429f47a",
+  "src/nvidia/src/gpu/memsys_zbc.rs": "afdb5ce48f990a95c3560e22ce644b8462cec84e7e593139e32afb88731cf95b"
+ },
+ "core_changes": [
+  "gr_level.rs (new): the providers listed above",
+  "gr_init.rs: SM-id step; init_locked_into and Prepared::init_locked write the geometry in place (the kernel cannot pass it by value); Geometry::zeroed, sm_tpcs",
+  "gr_load_sequence.rs: refusal() is public; the tile-map counts are computed without a 1 KiB table on the stack (same results: load oracle unchanged); doc of Refused::gpu_22e8_present",
+  "memsys_zbc.rs: Tables::reset (in-place form of Tables::allocated)"
+ ],
+ "kernel": {
+  "src/nvidia/kernel/gr_bringup.rs": "1e39fc8ee90ae4df3acdc2e723cadaf8d36f42ea8513895702128b61fddfd218",
+  "src/nvidia/kernel/fifo_bringup.rs": "780506da77b5a78f4bdd5501273300c36f29aeabe9f2d96c92ef5dc4f3029cb6",
+  "src/nvidia/kernel/adapter_start.rs": "75279663c0b3d0ae2afd4ec3644aff4f5d3b1f9279d6118dd7c2e58cc521b125",
+  "src/nvidia/kernel/acr_bringup.rs": "2d66a2f45120c8a93c72bbaffe427148cf8d3b68b9d01c09d4db5806fda61ba3",
+  "kernel-open/nvidia/gpu_owner.c": "964226f22de5116a81ea1890367ba2180f9a49cbbfcd0d2c51d29e552e9c87f3",
+  "tools/run_hardware_first_open.py": "f376df56172ea3f77e237d02c7e6358e21c070aebdfd5f8023430bc0b7cb7f45"
+ },
+ "comparison": {
+  "gpu::gr_level::tests::compare_original_graphics_level": "every row of the level oracle (and WP/VP on target/physical/prom-b3.bin)",
+  "gpu::gr_init::tests::compare_original_graphics_init": "342 rows; InitLocked's status equals the original's in every N row, with the SM-id table",
+  "gpu::gr_init::tests::level::the_level_providers_reproduce_every_line_of_the_traced_load": "with the providers the level uses (engine table of the board from row T, VBIOS table of row VP, LPWR false, Falcon no-ops, clock gating) gr_zbc::load equals all 1,629 lines 156720-158348 in order; seven status queries, one clock-gating pass; no placeholder service",
+  "gpu::gr_init::tests::level::the_level_unload_is_the_emulated_sequence": "8 reads and 135 writes, ending with the two Falcon sequences",
+  "load, ZBC and unload oracles": "regenerate identically; their comparison tests pass"
+ },
+ "expected_notes_on_the_traced_v100": {
+  "source": "tools/run_hardware_first_open.py (GR_EXPECTED_TRANSCRIPT, GR_EXPECTED_CAPTURED_IMAGE, GR_EXPECTED_EMULATION)",
+  "summary": {
+   "47520001 stage": "00070000",
+   "47520004 PMC enable at entry": "1fecdff1",
+   "47520006 bus geometry": "08070606 (6 GPCs, 6 for the fuse masks, 7 TPCs, OBJBUS+664 = 8)",
+   "47520007 fuse GPC mask": "00000000",
+   "47520022/20/21/08/09 VBIOS": "BIT 000001b0, base 0000e400, expansion 00011800, pointer 00021a33, table 00200000",
+   "4752000a InitLocked": "00000000; 4752001e 00010040 (64 reads, 1 write)",
+   "4752000b TPC counts": "00676777; masks 7e7f7f7f / 00007e7f; 4752000e 00032812",
+   "47520010/11 buffers": "007fdf80 / 007fdf90",
+   "47520012/13 load and ZBC status": "00000000 / 00000000",
+   "47520014 features": "00000fff; 47520015 GRinfo+608 00000040",
+   "47520016/17 load reads and writes": "0000015d (349) / 00000500 (1280), given the same read values",
+   "47520019 engine status queries": "00000007",
+   "4752001a/1b/1c unload": "00000000 / 00000008 / 00000087 (135; one more per Falcon whose interface word has bit 0 or 1 set)",
+   "475201xx first reads": "as the transcript, except 003080 and 002640 (status words: the original had channels) and possibly 100c80",
+   "475202xx after the load": "the values the original wrote; 400100 and 400108 are status registers and are not compared",
+   "475203xx after the unload": "zero for the enables; 409048 and 41a048 as found"
+  }
+ },
+ "risk_statement": {
+  "question": "Could a write of this level leave the GPU in a state the original driver cannot initialize at its next first open?",
+  "conclusion": "No such write was found. Every register the level leaves non-default is either rewritten by the original's own first open before it is read, or read-modify-written to the same result, or already holds the same value after the original's own run. The evidence is T and E for register values and I for the hardware reset of PGRAPH; the hardware run itself is the only test of the level's kernel glue. It is of the same kind as level 6, which left PFIFO programmed and relied on the original's reset pulse of PMC bit 8.",
+  "evidence_level": "T + E for register values; A for the reset's bit list; I for what the 2 us pulse of PMC bit 12 resets inside PGRAPH and for anything behind the transcript's lost-event gaps",
+  "what_the_original_resets": "_nv043609rm clears PMC enable bits 8 and 12 for 2 us and sets them again, then writes 0xbfffffff (A REA 0x691dd85-0x691de8c, E 1,843 cases, T lines 37281-37287: 0x42001120 -> 0x42000020 -> 0x42001120 -> 0xbfffffff, read 0x1fecdff1). Only PFIFO and PGRAPH are pulsed.",
+  "covered_by_the_bit_12_pulse": "everything the level writes in 0x400000-0x5fffff (809 of its 826 registers, plus 0x400100 and the two Falcon words): netlist values, GPC MMU words, floorsweep and tile map, exception enables, unit enables, ZBC words in GPC, 0x4188a4, the PGRAPH clock-gating tables, 0x409014, 0x41a014. Independent of the pulse: between its reset and its Graphics Load the original reads only two PGRAPH registers (0x409660, 0x404030), neither written by the level, and in its Load it rewrites every one of these registers; the seven it reads first (0x400500, 0x4188b0, 0x409044, 0x503018, 0x4188a4, 0x17e338, 0x100cc4) are read-modify-writes that give the same result on the level's residue.",
+  "not_covered_by_that_reset": {
+   "0x100cc4, 0x100cc8, 0x100ccc (PFB)": "left as 0x20000, 0x7fdf800, 0x7fdf900. The original reads exactly these values as residue at its next init (T lines 140399-140403, before its own writes at 156726-156733), copies them to the mirrors and later rewrites them. Same values, because the placement is the same on this board.",
+   "0x1facc4, 0x1facc8, 0x1faccc": "write-only copies of the above; never read in the transcript",
+   "0x17e338-0x17e34c, 0x17e204 (LTC ZBC tables)": "left with the default tables (three colours, two depths, three stencils) and index 0xf. The original reads 0x17e338 = 0xf as residue (T line 157716) and its ZBC service zeroes every index and rewrites the defaults without reading the tables.",
+   "0x13c820, 0x13dc04, 0x13c920, 0x13cbe0 (clock gating outside PGRAPH)": "the same constants the original writes without a read at PreInit (T lines 37660-37663) and at Load",
+   "fuses and VBIOS": "read only"
+  },
+  "state_at_hand_back": "PMC enable is written back to its entry value (0x42001120 under the idle original: bits 8 and 12 set), so PGRAPH stays out of reset with the level's residue until the original's next first open pulses bit 12. PGRAPH interrupt and exception enables, 0x400500, the LTC interrupt enables and 0x409c24 are zero after the unload; both Falcons are halted with their interrupts masked; no context exists.",
+  "not_established": [
+   "what the 2 us pulse resets inside PGRAPH beyond registers (I). The original's own teardown also leaves bit 12 set in the idle word, and levels 3 to 6 handed back a GPU whose PGRAPH had been pulsed by this driver; none handed back a programmed PGRAPH.",
+   "reads of the original's Init hidden by lost transcript events (63,020 at line 47930; about 1.07 million at 138656-138662); InitLocked itself is covered by emulation",
+   "reading the PROM window (131,072 reads of 0x300000..0x37ffff) from this driver: read-only, done before under the original (reports/physical-rom-validation.json), never from nvidia_rs",
+   "the kernel glue (gr_bringup.rs) is executed by no test",
+   "OBJRC+164/+168 (see inputs_taken_as_constants)",
+   "levels 5 and 6 run inside the BAR2 step (BAR2 still bound) for the first time at level 7; on hardware they have only run after the BAR2 teardown. Their register accesses are the same; the order relative to the unbind differs, as the former ACR level was already written to do."
+  ],
+  "does_it_need_the_explicit_approval_of_CLAUDE_md": "In this agent's assessment the level is not an experiment whose expected failure mode is 'the original cannot initialize the GPU afterwards': it loads no firmware, starts no Falcon, sets no protected region and leaves outside PGRAPH only values the original itself leaves. It is the first level to hand back a programmed PGRAPH, which rests on inference. The main session decides.",
+  "if_it_goes_wrong": "the run tool reports passed false when the level fails, stops after writes, or a load is not followed by an unload with status 0; the baseline after the run is the test of the original."
+ },
+ "refused_or_not_done": [
+  "entries of a VBIOS override table; a table read past the image list",
+  "GPU+4de4, GPU+90c, GPU+cac other than 0x20, GPU+d2c == 10 with GPU+d30 == 1, registry key RMZcullEqualScreenDistOnFS: refused before any write",
+  "Graphics PreInitLocked and the original's stages between InitLocked and StateLoad are not run; the FIFO registration and timer callback at the end of InitLocked are not reproduced",
+  "nothing ran on hardware"
+ ],
+ "validation": {
+  "tools_validate_all_sh": "30 of 30 steps PASS, exit 0 (2026-11-19 19:27-19:31 UTC, after another agent's run had ended): fmt, clippy, test, the 18 bridge and owner tests, modules (with tools/check_kernel_module.py: no GOT relocation, largest frame 1000 bytes), audit, native_codegen, guest_build, initramfs, guest, guest_iommu, result_gate, live",
+  "cargo_test_workspace": "647 passed, 0 failed",
+  "module_sha256": "91e3c49e2a578186f12094057d09ea04232ef1ba2fb9ceeb8d3a975591eaffa8",
+  "guest_module_sha256": "7f377327198ddcb19798e3ae0e4f41f1ce6ab4d473d9d17e81bf9e100d912d2f",
+  "first_run": "an earlier run of the same list on the same kernel sources (module 91e3c49e...) passed 29 steps and failed guest_build, because another agent's validate_all.sh was building in target/vm-module at the same time (two make runs in one directory: 'fixdep: error opening file ... .clock_store_adapter.o.d'); the rerun on a quiet directory passed",
+  "ignored_oracle_tests": {
+   "gr_init (7 tests, with the level end-to-end tests)": "passed",
+   "gr_load_sequence (5)": "passed",
+   "zbc (9: memsys_zbc and gr_zbc)": "passed",
+   "gr_unload (5)": "passed",
+   "gr_level (5)": "passed"
+  },
+  "oracles_regenerated": "init, level, load, zbc and unload regenerate identically (hashes under oracles)",
+  "rustfmt_kernel_file": "src/nvidia/kernel/gr_bringup.rs is rustfmt-clean (the kernel files are outside the cargo workspace, so cargo fmt and clippy do not cover them)",
+  "hardware": "none touched by this work; the live step of validate_all.sh loaded and unloaded nvidia_rs as it always does; kernel taint unchanged (12289, no oops bit), no nvidia process in state D afterwards"
+ },
+ "sequence_at_level_7": "MC reset and load, timer init, BAR2 setup (kept bound), NVDEC HS run, host load with its read-back, then this level (no write: registry, netlist, PROM window, bus geometry, dry InitLocked; then InitLocked, StateLoad with ZBC, read-back, StateUnload, read-back), host unload, BAR2 teardown, PMC enable and bus interrupt mask as saved"
+}

@@ -1,0 +1,44 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "reused_matching_fresh_REA_wrapper_records": 13,
+  "new_methods": [
+    "021080",
+    "021094",
+    "021085",
+    "021088",
+    "021079"
+  ],
+  "registered_actual_method_bodies": 12,
+  "original_C_cases": 5632,
+  "original_C_hash": "da8840f1710b4fb0",
+  "template_headers_verified": 35,
+  "candidate_template_method8_bodies_still_untranslated": [
+    "_nv021081rm",
+    "_nv021083rm",
+    "_nv021086rm",
+    "_nv021091rm",
+    "_nv021092rm",
+    "_nv021093rm"
+  ],
+  "focused_tests": 9,
+  "workspace_tests_passed": 290,
+  "core_tests_passed": 283,
+  "strict_workspace_all_target_clippy_passed": true,
+  "fmt_passed": true,
+  "owned_production_registry_available": false,
+  "complete_active37slot_selection_verified": false,
+  "all_original_callback_bodies_implemented": false,
+  "hardware_accessed": false,
+  "hardware_ready": false,
+  "whole_driver_parity_proven": false,
+  "selection_limits": "094/085/079 assigned by selectedGV100factory020153.080/088 realoriginalmethods assigned byotherfactories; no claimactiveGV100selection.",
+  "files_sha256": {
+    "src/nvidia/src/gpu/clock_objects.rs": "28ac51b5349ac7a33dcad717aee1de9a81893bc92e6855d847e4cc754cac6f35",
+    "src/nvidia/src/gpu/clock_object_methods.rs": "d50ddb524b52c976839bf9de46f732e0167d368de2c4160e0655c32140fb81de",
+    "src/nvidia/src/gpu/clock_objects_oracle.rs": "d28cf33c0bb68062115d473b347494781f249632555a1f7bb3c0e7b5a25836ca",
+    "tools/gpu_clock_objects_oracle.c": "a10424f91341522d5a1e58f8b0f7a8544432b583d3d4a04cbd961ad577c00837",
+    "tools/gpu_generate_clock_objects_oracle.py": "9e6421f6dc52ae1251b247166ecb65e3a22fe9e88aed391e39beb780989c6b7d",
+    "tools/gpu_generate_clock_object_metadata.py": "fc6ce364f76a3870e34019acd3b0796269826495e8f7b8bd6cc595feb1cc58cc"
+  },
+  "superseded_by": "gpu-clock-object-remaining-validation.json"
+}

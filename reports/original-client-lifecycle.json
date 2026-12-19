@@ -1,0 +1,39 @@
+{
+  "scope": "Only owned software root-client requests on original nvidiactl; no GPU resources, memory mappings or hardware commands requested.",
+  "original_driver": "580.178.04",
+  "records": [
+    {
+      "label": "create_root_output_parameter",
+      "status": 0,
+      "response": "00000000000000002c05d0c141000000904154b0d37f0000000000000000000000000000000000000000000000000000",
+      "parameter": 3251635500
+    },
+    {
+      "label": "free_unknown_object",
+      "status": 0,
+      "response": "2c05d0c12c05d0c1f0ffffff00000000"
+    },
+    {
+      "label": "same_file_unknown_control",
+      "status": 0,
+      "response": "2c05d0c12c05d0c1000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "other_file_same_process_unknown_control",
+      "status": 0,
+      "response": "2c05d0c12c05d0c1000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "free_root_unused_parent",
+      "status": 0,
+      "response": "2c05d0c1efbeadde2c05d0c100000000"
+    },
+    {
+      "label": "double_free_root",
+      "status": 51,
+      "response": "2c05d0c1000000002c05d0c133000000"
+    }
+  ],
+  "cleanup_handles_remaining": [],
+  "time_ns": 1794889199550215189
+}

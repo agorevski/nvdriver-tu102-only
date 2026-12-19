@@ -1,0 +1,21 @@
+{
+  "cases": 512,
+  "source": "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/core/thread_state.c",
+  "source_sha256": "acd6592fc7219db8a92c88797ccbd74d50af2352f81c55f766a321dafce6e909",
+  "extracted_functions_sha256": "d12f12ce7f5d76871a00e859d2a20b84f73095c6f8eea3e8144f3432ff0bf8f0",
+  "vectors_sha256": "648431d42547554730e143242ad368cd9f7a3063443649f8b02a6042559faca1",
+  "test_service_sha256": {
+    "tests/oracles/thread-timeout-shim.h": "db3cb2ea60acf97c156f122e57d14b2d085d3484d32a9250d47e7c0ed843ddea",
+    "tests/oracles/timeout-shim.h": "90b049de9881d6c91d08e8ff4ea6a2cf30763fc1363fd79aab57e864b8afc687"
+  },
+  "compiler_version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compile_flags": [
+    "-std=c11",
+    "-Werror"
+  ],
+  "limitations": [
+    "Unchanged matching public policy functions with mocked clock/current-node/logging services.",
+    "No original RM code or physical GPU is executed.",
+    "Independent REA checks corroborate the proprietary node policy."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "headers": 35,
+  "token_encoding": "Immutable original rodata/text section offset+1. Object lifetime IDs use separate per-registry tags.",
+  "constructor_functions": [
+    "020711",
+    "020712"
+  ],
+  "same_named_020592_text_offsets": [
+    "0x1d9ad0",
+    "0x1fab20",
+    "0x1fd7e0"
+  ],
+  "crystal_slot18": "0x1d9ad0",
+  "conditional_parent_slot18": "0x1fd7e0",
+  "fixed_bindings_from_context": {
+    "NOOP_METHOD": "0x1d9d70",
+    "FIXED_020586": "0x1d9cb0",
+    "FIXED_020592": "0x1fd7e0",
+    "FIXED_021059": "0x1d9b20"
+  },
+  "limits": "Original immutable headers only. Constructed object/owner state and all missing services remain required."
+}

@@ -1,0 +1,46 @@
+Original580 exact engine dispatch sites (read-only provenance)
+
+All4 sites are verified against the installednvidia.ko instructions and the
+existingcached runtimekcore. They branchtoactualkernel __x86_indirect_thunk_rax
+atffffffffafa01f80. ActualruntimeE8/E9 operands areretained inJSON.
+No breakpoint/trace/perfdata mutation was made bythisinvestigation.
+
+InitUnlocked vtable58: _nv026844rm+3e, runtimeffffffffc2536ffe
+  originalRMtext offseta5bf2e; installedmoduletexta7bffe
+  diskE800000000; runtimeE87daf4ced (callretpolinethunk)
+  preceding488b4058 loadsactualmethodRAX; RDI=GPU,RSI=EngState.
+InitLocked vtable50: _nv026844rm+80, runtimeffffffffc2537040
+  originalRMtext offseta5bf70; installedmoduletexta7c040
+  diskE900000000; runtimeE93baf4ced (tailjumpretpolinethunk)
+  preceding488b4050 loadsRAX; restoredcallee-save registers do notchangeDI/SI.
+PreLoad vtable60: _nv031217rm+184, runtimeffffffffc20b7484
+  originalRMtext offset5dc3b4; installedmoduletext5fc484
+  diskE800000000; runtimeE8f7aa94ed (callretpolinethunk)
+  preceding488b4060 loadsRAX; RDI=GPU,RSI=EngState,EDX=Loadflags.
+Load vtable68: _nv031217rm+31f, runtimeffffffffc20b761f
+  originalRMtext offset5dc54f; installedmoduletext5fc61f
+  diskE800000000; runtimeE85ca994ed (callretpolinethunk)
+  preceding488b4068 loadsRAX; RDI=GPU,RSI=EngState,EDX=Loadflags.
+
+Matching580 generatedg_eng_state_nvoc.h146-149 confirms these exactnames:
+__engstateStateInitLocked__, __engstateStateInitUnlocked__,
+__engstateStatePreLoad__, __engstateStateLoad__. Original031215 iteratesInitorder
+andcalls026844; latterunlocks/optional58/relocks before50. Original031217 has
+afirst vtable60 PreLoad pass thenvtable68 Load pass, nottwoidentical Loadcalls.
+
+Recording4executionbreakpoints atthese exactinstructions with AX/DI/SI/DX gives
+attempted immediatecallbackorder andactualGPU/EngState identities atdispatch.
+RAXnames theactualEngState wrapper/immediatecallee; it maystilldispatchtoa
+selectedclassHALbody. It doesnotprove callbackcompletion, returnstatus,
+authentication, readiness, orparticular nestedMMIO sequence.
+Three essentialsites LockedInit/PreLoad/Load omitconditionalUnlockedInit; all4
+fit the4slotbudget ifavailable. No additional capture is proposed here.
+
+FulloriginalREA/evidence/moduleassembly/runtimecontextbytes retained in
+reports/gpu-engine-dispatch-sites.json. ExistingGPUarguments cannotbeused as
+arbitrarymemory-dereference capabilities; runtimeassociation isactualidentityonly.
+
+PT alternative: Initinner026844182B andLoad0312173237B arecompactfilters, but
+both branchthrough kernelthunkoutside those ranges. Function-only filtered PT
+mightcapturethunkcalls withoutthethunk'sactualcalleejump; theHW-registersample
+atdispatch avoids that ambiguity for immediatecallbacktargets.

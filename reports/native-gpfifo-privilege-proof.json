@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "inheritance": [
+    "VOLTA_CHANNEL_GPFIFO_A",
+    "PASCAL_CHANNEL_GPFIFO_A",
+    "MAXWELL_CHANNEL_GPFIFO_A",
+    "KEPLER_CHANNEL_GPFIFO_B"
+  ],
+  "resolved_setter": "uvm_hal_maxwell_host_set_gpfifo_entry",
+  "turing_override": "uvm_hal_turing_host_set_gpfifo_entry",
+  "kernel_privilege_bit": 8,
+  "cases": 50,
+  "files": {
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_hal.c": "9e1c8c1e0e70d26328809713fc7af7f79e49a57a545ea474b36d70a07d56325d",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_maxwell_host.c": "184c79ac70133209a320b64dfa4896525066a3894423ad95848ba75d6c45ca76",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_push_macros.h": "e087d0c5ad76d616b0d087f0a4c7ed200f1933c014cf00fe9deb6a572b00c74d",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/clc36f.h": "56cbabbaf8c63cb2e2c0200dec3c18371d46772b0fcf903ab230d0de3b36c70b",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/cla16f.h": "bad829681de7efa2b0b5a899cd0df4eed2a8e337098932fcfdfc61e4375dbe12",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia-uvm/uvm_channel.c": "64fcdb55ecba388c8ed6c656ca72b60f2b6f4b8bc0ebaffd794ed1e78068a248"
+  },
+  "scope": "Actual shipped580 C setter body compiled unchanged with lifecycle/assert adapters and its HWVALUE/HWCONST macros; C36F class independently checks resulting word. Exact ordinary kernel-owned privileged UVM/acceptance-channel policy, not user CUDA channels or GPU execution.",
+  "ramfc_requirement": "Configure actual kernel channel privilege (selected027974 sets RAMFC HCE_CTRL0xe4 bit5).",
+  "rust_format": "HostFormat::MaxwellKernel"
+}

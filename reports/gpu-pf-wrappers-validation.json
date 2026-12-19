@@ -1,0 +1,79 @@
+{
+  "status": "selected_PF_parent_algorithms_implemented_transitive_children_required",
+  "hardware_boot_complete": false,
+  "cuda_supported": false,
+  "policy_tests_passed": 11,
+  "original_board_policy_entries": 314,
+  "rea": [
+    {
+      "file": "reports/gpu-gv100-hal-audit-rea/_nv031218rm.rea.json",
+      "evidence_id": "ev_dce6d4a9c8352e10f9d9a13bfcacbaf3e3b38391cf8ef6e8533290ca4927a900",
+      "sha256": "f9f43f9ba4ac9ead85254287b979c469a1fd43895fd84264352b7337475b9b80"
+    },
+    {
+      "file": "reports/gpu-gv100-hal-audit-rea/_nv031221rm.rea.json",
+      "evidence_id": "ev_5c71f2275b3c5778a8fbeefa7377fc9d06913d8e481cced7178dd816f851b5b2",
+      "sha256": "f823a761a85997c3e65cdbb76907c8fe93d796ac2bc7a459e5ffe65540d1f96b"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv000080rm.rea.json",
+      "evidence_id": "ev_2a050460aa61b8ad787ebadea3e3d87b7243191eeba4c10f980256f6426466d4",
+      "sha256": "c05a1a528e00d735d75c18f08136c2b11197440883d49ac0bec8653e34ec0b80"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv030826rm.rea.json",
+      "evidence_id": "ev_3538a7c2e2f348a4884d5068cc3bace288f6f8a561d8a40b719d5de390106863",
+      "sha256": "f5615cc2e3926bf5f796a2063f28b55d9dacff4f1d92fc58f2b3f852f9349442"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv030828rm.rea.json",
+      "evidence_id": "ev_891023bb513ff677fd97069be1feb52fa975b2cb792d72b3b145a558f625cb6e",
+      "sha256": "91e0ac07a49fcd049b1aac6ad6a03b0d34c32cb5d7058311a0deadc587ef8a0c"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv030852rm.rea.json",
+      "evidence_id": "ev_beb233cbd47a5861e746fa3f4281822fae47f3ed3a0a73515d3216165da60b47",
+      "sha256": "8ddb2f2ef20005ea09cbae27c3e606d435e71007f3e309c0da8dcee7a4a89688"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv031055rm.rea.json",
+      "evidence_id": "ev_6014e44773966d06b2a1cc4eccea5326fe3c698def342ace11694df2a6cc777b",
+      "sha256": "17e34651628f70507d6dbe6fe7eb3700db9da34d8e2600be96576f90550237ea"
+    },
+    {
+      "file": "reports/gpu-pf-children-rea/_nv054331rm.rea.json",
+      "evidence_id": "ev_22c9282ce72392de00677b480df79356f655d203e6ed69fe0458c2bf67377658",
+      "sha256": "9e945a6e9c4e38ffc4dd33aea6928d4fedca77b06db34ad6585f04cbf355a026"
+    },
+    {
+      "file": "reports/gpu-pf-chip-predicate-rea/_nv030933rm.rea.json",
+      "evidence_id": "ev_116a57eb80ddefaaecc74c611359a6436a3dfc25faf7190dfcaed5227d96feb4",
+      "sha256": "f28f11c92f7b409627a42cba8e6ae0b6c5b997307915185b7273f0d2108dbc89"
+    },
+    {
+      "file": "reports/gpu-pf-chip-predicate-rea/_nv031281rm.rea.json",
+      "evidence_id": "ev_7fba5fa137a802559411258d7351020d91cc5bc42942acadb8f14b01504ccc25",
+      "sha256": "c193caf1c86c0036adaad48cda3dd0c50ad879286b5af41875156f273d697669"
+    }
+  ],
+  "source_sha256": {
+    "src/nvidia/src/gpu/pf.rs": "7ab4245a38a61ec0671df1e0dc24b2255597e2653ab0e4797e3eef55e5a00662",
+    "src/nvidia/src/gpu/pf_tests.rs": "3375570e5a30b83c335ddbb1d408fb0e534bc1f9cdbf5ad193bf06971a88f387",
+    "src/nvidia/src/gpu/pf_board_ids.rs": "bf48c60b4e460b0e0df227041cfdbcb45834ad941756abd4fb3c5d4061ff2712",
+    "tools/generate_pf_board_ids.py": "6af43d44840d4336ac8feb3fb1478a91b5068d76ad49112520a091927973a411"
+  },
+  "implemented_original_children": [
+    "_nv031055 preinit guard",
+    "_nv054331 Pascal predicate through _nv030933/_nv031281",
+    "_nv031221 CPU/VBIOS policy",
+    "_nv031218 board table, software state/error publications and ordered parent calls"
+  ],
+  "limits": [
+    "Focused tests compare recovered control-flow contracts, not runtime execution of original PF wrappers.",
+    "Only PF-monolithic runtime3 is accepted by these selected wrapper functions. Other runtime paths remain distinct.",
+    "Callbacks require retained original child ownership and initialized software inputs, not PCI identity guesses.",
+    "Remaining Call operations and admission/VBIOS enforcement services have no implementations in the default kernel backend.",
+    "Base engine passes must execute original mandatory engine operations; a missing backend is never optional status.",
+    "No Ready state, real GPU boot, GPU channel or CUDA execution is published."
+  ]
+}

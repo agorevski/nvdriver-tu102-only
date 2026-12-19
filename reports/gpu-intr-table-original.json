@@ -1,0 +1,458 @@
+{
+  "original_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "chip_hal": "0x23",
+  "rm_hal": 2,
+  "executed": [
+    "_nv005787rm",
+    "_nv005896rm",
+    "_nv005897rm",
+    "_nv016421rm",
+    "_nv030544rm",
+    "_nv030608rm",
+    "_nv037647rm",
+    "_nv037657rm",
+    "_nv037659rm",
+    "_nv037665rm",
+    "_nv037672rm",
+    "_nv040255rm",
+    "_nv040256rm",
+    "_nv060217rm",
+    "_nv060218rm",
+    "_nv060220rm",
+    "_nv060221rm",
+    "_nv060222rm",
+    "_nv060223rm",
+    "_nv060225rm",
+    "_nv060226rm",
+    "_nv060228rm"
+  ],
+  "fixture_supplied": [
+    "_nv052691rm",
+    "_nv015312rm",
+    "_nv015317rm",
+    "_nv031426rm",
+    "_nv040331rm",
+    "_nv052687rm",
+    "_nv052701rm",
+    "_nv052705rm",
+    "_nv052695rm",
+    "_nv030522rm",
+    "_nv005245rm",
+    "_nv013840rm",
+    "_nv047869rm",
+    "_nv046745rm",
+    "_nv046747rm",
+    "GPU+0x1ea0 slot 0x190",
+    "KernelFifo+0x1b8 in the modelled cases",
+    "Intr+0x2e0",
+    "Intr+0x2e8",
+    "memory copy and fill are performed as such"
+  ],
+  "observed_then_executed": [
+    "_nv060222rm",
+    "_nv060217rm",
+    "_nv060221rm",
+    "_nv060228rm",
+    "_nv040256rm"
+  ],
+  "bindings": {
+    "0x308": "_nv037659rm",
+    "0x310": "_nv037657rm",
+    "0x318": "_nv037672rm",
+    "0x330": "_nv037647rm",
+    "0x338": "_nv037665rm"
+  },
+  "hal_properties": {
+    "0x3f1": 0,
+    "0x3f2": 0,
+    "0x3f3": 0,
+    "0x1569": 1
+  },
+  "fixed_table_rodata": [
+    "0x4d3bf60",
+    "0x4d3c050"
+  ],
+  "fixed_rows": [
+    [
+      4,
+      256,
+      0,
+      0
+    ],
+    [
+      3,
+      8192,
+      0,
+      0
+    ],
+    [
+      1,
+      1048576,
+      0,
+      0
+    ],
+    [
+      8,
+      2097152,
+      0,
+      0
+    ],
+    [
+      14,
+      16777216,
+      0,
+      0
+    ],
+    [
+      43,
+      33554432,
+      0,
+      0
+    ],
+    [
+      2,
+      67108864,
+      0,
+      0
+    ],
+    [
+      7,
+      268435456,
+      0,
+      0
+    ],
+    [
+      11,
+      536870912,
+      0,
+      0
+    ],
+    [
+      13,
+      1073741824,
+      0,
+      0
+    ],
+    [
+      45,
+      524288,
+      0,
+      0
+    ],
+    [
+      46,
+      512,
+      0,
+      0
+    ],
+    [
+      49,
+      4194304,
+      0,
+      0
+    ],
+    [
+      156,
+      0,
+      0,
+      0
+    ],
+    [
+      50,
+      134217728,
+      0,
+      0
+    ]
+  ],
+  "cases": 457,
+  "cases_per_kind": {
+    "T: builder preconditions, original fixed rows": 114,
+    "R: fixed rows replaced in the emulated .rodata": 8,
+    "D: modelled engines": 332,
+    "V: physical V100 engine records": 3
+  },
+  "branches": {
+    "builder: fixed row with more than one mask bit": 4,
+    "builder: nonstall rows already built": 8,
+    "builder: nonstall vector with bit 5 reported": 18,
+    "builder: slot 0x330 failed": 6,
+    "builder: slot 0x338 failed": 58,
+    "builder: stall rows already built": 14,
+    "builder: success": 299,
+    "builder: table init failed": 72,
+    "engine rows: GPU+0x1ea0 slot 0x190 called": 136,
+    "engine rows: GPU+0x1ea0 slot 0x190 failed": 4,
+    "engine rows: descriptor lookup failed": 8,
+    "engine rows: engine index lookup failed": 8,
+    "engine rows: engine without an object": 143,
+    "engine rows: interrupt service registered": 308,
+    "engine rows: masks kept zero by Intr+0x3f1": 128,
+    "engine rows: no engines": 25,
+    "engine rows: nonstall provider called": 144,
+    "engine rows: nonstall provider failed": 8,
+    "engine rows: nonstall vector routed through slot 0x2e0": 70,
+    "engine rows: object without the interrupt interface": 143,
+    "engine rows: row append failed": 8,
+    "engine rows: scratch allocation failed": 8,
+    "engine rows: service registration failed without freeing": 8,
+    "engine rows: stall provider called": 140,
+    "engine rows: stall provider failed": 6,
+    "engine rows: stall vector routed through slot 0x2e8": 70,
+    "fixed rows: append failed": 6,
+    "fixed rows: skipped without flag bit 1": 154
+  },
+  "container_diagnostics_not_compared": 44,
+  "physical_gv100": {
+    "source": "reports/engine-cache-binary.json physical_gv100.table_bytes",
+    "flags": 3,
+    "engine_count_supplied": 15,
+    "engine_lookup": "original _nv040256rm over the 16 records",
+    "stall_provider": "fixture: column 7 of the engine's own record",
+    "nonstall_provider": "fixture: stores nothing, so the column stays 0xffffffff",
+    "rows": [
+      {
+        "index": 0,
+        "engine": 4,
+        "pmc_mask": "0x00000100",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 1,
+        "engine": 3,
+        "pmc_mask": "0x00002000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 2,
+        "engine": 1,
+        "pmc_mask": "0x00100000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 3,
+        "engine": 8,
+        "pmc_mask": "0x00200000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 4,
+        "engine": 14,
+        "pmc_mask": "0x01000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 5,
+        "engine": 43,
+        "pmc_mask": "0x02000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 6,
+        "engine": 2,
+        "pmc_mask": "0x04000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 7,
+        "engine": 7,
+        "pmc_mask": "0x10000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 8,
+        "engine": 11,
+        "pmc_mask": "0x20000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 9,
+        "engine": 13,
+        "pmc_mask": "0x40000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 10,
+        "engine": 45,
+        "pmc_mask": "0x00080000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 11,
+        "engine": 46,
+        "pmc_mask": "0x00000200",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 12,
+        "engine": 49,
+        "pmc_mask": "0x00400000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 13,
+        "engine": 156,
+        "pmc_mask": "0x00000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 14,
+        "engine": 50,
+        "pmc_mask": "0x08000000",
+        "nonstall_vector": "0x0",
+        "stall_vector": "0x0",
+        "source": "fixed"
+      },
+      {
+        "index": 15,
+        "engine": 84,
+        "pmc_mask": "0x00001000",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0xc",
+        "source": "GRAPHICS"
+      },
+      {
+        "index": 16,
+        "engine": 15,
+        "pmc_mask": "0x00000020",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x5",
+        "source": "CE0"
+      },
+      {
+        "index": 17,
+        "engine": 16,
+        "pmc_mask": "0x00000040",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x6",
+        "source": "CE1"
+      },
+      {
+        "index": 18,
+        "engine": 17,
+        "pmc_mask": "0x00000080",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x7",
+        "source": "CE2"
+      },
+      {
+        "index": 19,
+        "engine": 65,
+        "pmc_mask": "0x00020000",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x11",
+        "source": "NVDEC"
+      },
+      {
+        "index": 20,
+        "engine": 47,
+        "pmc_mask": "0x00008000",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0xf",
+        "source": "SEC2"
+      },
+      {
+        "index": 21,
+        "engine": 38,
+        "pmc_mask": "0x00010000",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x10",
+        "source": "NVENC0"
+      },
+      {
+        "index": 22,
+        "engine": 39,
+        "pmc_mask": "0x00000002",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x1",
+        "source": "NVENC1"
+      },
+      {
+        "index": 23,
+        "engine": 18,
+        "pmc_mask": "0x00000400",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0xa",
+        "source": "CE3"
+      },
+      {
+        "index": 24,
+        "engine": 19,
+        "pmc_mask": "0x00000800",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0xb",
+        "source": "CE4"
+      },
+      {
+        "index": 25,
+        "engine": 20,
+        "pmc_mask": "0x00000004",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x2",
+        "source": "CE5"
+      },
+      {
+        "index": 26,
+        "engine": 40,
+        "pmc_mask": "0x00000010",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x4",
+        "source": "NVENC2"
+      },
+      {
+        "index": 27,
+        "engine": 21,
+        "pmc_mask": "0x00004000",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0xe",
+        "source": "CE6"
+      },
+      {
+        "index": 28,
+        "engine": 22,
+        "pmc_mask": "0x00000001",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x0",
+        "source": "CE7"
+      },
+      {
+        "index": 29,
+        "engine": 23,
+        "pmc_mask": "0x00000008",
+        "nonstall_vector": "0xffffffff",
+        "stall_vector": "0x3",
+        "source": "CE8"
+      }
+    ]
+  },
+  "oracle": "target/gpu-stage/original-intr-table.txt",
+  "oracle_sha256": "9cce16f762abfbea22d6c725dc0c84590bc3b2bf35a209a8b11a92c2787724cb",
+  "scope": "Original GV100 host interrupt table builder with its fixed-row and per-engine-row slot functions and the vector helpers of the table. Allocation, the engine count, engine objects, vector providers, routing slots and diagnostics are fixture-supplied; no hardware executed."
+}

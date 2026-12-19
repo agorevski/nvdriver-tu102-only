@@ -1,0 +1,504 @@
+{
+  "scope": "Read-only interpretation correction/reconciliation. Production source unchanged; two separate live captures are not merged into one object/timestamp trace.",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "conclusion": "028309\u2192028308 is genuine OBJFIFO StateLoad. Original ACR WPR preparation invokes it early while constructing a FIFO-lite CeUtils channel; later top-level engine69 invokes FIFO StateLoad again. Engine70 wrapper004147 is DPAUX, not FIFO.",
+  "class_relocation_proof": [
+    {
+      "name": "OBJFIFO",
+      "class_id": "0xb02365",
+      "definition": "_nv003103rm",
+      "metadata_offset": "0x4da5d80",
+      "load_slot_offset": "metadata+0x80 / EngState-vtable+0x68",
+      "wrapper": "_nv004197rm"
+    },
+    {
+      "name": "OBJDPAUX",
+      "class_id": "0xfd2ab9",
+      "definition": "_nv003098rm",
+      "metadata_offset": "0x4dc6fc0",
+      "load_slot_offset": "metadata+0x80 / EngState-vtable+0x68",
+      "wrapper": "_nv004147rm"
+    }
+  ],
+  "fifo_metadata_body": "OBJFIFO staticmetadata4da5d80+118 resolves028309;004197 adjustsEngState-8 then calls originalobjectvtable118. 028309 initializes timeout, calls028308, then selected780 callback on success.",
+  "early_callsite_instructions": [
+    "0x669c598: MOV R9, qword ptr [RBP + 0x10]",
+    "0x669c59c: MOV RSI, qword ptr [RBP]",
+    "0x669c5a0: XOR EDX, EDX",
+    "0x669c5a2: MOV EAX, dword ptr [R13 + 0x270]",
+    "0x669c5a9: MOV RDI, R12",
+    "0x669c5ac: ADD dword ptr [R9 + 0x130], 0x1",
+    "0x669c5b4: MOV dword ptr [R9 + 0x12c], EAX",
+    "0x669c5bb: MOV RAX, qword ptr [RSI]",
+    "0x669c5be: MOV RAX, qword ptr [RAX + 0x118]",
+    "0x669c5c5: CALL 0x06fefa20",
+    "0x669c5ca: MOV R15D, EAX",
+    "0x669c5cd: TEST EAX, EAX",
+    "0x669c5cf: JNZ 0x0669d0c5"
+  ],
+  "live_dispatch": {
+    "capture": "reports/original-live-init-bp-4/timestamped-dispatch.json",
+    "separate_capture_from_PT": true,
+    "observed_gpu_owner_groups": 8,
+    "observations": [
+      {
+        "sample": 248,
+        "source_line": 249,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143562449021753,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a52e0008",
+        "gpu_ordinal": 0,
+        "engine_owner": "0xffff8cae8f38c010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 249,
+        "source_line": 250,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143562449166347,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a52e0008",
+        "gpu_ordinal": 0,
+        "engine_owner": "0xffff8cb46993f810",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 505,
+        "source_line": 506,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143563065010585,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ac6a0008",
+        "gpu_ordinal": 1,
+        "engine_owner": "0xffff8cae903f5010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 506,
+        "source_line": 507,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143563065161753,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ac6a0008",
+        "gpu_ordinal": 1,
+        "engine_owner": "0xffff8caeb42d7010",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 762,
+        "source_line": 763,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143563849564157,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ad220008",
+        "gpu_ordinal": 2,
+        "engine_owner": "0xffff8c8f08c7e010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 763,
+        "source_line": 764,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143563849723249,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ad220008",
+        "gpu_ordinal": 2,
+        "engine_owner": "0xffff8caea64b9810",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 1019,
+        "source_line": 1020,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143564642356019,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a3cc0008",
+        "gpu_ordinal": 3,
+        "engine_owner": "0xffff8cb3ada7b010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 1020,
+        "source_line": 1021,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143564642522231,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a3cc0008",
+        "gpu_ordinal": 3,
+        "engine_owner": "0xffff8cb494607010",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 1276,
+        "source_line": 1277,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143565426556929,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a3d08008",
+        "gpu_ordinal": 4,
+        "engine_owner": "0xffff8cb3af2f6010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 1277,
+        "source_line": 1278,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143565426706039,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3a3d08008",
+        "gpu_ordinal": 4,
+        "engine_owner": "0xffff8cae92f3a010",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 1533,
+        "source_line": 1534,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143566209039269,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ab888008",
+        "gpu_ordinal": 5,
+        "engine_owner": "0xffff8caebc6c0010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 1534,
+        "source_line": 1535,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143566209192460,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb3ab888008",
+        "gpu_ordinal": 5,
+        "engine_owner": "0xffff8cb3aa47f810",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 1790,
+        "source_line": 1791,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143567078068538,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb415388008",
+        "gpu_ordinal": 6,
+        "engine_owner": "0xffff8cb3b2fcc010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 1791,
+        "source_line": 1792,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143567078233438,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8cb415388008",
+        "gpu_ordinal": 6,
+        "engine_owner": "0xffff8cb41cf81810",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      },
+      {
+        "sample": 2047,
+        "source_line": 2048,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143568115939655,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8caeaefc8008",
+        "gpu_ordinal": 7,
+        "engine_owner": "0xffff8cb57497d010",
+        "callback_address": "0xffffffffc26b19e0",
+        "callback": {
+          "name": "_nv004197rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004197rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 69
+      },
+      {
+        "sample": 2048,
+        "source_line": 2049,
+        "pid": 535409,
+        "tid": 535409,
+        "perf_time_ns": 143568116104973,
+        "stage": "Load",
+        "site": "0xffffffffc20b761f",
+        "gpu_owner": "0xffff8caeaefc8008",
+        "gpu_ordinal": 7,
+        "engine_owner": "0xffff8cb3a3b91010",
+        "callback_address": "0xffffffffc275b440",
+        "callback": {
+          "name": "_nv004147rm",
+          "offset": "0x0",
+          "aliases": [
+            "_nv004147rm"
+          ]
+        },
+        "load_flags": 0,
+        "engine_ordinal": 70
+      }
+    ],
+    "limitation": "Attempted immediate dispatches; no return statuses/PCI BDF mapping or downstream HAL completion established."
+  },
+  "early_PT": {
+    "capture": "reports/original-live-init-pt-3/acr-early-fifo-all-calls.txt",
+    "bounded_lines": 30000,
+    "observed_source_calls": [
+      {
+        "source": "_nv016753rm+0x1ed",
+        "destination": "_nv019032rm+0x0",
+        "line": 2471,
+        "text": "    native-hello 533679/533679 142449.824638446:   call                 ffffffffc251e41d _nv016753rm+0x1ed ([kernel.kallsyms]) => ffffffffc1c42920 _nv019032rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv019032rm+0x46",
+        "destination": "_nv043991rm+0x0",
+        "line": 2472,
+        "text": "    native-hello 533679/533679 142449.824638766:   call                 ffffffffc1c42966 _nv019032rm+0x46 ([kernel.kallsyms]) => ffffffffc1fac790 _nv043991rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv043991rm+0x161",
+        "destination": "_nv006444rm+0x0",
+        "line": 2489,
+        "text": "    native-hello 533679/533679 142449.824639086:   call                 ffffffffc1fac8f1 _nv043991rm+0x161 ([kernel.kallsyms]) => ffffffffc26a8d90 _nv006444rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv006444rm+0xd9",
+        "destination": "_nv019130rm+0x0",
+        "line": 2500,
+        "text": "    native-hello 533679/533679 142449.824639725:   call                 ffffffffc26a8e69 _nv006444rm+0xd9 ([kernel.kallsyms]) => ffffffffc1fb3530 _nv019130rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv019130rm+0x9b",
+        "destination": "_nv030544rm+0x0",
+        "line": 2725,
+        "text": "    native-hello 533679/533679 142449.824648045:   call                 ffffffffc1fb35cb _nv019130rm+0x9b ([kernel.kallsyms]) => ffffffffc20b0d30 _nv030544rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv019130rm+0xb5",
+        "destination": "_nv028064rm+0x0",
+        "line": 2728,
+        "text": "    native-hello 533679/533679 142449.824648045:   call                 ffffffffc1fb35e5 _nv019130rm+0xb5 ([kernel.kallsyms]) => ffffffffc20079c0 _nv028064rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv028064rm+0x4c5",
+        "destination": "__x86_indirect_thunk_rax+0x0",
+        "line": 2851,
+        "text": "    native-hello 533679/533679 142449.824654445:   tr end  call         ffffffffc2007e85 _nv028064rm+0x4c5 ([kernel.kallsyms]) => ffffffffafa01f80 __x86_indirect_thunk_rax+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv028309rm+0x38",
+        "destination": "_nv028308rm+0x0",
+        "line": 2859,
+        "text": "    native-hello 533679/533679 142449.824654445:   call                 ffffffffc200e288 _nv028309rm+0x38 ([kernel.kallsyms]) => ffffffffc2024bd0 _nv028308rm+0x0 ([kernel.kallsyms])"
+      },
+      {
+        "source": "_nv016753rm+0x216",
+        "destination": "_nv044027rm+0x0",
+        "line": 21961,
+        "text": "    native-hello 533679/533679 142449.825440005:   call                 ffffffffc251e446 _nv016753rm+0x216 ([kernel.kallsyms]) => ffffffffc1fa3470 _nv044027rm+0x0 ([kernel.kallsyms])"
+      }
+    ],
+    "limitation": "Bounded decoded window; root reports no decode errors but cutoff. Static targets and observed local source-call order support this bootstrap path, not a complete lossless initialization chain or runtime pointer dereference."
+  },
+  "static_semantic_chain": [
+    "016753 WPR gather ->019032 CE check/init ->043991(memmanager CeUtils init,bFifoLite=true) ->006444 CeUtils create ->019130 CeUtils constructor FIFO_LITE bit2 branch ->030544 actualOBJFIFO getter ->028064 internal FIFO-lite channel construction ->objectvtable118 flags0 ->028309 ->028308",
+    "028064 allocates paired channel/resource owner records, links FIFO848/850 and marker7c5, prepares channel bookkeeping, invokesFIFOload before VM/pushbuffer/USERD/RAMFC construction; does not represent Falcon StateLoad",
+    "Later lifecycle dispatch engine69 calls004197 to the same FIFO virtual method, independently of the earlier on-demand internal copy channel path"
+  ],
+  "guidance580": {
+    "memmgrInitCeUtils": "src/nvidia/src/kernel/gpu/mem_mgr/mem_mgr.c4107: bFifoLite sets NV0050_CEUTILS_FLAGS_FIFO_LITE, then constructs CeUtils",
+    "flag": "src/common/sdk/nvidia/inc/class/cl0050.h57: FIFO_LITE isbit2",
+    "public_private_difference": "src/nvidia/src/kernel/gpu/mem_mgr/ce_utils.c182 returnsNV_ERR_NOT_SUPPORTED for FIFO_LITE in the public kernel-only code. Closed580 original implements it, so public source alone cannot replace this bootstrap recipe.",
+    "classids": "g_eng_desc_nvoc.h confirms b02365 OBJFIFO and fd2ab9 OBJDPAUX"
+  },
+  "UseCe_policy": {
+    "observed_CeUtils_init_is_conditional": true,
+    "original_gate": "016753 calls019039/019032 only inside shadow-present ACR386, GPU4de4==0 and ACR385!=0 branch. It is not proactive/unconditional on this observed parent path.",
+    "runtime_field_inference": "Given unchanged matching code and this observed callsite, the branch was taken; infer the tested runtime conditions, not the origin of ACR385.",
+    "registry_not_proven": "016731 only overwrites385=(lowbyteDWORD)&1 when RMAcrUseCeForShadowCopy read returnsNV_OK. These captures do not expose the read status/value or constructor defaults; an explicit registryDWORD1 is NOT established.",
+    "transfer_evidence": "PT also observes016753+216 calling044027. This proves a transfer routine was invoked; it does not capture source/destination/length/status/content or establish completed/authenticated shadow copy.",
+    "Rust_CPU_path": "Explicit owned385=0 follows original CPU mapping/copy branch and skips this CEutils bootstrap for WPRshadow copy. Existing Rust CPU policy still requires its actual selected registry/configuration ownership; this does not eliminate normal FIFO/CE/GR admission later or establish default-configuration parity."
+  },
+  "REA_evidence": {
+    "_nv004147rm": "ev_9ce9f906921c63aff9d145cf3fc3dc26bf890b3f46cf901335d63f550e12ded9",
+    "_nv004197rm": "ev_bb200aaec0537429a3711f0f48d95b6c4d12ddff6633ba9d7944bd4e8f39a030",
+    "_nv028064rm": "ev_deee755c6a66d13a9c8e9c26e4d0f8e951e2a322c5be122cdd680d79e83ac1e7",
+    "_nv019130rm": "ev_7f6d680ab4c975a50f95fef352deb333f5d0c5f4a805c6448f4e1e7734d056a2",
+    "_nv019032rm": "ev_9ebd3241ffeb2cb556f3f0b662130793d5ad26f36be5c8972261a158ee11f349",
+    "_nv043991rm": "ev_eeed0aedc7def57c4bacbe518139fdcfa142ddb2fc21f71adc41990e4e841236",
+    "_nv006444rm": "ev_07c0b3410e8d6edd3a527b46ce156a7b2747d5e22960a05739858941705906fa",
+    "_nv030544rm": "ev_fa22061824030a042ba33bacd83ba62c8cbf23a4fda6539f228d20dace72c340",
+    "_nv016731rm": "ev_3a17ba0d0e687619c65b750d1678df40daad7623198b4140f171f94ae97e7139",
+    "_nv016753rm": "ev_ab2cfda66146f68a5b2bc649f83ef496607ca6ef330d6305b16de029a51e76c0"
+  },
+  "inputs_sha256": {
+    "/home/geodd/nvidia-driver-rs/reports/original-live-init-bp-4/timestamped-dispatch.json": "8d3b7c38ed58785e0a8078605ffde60f672292674005b97490db981e37cfb796",
+    "/home/geodd/nvidia-driver-rs/reports/original-live-init-pt-3/live-initialization-timeline.json": "83fc63a90a16c2b6cbe185c74c5f36e093b3216427d8e18f5a2947dea0124e04",
+    "/home/geodd/nvidia-driver-rs/reports/original-live-init-pt-3/acr-early-fifo-all-calls.txt": "08de69f64edc4fbce36f365a1f372cb9b1ef31fb4995aae6803d6b9daa4e5038",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/generated/g_eng_desc_nvoc.h": "f09ab2c161556e432b30ae2cd2dc62b258a261b15a11428f36b3920631e431ce",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/mem_mgr/mem_mgr.c": "89363c7b4061ced1e2a3f9bf567b4d342d9875fff2499289af69abfda70c3dce",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/nvidia/src/kernel/gpu/mem_mgr/ce_utils.c": "6271ce93089c0f57537a5b0fa7c981a03775d6e88271a6a0851ff294bc37f3f9",
+    "/home/geodd/nvidia-driver/analysis-580.178.04/reference/open-gpu-kernel-modules-580.178.04/src/common/sdk/nvidia/inc/class/cl0050.h": "7a94f2db4c6fb97ae9f38f5f12e7c27b0de67eb581943d2244aac29cd4a80e56",
+    "/home/geodd/nvidia-driver-rs/reports/gpu-wpr-policy-rea/_nv016731rm.rea.json": "41af2aab38c3f4aac003f935080d1a3d17cf68544c8335c9c2d55e203e9b1267",
+    "/home/geodd/nvidia-driver-rs/reports/gpu-wpr-policy-rea/_nv016753rm.rea.json": "10d3183ce45157e26a8a4b177c084eefcba3ba7e8815f88149c6a9704ac7b541"
+  },
+  "validation": "Exact original SHA, both classIDs, both Load-wrapper relocations, FIFO body relocation, zero flags/118 indirect callsite, eight independent live owner groups and local PT callchain assertions passed.",
+  "changed_production_files": []
+}

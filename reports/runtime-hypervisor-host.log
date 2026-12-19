@@ -1,0 +1,25 @@
+
+running 7 tests
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+test actual_architecture_cache_refs_and_failed_last_free_remain_owned_until_drain ... ok
+test child_references_and_each_close_failure_retain_real_parents_until_retry ... ok
+test every_initial_allocation_failure_retains_partial_parents_for_retry_or_abort ... ok
+test namespaces_and_timeout_ids_are_distinct_and_never_reused_after_failure_or_reinitialize ... ok
+test pending_and_live_instances_block_shutdown_but_leave_cleanup_access_available ... ok
+test real_sleepable_mutex_serializes_callbacks_and_rejects_recursive_or_atomic_access ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test cleanup_retries_after_children_and_dma_have_already_closed ... ok
+test distinct_installed_graphs_and_real_scoped_timeout_identity ... ok
+test dma_close_failure_keeps_instance_after_all_cpu_children_closed ... ok
+test every_cpu_allocation_failure_retains_until_original_owner_cleanup ... ok
+test factory_samples_current_boot_registers_before_allocating ... ok
+test partial_constructor_keeps_instance_through_repeated_close_failure_and_other_device ... ok
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{"irq_adapter_mock_cases_passed":17,"hardware_exercised":false}

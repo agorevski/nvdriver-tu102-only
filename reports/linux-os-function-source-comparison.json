@@ -1,0 +1,17 @@
+[
+  {
+    "function": "os_get_current_thread",
+    "installer_source_matches_reference": true,
+    "installer_function_sha256": "3c4575a99685e49a43cdc209777ca6e595d384c3eb5a5ddca0e55423b87c732c"
+  },
+  {
+    "function": "os_get_monotonic_time_ns",
+    "installer_source_matches_reference": true,
+    "installer_function_sha256": "8d3ec4a298979cfb8ec6a911bcee018ed84615a41710a9fe3a07f8822ca44b51"
+  },
+  {
+    "function": "os_get_monotonic_tick_resolution_ns",
+    "installer_source_matches_reference": true,
+    "installer_function_sha256": "38dacd8bb253a122b712976ae6ba0426ff233ee79fedf99200c0662b50f8f2e2"
+  }
+]

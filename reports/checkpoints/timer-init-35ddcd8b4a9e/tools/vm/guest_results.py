@@ -1,0 +1,39 @@
+"""Acceptance checks for the bounded EDU adapter experiment, not GPU parity."""
+
+
+def validate_guest_results(results, serial, iommu):
+    errors = []
+    if len(results) != 2:
+        return ["expected one MSI and one INTx result"]
+    if [r.get("irq_mode") for r in results] != [2, 4]:
+        errors.append("expected ordered MSI and INTx results")
+    for index, result in enumerate(results):
+        # Source's fixed path: 32 probe + 2*11 transfer + 56 GPU
+        # lifetime assertions. Variable DMA polling reads are counted separately.
+        if result.get("checks") != 110:
+            errors.append(f"result {index}: expected 110 distinct assertions")
+        for field, minimum in (("rust_backing_checks", 35),
+                               ("gpu_cleanup_retries", 1), ("gpu_register_checks", 11),
+                               ("gpu_operation_checks", 22),
+                               ("dma_poll_reads", 2)):
+            value = result.get(field)
+            if type(value) is not int or value < minimum:
+                errors.append(f"result {index}: missing/incomplete {field}")
+        for field, minimum in (("host_os_checks", 9), ("host_irq_checks", 8)):
+            value=result.get(field)
+            if type(value) is not int or value<minimum:
+                errors.append(f"result {index}: missing/incomplete {field}")
+        if result.get("thread_state_checks") != 12:
+            errors.append(f"result {index}: missing/incomplete thread_state_checks")
+        if result.get("iommu_dma_domain") is not iommu:
+            errors.append(f"result {index}: unexpected DMA domain")
+        if result.get("gpu_parity") is not False:
+            errors.append(f"result {index}: invalid GPU parity claim")
+        if result.get("dma_roundtrip_bytes") != 64:
+            errors.append(f"result {index}: missing DMA round trip")
+    for mode in (2, 4):
+        if f"NV_RS_VM_CLEAN_UNLOAD_{mode}" not in serial:
+            errors.append(f"missing clean unload for IRQ mode {mode}")
+    if "NV_RS_VM_FAIL" in serial or "Kernel panic" in serial:
+        errors.append("guest reported a failure")
+    return errors

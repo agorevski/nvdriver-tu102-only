@@ -1,0 +1,8336 @@
+{
+ "children": [
+  {
+   "gpu_offset": 7792,
+   "slots": 1,
+   "class_id": 14105849,
+   "name": "Jtag",
+   "early": true,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002991rm",
+    "sec": ".rodata",
+    "off": 81483808,
+    "size": 280,
+    "cid": 14105849,
+    "prov": 0,
+    "create": "_nv006158rm",
+    "p18": "_nv002566rm",
+    "p20": "_nv005358rm"
+   },
+   "metadata_rodata": "0x4db56e0",
+   "stage_slots": {}
+  },
+  {
+   "gpu_offset": 7800,
+   "slots": 1,
+   "class_id": 9812593,
+   "name": "OBJFUSE",
+   "early": true,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003106rm",
+    "sec": ".rodata",
+    "off": 81427136,
+    "size": 792,
+    "cid": 9812593,
+    "prov": 0,
+    "create": "_nv006265rm",
+    "p18": "_nv002681rm",
+    "p20": "_nv005473rm"
+   },
+   "metadata_rodata": "0x4da7980",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004206rm",
+     "body": "_nv028937rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 7808,
+   "slots": 1,
+   "class_id": 12191477,
+   "name": "Pxuc",
+   "early": true,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 7816,
+   "slots": 1,
+   "class_id": 13748566,
+   "name": "OBJBIF",
+   "early": true,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003083rm",
+    "sec": ".rodata",
+    "off": 81347168,
+    "size": 4824,
+    "cid": 13748566,
+    "prov": 0,
+    "create": "_nv006243rm",
+    "p18": "_nv002658rm",
+    "p20": "_nv005450rm"
+   },
+   "metadata_rodata": "0x4d94000",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004040rm",
+     "body": "_nv017157rm",
+     "meta_slot": "0x190",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004045rm",
+     "body": "_nv017796rm",
+     "meta_slot": "0x198",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004042rm",
+     "body": "_nv017792rm",
+     "meta_slot": "0x1a0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004043rm",
+     "body": "_nv017793rm",
+     "meta_slot": "0x1a8",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004044rm",
+     "body": "_nv004044rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004046rm",
+     "body": "_nv004046rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004041rm",
+     "body": "_nv017791rm",
+     "meta_slot": "0x1b0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005948rm",
+    "_nv005949rm",
+    "_nv005950rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostLoad": {
+     "wrapper": "_nv004044rm",
+     "object_slot": "0x828",
+     "function": "_nv017795rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004046rm",
+     "object_slot": "0x830",
+     "function": "_nv017799rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 7824,
+   "slots": 1,
+   "class_id": 14411043,
+   "name": "KernelBif",
+   "early": true,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002992rm",
+    "sec": ".rodata",
+    "off": 81348544,
+    "size": 9192,
+    "cid": 14411043,
+    "prov": 0,
+    "create": "_nv006159rm",
+    "p18": "_nv002567rm",
+    "p20": "_nv005359rm"
+   },
+   "metadata_rodata": "0x4d946a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003757rm",
+     "body": "_nv039104rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003758rm",
+     "body": "_nv039251rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003759rm",
+     "body": "_nv039252rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003760rm",
+     "body": "_nv003760rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003761rm",
+     "body": "_nv039255rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005901rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostLoad": {
+     "wrapper": "_nv003760rm",
+     "object_slot": "0x100",
+     "function": "_nv039254rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 7832,
+   "slots": 1,
+   "class_id": 2394082,
+   "name": "Nne",
+   "early": true,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 7840,
+   "slots": 1,
+   "class_id": 10136846,
+   "name": "OBJMC",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003135rm",
+    "sec": ".rodata",
+    "off": 81523104,
+    "size": 472,
+    "cid": 10136846,
+    "prov": 0,
+    "create": "_nv006292rm",
+    "p18": "_nv002710rm",
+    "p20": "_nv005502rm"
+   },
+   "metadata_rodata": "0x4dbf020",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004305rm",
+     "body": "_nv043560rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "PreInitUnlocked": {
+     "wrapper": "_nv004310rm",
+     "body": "_nv043631rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004307rm",
+     "body": "_nv043628rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004308rm",
+     "body": "_nv043629rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004309rm",
+     "body": "_nv043630rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004306rm",
+     "body": "_nv043626rm",
+     "meta_slot": "0x118",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006001rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 7848,
+   "slots": 1,
+   "class_id": 3680255,
+   "name": "KernelMc",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003023rm",
+    "sec": ".rodata",
+    "off": 81524512,
+    "size": 272,
+    "cid": 3680255,
+    "prov": 0,
+    "create": "_nv006188rm",
+    "p18": "_nv002598rm",
+    "p20": "_nv005390rm"
+   },
+   "metadata_rodata": "0x4dbf5e0",
+   "stage_slots": {
+    "InitLocked": {
+     "wrapper": "_nv003871rm",
+     "body": "_nv041564rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003872rm",
+     "body": "_nv041565rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   },
+   "hal_binders": [],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 7856,
+   "slots": 1,
+   "class_id": 5003204,
+   "name": "PrivRing",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003233rm",
+    "sec": ".rodata",
+    "off": 81525152,
+    "size": 512,
+    "cid": 5003204,
+    "prov": 0,
+    "create": "_nv006373rm",
+    "p18": "_nv002808rm",
+    "p20": "_nv005600rm"
+   },
+   "metadata_rodata": "0x4dbf7a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004699rm",
+     "body": "_nv053008rm",
+     "meta_slot": "0x148",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 7864,
+   "slots": 1,
+   "class_id": 6071859,
+   "name": "SwIntr",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003271rm",
+    "sec": ".rodata",
+    "off": 81522176,
+    "size": 400,
+    "cid": 6071859,
+    "prov": 0,
+    "create": "_nv006407rm",
+    "p18": "_nv002846rm",
+    "p20": "_nv005638rm"
+   },
+   "metadata_rodata": "0x4dbebe0",
+   "stage_slots": {}
+  },
+  {
+   "gpu_offset": 7872,
+   "slots": 1,
+   "class_id": 1527329,
+   "name": "MemorySystem",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003061rm",
+    "sec": ".rodata",
+    "off": 81403584,
+    "size": 36256,
+    "cid": 1527329,
+    "prov": 0,
+    "create": "_nv006224rm",
+    "p18": "_nv002636rm",
+    "p20": "_nv005428rm"
+   },
+   "metadata_rodata": "0x4da1c60",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003975rm",
+     "body": "_nv044436rm",
+     "meta_slot": "0x180",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003981rm",
+     "body": "_nv003981rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PreInitUnlocked": {
+     "wrapper": "_nv003982rm",
+     "body": "_nv045897rm",
+     "meta_slot": "0x188",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003977rm",
+     "body": "_nv045882rm",
+     "meta_slot": "0x190",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003978rm",
+     "body": "_nv045883rm",
+     "meta_slot": "0x198",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003979rm",
+     "body": "_nv045893rm",
+     "meta_slot": "0x1a0",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003980rm",
+     "body": "_nv045894rm",
+     "meta_slot": "0x1a8",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003983rm",
+     "body": "_nv045898rm",
+     "meta_slot": "0x1b0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003984rm",
+     "body": "_nv045899rm",
+     "meta_slot": "0x1f0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003976rm",
+     "body": "_nv045879rm",
+     "meta_slot": "0x1b8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005937rm",
+    "_nv005938rm",
+    "_nv005939rm",
+    "_nv005940rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PreInitLocked": {
+     "wrapper": "_nv003981rm",
+     "object_slot": "0x10d0",
+     "function": "_nv045895rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 7880,
+   "slots": 1,
+   "class_id": 8368113,
+   "name": "KernelMemorySystem",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003024rm",
+    "sec": ".rodata",
+    "off": 81404992,
+    "size": 1304,
+    "cid": 8368113,
+    "prov": 0,
+    "create": "_nv006189rm",
+    "p18": "_nv002599rm",
+    "p20": "_nv005391rm"
+   },
+   "metadata_rodata": "0x4da2300",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003873rm",
+     "body": "_nv041583rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003878rm",
+     "body": "_nv041691rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003875rm",
+     "body": "_nv041688rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "PreLoad": {
+     "wrapper": "_nv003879rm",
+     "body": "_nv041692rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003876rm",
+     "body": "_nv041689rm",
+     "meta_slot": "0xe0",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003877rm",
+     "body": "_nv041690rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003880rm",
+     "body": "_nv041693rm",
+     "meta_slot": "0xe8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003881rm",
+     "body": "_nv041694rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003874rm",
+     "body": "_nv041687rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005925rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 7888,
+   "slots": 1,
+   "class_id": 2272583,
+   "name": "MemoryManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003058rm",
+    "sec": ".rodata",
+    "off": 81406752,
+    "size": 3344,
+    "cid": 2272583,
+    "prov": 0,
+    "create": "_nv006221rm",
+    "p18": "_nv002633rm",
+    "p20": "_nv005425rm"
+   },
+   "metadata_rodata": "0x4da2980",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003951rm",
+     "body": "_nv043850rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003956rm",
+     "body": "_nv044123rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003953rm",
+     "body": "_nv044120rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003954rm",
+     "body": "_nv044121rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003955rm",
+     "body": "_nv044122rm",
+     "meta_slot": "0x120",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003957rm",
+     "body": "_nv044124rm",
+     "meta_slot": "0x128",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003958rm",
+     "body": "_nv044125rm",
+     "meta_slot": "0x130",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003952rm",
+     "body": "_nv044119rm",
+     "meta_slot": "0x138",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005935rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 7896,
+   "slots": 1,
+   "class_id": 9052351,
+   "name": "OBJFBFLCN",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003101rm",
+    "sec": ".rodata",
+    "off": 81409408,
+    "size": 648,
+    "cid": 9052351,
+    "prov": 0,
+    "create": "_nv006261rm",
+    "p18": "_nv002676rm",
+    "p20": "_nv005468rm"
+   },
+   "metadata_rodata": "0x4da3200",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004173rm",
+     "body": "_nv027196rm",
+     "meta_slot": "0x218",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004175rm",
+     "body": "_nv027306rm",
+     "meta_slot": "0x220",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004176rm",
+     "body": "_nv027308rm",
+     "meta_slot": "0x228",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004177rm",
+     "body": "_nv004177rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004178rm",
+     "body": "_nv027312rm",
+     "meta_slot": "0x230",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004179rm",
+     "body": "_nv004179rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004174rm",
+     "body": "_nv027305rm",
+     "meta_slot": "0x238",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005969rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004177rm",
+     "object_slot": "0x1b0",
+     "function": "_nv027311rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004179rm",
+     "object_slot": "0x1b8",
+     "function": "_nv027315rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 7904,
+   "slots": 1,
+   "class_id": 12268217,
+   "name": "OBJHSHUBMANAGER",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003127rm",
+    "sec": ".rodata",
+    "off": 81542848,
+    "size": 312,
+    "cid": 12268217,
+    "prov": 0,
+    "create": "_nv006285rm",
+    "p18": "_nv002702rm",
+    "p20": "_nv005494rm"
+   },
+   "metadata_rodata": "0x4dc3d80",
+   "stage_slots": {
+    "InitLocked": {
+     "wrapper": "_nv004281rm",
+     "body": "_nv035792rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004280rm",
+     "body": "_nv035791rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   },
+   "hal_binders": [],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 7912,
+   "slots": 12,
+   "class_id": 5976881,
+   "name": "Hshub",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002976rm",
+    "sec": ".rodata",
+    "off": 81543264,
+    "size": 776,
+    "cid": 5976881,
+    "prov": 0,
+    "create": "_nv006147rm",
+    "p18": "_nv002551rm",
+    "p20": "_nv005343rm"
+   },
+   "metadata_rodata": "0x4dc3f20",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003723rm",
+     "body": "_nv035667rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003726rm",
+     "body": "_nv035860rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003727rm",
+     "body": "_nv035861rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003725rm",
+     "body": "_nv035859rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv003724rm",
+     "body": "_nv035775rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005893rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8008,
+   "slots": 1,
+   "class_id": 4577866,
+   "name": "OBJSEQ",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003158rm",
+    "sec": ".rodata",
+    "off": 81577376,
+    "size": 848,
+    "cid": 4577866,
+    "prov": 0,
+    "create": "_nv006311rm",
+    "p18": "_nv002733rm",
+    "p20": "_nv005525rm"
+   },
+   "metadata_rodata": "0x4dcc460",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004472rm",
+     "body": "_nv056226rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8016,
+   "slots": 1,
+   "class_id": 10326962,
+   "name": "GpuMutexMgr",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002959rm",
+    "sec": ".rodata",
+    "off": 81483392,
+    "size": 1320,
+    "cid": 10326962,
+    "prov": 0,
+    "create": "_nv006130rm",
+    "p18": "_nv002534rm",
+    "p20": "_nv005326rm"
+   },
+   "metadata_rodata": "0x4db5540",
+   "stage_slots": {}
+  },
+  {
+   "gpu_offset": 8024,
+   "slots": 1,
+   "class_id": 5608750,
+   "name": "KernelDisplay",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003004rm",
+    "sec": ".rodata",
+    "off": 81363008,
+    "size": 872,
+    "cid": 5608750,
+    "prov": 0,
+    "create": "_nv006170rm",
+    "p18": "_nv002579rm",
+    "p20": "_nv005371rm"
+   },
+   "metadata_rodata": "0x4d97ec0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003805rm",
+     "body": "_nv040082rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003809rm",
+     "body": "_nv040175rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003807rm",
+     "body": "_nv040173rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003808rm",
+     "body": "_nv040174rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003810rm",
+     "body": "_nv040176rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003806rm",
+     "body": "_nv040172rm",
+     "meta_slot": "0x108",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8032,
+   "slots": 1,
+   "class_id": 10346206,
+   "name": "OBJTMR",
+   "early": true,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003164rm",
+    "sec": ".rodata",
+    "off": 81589920,
+    "size": 9520,
+    "cid": 10346206,
+    "prov": 0,
+    "create": "_nv006317rm",
+    "p18": "_nv002739rm",
+    "p20": "_nv005531rm"
+   },
+   "metadata_rodata": "0x4dcf4a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004475rm",
+     "body": "_nv059547rm",
+     "meta_slot": "0x158",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004480rm",
+     "body": "_nv059666rm",
+     "meta_slot": "0x160",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004477rm",
+     "body": "_nv059663rm",
+     "meta_slot": "0x168",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004478rm",
+     "body": "_nv059664rm",
+     "meta_slot": "0x170",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004479rm",
+     "body": "_nv059665rm",
+     "meta_slot": "0x178",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004481rm",
+     "body": "_nv059667rm",
+     "meta_slot": "0x180",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004476rm",
+     "body": "_nv059662rm",
+     "meta_slot": "0x188",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006016rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8040,
+   "slots": 1,
+   "class_id": 4884964,
+   "name": null,
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null,
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006034rm",
+    "_nv006035rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "object_slot": "0x3a8",
+     "function": "_nv052515rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8048,
+   "slots": 1,
+   "class_id": 13727070,
+   "name": "OBJDISP",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003095rm",
+    "sec": ".rodata",
+    "off": 81389856,
+    "size": 360672,
+    "cid": 13727070,
+    "prov": 0,
+    "create": "_nv006255rm",
+    "p18": "_nv002670rm",
+    "p20": "_nv005462rm"
+   },
+   "metadata_rodata": "0x4d9e6c0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004125rm",
+     "body": "_nv022921rm",
+     "meta_slot": "0x198",
+     "stub": null
+    },
+    "InitMissing": {
+     "wrapper": "_nv004126rm",
+     "body": "_nv023752rm",
+     "meta_slot": "0x1a0",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004132rm",
+     "body": "_nv004132rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004129rm",
+     "body": "_nv024897rm",
+     "meta_slot": "0x1a8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004130rm",
+     "body": "_nv004130rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004131rm",
+     "body": "_nv004131rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004133rm",
+     "body": "_nv004133rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004128rm",
+     "body": "_nv004128rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv004127rm",
+     "body": "_nv023911rm",
+     "meta_slot": "0x1b0",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8056,
+   "slots": 1,
+   "class_id": 13388849,
+   "name": "OBJBUS",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003086rm",
+    "sec": ".rodata",
+    "off": 81352000,
+    "size": 1648,
+    "cid": 13388849,
+    "prov": 0,
+    "create": "_nv006246rm",
+    "p18": "_nv002661rm",
+    "p20": "_nv005453rm"
+   },
+   "metadata_rodata": "0x4d95320",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004079rm",
+     "body": "_nv018445rm",
+     "meta_slot": "0x148",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004083rm",
+     "body": "_nv018656rm",
+     "meta_slot": "0x170",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004080rm",
+     "body": "_nv018653rm",
+     "meta_slot": "0x178",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004081rm",
+     "body": "_nv018654rm",
+     "meta_slot": "0x150",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004082rm",
+     "body": "_nv018655rm",
+     "meta_slot": "0x180",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv004084rm",
+     "body": "_nv018657rm",
+     "meta_slot": "0x188",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004085rm",
+     "body": "_nv018658rm",
+     "meta_slot": "0x158",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005953rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8064,
+   "slots": 1,
+   "class_id": 13806679,
+   "name": "KernelBus",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002993rm",
+    "sec": ".rodata",
+    "off": 81354048,
+    "size": 44304,
+    "cid": 13806679,
+    "prov": 0,
+    "create": "_nv006160rm",
+    "p18": "_nv002568rm",
+    "p20": "_nv005360rm"
+   },
+   "metadata_rodata": "0x4d95c00",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003762rm",
+     "body": "_nv039327rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003768rm",
+     "body": "_nv039599rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003764rm",
+     "body": "_nv039595rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "PreLoad": {
+     "wrapper": "_nv003769rm",
+     "body": "_nv039600rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003765rm",
+     "body": "_nv039596rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003766rm",
+     "body": "_nv039597rm",
+     "meta_slot": "0xe0",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003770rm",
+     "body": "_nv039601rm",
+     "meta_slot": "0xe8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003771rm",
+     "body": "_nv039602rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv003767rm",
+     "body": "_nv039598rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003763rm",
+     "body": "_nv039591rm",
+     "meta_slot": "0x100",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005902rm",
+    "_nv005903rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8072,
+   "slots": 1,
+   "class_id": 14132253,
+   "name": "OBJGMMU",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003107rm",
+    "sec": ".rodata",
+    "off": 81433760,
+    "size": 2304,
+    "cid": 14132253,
+    "prov": 0,
+    "create": "_nv006266rm",
+    "p18": "_nv002682rm",
+    "p20": "_nv005474rm"
+   },
+   "metadata_rodata": "0x4da92a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004207rm",
+     "body": "_nv029403rm",
+     "meta_slot": "0x148",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004209rm",
+     "body": "_nv029562rm",
+     "meta_slot": "0x150",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004210rm",
+     "body": "_nv029563rm",
+     "meta_slot": "0x158",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004211rm",
+     "body": "_nv029564rm",
+     "meta_slot": "0x180",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv004212rm",
+     "body": "_nv029565rm",
+     "meta_slot": "0x188",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004213rm",
+     "body": "_nv029566rm",
+     "meta_slot": "0x160",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004208rm",
+     "body": "_nv029559rm",
+     "meta_slot": "0x168",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005975rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8080,
+   "slots": 1,
+   "class_id": 2700847,
+   "name": "KernelGmmu",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003008rm",
+    "sec": ".rodata",
+    "off": 81429056,
+    "size": 26416,
+    "cid": 2700847,
+    "prov": 0,
+    "create": "_nv006173rm",
+    "p18": "_nv002583rm",
+    "p20": "_nv005375rm"
+   },
+   "metadata_rodata": "0x4da80c0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003826rm",
+     "body": "_nv040666rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003828rm",
+     "body": "_nv040957rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003829rm",
+     "body": "_nv040958rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003830rm",
+     "body": "_nv040959rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003831rm",
+     "body": "_nv040960rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003832rm",
+     "body": "_nv040961rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003827rm",
+     "body": "_nv040956rm",
+     "meta_slot": "0x120",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005914rm",
+    "_nv005915rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8088,
+   "slots": 1,
+   "class_id": 3094217,
+   "name": "KernelSec2",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 8096,
+   "slots": 1,
+   "class_id": 3218766,
+   "name": "KernelGsp",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 8104,
+   "slots": 1,
+   "class_id": 6382748,
+   "name": "OBJDCECLIENTRM",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 8112,
+   "slots": 1,
+   "class_id": 9018952,
+   "name": "VirtMemAllocator",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003296rm",
+    "sec": ".rodata",
+    "off": 81399360,
+    "size": 312,
+    "cid": 9018952,
+    "prov": 0,
+    "create": "_nv006430rm",
+    "p18": "_nv002871rm",
+    "p20": "_nv005663rm"
+   },
+   "metadata_rodata": "0x4da0d00",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004804rm",
+     "body": "_nv026097rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004805rm",
+     "body": "_nv026118rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004806rm",
+     "body": "_nv026119rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006050rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8120,
+   "slots": 1,
+   "class_id": 3098202,
+   "name": "GraphicsManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002965rm",
+    "sec": ".rodata",
+    "off": 81497824,
+    "size": 1688,
+    "cid": 3098202,
+    "prov": 0,
+    "create": "_nv006136rm",
+    "p18": "_nv002540rm",
+    "p20": "_nv005332rm"
+   },
+   "metadata_rodata": "0x4db8da0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003636rm",
+     "body": "_nv033946rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003637rm",
+     "body": "_nv034082rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003638rm",
+     "body": "_nv034083rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003639rm",
+     "body": "_nv034084rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005885rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8128,
+   "slots": 1,
+   "class_id": 16610768,
+   "name": "MIGManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003046rm",
+    "sec": ".rodata",
+    "off": 81502400,
+    "size": 744,
+    "cid": 16610768,
+    "prov": 0,
+    "create": "_nv006210rm",
+    "p18": "_nv002621rm",
+    "p20": "_nv005413rm"
+   },
+   "metadata_rodata": "0x4db9f80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003932rm",
+     "body": "_nv046091rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003933rm",
+     "body": "_nv046207rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003934rm",
+     "body": "_nv046208rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005934rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8136,
+   "slots": 1,
+   "class_id": 115135,
+   "name": "KernelMIGManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003022rm",
+    "sec": ".rodata",
+    "off": 81500512,
+    "size": 16120,
+    "cid": 115135,
+    "prov": 0,
+    "create": "_nv006187rm",
+    "p18": "_nv002597rm",
+    "p20": "_nv005389rm"
+   },
+   "metadata_rodata": "0x4db9820",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003868rm",
+     "body": "_nv041718rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003869rm",
+     "body": "_nv041881rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003870rm",
+     "body": "_nv041882rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005924rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8144,
+   "slots": 1,
+   "class_id": 13771129,
+   "name": "KernelGraphicsManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003012rm",
+    "sec": ".rodata",
+    "off": 81497408,
+    "size": 1000,
+    "cid": 13771129,
+    "prov": 0,
+    "create": "_nv006177rm",
+    "p18": "_nv002587rm",
+    "p20": "_nv005379rm"
+   },
+   "metadata_rodata": "0x4db8c00",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003839rm",
+     "body": "_nv041162rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003840rm",
+     "body": "_nv041192rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8152,
+   "slots": 8,
+   "class_id": 13841631,
+   "name": "Graphics",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002962rm",
+    "sec": ".rodata",
+    "off": 81484608,
+    "size": 17912,
+    "cid": 13841631,
+    "prov": 0,
+    "create": "_nv006133rm",
+    "p18": "_nv002537rm",
+    "p20": "_nv005329rm"
+   },
+   "metadata_rodata": "0x4db58a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003640rm",
+     "body": "_nv031719rm",
+     "meta_slot": "0x1b0",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003645rm",
+     "body": "_nv033667rm",
+     "meta_slot": "0x1b8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003642rm",
+     "body": "_nv033663rm",
+     "meta_slot": "0x1c0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003643rm",
+     "body": "_nv033665rm",
+     "meta_slot": "0x1c8",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003646rm",
+     "body": "_nv033668rm",
+     "meta_slot": "0x1f0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003647rm",
+     "body": "_nv033671rm",
+     "meta_slot": "0x1d0",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv003644rm",
+     "body": "_nv033666rm",
+     "meta_slot": "0x1f8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003641rm",
+     "body": "_nv033661rm",
+     "meta_slot": "0x1d8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005886rm",
+    "_nv005887rm",
+    "_nv005888rm",
+    "_nv005889rm",
+    "_nv005890rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8216,
+   "slots": 8,
+   "class_id": 15351721,
+   "name": "KernelGraphics",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003009rm",
+    "sec": ".rodata",
+    "off": 81491072,
+    "size": 1408,
+    "cid": 15351721,
+    "prov": 0,
+    "create": "_nv006174rm",
+    "p18": "_nv002584rm",
+    "p20": "_nv005376rm"
+   },
+   "metadata_rodata": "0x4db7300",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003842rm",
+     "body": "_nv041005rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003845rm",
+     "body": "_nv041066rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003846rm",
+     "body": "_nv041067rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003847rm",
+     "body": "_nv041068rm",
+     "meta_slot": "0x128",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003848rm",
+     "body": "_nv041069rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003849rm",
+     "body": "_nv041070rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003844rm",
+     "body": "_nv041065rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv003843rm",
+     "body": "_nv041039rm",
+     "meta_slot": "0x120",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005919rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8280,
+   "slots": 1,
+   "class_id": 12365267,
+   "name": "ClockManager",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002891rm",
+    "sec": ".rodata",
+    "off": 81360448,
+    "size": 7880,
+    "cid": 12365267,
+    "prov": 0,
+    "create": "_nv006069rm",
+    "p18": "_nv002466rm",
+    "p20": "_nv005258rm"
+   },
+   "metadata_rodata": "0x4d974c0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003457rm",
+     "body": "_nv020141rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003459rm",
+     "body": "_nv021152rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003460rm",
+     "body": "_nv021153rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003461rm",
+     "body": "_nv021154rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003462rm",
+     "body": "_nv003462rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003458rm",
+     "body": "_nv021151rm",
+     "meta_slot": "0x110",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005865rm",
+    "_nv005866rm",
+    "_nv005867rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Unload": {
+     "wrapper": "_nv003462rm",
+     "object_slot": "0x790",
+     "function": "_nv021155rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8288,
+   "slots": 1,
+   "class_id": 11391000,
+   "name": "Fan",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002934rm",
+    "sec": ".rodata",
+    "off": 81401856,
+    "size": 6440,
+    "cid": 11391000,
+    "prov": 0,
+    "create": "_nv006109rm",
+    "p18": "_nv002509rm",
+    "p20": "_nv005301rm"
+   },
+   "metadata_rodata": "0x4da1680",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003563rm",
+     "body": "_nv027001rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003565rm",
+     "body": "_nv027162rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003566rm",
+     "body": "_nv027165rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003567rm",
+     "body": "_nv027167rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003564rm",
+     "body": "_nv027161rm",
+     "meta_slot": "0x110",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005877rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8296,
+   "slots": 1,
+   "class_id": 15534949,
+   "name": "Perf",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003183rm",
+    "sec": ".rodata",
+    "off": 81543808,
+    "size": 586280,
+    "cid": 15534949,
+    "prov": 0,
+    "create": "_nv006334rm",
+    "p18": "_nv002758rm",
+    "p20": "_nv005550rm"
+   },
+   "metadata_rodata": "0x4dc40e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004534rm",
+     "body": "_nv050383rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004536rm",
+     "body": "_nv050986rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004537rm",
+     "body": "_nv050987rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004538rm",
+     "body": "_nv050988rm",
+     "meta_slot": "0x120",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004539rm",
+     "body": "_nv050989rm",
+     "meta_slot": "0x128",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004535rm",
+     "body": "_nv050985rm",
+     "meta_slot": "0x130",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006027rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8304,
+   "slots": 1,
+   "class_id": 12925527,
+   "name": "KernelPerf",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003026rm",
+    "sec": ".rodata",
+    "off": 81546496,
+    "size": 296,
+    "cid": 12925527,
+    "prov": 0,
+    "create": "_nv006191rm",
+    "p18": "_nv002601rm",
+    "p20": "_nv005393rm"
+   },
+   "metadata_rodata": "0x4dc4bc0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003889rm",
+     "body": "_nv042114rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003891rm",
+     "body": "_nv042120rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003892rm",
+     "body": "_nv042121rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003893rm",
+     "body": "_nv042122rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003890rm",
+     "body": "_nv042119rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    }
+   },
+   "hal_binders": [],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8312,
+   "slots": 1,
+   "class_id": 7085654,
+   "name": "Therm",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003277rm",
+    "sec": ".rodata",
+    "off": 81587040,
+    "size": 30616,
+    "cid": 7085654,
+    "prov": 0,
+    "create": "_nv006413rm",
+    "p18": "_nv002852rm",
+    "p20": "_nv005644rm"
+   },
+   "metadata_rodata": "0x4dce9e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004783rm",
+     "body": "_nv058930rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004785rm",
+     "body": "_nv059396rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004786rm",
+     "body": "_nv059397rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004787rm",
+     "body": "_nv059399rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004784rm",
+     "body": "_nv059395rm",
+     "meta_slot": "0x110",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006048rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8320,
+   "slots": 8,
+   "class_id": 9411041,
+   "name": "OBJBSP",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003085rm",
+    "sec": ".rodata",
+    "off": 81349824,
+    "size": 1272,
+    "cid": 9411041,
+    "prov": 0,
+    "create": "_nv006245rm",
+    "p18": "_nv002660rm",
+    "p20": "_nv005452rm"
+   },
+   "metadata_rodata": "0x4d94840",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004055rm",
+     "body": "_nv018171rm",
+     "meta_slot": "0x2c8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004057rm",
+     "body": "_nv018405rm",
+     "meta_slot": "0x2d0",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004058rm",
+     "body": "_nv018407rm",
+     "meta_slot": "0x2d8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004059rm",
+     "body": "_nv004059rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004060rm",
+     "body": "_nv004060rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004056rm",
+     "body": "_nv018404rm",
+     "meta_slot": "0x2e0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005951rm",
+    "_nv005952rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004059rm",
+     "object_slot": "0x3a8",
+     "function": "_nv018410rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004060rm",
+     "object_slot": "0x3b0",
+     "function": "_nv018413rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8384,
+   "slots": 1,
+   "class_id": 9296145,
+   "name": "OBJCIPHER",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003088rm",
+    "sec": ".rodata",
+    "off": 81359936,
+    "size": 1440,
+    "cid": 9296145,
+    "prov": 0,
+    "create": "_nv006248rm",
+    "p18": "_nv002663rm",
+    "p20": "_nv005455rm"
+   },
+   "metadata_rodata": "0x4d97060",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004105rm",
+     "body": "_nv019385rm",
+     "meta_slot": "0x218",
+     "stub": null
+    },
+    "PreInitUnlocked": {
+     "wrapper": "_nv004106rm",
+     "body": "_nv019420rm",
+     "meta_slot": "0x220",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8392,
+   "slots": 1,
+   "class_id": 6145906,
+   "name": "OBJVBIOS",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003168rm",
+    "sec": ".rodata",
+    "off": 81362496,
+    "size": 5960,
+    "cid": 6145906,
+    "prov": 0,
+    "create": "_nv006319rm",
+    "p18": "_nv002743rm",
+    "p20": "_nv005535rm"
+   },
+   "metadata_rodata": "0x4d97d00",
+   "stage_slots": {
+    "PreInitLocked": {
+     "wrapper": "_nv004494rm",
+     "body": "_nv060193rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004493rm",
+     "body": "_nv060192rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv004492rm",
+     "body": "_nv060121rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8400,
+   "slots": 1,
+   "class_id": 16331220,
+   "name": "OBJDCB",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003092rm",
+    "sec": ".rodata",
+    "off": 81362080,
+    "size": 2904,
+    "cid": 16331220,
+    "prov": 0,
+    "create": "_nv006252rm",
+    "p18": "_nv002667rm",
+    "p20": "_nv005459rm"
+   },
+   "metadata_rodata": "0x4d97b60",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004112rm",
+     "body": "_nv021795rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004113rm",
+     "body": "_nv021864rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8408,
+   "slots": 1,
+   "class_id": 378805,
+   "name": "OBJGPIO",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003108rm",
+    "sec": ".rodata",
+    "off": 81559456,
+    "size": 14760,
+    "cid": 378805,
+    "prov": 0,
+    "create": "_nv006267rm",
+    "p18": "_nv002683rm",
+    "p20": "_nv005475rm"
+   },
+   "metadata_rodata": "0x4dc7d40",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004219rm",
+     "body": "_nv029904rm",
+     "meta_slot": "0x188",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004220rm",
+     "body": "_nv030150rm",
+     "meta_slot": "0x180",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8416,
+   "slots": 1,
+   "class_id": 10912032,
+   "name": "OBJVOLT",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003173rm",
+    "sec": ".rodata",
+    "off": 81557728,
+    "size": 3136,
+    "cid": 10912032,
+    "prov": 0,
+    "create": "_nv006324rm",
+    "p18": "_nv002748rm",
+    "p20": "_nv005540rm"
+   },
+   "metadata_rodata": "0x4dc7760",
+   "stage_slots": {
+    "InitLocked": {
+     "wrapper": "_nv004501rm",
+     "body": "_nv060807rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004502rm",
+     "body": "_nv060810rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004503rm",
+     "body": "_nv060812rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004500rm",
+     "body": "_nv060806rm",
+     "meta_slot": "0x108",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006021rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8424,
+   "slots": 1,
+   "class_id": 4775989,
+   "name": "I2c",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002977rm",
+    "sec": ".rodata",
+    "off": 81554176,
+    "size": 4104,
+    "cid": 4775989,
+    "prov": 0,
+    "create": "_nv006148rm",
+    "p18": "_nv002552rm",
+    "p20": "_nv005344rm"
+   },
+   "metadata_rodata": "0x4dc69c0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003728rm",
+     "body": "_nv036632rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8432,
+   "slots": 1,
+   "class_id": 8536851,
+   "name": "Spi",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003265rm",
+    "sec": ".rodata",
+    "off": 81556832,
+    "size": 1128,
+    "cid": 8536851,
+    "prov": 0,
+    "create": "_nv006401rm",
+    "p18": "_nv002840rm",
+    "p20": "_nv005632rm"
+   },
+   "metadata_rodata": "0x4dc73e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004755rm",
+     "body": "_nv057297rm",
+     "meta_slot": "0x100",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8440,
+   "slots": 1,
+   "class_id": 4753627,
+   "name": "KernelRc",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003028rm",
+    "sec": ".rodata",
+    "off": 81575712,
+    "size": 704,
+    "cid": 4753627,
+    "prov": 0,
+    "create": "_nv006193rm",
+    "p18": "_nv002603rm",
+    "p20": "_nv005395rm"
+   },
+   "metadata_rodata": "0x4dcbde0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003897rm",
+     "body": "_nv042138rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8448,
+   "slots": 1,
+   "class_id": 4378960,
+   "name": "OBJRC",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003149rm",
+    "sec": ".rodata",
+    "off": 81576128,
+    "size": 1000,
+    "cid": 4378960,
+    "prov": 0,
+    "create": "_nv006303rm",
+    "p18": "_nv002724rm",
+    "p20": "_nv005516rm"
+   },
+   "metadata_rodata": "0x4dcbf80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004383rm",
+     "body": "_nv053781rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8456,
+   "slots": 1,
+   "class_id": 12305501,
+   "name": "Stereo",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003268rm",
+    "sec": ".rodata",
+    "off": 81586528,
+    "size": 992,
+    "cid": 12305501,
+    "prov": 0,
+    "create": "_nv006404rm",
+    "p18": "_nv002843rm",
+    "p20": "_nv005635rm"
+   },
+   "metadata_rodata": "0x4dce820",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004759rm",
+     "body": "_nv057360rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8464,
+   "slots": 1,
+   "class_id": 12611140,
+   "name": "Intr",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002987rm",
+    "sec": ".rodata",
+    "off": 81521344,
+    "size": 10144,
+    "cid": 12611140,
+    "prov": 0,
+    "create": "_nv006155rm",
+    "p18": "_nv002562rm",
+    "p20": "_nv005354rm"
+   },
+   "metadata_rodata": "0x4dbe9a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003734rm",
+     "body": "_nv037522rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003739rm",
+     "body": "_nv037777rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003736rm",
+     "body": "_nv037772rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv003737rm",
+     "body": "_nv037773rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003738rm",
+     "body": "_nv003738rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003740rm",
+     "body": "_nv003740rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003735rm",
+     "body": "_nv037771rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005896rm",
+    "_nv005897rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv003738rm",
+     "object_slot": "0x2f8",
+     "function": "_nv037775rm"
+    },
+    "Unload": {
+     "wrapper": "_nv003740rm",
+     "object_slot": "0x300",
+     "function": "_nv037779rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8472,
+   "slots": 1,
+   "class_id": 16591545,
+   "name": "OBJDPAUX",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003098rm",
+    "sec": ".rodata",
+    "off": 81555872,
+    "size": 1728,
+    "cid": 16591545,
+    "prov": 0,
+    "create": "_nv006258rm",
+    "p18": "_nv002673rm",
+    "p20": "_nv005465rm"
+   },
+   "metadata_rodata": "0x4dc6fc0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004144rm",
+     "body": "_nv026169rm",
+     "meta_slot": "0x148",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004146rm",
+     "body": "_nv004146rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004147rm",
+     "body": "_nv004147rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004145rm",
+     "body": "_nv004145rm",
+     "meta_slot": null,
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005967rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {
+    "InitLocked": {
+     "wrapper": "_nv004146rm",
+     "object_slot": "0x320",
+     "function": "_nv026426rm"
+    },
+    "Load": {
+     "wrapper": "_nv004147rm",
+     "object_slot": "0x328",
+     "function": "_nv026431rm"
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004145rm",
+     "object_slot": "0x330",
+     "function": "_nv026422rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8480,
+   "slots": 1,
+   "class_id": 15980322,
+   "name": "Pmu",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003200rm",
+    "sec": ".rodata",
+    "off": 81564064,
+    "size": 6376,
+    "cid": 6160085,
+    "prov": 0,
+    "create": "_nv006347rm",
+    "p18": "_nv002775rm",
+    "p20": "_nv005567rm"
+   },
+   "metadata_rodata": "0x4dc8a20",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004668rm",
+     "body": "_nv004593rm",
+     "meta_slot": "0x368",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004671rm",
+     "body": "_nv004595rm",
+     "meta_slot": "0x370",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004585rm",
+     "body": "_nv051858rm",
+     "meta_slot": "0x570",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004586rm",
+     "body": "_nv051860rm",
+     "meta_slot": "0x580",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004587rm",
+     "body": "_nv051861rm",
+     "meta_slot": "0x588",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004672rm",
+     "body": "_nv051982rm",
+     "meta_slot": "0x380",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "body": "_nv004670rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004669rm",
+     "body": "_nv004594rm",
+     "meta_slot": "0x378",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006034rm",
+    "_nv006035rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "object_slot": "0x3a8",
+     "function": "_nv052515rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8488,
+   "slots": 1,
+   "class_id": 11246973,
+   "name": "KernelPmu",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003027rm",
+    "sec": ".rodata",
+    "off": 81572736,
+    "size": 7920,
+    "cid": 11246973,
+    "prov": 0,
+    "create": "_nv006192rm",
+    "p18": "_nv002602rm",
+    "p20": "_nv005394rm"
+   },
+   "metadata_rodata": "0x4dcb240",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003894rm",
+     "body": "_nv042123rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003896rm",
+     "body": "_nv042134rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003895rm",
+     "body": "_nv042133rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   },
+   "hal_binders": [],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8496,
+   "slots": 20,
+   "class_id": 7945451,
+   "name": "OBJCE",
+   "early": false,
+   "gv100_instances": 9,
+   "classdef": {
+    "sym": "_nv003087rm",
+    "sec": ".rodata",
+    "off": 81356800,
+    "size": 1456,
+    "cid": 7945451,
+    "prov": 0,
+    "create": "_nv006247rm",
+    "p18": "_nv002662rm",
+    "p20": "_nv005454rm"
+   },
+   "metadata_rodata": "0x4d965e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004090rm",
+     "body": "_nv018837rm",
+     "meta_slot": "0x168",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004094rm",
+     "body": "_nv019109rm",
+     "meta_slot": "0x180",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004092rm",
+     "body": "_nv019107rm",
+     "meta_slot": "0x170",
+     "stub": null
+    },
+    "PreLoad": {
+     "wrapper": "_nv004095rm",
+     "body": "_nv019113rm",
+     "meta_slot": "0x188",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv004093rm",
+     "body": "_nv019108rm",
+     "meta_slot": "0x190",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004091rm",
+     "body": "_nv019106rm",
+     "meta_slot": "0x198",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005954rm",
+    "_nv005955rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8656,
+   "slots": 20,
+   "class_id": 2370250,
+   "name": "KernelCE",
+   "early": false,
+   "gv100_instances": 9,
+   "classdef": {
+    "sym": "_nv002994rm",
+    "sec": ".rodata",
+    "off": 81358816,
+    "size": 616,
+    "cid": 2370250,
+    "prov": 0,
+    "create": "_nv006161rm",
+    "p18": "_nv002569rm",
+    "p20": "_nv005361rm"
+   },
+   "metadata_rodata": "0x4d96e60",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003772rm",
+     "body": "_nv039703rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003775rm",
+     "body": "_nv039835rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "body": "_nv003776rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "body": "_nv003777rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003774rm",
+     "body": "_nv039834rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv003773rm",
+     "body": "_nv039788rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005904rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv003776rm",
+     "object_slot": "0x120",
+     "function": "_nv039837rm"
+    },
+    "Unload": {
+     "wrapper": "_nv003777rm",
+     "object_slot": "0x118",
+     "function": "_nv039839rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8816,
+   "slots": 8,
+   "class_id": 15301484,
+   "name": "OBJMSENC",
+   "early": false,
+   "gv100_instances": 3,
+   "classdef": {
+    "sym": "_nv003136rm",
+    "sec": ".rodata",
+    "off": 81533120,
+    "size": 832,
+    "cid": 15301484,
+    "prov": 0,
+    "create": "_nv006293rm",
+    "p18": "_nv002711rm",
+    "p20": "_nv005503rm"
+   },
+   "metadata_rodata": "0x4dc1420",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004315rm",
+     "body": "_nv046273rm",
+     "meta_slot": "0x2c8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004317rm",
+     "body": "_nv046437rm",
+     "meta_slot": "0x2d0",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004318rm",
+     "body": "_nv046438rm",
+     "meta_slot": "0x2d8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004319rm",
+     "body": "_nv004319rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004320rm",
+     "body": "_nv004320rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004316rm",
+     "body": "_nv046436rm",
+     "meta_slot": "0x2e0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006002rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004319rm",
+     "object_slot": "0x290",
+     "function": "_nv046443rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004320rm",
+     "object_slot": "0x298",
+     "function": "_nv046446rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8880,
+   "slots": 1,
+   "class_id": 13877172,
+   "name": "OBJHDA",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003120rm",
+    "sec": ".rodata",
+    "off": 81510976,
+    "size": 376,
+    "cid": 13877172,
+    "prov": 0,
+    "create": "_nv006279rm",
+    "p18": "_nv002695rm",
+    "p20": "_nv005487rm"
+   },
+   "metadata_rodata": "0x4dbbe80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004265rm",
+     "body": "_nv034621rm",
+     "meta_slot": "0x218",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004268rm",
+     "body": "_nv034649rm",
+     "meta_slot": "0x220",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004269rm",
+     "body": "_nv034651rm",
+     "meta_slot": "0x238",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004270rm",
+     "body": "_nv034653rm",
+     "meta_slot": "0x240",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004267rm",
+     "body": "_nv034645rm",
+     "meta_slot": "0x228",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv004266rm",
+     "body": "_nv034638rm",
+     "meta_slot": "0x230",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8888,
+   "slots": 1,
+   "class_id": 10843874,
+   "name": "OBJHDACODEC",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003121rm",
+    "sec": ".rodata",
+    "off": 81579072,
+    "size": 552,
+    "cid": 10843874,
+    "prov": 0,
+    "create": "_nv006280rm",
+    "p18": "_nv002696rm",
+    "p20": "_nv005488rm"
+   },
+   "metadata_rodata": "0x4dcca40",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004258rm",
+     "body": "_nv034654rm",
+     "meta_slot": "0x148",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004259rm",
+     "body": "_nv034705rm",
+     "meta_slot": "0x150",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004260rm",
+     "body": "_nv004260rm",
+     "meta_slot": null,
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005985rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004260rm",
+     "object_slot": "0x1f0",
+     "function": "_nv034708rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8896,
+   "slots": 1,
+   "class_id": 4523972,
+   "name": "GCX",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv002941rm",
+    "sec": ".rodata",
+    "off": 81574176,
+    "size": 2256,
+    "cid": 4523972,
+    "prov": 0,
+    "create": "_nv006115rm",
+    "p18": "_nv002516rm",
+    "p20": "_nv005308rm"
+   },
+   "metadata_rodata": "0x4dcb7e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003574rm",
+     "body": "_nv029131rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003576rm",
+     "body": "_nv029250rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "PreLoad": {
+     "wrapper": "_nv003578rm",
+     "body": "_nv029252rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003577rm",
+     "body": "_nv029251rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003579rm",
+     "body": "_nv029253rm",
+     "meta_slot": "0xe0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003575rm",
+     "body": "_nv029249rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005878rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8904,
+   "slots": 1,
+   "class_id": 1122864,
+   "name": "Lpwr",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003037rm",
+    "sec": ".rodata",
+    "off": 81548000,
+    "size": 4656,
+    "cid": 1122864,
+    "prov": 0,
+    "create": "_nv006202rm",
+    "p18": "_nv002612rm",
+    "p20": "_nv005404rm"
+   },
+   "metadata_rodata": "0x4dc5160",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003918rm",
+     "body": "_nv042751rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003924rm",
+     "body": "_nv043154rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003920rm",
+     "body": "_nv043150rm",
+     "meta_slot": "0x100",
+     "stub": null
+    },
+    "PreLoad": {
+     "wrapper": "_nv003925rm",
+     "body": "_nv043155rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003921rm",
+     "body": "_nv043151rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003922rm",
+     "body": "_nv043152rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003926rm",
+     "body": "_nv043156rm",
+     "meta_slot": "0x120",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003927rm",
+     "body": "_nv043157rm",
+     "meta_slot": "0x128",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv003923rm",
+     "body": "_nv043153rm",
+     "meta_slot": "0x130",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003919rm",
+     "body": "_nv043149rm",
+     "meta_slot": "0x138",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005933rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8912,
+   "slots": 1,
+   "class_id": 15982933,
+   "name": "KernelFifo",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003006rm",
+    "sec": ".rodata",
+    "off": 81409792,
+    "size": 1856,
+    "cid": 15982933,
+    "prov": 0,
+    "create": "_nv006171rm",
+    "p18": "_nv002581rm",
+    "p20": "_nv005373rm"
+   },
+   "metadata_rodata": "0x4da35e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003816rm",
+     "body": "_nv040243rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv003818rm",
+     "body": "_nv040424rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003819rm",
+     "body": "_nv003819rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003820rm",
+     "body": "_nv040427rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv003821rm",
+     "body": "_nv040428rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003822rm",
+     "body": "_nv003822rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003817rm",
+     "body": "_nv040423rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005912rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv003819rm",
+     "object_slot": "0x100",
+     "function": "_nv040425rm"
+    },
+    "Unload": {
+     "wrapper": "_nv003822rm",
+     "object_slot": "0x108",
+     "function": "_nv040429rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8920,
+   "slots": 1,
+   "class_id": 11543397,
+   "name": "OBJFIFO",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003103rm",
+    "sec": ".rodata",
+    "off": 81420032,
+    "size": 2208,
+    "cid": 11543397,
+    "prov": 0,
+    "create": "_nv006263rm",
+    "p18": "_nv002678rm",
+    "p20": "_nv005470rm"
+   },
+   "metadata_rodata": "0x4da5d80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004194rm",
+     "body": "_nv027761rm",
+     "meta_slot": "0x108",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004196rm",
+     "body": "_nv028307rm",
+     "meta_slot": "0x110",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004197rm",
+     "body": "_nv028309rm",
+     "meta_slot": "0x118",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004198rm",
+     "body": "_nv028310rm",
+     "meta_slot": "0x130",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004199rm",
+     "body": "_nv028312rm",
+     "meta_slot": "0x120",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004195rm",
+     "body": "_nv028305rm",
+     "meta_slot": "0x128",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005970rm",
+    "_nv005971rm",
+    "_nv005972rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8928,
+   "slots": 1,
+   "class_id": 923193,
+   "name": "OBJINFOROM",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003130rm",
+    "sec": ".rodata",
+    "off": 81519872,
+    "size": 8104,
+    "cid": 923193,
+    "prov": 0,
+    "create": "_nv006288rm",
+    "p18": "_nv002705rm",
+    "p20": "_nv005497rm"
+   },
+   "metadata_rodata": "0x4dbe3e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004285rm",
+     "body": "_nv036924rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004289rm",
+     "body": "_nv037356rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004287rm",
+     "body": "_nv004287rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004288rm",
+     "body": "_nv037348rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "PreUnload": {
+     "wrapper": "_nv004290rm",
+     "body": "_nv037357rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004291rm",
+     "body": "_nv004291rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004286rm",
+     "body": "_nv037342rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005995rm",
+    "_nv005996rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004287rm",
+     "object_slot": "0x5f8",
+     "function": "_nv037346rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004291rm",
+     "object_slot": "0x600",
+     "function": "_nv037361rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8936,
+   "slots": 1,
+   "class_id": 8996212,
+   "name": "Pmgr",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003195rm",
+    "sec": ".rodata",
+    "off": 81551424,
+    "size": 10776,
+    "cid": 8996212,
+    "prov": 0,
+    "create": "_nv006344rm",
+    "p18": "_nv002770rm",
+    "p20": "_nv005562rm"
+   },
+   "metadata_rodata": "0x4dc5d80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004555rm",
+     "body": "_nv051507rm",
+     "meta_slot": "0x1c8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004559rm",
+     "body": "_nv051784rm",
+     "meta_slot": "0x1d0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004557rm",
+     "body": "_nv051782rm",
+     "meta_slot": "0x1d8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004558rm",
+     "body": "_nv051783rm",
+     "meta_slot": "0x1e0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004560rm",
+     "body": "_nv051785rm",
+     "meta_slot": "0x1e8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004556rm",
+     "body": "_nv051781rm",
+     "meta_slot": "0x1f0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006028rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8944,
+   "slots": 1,
+   "class_id": 16359805,
+   "name": "OBJUVM",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003166rm",
+    "sec": ".rodata",
+    "off": 81590432,
+    "size": 568,
+    "cid": 16359805,
+    "prov": 0,
+    "create": "_nv006318rm",
+    "p18": "_nv002741rm",
+    "p20": "_nv005533rm"
+   },
+   "metadata_rodata": "0x4dcf720",
+   "stage_slots": {
+    "InitUnlocked": {
+     "wrapper": "_nv004489rm",
+     "body": "_nv059806rm",
+     "meta_slot": "0xf8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004488rm",
+     "body": "_nv059805rm",
+     "meta_slot": "0xf0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006017rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8952,
+   "slots": 1,
+   "class_id": 8290466,
+   "name": "NvDebugDump",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003075rm",
+    "sec": ".rodata",
+    "off": 81539904,
+    "size": 272,
+    "cid": 8290466,
+    "prov": 0,
+    "create": "_nv006235rm",
+    "p18": "_nv002650rm",
+    "p20": "_nv005442rm"
+   },
+   "metadata_rodata": "0x4dc3200",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004021rm",
+     "body": "_nv046897rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004022rm",
+     "body": "_nv046909rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   },
+   "hal_binders": [],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8960,
+   "slots": 1,
+   "class_id": 1180043,
+   "name": "SMDebugger",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003257rm",
+    "sec": ".rodata",
+    "off": 81495264,
+    "size": 392,
+    "cid": 1180043,
+    "prov": 0,
+    "create": "_nv006393rm",
+    "p18": "_nv002832rm",
+    "p20": "_nv005624rm"
+   },
+   "metadata_rodata": "0x4db83a0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004749rm",
+     "body": "_nv056673rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 8968,
+   "slots": 1,
+   "class_id": 2671624,
+   "name": "OBJSEC2",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003157rm",
+    "sec": ".rodata",
+    "off": 81580576,
+    "size": 4320,
+    "cid": 2671624,
+    "prov": 0,
+    "create": "_nv006310rm",
+    "p18": "_nv002732rm",
+    "p20": "_nv005524rm"
+   },
+   "metadata_rodata": "0x4dccd80",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004434rm",
+     "body": "_nv055607rm",
+     "meta_slot": "0x310",
+     "stub": null
+    },
+    "InitUnlocked": {
+     "wrapper": "_nv004436rm",
+     "body": "_nv055926rm",
+     "meta_slot": "0x318",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004437rm",
+     "body": "_nv004437rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004438rm",
+     "body": "_nv055934rm",
+     "meta_slot": "0x378",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004439rm",
+     "body": "_nv004439rm",
+     "meta_slot": null,
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004435rm",
+     "body": "_nv055924rm",
+     "meta_slot": "0x320",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006010rm",
+    "_nv006011rm"
+   ],
+   "stage_bodies_via_hal": {
+    "Load": {
+     "wrapper": "_nv004437rm",
+     "object_slot": "0x3f0",
+     "function": "_nv055933rm"
+    },
+    "Unload": {
+     "wrapper": "_nv004439rm",
+     "object_slot": "0x3f8",
+     "function": "_nv055940rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 8976,
+   "slots": 1,
+   "class_id": 10102244,
+   "name": "OBJLSFM",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003134rm",
+    "sec": ".rodata",
+    "off": 81522592,
+    "size": 456,
+    "cid": 10102244,
+    "prov": 0,
+    "create": "_nv006291rm",
+    "p18": "_nv002709rm",
+    "p20": "_nv005501rm"
+   },
+   "metadata_rodata": "0x4dbee60",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004300rm",
+     "body": "_nv043185rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004304rm",
+     "body": "_nv043239rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004302rm",
+     "body": "_nv043236rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004303rm",
+     "body": "_nv043238rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004301rm",
+     "body": "_nv043234rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv006000rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8984,
+   "slots": 1,
+   "class_id": 14365345,
+   "name": "OBJACR",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003082rm",
+    "sec": ".rodata",
+    "off": 81576544,
+    "size": 1336,
+    "cid": 14365345,
+    "prov": 0,
+    "create": "_nv006242rm",
+    "p18": "_nv002657rm",
+    "p20": "_nv005449rm"
+   },
+   "metadata_rodata": "0x4dcc120",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004034rm",
+     "body": "_nv016731rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004038rm",
+     "body": "_nv016961rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "InitLocked": {
+     "wrapper": "_nv004036rm",
+     "body": "_nv016955rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004037rm",
+     "body": "_nv016956rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004039rm",
+     "body": "_nv016962rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004035rm",
+     "body": "_nv016954rm",
+     "meta_slot": "0xe0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005947rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 8992,
+   "slots": 1,
+   "class_id": 13527064,
+   "name": "KernelNvlink",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003025rm",
+    "sec": ".rodata",
+    "off": 81542016,
+    "size": 5816,
+    "cid": 13527064,
+    "prov": 0,
+    "create": "_nv006190rm",
+    "p18": "_nv002600rm",
+    "p20": "_nv005392rm"
+   },
+   "metadata_rodata": "0x4dc3a60",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv003882rm",
+     "body": "_nv041910rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv003887rm",
+     "body": "_nv042087rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv003884rm",
+     "body": "_nv042082rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv003885rm",
+     "body": "_nv042085rm",
+     "meta_slot": "0xd0",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv003888rm",
+     "body": "_nv042088rm",
+     "meta_slot": "0xd8",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv003886rm",
+     "body": "_nv042086rm",
+     "meta_slot": "0xe0",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv003883rm",
+     "body": "_nv003883rm",
+     "meta_slot": null,
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005926rm"
+   ],
+   "stage_bodies_via_hal": {
+    "IsPresent": {
+     "wrapper": "_nv003883rm",
+     "object_slot": "0x100",
+     "function": "_nv042034rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 9000,
+   "slots": 1,
+   "class_id": 7932476,
+   "name": "Nvlink",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003081rm",
+    "sec": ".rodata",
+    "off": 81541632,
+    "size": 205624,
+    "cid": 7932476,
+    "prov": 0,
+    "create": "_nv006241rm",
+    "p18": "_nv002656rm",
+    "p20": "_nv005448rm"
+   },
+   "metadata_rodata": "0x4dc37e0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004023rm",
+     "body": "_nv047197rm",
+     "meta_slot": "0x148",
+     "stub": null
+    },
+    "PreInitLocked": {
+     "wrapper": "_nv004028rm",
+     "body": "_nv047702rm",
+     "meta_slot": "0x150",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004025rm",
+     "body": "_nv047699rm",
+     "meta_slot": "0x158",
+     "stub": null
+    },
+    "PostLoad": {
+     "wrapper": "_nv004026rm",
+     "body": "_nv047700rm",
+     "meta_slot": "0x160",
+     "stub": null
+    },
+    "Unload": {
+     "wrapper": "_nv004029rm",
+     "body": "_nv047705rm",
+     "meta_slot": "0x168",
+     "stub": null
+    },
+    "PostUnload": {
+     "wrapper": "_nv004027rm",
+     "body": "_nv047701rm",
+     "meta_slot": "0x170",
+     "stub": null
+    },
+    "IsPresent": {
+     "wrapper": "_nv004024rm",
+     "body": "_nv047433rm",
+     "meta_slot": "0x178",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005945rm",
+    "_nv005946rm",
+    "_nv005997rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 9008,
+   "slots": 1,
+   "class_id": 14490046,
+   "name": "OBJGPULOG",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003112rm",
+    "sec": ".rodata",
+    "off": 81576960,
+    "size": 272,
+    "cid": 14490046,
+    "prov": 0,
+    "create": "_nv006271rm",
+    "p18": "_nv002687rm",
+    "p20": "_nv005479rm"
+   },
+   "metadata_rodata": "0x4dcc2c0",
+   "stage_slots": {
+    "StateDestroy": {
+     "wrapper": "_nv004229rm",
+     "body": "_nv031348rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 9016,
+   "slots": 1,
+   "class_id": 2835019,
+   "name": "OBJGPUMON",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003114rm",
+    "sec": ".rodata",
+    "off": 81594688,
+    "size": 256,
+    "cid": 2835019,
+    "prov": 0,
+    "create": "_nv006273rm",
+    "p18": "_nv002689rm",
+    "p20": "_nv005481rm"
+   },
+   "metadata_rodata": "0x4dd0800",
+   "stage_slots": {}
+  },
+  {
+   "gpu_offset": 9024,
+   "slots": 1,
+   "class_id": 9954363,
+   "name": "OBJHWPM",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003128rm",
+    "sec": ".rodata",
+    "off": 81519328,
+    "size": 2280,
+    "cid": 9954363,
+    "prov": 0,
+    "create": "_nv006286rm",
+    "p18": "_nv002703rm",
+    "p20": "_nv005495rm"
+   },
+   "metadata_rodata": "0x4dbe1a0",
+   "stage_slots": {
+    "InitUnlocked": {
+     "wrapper": "_nv004283rm",
+     "body": "_nv036573rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "Load": {
+     "wrapper": "_nv004284rm",
+     "body": "_nv036574rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv004282rm",
+     "body": "_nv036572rm",
+     "meta_slot": "0xc8",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005992rm",
+    "_nv005993rm",
+    "_nv005994rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 9032,
+   "slots": 1,
+   "class_id": 13156367,
+   "name": "KernelHwpm",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003020rm",
+    "sec": ".rodata",
+    "off": 81512608,
+    "size": 336,
+    "cid": 13156367,
+    "prov": 0,
+    "create": "_nv006185rm",
+    "p18": "_nv002595rm",
+    "p20": "_nv005387rm"
+   },
+   "metadata_rodata": "0x4dbc760",
+   "stage_slots": {
+    "InitUnlocked": {
+     "wrapper": "_nv003866rm",
+     "body": "_nv041551rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    },
+    "StateDestroy": {
+     "wrapper": "_nv003865rm",
+     "body": "_nv041550rm",
+     "meta_slot": "0xc0",
+     "stub": null
+    }
+   },
+   "hal_binders": [
+    "_nv005923rm"
+   ],
+   "stage_bodies_via_hal": {}
+  },
+  {
+   "gpu_offset": 9040,
+   "slots": 1,
+   "class_id": 2162010,
+   "name": "OBJGRIDDISPLAYLESS",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003115rm",
+    "sec": ".rodata",
+    "off": 81592352,
+    "size": 304,
+    "cid": 2162010,
+    "prov": 0,
+    "create": "_nv006274rm",
+    "p18": "_nv002690rm",
+    "p20": "_nv005482rm"
+   },
+   "metadata_rodata": "0x4dcfee0",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004230rm",
+     "body": "_nv033834rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 9048,
+   "slots": 1,
+   "class_id": 9807605,
+   "name": "OBJSWENG",
+   "early": false,
+   "gv100_instances": 1,
+   "classdef": {
+    "sym": "_nv003161rm",
+    "sec": ".rodata",
+    "off": 81525568,
+    "size": 256,
+    "cid": 9807605,
+    "prov": 0,
+    "create": "_nv006314rm",
+    "p18": "_nv002736rm",
+    "p20": "_nv005528rm"
+   },
+   "metadata_rodata": "0x4dbfa00",
+   "stage_slots": {
+    "ConstructEngine": {
+     "wrapper": "_nv004474rm",
+     "body": "_nv058741rm",
+     "meta_slot": "0xb8",
+     "stub": null
+    }
+   }
+  },
+  {
+   "gpu_offset": 9056,
+   "slots": 1,
+   "class_id": 14649624,
+   "name": "OBJVMMU",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9064,
+   "slots": 8,
+   "class_id": 2832980,
+   "name": "OBJNVJPG",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9128,
+   "slots": 1,
+   "class_id": 13865304,
+   "name": "OBJFSP",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9136,
+   "slots": 1,
+   "class_id": 8911766,
+   "name": "KernelFsp",
+   "early": true,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9144,
+   "slots": 1,
+   "class_id": 2498280,
+   "name": "Spdm",
+   "early": true,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9152,
+   "slots": 1,
+   "class_id": 9935052,
+   "name": "ConfidentialCompute",
+   "early": true,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9160,
+   "slots": 1,
+   "class_id": 14302692,
+   "name": "Gsp",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9168,
+   "slots": 2,
+   "class_id": 14515115,
+   "name": "OBJOFA",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9184,
+   "slots": 1,
+   "class_id": 7774871,
+   "name": null,
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null,
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006034rm",
+    "_nv006035rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "object_slot": "0x3a8",
+     "function": "_nv052515rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 9192,
+   "slots": 1,
+   "class_id": 6118248,
+   "name": "KernelCcu",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9200,
+   "slots": 4,
+   "class_id": 5190397,
+   "name": null,
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null,
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006034rm",
+    "_nv006035rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "object_slot": "0x3a8",
+     "function": "_nv052515rm"
+    }
+   }
+  },
+  {
+   "gpu_offset": 9232,
+   "slots": 4,
+   "class_id": 9599337,
+   "name": "KernelGsplite",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9264,
+   "slots": 1,
+   "class_id": 11140115,
+   "name": "KernelHFRP",
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null
+  },
+  {
+   "gpu_offset": 9272,
+   "slots": 1,
+   "class_id": 3729422,
+   "name": null,
+   "early": false,
+   "gv100_instances": 0,
+   "classdef": null,
+   "hal_binders": [
+    "_nv005997rm",
+    "_nv006034rm",
+    "_nv006035rm"
+   ],
+   "stage_bodies_via_hal": {
+    "PostUnload": {
+     "wrapper": "_nv004670rm",
+     "object_slot": "0x3a8",
+     "function": "_nv052515rm"
+    }
+   }
+  }
+ ],
+ "order_list": [
+  {
+   "index": 0,
+   "class_id": "0x5dc772",
+   "name": "OBJVBIOS",
+   "flags": 15
+  },
+  {
+   "index": 1,
+   "class_id": "0x9798cc",
+   "name": "ConfidentialCompute",
+   "flags": 15
+  },
+  {
+   "index": 2,
+   "class_id": "0x261ee8",
+   "name": "Spdm",
+   "flags": 15
+  },
+  {
+   "index": 3,
+   "class_id": "0x78baa3",
+   "name": null,
+   "flags": 15
+  },
+  {
+   "index": 4,
+   "class_id": "0xba06f5",
+   "name": "Pxuc",
+   "flags": 15
+  },
+  {
+   "index": 5,
+   "class_id": "0xd1c956",
+   "name": "OBJBIF",
+   "flags": 15
+  },
+  {
+   "index": 6,
+   "class_id": "0xdbe523",
+   "name": "KernelBif",
+   "flags": 15
+  },
+  {
+   "index": 7,
+   "class_id": "0x2487e2",
+   "name": "Nne",
+   "flags": 15
+  },
+  {
+   "index": 8,
+   "class_id": "0x7e80a2",
+   "name": "NvDebugDump",
+   "flags": 15
+  },
+  {
+   "index": 9,
+   "class_id": "0xbcadd3",
+   "name": "ClockManager",
+   "flags": 15
+  },
+  {
+   "index": 10,
+   "class_id": "0x894574",
+   "name": "Pmgr",
+   "flags": 15
+  },
+  {
+   "index": 11,
+   "class_id": "0xa68120",
+   "name": "OBJVOLT",
+   "flags": 15
+  },
+  {
+   "index": 12,
+   "class_id": "0x9aad0e",
+   "name": "OBJMC",
+   "flags": 15
+  },
+  {
+   "index": 13,
+   "class_id": "0x3827ff",
+   "name": "KernelMc",
+   "flags": 15
+  },
+  {
+   "index": 14,
+   "class_id": "0x4c57c4",
+   "name": "PrivRing",
+   "flags": 15
+  },
+  {
+   "index": 15,
+   "class_id": "0x5ca633",
+   "name": "SwIntr",
+   "flags": 15
+  },
+  {
+   "index": 16,
+   "class_id": "0xc06e44",
+   "name": "Intr",
+   "flags": 15
+  },
+  {
+   "index": 17,
+   "class_id": "0x9ddede",
+   "name": "OBJTMR",
+   "flags": 15
+  },
+  {
+   "index": 18,
+   "class_id": "0x6c1e56",
+   "name": "Therm",
+   "flags": 15
+  },
+  {
+   "index": 19,
+   "class_id": "0xbb32b9",
+   "name": "OBJHSHUBMANAGER",
+   "flags": 15
+  },
+  {
+   "index": 20,
+   "class_id": "0x5b3331",
+   "name": "Hshub",
+   "flags": 15
+  },
+  {
+   "index": 21,
+   "class_id": "0x174e21",
+   "name": "MemorySystem",
+   "flags": 15
+  },
+  {
+   "index": 22,
+   "class_id": "0x7faff1",
+   "name": "KernelMemorySystem",
+   "flags": 15
+  },
+  {
+   "index": 23,
+   "class_id": "0x22ad47",
+   "name": "MemoryManager",
+   "flags": 15
+  },
+  {
+   "index": 24,
+   "class_id": "0x790a3c",
+   "name": "Nvlink",
+   "flags": 15
+  },
+  {
+   "index": 25,
+   "class_id": "0xce6818",
+   "name": "KernelNvlink",
+   "flags": 15
+  },
+  {
+   "index": 26,
+   "class_id": "0xa576e2",
+   "name": "OBJHDACODEC",
+   "flags": 15
+  },
+  {
+   "index": 27,
+   "class_id": "0xd7a41d",
+   "name": "OBJGMMU",
+   "flags": 15
+  },
+  {
+   "index": 28,
+   "class_id": "0x29362f",
+   "name": "KernelGmmu",
+   "flags": 15
+  },
+  {
+   "index": 29,
+   "class_id": "0xdf8918",
+   "name": "OBJVMMU",
+   "flags": 15
+  },
+  {
+   "index": 30,
+   "class_id": "0x2f36c9",
+   "name": "KernelSec2",
+   "flags": 15
+  },
+  {
+   "index": 31,
+   "class_id": "0x311d4e",
+   "name": "KernelGsp",
+   "flags": 15
+  },
+  {
+   "index": 32,
+   "class_id": "0xcc4c31",
+   "name": "OBJBUS",
+   "flags": 15
+  },
+  {
+   "index": 33,
+   "class_id": "0xd2ac57",
+   "name": "KernelBus",
+   "flags": 15
+  },
+  {
+   "index": 34,
+   "class_id": "0x9a25e4",
+   "name": "OBJLSFM",
+   "flags": 14
+  },
+  {
+   "index": 35,
+   "class_id": "0xdb32a1",
+   "name": "OBJACR",
+   "flags": 14
+  },
+  {
+   "index": 36,
+   "class_id": "0xf3d722",
+   "name": "Pmu",
+   "flags": 14
+  },
+  {
+   "index": 37,
+   "class_id": "0xab9d7d",
+   "name": "KernelPmu",
+   "flags": 14
+  },
+  {
+   "index": 38,
+   "class_id": "0xda3de4",
+   "name": "Gsp",
+   "flags": 15
+  },
+  {
+   "index": 39,
+   "class_id": "0xd39158",
+   "name": "OBJFSP",
+   "flags": 15
+  },
+  {
+   "index": 40,
+   "class_id": "0x87fb96",
+   "name": "KernelFsp",
+   "flags": 15
+  },
+  {
+   "index": 41,
+   "class_id": "0x8a20bf",
+   "name": "OBJFBFLCN",
+   "flags": 15
+  },
+  {
+   "index": 42,
+   "class_id": "0x112230",
+   "name": "Lpwr",
+   "flags": 14
+  },
+  {
+   "index": 43,
+   "class_id": "0x4507c4",
+   "name": "GCX",
+   "flags": 14
+  },
+  {
+   "index": 44,
+   "class_id": "0xed0b65",
+   "name": "Perf",
+   "flags": 14
+  },
+  {
+   "index": 45,
+   "class_id": "0xc53a57",
+   "name": "KernelPerf",
+   "flags": 14
+  },
+  {
+   "index": 46,
+   "class_id": "0x4a89e4",
+   "name": null,
+   "flags": 15
+  },
+  {
+   "index": 47,
+   "class_id": "0xd1755e",
+   "name": "OBJDISP",
+   "flags": 8
+  },
+  {
+   "index": 48,
+   "class_id": "0x55952e",
+   "name": "KernelDisplay",
+   "flags": 8
+  },
+  {
+   "index": 49,
+   "class_id": "0xd3bfb4",
+   "name": "OBJHDA",
+   "flags": 8
+  },
+  {
+   "index": 50,
+   "class_id": "0xadd018",
+   "name": "Fan",
+   "flags": 8
+  },
+  {
+   "index": 51,
+   "class_id": "0x899e48",
+   "name": "VirtMemAllocator",
+   "flags": 15
+  },
+  {
+   "index": 52,
+   "class_id": "0xa9fc13",
+   "name": "KernelHFRP",
+   "flags": 15
+  },
+  {
+   "index": 53,
+   "class_id": "0xd1755e",
+   "name": "OBJDISP",
+   "flags": 1
+  },
+  {
+   "index": 54,
+   "class_id": "0x55952e",
+   "name": "KernelDisplay",
+   "flags": 1
+  },
+  {
+   "index": 55,
+   "class_id": "0xd3bfb4",
+   "name": "OBJHDA",
+   "flags": 1
+  },
+  {
+   "index": 56,
+   "class_id": "0xadd018",
+   "name": "Fan",
+   "flags": 1
+  },
+  {
+   "index": 57,
+   "class_id": "0x2f465a",
+   "name": "GraphicsManager",
+   "flags": 15
+  },
+  {
+   "index": 58,
+   "class_id": "0xfd75d0",
+   "name": "MIGManager",
+   "flags": 15
+  },
+  {
+   "index": 59,
+   "class_id": "0x1c1bf",
+   "name": "KernelMIGManager",
+   "flags": 15
+  },
+  {
+   "index": 60,
+   "class_id": "0xd22179",
+   "name": "KernelGraphicsManager",
+   "flags": 15
+  },
+  {
+   "index": 61,
+   "class_id": "0xd334df",
+   "name": "Graphics",
+   "flags": 15
+  },
+  {
+   "index": 62,
+   "class_id": "0xea3fa9",
+   "name": "KernelGraphics",
+   "flags": 15
+  },
+  {
+   "index": 63,
+   "class_id": "0x9a25e4",
+   "name": "OBJLSFM",
+   "flags": 1
+  },
+  {
+   "index": 64,
+   "class_id": "0xdb32a1",
+   "name": "OBJACR",
+   "flags": 1
+  },
+  {
+   "index": 65,
+   "class_id": "0xe1639",
+   "name": "OBJINFOROM",
+   "flags": 15
+  },
+  {
+   "index": 66,
+   "class_id": "0xf3d722",
+   "name": "Pmu",
+   "flags": 1
+  },
+  {
+   "index": 67,
+   "class_id": "0xab9d7d",
+   "name": "KernelPmu",
+   "flags": 1
+  },
+  {
+   "index": 68,
+   "class_id": "0x112230",
+   "name": "Lpwr",
+   "flags": 1
+  },
+  {
+   "index": 69,
+   "class_id": "0x4507c4",
+   "name": "GCX",
+   "flags": 1
+  },
+  {
+   "index": 70,
+   "class_id": "0xed0b65",
+   "name": "Perf",
+   "flags": 1
+  },
+  {
+   "index": 71,
+   "class_id": "0xc53a57",
+   "name": "KernelPerf",
+   "flags": 1
+  },
+  {
+   "index": 72,
+   "class_id": "0x8f99e1",
+   "name": "OBJBSP",
+   "flags": 15
+  },
+  {
+   "index": 73,
+   "class_id": "0x8dd911",
+   "name": "OBJCIPHER",
+   "flags": 15
+  },
+  {
+   "index": 74,
+   "class_id": "0xd1755e",
+   "name": "OBJDISP",
+   "flags": 6
+  },
+  {
+   "index": 75,
+   "class_id": "0x55952e",
+   "name": "KernelDisplay",
+   "flags": 6
+  },
+  {
+   "index": 76,
+   "class_id": "0xd3bfb4",
+   "name": "OBJHDA",
+   "flags": 6
+  },
+  {
+   "index": 77,
+   "class_id": "0xadd018",
+   "name": "Fan",
+   "flags": 6
+  },
+  {
+   "index": 78,
+   "class_id": "0x793ceb",
+   "name": "OBJCE",
+   "flags": 15
+  },
+  {
+   "index": 79,
+   "class_id": "0x242aca",
+   "name": "KernelCE",
+   "flags": 15
+  },
+  {
+   "index": 80,
+   "class_id": "0xe97b6c",
+   "name": "OBJMSENC",
+   "flags": 15
+  },
+  {
+   "index": 81,
+   "class_id": "0x2b3a54",
+   "name": "OBJNVJPG",
+   "flags": 15
+  },
+  {
+   "index": 82,
+   "class_id": "0xdd7bab",
+   "name": "OBJOFA",
+   "flags": 15
+  },
+  {
+   "index": 83,
+   "class_id": "0x28c408",
+   "name": "OBJSEC2",
+   "flags": 15
+  },
+  {
+   "index": 84,
+   "class_id": "0xf3e155",
+   "name": "KernelFifo",
+   "flags": 15
+  },
+  {
+   "index": 85,
+   "class_id": "0xb02365",
+   "name": "OBJFIFO",
+   "flags": 15
+  },
+  {
+   "index": 86,
+   "class_id": "0xfd2ab9",
+   "name": "OBJDPAUX",
+   "flags": 15
+  },
+  {
+   "index": 87,
+   "class_id": "0xf9a17d",
+   "name": "OBJUVM",
+   "flags": 15
+  },
+  {
+   "index": 88,
+   "class_id": "0xdd19be",
+   "name": "OBJGPULOG",
+   "flags": 3
+  },
+  {
+   "index": 89,
+   "class_id": "0x2b424b",
+   "name": "OBJGPUMON",
+   "flags": 15
+  },
+  {
+   "index": 90,
+   "class_id": "0xdd19be",
+   "name": "OBJGPULOG",
+   "flags": 12
+  },
+  {
+   "index": 91,
+   "class_id": "0xc8c00f",
+   "name": "KernelHwpm",
+   "flags": 15
+  },
+  {
+   "index": 92,
+   "class_id": "0x97e43b",
+   "name": "OBJHWPM",
+   "flags": 15
+  },
+  {
+   "index": 93,
+   "class_id": "0x95a6f5",
+   "name": "OBJSWENG",
+   "flags": 15
+  },
+  {
+   "index": 94,
+   "class_id": "0x20fd5a",
+   "name": "OBJGRIDDISPLAYLESS",
+   "flags": 15
+  },
+  {
+   "index": 95,
+   "class_id": "0x76a297",
+   "name": null,
+   "flags": 15
+  },
+  {
+   "index": 96,
+   "class_id": "0x5d5b68",
+   "name": "KernelCcu",
+   "flags": 15
+  },
+  {
+   "index": 97,
+   "class_id": "0x4f32fd",
+   "name": null,
+   "flags": 15
+  },
+  {
+   "index": 98,
+   "class_id": "0x927969",
+   "name": "KernelGsplite",
+   "flags": 15
+  },
+  {
+   "index": 99,
+   "class_id": "0x38e80e",
+   "name": null,
+   "flags": 15
+  }
+ ],
+ "gv100_init_static": [
+  [
+   "OBJVBIOS",
+   0
+  ],
+  [
+   "OBJBIF",
+   0
+  ],
+  [
+   "KernelBif",
+   0
+  ],
+  [
+   "NvDebugDump",
+   0
+  ],
+  [
+   "ClockManager",
+   0
+  ],
+  [
+   "Pmgr",
+   0
+  ],
+  [
+   "OBJVOLT",
+   0
+  ],
+  [
+   "OBJMC",
+   0
+  ],
+  [
+   "KernelMc",
+   0
+  ],
+  [
+   "PrivRing",
+   0
+  ],
+  [
+   "SwIntr",
+   0
+  ],
+  [
+   "Intr",
+   0
+  ],
+  [
+   "OBJTMR",
+   0
+  ],
+  [
+   "Therm",
+   0
+  ],
+  [
+   "OBJHSHUBMANAGER",
+   0
+  ],
+  [
+   "Hshub",
+   0
+  ],
+  [
+   "MemorySystem",
+   0
+  ],
+  [
+   "KernelMemorySystem",
+   0
+  ],
+  [
+   "MemoryManager",
+   0
+  ],
+  [
+   "Nvlink",
+   0
+  ],
+  [
+   "KernelNvlink",
+   0
+  ],
+  [
+   "OBJHDACODEC",
+   0
+  ],
+  [
+   "OBJGMMU",
+   0
+  ],
+  [
+   "KernelGmmu",
+   0
+  ],
+  [
+   "OBJBUS",
+   0
+  ],
+  [
+   "KernelBus",
+   0
+  ],
+  [
+   "OBJFBFLCN",
+   0
+  ],
+  [
+   "VirtMemAllocator",
+   0
+  ],
+  [
+   "OBJDISP",
+   0
+  ],
+  [
+   "KernelDisplay",
+   0
+  ],
+  [
+   "OBJHDA",
+   0
+  ],
+  [
+   "Fan",
+   0
+  ],
+  [
+   "GraphicsManager",
+   0
+  ],
+  [
+   "MIGManager",
+   0
+  ],
+  [
+   "KernelMIGManager",
+   0
+  ],
+  [
+   "KernelGraphicsManager",
+   0
+  ],
+  [
+   "Graphics",
+   0
+  ],
+  [
+   "KernelGraphics",
+   0
+  ],
+  [
+   "OBJLSFM",
+   0
+  ],
+  [
+   "OBJACR",
+   0
+  ],
+  [
+   "OBJINFOROM",
+   0
+  ],
+  [
+   "Pmu",
+   0
+  ],
+  [
+   "KernelPmu",
+   0
+  ],
+  [
+   "Lpwr",
+   0
+  ],
+  [
+   "GCX",
+   0
+  ],
+  [
+   "Perf",
+   0
+  ],
+  [
+   "KernelPerf",
+   0
+  ],
+  [
+   "OBJBSP",
+   0
+  ],
+  [
+   "OBJCIPHER",
+   0
+  ],
+  [
+   "OBJCE",
+   0
+  ],
+  [
+   "OBJCE",
+   1
+  ],
+  [
+   "OBJCE",
+   2
+  ],
+  [
+   "OBJCE",
+   3
+  ],
+  [
+   "OBJCE",
+   4
+  ],
+  [
+   "OBJCE",
+   5
+  ],
+  [
+   "OBJCE",
+   6
+  ],
+  [
+   "OBJCE",
+   7
+  ],
+  [
+   "OBJCE",
+   8
+  ],
+  [
+   "KernelCE",
+   0
+  ],
+  [
+   "KernelCE",
+   1
+  ],
+  [
+   "KernelCE",
+   2
+  ],
+  [
+   "KernelCE",
+   3
+  ],
+  [
+   "KernelCE",
+   4
+  ],
+  [
+   "KernelCE",
+   5
+  ],
+  [
+   "KernelCE",
+   6
+  ],
+  [
+   "KernelCE",
+   7
+  ],
+  [
+   "KernelCE",
+   8
+  ],
+  [
+   "OBJMSENC",
+   0
+  ],
+  [
+   "OBJMSENC",
+   1
+  ],
+  [
+   "OBJMSENC",
+   2
+  ],
+  [
+   "OBJSEC2",
+   0
+  ],
+  [
+   "KernelFifo",
+   0
+  ],
+  [
+   "OBJFIFO",
+   0
+  ],
+  [
+   "OBJDPAUX",
+   0
+  ],
+  [
+   "OBJUVM",
+   0
+  ],
+  [
+   "OBJGPULOG",
+   0
+  ],
+  [
+   "OBJGPUMON",
+   0
+  ],
+  [
+   "KernelHwpm",
+   0
+  ],
+  [
+   "OBJHWPM",
+   0
+  ],
+  [
+   "OBJSWENG",
+   0
+  ],
+  [
+   "OBJGRIDDISPLAYLESS",
+   0
+  ]
+ ],
+ "gv100_load_static": [
+  [
+   "OBJVBIOS",
+   0
+  ],
+  [
+   "OBJBIF",
+   0
+  ],
+  [
+   "KernelBif",
+   0
+  ],
+  [
+   "NvDebugDump",
+   0
+  ],
+  [
+   "ClockManager",
+   0
+  ],
+  [
+   "Pmgr",
+   0
+  ],
+  [
+   "OBJVOLT",
+   0
+  ],
+  [
+   "OBJMC",
+   0
+  ],
+  [
+   "KernelMc",
+   0
+  ],
+  [
+   "PrivRing",
+   0
+  ],
+  [
+   "SwIntr",
+   0
+  ],
+  [
+   "Intr",
+   0
+  ],
+  [
+   "OBJTMR",
+   0
+  ],
+  [
+   "Therm",
+   0
+  ],
+  [
+   "OBJHSHUBMANAGER",
+   0
+  ],
+  [
+   "Hshub",
+   0
+  ],
+  [
+   "MemorySystem",
+   0
+  ],
+  [
+   "KernelMemorySystem",
+   0
+  ],
+  [
+   "MemoryManager",
+   0
+  ],
+  [
+   "Nvlink",
+   0
+  ],
+  [
+   "KernelNvlink",
+   0
+  ],
+  [
+   "OBJHDACODEC",
+   0
+  ],
+  [
+   "OBJGMMU",
+   0
+  ],
+  [
+   "KernelGmmu",
+   0
+  ],
+  [
+   "OBJBUS",
+   0
+  ],
+  [
+   "KernelBus",
+   0
+  ],
+  [
+   "OBJLSFM",
+   0
+  ],
+  [
+   "OBJACR",
+   0
+  ],
+  [
+   "Pmu",
+   0
+  ],
+  [
+   "KernelPmu",
+   0
+  ],
+  [
+   "OBJFBFLCN",
+   0
+  ],
+  [
+   "Lpwr",
+   0
+  ],
+  [
+   "GCX",
+   0
+  ],
+  [
+   "Perf",
+   0
+  ],
+  [
+   "KernelPerf",
+   0
+  ],
+  [
+   "VirtMemAllocator",
+   0
+  ],
+  [
+   "GraphicsManager",
+   0
+  ],
+  [
+   "MIGManager",
+   0
+  ],
+  [
+   "KernelMIGManager",
+   0
+  ],
+  [
+   "KernelGraphicsManager",
+   0
+  ],
+  [
+   "Graphics",
+   0
+  ],
+  [
+   "KernelGraphics",
+   0
+  ],
+  [
+   "OBJINFOROM",
+   0
+  ],
+  [
+   "OBJBSP",
+   0
+  ],
+  [
+   "OBJCIPHER",
+   0
+  ],
+  [
+   "OBJDISP",
+   0
+  ],
+  [
+   "KernelDisplay",
+   0
+  ],
+  [
+   "OBJHDA",
+   0
+  ],
+  [
+   "Fan",
+   0
+  ],
+  [
+   "OBJCE",
+   0
+  ],
+  [
+   "OBJCE",
+   1
+  ],
+  [
+   "OBJCE",
+   2
+  ],
+  [
+   "OBJCE",
+   3
+  ],
+  [
+   "OBJCE",
+   4
+  ],
+  [
+   "OBJCE",
+   5
+  ],
+  [
+   "OBJCE",
+   6
+  ],
+  [
+   "OBJCE",
+   7
+  ],
+  [
+   "OBJCE",
+   8
+  ],
+  [
+   "KernelCE",
+   0
+  ],
+  [
+   "KernelCE",
+   1
+  ],
+  [
+   "KernelCE",
+   2
+  ],
+  [
+   "KernelCE",
+   3
+  ],
+  [
+   "KernelCE",
+   4
+  ],
+  [
+   "KernelCE",
+   5
+  ],
+  [
+   "KernelCE",
+   6
+  ],
+  [
+   "KernelCE",
+   7
+  ],
+  [
+   "KernelCE",
+   8
+  ],
+  [
+   "OBJMSENC",
+   0
+  ],
+  [
+   "OBJMSENC",
+   1
+  ],
+  [
+   "OBJMSENC",
+   2
+  ],
+  [
+   "OBJSEC2",
+   0
+  ],
+  [
+   "KernelFifo",
+   0
+  ],
+  [
+   "OBJFIFO",
+   0
+  ],
+  [
+   "OBJDPAUX",
+   0
+  ],
+  [
+   "OBJUVM",
+   0
+  ],
+  [
+   "OBJGPULOG",
+   0
+  ],
+  [
+   "OBJGPUMON",
+   0
+  ],
+  [
+   "KernelHwpm",
+   0
+  ],
+  [
+   "OBJHWPM",
+   0
+  ],
+  [
+   "OBJSWENG",
+   0
+  ],
+  [
+   "OBJGRIDDISPLAYLESS",
+   0
+  ]
+ ],
+ "gv100_init_runtime": [
+  [
+   "OBJVBIOS",
+   0
+  ],
+  [
+   "OBJBIF",
+   0
+  ],
+  [
+   "KernelBif",
+   0
+  ],
+  [
+   "NvDebugDump",
+   0
+  ],
+  [
+   "ClockManager",
+   0
+  ],
+  [
+   "Pmgr",
+   0
+  ],
+  [
+   "OBJVOLT",
+   0
+  ],
+  [
+   "OBJMC",
+   0
+  ],
+  [
+   "KernelMc",
+   0
+  ],
+  [
+   "PrivRing",
+   0
+  ],
+  [
+   "SwIntr",
+   0
+  ],
+  [
+   "Intr",
+   0
+  ],
+  [
+   "OBJTMR",
+   0
+  ],
+  [
+   "Therm",
+   0
+  ],
+  [
+   "OBJHSHUBMANAGER",
+   0
+  ],
+  [
+   "Hshub",
+   0
+  ],
+  [
+   "MemorySystem",
+   0
+  ],
+  [
+   "KernelMemorySystem",
+   0
+  ],
+  [
+   "MemoryManager",
+   0
+  ],
+  [
+   "Nvlink",
+   0
+  ],
+  [
+   "KernelNvlink",
+   0
+  ],
+  [
+   "OBJHDACODEC",
+   0
+  ],
+  [
+   "OBJGMMU",
+   0
+  ],
+  [
+   "KernelGmmu",
+   0
+  ],
+  [
+   "OBJBUS",
+   0
+  ],
+  [
+   "KernelBus",
+   0
+  ],
+  [
+   "OBJFBFLCN",
+   0
+  ],
+  [
+   "VirtMemAllocator",
+   0
+  ],
+  [
+   "Fan",
+   0
+  ],
+  [
+   "GraphicsManager",
+   0
+  ],
+  [
+   "MIGManager",
+   0
+  ],
+  [
+   "KernelMIGManager",
+   0
+  ],
+  [
+   "KernelGraphicsManager",
+   0
+  ],
+  [
+   "Graphics",
+   0
+  ],
+  [
+   "KernelGraphics",
+   0
+  ],
+  [
+   "OBJLSFM",
+   0
+  ],
+  [
+   "OBJACR",
+   0
+  ],
+  [
+   "OBJINFOROM",
+   0
+  ],
+  [
+   "Pmu",
+   0
+  ],
+  [
+   "KernelPmu",
+   0
+  ],
+  [
+   "Lpwr",
+   0
+  ],
+  [
+   "GCX",
+   0
+  ],
+  [
+   "Perf",
+   0
+  ],
+  [
+   "KernelPerf",
+   0
+  ],
+  [
+   "OBJBSP",
+   0
+  ],
+  [
+   "OBJCIPHER",
+   0
+  ],
+  [
+   "OBJCE",
+   0
+  ],
+  [
+   "OBJCE",
+   1
+  ],
+  [
+   "OBJCE",
+   2
+  ],
+  [
+   "OBJCE",
+   3
+  ],
+  [
+   "OBJCE",
+   4
+  ],
+  [
+   "OBJCE",
+   5
+  ],
+  [
+   "OBJCE",
+   6
+  ],
+  [
+   "OBJCE",
+   7
+  ],
+  [
+   "OBJCE",
+   8
+  ],
+  [
+   "KernelCE",
+   0
+  ],
+  [
+   "KernelCE",
+   1
+  ],
+  [
+   "KernelCE",
+   2
+  ],
+  [
+   "KernelCE",
+   3
+  ],
+  [
+   "KernelCE",
+   4
+  ],
+  [
+   "KernelCE",
+   5
+  ],
+  [
+   "KernelCE",
+   6
+  ],
+  [
+   "KernelCE",
+   7
+  ],
+  [
+   "KernelCE",
+   8
+  ],
+  [
+   "OBJMSENC",
+   0
+  ],
+  [
+   "OBJMSENC",
+   1
+  ],
+  [
+   "OBJMSENC",
+   2
+  ],
+  [
+   "OBJSEC2",
+   0
+  ],
+  [
+   "KernelFifo",
+   0
+  ],
+  [
+   "OBJFIFO",
+   0
+  ],
+  [
+   "OBJDPAUX",
+   0
+  ],
+  [
+   "OBJUVM",
+   0
+  ],
+  [
+   "OBJGPULOG",
+   0
+  ],
+  [
+   "OBJGPUMON",
+   0
+  ],
+  [
+   "KernelHwpm",
+   0
+  ],
+  [
+   "OBJHWPM",
+   0
+  ],
+  [
+   "OBJSWENG",
+   0
+  ],
+  [
+   "OBJGRIDDISPLAYLESS",
+   0
+  ]
+ ],
+ "gv100_load_runtime": [
+  [
+   "OBJVBIOS",
+   0
+  ],
+  [
+   "OBJBIF",
+   0
+  ],
+  [
+   "KernelBif",
+   0
+  ],
+  [
+   "NvDebugDump",
+   0
+  ],
+  [
+   "ClockManager",
+   0
+  ],
+  [
+   "Pmgr",
+   0
+  ],
+  [
+   "OBJVOLT",
+   0
+  ],
+  [
+   "OBJMC",
+   0
+  ],
+  [
+   "KernelMc",
+   0
+  ],
+  [
+   "PrivRing",
+   0
+  ],
+  [
+   "SwIntr",
+   0
+  ],
+  [
+   "Intr",
+   0
+  ],
+  [
+   "OBJTMR",
+   0
+  ],
+  [
+   "Therm",
+   0
+  ],
+  [
+   "OBJHSHUBMANAGER",
+   0
+  ],
+  [
+   "Hshub",
+   0
+  ],
+  [
+   "MemorySystem",
+   0
+  ],
+  [
+   "KernelMemorySystem",
+   0
+  ],
+  [
+   "MemoryManager",
+   0
+  ],
+  [
+   "Nvlink",
+   0
+  ],
+  [
+   "KernelNvlink",
+   0
+  ],
+  [
+   "OBJHDACODEC",
+   0
+  ],
+  [
+   "OBJGMMU",
+   0
+  ],
+  [
+   "KernelGmmu",
+   0
+  ],
+  [
+   "OBJBUS",
+   0
+  ],
+  [
+   "KernelBus",
+   0
+  ],
+  [
+   "OBJLSFM",
+   0
+  ],
+  [
+   "OBJACR",
+   0
+  ],
+  [
+   "Pmu",
+   0
+  ],
+  [
+   "KernelPmu",
+   0
+  ],
+  [
+   "OBJFBFLCN",
+   0
+  ],
+  [
+   "Lpwr",
+   0
+  ],
+  [
+   "GCX",
+   0
+  ],
+  [
+   "Perf",
+   0
+  ],
+  [
+   "KernelPerf",
+   0
+  ],
+  [
+   "VirtMemAllocator",
+   0
+  ],
+  [
+   "GraphicsManager",
+   0
+  ],
+  [
+   "MIGManager",
+   0
+  ],
+  [
+   "KernelMIGManager",
+   0
+  ],
+  [
+   "KernelGraphicsManager",
+   0
+  ],
+  [
+   "Graphics",
+   0
+  ],
+  [
+   "KernelGraphics",
+   0
+  ],
+  [
+   "OBJINFOROM",
+   0
+  ],
+  [
+   "OBJBSP",
+   0
+  ],
+  [
+   "OBJCIPHER",
+   0
+  ],
+  [
+   "Fan",
+   0
+  ],
+  [
+   "OBJCE",
+   0
+  ],
+  [
+   "OBJCE",
+   1
+  ],
+  [
+   "OBJCE",
+   2
+  ],
+  [
+   "OBJCE",
+   3
+  ],
+  [
+   "OBJCE",
+   4
+  ],
+  [
+   "OBJCE",
+   5
+  ],
+  [
+   "OBJCE",
+   6
+  ],
+  [
+   "OBJCE",
+   7
+  ],
+  [
+   "OBJCE",
+   8
+  ],
+  [
+   "KernelCE",
+   0
+  ],
+  [
+   "KernelCE",
+   1
+  ],
+  [
+   "KernelCE",
+   2
+  ],
+  [
+   "KernelCE",
+   3
+  ],
+  [
+   "KernelCE",
+   4
+  ],
+  [
+   "KernelCE",
+   5
+  ],
+  [
+   "KernelCE",
+   6
+  ],
+  [
+   "KernelCE",
+   7
+  ],
+  [
+   "KernelCE",
+   8
+  ],
+  [
+   "OBJMSENC",
+   0
+  ],
+  [
+   "OBJMSENC",
+   1
+  ],
+  [
+   "OBJMSENC",
+   2
+  ],
+  [
+   "OBJSEC2",
+   0
+  ],
+  [
+   "KernelFifo",
+   0
+  ],
+  [
+   "OBJFIFO",
+   0
+  ],
+  [
+   "OBJDPAUX",
+   0
+  ],
+  [
+   "OBJUVM",
+   0
+  ],
+  [
+   "OBJGPULOG",
+   0
+  ],
+  [
+   "OBJGPUMON",
+   0
+  ],
+  [
+   "KernelHwpm",
+   0
+  ],
+  [
+   "OBJHWPM",
+   0
+  ],
+  [
+   "OBJSWENG",
+   0
+  ],
+  [
+   "OBJGRIDDISPLAYLESS",
+   0
+  ]
+ ],
+ "passes": {
+  "PreInit (init order): PreInitUnlocked then PreInitLocked per engine": [
+   [
+    0,
+    "OBJVBIOS",
+    [
+     [
+      "IsPresent",
+      "_nv004492rm->_nv060121rm"
+     ],
+     [
+      "PreInitLocked",
+      "_nv004494rm->_nv060193rm"
+     ]
+    ]
+   ],
+   [
+    1,
+    "OBJBIF",
+    [
+     [
+      "PreInitLocked",
+      "_nv004045rm->_nv017796rm"
+     ]
+    ]
+   ],
+   [
+    5,
+    "Pmgr",
+    [
+     [
+      "PreInitLocked",
+      "_nv004559rm->_nv051784rm"
+     ]
+    ]
+   ],
+   [
+    7,
+    "OBJMC",
+    [
+     [
+      "PreInitUnlocked",
+      "_nv004310rm->_nv043631rm"
+     ]
+    ]
+   ],
+   [
+    11,
+    "Intr",
+    [
+     [
+      "PreInitLocked",
+      "_nv003739rm->_nv037777rm"
+     ]
+    ]
+   ],
+   [
+    12,
+    "OBJTMR",
+    [
+     [
+      "PreInitLocked",
+      "_nv004480rm->_nv059666rm"
+     ]
+    ]
+   ],
+   [
+    15,
+    "Hshub",
+    [
+     [
+      "IsPresent",
+      "_nv003724rm->_nv035775rm"
+     ]
+    ]
+   ],
+   [
+    16,
+    "MemorySystem",
+    [
+     [
+      "PreInitUnlocked",
+      "_nv003982rm->_nv045897rm"
+     ],
+     [
+      "PreInitLocked",
+      "_nv003981rm->_nv003981rm->HAL {\"wrapper\": \"_nv003981rm\", \"object_slot\": \"0x10d0\", \"function\": \"_nv045895rm\"}"
+     ]
+    ]
+   ],
+   [
+    17,
+    "KernelMemorySystem",
+    [
+     [
+      "PreInitLocked",
+      "_nv003878rm->_nv041691rm"
+     ]
+    ]
+   ],
+   [
+    18,
+    "MemoryManager",
+    [
+     [
+      "PreInitLocked",
+      "_nv003956rm->_nv044123rm"
+     ]
+    ]
+   ],
+   [
+    19,
+    "Nvlink",
+    [
+     [
+      "IsPresent",
+      "_nv004024rm->_nv047433rm"
+     ],
+     [
+      "PreInitLocked",
+      "_nv004028rm->_nv047702rm"
+     ]
+    ]
+   ],
+   [
+    20,
+    "KernelNvlink",
+    [
+     [
+      "IsPresent",
+      "_nv003883rm->_nv003883rm->HAL {\"wrapper\": \"_nv003883rm\", \"object_slot\": \"0x100\", \"function\": \"_nv042034rm\"}"
+     ],
+     [
+      "PreInitLocked",
+      "_nv003887rm->_nv042087rm"
+     ]
+    ]
+   ],
+   [
+    24,
+    "OBJBUS",
+    [
+     [
+      "PreInitLocked",
+      "_nv004083rm->_nv018656rm"
+     ]
+    ]
+   ],
+   [
+    25,
+    "KernelBus",
+    [
+     [
+      "PreInitLocked",
+      "_nv003768rm->_nv039599rm"
+     ]
+    ]
+   ],
+   [
+    28,
+    "OBJDISP",
+    [
+     [
+      "IsPresent",
+      "_nv004127rm->_nv023911rm"
+     ],
+     [
+      "InitMissing",
+      "_nv004126rm->_nv023752rm"
+     ],
+     [
+      "PreInitLocked",
+      "_nv004132rm->_nv004132rm"
+     ]
+    ]
+   ],
+   [
+    29,
+    "KernelDisplay",
+    [
+     [
+      "PreInitLocked",
+      "_nv003809rm->_nv040175rm"
+     ]
+    ]
+   ],
+   [
+    30,
+    "OBJHDA",
+    [
+     [
+      "IsPresent",
+      "_nv004266rm->_nv034638rm"
+     ]
+    ]
+   ],
+   [
+    36,
+    "Graphics",
+    [
+     [
+      "PreInitLocked",
+      "_nv003645rm->_nv033667rm"
+     ]
+    ]
+   ],
+   [
+    37,
+    "KernelGraphics",
+    [
+     [
+      "IsPresent",
+      "_nv003843rm->_nv041039rm"
+     ]
+    ]
+   ],
+   [
+    38,
+    "OBJLSFM",
+    [
+     [
+      "PreInitLocked",
+      "_nv004304rm->_nv043239rm"
+     ]
+    ]
+   ],
+   [
+    39,
+    "OBJACR",
+    [
+     [
+      "PreInitLocked",
+      "_nv004038rm->_nv016961rm"
+     ]
+    ]
+   ],
+   [
+    40,
+    "OBJINFOROM",
+    [
+     [
+      "PreInitLocked",
+      "_nv004289rm->_nv037356rm"
+     ]
+    ]
+   ],
+   [
+    41,
+    "Pmu",
+    [
+     [
+      "PreInitLocked",
+      "_nv004671rm->_nv004595rm"
+     ]
+    ]
+   ],
+   [
+    43,
+    "Lpwr",
+    [
+     [
+      "PreInitLocked",
+      "_nv003924rm->_nv043154rm"
+     ]
+    ]
+   ],
+   [
+    48,
+    "OBJCIPHER",
+    [
+     [
+      "PreInitUnlocked",
+      "_nv004106rm->_nv019420rm"
+     ]
+    ]
+   ],
+   [
+    49,
+    "OBJCE[0]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    50,
+    "OBJCE[1]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    51,
+    "OBJCE[2]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    52,
+    "OBJCE[3]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    53,
+    "OBJCE[4]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    54,
+    "OBJCE[5]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    55,
+    "OBJCE[6]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    56,
+    "OBJCE[7]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    57,
+    "OBJCE[8]",
+    [
+     [
+      "PreInitLocked",
+      "_nv004094rm->_nv019109rm"
+     ]
+    ]
+   ],
+   [
+    58,
+    "KernelCE[0]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    59,
+    "KernelCE[1]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    60,
+    "KernelCE[2]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    61,
+    "KernelCE[3]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    62,
+    "KernelCE[4]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    63,
+    "KernelCE[5]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    64,
+    "KernelCE[6]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    65,
+    "KernelCE[7]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ],
+   [
+    66,
+    "KernelCE[8]",
+    [
+     [
+      "IsPresent",
+      "_nv003773rm->_nv039788rm"
+     ]
+    ]
+   ]
+  ],
+  "Init (init order, after removals): InitUnlocked then InitLocked per engine": [
+   [
+    1,
+    "OBJBIF",
+    [
+     [
+      "InitLocked",
+      "_nv004042rm->_nv017792rm"
+     ]
+    ]
+   ],
+   [
+    2,
+    "KernelBif",
+    [
+     [
+      "InitLocked",
+      "_nv003758rm->_nv039251rm"
+     ]
+    ]
+   ],
+   [
+    3,
+    "NvDebugDump",
+    [
+     [
+      "InitLocked",
+      "_nv004022rm->_nv046909rm"
+     ]
+    ]
+   ],
+   [
+    4,
+    "ClockManager",
+    [
+     [
+      "InitUnlocked",
+      "_nv003460rm->_nv021153rm"
+     ],
+     [
+      "InitLocked",
+      "_nv003459rm->_nv021152rm"
+     ]
+    ]
+   ],
+   [
+    5,
+    "Pmgr",
+    [
+     [
+      "InitLocked",
+      "_nv004557rm->_nv051782rm"
+     ]
+    ]
+   ],
+   [
+    6,
+    "OBJVOLT",
+    [
+     [
+      "InitLocked",
+      "_nv004501rm->_nv060807rm"
+     ]
+    ]
+   ],
+   [
+    7,
+    "OBJMC",
+    [
+     [
+      "InitUnlocked",
+      "_nv004308rm->_nv043629rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004307rm->_nv043628rm"
+     ]
+    ]
+   ],
+   [
+    8,
+    "KernelMc",
+    [
+     [
+      "InitLocked",
+      "_nv003871rm->_nv041564rm"
+     ]
+    ]
+   ],
+   [
+    11,
+    "Intr",
+    [
+     [
+      "InitUnlocked",
+      "_nv003737rm->_nv037773rm"
+     ],
+     [
+      "InitLocked",
+      "_nv003736rm->_nv037772rm"
+     ]
+    ]
+   ],
+   [
+    12,
+    "OBJTMR",
+    [
+     [
+      "InitUnlocked",
+      "_nv004478rm->_nv059664rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004477rm->_nv059663rm"
+     ]
+    ]
+   ],
+   [
+    13,
+    "Therm",
+    [
+     [
+      "InitLocked",
+      "_nv004785rm->_nv059396rm"
+     ]
+    ]
+   ],
+   [
+    14,
+    "OBJHSHUBMANAGER",
+    [
+     [
+      "InitLocked",
+      "_nv004281rm->_nv035792rm"
+     ]
+    ]
+   ],
+   [
+    15,
+    "Hshub",
+    [
+     [
+      "InitLocked",
+      "_nv003726rm->_nv035860rm"
+     ]
+    ]
+   ],
+   [
+    16,
+    "MemorySystem",
+    [
+     [
+      "InitUnlocked",
+      "_nv003978rm->_nv045883rm"
+     ],
+     [
+      "InitLocked",
+      "_nv003977rm->_nv045882rm"
+     ]
+    ]
+   ],
+   [
+    17,
+    "KernelMemorySystem",
+    [
+     [
+      "InitLocked",
+      "_nv003875rm->_nv041688rm"
+     ]
+    ]
+   ],
+   [
+    18,
+    "MemoryManager",
+    [
+     [
+      "InitLocked",
+      "_nv003953rm->_nv044120rm"
+     ]
+    ]
+   ],
+   [
+    21,
+    "OBJHDACODEC",
+    [
+     [
+      "InitLocked",
+      "_nv004259rm->_nv034705rm"
+     ]
+    ]
+   ],
+   [
+    22,
+    "OBJGMMU",
+    [
+     [
+      "InitLocked",
+      "_nv004209rm->_nv029562rm"
+     ]
+    ]
+   ],
+   [
+    23,
+    "KernelGmmu",
+    [
+     [
+      "InitLocked",
+      "_nv003828rm->_nv040957rm"
+     ]
+    ]
+   ],
+   [
+    24,
+    "OBJBUS",
+    [
+     [
+      "InitLocked",
+      "_nv004080rm->_nv018653rm"
+     ]
+    ]
+   ],
+   [
+    25,
+    "KernelBus",
+    [
+     [
+      "InitLocked",
+      "_nv003764rm->_nv039595rm"
+     ]
+    ]
+   ],
+   [
+    26,
+    "OBJFBFLCN",
+    [
+     [
+      "InitUnlocked",
+      "_nv004176rm->_nv027308rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004175rm->_nv027306rm"
+     ]
+    ]
+   ],
+   [
+    27,
+    "VirtMemAllocator",
+    [
+     [
+      "InitLocked",
+      "_nv004805rm->_nv026118rm"
+     ]
+    ]
+   ],
+   [
+    28,
+    "Fan",
+    [
+     [
+      "InitLocked",
+      "_nv003565rm->_nv027162rm"
+     ]
+    ]
+   ],
+   [
+    29,
+    "GraphicsManager",
+    [
+     [
+      "InitLocked",
+      "_nv003637rm->_nv034082rm"
+     ]
+    ]
+   ],
+   [
+    30,
+    "MIGManager",
+    [
+     [
+      "InitLocked",
+      "_nv003933rm->_nv046207rm"
+     ]
+    ]
+   ],
+   [
+    31,
+    "KernelMIGManager",
+    [
+     [
+      "InitLocked",
+      "_nv003869rm->_nv041881rm"
+     ]
+    ]
+   ],
+   [
+    33,
+    "Graphics",
+    [
+     [
+      "InitLocked",
+      "_nv003642rm->_nv033663rm"
+     ]
+    ]
+   ],
+   [
+    34,
+    "KernelGraphics",
+    [
+     [
+      "InitLocked",
+      "_nv003845rm->_nv041066rm"
+     ]
+    ]
+   ],
+   [
+    35,
+    "OBJLSFM",
+    [
+     [
+      "InitLocked",
+      "_nv004302rm->_nv043236rm"
+     ]
+    ]
+   ],
+   [
+    36,
+    "OBJACR",
+    [
+     [
+      "InitLocked",
+      "_nv004036rm->_nv016955rm"
+     ]
+    ]
+   ],
+   [
+    38,
+    "Pmu",
+    [
+     [
+      "InitLocked",
+      "_nv004585rm->_nv051858rm"
+     ]
+    ]
+   ],
+   [
+    39,
+    "KernelPmu",
+    [
+     [
+      "InitLocked",
+      "_nv003896rm->_nv042134rm"
+     ]
+    ]
+   ],
+   [
+    40,
+    "Lpwr",
+    [
+     [
+      "InitLocked",
+      "_nv003920rm->_nv043150rm"
+     ]
+    ]
+   ],
+   [
+    41,
+    "GCX",
+    [
+     [
+      "InitLocked",
+      "_nv003576rm->_nv029250rm"
+     ]
+    ]
+   ],
+   [
+    42,
+    "Perf",
+    [
+     [
+      "InitLocked",
+      "_nv004536rm->_nv050986rm"
+     ]
+    ]
+   ],
+   [
+    43,
+    "KernelPerf",
+    [
+     [
+      "InitLocked",
+      "_nv003891rm->_nv042120rm"
+     ]
+    ]
+   ],
+   [
+    44,
+    "OBJBSP",
+    [
+     [
+      "InitUnlocked",
+      "_nv004058rm->_nv018407rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004057rm->_nv018405rm"
+     ]
+    ]
+   ],
+   [
+    46,
+    "OBJCE[0]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    47,
+    "OBJCE[1]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    48,
+    "OBJCE[2]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    49,
+    "OBJCE[3]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    50,
+    "OBJCE[4]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    51,
+    "OBJCE[5]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    52,
+    "OBJCE[6]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    53,
+    "OBJCE[7]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    54,
+    "OBJCE[8]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004092rm->_nv019107rm"
+     ]
+    ]
+   ],
+   [
+    55,
+    "KernelCE[0]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    56,
+    "KernelCE[1]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    57,
+    "KernelCE[2]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    58,
+    "KernelCE[3]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    59,
+    "KernelCE[4]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    60,
+    "KernelCE[5]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    61,
+    "KernelCE[6]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    62,
+    "KernelCE[7]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    63,
+    "KernelCE[8]",
+    [
+     [
+      "InitLocked",
+      "_nv003775rm->_nv039835rm"
+     ]
+    ]
+   ],
+   [
+    64,
+    "OBJMSENC[0]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004318rm->_nv046438rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004317rm->_nv046437rm"
+     ]
+    ]
+   ],
+   [
+    65,
+    "OBJMSENC[1]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004318rm->_nv046438rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004317rm->_nv046437rm"
+     ]
+    ]
+   ],
+   [
+    66,
+    "OBJMSENC[2]",
+    [
+     [
+      "InitUnlocked",
+      "_nv004318rm->_nv046438rm"
+     ],
+     [
+      "InitLocked",
+      "_nv004317rm->_nv046437rm"
+     ]
+    ]
+   ],
+   [
+    67,
+    "OBJSEC2",
+    [
+     [
+      "InitUnlocked",
+      "_nv004436rm->_nv055926rm"
+     ]
+    ]
+   ],
+   [
+    68,
+    "KernelFifo",
+    [
+     [
+      "InitLocked",
+      "_nv003818rm->_nv040424rm"
+     ]
+    ]
+   ],
+   [
+    69,
+    "OBJFIFO",
+    [
+     [
+      "InitLocked",
+      "_nv004196rm->_nv028307rm"
+     ]
+    ]
+   ],
+   [
+    70,
+    "OBJDPAUX",
+    [
+     [
+      "InitLocked",
+      "_nv004146rm->_nv004146rm->HAL {\"wrapper\": \"_nv004146rm\", \"object_slot\": \"0x320\", \"function\": \"_nv026426rm\"}"
+     ]
+    ]
+   ],
+   [
+    71,
+    "OBJUVM",
+    [
+     [
+      "InitUnlocked",
+      "_nv004489rm->_nv059806rm"
+     ]
+    ]
+   ],
+   [
+    74,
+    "KernelHwpm",
+    [
+     [
+      "InitUnlocked",
+      "_nv003866rm->_nv041551rm"
+     ]
+    ]
+   ],
+   [
+    75,
+    "OBJHWPM",
+    [
+     [
+      "InitUnlocked",
+      "_nv004283rm->_nv036573rm"
+     ]
+    ]
+   ]
+  ],
+  "PreLoad (load order)": [
+   [
+    17,
+    "KernelMemorySystem",
+    [
+     [
+      "PreLoad",
+      "_nv003879rm->_nv041692rm"
+     ]
+    ]
+   ],
+   [
+    25,
+    "KernelBus",
+    [
+     [
+      "PreLoad",
+      "_nv003769rm->_nv039600rm"
+     ]
+    ]
+   ],
+   [
+    31,
+    "Lpwr",
+    [
+     [
+      "PreLoad",
+      "_nv003925rm->_nv043155rm"
+     ]
+    ]
+   ],
+   [
+    32,
+    "GCX",
+    [
+     [
+      "PreLoad",
+      "_nv003578rm->_nv029252rm"
+     ]
+    ]
+   ],
+   [
+    46,
+    "OBJCE[0]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    47,
+    "OBJCE[1]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    48,
+    "OBJCE[2]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    49,
+    "OBJCE[3]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    50,
+    "OBJCE[4]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    51,
+    "OBJCE[5]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    52,
+    "OBJCE[6]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    53,
+    "OBJCE[7]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ],
+   [
+    54,
+    "OBJCE[8]",
+    [
+     [
+      "PreLoad",
+      "_nv004095rm->_nv019113rm"
+     ]
+    ]
+   ]
+  ],
+  "Load (load order)": [
+   [
+    1,
+    "OBJBIF",
+    [
+     [
+      "Load",
+      "_nv004043rm->_nv017793rm"
+     ]
+    ]
+   ],
+   [
+    2,
+    "KernelBif",
+    [
+     [
+      "Load",
+      "_nv003759rm->_nv039252rm"
+     ]
+    ]
+   ],
+   [
+    4,
+    "ClockManager",
+    [
+     [
+      "Load",
+      "_nv003461rm->_nv021154rm"
+     ]
+    ]
+   ],
+   [
+    5,
+    "Pmgr",
+    [
+     [
+      "Load",
+      "_nv004558rm->_nv051783rm"
+     ]
+    ]
+   ],
+   [
+    6,
+    "OBJVOLT",
+    [
+     [
+      "Load",
+      "_nv004502rm->_nv060810rm"
+     ]
+    ]
+   ],
+   [
+    7,
+    "OBJMC",
+    [
+     [
+      "Load",
+      "_nv004309rm->_nv043630rm"
+     ]
+    ]
+   ],
+   [
+    8,
+    "KernelMc",
+    [
+     [
+      "Load",
+      "_nv003872rm->_nv041565rm"
+     ]
+    ]
+   ],
+   [
+    11,
+    "Intr",
+    [
+     [
+      "Load",
+      "_nv003738rm->_nv003738rm->HAL {\"wrapper\": \"_nv003738rm\", \"object_slot\": \"0x2f8\", \"function\": \"_nv037775rm\"}"
+     ]
+    ]
+   ],
+   [
+    12,
+    "OBJTMR",
+    [
+     [
+      "Load",
+      "_nv004479rm->_nv059665rm"
+     ]
+    ]
+   ],
+   [
+    13,
+    "Therm",
+    [
+     [
+      "Load",
+      "_nv004786rm->_nv059397rm"
+     ]
+    ]
+   ],
+   [
+    15,
+    "Hshub",
+    [
+     [
+      "Load",
+      "_nv003727rm->_nv035861rm"
+     ]
+    ]
+   ],
+   [
+    16,
+    "MemorySystem",
+    [
+     [
+      "Load",
+      "_nv003979rm->_nv045893rm"
+     ]
+    ]
+   ],
+   [
+    17,
+    "KernelMemorySystem",
+    [
+     [
+      "Load",
+      "_nv003876rm->_nv041689rm"
+     ]
+    ]
+   ],
+   [
+    18,
+    "MemoryManager",
+    [
+     [
+      "Load",
+      "_nv003954rm->_nv044121rm"
+     ]
+    ]
+   ],
+   [
+    19,
+    "Nvlink",
+    [
+     [
+      "Load",
+      "_nv004025rm->_nv047699rm"
+     ]
+    ]
+   ],
+   [
+    20,
+    "KernelNvlink",
+    [
+     [
+      "Load",
+      "_nv003884rm->_nv042082rm"
+     ]
+    ]
+   ],
+   [
+    21,
+    "OBJHDACODEC",
+    [
+     [
+      "Load",
+      "_nv004260rm->_nv004260rm->HAL {\"wrapper\": \"_nv004260rm\", \"object_slot\": \"0x1f0\", \"function\": \"_nv034708rm\"}"
+     ]
+    ]
+   ],
+   [
+    22,
+    "OBJGMMU",
+    [
+     [
+      "Load",
+      "_nv004210rm->_nv029563rm"
+     ]
+    ]
+   ],
+   [
+    23,
+    "KernelGmmu",
+    [
+     [
+      "Load",
+      "_nv003829rm->_nv040958rm"
+     ]
+    ]
+   ],
+   [
+    24,
+    "OBJBUS",
+    [
+     [
+      "Load",
+      "_nv004081rm->_nv018654rm"
+     ]
+    ]
+   ],
+   [
+    25,
+    "KernelBus",
+    [
+     [
+      "Load",
+      "_nv003765rm->_nv039596rm"
+     ]
+    ]
+   ],
+   [
+    26,
+    "OBJLSFM",
+    [
+     [
+      "Load",
+      "_nv004303rm->_nv043238rm"
+     ]
+    ]
+   ],
+   [
+    27,
+    "OBJACR",
+    [
+     [
+      "Load",
+      "_nv004037rm->_nv016956rm"
+     ]
+    ]
+   ],
+   [
+    28,
+    "Pmu",
+    [
+     [
+      "Load",
+      "_nv004586rm->_nv051860rm"
+     ]
+    ]
+   ],
+   [
+    30,
+    "OBJFBFLCN",
+    [
+     [
+      "Load",
+      "_nv004177rm->_nv004177rm->HAL {\"wrapper\": \"_nv004177rm\", \"object_slot\": \"0x1b0\", \"function\": \"_nv027311rm\"}"
+     ]
+    ]
+   ],
+   [
+    31,
+    "Lpwr",
+    [
+     [
+      "Load",
+      "_nv003921rm->_nv043151rm"
+     ]
+    ]
+   ],
+   [
+    33,
+    "Perf",
+    [
+     [
+      "Load",
+      "_nv004537rm->_nv050987rm"
+     ]
+    ]
+   ],
+   [
+    34,
+    "KernelPerf",
+    [
+     [
+      "Load",
+      "_nv003892rm->_nv042121rm"
+     ]
+    ]
+   ],
+   [
+    40,
+    "Graphics",
+    [
+     [
+      "Load",
+      "_nv003643rm->_nv033665rm"
+     ]
+    ]
+   ],
+   [
+    41,
+    "KernelGraphics",
+    [
+     [
+      "Load",
+      "_nv003846rm->_nv041067rm"
+     ]
+    ]
+   ],
+   [
+    42,
+    "OBJINFOROM",
+    [
+     [
+      "Load",
+      "_nv004287rm->_nv004287rm->HAL {\"wrapper\": \"_nv004287rm\", \"object_slot\": \"0x5f8\", \"function\": \"_nv037346rm\"}"
+     ]
+    ]
+   ],
+   [
+    43,
+    "OBJBSP",
+    [
+     [
+      "Load",
+      "_nv004059rm->_nv004059rm->HAL {\"wrapper\": \"_nv004059rm\", \"object_slot\": \"0x3a8\", \"function\": \"_nv018410rm\"}"
+     ]
+    ]
+   ],
+   [
+    45,
+    "Fan",
+    [
+     [
+      "Load",
+      "_nv003566rm->_nv027165rm"
+     ]
+    ]
+   ],
+   [
+    55,
+    "KernelCE[0]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    56,
+    "KernelCE[1]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    57,
+    "KernelCE[2]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    58,
+    "KernelCE[3]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    59,
+    "KernelCE[4]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    60,
+    "KernelCE[5]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    61,
+    "KernelCE[6]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    62,
+    "KernelCE[7]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    63,
+    "KernelCE[8]",
+    [
+     [
+      "Load",
+      "_nv003776rm->_nv003776rm->HAL {\"wrapper\": \"_nv003776rm\", \"object_slot\": \"0x120\", \"function\": \"_nv039837rm\"}"
+     ]
+    ]
+   ],
+   [
+    64,
+    "OBJMSENC[0]",
+    [
+     [
+      "Load",
+      "_nv004319rm->_nv004319rm->HAL {\"wrapper\": \"_nv004319rm\", \"object_slot\": \"0x290\", \"function\": \"_nv046443rm\"}"
+     ]
+    ]
+   ],
+   [
+    65,
+    "OBJMSENC[1]",
+    [
+     [
+      "Load",
+      "_nv004319rm->_nv004319rm->HAL {\"wrapper\": \"_nv004319rm\", \"object_slot\": \"0x290\", \"function\": \"_nv046443rm\"}"
+     ]
+    ]
+   ],
+   [
+    66,
+    "OBJMSENC[2]",
+    [
+     [
+      "Load",
+      "_nv004319rm->_nv004319rm->HAL {\"wrapper\": \"_nv004319rm\", \"object_slot\": \"0x290\", \"function\": \"_nv046443rm\"}"
+     ]
+    ]
+   ],
+   [
+    67,
+    "OBJSEC2",
+    [
+     [
+      "Load",
+      "_nv004437rm->_nv004437rm->HAL {\"wrapper\": \"_nv004437rm\", \"object_slot\": \"0x3f0\", \"function\": \"_nv055933rm\"}"
+     ]
+    ]
+   ],
+   [
+    68,
+    "KernelFifo",
+    [
+     [
+      "Load",
+      "_nv003819rm->_nv003819rm->HAL {\"wrapper\": \"_nv003819rm\", \"object_slot\": \"0x100\", \"function\": \"_nv040425rm\"}"
+     ]
+    ]
+   ],
+   [
+    69,
+    "OBJFIFO",
+    [
+     [
+      "Load",
+      "_nv004197rm->_nv028309rm"
+     ]
+    ]
+   ],
+   [
+    70,
+    "OBJDPAUX",
+    [
+     [
+      "Load",
+      "_nv004147rm->_nv004147rm->HAL {\"wrapper\": \"_nv004147rm\", \"object_slot\": \"0x328\", \"function\": \"_nv026431rm\"}"
+     ]
+    ]
+   ],
+   [
+    75,
+    "OBJHWPM",
+    [
+     [
+      "Load",
+      "_nv004284rm->_nv036574rm"
+     ]
+    ]
+   ]
+  ],
+  "PostLoad (load order)": [
+   [
+    1,
+    "OBJBIF",
+    [
+     [
+      "PostLoad",
+      "_nv004044rm->_nv004044rm->HAL {\"wrapper\": \"_nv004044rm\", \"object_slot\": \"0x828\", \"function\": \"_nv017795rm\"}"
+     ]
+    ]
+   ],
+   [
+    2,
+    "KernelBif",
+    [
+     [
+      "PostLoad",
+      "_nv003760rm->_nv003760rm->HAL {\"wrapper\": \"_nv003760rm\", \"object_slot\": \"0x100\", \"function\": \"_nv039254rm\"}"
+     ]
+    ]
+   ],
+   [
+    16,
+    "MemorySystem",
+    [
+     [
+      "PostLoad",
+      "_nv003980rm->_nv045894rm"
+     ]
+    ]
+   ],
+   [
+    17,
+    "KernelMemorySystem",
+    [
+     [
+      "PostLoad",
+      "_nv003877rm->_nv041690rm"
+     ]
+    ]
+   ],
+   [
+    18,
+    "MemoryManager",
+    [
+     [
+      "PostLoad",
+      "_nv003955rm->_nv044122rm"
+     ]
+    ]
+   ],
+   [
+    19,
+    "Nvlink",
+    [
+     [
+      "PostLoad",
+      "_nv004026rm->_nv047700rm"
+     ]
+    ]
+   ],
+   [
+    20,
+    "KernelNvlink",
+    [
+     [
+      "PostLoad",
+      "_nv003885rm->_nv042085rm"
+     ]
+    ]
+   ],
+   [
+    22,
+    "OBJGMMU",
+    [
+     [
+      "PostLoad",
+      "_nv004211rm->_nv029564rm"
+     ]
+    ]
+   ],
+   [
+    23,
+    "KernelGmmu",
+    [
+     [
+      "PostLoad",
+      "_nv003830rm->_nv040959rm"
+     ]
+    ]
+   ],
+   [
+    24,
+    "OBJBUS",
+    [
+     [
+      "PostLoad",
+      "_nv004082rm->_nv018655rm"
+     ]
+    ]
+   ],
+   [
+    25,
+    "KernelBus",
+    [
+     [
+      "PostLoad",
+      "_nv003766rm->_nv039597rm"
+     ]
+    ]
+   ],
+   [
+    28,
+    "Pmu",
+    [
+     [
+      "PostLoad",
+      "_nv004587rm->_nv051861rm"
+     ]
+    ]
+   ],
+   [
+    30,
+    "OBJFBFLCN",
+    [
+     [
+      "PostLoad",
+      "_nv004178rm->_nv027312rm"
+     ]
+    ]
+   ],
+   [
+    31,
+    "Lpwr",
+    [
+     [
+      "PostLoad",
+      "_nv003922rm->_nv043152rm"
+     ]
+    ]
+   ],
+   [
+    32,
+    "GCX",
+    [
+     [
+      "PostLoad",
+      "_nv003577rm->_nv029251rm"
+     ]
+    ]
+   ],
+   [
+    33,
+    "Perf",
+    [
+     [
+      "PostLoad",
+      "_nv004538rm->_nv050988rm"
+     ]
+    ]
+   ],
+   [
+    35,
+    "VirtMemAllocator",
+    [
+     [
+      "PostLoad",
+      "_nv004806rm->_nv026119rm"
+     ]
+    ]
+   ],
+   [
+    36,
+    "GraphicsManager",
+    [
+     [
+      "PostLoad",
+      "_nv003638rm->_nv034083rm"
+     ]
+    ]
+   ],
+   [
+    41,
+    "KernelGraphics",
+    [
+     [
+      "PostLoad",
+      "_nv003847rm->_nv041068rm"
+     ]
+    ]
+   ],
+   [
+    42,
+    "OBJINFOROM",
+    [
+     [
+      "PostLoad",
+      "_nv004288rm->_nv037348rm"
+     ]
+    ]
+   ],
+   [
+    67,
+    "OBJSEC2",
+    [
+     [
+      "PostLoad",
+      "_nv004438rm->_nv055934rm"
+     ]
+    ]
+   ],
+   [
+    68,
+    "KernelFifo",
+    [
+     [
+      "PostLoad",
+      "_nv003820rm->_nv040427rm"
+     ]
+    ]
+   ],
+   [
+    69,
+    "OBJFIFO",
+    [
+     [
+      "PostLoad",
+      "_nv004198rm->_nv028310rm"
+     ]
+    ]
+   ]
+  ]
+ },
+ "gpu_object_properties_gv100": {
+  "initializer": "_nv005825rm",
+  "method": "Unicorn emulation of the original instructions with chip HAL index 0x23 at *(GPU+0x80)+0x10 and RM-variant HAL index 2 at *(GPU+0x88)+0x10",
+  "bytes": {
+   "0x915": 1,
+   "0x920": 0,
+   "0x921": 0,
+   "0x922": 0,
+   "0x923": 0,
+   "0x924": 0,
+   "0x925": 0,
+   "0x928": 0,
+   "0x92b": 0,
+   "0x92c": 0,
+   "0x92d": 0,
+   "0x92e": 0,
+   "0x92f": 0,
+   "0x930": 0,
+   "0x931": 0,
+   "0x932": 1,
+   "0x933": 0,
+   "0x934": 0,
+   "0x935": 0,
+   "0x936": 0,
+   "0x937": 1,
+   "0x938": 0,
+   "0x939": 0,
+   "0x93a": 0,
+   "0x956": 0,
+   "0x95f": 1,
+   "0x96e": 1,
+   "0x973": 0,
+   "0x974": 0,
+   "0x975": 0,
+   "0x977": 0,
+   "0x978": 0,
+   "0x979": 1,
+   "0x97b": 0,
+   "0x97d": 0,
+   "0x97e": 0,
+   "0x97f": 0,
+   "0x980": 0,
+   "0x981": 0,
+   "0x982": 0,
+   "0x983": 0,
+   "0x987": 0,
+   "0x999": 1,
+   "0x9a0": 0,
+   "0x9a9": 0,
+   "0x9c5": 0,
+   "0xcac": 32,
+   "0xcad": 0,
+   "0xcae": 0,
+   "0xcaf": 0,
+   "0xe00": 0,
+   "0xe01": 0,
+   "0xe02": 0,
+   "0x1e38": 0,
+   "0x2530": 0,
+   "0x2531": 0,
+   "0x2532": 0,
+   "0x2533": 0,
+   "0x4140": 1,
+   "0x4360": 0,
+   "0x4361": 0,
+   "0x4362": 0,
+   "0x4363": 0,
+   "0x4364": 0,
+   "0x4365": 0,
+   "0x4366": 0,
+   "0x4367": 0,
+   "0x4dd8": 1,
+   "0x4dd9": 0,
+   "0x4dda": 0,
+   "0x4ddb": 0,
+   "0x4de8": 0,
+   "0x52f7": 0,
+   "0x52f9": 0,
+   "0x52fa": 0,
+   "0x52fb": 0,
+   "0x52fd": 0,
+   "0x5310": 1,
+   "0x53f9": 0,
+   "0x53fb": 0,
+   "0x53fc": 0,
+   "0x53fe": 0,
+   "0x5421": 1,
+   "0x543f": 0,
+   "0x5440": 1,
+   "0x5441": 0,
+   "0x5468": 0,
+   "0x5469": 0,
+   "0x546a": 1,
+   "0x6900": 0,
+   "0x6901": 0,
+   "0x6aac": 2,
+   "0x6aad": 0,
+   "0x6aae": 0,
+   "0x6aaf": 0,
+   "0x6d28": 0,
+   "0x6d29": 0,
+   "0x6d2a": 1,
+   "0x6d2b": 1,
+   "0x6d2d": 0,
+   "0x6d38": 0,
+   "0x6d3c": 1,
+   "0x6d3d": 0,
+   "0x6d42": 0,
+   "0x6d43": 0,
+   "0x6d44": 0,
+   "0x6d45": 0,
+   "0x6d47": 1,
+   "0x6d4f": 1,
+   "0x6d50": 1,
+   "0x6d51": 0,
+   "0x6d52": 1,
+   "0x6d53": 1,
+   "0x6d54": 1,
+   "0x6d56": 1,
+   "0x6d57": 1,
+   "0x6d58": 1,
+   "0x6d5c": 0,
+   "0x6d5d": 0,
+   "0x6d5e": 0
+  }
+ },
+ "evidence": {
+  "children": "operands of the 96 gpuCreateObject call sites in _nv030241rm (ELF .text 0x5d3520) [A]; class names from __nvoc_class_id_* in the matching public source [S]",
+  "gv100_present": "table .rodata+0x4c63760 (75 entries) returned by _nv030452rm, GPU HAL slot +0x2e0 [A]",
+  "order": "table .rodata+0x4c60ee0 (100 entries) returned by _nv030434rm, GPU HAL slot +0x2d8 [A]",
+  "stage_slots": "NVOC metadata blocks located through class-definition relocations; 68 of 68 classes agree with reports/gpu-stage-engine-worklist.json static_slots",
+  "runtime_removed": "OBJDISP, KernelDisplay, OBJHDA: present in the static GV100 list but absent from the 78-engine runtime capture"
+ },
+ "gpu_object_hal_slots_fourth_binder_gv100": {
+  "binder": "_nv005984rm",
+  "method": "Unicorn emulation of the original instructions with relocation tokens, chip HAL 0x23, RM HAL 2; the same method reproduces all 77 slots of _nv005978rm in reports/gv100-engine-hal-bindings.json",
+  "slots": {
+   "0x850": "_nv030683rm",
+   "0x858": "_nv030565rm",
+   "0x860": "_nv030283rm",
+   "0x868": "_nv030962rm",
+   "0x870": "_nv030787rm",
+   "0x878": "_nv030768rm",
+   "0x880": "_nv030473rm",
+   "0x888": "_nv030637rm",
+   "0x890": "_nv030912rm",
+   "0x898": "_nv030906rm",
+   "0x8a0": "_nv030318rm",
+   "0x8a8": "_nv030909rm",
+   "0x8b0": "_nv030940rm",
+   "0x8b8": "_nv030207rm",
+   "0x8c0": "_nv031082rm",
+   "0x8c8": "_nv030736rm",
+   "0x8d0": "_nv030628rm",
+   "0x8d8": "_nv030858rm",
+   "0x8e0": "_nv030250rm",
+   "0x8e8": "_nv030678rm",
+   "0x8f0": "_nv030903rm",
+   "0x8f8": "_nv031227rm",
+   "0x900": "_nv031020rm"
+  }
+ }
+}

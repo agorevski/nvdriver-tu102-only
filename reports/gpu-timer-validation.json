@@ -1,0 +1,133 @@
+{
+  "status": "selected_GV100_PF_time_read_algorithm_validated",
+  "hardware_execution": false,
+  "CUDA_supported": false,
+  "full_timer_subsystem_implemented": false,
+  "scope": "Original OBJTMR selected time-read algorithm and exact bindings; no initialized timer owner, GPU MMIO, interrupts or callback scheduler",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "runtime": "GV100 chipHAL0x23, PF monolithic runtime3/HAL2",
+  "selected_bindings": {
+    "0x180": "_nv059553rm",
+    "0x188": "_nv059623rm",
+    "0x190": "_nv059661rm",
+    "0x198": "_nv059631rm",
+    "0x1a0": "_nv059635rm",
+    "0x1a8": "_nv059639rm",
+    "0x1b0": "_nv059586rm",
+    "0x1b8": "_nv059597rm",
+    "0x1c0": "_nv059609rm",
+    "0x1c8": "_nv059606rm",
+    "0x1d0": "_nv059583rm",
+    "0x1d8": "_nv059593rm",
+    "0x1e0": "_nv059642rm",
+    "0x1e8": "_nv059571rm",
+    "0x1f0": "_nv059646rm",
+    "0x1f8": "_nv059648rm",
+    "0x200": "_nv059651rm",
+    "0x208": "_nv059576rm",
+    "0x210": "_nv059655rm",
+    "0x218": "_nv059604rm",
+    "0x220": "_nv059602rm",
+    "0x228": "_nv059615rm",
+    "0x230": "_nv059591rm",
+    "0x238": "_nv059589rm",
+    "0x240": "_nv059573rm"
+  },
+  "REA": [
+    {
+      "name": "_nv006016rm",
+      "address": "ram:0x06e19a30",
+      "evidence_id": "ev_7a838f4a29f423d415d47300c15b2ae0d784363bb60945ee7c242aa482f52f57",
+      "file": "reports/gpu-timer-rea/_nv006016rm.rea.json",
+      "sha256": "9fea373fbec00dbd768dfbe05a473db9d06eee05d36b890064d1689eda861173"
+    },
+    {
+      "name": "_nv059597rm",
+      "address": "ram:0x06c04420",
+      "evidence_id": "ev_aca92a1a40780a6e08780a757ae430b7a8914b600a43784a3572ac4be4aa0641",
+      "file": "reports/gpu-timer-rea/_nv059597rm.rea.json",
+      "sha256": "576ca59fb541755656e1edf2554a2409ef07a985efaa7922ea80972c5719881c"
+    },
+    {
+      "name": "_nv059609rm",
+      "address": "ram:0x06c047b0",
+      "evidence_id": "ev_ea89da4c32a9ea79284ac0838ef8051efe9ee9752d68b9ee89987c0c6f50a4e3",
+      "file": "reports/gpu-timer-rea/_nv059609rm.rea.json",
+      "sha256": "b6bbfc1fae428c8bfa145f56ae7b994f56ed67bd4e4a56a0fdc4d620c4b24078"
+    },
+    {
+      "name": "_nv059606rm",
+      "address": "ram:0x06c047e0",
+      "evidence_id": "ev_73404721ea80486876750ffecd0b1c4cf7700c32c2691e0653785ed4d70a146a",
+      "file": "reports/gpu-timer-rea/_nv059606rm.rea.json",
+      "sha256": "40c8d1df933c1d78a77920eef6dbfd7d92ffcfd4b46fa7880526a7b4c444ccef"
+    },
+    {
+      "name": "_nv059608rm",
+      "address": "ram:0x06c04170",
+      "evidence_id": "ev_ba9d53b890f863ad36f9f57ee6bb135e6df1aabcaabec8de7d6fd4cc46175b35",
+      "file": "reports/gpu-timer-rea/_nv059608rm.rea.json",
+      "sha256": "0d8cc75e8fbfa71ee45830a1745e310fe75217ae24f66598072160e4a5155bda"
+    },
+    {
+      "name": "_nv059605rm",
+      "address": "ram:0x06c04190",
+      "evidence_id": "ev_a48c7912688823f87d7e24740cd00c60f1d6a5524810781c065f00dd7c370214",
+      "file": "reports/gpu-timer-rea/_nv059605rm.rea.json",
+      "sha256": "769f3d410ee27301e71c30b0d7841a582daea540b21bdc99206a7d31d7ed4441"
+    },
+    {
+      "name": "_nv059594rm",
+      "address": "ram:0x06c058a0",
+      "evidence_id": "ev_00fa37d509d2da98d91a160f2e3b1a1c80167aca27db53b2c3c9cebd09bc93d5",
+      "file": "reports/gpu-timer-rea/_nv059594rm.rea.json",
+      "sha256": "bdc21dbe2b46ae6dcb80dcea2714ef80fc5fc39c9c06bccfb832b7e3b6d21886"
+    }
+  ],
+  "source_sha256": {
+    "src/nvidia/src/gpu/timer.rs": "5da5825a538f8f69f0ee8dd8dadd9d021c37f296ef9c563bc5b5ee6f89eda689",
+    "src/nvidia/src/gpu/timer_tests.rs": "e43b423cf1d9bb74f006ad6b777ec34c424bf1762779fb75984a631fe9c04859",
+    "src/nvidia/src/gpu/timer_oracle_vectors.rs": "4152df062bf3eacc4841fdeba24ba6de973ee2044c2a8dc1be858785b58778d2",
+    "tools/gpu_timer_rea.py": "4a6e7d3bc8a69011ad7028004310cc5e31e7b1bbd3964305341215cd18f41090",
+    "tools/check_gpu_timer_binary.py": "be257b2bcfad94368875071d46ff336b0543584a750043531f26c46504716c2f",
+    "tools/check_gpu_timer_bindings_binary.py": "58dbe57026b6218eab278e6cb6544a2ba7c6773de48690bba40db4784434ea6c"
+  },
+  "validation": {
+    "original_instruction_vectors": 148,
+    "focused_Rust_tests": 7,
+    "test_log": "reports/gpu-timer-tests.log",
+    "oracle": "reports/gpu-timer-binary-oracle.json",
+    "binding_oracle": "reports/gpu-timer-bindings-binary.json",
+    "strict_core_clippy_checkpoint": "reports/gpu-timer-clippy.log",
+    "workspace_tests_passed": 242,
+    "workspace_log": "reports/build-current-tests.log",
+    "make_check": "passed reports/build-current-check.log",
+    "module_build": "passed reports/build-current-module.log",
+    "production_object_checks": "reports/kernel-object-validation.json",
+    "tested_module_sha256": "a3f42898fa9b55d97f8421224de01048cdf94044a080e4a84d2f202c808d904a",
+    "live_checks": 116,
+    "live_software_differential_cases": 42,
+    "live_module_unloaded": true,
+    "physical_GPU_bindings_unchanged": true
+  },
+  "behavior": [
+    "Original high/low/high read; invalid low5bits retry with actual initialized retryTimes; mismatch of high words repeats the sequence.",
+    "GPU96c chooses PTIMER9400/9410 or USERMODE810080/810084. No inferred offsets for other architectures.",
+    "Retry exhaustion logs lastlow, increments errorCount with32bit wrap, then actually executes timer StateInitLocked followed by StateLoad(flags0), ignoring their executed NVstatus as original does.",
+    "RecoveryExecuted retains both actual callbackstatuses, separately from stable timestamp0; original_value returns0 only after both callbacks executed. Missing/reset provider or MMIO failure stays an outer error.",
+    "Caller finite register-read cap is SafetyLimit, not clock expiry or an original success result. No reset/cleanup is fabricated when access/cap fails."
+  ],
+  "remaining": [
+    "Owning initialized timer/GPU state and real register-access lock/lifetime provider.",
+    "Selected timer StateInitLocked/StateLoad transitive implementations; malformed lowword handling cannot invent a successful reset.",
+    "Complete timeout::Io service adapter with thread owner, journal/yield, timer selection and delay policy.",
+    "Timer interrupt/alarm and owned callback scheduling/cancellation, teardown, actual hardware validation and other architecture/runtime variants."
+  ],
+  "evidence_limits": [
+    "REA reads static Ghidra instruction representations from the pinned original artifact; prior project analysis completeness is unknown.",
+    "Original machine instructions execute only inside Unicorn with scripted MMIO, diagnostics and reset callbacks. No native target code or GPU is executed.",
+    "Mock recovery returns statuses0xf/0x56 deliberately; tests prove parent handling of actually executed errors, not correctness of those recovery operations.",
+    "148 cases cover both windows, zero/exhausted retries, invalid-low recovery, rollover, stable boundary values and errorCount wrap. They do not prove all hardware timings or whole-driver parity."
+  ],
+  "continuation": "reports/gpu-timer-delay-validation.json"
+}

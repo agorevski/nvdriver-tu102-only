@@ -1,0 +1,22 @@
+{
+  "scope": "CPU-only exact extracted closed580 shell/C vs actual Rust provider and Make parser; no GPU activity",
+  "original_shell_environment_cases": 512,
+  "make_command_line_cases": 343,
+  "compiled_original_c_profiles": 8,
+  "compiled_rust_profiles": 9,
+  "unresolved_receipt_rejected": true,
+  "sources": [
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/conftest.sh",
+      "sha256": "1fef0f05becc1901172fa331b8797e291d6dbc16d43975a65f8629846bc69bbf"
+    },
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/nvidia/os-interface.c",
+      "sha256": "e3790661e17cbb0bbb427a034e716f792241de8d1945361da0a77ccd0fd2fee9"
+    },
+    {
+      "path": "/home/geodd/nvidia-driver/analysis-580.178.04/extracted/kernel/common/inc/nv-linux.h",
+      "sha256": "16b7612d2a0f70708b1400e569a1b5d4b726c0218657d13de34e10c710f9169c"
+    }
+  ]
+}

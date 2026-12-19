@@ -1,0 +1,395 @@
+{
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "passed": true,
+  "rows": [
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 0,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 1,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 2,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 3,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 4,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 5,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 6,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 7,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 8,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 9,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 10,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 11,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 12,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 13,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 14,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 15,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 16,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 17,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 18,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 19,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 20,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 21,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 22,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 23,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 24,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 25,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 26,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 27,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 28,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 29,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 30,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 31,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 32,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 33,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 34,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 35,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 36,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 37,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 38,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 39,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 40,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 41,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 42,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 43,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 44,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 45,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 46,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 47,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 48,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 49,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 50,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 51,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 52,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 53,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 54,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 55,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 56,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 57,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 58,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 59,
+      "offset": "0x198",
+      "target": "_nv057326rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 60,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 61,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 62,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    },
+    {
+      "setter": "_nv006045rm",
+      "chip_hal": 63,
+      "offset": "0x198",
+      "target": "_nv057325rm"
+    }
+  ],
+  "limits": [
+    "Pure original assignment instructions only. No native target calls or hardware access.",
+    "Chip HAL35 selects unconditional true PROM accessibility; this is not a hardware readiness claim.",
+    "Object identity corroborated by GPU+20f0 wrappers mapping +170/+178/+180 to the same binder functions."
+  ]
+}

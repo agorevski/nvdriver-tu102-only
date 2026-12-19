@@ -1,0 +1,51 @@
+{
+  "scope": "GV100 legacy PMU DMEM bootstrap message reception, queue layout and command-memory ownership",
+  "original_artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "rea_evidence": [
+    "reports/gv100-pmu-init-transport-rea/index.json",
+    "reports/gv100-pmu-legacy-boot-rea/index.json"
+  ],
+  "original": [
+    "The legacy bootstrap branch in _nv052433rm reads a four-byte header from the message tail and selects unit 0xf. It reads the rest using byte 1 as the total frame length and confirms payload byte 2 has opcode zero.",
+    "_nv052414rm supplies queue indices 0, 1, 2 with physical selectors 0, 1, 0. Lengths are LE16 at payload +0x10/+0x12/+0x14. The first DMEM address is the LE16 at +0x18, followed by the previous queue end.",
+    "_nv051847rm uses LE16 fields +0x1c/+0x1e for the memory allocator and copies LE16 +0x20 to the Falcon. It checks the firmware status byte at +0x22.",
+    "GV100 selector 0x23 in _nv006035rm binds +0x3b8 to _nv052162rm. Executing the bound original leaf yields base 0x10a000, bootstrap message head 0x10a4c8 and tail 0x10a4cc. The bootstrap tail accessor uses physical selector zero."
+  ],
+  "implemented": [
+    "An exclusive, per-boot Rust receiver reads the tail, header and payload with a required DMEM backend. The resulting object contains three queue descriptors, the existing command-memory allocator initialized from the frame, and the selected Falcon value.",
+    "The receiver validates framing, DMEM extents, dword alignment and command-memory disjointness before advancing the tail. It advances by a dword-rounded frame length and withholds the result on uncertain write. It keeps the first uncertain-write status so retry cannot consume the frame twice."
+  ],
+  "verification": {
+    "original_queue_layout_cases": 36,
+    "original_bootstrap_register_binding_passed": true,
+    "workspace_tests_passed": 500,
+    "strict_workspace_clippy_and_format_passed": true,
+    "kernel_audit_roots": 66,
+    "kernel_audit_stack_bytes": 824,
+    "module_build_passed": true,
+    "empty_target_smoke_passed": true,
+    "unchanged_original_gpu_bindings": 8
+  },
+  "reproduction": [
+    "Run tools/check_pmu_command_memory_binary.py with the REA Python interpreter.",
+    "Set NV_RS_PMU_INIT_ORACLE to target/pmu-init-original.txt and run cargo test --workspace compare_original_pmu_init_descriptors -- --ignored."
+  ],
+  "limits": [
+    "Original instructions produce the descriptor arguments with a modeled downstream constructor, and verify the HAL binding and register initialization. Header reception and error lifecycle are verified with a modeled DMEM transport using REA-derived framing.",
+    "For safety the Rust receiver checks the complete geometry before tail publication. The original early bootstrap branch advances the tail before its callback. Malformed messages and uncertain writes cannot publish queue ownership.",
+    "The Linux binding still needs the actual admitted Falcon DMEM access path and bootstrap interrupt qualification. The legacy shared-queue variant, broader Falcon status/action side effects, command publication and IRQ reply routing remain pending. The receiver was retained only in the compile audit."
+  ],
+  "sha256": {
+    "src/nvidia/src/gpu.rs": "b19554dae6d5649626f8c9c54247c4c22ef3a7b546bf762f880c58cf539e6794",
+    "src/nvidia/src/gpu/pmu_init.rs": "20e86f8948e2bd3c89c4d9566a8be4d9a01f40e2b7df8795e7ba8a07200eeb8d",
+    "src/nvidia/src/gpu/pmu_init_tests.rs": "e23b42b2e62c9dd4d5e3cb260bd549e4a24b93a7c6819ebc97280c72ada20498",
+    "src/nvidia/src/gpu/pmu_command_memory.rs": "e67cdb68b18169a2352927fa69711c457ff52b32b9b181ac05b5a04ee9d3f610",
+    "src/nvidia/kernel/codegen_audit.rs": "9af803ee5040b518fe17e950a6efb76c11e16f36feee7e1dc78ec0ee819b2cb6",
+    "src/nvidia/Makefile": "5ff5ce779ee8ffb6c70e2109fb016bed5d6812a1621ffe9985d51965751d6f29",
+    "tools/check_native_codegen.py": "9c62d0256c7edf7d155171ad6c18889f782f72def63df7900979dae4edbb6484",
+    "tools/check_pmu_command_memory_binary.py": "e20add1d63cd98d7d97ca72bee7340d89197fa4d9088a034970bedb9f1d7aa43",
+    "target/pmu-init-original.txt": "505a67ebff98b4e606c2f430430dabab221f04b354e26f301978083374bd985f",
+    "target/codegen/audit.o": "cb8fbedefc0945f1bcf3fba0497e1493486f1969eb906c1ce577c7f663f9a810",
+    "kernel-open/nvidia_rs.ko": "fd9f7aed4071d59015e7273b6c08e6694fe752d937ba82cf0cc980a50a87eea5"
+  }
+}

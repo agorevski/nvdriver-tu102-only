@@ -1,0 +1,33 @@
+{
+  "status": "selected_Timer_StateLoad_dependencies_recovered_partial_implementation",
+  "artifact_sha256": "5269a23ffba19a17fe16f076463e7ad4151254659441d1711bee6c6221ff6f4b",
+  "REA_indexes": [
+    "reports/timer-load-selected-rea/index.json",
+    "reports/timer-load-hal-rea/index.json"
+  ],
+  "observed_original_sequence": [
+    "059665 snapshots OS-active-list head before processing hardware events. Flags argument is unused.",
+    "With hardwareevent head+250 nonnull, select pending HAL using actual timer+248. Only when pendinglowbyte nonzero re-read eventhead and schedule its+38 deadline if still nonnull.",
+    "After optional schedule, re-read actual timer+248 and execute selected enable HAL. Alarm enables bit0 of9140 and sets+251d=1; countdown enables bit1 without markerwrite. Empty hardware list does not query/enable.",
+    "Traverse captured OS-active-list: monotonic sample ->store event+40 ->schedule relative using event+38 ->read event+48 next after schedule. Actual schedule result is ignored; StateLoad returns0.",
+    "059564 resolves actualGPU byNVOC class7ef3cb/dynamiccast003109 before checking eventnano handle+10. Missing handle logs and returns3f without flagwrite. Existing handle schedules max(relative,1) usingGPU+9d8 and ORs eventflags+18 bit2 even after executed schedulererror.",
+    "Linux wrapper049822 calls nv_start_nano_timer and returns0; public matching Linux source uses CLOCK_MONOTONIC hrtimer relative start, atomic callback path, cancel-and-join on destroy.",
+    "016384 skips ifactualtimer+24c. Alarm mode invokes actual059642. Countdown mode uses actual059578 time getter, ignores executed status, clamps expired deadlines0 and truncates positive difference tou32 before059655 write9428.",
+    "059642 requires original030927 ownership/eligibility predicate; loops up to24 alarmwrite9420/time-read/pending-query attempts, starting lateness250ns and doubling. Actualtime-wrapper policy and realRMlock ownership are mandatory, not inferred from GPU operation mutex."
+  ],
+  "implemented_now": [
+    "src/nvidia/src/gpu/timer/interrupt.rs",
+    "src/nvidia/kernel/timer.rs selected pending/enable methods"
+  ],
+  "remaining": [
+    "Actual event objects/list producers, callback cancellation and retained OS nano handles",
+    "Actual global RM ownership predicate030927 and typed alarm scheduling/time provider",
+    "Full StateLoad composition and timer::Io recovery callback wiring",
+    "Physical timer programming/IRQ delivery and concurrency/recovery proof"
+  ],
+  "evidence_limits": [
+    "Instructions and matching source establish order and required interfaces, not runtime hardware observations.",
+    "Only four interrupt leaves have new differential instruction cases; entire StateLoad is not yet instruction-differential tested.",
+    "Initial timer-load-rea capture used an invalid guessed symbol and terminated; that partial capture is not relied on. Selected and HAL captures used exact exported names, closed successfully and saved evidence bundles."
+  ]
+}
