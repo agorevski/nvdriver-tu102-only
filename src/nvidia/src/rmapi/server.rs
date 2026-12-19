@@ -367,20 +367,15 @@ pub const fn r615_unprivileged_control(cmd: u32) -> bool {
 /// The caller's own release is not asked. It cannot be established: `libcuda.so` never sends
 /// `NV_ESC_CHECK_VERSION_STR`, and what a client does send is its own claim, so a rule keyed on it would not
 /// restrict anyone. This is a deliberate difference from 580.178.04, whose RM refuses these commands to a
-/// caller without administrator rights and whose own userspace never sends them. A GMCAPI-generation interface
-/// has its own exact table, so nothing is added there.
+/// caller without administrator rights and whose own userspace never sends them.
 pub fn unprivileged_since_r615(cmd: u32) -> bool {
-    abi::current() == abi::Abi::R580 && r615_unprivileged_control(cmd)
+    r615_unprivileged_control(cmd)
 }
 
 /// Whether `size` is a 620.73.04 or 595.112.07 extra size of `cmd`, accepted next to the
-/// 580.178.04 table size. The 615.71.09 interface has its own exact table, so nothing extra is
-/// accepted there.
+/// 580.178.04 table size.
 pub fn extra_control_size_matches(cmd: u32, size: u32) -> bool {
-    match abi::current() {
-        abi::Abi::R580 => resized_control_matches(cmd, size),
-        abi::Abi::Gmc => false,
-    }
+    resized_control_matches(cmd, size)
 }
 
 /// Returns `true` when `size` matches either the active table's size, the 620.73.04 or
@@ -645,27 +640,17 @@ fn user_control_access(method: &ControlMethod, admin: bool) -> Result<(), NvStat
 
 /// `_nv054283rm` (rmapiutilGetControlInfo): the class is named by the command's upper half
 /// and only that class's own export table is searched.
+/// The synthetic entries are commands the original answers outside its export tables (the
+/// deprecated-command converters).
 pub fn control_info(cmd: u32) -> Option<&'static ControlMethod> {
-    control_info_in(abi::current(), cmd)
-}
-
-/// [`control_info`] in the tables of `abi`. The synthetic entries are commands the original
-/// answers outside its export tables (the deprecated-command converters); `0x3d0f` is in
-/// the 615.71.09 table itself.
-pub fn control_info_in(abi: abi::Abi, cmd: u32) -> Option<&'static ControlMethod> {
-    let t = abi::tables(abi);
-    if let Some(desc) = abi::resource_in(abi, cmd >> 16) {
+    let t = abi::tables();
+    if let Some(desc) = abi::resource(cmd >> 16) {
         if let Some(method) = object_method(&t, desc.internal_class, cmd) {
             return Some(method);
         }
     }
-    // The compile-time index is bound to the exact R580 method table. GMC
-    // uses the active versioned profile; keep its own table and precedence.
-    let global = match abi {
-        abi::Abi::R580 => crate::rmapi::control_lookup::first_by_id(cmd),
-        abi::Abi::Gmc => t.methods.iter().find(|method| method.id == cmd),
-    };
-    if let Some(method) = global {
+    // The compile-time index is bound to the exact R580 method table.
+    if let Some(method) = crate::rmapi::control_lookup::first_by_id(cmd) {
         return Some(method);
     }
     if let Some(method) = t.extra.iter().find(|method| method.id == cmd) {
@@ -716,11 +701,10 @@ pub const GSP_HOST_SIDE_CONTROLS: [u32; 6] = [
 ];
 
 /// Whether a legacy GSP-RM session's escape forwarder keeps `cmd` on nvdriver's own server: a
-/// [`gsp_host_side_control`], except a GSS-legacy command (bit 15 set, `abi::gss_legacy`) under 615, which
-/// GSP-RM owns there. Shared by both forwarder checks (`ControlNode::gsp_forward_allowed` and
+/// [`gsp_host_side_control`]. Shared by both forwarder checks (`ControlNode::gsp_forward_allowed` and
 /// `gsp_pointer_controls::escape_forwards_flat`) so the ioctl and kernel-modeset sites agree.
 pub fn gsp_forwarder_keeps_host_side(cmd: u32) -> bool {
-    gsp_host_side_control(cmd) && !abi::gss_legacy(abi::current(), cmd)
+    gsp_host_side_control(cmd)
 }
 
 fn find_method(t: &abi::Tables, class: u32, cmd: u32) -> Option<&'static ControlMethod> {
@@ -1411,7 +1395,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
 
     /// `NV_ESC_RM_ALLOC` after the dispatcher. `pointer_nonnull` says whether the caller
     /// passed a parameter pointer; `params` is the copied-in block, whose length is
-    /// `abi::parameter_size(class, pointer_nonnull)` (empty when that fails: the
+    /// `resources::parameter_size(class, pointer_nonnull)` (empty when that fails: the
     /// failure is reported from here). The size field of NVOS64 is not consulted, as in the
     /// original.
     pub fn alloc<O: Objects>(
@@ -1423,7 +1407,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         objects: &mut O,
     ) -> NvStatus {
         // serverAllocApiCopyIn (_nv056291rm): class and parameter rules come first.
-        let expected = match abi::parameter_size(request.class, pointer_nonnull) {
+        let expected = match resources::parameter_size(request.class, pointer_nonnull) {
             Ok(size) => size as usize,
             Err(status) => return status,
         };
@@ -2140,15 +2124,10 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         if !self.slot_owned_by(slot, caller.owner) {
             return ControlPlan::Done(status::INVALID_CLIENT);
         }
-        // a GSS-legacy command of the 615 interface goes to GSP-RM before any table lookup
-        // (`RmDeprecatedGetControlHandler` -> `RmGssLegacyRpcCmd`): an exported row of it sizes nothing
-        let table_sized = !abi::gss_legacy(abi::current(), request.cmd);
-        if (table_sized
-            && control_info(request.cmd).is_some_and(|method| {
-                method.param_size != request.params_size
-                    && !extra_control_size_matches(request.cmd, request.params_size)
-            }))
-            || (request.params_size != 0) != request.pointer_nonnull
+        if control_info(request.cmd).is_some_and(|method| {
+            method.param_size != request.params_size
+                && !extra_control_size_matches(request.cmd, request.params_size)
+        }) || (request.params_size != 0) != request.pointer_nonnull
         {
             return ControlPlan::Done(status::INVALID_ARGUMENT);
         }
@@ -2220,63 +2199,53 @@ impl<const C: usize, const R: usize, A: RmAlloc> Server<C, R, A> {
         };
         let synth;
         let mut converted = false;
-        // the object's NVOC class in the active interface's tables (named by its external class: a few NVOC ids,
-        // e.g. the event classes', differ between 580 and 615)
-        let active = abi::current();
-        let tables = abi::tables(active);
-        let internal = match active {
-            abi::Abi::R580 => object.internal_class,
-            abi::Abi::Gmc => abi::resource_in(active, object.class)
-                .map_or(object.internal_class, |d| d.internal_class),
-        };
-        let method = if let Some(method) = object_method(&tables, internal, request.cmd) {
-            method
-        } else if request.cmd == 0x0000_3d0f
-            && object.internal_class == CLIENT_CLASS_ID
-            && request.params_size == 4
-        {
-            &SYNTH_CMD_3D0F
-        } else if ((request.cmd == crate::rmapi::gpu::CMD_BUS_INFO
-            || request.cmd == crate::rmapi::gpu::CMD_BIOS_INFO
-            || request.cmd == crate::rmapi::gpu::CMD_FB_INFO_V1)
-            && object.class == crate::rmapi::gpu::CLASS_SUBDEVICE
-            && request.params_size == 16)
-            || (request.cmd == crate::rmapi::gpu::CMD_PCI_INFO_V2
+        let tables = abi::tables();
+        let method =
+            if let Some(method) = object_method(&tables, object.internal_class, request.cmd) {
+                method
+            } else if request.cmd == 0x0000_3d0f
+                && object.internal_class == CLIENT_CLASS_ID
+                && request.params_size == 4
+            {
+                &SYNTH_CMD_3D0F
+            } else if ((request.cmd == crate::rmapi::gpu::CMD_BUS_INFO
+                || request.cmd == crate::rmapi::gpu::CMD_BIOS_INFO
+                || request.cmd == crate::rmapi::gpu::CMD_FB_INFO_V1)
                 && object.class == crate::rmapi::gpu::CLASS_SUBDEVICE
-                && request.params_size == 28)
-            || (request.cmd == 0x80_1b01
-                && object.class == crate::rmapi::gpu::CLASS_DEVICE
                 && request.params_size == 16)
-            || (request.cmd == 0x80_1c01
-                && object.class == crate::rmapi::gpu::CLASS_DEVICE
-                && request.params_size == 24)
-            || (request.cmd == 0x2080_2002
-                && object.class == crate::rmapi::gpu::CLASS_SUBDEVICE
-                && request.params_size == 24)
-        {
-            // Deprecated v1 converter commands (not in NVOC_EXPORTED_METHOD_DEF):
-            // 0x2080183c BUS_GET_PCI_INFO_V2 (28 B),
-            // 0x20801802 BUS_GET_INFO, 0x20800802 BIOS_GET_INFO, 0x00801b01 MSENC_GET_CAPS,
-            // 0x00801c01 NVDEC_GET_CAPS (`_nv012973rm`, 24 B),
-            // 0x20802002 PERF_GET_LEVEL_INFO (`_nv012984rm`, 24 B).
-            converted = true;
-            synth = ControlMethod {
-                class: object.internal_class,
-                id: request.cmd,
-                flags: 0,
-                access_right: 0,
-                param_size: request.params_size,
-                handler: 0,
+                || (request.cmd == crate::rmapi::gpu::CMD_PCI_INFO_V2
+                    && object.class == crate::rmapi::gpu::CLASS_SUBDEVICE
+                    && request.params_size == 28)
+                || (request.cmd == 0x80_1b01
+                    && object.class == crate::rmapi::gpu::CLASS_DEVICE
+                    && request.params_size == 16)
+                || (request.cmd == 0x80_1c01
+                    && object.class == crate::rmapi::gpu::CLASS_DEVICE
+                    && request.params_size == 24)
+                || (request.cmd == 0x2080_2002
+                    && object.class == crate::rmapi::gpu::CLASS_SUBDEVICE
+                    && request.params_size == 24)
+            {
+                // Deprecated v1 converter commands (not in NVOC_EXPORTED_METHOD_DEF):
+                // 0x2080183c BUS_GET_PCI_INFO_V2 (28 B),
+                // 0x20801802 BUS_GET_INFO, 0x20800802 BIOS_GET_INFO, 0x00801b01 MSENC_GET_CAPS,
+                // 0x00801c01 NVDEC_GET_CAPS (`_nv012973rm`, 24 B),
+                // 0x20802002 PERF_GET_LEVEL_INFO (`_nv012984rm`, 24 B).
+                converted = true;
+                synth = ControlMethod {
+                    class: object.internal_class,
+                    id: request.cmd,
+                    flags: 0,
+                    access_right: 0,
+                    param_size: request.params_size,
+                    handler: 0,
+                };
+                &synth
+            } else {
+                return status::NOT_SUPPORTED;
             };
-            &synth
-        } else {
-            return status::NOT_SUPPORTED;
-        };
         if request.flags & CONTROL_FLAG_SERIALIZED != 0 {
             return status::LIB_RM_VERSION_MISMATCH;
-        }
-        if !abi::native_body_applies(active, request.cmd, request.params_size) {
-            return status::NOT_SUPPORTED;
         }
         // The flag checks of the original's control prologue (`_nv056312rm`): INTERNAL,
         // privilege flags, and access_right of the exported method. The deprecated v1

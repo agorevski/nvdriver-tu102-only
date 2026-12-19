@@ -1,15 +1,7 @@
 use super::*;
 extern crate std;
 
-use crate::gpu::fake_gsp::LegacyGsp;
 use crate::gpu::ga10x_gsp as fw;
-use crate::gpu::gsp_gmc::rm_layout::{ChannelAlloc, CHANNEL_ALLOC_580};
-use crate::gpu::gsp_rpc::{
-    func, pack_message, RmAllocHeader, RmControlHeader, RpcHeader, MSG_PAGE_BYTES,
-    RM_ALLOC_HEADER_BYTES, RM_CONTROL_HEADER_BYTES,
-};
-use crate::gpu::gsp_transport::write_ring_pages;
-use crate::profile::{v615_71_09, v620_85_02, v621_73_03, DriverProfile};
 use std::vec;
 use std::vec::Vec;
 
@@ -19,27 +11,6 @@ fn rd(b: &[u8], off: usize) -> u32 {
 
 fn rd64(b: &[u8], off: usize) -> u64 {
     u64::from_le_bytes(b[off..off + 8].try_into().unwrap())
-}
-
-fn layout_of(profile: &DriverProfile) -> ChannelAlloc {
-    let c = &profile.layout.rm.channel_alloc;
-    ChannelAlloc {
-        bytes: c.bytes as usize,
-        user_end: c.user_end as usize,
-        h_userd_memory: c.h_userd_memory as usize,
-        userd_offset: c.userd_offset as usize,
-        engine_type: c.engine_type as usize,
-        cid: c.cid as usize,
-        sub_device_id: c.sub_device_id as usize,
-        instance_mem: c.instance_mem as usize,
-        userd_mem: c.userd_mem as usize,
-        ramfc_mem: c.ramfc_mem as usize,
-        mthdbuf_mem: c.mthdbuf_mem as usize,
-        h_phys_channel_group: c.h_phys_channel_group as usize,
-        internal_flags: c.internal_flags as usize,
-        error_notifier_mem: c.error_notifier_mem as usize,
-        process_id: c.process_id as usize,
-    }
 }
 
 /// Scrubber-like 8-RPC spec (`CeUtils`, `ce_utils.c:248-404`): uncached channel buffer,
@@ -126,110 +97,6 @@ const MEM_580: ChannelMemory = ChannelMemory {
     encode_internal_tsg_id: false,
     ..MEM_GMC
 };
-
-fn encode_rpc_params(
-    spec: &Spec,
-    rpc: Rpc,
-    layout: &ChannelAlloc,
-    ce: u32,
-    m: &ChannelMemory,
-) -> Vec<u8> {
-    let mut p = vec![0u8; rpc.params_len(layout)];
-    match rpc {
-        Rpc::Client => client_params(&mut p, spec).unwrap(),
-        Rpc::Device => device_params(&mut p, spec).unwrap(),
-        Rpc::Subdevice => subdevice_params(&mut p).unwrap(),
-        Rpc::VaSpace => vaspace_params(&mut p).unwrap(),
-        Rpc::ServerPdes => {
-            // Mirror `vas_server_pdes` 0xb8-byte control payload shape.
-            fw::wr64(&mut p, 0, 0x0000_0002_0000_0000).unwrap();
-            fw::wr32(&mut p, 0x10, 4).unwrap();
-        }
-        Rpc::Channel => channel_params(&mut p, layout, ce, m, spec).unwrap(),
-        Rpc::Extra => {}
-        Rpc::Copy => copy_params(&mut p, ce).unwrap(),
-        Rpc::Schedule => schedule_params(&mut p).unwrap(),
-    }
-    p
-}
-
-fn wire_rpc(
-    spec: &Spec,
-    rpc: Rpc,
-    layout: &ChannelAlloc,
-    classes: Classes,
-    ce: u32,
-    m: &ChannelMemory,
-) -> (u32, Vec<u8>) {
-    let params = encode_rpc_params(spec, rpc, layout, ce, m);
-    let (client, a, b, class) = rpc.header_of(spec, classes);
-    let mut out = vec![0u8; RM_ALLOC_HEADER_BYTES.max(RM_CONTROL_HEADER_BYTES) + params.len()];
-    if rpc.control() {
-        let n = RmControlHeader {
-            client,
-            object: a,
-            cmd: b,
-            status: 0,
-            params_size: params.len() as u32,
-        }
-        .encode(&params, &mut out)
-        .unwrap();
-        out.truncate(n);
-        (func::GSP_RM_CONTROL, out)
-    } else {
-        let n = RmAllocHeader {
-            client,
-            parent: a,
-            object: b,
-            class,
-            status: 0,
-            params_size: params.len() as u32,
-        }
-        .encode(&params, &mut out)
-        .unwrap();
-        out.truncate(n);
-        (func::GSP_RM_ALLOC, out)
-    }
-}
-
-/// Sends all RPCs for `spec` through `LegacyGsp`'s page-ring transport and returns the decoded
-/// requests together with the resulting [`Build`] state.
-fn build_over_fake_gsp(
-    spec: &Spec,
-    layout: &ChannelAlloc,
-    classes: Classes,
-    ce: u32,
-    m: &ChannelMemory,
-) -> (Vec<(u32, Vec<u8>)>, Build) {
-    let ring_pages = 64u32;
-    let mut cmdq = vec![0u8; ring_pages as usize * MSG_PAGE_BYTES];
-    let mut gsp = LegacyGsp::new(ring_pages);
-    let mut b = Build::default();
-    for (seq, rpc) in Rpc::order(spec).enumerate() {
-        let seq = seq as u32;
-        let (function, payload) = wire_rpc(spec, rpc, layout, classes, ce, m);
-        let hdr = RpcHeader::request(function, payload.len() as u32, seq, 0);
-        let mut frame = vec![0u8; MSG_PAGE_BYTES];
-        let (_bytes, pages) = pack_message(&mut frame, seq, &hdr, &payload).unwrap();
-        assert_eq!(pages, 1);
-        write_ring_pages(&mut cmdq, ring_pages, gsp.cmd_head, &frame).unwrap();
-        gsp.cmd_head = (gsp.cmd_head + pages) % ring_pages;
-        b.sending(rpc);
-        gsp.process(&cmdq);
-        assert!(
-            gsp.violations.is_empty(),
-            "violations: {:?}",
-            gsp.violations
-        );
-        assert!(b.answered(rpc, Ok(0)));
-    }
-    let sent = gsp
-        .requests
-        .into_iter()
-        .map(|r| (r.function, r.payload))
-        .collect();
-    (sent, b)
-}
 
 #[test]
 fn specs_fit_and_have_disjoint_kernel_handles() {
@@ -442,80 +309,20 @@ fn rpc_order_with_and_without_extra() {
 }
 
 #[test]
-fn fake_gsp_roundtrip_580_and_gmcapi_profiles() {
-    let layouts = [
-        ("580", CHANNEL_ALLOC_580, MEM_580),
-        ("615.71.09", layout_of(&v615_71_09::PROFILE), MEM_GMC),
-        ("620.85.02", layout_of(&v620_85_02::PROFILE), MEM_GMC),
-        ("621.73.03", layout_of(&v621_73_03::PROFILE), MEM_GMC),
-    ];
-    let classes = Classes::AMPERE_ADA;
-
-    for (name, layout, mem) in layouts {
-        // 8-RPC scrubber spec
-        let (sent8, b8) = build_over_fake_gsp(&SCRUB_SPEC, &layout, classes, CE, &mem);
-        assert_eq!(sent8.len(), 8, "{name}: scrubber rpc count");
-        assert_eq!(
-            b8,
-            Build {
-                client: true,
-                channel: true
-            }
-        );
-        assert_eq!(sent8[5].0, func::GSP_RM_ALLOC);
-        assert_eq!(rd(&sent8[5].1, 0x0c), classes.channel);
-        assert_eq!(rd(&sent8[5].1, 0x14) as usize, layout.bytes);
-        assert_eq!(sent8[7].0, func::GSP_RM_CONTROL);
-        assert_eq!(rd(&sent8[7].1, 0x08), GPFIFO_SCHEDULE_CMD);
-        assert_eq!(rd(&sent8[7].1, 0x10), 3);
-
-        // 9-RPC UVM spec with GP100_UVM_SW
-        let (sent9, b9) = build_over_fake_gsp(&UVM_SPEC, &layout, classes, CE, &mem);
-        assert_eq!(sent9.len(), 9, "{name}: uvm rpc count");
-        assert_eq!(
-            b9,
-            Build {
-                client: true,
-                channel: true
-            }
-        );
-        // Rpc::Extra = GP100_UVM_SW with 0 parameter bytes
-        assert_eq!(sent9[6].0, func::GSP_RM_ALLOC);
-        assert_eq!(sent9[6].1.len(), RM_ALLOC_HEADER_BYTES);
-        assert_eq!(rd(&sent9[6].1, 0x00), UVM_SPEC.handles.client);
-        assert_eq!(rd(&sent9[6].1, 0x04), UVM_SPEC.handles.channel);
-        assert_eq!(rd(&sent9[6].1, 0x08), 0xbaba_0067);
-        assert_eq!(rd(&sent9[6].1, 0x0c), CLASS_UVM_SW);
-        assert_eq!(rd(&sent9[6].1, 0x14), 0);
-        // Rpc::Copy = AMPERE_DMA_COPY_B, version=1, engineType=COPY3 (0x0c)
-        assert_eq!(sent9[7].0, func::GSP_RM_ALLOC);
-        assert_eq!(rd(&sent9[7].1, 0x0c), classes.copy);
-        assert_eq!(
-            rd(&sent9[7].1, RM_ALLOC_HEADER_BYTES),
-            COPY_PARAMS_VERSION_1
-        );
-        assert_eq!(rd(&sent9[7].1, RM_ALLOC_HEADER_BYTES + 4), 0x0c);
-    }
-}
-
-#[test]
-fn channel_params_r580_vs_gmcapi_field_offsets_and_internal_flags() {
+fn channel_params_r580_field_offsets_and_internal_flags() {
     let l580 = CHANNEL_ALLOC_580;
-    let l620 = layout_of(&v620_85_02::PROFILE);
     assert_eq!(l580.bytes, 0x170);
-    assert_eq!(l620.bytes, 0x178);
 
     let mut p580 = vec![0u8; l580.bytes];
-    let mut p620 = vec![0u8; l620.bytes];
     channel_params(&mut p580, &l580, CE, &MEM_580, &UVM_SPEC).unwrap();
-    channel_params(&mut p620, &l620, CE, &MEM_GMC, &UVM_SPEC).unwrap();
 
     let expected_flags = OS04_FLAGS_PRIVILEGED_CHANNEL
         | OS04_FLAGS_USERD_INDEX_PAGE_FIXED
         | ((MEM_GMC.chid % 8) << OS04_FLAGS_USERD_INDEX_VALUE_SHIFT)
         | ((MEM_GMC.chid / 8) << OS04_FLAGS_USERD_INDEX_PAGE_VALUE_SHIFT);
 
-    for (label, p, l, has_tsg_bits) in [("580", &p580, &l580, false), ("620", &p620, &l620, true)] {
+    {
+        let (label, p, l, has_tsg_bits) = ("580", &p580, &l580, false);
         assert_eq!(rd(p, 0x00), UVM_SPEC.handles.error_notifier, "{label}");
         assert_eq!(rd(p, 0x04), 0, "{label} hObjectBuffer cleared");
         assert_eq!(
@@ -584,11 +391,9 @@ fn channel_params_r580_vs_gmcapi_field_offsets_and_internal_flags() {
 }
 
 #[test]
-fn uvm_owned_sets_only_its_internal_flag_on_both_abis() {
-    for (layout, mem) in [
-        (CHANNEL_ALLOC_580, MEM_580),
-        (layout_of(&v620_85_02::PROFILE), MEM_GMC),
-    ] {
+fn uvm_owned_sets_only_its_internal_flag() {
+    {
+        let (layout, mem) = (CHANNEL_ALLOC_580, MEM_580);
         let plain = Spec {
             uvm_owned: false,
             ..UVM_SPEC
@@ -620,7 +425,7 @@ fn userd_sysmem_encoding_and_40bit_reachability() {
     assert!(!userd_sysmem_reachable(1u64 << 40));
     assert!(!userd_sysmem_reachable(!0xfffu64));
 
-    let l = layout_of(&v620_85_02::PROFILE);
+    let l = CHANNEL_ALLOC_580;
     let m_sys = ChannelMemory {
         userd: 0x0000_0001_2345_6000,
         userd_sysmem: true,
@@ -636,7 +441,7 @@ fn userd_sysmem_encoding_and_40bit_reachability() {
 
 #[test]
 fn channel_params_rejects_bad_chid_tsg_ce_and_truncated_buffer() {
-    let l = layout_of(&v620_85_02::PROFILE);
+    let l = CHANNEL_ALLOC_580;
     let mut p = vec![0u8; l.bytes];
 
     // ChID >= 4096

@@ -1596,7 +1596,7 @@ pub(crate) fn ctxshare_alloc(
 }
 
 /// `AMPERE_CHANNEL_GPFIFO_A` (`NV_CHANNEL_ALLOC_PARAMS`: 0x170 bytes on 580, 0x178 on 615, offsets from
-/// [`channel_layout`]): the user's part up to `hObjectEccError` as given; the ChID ours, pinned through flags `USERD_INDEX_PAGE_FIXED` (21) with page (20:12) = ChID / 8
+/// [`nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580`]): the user's part up to `hObjectEccError` as given; the ChID ours, pinned through flags `USERD_INDEX_PAGE_FIXED` (21) with page (20:12) = ChID / 8
 /// and index (10:8) = ChID % 8; `PRIVILEGED_CHANNEL` (5) set only for a process with CAP_SYS_ADMIN, as NVIDIA's
 /// kernel side does (the caller's bit is ignored); a 4 KiB instance block in video memory with RAMFC its first
 /// 0x200 bytes; USERD and the error notifier at their physical addresses; the group's method buffer of the
@@ -1646,7 +1646,7 @@ pub(crate) fn channel_alloc(
         .position(|c| c.handle == 0)
         .ok_or(ENOSPC)?;
     let chid = g.objs.free_chid(CHID_MIN).ok_or(ENOSPC)? as u32;
-    let l = channel_layout(g);
+    let l = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
     let mut pb = crate::ga10x_mem::params(l.bytes)?;
     let p = &mut pb.get()[..l.bytes];
     fw::zero(p);
@@ -1817,16 +1817,6 @@ pub(crate) fn channel_alloc(
         fw::wr32(user, l.cid, chid).map_err(e)?;
     }
     Ok(0)
-}
-
-/// The `NV_CHANNEL_ALLOC_PARAMS` layout GSP-RM speaks (and the client sent): 615.71.09's with `ga10x_gsp_rm=615`.
-pub(crate) fn channel_layout(g: &Ga10xGpu) -> nv_rs_core::gpu::gsp_gmc::rm_layout::ChannelAlloc {
-    use nv_rs_core::gpu::gsp_gmc::rm_layout::{channel_alloc, CHANNEL_ALLOC_580};
-    if g.gmc() {
-        channel_alloc()
-    } else {
-        CHANNEL_ALLOC_580
-    }
 }
 
 // ---- GR contexts ----
@@ -2104,7 +2094,7 @@ fn golden_run(
     g.mem.tlb_invalidate(0)?;
     // the channel (as NVIDIA's: GPFIFO none, 0x20 entries, flags PAGE_FIXED + ChID, PRIVILEGED; engine GR0)
     {
-        let l = channel_layout(g);
+        let l = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
         let p = &mut pb.get()[..l.bytes];
         fw::zero(p);
         let e = |_| EINVAL;
@@ -3087,9 +3077,8 @@ pub(crate) fn kernel_view(g: &mut Ga10xGpu, cmd: u32, p: &mut [u8]) {
         nv_rs_core::gpu::gsp_split_turing::filter_engine_list(g.mem.exposed_engines(), p);
     } else if cmd == 0x2080_2a0a && p.len() >= 0x88 {
         let engines = g.mem.exposed_engines();
-        // Preserve the 580 assignment policy; GMC does not synthesize
-        // SYSMEM_READ/WRITE flags. Existing firmware caps are authoritative.
-        nv_rs_core::gpu::gsp_split_turing::filter_ce_caps(engines, !g.gmc(), p);
+        // Preserve the 580 assignment policy.
+        nv_rs_core::gpu::gsp_split_turing::filter_ce_caps(engines, true, p);
     }
 }
 

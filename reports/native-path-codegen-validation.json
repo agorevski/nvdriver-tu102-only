@@ -19,15 +19,19 @@
       824
     ],
     [
+      "<nv_rs_codegen_audit::pci::LinuxPci>::service_pmu_irq",
+      616
+    ],
+    [
       "<nv_rs_codegen_audit::small_vm::SmallVm>::map_buffers",
       616
     ],
     [
-      "<nv_rs_codegen_audit::pci::PmuMessages as nv_rs_core::gpu::pmu_irq::Messages>::dispatch",
-      600
+      "nv_rs_codegen_audit::adapter_start::submit_pmu_sync::<dyn nv_rs_codegen_audit::pci::PmuStartupOwner<Context = usize>>",
+      456
     ],
     [
-      "nv_rs_codegen_audit::codegen_audit::pmu_stall_scope",
+      "<nv_rs_codegen_audit::device_software::Stored>::construct",
       408
     ],
     [
@@ -39,31 +43,15 @@
       376
     ],
     [
-      "<nv_rs_codegen_audit::pci::PmuStartup<dyn nv_rs_codegen_audit::pci::PmuStartupOwner<Context = usize>> as nv_rs_core::gpu::pmu_wait::Services>::service_interrupts",
-      360
+      "nv_rs_codegen_audit::wpr_shadow::audit::gather",
+      344
     ],
     [
       "<nv_rs_codegen_audit::vram::VramOwner>::discover",
       344
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv_gmc",
-      344
-    ],
-    [
-      "nv_rs_codegen_audit::wpr_shadow::audit::gather",
-      344
-    ],
-    [
-      "nv_rs_codegen_audit::ga10x_kchan::build_inner",
-      328
-    ],
-    [
       "<nv_rs_codegen_audit::shared_bar2::SharedBar2<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::build",
-      328
-    ],
-    [
-      "nv_rs_codegen_audit::adapter_start::submit_pmu_sync::<dyn nv_rs_codegen_audit::pci::PmuStartupOwner<Context = usize>>",
       328
     ],
     [
@@ -71,27 +59,39 @@
       312
     ],
     [
-      "<nv_rs_codegen_audit::device_software::Stored>::construct",
-      312
-    ],
-    [
       "nv_rs_codegen_audit::native_program::qmd",
       312
-    ],
-    [
-      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
-      296
     ],
     [
       "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::push",
       296
     ],
     [
-      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::send_gmc_until",
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::initialize_buffers",
       296
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::recv",
+      280
+    ],
+    [
+      "<nv_rs_codegen_audit::ga10x_gsp::Ga10xGsp>::msgq_head",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::fault_owner::FaultOwner<nv_rs_codegen_audit::fault_ring::Gv100Registers<nv_rs_codegen_audit::gpu::LockedGpuRegisters>>>::prepare_default",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::small_vm::SmallVm>::create_instance",
+      264
+    ],
+    [
+      "<nv_rs_codegen_audit::device_software::Stored>::construct::{closure#0}::{closure#1}",
+      232
     ]
   ],
-  "object_sha256": "e604969be2976dea90eb9b2637fe00d285bfa1dbf4425fe13f2d034637a4fce2",
+  "object_sha256": "9114992c91c713a385efe6106238de6247247f34e56bd7038d0c123ffb21a031",
   "undefined_symbols": [
     "                 U __x86_indirect_thunk_r11",
     "                 U __x86_return_thunk",

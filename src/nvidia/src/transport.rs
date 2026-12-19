@@ -151,7 +151,7 @@ pub fn dispatch<B: RmBackend>(
                 NvStatus::NOT_SUPPORTED
             } else {
                 // the active interface's size, as the server's alloc checks it
-                match crate::rmapi::abi::parameter_size(args.class, args.params != 0) {
+                match crate::resources::parameter_size(args.class, args.params != 0) {
                     Err(status) => status,
                     Ok(length) => {
                         let params = parameters(args.params, length as usize, nested)?;

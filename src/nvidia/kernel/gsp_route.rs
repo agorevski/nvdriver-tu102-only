@@ -1366,7 +1366,7 @@ fn sync_hwmon_after_power_limit_set(
     eff_policy_idx: u8,
     from_remap: bool,
 ) {
-    if g.gmc() || eff_policy_idx >= 32 {
+    if eff_policy_idx >= 32 {
         return;
     }
     let mut cap = [0u8; 8];
@@ -1544,141 +1544,6 @@ fn invalidate_cache_for_control(
     }
 }
 
-/// Reconciles RM control cache invalidation and population for a GMC pass-through RPC reply.
-/// Preserves cached entries on definite non-zero RM rejections; invalidates on success (`0`) or
-/// ambiguous outcomes (`Ok((0, false))`, `Ok((ST_TIMEOUT, _))`, or transport error).
-#[inline]
-fn finish_gmc_pass_through(
-    cache: &mut nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache,
-    class: u32,
-    cmd: u32,
-    cache_key_before: Option<u64>,
-    params: &[u8],
-    r: Result<(u32, bool), i32>,
-) -> u32 {
-    match r {
-        Ok((0, false)) if !params.is_empty() => {
-            invalidate_cache_for_control(cache, class, cmd);
-            ST_INVALID_STATE
-        }
-        Ok((0, copied)) => {
-            invalidate_cache_for_control(cache, class, cmd);
-            if copied {
-                cache.store_info(class, cmd, params);
-                cache.store(class, cmd, cache_key_before, params);
-            }
-            0
-        }
-        Ok((st, _)) if st == ST_TIMEOUT => {
-            invalidate_cache_for_control(cache, class, cmd);
-            st
-        }
-        Ok((st, _)) => st,
-        Err(_) => {
-            invalidate_cache_for_control(cache, class, cmd);
-            ST_INVALID_STATE
-        }
-    }
-}
-
-/// The 615+ RM's two table-less forwards (`rmapi::abi`): a GSS-legacy command (bit 15; `RmGssLegacyRpcCmd`, ahead of
-/// any table) and any command on a BinaryApi object (`binapiControl_IMPL`). `Some(status)`: the answer, GSP-RM's or a
-/// check's; never nvdriver's own 580 bodies. A block larger than the multi-record scratch limit is NOT_SUPPORTED.
-/// `None`: neither rule applies.
-#[inline(never)]
-fn pass_through_gmc(
-    g: &mut Ga10xGpu,
-    class: u32,
-    client: u32,
-    object: u32,
-    cmd: u32,
-    params: &mut [u8],
-) -> Option<u32> {
-    use nv_rs_core::rmapi::abi;
-    let admin = || unsafe { nv_rs_os_capable_admin() };
-    let len = params.len() as u32;
-    let checked = if abi::gss_legacy(abi::Abi::Gmc, cmd) {
-        abi::gss_legacy_check(cmd, len, len != 0, admin())
-    } else if let Some(privileged) = abi::binary_api(abi::Abi::Gmc, class) {
-        if cmd & 0x3fff == 0 {
-            return Some(0); // RMCTRL_IS_NULL_CMD: NV_OK before anything else
-        }
-        if privileged && !admin() {
-            Err(ST_INSUFFICIENT_PERMISSIONS)
-        } else {
-            Ok(())
-        }
-    } else {
-        return None;
-    };
-    // the largest block a GMC GSP_RM_CONTROL RPC carries across CONTINUATION_RECORDs inside SCRATCH_BYTES
-    let max_payload = (nv_rs_core::gpu::gsp_gmc::gmc::max_rpc_size() as usize)
-        .saturating_sub(nv_rs_core::gpu::gsp_rpc::RPC_HEADER_BYTES);
-    let max_rpc = max_payload
-        .saturating_mul(nv_rs_core::gpu::ga10x_gsp::RPC_LARGE_MAX_RECORDS)
-        .min(crate::ga10x::SCRATCH_BYTES);
-    let max_params = max_rpc.saturating_sub(nv_rs_core::gpu::gsp_rpc::RM_CONTROL_HEADER_BYTES);
-    let st = match checked {
-        Err(st) => st,
-        Ok(()) if params.len() > max_params => ST_NOT_SUPPORTED,
-        Ok(()) => {
-            if (class == 0x2080
-                && cmd == 0x2080_8159
-                && g.rm_ctrl_cache.try_get_info(class, cmd, params, |_| None))
-                || g.rm_ctrl_cache.try_get(class, cmd, params)
-            {
-                return Some(0);
-            }
-            let cache_key_before = g.rm_ctrl_cache.pre_key(class, cmd, params);
-            // Require the RM control header so a headerless transport reply (`res == 0`,
-            // `len < RM_CONTROL_HEADER_BYTES`) surfaces as `Err(EIO)` instead of a synthetic
-            // `Ok((0x40, false))`, ensuring `finish_gmc_pass_through` invalidates mutating
-            // controls (e.g. `0x2080_e0af`) while still returning `ST_INVALID_STATE` (`0x40`).
-            let r = g
-                .rm_control_with_copyback_staged(client, object, cmd, params)
-                .map_err(|(e, _)| e);
-            finish_gmc_pass_through(
-                &mut g.rm_ctrl_cache,
-                class,
-                cmd,
-                cache_key_before,
-                params,
-                r,
-            )
-        }
-    };
-    trace(
-        b"gmc pass-through to GSP-RM (object, command, size, status)\0",
-        object,
-        cmd,
-        len,
-        st,
-    );
-    Some(st)
-}
-
-/// `deviceCtrlCmdGpuGetClasslistV2_IMPL` of the 615 CPU-RM on an AD10x: `numClasses` (+0) and `classList[200]` (+4) from
-/// the chip's class database, the engines being those GSP-RM reported (FIFO device info, static-info engine caps).
-/// `None`: not an AD10x (the caller forwards as before).
-#[inline(never)]
-fn class_list_gmc(g: &Ga10xGpu, params: &mut [u8]) -> Option<u32> {
-    use nv_rs_core::gpu::class_list_gmc::{class_list_into, local_class_db, CLASSLIST_MAX};
-    let id = g.boot_id();
-    if params.len() < 4 + 4 * CLASSLIST_MAX {
-        return None;
-    }
-    let db = local_class_db(
-        nv_rs_core::profile::current(),
-        id.architecture,
-        id.implementation,
-    )?;
-    let seen = g.engine_topology();
-    let r = class_list_into(db, &seen, CLASSLIST_MAX, |i, class| {
-        wr(params, 4 + 4 * i, class)
-    });
-    Some(class_list_status(params, r))
-}
-
 /// `deviceCtrlCmdGpuGetClasslistV2_IMPL` of the 580.178.04 CPU-RM on an AD10x, from its class database
 /// ([`nv_rs_core::gpu::class_list_gmc::class_list_580_into`]); the PMU re-add uses the GSP-RM answer asked once at
 /// boot (`Ga10xGpu::gsp_lists_pmu_class`, as stock's `_nv042134rm` at state init). Writes only `numClasses` and the
@@ -1707,20 +1572,10 @@ fn class_list_status(params: &mut [u8], r: Result<usize, usize>) -> u32 {
     st
 }
 
-/// The CPU-RM's own `NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2` answer: 615's ([`class_list_gmc`]) or 580.178.04's
-/// ([`class_list_580`]); `None` where neither applies (under 580: every board `class_list_580_boot` did not admit).
-fn class_list_cpu_rm(g: &Ga10xGpu, params: &mut [u8]) -> Option<u32> {
-    if g.gmc() {
-        class_list_gmc(g, params)
-    } else {
-        class_list_580(g, params)
-    }
-}
-
 /// `NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2` (804 B) for every path that builds it (the control itself and its v1 form):
-/// the CPU-RM's own answer where there is one ([`class_list_cpu_rm`]), otherwise GSP-RM's.
+/// the CPU-RM's own answer where there is one ([`class_list_580`]), otherwise GSP-RM's.
 fn class_list_v2(g: &mut Ga10xGpu, client: u32, object: u32, v2: &mut [u8]) -> Result<u32, i32> {
-    if let Some(st) = class_list_cpu_rm(g, v2) {
+    if let Some(st) = class_list_580(g, v2) {
         return Ok(st);
     }
     g.rm_control(client, object, 0x0080_0292, v2)
@@ -1899,8 +1754,8 @@ fn reconcile_cuda_limit_native_fallback(client: u32, object: u32, enable: u8) {
     }
 }
 
-/// The parameter size GSP-RM takes for `cmd`: the active interface's table entry, which is the booted GSP-RM's
-/// (`rmapi::abi`: 580.178.04 or 615.71.09). The inline V2 controls built from v1 lists are sized from here (0: not in
+/// The parameter size GSP-RM takes for `cmd`: the 580.178.04 table entry, which is the booted GSP-RM's
+/// (`rmapi::abi`). The inline V2 controls built from v1 lists are sized from here (0: not in
 /// the table, so no entry fits).
 fn gsp_param_size(cmd: u32) -> usize {
     nv_rs_core::rmapi::server::control_info(cmd).map_or(0, |m| m.param_size as usize)
@@ -1908,7 +1763,7 @@ fn gsp_param_size(cmd: u32) -> usize {
 
 /// `NV2080_CTRL_GR_GET_INFO_V2_PARAMS` of the booted GSP-RM: `(entries, grRouteInfo offset, bytes)`, from
 /// [`gsp_param_size`]: `grInfoListSize`, `grInfoList[]` and the 8-aligned 16-byte route info at the end (580: 58,
-/// +472, 488; 615: 63, +512, 528).
+/// +472, 488).
 fn gr_info_v2_layout() -> (usize, usize, usize) {
     let bytes = gsp_param_size(0x2080_1228);
     (
@@ -2205,18 +2060,6 @@ pub(crate) fn pre(
         wr(top, 28, 0);
         return Some(0);
     }
-    // the host-only controls (`gsp_host_side_control`) stay on nvdriver's host Node on the GMCAPI path too; every
-    // other control, including GSS-legacy 0x2080_8165 (bit 15, ROUTE_TO_PHYSICAL as in stock), goes through
-    // `pass_through_gmc` to GSP-RM
-    if g.gmc() && !nv_rs_core::rmapi::server::gsp_host_side_control(cmd) {
-        if let Some(mut st) = pass_through_gmc(g, m.class, client, object, cmd, params) {
-            if st == 0x69 && try_unlock_nvenc_acquire(g, m.class, client, object, cmd, params) {
-                st = 0;
-            }
-            wr(top, 28, st);
-            return Some(0);
-        }
-    }
     // Deprecated v1 NV2080_CTRL_CMD_FB_GET_INFO (0x2080_1301): not in NVOC_EXPORTED_METHOD_DEF;
     // translate its nested { index, data } list through GSP-RM 0x2080_1303 (FB_GET_INFO_V2)
     // and patch client-VRAM heap accounting identically to V2.
@@ -2303,24 +2146,6 @@ pub(crate) fn pre(
         return Some(0);
     }
     match cmd {
-        // NV2080_CTRL_CMD_RUSD_GET_SUPPORTED_FEATURES (flags 0x10b, not ROUTE_TO_PHYSICAL): the kernel-side RM's
-        // `subdeviceCtrlCmdRusdGetSupportedFeatures_IMPL`, NON_POLLING | POLLING for a bare-metal GSP client. Answered
-        // where the GPU has a buffer; GSP-RM's own answer describes GSP-RM, not the client side. A buffer GSP-RM did
-        // not take (INIT_USER_SHARED_DATA failed) is never written: no feature then, so readers use the controls.
-        c if c == rusd::cmd_get_supported_features()
-            && g.gmc()
-            && m.class == 0x2080
-            && node.classes.rusd.buffer(m.gpu).is_some() =>
-        {
-            let features = if g.rusd_linked {
-                rusd::FEATURES_GSP_CLIENT
-            } else {
-                0
-            };
-            wr(params, 0, features);
-            wr(top, 28, 0);
-            return Some(0);
-        }
         // NV0080_CTRL_CMD_GPU_GET_NUM_SUBDEVICES (4 B): `deviceCtrlCmdGpuGetNumSubdevices_IMPL`
         // (`ogkm-620.73.04/.../device_ctrl.c:99-108`, flags 0x40b, no ROUTE_TO_PHYSICAL): always 1.
         0x0080_0280 if m.class == 0x80 && params.len() >= 4 => {
@@ -2332,7 +2157,7 @@ pub(crate) fn pre(
         // to GSP-RM, whose list differs: `nv_rs_core::gpu::class_list_gmc`). Boards without one here (under 580: all
         // but the AD106 GeForce boards `class_list_580_boot` admits) still get GSP-RM's list, unlike stock.
         0x0080_0292 if m.is_device() => {
-            if let Some(st) = class_list_cpu_rm(g, params) {
+            if let Some(st) = class_list_580(g, params) {
                 wr(top, 28, st);
                 trace(
                     b"kernel-side: CPU-RM class list (count, status)\0",
@@ -2879,39 +2704,6 @@ pub(crate) fn pre(
             );
             return Some(0);
         }
-        // NV2080_CTRL_CMD_GR_GET_INFO: its list is behind a user pointer (nested); GSP-RM gets GR_GET_INFO_V2
-        // (0x20801228: count, inline { index, data }, route info: [`gr_info_v2_layout`]). Under 615 the caller's list
-        // is GSP-RM's (63 entries, indices 0x00..=0x3e): one RPC.
-        0x2080_1201 if m.class == 0x2080 && params.len() >= 32 && g.gmc() => {
-            let n = rd(params, 0) as usize;
-            let (max, route, bytes) = gr_info_v2_layout();
-            if n > max || nested.len() < n * 8 {
-                wr(top, 28, ST_INVALID_ARGUMENT);
-                return Some(0);
-            }
-            let v2 = scratch(bytes);
-            wr(v2, 0, n as u32);
-            for i in 0..n {
-                wr(v2, 4 + i * 8, rd(nested, i * 8));
-            }
-            fw::copy(&mut v2[route..route + 16], &params[16..32]);
-            let default_route = params[16..32].iter().all(|&b| b == 0);
-            let r = gr_info_v2_cached(g, client, object, default_route, v2);
-            if r == Ok(0) {
-                for i in 0..n {
-                    wr(nested, i * 8 + 4, rd(v2, 4 + i * 8 + 4));
-                }
-            }
-            wr(top, 28, status(r));
-            trace(
-                b"control GR_GET_INFO (object, count, status)\0",
-                object,
-                n as u32,
-                status(r),
-                0,
-            );
-            return Some(0);
-        }
         // Under 580 GSP-RM, R620 620.73.04 accepts up to 63 entries (indices 0x00..=0x3e); indices <= 0x39 are batched
         // to R580 GSP-RM and R620-only indices 0x3a..=0x3e are answered locally as 0.
         0x2080_1201 if m.class == 0x2080 && params.len() >= 32 => {
@@ -3099,11 +2891,7 @@ pub(crate) fn pre(
         }
         _ => {}
     }
-    let abi = if g.gmc() {
-        nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R620
-    } else {
-        nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580
-    };
+    let abi = nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580;
     // A flat block would carry the caller's NvP64 into GSP-RM as a GSP-side pointer.
     if !nv_rs_core::gpu::gsp_pointer_controls::ga10x_route_forwards_flat(cmd, nested.is_empty())
         || nv_rs_core::gpu::gsp_pointer_controls::holds_user_pointer(abi, cmd)
@@ -3117,18 +2905,14 @@ pub(crate) fn pre(
         );
         return None; // other controls with user pointers: nvdriver's own
     }
-    // the R620 translations target 580 GSP-RM; 615 GSP-RM takes the 615 interface's own sizes
-    if !g.gmc() {
-        if nv_rs_core::rmapi::r620_translate::is_unsupported_r620_control_on_580(cmd, params.len())
-        {
-            wr(top, 28, ST_NOT_SUPPORTED);
-            return Some(0);
-        }
-        if let Some(target_len) =
-            nv_rs_core::rmapi::r620_translate::target_580_size(cmd, params.len())
-        {
-            return forward_r620_resized_gsp(g, client, object, cmd, target_len, top, params);
-        }
+    // the R620 translations target 580 GSP-RM
+    if nv_rs_core::rmapi::r620_translate::is_unsupported_r620_control_on_580(cmd, params.len()) {
+        wr(top, 28, ST_NOT_SUPPORTED);
+        return Some(0);
+    }
+    if let Some(target_len) = nv_rs_core::rmapi::r620_translate::target_580_size(cmd, params.len())
+    {
+        return forward_r620_resized_gsp(g, client, object, cmd, target_len, top, params);
     }
     if cmd == 0x2080_121b
         && m.class == 0x2080
@@ -3256,9 +3040,8 @@ pub(crate) fn pre(
     } else {
         invalidate_cache_for_control(&mut g.rm_ctrl_cache, m.class, cmd);
     }
-    // the hwmon parsers read 580.178.04 reply layouts (0x2080a613 grew from 16916 to 79936 bytes in 615): in 615
-    // mode the replies go to the caller untouched and nothing is mirrored into hwmon
-    let mirror_hwmon = copied_back && !g.gmc();
+    // the hwmon parsers read 580.178.04 reply layouts
+    let mirror_hwmon = copied_back;
     if cmd == 0x2080_0170 || cmd == 0x2080_2a0a {
         // answers NVIDIA's kernel side shapes from GSP-RM's (the engines it exposes, CE roles)
         objs::kernel_view(g, cmd, params);
@@ -3274,7 +3057,6 @@ pub(crate) fn pre(
     } else if copied_back
         && cmd == nv_rs_core::rmapi::ctrl_ext3::CMD_FB_1320
         && m.class == 0x2080
-        && !g.gmc()
         && g.is_gb20x()
         && g.mem.vram_limit_bytes == 0
     {
@@ -6354,9 +6136,7 @@ fn post_alloc(
             let p = scratch(len);
             // An R620+ userspace sends a 376-byte `NV_CHANNEL_ALLOC_PARAMS` (`hHandleVASpace` at +0x20);
             // toward 580 GSP-RM the kernel-side channel path reads the R580 layout, so translate it first.
-            // 615's struct has the same size and is GSP-RM's own (`objs::channel_layout`).
-            let r620_alloc = !g.gmc()
-                && is_gsp_channel_class(class)
+            let r620_alloc = is_gsp_channel_class(class)
                 && params.len() == nv_rs_core::rmapi::r620_translate::SIZE_620_CHANNEL_ALLOC;
             if is_gsp_channel_class(class) {
                 trace(
@@ -6414,7 +6194,7 @@ fn post_alloc(
             // back to the caller: the context share's subcontext id, a channel's ChID only (the kernel-side fields
             // of NV_CHANNEL_ALLOC_PARAMS stay ours, as with NVIDIA's kernel side)
             if is_gsp_channel_class(class) {
-                let from = objs::channel_layout(g).cid;
+                let from = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580.cid;
                 let at = if r620_alloc {
                     nv_rs_core::rmapi::r620_translate::CHANNEL_620_CID
                 } else {
@@ -6898,7 +6678,7 @@ pub(crate) fn free_channel_groups_of_gpu(node: &mut Node, engine: &mut dyn Engin
 }
 
 /// `AMPERE_CHANNEL_GPFIFO_A`: USERD = hUserdMemory[0] + userdOffset[0] (+0x20 / +0x40 on 580, +0x24 / +0x48 on 615:
-/// [`objs::channel_layout`]), which must be video memory with the 512-byte USERD inside it; the error notifier =
+/// [`nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580`]), which must be video memory with the 512-byte USERD inside it; the error notifier =
 /// hObjectError (+0), its first system-memory page. 615's `kchannelConstruct_IMPL` first refuses a nonzero
 /// `subDeviceId` that is not one-hot within `NVA06F_DMA_SUBDEVICE_MASK` (INVALID_ARGUMENT).
 #[inline(never)]
@@ -6912,23 +6692,12 @@ fn channel(
     class: u32,
     p: &mut [u8],
 ) -> Result<u32, i32> {
-    let l = objs::channel_layout(g);
+    let l = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
     if p.len() < l.user_end {
         trace(
             b"channel refused: params short (bytes, user_end)\0",
             p.len() as u32,
             l.user_end as u32,
-            0,
-            0,
-        );
-        return Ok(ST_INVALID_ARGUMENT);
-    }
-    if g.gmc() && !nv_rs_core::gpu::gsp_gmc::rm_layout::sub_device_id_valid(rd(p, l.sub_device_id))
-    {
-        trace(
-            b"channel refused: subDeviceId\0",
-            rd(p, l.sub_device_id),
-            0,
             0,
             0,
         );
@@ -12804,8 +12573,7 @@ pub(crate) fn rusd_link(
         return;
     }
     let gpu = g.gpu_id;
-    let shadow = !g.gmc();
-    let b = match node.rusd_buffer(os, gpu, g.mem.info.is_tesla, shadow) {
+    let b = match node.rusd_buffer(os, gpu, g.mem.info.is_tesla, true) {
         Ok(b) => b,
         Err(st) => {
             trace(b"RUSD buffer not made (status)\0", st.0, 0, 0, 0);
@@ -12818,9 +12586,7 @@ pub(crate) fn rusd_link(
         return;
     }
     // a byte offset, not page 1: on a 64 KiB-page kernel page 1 is not where `rusd::refresh_shadow` reads
-    if shadow {
-        dma = rusd::shadow_gsp_dma(dma);
-    }
+    dma = rusd::shadow_gsp_dma(dma);
     let mut p = rusd::init_params(true, dma);
     let (c, s) = (g.mem.info.client, g.mem.info.subdevice);
     let r = g.rm_control(c, s, rusd::cmd_init_user_shared_data(), &mut p);
@@ -12831,7 +12597,7 @@ pub(crate) fn rusd_link(
         dma,
         u64::from(err(r)),
         u64::from(b.default_interval_ms),
-        u64::from(shadow),
+        1,
     );
     // a GSP-RM without the buffer gets no poll requests (nothing would be written for them); the buffer stays
     // reserved and the next boot links it again (rusd_linked stays false)
@@ -12842,7 +12608,7 @@ pub(crate) fn rusd_link(
     // 580 is told the interval once, in this first request (`_gpushareddataInitPollingFrequency`)
     let mut first = true;
     let _ = node.classes.rusd.link(gpu, |_, req| {
-        let with_interval = core::mem::take(&mut first) || !shadow;
+        let with_interval = core::mem::take(&mut first);
         rusd_send_on(g, req, with_interval)
     });
     rusd_refresh_gpu(node, gpu);
@@ -12853,8 +12619,7 @@ fn rusd_send(gpu: u32, req: rusd::PollRequest) -> nv_rs_abi::NvStatus {
     let Some(g) = ga10x::get(gpu) else {
         return nv_rs_abi::NvStatus(ST_INVALID_STATE);
     };
-    let with_interval = g.gmc();
-    rusd_send_on(g, req, with_interval)
+    rusd_send_on(g, req, false)
 }
 
 /// [`rusd_send`] on a GPU the caller already holds. Without `with_interval` the request carries `pollFrequencyMs`
@@ -17746,91 +17511,6 @@ mod tests {
                 assert!(g.zbc_mutated);
             });
         });
-    }
-
-    #[test]
-    fn gmc_pass_through_e0af_invalidates_a026_except_definite_rejection() {
-        let mut cache = nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache::new();
-        let seed_a026 = |cache: &mut nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache| {
-            let mut vp = [0u8; 532];
-            wr(&mut vp, 0, 3);
-            let key = cache.pre_key(0x2080, 0x2080_a026, &vp);
-            assert!(key.is_some());
-            wr(&mut vp, 8, 2_100_000);
-            cache.store(0x2080, 0x2080_a026, key, &vp);
-        };
-        let has_a026 = |cache: &nv_rs_core::gpu::rm_ctrl_cache::RmCtrlCache| {
-            let mut req = [0u8; 532];
-            wr(&mut req, 0, 3);
-            cache.try_get(0x2080, 0x2080_a026, &mut req)
-        };
-
-        let params = [0u8; 16];
-        seed_a026(&mut cache);
-        assert!(has_a026(&cache));
-
-        // Definite RM rejection preserves cached 0x2080_a026 reply.
-        let st_rej = finish_gmc_pass_through(
-            &mut cache,
-            0x2080,
-            0x2080_e0af,
-            None,
-            &params,
-            Ok((ST_INSUFFICIENT_PERMISSIONS, false)),
-        );
-        assert_eq!(st_rej, ST_INSUFFICIENT_PERMISSIONS);
-        assert!(has_a026(&cache));
-
-        // Successful GMC pass-through invalidates cached 0x2080_a026.
-        let st_ok = finish_gmc_pass_through(
-            &mut cache,
-            0x2080,
-            0x2080_e0af,
-            None,
-            &params,
-            Ok((0, true)),
-        );
-        assert_eq!(st_ok, 0);
-        assert!(!has_a026(&cache));
-
-        // Successful status without copyback and transport errors also invalidate conservatively.
-        seed_a026(&mut cache);
-        let st_nocopy = finish_gmc_pass_through(
-            &mut cache,
-            0x2080,
-            0x2080_e0af,
-            None,
-            &params,
-            Ok((0, false)),
-        );
-        assert_eq!(st_nocopy, ST_INVALID_STATE);
-        assert!(!has_a026(&cache));
-
-        // Timeout is ambiguous (firmware may still apply the update): invalidate cached
-        // 0x2080_a026 reply and return ST_TIMEOUT unchanged.
-        seed_a026(&mut cache);
-        let st_timeout = finish_gmc_pass_through(
-            &mut cache,
-            0x2080,
-            0x2080_e0af,
-            None,
-            &params,
-            Ok((ST_TIMEOUT, false)),
-        );
-        assert_eq!(st_timeout, ST_TIMEOUT);
-        assert!(!has_a026(&cache));
-
-        seed_a026(&mut cache);
-        let st_err = finish_gmc_pass_through(
-            &mut cache,
-            0x2080,
-            0x2080_e0af,
-            None,
-            &params,
-            Err(-5),
-        );
-        assert_eq!(st_err, ST_INVALID_STATE);
-        assert!(!has_a026(&cache));
     }
 
     #[test]

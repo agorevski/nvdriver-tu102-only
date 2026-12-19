@@ -35,29 +35,26 @@ pub const CLASS: u32 = 0xde;
 pub const CMD_REQUEST_DATA_POLL: u32 = 0x00de_0001;
 /// `NV00DE_CTRL_CMD_REQUEST_POLL_INTERVAL` (`{ NvU32 pollingIntervalMs }`).
 pub const CMD_REQUEST_POLL_INTERVAL: u32 = 0x00de_0002;
-fn profile() -> &'static crate::profile::Rusd {
-    &crate::profile::current().rusd
+/// `NV2080_CTRL_CMD_INTERNAL_INIT_USER_SHARED_DATA` (615.71.09 and later: 0x2080_0afe).
+pub const fn cmd_init_user_shared_data() -> u32 {
+    0x2080_0afe
 }
-/// `NV2080_CTRL_CMD_INTERNAL_INIT_USER_SHARED_DATA` of the active driver profile (615.71.09: 0x2080_0afe).
-pub fn cmd_init_user_shared_data() -> u32 {
-    profile().cmd_init
+/// `NV2080_CTRL_CMD_INTERNAL_USER_SHARED_DATA_SET_DATA_POLL` (615.71.09 and later: 0x2080_0aff).
+pub const fn cmd_set_data_poll() -> u32 {
+    0x2080_0aff
 }
-/// `NV2080_CTRL_CMD_INTERNAL_USER_SHARED_DATA_SET_DATA_POLL` (615.71.09: 0x2080_0aff).
-pub fn cmd_set_data_poll() -> u32 {
-    profile().cmd_set_data_poll
-}
-/// `NV2080_CTRL_CMD_RUSD_GET_SUPPORTED_FEATURES` (615.71.09: 0x2080_01ea; 580 has it at `0x2080_81ea`).
-pub fn cmd_get_supported_features() -> u32 {
-    profile().cmd_get_supported_features
+/// `NV2080_CTRL_CMD_RUSD_GET_SUPPORTED_FEATURES` (615.71.09 and later: 0x2080_01ea; 580 has it at `0x2080_81ea`).
+pub const fn cmd_get_supported_features() -> u32 {
+    0x2080_01ea
 }
 /// `RUSD_FEATURE_NON_POLLING | RUSD_FEATURE_POLLING`: what `subdeviceCtrlCmdRusdGetSupportedFeatures_IMPL` answers
 /// for a bare-metal GSP client without confidential computing.
 pub const FEATURES_GSP_CLIENT: u32 = 0x1 | 0x2;
 
-/// `sizeof(NV00DE_SHARED_DATA)` of the active driver profile (`cl00de.h`; 3184 in 615.71.09): the length of every
-/// `0xde` memory object.
-pub fn shared_data_bytes() -> u64 {
-    u64::from(profile().shared_data_bytes)
+/// `sizeof(NV00DE_SHARED_DATA)` of the 620 layout R620 userspace reads (`cl00de.h`; 3184 in 615.71.09 and
+/// 620.73.04): the length of every `0xde` memory object.
+pub const fn shared_data_bytes() -> u64 {
+    SHARED_DATA_BYTES_620 as u64
 }
 /// The pages behind it.
 pub fn shared_data_pages() -> u64 {
@@ -184,14 +181,14 @@ pub fn refresh_shadow(io: &mut impl ShadowIo) -> u32 {
 
 /// `NV_REG_STR_RM_RUSD_POLLING_INTERVAL_DEFAULT` (Linux), `_TESLA` and `_MIN` (`nvrm_registry.h`; 500, 100, 100 in
 /// 615.71.09).
-pub fn poll_interval_default_ms() -> u32 {
-    profile().poll_interval_default_ms
+pub const fn poll_interval_default_ms() -> u32 {
+    500
 }
-pub fn poll_interval_tesla_ms() -> u32 {
-    profile().poll_interval_tesla_ms
+pub const fn poll_interval_tesla_ms() -> u32 {
+    100
 }
-pub fn poll_interval_min_ms() -> u32 {
-    profile().poll_interval_min_ms
+pub const fn poll_interval_min_ms() -> u32 {
+    100
 }
 
 /// Both internal parameter blocks are 16 bytes (`NvBool` + `NV_DECLARE_ALIGNED(NvU64)`, and `NvU64` + `NvU32`

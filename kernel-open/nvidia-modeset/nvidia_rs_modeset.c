@@ -4930,14 +4930,14 @@ static bool kms_train_dp2x_uhbr_gsp(struct nv_rs_kms_device *dev, u32 dpy_id,
 
 static inline u32 kms_dp_get_caps_param_size(const struct nv_rs_kms_device *dev)
 {
-	return (dev && (dev->caps.rm_abi_flags & NV_RS_KMS_ABI_FLAG_GMC)) ?
-		NV0073_DP_GET_CAPS_SIZE_620 : NV0073_DP_GET_CAPS_SIZE_580;
+	(void)dev;
+	return NV0073_DP_GET_CAPS_SIZE_580;
 }
 
 static inline u32 kms_system_get_active_param_size(const struct nv_rs_kms_device *dev)
 {
-	return (dev && (dev->caps.rm_abi_flags & NV_RS_KMS_ABI_FLAG_GMC)) ?
-		NV0073_SYSTEM_GET_ACTIVE_SIZE_620 : NV0073_SYSTEM_GET_ACTIVE_SIZE_580;
+	(void)dev;
+	return NV0073_SYSTEM_GET_ACTIVE_SIZE_580;
 }
 
 /* Queries NV0073_CTRL_CMD_DP_GET_CAPS (0x00731369), trying the R620+ 64-byte layout

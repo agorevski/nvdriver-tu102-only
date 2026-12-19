@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The CPU-RM class database of a GMCAPI-generation release on AD10x, for NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2.
 
-    python3 tools/gmc_class_db.py --root OPEN_GPU_ROOT     # JSON; tools/driver_profile.py renders it into the profile
+    python3 tools/gmc_class_db.py --root OPEN_GPU_ROOT     # JSON
 
 `gpuInitEngineOrder` (gpu.c) builds `engineOrder.pClassDescriptors` as `gpuGetGenericClassList` (all on ENG_GPU),
 then `gpuGetNoEngClassList_<chip>` (ENG_GPU), then `gpuGetEngClassDescriptorList_<chip>` (generated/g_gpu_class_list.c);

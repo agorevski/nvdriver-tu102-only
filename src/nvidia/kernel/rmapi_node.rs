@@ -6212,10 +6212,6 @@ fn refresh_live_fb_geometry(facts: &mut GpuFacts, rd: &impl Fn(u64) -> u32) {
 /// build version (0x101) before any 0xd2 negotiation, so 620.73.04 fails it with 803.
 #[inline(never)]
 fn prefer_pre_gsp_auto_version(boot0: u32) {
-    // a driver profile is the userspace ABI of every GPU (`auto_default_version_for_abi`): its version stays
-    if nv_rs_core::rmapi::abi::current() == nv_rs_core::rmapi::abi::Abi::Gmc {
-        return;
-    }
     let architecture = (boot0 >> 3 & 0x20 | boot0 >> 24 & 0x1f) << 4;
     if matches!(architecture, 0x110 | 0x120 | 0x130 | 0x140) {
         let _ver_guard = VersionLockGuard::acquire();
@@ -8733,10 +8729,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_set_force_p2p(node: *mut Node, force_p2p: u
 }
 
 fn auto_default_version_for_abi() -> &'static [u8] {
-    // A driver profile (`ga10x_gsp_rm`) is that release's userspace ABI, whatever `gsp_abi` says.
-    if nv_rs_core::rmapi::abi::current() == nv_rs_core::rmapi::abi::Abi::Gmc {
-        return nv_rs_core::rmapi::abi::identity(nv_rs_core::rmapi::abi::Abi::Gmc).driver_version;
-    }
     #[cfg(not(nv_rs_edu_guest))]
     {
         if crate::ga10x::gsp_enabled() {
@@ -8912,68 +8904,6 @@ pub(crate) unsafe fn negotiated_major_for_pid(pid: u32) -> Option<u32> {
 #[cfg(not(nv_rs_edu_guest))]
 unsafe extern "C" {
     fn nv_rs_firmware_installed(name: *const u8) -> bool;
-}
-
-/// Selects the driver profile from `ga10x_gsp_rm` (`nv_rs_core::profile::request`): `580` keeps the 580.178.04 path,
-/// `<release>` / `<major>` a compiled-in profile, `auto` the newest profile whose GSP firmware is installed. Writes
-/// the selected release (NUL-terminated) to `version` and its open report items to `open_items`. Returns 1 with a
-/// profile, 2 with an explicitly requested profile whose firmware is not installed (selected all the same: the
-/// firmware is loaded at the first open, so the operator may still install it; the caller warns), 0 for the 580 path,
-/// -1 for a release no profile covers, -2 for `auto` without installed firmware (both keep the 580 path). Called once during module init, before `nv_rs_rmapi_set_driver_version` (whose `auto` default
-/// follows the interface) and before the device nodes are registered.
-///
-/// # Safety
-/// `value` is `len` readable bytes (or null with `len` 0); `version` is `version_len` writable bytes or null;
-/// `open_items` is null or writable.
-/// Not in the EDU guest build (no GA10x adapter there; the guest keeps the 580 interface).
-#[cfg(not(nv_rs_edu_guest))]
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn nv_rs_profile_select(
-    value: *const u8,
-    len: usize,
-    version: *mut u8,
-    version_len: usize,
-    open_items: *mut u32,
-) -> i32 {
-    use nv_rs_core::profile::{self, Request, PROFILES};
-    let value = if value.is_null() || len == 0 {
-        &[][..]
-    } else {
-        unsafe { core::slice::from_raw_parts(value, len) }
-    };
-    // the whole firmware set the AD10x/GA10x boot loads (GSP-RM image and the boot ucodes): a partial install
-    // would commit the release's userspace interface and then fail at the first open
-    let installed = |i: usize| {
-        let fw = &PROFILES[i].firmware;
-        unsafe {
-            nv_rs_firmware_installed(fw.gsp_ga10x.as_ptr())
-                && nv_rs_firmware_installed(fw.ucodes_ga10x.as_ptr())
-        }
-    };
-    let (index, result) = match profile::request(value) {
-        Request::R580 => (None, 0),
-        Request::Unknown => (None, -1),
-        Request::Profile(i) => (Some(i), if installed(i) { 1 } else { 2 }),
-        Request::Auto => match profile::newest_first().find(|&i| installed(i)) {
-            Some(i) => (Some(i), 1),
-            None => (None, -2),
-        },
-    };
-    profile::select(index);
-    if let Some(i) = index {
-        let p = PROFILES[i];
-        if !version.is_null() && version_len > 0 {
-            let n = p.version.len().min(version_len - 1);
-            for (k, &b) in p.version.as_bytes()[..n].iter().enumerate() {
-                unsafe { version.add(k).write_volatile(b) };
-            }
-            unsafe { version.add(n).write_volatile(0) };
-        }
-        if !open_items.is_null() {
-            unsafe { open_items.write(p.open_items) };
-        }
-    }
-    result
 }
 
 /// Whether the module-configured `driver_version` names a userspace major this build

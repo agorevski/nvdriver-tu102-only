@@ -44,35 +44,14 @@ static bool gsp_route_trace;
 module_param(gsp_route_trace, bool, 0644);
 MODULE_PARM_DESC(gsp_route_trace, "Log GA10x GSP-RM routing: controls, mirrored allocs and frees (default: 0)");
 
-static char *ga10x_gsp_rm = "580";
-module_param(ga10x_gsp_rm, charp, 0444);
-MODULE_PARM_DESC(ga10x_gsp_rm, "GA10x path: GSP-RM release to boot. 580 (580.178.04, default); a release with a "
-                 "compiled-in driver profile (e.g. 615.71.09, firmware nvidia/<release>/{gsp,ucodes}_ga10x.bin); "
-                 "its major (615: the newest profile of it); or auto (the newest profile whose firmware is "
-                 "installed). Also selects that release's userspace interface. See docs/DRIVER_PROFILES.md");
-
 bool nv_rs_ga10x_gsp_enabled(void);
 bool nv_rs_ga10x_gsp_enabled(void)
 {
     return ga10x_gsp;
 }
 
-const char *nv_rs_ga10x_gsp_rm(void);
-const char *nv_rs_ga10x_gsp_rm(void)
-{
-    const char *want = ga10x_gsp_rm ? ga10x_gsp_rm : "580";
-
-    /* a driver profile is a GSP-RM release of the ga10x_gsp=1 path: without that path no GPU boots it, so its
-     * userspace interface is not selected either */
-    if (!ga10x_gsp && strcmp(want, "580") != 0) {
-        pr_warn("nvidia_rs: ga10x_gsp_rm=%s needs ga10x_gsp=1; keeping 580.178.04\n", want);
-        return "580";
-    }
-    return want;
-}
-
 /* Whether a firmware file (path below the firmware directory, NUL-terminated) is installed, for
- * ga10x_gsp_rm=auto, without loading it. The directories are the ones request_firmware() reads directly, in its
+ * driver_version=auto, without loading it. The directories are the ones request_firmware() reads directly, in its
  * order (fw_path[] of drivers/base/firmware_loader/main.c): firmware_class.path when set, then
  * /lib/firmware/updates/<release>, /lib/firmware/updates, /lib/firmware/<release>, /lib/firmware. Each is tried
  * with the file itself and the compressed forms this kernel's loader decompresses (.zst with

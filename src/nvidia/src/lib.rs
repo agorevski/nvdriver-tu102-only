@@ -54,5 +54,3 @@ pub mod system_memory;
 
 pub mod uvm;
 pub mod vgpu_mediator;
-
-pub mod profile;

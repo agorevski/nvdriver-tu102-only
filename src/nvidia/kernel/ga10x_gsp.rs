@@ -29,7 +29,7 @@ use nv_rs_core::gpu::ga10x_gsp::{self as fw, function, GSP_PAGE};
 use nv_rs_core::gpu::gsp_boot::GspFirmwareChipFamily;
 use nv_rs_core::gpu::gsp_image::GspFirmware;
 use nv_rs_core::gpu::gsp_sequencer::Command;
-use nv_rs_core::gpu::{gsp_gmc, gsp_xid, msgq_gmc};
+use nv_rs_core::gpu::gsp_xid;
 
 unsafe extern "C" {
     fn nv_rs_pci_read32_irq(pci: *mut c_void, offset: u64, value: *mut u32) -> i32;
@@ -136,7 +136,6 @@ impl nv_rs_core::gpu::registers::RegisterIo for PciRegIo<'_> {
 
 pub(crate) const EIO: i32 = -5;
 pub(crate) const E2BIG: i32 = -7;
-pub(crate) const EFAULT: i32 = -14;
 pub(crate) const ENOMEM: i32 = -12;
 pub(crate) const EBUSY: i32 = -16;
 pub(crate) const ENODEV: i32 = -19;
@@ -165,46 +164,8 @@ const VBIOS_BYTES: usize = 0x10_0000;
 const RPC_TIMEOUT_MS: u64 = 10_000;
 const INIT_DONE_TIMEOUT_MS: u64 = 15_000;
 
-// ---- GSP-RM 615.71.09 (module parameter `ga10x_gsp_rm=615`, AD10x, boot and unload only) ----
-/// A firmware name of the active driver profile (`nvidia/<release>/...`, stored NUL-terminated) as `request_fw_path`
-/// takes it.
-fn profile_fw(z: &'static [u8]) -> &'static [u8] {
-    match z {
-        [name @ .., 0] => name,
-        _ => z,
-    }
-}
-/// 615: the LibOS log regions stock 615.71.09 maps on AD10x (LibOS 3), in its order
-/// (`_kgspInitLibosLoggingStructures`: task logs with the default registry sizes, then `LOGKRNL`;
-/// `nv_firmware_get_task_log_infos`). The 580 path keeps its three.
-const LOGS_GMC: [(&[u8], u64); 8] = [
-    (b"LOGINIT", 0x1_0000),
-    (b"LOGINTR", 0x1_0000),
-    (b"LOGRM", 0x1_0000),
-    (b"LOGMNOC", 0x1_0000),
-    (b"LOGDBG", 0x1_0000),
-    (b"LOGROOT", 0x1000),
-    (b"LOGRMON", 0x1000),
-    (b"LOGKRNL", 0x1_0000),
-];
-/// `GspStatusQueueInit`: `msgqRxLink` is retried for 4 s.
-const STATUS_LINK_TIMEOUT_US: u64 = 4_000_000;
-/// 615: deferred event passes (`nv_rs_rmapi_engine_events_later`, about 1 ms apart) that still retry a status record
-/// that could not be read (its shared-memory read failed, or GSP has not published all of its elements yet); later
-/// passes wait for an interrupt or an RPC wait to read the queue again.
-const GMC_RX_STALL_RETRIES: u8 = 8;
-/// [`Ga10xGsp::gmc_head_settled`]: reads of a stalled status-queue head that fail are retried this many times,
-/// 100 us apart, before the transport is stopped. A read that keeps failing then costs well under a millisecond
-/// under the RM lock instead of the poll deadline (stock does not retry it at all).
-const GMC_HEAD_READ_RETRIES: u32 = 3;
 /// `GPU_TIMEOUT_DEFAULT` on bare-metal graphics GPUs.
 pub(crate) const GPU_TIMEOUT_US: u64 = 4_000_000;
-/// `kgspRecvPoll` without a slow RPC: 1.5 times the default timeout (`gpuRpcConditionWait` in `GSP_SUSPEND`).
-const RPC_POLL_TIMEOUT_US: u64 = GPU_TIMEOUT_US + GPU_TIMEOUT_US / 2;
-/// `NV_ERR_TIMEOUT`
-const NV_ERR_TIMEOUT: u32 = 0x65;
-/// `OS_HYPERVISOR_UNKNOWN` (`nv-hypervisor.h`): what `hypervisorGetHypervisorType` returns on bare metal.
-const OS_HYPERVISOR_UNKNOWN: u32 = 4;
 
 fn fw_errno(e: fw::Error) -> i32 {
     match e {
@@ -266,16 +227,6 @@ pub(crate) fn note(pci: *mut c_void, what: &'static [u8], a: u64, b: u64, c: u64
 
 pub(crate) fn error(pci: *mut c_void, what: &'static [u8], a: u64, b: u64, c: u64, d: u64) {
     unsafe { nv_rs_ga10x_error(pci, what.as_ptr(), a, b, c, d) };
-}
-
-/// A GMCAPI driver profile boots AD10x only: any other family is refused with `EOPNOTSUPP` and logged with
-/// `PMC_BOOT_0`. `boot` checks it before the DMA context and bus mastering, `init` again on its own reading.
-fn gmc_family_check(pci: *mut c_void, gmc: bool, family: GspFirmwareChipFamily, boot0: u32) -> Result<(), i32> {
-    if !gmc || family == GspFirmwareChipFamily::Ad10x {
-        return Ok(());
-    }
-    error(pci, b"gmc: a GMCAPI driver profile is for AD10x only (PMC_BOOT_0)\0", u64::from(boot0), 0, 0, 0);
-    Err(EOPNOTSUPP)
 }
 
 /// Prints one `NVRM: Xid` line ([`gsp_xid::format_line`]); the caller rate-limits per GPU ([`gsp_xid::XidQueue::admit`]).
@@ -604,46 +555,6 @@ impl DmaBuf {
     }
 }
 
-/// 615: `msgq.c`'s `READ_REG` / `WRITE_REG` on BAR0.
-impl msgq_gmc::Regs for PciRegIo<'_> {
-    fn read(&mut self, reg: u32) -> u32 {
-        Regs(self.0).rd(reg)
-    }
-    fn write(&mut self, reg: u32, value: u32) {
-        let _ = PciRegIo::write(self, reg, value);
-    }
-    fn try_write(&mut self, reg: u32, value: u32) -> bool {
-        PciRegIo::write(self, reg, value) == 0
-    }
-}
-
-/// 615: the queues' shared memory as `GspMsgQueueSendCommand` / `GspMsgQueueReceiveStatus` see it. A failed copy
-/// returns `false`, and the queue stops before it publishes or consumes anything (`QueueError::Memory`).
-struct ShmMem<'a> {
-    dma: &'a mut LinuxDma,
-    shm: DmaBuf,
-    cmd: u64,
-    stat: u64,
-}
-
-impl msgq_gmc::QueueMem for ShmMem<'_> {
-    fn read_status(&mut self, offset: u32, dst: &mut [u8]) -> bool {
-        self.shm
-            .read(self.dma, self.stat + u64::from(offset), dst)
-            .is_ok()
-    }
-    fn write_status_u32(&mut self, offset: u32, value: u32) -> bool {
-        self.shm
-            .wr32(self.dma, self.stat + u64::from(offset), value)
-            .is_ok()
-    }
-    fn write_command(&mut self, offset: u32, src: &[u8]) -> bool {
-        self.shm
-            .write(self.dma, self.cmd + u64::from(offset), src)
-            .is_ok()
-    }
-}
-
 /// A heavy-secure ucode ready to run: its image in system memory and where its signatures are.
 #[derive(Clone, Copy)]
 struct Hs {
@@ -739,10 +650,6 @@ pub(crate) struct Ga10xGsp {
     wpr_meta: DmaBuf,
     libos: DmaBuf,
     logs: [DmaBuf; 8],
-    /// 615: `kgspAllocRmStateMonitorBuffer` (4 KiB, `GSP_ARGUMENTS_CACHED.rmStateMonitorBufferArgs`).
-    rm_state_monitor: DmaBuf,
-    /// R620 OOMRPT input: retained with the firmware DMA context until quiescence.
-    oom_report: DmaBuf,
     rmargs: DmaBuf,
     shm: DmaBuf,
     /// Direct coherent CPU mapping of `shm` for lockless CMDQ/MSGQ polling and element copies.
@@ -786,18 +693,6 @@ pub(crate) struct Ga10xGsp {
     /// The records already taken are dropped from the front before it grows ([`Self::reserve_spill_slot`]).
     posted_spill: AutoKernelVec<PostedEvent>,
     posted_spill_head: usize,
-    /// GSP-RM 615.71.09 instead of 580.178.04 (`ga10x_gsp_rm=615`).
-    pub gmc: bool,
-    /// 615: `ucodes_ga10x.bin` under its radix3 table (`GSP_ARGUMENTS_CACHED.bindataArgs`).
-    ucodes_radix3: Radix3,
-    ucodes_len: u64,
-    /// 615: the RM task queue pair (`msgq.c` state; head and tail live in GSP registers).
-    mq: msgq_gmc::Msgq,
-    /// 615: status-queue reads since the last record read that left the head record queued (a failed shared-memory
-    /// read, a record not yet published whole, or a failed retirement); the first of a run is logged.
-    gmc_rx_stalls: u8,
-    /// 615: the static info from the `GSP_INIT` answer, in the form the kernel side uses.
-    pub static_gmc: fw::StaticInfo,
     /// Channel id the CE scrubber is watching. `0` means none. An `EVENT_RC_TRIGGERED`
     /// for this id sets `scrub_rc`. The scrubber consumes the flag; this struct only records it.
     pub scrub_watch_chid: u32,
@@ -840,14 +735,6 @@ impl Ga10xGsp {
 
     fn frd(&self, b: u32, o: u32) -> u32 {
         self.regs.rd(b + o)
-    }
-
-    /// `MAILBOX0 & 0x80000000` (LIBOS_INTERRUPT_PROCESSOR_SUSPENDED) from a read that succeeded: a failed BAR0 read
-    /// or an all-ones word (a GPU off the bus) does not confirm suspension.
-    fn gsp_suspended(&self) -> bool {
-        let mut v = u32::MAX;
-        let st = unsafe { nv_rs_pci_read32_irq(self.regs.0, u64::from(GSP + 0x040), &mut v) };
-        st == 0 && v != u32::MAX && v & 0x8000_0000 != 0
     }
 
     fn fmask(&self, b: u32, o: u32, m: u32, v: u32) {
@@ -1500,12 +1387,7 @@ impl Ga10xGsp {
 
     #[inline(never)]
     fn request_fw_path(&mut self, path: &str) -> Result<(*const u8, usize, *mut c_void), i32> {
-        self.request_fw_bytes(path.as_bytes())
-    }
-    /// `request_fw_path` for a path given as bytes (a driver profile's firmware name; `core::str::from_utf8` is not
-    /// built with the kernel's return thunks).
-    fn request_fw_bytes(&mut self, raw: &[u8]) -> Result<(*const u8, usize, *mut c_void), i32> {
-        let fw = unsafe { crate::firmware_pack::request_bytes(self.pci, raw) }
+        let fw = unsafe { crate::firmware_pack::request_bytes(self.pci, path.as_bytes()) }
             .map_err(crate::firmware_pack::RequestError::errno)?;
         Ok((fw.data.as_ptr().cast_const(), fw.size, fw.handle.as_ptr()))
     }
@@ -1626,10 +1508,6 @@ impl Ga10xGsp {
         res
     }
     pub(crate) fn booted_driver_version(&self) -> &'static [u8] {
-        // a driver profile (ga10x_gsp_rm) boots that release's GSP-RM and presents its interface
-        if self.gmc {
-            return nv_rs_core::rmapi::abi::identity(nv_rs_core::rmapi::abi::Abi::Gmc).driver_version;
-        }
         match self.release {
             nv_rs_core::gpu::gsp_image::GspFwRelease::V580_196_07 => b"580.196.07",
             _ => b"580.178.04",
@@ -1653,11 +1531,7 @@ impl Ga10xGsp {
 
     fn observe_staged(&self, role: u32, handle: *mut c_void) {
         if self.provenance_id == 0 { return; }
-        let version = if self.gmc {
-            nv_rs_core::profile::current().version.as_bytes()
-        } else {
-            self.booted_driver_version()
-        };
+        let version = self.booted_driver_version();
         // This handle remains owned by the caller until release_firmware.
         unsafe { nv_rs_provenance_staged(self.pci, self.provenance_id, role, handle,
                                         version.as_ptr(), version.len() as u32) };
@@ -1675,7 +1549,7 @@ impl Ga10xGsp {
                   id, u64::from(chip.chip_id), product, subsystem);
         self.note(b"provenance v2 revisions (attempt, boot42 revisions, pci rev, gmc)\0",
                   id, u64::from(chip.major_rev << 8 | chip.minor_rev << 4 | chip.minor_ext_rev),
-                  u64::from(pci.revision), u64::from(self.gmc));
+                  u64::from(pci.revision), 0); // `gmc`: kept for tools/parse_startup_provenance.py
         self.note(b"provenance v2 engine report (attempt, caps0, caps1, caps2)\0",
                   id, u64::from(info.engine_caps[0]), u64::from(info.engine_caps[1]), u64::from(info.engine_caps[2]));
         self.note(b"provenance v2 memory (attempt, fb bytes, heap base, heap limit)\0",
@@ -1691,9 +1565,6 @@ impl Ga10xGsp {
     #[inline(never)]
     fn gsprm_load(&mut self) -> Result<(), i32> {
         use nv_rs_core::gpu::gsp_image::{self, GspFwRelease};
-        if self.gmc {
-            return self.gsprm_load_gmc();
-        }
         let auto = {
             let _ver_guard = crate::rmapi_node::VersionLockGuard::acquire();
             nv_rs_core::rmapi::client::is_auto_driver_version()
@@ -1750,73 +1621,13 @@ impl Ga10xGsp {
         unsafe { nv_rs_firmware_release(handle) };
         r
     }
-    /// 615 (`RmFetchGspRmImages`): `gsp_ga10x.bin` and `ucodes_ga10x.bin`, both required on AD10x. The second goes
-    /// to GSP-RM under a radix3 table (`kgspCreateRadix3(pExternalBindata)`, `bindataArgs`).
-    #[inline(never)]
-    fn gsprm_load_gmc(&mut self) -> Result<(), i32> {
-        let (data, size, handle) = self.request_fw_bytes(profile_fw(nv_rs_core::profile::current().firmware.gsp_ga10x)).inspect_err(|&e| {
-            self.error(
-                b"gmc: gsp firmware: nvidia/<profile release>/gsp_ga10x.bin (error)\0",
-                e as u64,
-                0,
-                0,
-                0,
-            )
-        })?;
-        let r = self.gsprm_copy(unsafe { core::slice::from_raw_parts(data, size) });
-        if r.is_ok() {
-            self.observe_staged(0, handle);
-        }
-        unsafe { nv_rs_firmware_release(handle) };
-        r?;
-        let (data, size, handle) = self.request_fw_bytes(profile_fw(nv_rs_core::profile::current().firmware.ucodes_ga10x)).inspect_err(|&e| {
-            self.error(
-                b"gmc: gsp firmware: nvidia/<profile release>/ucodes_ga10x.bin (error)\0",
-                e as u64,
-                0,
-                0,
-                0,
-            )
-        })?;
-        let bytes = unsafe { core::slice::from_raw_parts(data, size) };
-        self.ucodes_radix3.free();
-        let r = Radix3::alloc(self.pci, bytes).inspect_err(|&e| {
-            self.error(
-                b"ucodes_ga10x.bin: radix3 (error, bytes)\0",
-                e as u64,
-                size as u64,
-                0,
-                0,
-            )
-        });
-        if r.is_ok() {
-            self.observe_staged(1, handle);
-        }
-        unsafe { nv_rs_firmware_release(handle) };
-        let radix3 = r?;
-        self.ucodes_radix3 = radix3;
-        self.ucodes_len = size as u64;
-        self.note(
-            b"ucodes_ga10x.bin: bytes, pages, table pages, radix3\0",
-            self.ucodes_len,
-            radix3.pages(),
-            radix3.table_pages(),
-            radix3.addr(),
-        );
-        Ok(())
-    }
-
     #[inline(never)]
     fn gsprm_copy(&mut self, file: &[u8]) -> Result<(), i32> {
-        let version = if self.gmc {
-            nv_rs_core::profile::current().version
-        } else {
-            self.release.fw_version()
-        };
+        let version = self.release.fw_version();
         let elf = GspFirmware::parse(file).map_err(|_| EINVAL)?;
         if !elf.validate_version(version) {
             self.error(
-                b"gsp firmware: .fwversion is not the release booted (the driver profile's with ga10x_gsp_rm)\0",
+                b"gsp firmware: .fwversion is not the release booted\0",
                 0,
                 0,
                 0,
@@ -1856,28 +1667,7 @@ impl Ga10xGsp {
         let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
         let args = &mut elem[..GSP_PAGE as usize];
         fw::zero(args);
-        if self.gmc {
-            // _setupLogBufferBaremetal: a zeroed contiguous buffer whose word 1 holds its own address
-            let zero_page = unsafe {
-                core::slice::from_raw_parts_mut(self.elem.add(GSP_PAGE as usize), GSP_PAGE as usize)
-            };
-            for (i, (name, size)) in LOGS_GMC.iter().enumerate() {
-                self.logs[i].alloc_into(&mut self.dma, *size)?;
-                let log_dma = self.logs[i].addr();
-                fw::write_libos_arg(args, i, fw::libos_id8(name), log_dma, *size)
-                    .map_err(fw_errno)?;
-                fw::zero(zero_page);
-                for off in (GSP_PAGE..*size).step_by(GSP_PAGE as usize) {
-                    self.logs[i].write(&mut self.dma, off, zero_page)?;
-                }
-                fw::wr64(zero_page, 8, log_dma).map_err(fw_errno)?;
-                self.logs[i].write(&mut self.dma, 0, zero_page)?;
-            }
-        }
         for (i, name) in names.iter().enumerate() {
-            if self.gmc {
-                break;
-            }
             self.logs[i].alloc_into(&mut self.dma, fw::LIBOS_LOG_BYTES)?;
             let log_dma = self.logs[i].addr();
             fw::write_libos_arg(args, i, fw::libos_id8(name), log_dma, fw::LIBOS_LOG_BYTES)
@@ -1892,15 +1682,8 @@ impl Ga10xGsp {
             fw::write_log_ptes(ptes, log_dma, fw::LIBOS_LOG_BYTES).map_err(fw_errno)?;
             self.logs[i].write(&mut self.dma, 0, ptes)?;
         }
-        let shm_bytes = if self.gmc {
-            // GspMsgQueuesInit: page table, command queue, status queue in one block
-            gsp_gmc::queue_page_table(gsp_gmc::queue::command_queue_bytes(), gsp_gmc::queue::status_queue_bytes()).1
-                + gsp_gmc::queue::command_queue_bytes()
-                + gsp_gmc::queue::status_queue_bytes()
-        } else {
-            self.queues = fw::Queues::new(QUEUE_BYTES);
-            self.queues.total_bytes()
-        };
+        self.queues = fw::Queues::new(QUEUE_BYTES);
+        let shm_bytes = self.queues.total_bytes();
         self.shm.alloc_into(&mut self.dma, shm_bytes)?;
         if let Ok((cpu, bytes)) = unsafe {
             self.dma
@@ -1912,21 +1695,13 @@ impl Ga10xGsp {
         self.rmargs.alloc_into(&mut self.dma, GSP_PAGE)?;
         fw::write_libos_arg(
             args,
-            if self.gmc {
-                LOGS_GMC.len()
-            } else {
-                names.len()
-            },
+            names.len(),
             fw::libos_id8(b"RMARGS"),
             self.rmargs.addr(),
             GSP_PAGE,
         )
         .map_err(fw_errno)?;
-        self.append_oom_report(args, LOGS_GMC.len() + 1)?;
         self.libos.write(&mut self.dma, 0, args)?;
-        if self.gmc {
-            return self.queues_init_gmc();
-        }
         // the PTE array and the command queue header (the first 2 pages of the shared memory)
         let q = self.queues;
         let head = &mut elem[..(q.cmdq + GSP_PAGE) as usize];
@@ -1944,131 +1719,6 @@ impl Ga10xGsp {
             shm_dma,
             q.ptes,
             u64::from(q.count),
-        );
-        Ok(())
-    }
-
-    /// `_kgspAllocOomReportMemDesc` / `kgspSetupLibosInitArgs`, exact 620.85.02.
-    /// Keep failures fatal here: this release's Turing RM unconditionally queries
-    /// the normal OOMRPT region. A successful boot without the input is not valid.
-    /// Other release profiles retain their current input contract until reviewed.
-    #[inline(never)]
-    fn append_oom_report(&mut self, args: &mut [u8], index: usize) -> Result<(), i32> {
-        if !self.gmc
-            || !core::ptr::eq(
-                nv_rs_core::profile::current(),
-                &nv_rs_core::profile::v620_85_02::PROFILE,
-            )
-        {
-            return Ok(());
-        }
-        self.oom_report
-            .alloc_into(&mut self.dma, fw::GSP_OOM_REPORT_BYTES)?;
-        // Preserve the argument page while initializing every byte. Publish only
-        // after the coherent backing's full fence succeeds. Partial allocations
-        // remain owned by self.dma and use the existing checked fini path.
-        let zeros = unsafe {
-            core::slice::from_raw_parts_mut(self.elem.add(GSP_PAGE as usize), GSP_PAGE as usize)
-        };
-        fw::zero(zeros);
-        for offset in (0..fw::GSP_OOM_REPORT_BYTES).step_by(GSP_PAGE as usize) {
-            self.oom_report.write(&mut self.dma, offset, zeros)?;
-        }
-        self.dma
-            .flush_backing(&self.oom_report.backing)
-            .map_err(|e| e.0)?;
-        fw::write_libos_arg(
-            args,
-            index,
-            fw::libos_id8(b"OOMRPT"),
-            self.oom_report.addr(),
-            fw::GSP_OOM_REPORT_BYTES,
-        )
-        .map_err(fw_errno)
-    }
-
-    /// 615: `GspMsgQueuesInit` / `_gspMsgQueueInit` (page table, `msgqTxCreate` on the command queue with
-    /// `NV_PGSP_QUEUE_HEAD/TAIL(0)`) and `kgspPopulateGspRmInitArgs` (normal boot, stack in DMEM as with the default
-    /// registry, `bindataArgs` = the `ucodes_ga10x.bin` radix3 table).
-    #[inline(never)]
-    fn queues_init_gmc(&mut self) -> Result<(), i32> {
-        let (ptes, pt_bytes) = gsp_gmc::queue_page_table(gsp_gmc::queue::command_queue_bytes(), gsp_gmc::queue::status_queue_bytes());
-        let shm_dma = self.shm.addr();
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        // portMemSet(pVaKernel, 0, sharedBufSize)
-        {
-            let zero_page = &mut elem[..GSP_PAGE as usize];
-            fw::zero(zero_page);
-            for i in 0..u64::from(ptes) {
-                self.shm.write(&mut self.dma, i * GSP_PAGE, zero_page)?;
-            }
-        }
-        // memdescGetPhysAddrs(..., RM_PAGE_SIZE stride, pageTableEntryCount): the block is contiguous here
-        let pt = &mut elem[..pt_bytes as usize];
-        fw::zero(pt);
-        for i in 0..u64::from(ptes) {
-            fw::wr64(pt, (i * 8) as usize, shm_dma + i * GSP_PAGE).map_err(fw_errno)?;
-        }
-        self.shm.write(&mut self.dma, 0, pt)?;
-        self.mq = msgq_gmc::Msgq::new();
-        let shm = self.shm;
-        let dma = &mut self.dma;
-        // the command queue's header page (msgqTxHeader, the rest zero), stored before `regHead` is reset
-        let r = self.mq.tx_create(
-            &mut PciRegIo(self.pci, self.tearing_down.then_some(&self.teardown_write_failed)),
-            gsp_gmc::queue::command_queue_bytes() as u32,
-            gsp_gmc::queue::element_size_min(),
-            gsp_gmc::queue::header_align(),
-            gsp_gmc::queue::element_align(),
-            msgq_gmc::gsp_queue_head(0),
-            msgq_gmc::gsp_queue_tail(0),
-            |hdr| {
-                let head = &mut elem[..GSP_PAGE as usize];
-                fw::zero(head);
-                head[..msgq_gmc::TX_HEADER_BYTES].copy_from_slice(hdr);
-                shm.write(dma, pt_bytes, head).is_ok()
-            },
-        );
-        if r != 0 {
-            self.error(b"gmc: msgqTxCreate (result)\0", r as u64, 0, 0, 0);
-            return Err(EIO);
-        }
-        let rm = &mut elem[..GSP_PAGE as usize];
-        fw::zero(rm);
-        let a = gsp_gmc::RmArgs {
-            shared_mem_pa: shm_dma,
-            pte_count: ptes,
-            page_table_bytes: pt_bytes,
-            command_queue_bytes: gsp_gmc::queue::command_queue_bytes(),
-            stack_in_dmem: true,
-            gpu_instance: 0,
-        };
-        gsp_gmc::write_rm_args(rm, &a).map_err(fw_errno)?;
-        // kgspAllocRmStateMonitorBuffer: 4 KiB, zeroed
-        self.rm_state_monitor.alloc_into(&mut self.dma, GSP_PAGE)?;
-        {
-            let zero_page = unsafe {
-                core::slice::from_raw_parts_mut(self.elem.add(GSP_PAGE as usize), GSP_PAGE as usize)
-            };
-            fw::zero(zero_page);
-            self.rm_state_monitor.write(&mut self.dma, 0, zero_page)?;
-        }
-        fw::wr64(
-            rm,
-            gsp_gmc::rm_args::rm_state_monitor(),
-            self.rm_state_monitor.addr(),
-        )
-        .map_err(fw_errno)?;
-        fw::wr64(rm, gsp_gmc::rm_args::rm_state_monitor() + 8, GSP_PAGE).map_err(fw_errno)?;
-        fw::wr64(rm, gsp_gmc::rm_args::bindata(), self.ucodes_radix3.addr()).map_err(fw_errno)?;
-        fw::wr64(rm, gsp_gmc::rm_args::bindata() + 8, self.ucodes_len).map_err(fw_errno)?;
-        self.rmargs.write(&mut self.dma, 0, rm)?;
-        self.note(
-            b"gmc: LibOS args, queues (dma, PTEs, msgCount, entryOff)\0",
-            self.libos.addr(),
-            shm_dma,
-            u64::from(self.mq.tx.msg_count),
-            u64::from(self.mq.tx.entry_off),
         );
         Ok(())
     }
@@ -2468,64 +2118,6 @@ impl fw::LargeRpcIo for Ga10xGsp {
     }
 }
 
-/// [`fw::LargeRpcIo`] adapter for GMCAPI-generation RM RPCs (`CONTINUATION_RECORD` `0x47`).
-struct GmcLargeRpcIo<'a> {
-    gsp: &'a mut Ga10xGsp,
-    max: usize,
-    /// Shared reply deadline across all fragments of one logical large RPC.
-    end: u64,
-    /// Set if `push_gmc_record` failed ambiguously (after `msgqTxSubmitBuffers`), even on record 0.
-    published_on_err: bool,
-}
-
-impl fw::LargeRpcIo for GmcLargeRpcIo<'_> {
-    fn take_seq(&mut self) -> u32 {
-        let s = self.gsp.rpc_seq;
-        self.gsp.rpc_seq = self.gsp.rpc_seq.wrapping_add(1);
-        s
-    }
-
-    fn push_record(
-        &mut self,
-        function: u32,
-        payload: &[u8],
-        seq: u32,
-    ) -> core::result::Result<(), i32> {
-        self.gsp
-            .push_gmc_record(function, payload, seq, self.max, Some(self.end))
-            .map_err(|(e, published)| {
-                if published {
-                    self.published_on_err = true;
-                }
-                e
-            })
-    }
-
-    fn wait_record(
-        &mut self,
-        function: u32,
-        seq: u32,
-        rx: &mut [u8],
-    ) -> core::result::Result<(u32, usize), i32> {
-        self.gsp
-            .wait_gmc_record(function, seq, rx, self.max, self.end)
-    }
-
-    fn mark_stale_record(&mut self, function: u32, seq: u32) {
-        self.gsp.mark_stale(function, seq);
-    }
-
-    fn note_early_end(&mut self, function: u32, joined: usize, tx_len: usize) {
-        self.gsp.error(
-            b"gmc: large rpc reply ended early (fn, len, tx_len)\0",
-            u64::from(function),
-            joined as u64,
-            tx_len as u64,
-            0,
-        );
-    }
-}
-
 impl Ga10xGsp {
     #[inline(never)]
     fn event(&mut self, m: &fw::RpcReply) -> Result<(), i32> {
@@ -2712,7 +2304,7 @@ impl Ga10xGsp {
 
     /// Queues `ev` behind every queued record. `false` only when the ring is full, no queued record is identical
     /// and the overflow could not grow: the post is lost. A reader that goes on past a full ring checks
-    /// [`Self::posted_room_for_read`] (615: [`Self::posted_room_for_gmc_read`]) before it takes a record, so it never
+    /// [`Self::posted_room_for_read`] before it takes a record, so it never
     /// gets here without a free slot.
     fn push_posted_event(&mut self, ev: PostedEvent) -> bool {
         if self.push_posted_ring(ev) {
@@ -2792,50 +2384,6 @@ impl Ga10xGsp {
         Ok(true)
     }
 
-    /// [`Self::posted_room_for_read`] on the 615 status queue, for an awaited `expected` / `seq`: `Ok(None)` to read
-    /// the head record, `Ok(Some(_))` when there is none to read (an empty queue, a head not yet published whole;
-    /// nothing consumed, as `recv_gmc` leaves them). Without room for a post, the head record is looked at in place
-    /// and read unless it is an RM RPC `EVENT_POST_EVENT` (`ENOMEM`). A stale head (`MCTP_MAGIC_SEEN`) also ends the
-    /// read with `ENOMEM`: the receive would retire it and read the record behind it, not looked at here.
-    #[inline(never)]
-    fn posted_room_for_gmc_read(&mut self, expected: u32, seq: u32) -> Result<Option<GmcRx>, i32> {
-        if self.posted_room() {
-            return Ok(None);
-        }
-        let (cmd, stat) = Self::stat_queue_offset_gmc();
-        let mut mem = ShmMem {
-            dma: &mut self.dma,
-            shm: self.shm,
-            cmd,
-            stat,
-        };
-        let mut regs = PciRegIo(self.pci, self.tearing_down.then_some(&self.teardown_write_failed));
-        // the MCTP/NVDM header and the RM RPC header up to its sequence (`classify_status_record`)
-        let mut head = [0u8; ELEM_PAYLOAD + 28];
-        let post = match msgq_gmc::peek_status(&mut self.mq, &mut regs, &mut mem) {
-            Ok(msgq_gmc::StatusPeek::Empty) => return Ok(Some(GmcRx::Empty)),
-            Ok(msgq_gmc::StatusPeek::Incomplete) => return Ok(Some(GmcRx::Incomplete)),
-            Ok(msgq_gmc::StatusPeek::Stale(_)) => true,
-            Ok(msgq_gmc::StatusPeek::Ready) => {
-                let off = self.mq.rx_read_buffer(&mut regs, 0).ok_or(EIO)?;
-                if !msgq_gmc::QueueMem::read_status(&mut mem, off, &mut head) {
-                    return Err(EIO);
-                }
-                // MCTP_MSG_HEADER_NVDM_TYPE 31:24
-                let nvdm_type = (fw::rd32(&head, 12).unwrap_or(0) >> 24) as u8;
-                matches!(
-                    gsp_gmc::classify_status_record(nvdm_type, status_payload(&head), expected, seq),
-                    gsp_gmc::StatusRecord::RpcEvent { function: function::EVENT_POST_EVENT, .. }
-                )
-            }
-            Err(_) => return Err(EIO),
-        };
-        if post {
-            return Err(self.no_posted_room(expected, seq));
-        }
-        Ok(None)
-    }
-
     /// A reader past a full ring stops before a post it has no room for: logged, `ENOMEM`.
     #[cold]
     fn no_posted_room(&mut self, function: u32, seq: u32) -> i32 {
@@ -2878,14 +2426,10 @@ impl Ga10xGsp {
         self.posted_count > 0
     }
 
-    /// True if the GSP-RM message queue currently has unread pages. On the 615 path the status queue is the
-    /// MCTP/NVDM one (`self.mq`); the 580 queue layout (`self.queues`) is never set up there.
+    /// True if the GSP-RM message queue currently has unread pages.
     pub(crate) fn has_pending_msgq(&self) -> bool {
         if !self.running {
             return false;
-        }
-        if self.gmc {
-            return self.mq.rx_maybe_available(&mut PciRegIo(self.pci, self.tearing_down.then_some(&self.teardown_write_failed)));
         }
         self.msgq_used() >= 1
     }
@@ -2951,9 +2495,6 @@ impl Ga10xGsp {
         if !self.running {
             return 0;
         }
-        if self.gmc {
-            return self.drain_events_gmc();
-        }
         let mut drained = 0usize;
         while drained < 64
             && (self.posted_count as usize) < POSTED_EVENT_RING
@@ -2977,60 +2518,11 @@ impl Ga10xGsp {
         drained
     }
 
-    /// 615: [`Self::drain_events`] over the MCTP/NVDM status queue, one record at a time as `drain_gmc` takes them
-    /// (`_kgspRpcDrainOneEvent` with no awaited function). No RPC is outstanding here (both run under
-    /// `nv_rs_rmapi_lock`), so a record is an RM RPC event, a GMCAPI request, or a reply that came after its wait.
-    #[inline(never)]
-    fn drain_events_gmc(&mut self) -> usize {
-        use gsp_gmc::StatusRecord;
-        let mut drained = 0usize;
-        let mut records = 0usize;
-        while records < 64 && (self.posted_count as usize) < POSTED_EVENT_RING {
-            records += 1;
-            let t = match self.recv_gmc() {
-                Ok(GmcRx::Record(t)) => t,
-                Ok(GmcRx::Empty | GmcRx::Incomplete) | Err(_) => break,
-            };
-            let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-            match gsp_gmc::classify_status_record(t, status_payload(elem), 0, u32::MAX) {
-                StatusRecord::RpcEvent { function, .. } => {
-                    if self.rpc_event_gmc(function).is_err() {
-                        break;
-                    }
-                    if function >= 0x1000 {
-                        drained += 1;
-                    }
-                }
-                StatusRecord::GmcEvent { command, size } => {
-                    if self.gmc_event_gmc(command, size).is_err() {
-                        break; // the transport was taken out of service
-                    }
-                    drained += 1;
-                }
-                StatusRecord::OversizedGmcEvent { command, size } => {
-                    if self.oversized_gmc_event(command, size).is_err() {
-                        break; // the transport was taken out of service
-                    }
-                }
-                StatusRecord::Awaited | StatusRecord::Ignored => {}
-            }
-        }
-        // a record that cannot be read is retried by a few deferred passes, not every millisecond for ever
-        if self.has_pending_msgq() && self.gmc_rx_stalls < GMC_RX_STALL_RETRIES {
-            unsafe { nv_rs_rmapi_engine_events_later() };
-        }
-        drained
-    }
-
     /// One RPC: the request, then its reply (`(rpc_result, reply payload bytes)`; up to `rx.len()` copied).
     #[inline(never)]
     pub fn rpc(&mut self, function: u32, tx: &[u8], rx: &mut [u8]) -> Result<(u32, usize), i32> {
         if !self.running {
             return Err(ENODEV);
-        }
-        if self.gmc {
-            // the 580 framing only; 615 callers use rpc_inplace
-            return Err(EOPNOTSUPP);
         }
         let seq = self.rpc_seq;
         self.rpc_seq = self.rpc_seq.wrapping_add(1);
@@ -3065,9 +2557,6 @@ impl Ga10xGsp {
             return Err((ENODEV, false));
         }
         let tx_len = tx_len.min(buf.len());
-        if self.gmc {
-            return self.rpc_gmc(function, buf, tx_len);
-        }
         if tx_len > fw::max_rpc_payload(RPC_ABI) {
             return self.rpc_large(function, buf, tx_len);
         }
@@ -3106,202 +2595,6 @@ impl Ga10xGsp {
         })
     }
 
-    /// Stages and sends one RM RPC record over the MCTP/NVDM command queue (`_kgspRpcSendMessage` with
-    /// `NVDM_TYPE_RM_RPC`). The message buffer is zeroed before the header is written (`rpcWriteCommonHeader`
-    /// for record 0; zeroed `rpc_message_header_v` for `CONTINUATION_RECORD` per `rpc.c` `_issueRpcLarge`),
-    /// so the tail of the last queue element is zero.
-    ///
-    /// Returns `Err((errno, published))`: `ETIMEDOUT`, `E2BIG`, and `EFAULT` return before
-    /// `msgqTxSubmitBuffers`, so nothing was published; any other error is ambiguous and counted as published
-    /// (with `(function, seq)` marked stale).
-    #[inline(never)]
-    fn push_gmc_record(
-        &mut self,
-        function: u32,
-        payload: &[u8],
-        seq: u32,
-        max: usize,
-        deadline: Option<u64>,
-    ) -> Result<(), (i32, bool)> {
-        use nv_rs_core::gpu::gsp_rpc::{func, RpcHeader, NVDM_TYPE_RM_RPC, RPC_HEADER_BYTES};
-        if payload.len() + RPC_HEADER_BYTES > max {
-            return Err((E2BIG, false));
-        }
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let msg = &mut elem[ELEM_PAYLOAD..ELEM_PAYLOAD + max];
-        // Only zero the unused tail of the final 4 KiB queue element (`send_command` copies
-        // whole `ELEMENT_SIZE_MIN` slices up to `padded`).
-        let total = ELEM_PAYLOAD + RPC_HEADER_BYTES + payload.len();
-        let elem_min = msgq_gmc::ELEMENT_SIZE_MIN as usize;
-        let padded = total.div_ceil(elem_min) * elem_min;
-        let tail_end = (padded - ELEM_PAYLOAD).min(max);
-        if RPC_HEADER_BYTES + payload.len() < tail_end {
-            fw::zero(&mut msg[RPC_HEADER_BYTES + payload.len()..tail_end]);
-        }
-        let hdr = if function == func::CONTINUATION_RECORD {
-            RpcHeader::continuation(payload.len() as u32, seq)
-        } else {
-            RpcHeader::request(function, payload.len() as u32, seq, 0)
-        };
-        hdr.encode(msg).map_err(|_| (EINVAL, false))?;
-        fw::copy(
-            &mut msg[RPC_HEADER_BYTES..RPC_HEADER_BYTES + payload.len()],
-            payload,
-        );
-        // the write pointer moves only after a successful BAR0 head write in msgqTxSubmitBuffers:
-        // no room or expired deadline before it (ETIMEDOUT), a record too long (E2BIG), a failed
-        // queue copy (EFAULT), or a refused head write before writel (ENODEV) published nothing;
-        // any other failure is counted as published (ambiguous)
-        self.send_gmc_until(
-            NVDM_TYPE_RM_RPC,
-            (RPC_HEADER_BYTES + payload.len()) as u32,
-            deadline,
-        )
-        .map_err(|e| {
-            let published = e != ETIMEDOUT && e != E2BIG && e != EFAULT && e != ENODEV;
-            if published {
-                self.mark_stale(function, seq);
-            }
-            (e, published)
-        })
-    }
-
-    /// Waits for one RM RPC reply record `(function, seq)` over the MCTP/NVDM status queue
-    /// (`_kgspRpcRecvPoll`) until `end`, copying up to `rx.len()` payload bytes into `rx` and
-    /// returning `(rpc_result, payload_bytes)`. Marks `(function, seq)` stale if the wait aborts
-    /// before the reply arrives so any late reply is dropped by [`Self::rpc_event_gmc`].
-    #[inline(never)]
-    fn wait_gmc_record(
-        &mut self,
-        function: u32,
-        seq: u32,
-        rx: &mut [u8],
-        max: usize,
-        end: u64,
-    ) -> Result<(u32, usize), i32> {
-        use nv_rs_core::gpu::gsp_rpc::RPC_HEADER_BYTES;
-        // Spin-poll briefly (`kgspRecvPoll_IMPL` spins with `osSpinLoop()`) for up to 200 us
-        // normally, or 50 us when `nv_rs_rmapi_lock` is contended, then fall back to `sleep_us(20)`
-        // so waiters sleep instead of burning cores in `osq_lock` / `mutex_spin_on_owner`.
-        let start = now_ns();
-        loop {
-            match self.drain_gmc(function, seq, end, &mut DrainOut::default()) {
-                Ok(true) => break,
-                Ok(false) => {}
-                Err(e) => {
-                    self.mark_stale(function, seq);
-                    return Err(e);
-                }
-            }
-            let now = now_ns();
-            if now > end {
-                self.error(
-                    b"gmc: rpc timeout (function, sequence)\0",
-                    u64::from(function),
-                    u64::from(seq),
-                    0,
-                    0,
-                );
-                self.dump_gmc();
-                self.mark_stale(function, seq);
-                return Err(ETIMEDOUT);
-            }
-            if keep_rpc_spinning(now, start) {
-                for _ in 0..8 {
-                    core::hint::spin_loop();
-                }
-            } else {
-                sleep_us(20);
-            }
-        }
-        let elem = unsafe { core::slice::from_raw_parts(self.elem, fw::MAX_ELEMENT_BYTES) };
-        // the reply is read from its own record only: a length past the record or max_rpc_size is malformed
-        let payload = status_payload(elem);
-        let m = match fw::RpcReply::parse(payload) {
-            Ok(m) if (m.length as usize) <= payload.len() && (m.length as usize) <= max => m,
-            _ => return Err(EIO),
-        };
-        let n = m.payload_len();
-        let c = n.min(rx.len());
-        let from = ELEM_PAYLOAD + RPC_HEADER_BYTES;
-        fw::copy(&mut rx[..c], &elem[from..from + c]);
-        Ok((m.result, n))
-    }
-
-    /// Multi-record GMCAPI RM RPC (`CONTINUATION_RECORD` `0x47`), matching stock `rpc.c` `_issueRpcLarge`
-    /// and paralleling 580's [`Self::rpc_large`] using the caller's scratch buffer (no large stack arrays).
-    #[inline(never)]
-    fn rpc_gmc_large(
-        &mut self,
-        function: u32,
-        buf: &mut [u8],
-        tx_len: usize,
-        max: usize,
-        max_payload: usize,
-    ) -> Result<(u32, usize), (i32, bool)> {
-        let buf_len = buf.len();
-        let end = now_ns() + RPC_TIMEOUT_MS * 1_000_000;
-        let mut io = GmcLargeRpcIo {
-            gsp: self,
-            max,
-            end,
-            published_on_err: false,
-        };
-        let res = fw::rpc_large_for(&mut io, function, buf, tx_len, max_payload);
-        let published_on_err = io.published_on_err;
-        res.map_err(|e| match e {
-            fw::LargeRpcErr::TooLarge => (E2BIG, false),
-            fw::LargeRpcErr::Push(e, pushed) => (e, pushed || published_on_err),
-            fw::LargeRpcErr::Wait(e) => (e, true),
-            fw::LargeRpcErr::Overflow(len) => {
-                self.error(
-                    b"gmc: large rpc reply does not fit the buffer (fn, len, buf)\0",
-                    u64::from(function),
-                    len as u64,
-                    buf_len as u64,
-                    0,
-                );
-                (EIO, true)
-            }
-        })
-    }
-
-    /// 615+: one RM RPC over the MCTP/NVDM queues (`_kgspRpcSendMessage` with `NVDM_TYPE_RM_RPC`, then
-    /// `_kgspRpcRecvPoll` for function and sequence; the sequence counter is shared with GMCAPI requests).
-    /// Requests larger than a single queue element are fragmented across `CONTINUATION_RECORD` (`0x47`)
-    /// records via [`Self::rpc_gmc_large`], matching stock `rpc.c` `_issueRpcLarge`. The reply payload
-    /// replaces `buf` (up to its length): `(rpc_result, reply payload bytes)`. Errors carry whether the
-    /// request was published, as [`Self::rpc_inplace_staged`]'s do.
-    #[inline(never)]
-    fn rpc_gmc(
-        &mut self,
-        function: u32,
-        buf: &mut [u8],
-        tx_len: usize,
-    ) -> Result<(u32, usize), (i32, bool)> {
-        use nv_rs_core::gpu::gsp_rpc::RPC_HEADER_BYTES;
-        let max = (gsp_gmc::gmc::max_rpc_size() as usize).min(fw::MAX_ELEMENT_BYTES - ELEM_PAYLOAD);
-        let Some(max_payload) = max.checked_sub(RPC_HEADER_BYTES).filter(|&m| m > 0) else {
-            return Err((E2BIG, false));
-        };
-        if tx_len > max_payload
-            && fw::rpc_records_for(tx_len, max_payload) > fw::RPC_LARGE_MAX_RECORDS
-        {
-            return Err((E2BIG, false));
-        }
-        // before the request is staged: the drain below uses the same element scratch
-        self.gmc_head_settled().map_err(|e| (e, false))?;
-        if tx_len > max_payload {
-            return self.rpc_gmc_large(function, buf, tx_len, max, max_payload);
-        }
-        let seq = self.rpc_seq;
-        self.rpc_seq = self.rpc_seq.wrapping_add(1);
-        self.push_gmc_record(function, &buf[..tx_len], seq, max, None)?;
-        let end = now_ns() + RPC_TIMEOUT_MS * 1_000_000;
-        self.wait_gmc_record(function, seq, buf, max, end)
-            .map_err(|e| (e, true))
-    }
-
     /// Whether the DMA context is closed: GSP-RM and the falcons are stopped and their system memory freed.
     #[allow(dead_code)]
     pub fn dma_closed(&self) -> bool {
@@ -3320,7 +2613,7 @@ impl Ga10xGsp {
 
     // ---- the CPU sequencer (nouveau r535_gsp_msg_run_cpu_sequencer) ----
 
-    /// `kgspExecuteCoreResume_TU102` (580: sequencer op `CORE_RESUME`; 615: the end of `EXEC_HS_BINARY`): GSP reset
+    /// `kgspExecuteCoreResume_TU102` (sequencer op `CORE_RESUME`): GSP reset
     /// into RISC-V, LibOS arguments in its mailboxes, SEC2 started to reload GSP-RM, wait for
     /// `NV_PGC6_BSI_SECURE_SCRATCH_14_BOOT_STAGE_3_HANDOFF`, SEC2 mailbox0 must be 0, `FALCON_OS` = the bootloader's
     /// `appVersion` (0), RISC-V active.
@@ -3581,7 +2874,6 @@ impl Ga10xGsp {
         );
         // Accept all FWSEC-FRTS + SEC2 Booter GSP-RM generations:
         // Turing (TU10x/TU11x), Ampere (GA100/GA10x), and Ada (AD10x).
-        gmc_family_check(self.pci, self.gmc, self.fw_family, boot0)?;
         if self.fw_family.boot_mode().is_none() {
             self.error(
                 b"PMC_BOOT_0: unsupported GSP booter family\0",
@@ -3708,6 +3000,14 @@ impl Ga10xGsp {
         }
         Ok(())
     }
+    /// Effective `bFlrSupported` flag reported to GSP-RM.
+    ///
+    /// Suppresses PCIe FLR on Blackwell 2 integrated SoC dies (`GB20B` / `GB20C`)
+    /// where FLR resets the host SoC (`BootId::allows_pcie_flr`).
+    const fn effective_flr_supported(boot_id: &BootId, pci_flr: u8) -> bool {
+        pci_flr != 0 && boot_id.allows_pcie_flr()
+    }
+
     #[inline(never)]
     fn system_info(&mut self) -> Result<(), i32> {
         let mut info = PciInfo::default();
@@ -3736,7 +3036,7 @@ impl Ga10xGsp {
             console_mem_size: if self.display_fused_off {
                 0
             } else {
-                gsp_gmc::reserved_console_size(info.console_fb_size, info.primary_vga != 0)
+                fw::reserved_console_size(info.console_fb_size, info.primary_vga != 0)
             },
             max_user_va: info.max_user_va,
             pci_config_mirror_base: mirror_base,
@@ -4071,10 +3371,7 @@ impl Ga10xGsp {
                       self.provenance_id, if fmc { 1 } else { 15 }, 0, 0);
         }
         self.libos_init()?;
-        if !self.gmc {
-            // 615: GSP_SET_SYSTEM_INFO and SET_REGISTRY are deprecated; the data goes with GMCAPI GSP_INIT
-            self.system_info()?;
-        }
+        self.system_info()?;
         let boot_len = self.boot.backing.bytes;
         self.layout
             .place_wpr2(boot_len, self.image_len, self.tu_falcons())
@@ -4303,22 +3600,14 @@ impl Ga10xGsp {
                 return Err(EIO);
             }
             self.fwr(GSP, 0x080, 0); // the bootloader's appVersion
-                                     // kgspBootstrap_TU102: running, or already suspended waiting for us (LIBOS_INTERRUPT_PROCESSOR_SUSPENDED;
-                                     // 615 tests the bit of MAILBOX0, through the checked read so a failed read (all-ones) is none; the 580 path the whole value)
-            let suspended = if self.gmc {
-                self.gsp_suspended()
-            } else {
-                self.frd(GSP, 0x040) == 0x8000_0000
-            };
+                                     // kgspBootstrap_TU102: running, or already suspended waiting for us (LIBOS_INTERRUPT_PROCESSOR_SUSPENDED)
+            let suspended = self.frd(GSP, 0x040) == 0x8000_0000;
             if !self.riscv_active() && !suspended {
                 self.dump(b"RISC-V not active after booter-load\0");
                 return Err(EIO);
             }
         }
         self.running = true;
-        if self.gmc {
-            return self.init_gmc(t0);
-        }
         let seq = u32::MAX; // GSP_INIT_DONE is an event; it carries no sequence of ours
         let mut none = [0u8; 0];
         match self.wait(
@@ -4512,10 +3801,6 @@ impl Ga10xGsp {
                 );
             }
         }
-        if self.running && self.gmc {
-            self.suspend_gmc();
-            self.running = false;
-        }
         if self.running {
             let un = [0u8; 8]; // rpc_unloading_guest_driver_v1F_07: bInPMTransition 0, bGc6Entering 0, newLevel 0
             let mut none = [0u8; 0];
@@ -4656,7 +3941,6 @@ impl Ga10xGsp {
             hs.buf.free(dma);
         }
         self.radix3.free();
-        self.ucodes_radix3.free();
         for b in [
             &mut self.boot,
             &mut self.sig,
@@ -4673,8 +3957,6 @@ impl Ga10xGsp {
         for b in self.logs.iter_mut() {
             b.free(dma);
         }
-        self.rm_state_monitor.free(dma);
-        self.oom_report.free(dma);
     }
 
     pub(crate) fn release_os(&mut self) {
@@ -4762,7 +4044,6 @@ impl Ga10xGsp {
             self.dma_open = false;
         }
         self.radix3.abandon_pci();
-        self.ucodes_radix3.abandon_pci();
         true
     }
 }
@@ -4788,1072 +4069,6 @@ pub(crate) fn retry_ga100_hbm_baseline_restore(pci: *mut c_void, baseline: u32) 
         nv_rs_core::gpu::hbm_clock::HbmCoeff(baseline),
         |us| unsafe { nv_rs_os_busy_us(us) },
     )
-}
-
-// ---- GSP-RM 615.71.09: transport, GSP_INIT, events, GSP_SUSPEND ----
-
-/// Offsets in the element scratch: the element header, then the NVDM payload (RM RPC header or `GMCAPI_HEADER`),
-/// then the GMCAPI data.
-const ELEM_PAYLOAD: usize = 0x18;
-
-/// What `recv_gmc` found at the head of the status queue.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum GmcRx {
-    /// A record was read into the element scratch: its NVDM type.
-    Record(u8),
-    Empty,
-    /// The head record is not yet published whole: left queued.
-    Incomplete,
-}
-
-/// How a `drain_gmc` ended, for a caller that waits on a condition between drains.
-#[derive(Default)]
-struct DrainOut {
-    /// Status records taken from the queue.
-    records: u32,
-    /// The drain ended on an empty queue (not on a record still being published, nor on its deadline).
-    empty: bool,
-    /// The drain's error came from reading the queue head (`recv_gmc`), not from handling a record.
-    rx_failed: bool,
-}
-
-/// The payload of the status record `recv_gmc` left in `elem`: its logical length is the element header's
-/// size (offset 4, checked against `ELEMENT_HDR_BYTES..=ELEMENT_SIZE_MAX` by `receive_status`) less the header,
-/// so classifying it does not read bytes of an earlier, longer record.
-fn status_payload(elem: &[u8]) -> &[u8] {
-    let total = u32::from_le_bytes([elem[4], elem[5], elem[6], elem[7]]) as usize;
-    let end = total.clamp(ELEM_PAYLOAD, elem.len());
-    &elem[ELEM_PAYLOAD..end]
-}
-const ELEM_GMC_DATA: usize = ELEM_PAYLOAD + nv_rs_core::gpu::gsp_rpc::GMCAPI_HEADER_BYTES;
-
-/// `EXEC_HS_BINARY` on the GSP falcon: register access and the HAL steps of `kgspLoadAndExecuteHsBinary_GA102`.
-struct GspHs<'a>(&'a mut Ga10xGsp);
-
-impl gsp_gmc::HsFalconIo for GspHs<'_> {
-    fn rd(&mut self, addr: u32) -> u32 {
-        self.0.rd(addr)
-    }
-    fn wr(&mut self, addr: u32, value: u32) {
-        self.0.wr(addr, value)
-    }
-    fn poll(&mut self, addr: u32, mask: u32, value: u32) -> Result<(), u32> {
-        let g = &*self.0;
-        if poll_sleep(GPU_TIMEOUT_US, || g.rd(addr) & mask == value) {
-            Ok(())
-        } else {
-            Err(NV_ERR_TIMEOUT)
-        }
-    }
-    fn wait_processor_suspend(&mut self) -> Result<(), u32> {
-        let g = &*self.0;
-        if poll_sleep(GPU_TIMEOUT_US, || g.gsp_suspended()) {
-            Ok(())
-        } else {
-            Err(NV_ERR_TIMEOUT)
-        }
-    }
-    fn falcon_reset(&mut self) -> Result<(), u32> {
-        self.0.flcn_reset(GSP).map_err(|_| NV_ERR_TIMEOUT)
-    }
-    fn start_cpu(&mut self) {
-        if self.0.frd(GSP, 0x100) & 0x40 != 0 {
-            self.0.fwr(GSP, 0x130, 2);
-        } else {
-            self.0.fwr(GSP, 0x100, 2);
-        }
-    }
-    fn wait_for_halt(&mut self) -> Result<(), u32> {
-        let g = &*self.0;
-        if poll_sleep(GPU_TIMEOUT_US, || g.frd(GSP, 0x100) & 0x10 != 0) {
-            Ok(())
-        } else {
-            Err(NV_ERR_TIMEOUT)
-        }
-    }
-    fn core_resume(&mut self) -> Result<(), u32> {
-        self.0.core_resume(GPU_TIMEOUT_US).map_err(|e| {
-            if e == ETIMEDOUT {
-                NV_ERR_TIMEOUT
-            } else {
-                0x55 // NV_ERR_NOT_READY
-            }
-        })
-    }
-}
-
-impl Ga10xGsp {
-    fn stat_queue_offset_gmc() -> (u64, u64) {
-        let pt = gsp_gmc::queue_page_table(gsp_gmc::queue::command_queue_bytes(), gsp_gmc::queue::status_queue_bytes()).1;
-        (pt, pt + gsp_gmc::queue::command_queue_bytes())
-    }
-
-    /// `GspMsgQueueSendCommand`: the NVDM payload (`size` bytes) is at `ELEM_PAYLOAD` of the element scratch. The
-    /// reference waits up to 1 s per element; here the whole record gets 1 s per element.
-    #[inline(never)]
-    fn send_gmc(&mut self, nvdm_type: u8, size: u32) -> Result<(), i32> {
-        self.send_gmc_until(nvdm_type, size, None)
-    }
-
-    /// [`Self::send_gmc`] capped by an optional shared `deadline` (nanoseconds): refuses to wait
-    /// or publish the command-head write past `deadline`, returning `ETIMEDOUT` before publishing.
-    #[inline(never)]
-    fn send_gmc_until(
-        &mut self,
-        nvdm_type: u8,
-        size: u32,
-        deadline: Option<u64>,
-    ) -> Result<(), i32> {
-        struct DeadlineRegs<'a> {
-            inner: PciRegIo<'a>,
-            deadline: Option<u64>,
-            expired: bool,
-        }
-        impl msgq_gmc::Regs for DeadlineRegs<'_> {
-            fn read(&mut self, reg: u32) -> u32 {
-                msgq_gmc::Regs::read(&mut self.inner, reg)
-            }
-            fn write(&mut self, reg: u32, value: u32) {
-                msgq_gmc::Regs::write(&mut self.inner, reg, value);
-            }
-            fn try_write(&mut self, reg: u32, value: u32) -> bool {
-                if self.deadline.is_some_and(|d| now_ns() > d) {
-                    self.expired = true;
-                    return false;
-                }
-                msgq_gmc::Regs::try_write(&mut self.inner, reg, value)
-            }
-        }
-        if deadline.is_some_and(|d| now_ns() > d) {
-            self.error(
-                b"gmc: command queue: rpc deadline expired before send (nvdm type, bytes)\0",
-                u64::from(nvdm_type),
-                u64::from(size),
-                0,
-                0,
-            );
-            return Err(ETIMEDOUT);
-        }
-        let (cmd, stat) = Self::stat_queue_offset_gmc();
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let elements = msgq_gmc::bytes_to_elements(msgq_gmc::ELEMENT_HDR_BYTES.saturating_add(size));
-        let default_end = now_ns() + u64::from(elements.max(1)) * 1_000_000_000;
-        let end = match deadline {
-            Some(d) => default_end.min(d),
-            None => default_end,
-        };
-        let mut mem = ShmMem {
-            dma: &mut self.dma,
-            shm: self.shm,
-            cmd,
-            stat,
-        };
-        let mut regs = DeadlineRegs {
-            inner: PciRegIo(
-                self.pci,
-                self.tearing_down.then_some(&self.teardown_write_failed),
-            ),
-            deadline,
-            expired: false,
-        };
-        let r = msgq_gmc::send_command(
-            &mut self.mq,
-            &mut regs,
-            &mut mem,
-            elem,
-            nvdm_type,
-            size,
-            || {
-                if now_ns() > end {
-                    false
-                } else {
-                    sleep_us(10);
-                    true
-                }
-            },
-        );
-        if let Err(e) = r {
-            if e == msgq_gmc::QueueError::RegWrite && regs.expired {
-                self.error(
-                    b"gmc: command queue: rpc deadline expired before publish (nvdm type, bytes)\0",
-                    u64::from(nvdm_type),
-                    u64::from(size),
-                    0,
-                    0,
-                );
-                return Err(ETIMEDOUT);
-            }
-            if e == msgq_gmc::QueueError::Memory {
-                self.error(
-                    b"gmc: command queue: shared memory write failed (nvdm type, bytes)\0",
-                    u64::from(nvdm_type),
-                    u64::from(size),
-                    0,
-                    0,
-                );
-            } else if e == msgq_gmc::QueueError::RegWrite {
-                self.error(
-                    b"gmc: command queue: head register write refused (nvdm type, bytes)\0",
-                    u64::from(nvdm_type),
-                    u64::from(size),
-                    0,
-                    0,
-                );
-            } else {
-                self.error(
-                    b"gmc: command queue send (NV_STATUS, nvdm type, bytes)\0",
-                    u64::from(e.nv_status()),
-                    u64::from(nvdm_type),
-                    u64::from(size),
-                    0,
-                );
-            }
-            // the first four return without advancing the command head, so the record was not published
-            return Err(match e {
-                msgq_gmc::QueueError::BusyRetry => ETIMEDOUT,
-                msgq_gmc::QueueError::InvalidParamStruct => E2BIG,
-                msgq_gmc::QueueError::Memory => EFAULT,
-                msgq_gmc::QueueError::RegWrite => ENODEV,
-                _ => EIO,
-            });
-        }
-        Ok(())
-    }
-
-    /// `GspMsgQueueReceiveStatus` into the element scratch: a record (its NVDM type), an empty queue, or a head record
-    /// not yet published whole (`msgq_gmc::peek_status`: left queued, read once complete, so the reference's
-    /// retirement of a record's declared elements never passes ones it did not read).
-    #[inline(never)]
-    fn recv_gmc(&mut self) -> Result<GmcRx, i32> {
-        let (cmd, stat) = Self::stat_queue_offset_gmc();
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let mut mem = ShmMem {
-            dma: &mut self.dma,
-            shm: self.shm,
-            cmd,
-            stat,
-        };
-        let r = msgq_gmc::receive_status_whole(&mut self.mq, &mut PciRegIo(self.pci, self.tearing_down.then_some(&self.teardown_write_failed)), &mut mem, elem);
-        match r {
-            Ok(msgq_gmc::Received::Record(t)) => {
-                self.gmc_rx_stalls = 0;
-                Ok(GmcRx::Record(t))
-            }
-            Ok(msgq_gmc::Received::Empty) => {
-                self.gmc_rx_stalls = 0;
-                Ok(GmcRx::Empty)
-            }
-            Ok(msgq_gmc::Received::Incomplete) => {
-                // counted against the deferred passes, so a record GSP never completes does not keep them going
-                if self.gmc_rx_stalls == 0 {
-                    self.note(
-                        b"gmc: status queue: head record not yet published whole (not logged again until a read)\0",
-                        0,
-                        0,
-                        0,
-                        0,
-                    );
-                }
-                self.gmc_rx_stalls = self.gmc_rx_stalls.saturating_add(1);
-                Ok(GmcRx::Incomplete)
-            }
-            Err(msgq_gmc::QueueError::Memory) => {
-                // nothing consumed: the record stays queued. Logged once until a record is read again.
-                if self.gmc_rx_stalls == 0 {
-                    self.error(
-                        b"gmc: status queue: shared memory read failed (not logged again until a read succeeds)\0",
-                        0,
-                        0,
-                        0,
-                        0,
-                    );
-                }
-                self.gmc_rx_stalls = self.gmc_rx_stalls.saturating_add(1);
-                Err(EIO)
-            }
-            Err(e) => {
-                // a failed retirement may leave the head record queued: it counts against the deferred passes
-                if e == msgq_gmc::QueueError::Generic {
-                    self.gmc_rx_stalls = self.gmc_rx_stalls.saturating_add(1);
-                }
-                self.error(
-                    b"gmc: status queue receive (NV_STATUS)\0",
-                    u64::from(e.nv_status()),
-                    0,
-                    0,
-                    0,
-                );
-                Err(EIO)
-            }
-        }
-    }
-
-    /// Before an RM RPC is published: a status queue head that stayed unreadable or incomplete through the deferred
-    /// passes ([`GMC_RX_STALL_RETRIES`]) is drained again. A head still being published is waited for up to one
-    /// receive poll timeout; a head whose read fails is retried [`GMC_HEAD_READ_RETRIES`] times only. When it still
-    /// yields no record and no empty queue, the transport is taken out of service (`ENODEV`, nothing published), so
-    /// callers do not publish behind it and wait out their RPC deadline one after another under the RM lock.
-    #[cold]
-    #[inline(never)]
-    fn gmc_head_settled(&mut self) -> Result<(), i32> {
-        if self.gmc_rx_stalls < GMC_RX_STALL_RETRIES {
-            return Ok(());
-        }
-        let end = now_ns() + RPC_POLL_TIMEOUT_US * 1000;
-        let mut read_failures = 0u32;
-        loop {
-            let mut out = DrainOut::default();
-            let r = self.drain_gmc(u32::MAX, 0, end, &mut out);
-            if r.is_ok() && (out.records > 0 || out.empty) {
-                return Ok(());
-            }
-            if r.is_err() && out.rx_failed {
-                read_failures += 1;
-            }
-            // a failed read of the head gets a few short retries (a transient read recovers, a persistent one does
-            // not hold the RM lock); a failed dispatch of a record is final; a head still being published is waited
-            // for until the deadline
-            if (r.is_err() && !out.rx_failed) || read_failures > GMC_HEAD_READ_RETRIES || now_ns() > end {
-                self.error(
-                    b"gmc: status queue head stays unreadable or incomplete: GSP-RM transport stopped (stalls)\0",
-                    u64::from(self.gmc_rx_stalls),
-                    0,
-                    0,
-                    0,
-                );
-                self.running = false;
-                return Err(ENODEV);
-            }
-            sleep_us(100);
-        }
-    }
-
-    /// `_kgspRpcDrainEvents` / `_kgspRpcDrainOneEvent`: handles records until the queue is empty or `end` (ns) has
-    /// passed (`Ok(false)`), or the awaited one is in the element scratch (`Ok(true)`). `expected` is an RM RPC
-    /// function or a GMCAPI command ID (`u32::MAX`: none). `out` counts the status records taken from the queue and
-    /// says whether the drain ended on an empty queue (not on a record still being published, nor on `end`).
-    #[inline(never)]
-    fn drain_gmc(
-        &mut self,
-        expected: u32,
-        seq: u32,
-        end: u64,
-        out: &mut DrainOut,
-    ) -> Result<bool, i32> {
-        use gsp_gmc::StatusRecord;
-        loop {
-            if out.records > 0 && now_ns() > end {
-                return Ok(false);
-            }
-            // an awaited record can sit behind posts read while the ring is full, as in `wait`
-            if expected != u32::MAX {
-                if let Some(rx) = self.posted_room_for_gmc_read(expected, seq)? {
-                    out.empty = rx == GmcRx::Empty;
-                    return Ok(false);
-                }
-            }
-            let t = match self.recv_gmc().inspect_err(|_| out.rx_failed = true)? {
-                GmcRx::Record(t) => t,
-                GmcRx::Empty => {
-                    out.empty = true;
-                    return Ok(false);
-                }
-                GmcRx::Incomplete => return Ok(false),
-            };
-            out.records = out.records.saturating_add(1);
-            let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-            match gsp_gmc::classify_status_record(t, status_payload(elem), expected, seq) {
-                StatusRecord::Awaited => return Ok(true),
-                StatusRecord::RpcEvent { function, .. } => self.rpc_event_gmc(function)?,
-                StatusRecord::GmcEvent { command, size } => self.gmc_event_gmc(command, size)?,
-                StatusRecord::OversizedGmcEvent { command, size } => {
-                    self.oversized_gmc_event(command, size)?
-                }
-                StatusRecord::Ignored => self.note(
-                    b"gmc: status record of another NVDM type dropped (type)\0",
-                    u64::from(t),
-                    0,
-                    0,
-                    0,
-                ),
-            }
-        }
-    }
-
-    /// A GMCAPI event whose header declares more data than its record holds (`StatusRecord::OversizedGmcEvent`):
-    /// logged and not dispatched (an `EXEC_HS_BINARY` request stops the transport, see [`Self::refused_gmc_event`]).
-    #[cold]
-    fn oversized_gmc_event(&mut self, command: u32, size: u32) -> Result<(), i32> {
-        self.error(
-            b"gmc: GMCAPI event larger than its record dropped (command, size)\0",
-            u64::from(command),
-            u64::from(size),
-            0,
-            0,
-        );
-        self.refused_gmc_event(command)
-    }
-
-    /// A GMCAPI event refused before dispatch. A notification is only dropped. An `EXEC_HS_BINARY` request is one
-    /// GSP-RM may sit suspended on, waiting for the binary to run; dropping it would leave the queue empty with the
-    /// firmware still waiting, and later RPCs would time out under the RM lock. Its payload is not executed, and the
-    /// transport stops as when the binary's execution fails.
-    #[cold]
-    fn refused_gmc_event(&mut self, command: u32) -> Result<(), i32> {
-        if command != nv_rs_core::gpu::gsp_rpc::gmcapi_cmd::EXEC_HS_BINARY {
-            return Ok(());
-        }
-        self.error(
-            b"gmc: EXEC_HS_BINARY request refused: GSP-RM transport stopped (GSP mailbox0, SEC2 mailbox0)\0",
-            u64::from(self.frd(GSP, 0x040)),
-            u64::from(self.frd(SEC2, 0x040)),
-            0,
-            0,
-        );
-        self.dump(b"gmc: EXEC_HS_BINARY\0");
-        self.running = false;
-        Err(ENODEV)
-    }
-
-    /// An RM RPC event (`_kgspProcessRpcEvent`): the RPC header and payload are moved to the start of the element
-    /// scratch, where the 580 handler (`event`) reads them. 615 has no CPU sequencer: such an event is only logged.
-    #[inline(never)]
-    fn rpc_event_gmc(&mut self, function: u32) -> Result<(), i32> {
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        // header and declared length are checked against the event's own record, not the element scratch
-        let record = status_payload(elem).len();
-        let m = match fw::RpcReply::parse(&elem[ELEM_PAYLOAD..ELEM_PAYLOAD + record]) {
-            Ok(m) if (m.length as usize) <= record => m,
-            _ => {
-                self.error(
-                    b"gmc: RM RPC event with a bad header dropped (function)\0",
-                    u64::from(function),
-                    0,
-                    0,
-                    0,
-                );
-                return Ok(());
-            }
-        };
-        if self.take_stale(m.function, m.sequence) {
-            if m.result != 0 {
-                self.error(
-                    b"gmc: dropped reply carried an error (function, result, private, seq)\0",
-                    u64::from(m.function),
-                    u64::from(m.result),
-                    u64::from(m.result_private),
-                    u64::from(m.sequence),
-                );
-            }
-            return Ok(());
-        }
-        if m.function == nv_rs_core::gpu::gsp_rpc::func::CONTINUATION_RECORD {
-            self.note(
-                b"gmc: unsolicited continuation record dropped (result, seq, len)\0",
-                u64::from(m.result),
-                u64::from(m.sequence),
-                u64::from(m.length),
-                0,
-            );
-            return Ok(());
-        }
-        if m.function == function::EVENT_RUN_CPU_SEQUENCER {
-            self.error(b"gmc: GSP_RUN_CPU_SEQUENCER received (no CPU sequencer on the GMCAPI path): ignored (length)\0", u64::from(m.length), 0, 0, 0);
-            return Ok(());
-        }
-        // forward byte copy towards the start (no memmove in the kernel object)
-        for i in 0..m.length as usize {
-            elem[i] = core::hint::black_box(elem[ELEM_PAYLOAD + i]);
-        }
-        self.event(&m)
-    }
-
-    /// A GMCAPI request from GSP-RM (`gmcapiCommand(pGpu, cmd, data, size, NULL, NULL)`): `EXEC_HS_BINARY` runs; other
-    /// kernel-side commands are only logged in this boot-only mode; refusals are logged as the reference does.
-    ///
-    /// A failed `EXEC_HS_BINARY` takes the GSP-RM transport out of service (`running = false`, `Err(ENODEV)`), as a
-    /// message that cannot be skipped does: GSP-RM may sit suspended waiting for the binary (the core is resumed
-    /// only at its end), so no later RPC may be sent to it. The reference only logs here ("GMCAPI event failed") and
-    /// relies on its RPC timeout and GPU recovery handling, which nvidia_rs does not have; every later request would
-    /// otherwise wait out its timeout under `nv_rs_rmapi_lock`.
-    #[inline(never)]
-    fn gmc_event_gmc(&mut self, command: u32, size: u32) -> Result<(), i32> {
-        let elem = unsafe { core::slice::from_raw_parts(self.elem, fw::MAX_ELEMENT_BYTES) };
-        // the GMCAPI header's data length must fit the event's own record (and so the element)
-        let room = status_payload(elem)
-            .len()
-            .saturating_sub(nv_rs_core::gpu::gsp_rpc::GMCAPI_HEADER_BYTES);
-        if size as usize > room {
-            self.error(
-                b"gmc: GMCAPI event larger than its record dropped (command, size, record data bytes)\0",
-                u64::from(command),
-                u64::from(size),
-                room as u64,
-                0,
-            );
-            return self.refused_gmc_event(command);
-        }
-        let data = &elem[ELEM_GMC_DATA..ELEM_GMC_DATA + size as usize];
-        match gsp_gmc::check_gmc_event(command, data) {
-            Ok(gsp_gmc::GmcEvent::ExecHsBinary(p)) => {
-                self.note(
-                    b"gmc: EXEC_HS_BINARY (imem FB address, dmem FB address, imem|dmem size, engine mask|ucode id)\0",
-                    p.imem_phys_addr,
-                    p.dmem_phys_addr,
-                    u64::from(p.ucode_imem_size) << 32 | u64::from(p.ucode_dmem_size),
-                    u64::from(p.engine_id_mask) << 32 | u64::from(p.ucode_id),
-                );
-                match gsp_gmc::exec_hs_binary(&mut GspHs(self), &p) {
-                    Ok(()) => self.note(
-                        b"gmc: EXEC_HS_BINARY done, GSP core resumed (mailbox0)\0",
-                        u64::from(self.frd(GSP, 0x040)),
-                        0,
-                        0,
-                        0,
-                    ),
-                    Err(s) => {
-                        self.error(b"gmc: EXEC_HS_BINARY failed: GSP-RM transport stopped (NV_STATUS, GSP mailbox0, SEC2 mailbox0)\0", u64::from(s), u64::from(self.frd(GSP, 0x040)), u64::from(self.frd(SEC2, 0x040)), 0);
-                        self.dump(b"gmc: EXEC_HS_BINARY\0");
-                        self.running = false;
-                        return Err(ENODEV);
-                    }
-                }
-            }
-            Ok(gsp_gmc::GmcEvent::Kernel(e)) => self.note(
-                b"gmc: GMCAPI event not handled in boot-only mode (command, size)\0",
-                u64::from(e.id),
-                u64::from(size),
-                0,
-                0,
-            ),
-            Ok(gsp_gmc::GmcEvent::Physical(e)) => self.error(
-                b"gmc: GMCAPI event with a GSP-side command ID (command, size)\0",
-                u64::from(e.id),
-                u64::from(size),
-                0,
-                0,
-            ),
-            Err(s) => {
-                self.error(
-                    b"gmc: GMCAPI event refused (command, NV_STATUS, size)\0",
-                    u64::from(command),
-                    u64::from(s),
-                    u64::from(size),
-                    0,
-                );
-                return self.refused_gmc_event(command);
-            }
-        }
-        Ok(())
-    }
-
-    /// 615: what GSP-RM left behind when it did not come up: its mailboxes, the CrashCat wayfinder
-    /// (`NV_PFALCON_FALCON_DEBUGINFO`, signature 0xdead in bits 15:0 when a crash report exists) and the four
-    /// falcon scratch groups it points into (`kcrashcatEngineGetScratchOffsets_TU102`), the put pointer and first
-    /// words of every LibOS log buffer, and the first 32 entry words of LOGINIT, LOGROOT and LOGKRNL.
-    #[inline(never)]
-    fn dump_gmc(&mut self) {
-        self.error(
-            b"gmc: GSP mailbox0, mailbox1, DEBUGINFO (CrashCat WFL0), RISC-V CPUCTL\0",
-            u64::from(self.frd(GSP, 0x040)),
-            u64::from(self.frd(GSP, 0x044)),
-            u64::from(self.frd(GSP, 0x094)),
-            u64::from(self.frd(GSP, RV + 0x388)),
-        );
-        for g in 0..4u32 {
-            let r = |i: u32| u64::from(self.frd(GSP, 0x300 + g * 0x10 + i * 4));
-            self.error(
-                b"gmc: falcon scratch group (group, regs 0|1, 2|3)\0",
-                u64::from(g),
-                r(0) << 32 | r(1),
-                r(2) << 32 | r(3),
-                0,
-            );
-        }
-        let mut w = [0u8; 32];
-        let word = |w: &[u8; 32], i: usize| {
-            u64::from_le_bytes([
-                w[i * 8],
-                w[i * 8 + 1],
-                w[i * 8 + 2],
-                w[i * 8 + 3],
-                w[i * 8 + 4],
-                w[i * 8 + 5],
-                w[i * 8 + 6],
-                w[i * 8 + 7],
-            ])
-        };
-        for i in 0..LOGS_GMC.len() {
-            if !self.logs[i].live || self.logs[i].read(&mut self.dma, 0, &mut w).is_err() {
-                continue;
-            }
-            self.error(
-                b"gmc: LibOS log (index, put pointer, word 2, word 3)\0",
-                i as u64,
-                word(&w, 0),
-                word(&w, 2),
-                word(&w, 3),
-            );
-        }
-        for &i in &[0usize, 5, 7] {
-            if !self.logs[i].live {
-                continue;
-            }
-            for chunk in 0..8u64 {
-                // entries start after the put pointer and the self address (words 0 and 1)
-                if self.logs[i]
-                    .read(&mut self.dma, 16 + chunk * 32, &mut w)
-                    .is_err()
-                {
-                    break;
-                }
-                self.error(
-                    b"gmc: LibOS log words (index<<32|first word, then words +0, +1, +2; +3 follows)\0",
-                    (i as u64) << 32 | (2 + chunk * 4),
-                    word(&w, 0),
-                    word(&w, 1),
-                    word(&w, 2),
-                );
-                self.error(
-                    b"gmc: LibOS log word +3 (index<<32|word)\0",
-                    (i as u64) << 32 | (5 + chunk * 4),
-                    word(&w, 3),
-                    0,
-                    0,
-                );
-            }
-        }
-    }
-
-    /// Effective `bFlrSupported` flag reported to GSP-RM.
-    ///
-    /// Suppresses PCIe FLR on Blackwell 2 integrated SoC dies (`GB20B` / `GB20C`)
-    /// where FLR resets the host SoC (`BootId::allows_pcie_flr`).
-    const fn effective_flr_supported(boot_id: &BootId, pci_flr: u8) -> bool {
-        pci_flr != 0 && boot_id.allows_pcie_flr()
-    }
-
-    /// Builds the `gsp_gmc::SystemInfo` payload matching Stock `_kgspEncodeSystemInfo`
-    /// (`ogkm-620.73.04/src/nvidia/src/kernel/gpu/gsp/kernel_gsp.c:6085-6207`).
-    fn build_system_info_gmc(
-        info: &PciInfo,
-        boot_id: &BootId,
-        fw_family: GspFirmwareChipFamily,
-        primary: bool,
-    ) -> gsp_gmc::SystemInfo<'static> {
-        let (mirror_base, mirror_size) = fw::pci_config_mirror_for_family(fw_family);
-        let bdf = (u64::from(info.domain) << 32)
-            | u64::from(info.dev_id & 0xff00)
-            | u64::from((info.dev_id >> 3) & 0x1f);
-        gsp_gmc::SystemInfo {
-            pci_device_id: u32::from(info.device) << 16 | u32::from(info.vendor),
-            pci_sub_device_id: u32::from(info.subsystem_device) << 16
-                | u32::from(info.subsystem_vendor),
-            pci_revision_id: u32::from(info.revision),
-            gpu_phys_addr: info.bar[0],
-            gpu_phys_fb_addr: info.bar[1],
-            gpu_phys_inst_addr: info.bar[3],
-            // GPU_PHYS_IO_ADDR is `busInfo.gpuPhysIoAddr` = `GPUATTACHARG.ioPhysAddr`, which the Linux open RM never
-            // sets (580 and 615 alike): 0, and GSP-RM reports BAR 3's offset as 0 (NV2080_CTRL_CMD_BUS_GET_PCI_BAR_INFO)
-            // as on stock
-            gpu_phys_io_addr: 0,
-            nv_domain_bus_device_func: bdf,
-            host_arch: if cfg!(target_arch = "aarch64") { 4 } else { 1 },
-            host_os_type: 1, // NVGMC_SI_HOST_OS_TYPE_UNIX
-            bif: Some(gsp_gmc::Bif {
-                pci_config_mirror_base: mirror_base,
-                pci_config_mirror_size: mirror_size,
-                flr_supported: Self::effective_flr_supported(boot_id, info.flr_supported),
-                bar0_64b_supported: info.bar0_64b != 0,
-                chipset_l1ss_enable: info.chipset_l1ss_enable,
-                pf0_device_control2: info.pf0_device_control2,
-                link_cap: info.link_cap,
-                pcie_atomics_op_mask: info.pcie_atomics_op_mask,
-                pcie_atomics_cpl_dev_cap_mask: info.pcie_atomics_cpl_dev_cap_mask,
-                ..gsp_gmc::Bif::default()
-            }),
-            max_user_va: info.max_user_va,
-            core_logic: Some(gsp_gmc::CoreLogic {
-                flags: 1, // clPdbProperties bit 0, as on the 580 path
-                fhb: gsp_gmc::BusInfo {
-                    device_id: info.fhb_device_id,
-                    vendor_id: info.fhb_vendor_id,
-                    subdevice_id: info.fhb_subdevice_id,
-                    subvendor_id: info.fhb_subvendor_id,
-                    revision_id: info.fhb_revision_id,
-                },
-                ..gsp_gmc::CoreLogic::default()
-            }),
-            host_page_size: info.page_size as u32,
-            hypervisor_type: info.hypervisor_type.min(OS_HYPERVISOR_UNKNOWN),
-            gpu_behind_bridge: info.behind_bridge != 0,
-            upstream_l0s_unsupported: info.upstream_l0s_unsupported != 0,
-            upstream_l1_unsupported: info.upstream_l1_unsupported != 0,
-            upstream_address_valid: info.upstream_address_valid != 0,
-            is_passthru: info.is_passthru != 0,
-            is_primary: primary,
-            console_mem_size: gsp_gmc::reserved_console_size(
-                info.console_fb_size,
-                info.primary_vga != 0,
-            ),
-            reserve_zero_fb_addr_as_region: gsp_gmc::reserve_zero_fb_addr_as_region(fw_family),
-            driver_version: gsp_gmc::driver_version(),
-            driver_changelist: gsp_gmc::driver_changelist(),
-            registry: &gsp_gmc::BOOT_REGISTRY,
-            ..gsp_gmc::SystemInfo::default()
-        }
-    }
-
-    /// `_kgspEncodeSystemInfo` input from this GPU, encoded as NVKV at `ELEM_GMC_DATA`; returns the word count.
-    /// ACPI method data is not sent (GSP-RM then treats it as invalid; desktop boards without a mux).
-    #[inline(never)]
-    fn system_info_gmc(&mut self) -> Result<u64, i32> {
-        let mut info = PciInfo::default();
-        if unsafe { nv_rs_ga10x_pci_info(self.pci, &mut info) } != 0 {
-            return Err(ENODEV);
-        }
-        // bIsPrimary as the 580 path's ACPI helper determines it
-        let primary = {
-            let mut b = Bytes::zeroed(fw::SYSTEM_INFO_BYTES)?;
-            unsafe {
-                nv_rs_ga10x_fill_acpi_sysinfo(
-                    self.pci,
-                    b.get().as_mut_ptr(),
-                    fw::SYSTEM_INFO_BYTES as u32,
-                )
-            };
-            b.get()[0x380] != 0
-        };
-        let s = Self::build_system_info_gmc(&info, &self.boot_id, self.fw_family, primary);
-        // the 580 path's optional SET_REGISTRY entries are GSP-RM keys no open tree defines: whether a GMCAPI
-        // release still reads them is not verified, so they are not sent; say so when one was asked for
-        let (ecc_off, dyn_bar1, unpriv) = unsafe {
-            (
-                nv_rs_disable_ecc(),
-                nv_rs_dyn_bar1_p2p(),
-                nv_rs_unpriv_profiling(),
-            )
-        };
-        if ecc_off || dyn_bar1 || unpriv {
-            self.error(
-                b"gmc: registry options not sent to this GSP-RM release (disable_ecc, dyn_bar1_p2p, unpriv_profiling)\0",
-                u64::from(ecc_off),
-                u64::from(dyn_bar1),
-                u64::from(unpriv),
-                0,
-            );
-        }
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let limit = (gsp_gmc::gmc::max_rpc_size() as usize
-            - nv_rs_core::gpu::gsp_rpc::GMCAPI_HEADER_BYTES)
-            & !7;
-        let out = &mut elem[ELEM_GMC_DATA..ELEM_GMC_DATA + limit];
-        gsp_gmc::encode_system_info(out, &s).map_err(|e| {
-            let needed = match e {
-                gsp_gmc::SystemInfoError::BufferTooSmall { needed_words } => needed_words,
-                gsp_gmc::SystemInfoError::RegistryNameTooLong => 0,
-            };
-            self.error(
-                b"gmc: system info encoding (needed words)\0",
-                needed,
-                0,
-                0,
-                0,
-            );
-            EINVAL
-        })
-    }
-
-    /// After Booter Load on 615 (`kgspBootstrap_TU102`, normal boot): `GspStatusQueueInit`, then
-    /// `kgspSendInitRpcs` (GMCAPI `GSP_INIT`: system info in, NVKV static info out), handling GSP-RM's events
-    /// while waiting. Until `GSP_INIT` is answered, a failure leaves `running` off, so the unload goes straight to
-    /// FWSEC-SB and Booter Unload instead of sending `GSP_SUSPEND` to a GSP-RM that was never initialized.
-    #[inline(never)]
-    fn init_gmc(&mut self, t0: u64) -> Result<(), i32> {
-        let mut answered = false;
-        let r = self.init_gmc_steps(t0, &mut answered);
-        if r.is_err() && !answered {
-            self.running = false;
-        }
-        r
-    }
-
-    #[inline(never)]
-    fn init_gmc_steps(&mut self, t0: u64, answered: &mut bool) -> Result<(), i32> {
-        let (_, stat) = Self::stat_queue_offset_gmc();
-        let end = now_ns() + STATUS_LINK_TIMEOUT_US * 1000;
-        let mut hdr = [0u8; msgq_gmc::TX_HEADER_BYTES];
-        loop {
-            self.shm.read(&mut self.dma, stat, &mut hdr)?;
-            let their = msgq_gmc::TxHeader::from_bytes(&hdr).unwrap_or_default();
-            let r = self.mq.rx_link(
-                &mut PciRegIo(self.pci, self.tearing_down.then_some(&self.teardown_write_failed)),
-                &their,
-                gsp_gmc::queue::status_queue_bytes() as u32,
-                gsp_gmc::queue::element_size_min(),
-                msgq_gmc::gsp_msgq_head(0),
-                msgq_gmc::gsp_msgq_tail(0),
-            );
-            if r == 0 {
-                break;
-            }
-            if now_ns() > end {
-                self.error(
-                    b"gmc: status queue not linked within 4 s (msgqRxLink, version, size, msgCount)\0",
-                    r as u64,
-                    u64::from(their.version_major),
-                    u64::from(their.size),
-                    u64::from(their.msg_count),
-                );
-                self.dump(b"gmc: no status queue\0");
-                self.dump_gmc();
-                self.running = false;
-                return Err(ETIMEDOUT);
-            }
-            sleep_us(10);
-        }
-        self.note(
-            b"gmc: status queue linked (ms after booter-load, msgCount)\0",
-            (now_ns() - t0) / 1_000_000,
-            u64::from(self.mq.rx.msg_count),
-            0,
-            0,
-        );
-        // GSP_INIT
-        let words = self.system_info_gmc()?;
-        let size = (words * 8) as u32;
-        let seq = self.rpc_seq;
-        self.rpc_seq = self.rpc_seq.wrapping_add(1);
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let n = gsp_gmc::stage_gmc_request(
-            &mut elem[ELEM_PAYLOAD..],
-            nv_rs_core::gpu::gsp_rpc::gmcapi_cmd::GSP_INIT,
-            seq,
-            size,
-            gsp_gmc::gmc::gsp_init_max_response(),
-        )
-        .map_err(|s| {
-            self.error(
-                b"gmc: GSP_INIT request (NV_STATUS, bytes)\0",
-                u64::from(s),
-                u64::from(size),
-                0,
-                0,
-            );
-            EINVAL
-        })?;
-        if let Err(e) = self.send_gmc(nv_rs_core::gpu::gsp_rpc::NVDM_TYPE_GMCAPI, n) {
-            self.running = false;
-            return Err(e);
-        }
-        self.note(
-            b"gmc: GSP_INIT sent (system info bytes, sequence)\0",
-            u64::from(size),
-            u64::from(seq),
-            0,
-            0,
-        );
-        let end = now_ns() + INIT_DONE_TIMEOUT_MS * 1_000_000;
-        loop {
-            match self.drain_gmc(
-                nv_rs_core::gpu::gsp_rpc::gmcapi_cmd::GSP_INIT,
-                seq,
-                end,
-                &mut DrainOut::default(),
-            ) {
-                Ok(true) => break,
-                Ok(false) => {}
-                Err(e) => {
-                    self.running = false;
-                    self.dump(b"gmc: status queue failed during GSP_INIT\0");
-                    self.dump_gmc();
-                    return Err(e);
-                }
-            }
-            if now_ns() > end {
-                self.error(
-                    b"gmc: no GSP_INIT answer (ms)\0",
-                    INIT_DONE_TIMEOUT_MS,
-                    0,
-                    0,
-                    0,
-                );
-                self.dump(b"gmc: GSP_INIT timeout\0");
-                self.dump_gmc();
-                self.running = false;
-                return Err(ETIMEDOUT);
-            }
-            sleep_us(100);
-        }
-        *answered = true;
-        let elem = unsafe { core::slice::from_raw_parts(self.elem, fw::MAX_ELEMENT_BYTES) };
-        let (status, len) = gsp_gmc::finish_gmc_response(
-            status_payload(elem),
-            gsp_gmc::gmc::gsp_init_max_response(),
-        )
-        .map_err(|s| {
-            self.error(
-                b"gmc: GSP_INIT answer larger than requested (NV_STATUS)\0",
-                u64::from(s),
-                0,
-                0,
-                0,
-            );
-            EIO
-        })?;
-        self.note(
-            b"gmc: GSP_INIT answered (ms after booter-load, NV_STATUS, static info bytes)\0",
-            (now_ns() - t0) / 1_000_000,
-            u64::from(status),
-            u64::from(len),
-            0,
-        );
-        if status != 0 {
-            self.running = false;
-            self.dump(b"gmc: GSP_INIT reported an error\0");
-            self.dump_gmc();
-            return Err(EIO);
-        }
-        let mut si = unsafe { Heap::<gsp_gmc::StaticInfo>::zeroed() }.ok_or(ENOMEM)?;
-        let kv = &elem[ELEM_GMC_DATA..ELEM_GMC_DATA + len as usize];
-        if let Err(e) = gsp_gmc::decode_static_info(kv, u64::from(len) / 8, si.get()) {
-            self.error(
-                b"gmc: static info decode (NV_STATUS)\0",
-                u64::from(e.nv_status()),
-                0,
-                0,
-                0,
-            );
-            return Err(EIO);
-        }
-        let s = si.get();
-        match gsp_gmc::static_info_for_ga10x(s) {
-            Some(v) => self.static_gmc = v,
-            None => {
-                self.error(
-                    b"gmc: static info has no usable FB region (regions)\0",
-                    u64::from(s.num_fb_regions),
-                    0,
-                    0,
-                    0,
-                );
-                return Err(EIO);
-            }
-        }
-        let name_len = s
-            .gpu_name
-            .iter()
-            .position(|&c| c == 0)
-            .unwrap_or(s.gpu_name.len());
-        unsafe {
-            nv_rs_ga10x_text(
-                self.pci,
-                b"gmc: static info: GPU name (FB regions, engine caps 0, 1)\0".as_ptr(),
-                s.num_fb_regions,
-                s.engine_caps[0],
-                s.engine_caps[1],
-                s.gpu_name.as_ptr(),
-                name_len as u32,
-            )
-        };
-        self.note(
-            b"gmc: static info (fb_length, bar1 PDE base, bar2 PDE base, client|device handles)\0",
-            s.fb_length,
-            s.bar1_pde_base,
-            s.bar2_pde_base,
-            u64::from(s.internal_client) << 32 | u64::from(s.internal_device),
-        );
-        // the VBIOS copy is no longer needed (FWSEC-SB is built)
-        if !self.vbios.is_null() {
-            unsafe { nv_rs_clock_store_free(self.vbios.cast()) };
-            self.vbios = ptr::null_mut();
-        }
-        Ok(())
-    }
-
-    /// `kgspUnloadRm_IMPL`, normal unload: GMCAPI `GSP_SUSPEND` (flags 0, fire-and-forget), then
-    /// `kgspWaitForProcessorSuspend(TRUE)`: GSP-RM's events are handled until `MAILBOX0 & 0x80000000`.
-    #[inline(never)]
-    fn suspend_gmc(&mut self) {
-        let elem = unsafe { core::slice::from_raw_parts_mut(self.elem, fw::MAX_ELEMENT_BYTES) };
-        fw::zero(&mut elem[ELEM_GMC_DATA..ELEM_GMC_DATA + 8]); // GmcApiGspSuspendParams.flags
-        let seq = self.rpc_seq;
-        self.rpc_seq = self.rpc_seq.wrapping_add(1);
-        match gsp_gmc::stage_gmc_request(
-            &mut elem[ELEM_PAYLOAD..],
-            nv_rs_core::gpu::gsp_rpc::gmcapi_cmd::GSP_SUSPEND,
-            seq,
-            8,
-            0,
-        ) {
-            Ok(n) => {
-                if self
-                    .send_gmc(nv_rs_core::gpu::gsp_rpc::NVDM_TYPE_GMCAPI, n)
-                    .is_err()
-                {
-                    self.error(b"gmc: GSP_SUSPEND not sent\0", 0, 0, 0, 0);
-                }
-            }
-            Err(s) => self.error(
-                b"gmc: GSP_SUSPEND request (NV_STATUS)\0",
-                u64::from(s),
-                0,
-                0,
-                0,
-            ),
-        }
-        // gpuRpcConditionWait -> kgspRecvPoll: each round drains the status queue, then checks the condition. GSP-RM
-        // that posts EXEC_HS_BINARY and suspends to wait for it sets the same mailbox bit, and must get its binary run
-        // first. GSP-RM posts its events before it sets the bit, so the bit is sampled before the drain, and the wait
-        // ends only when it was set before a drain that took no record and ended on an empty queue (not on a record
-        // still being published, nor on the deadline): every event posted before the bit has then been handled, and
-        // none of them (an HS binary run) has woken GSP-RM again since the sample.
-        let end = now_ns() + RPC_POLL_TIMEOUT_US * 1000;
-        loop {
-            let suspended = self.gsp_suspended();
-            let mut out = DrainOut::default();
-            match self.drain_gmc(u32::MAX, 0, end, &mut out) {
-                Ok(_) => {}
-                Err(e) => {
-                    self.error(
-                        b"gmc: status queue failed while unloading (error)\0",
-                        e as u64,
-                        0,
-                        0,
-                        0,
-                    );
-                    break;
-                }
-            };
-            if suspended && out.records == 0 && out.empty {
-                self.note(
-                    b"gmc: GSP-RM suspended (mailbox0)\0",
-                    u64::from(self.frd(GSP, 0x040)),
-                    0,
-                    0,
-                    0,
-                );
-                break;
-            }
-            if now_ns() > end {
-                self.error(
-                    b"gmc: GSP-RM not suspended within 6 s (mailbox0)\0",
-                    u64::from(self.frd(GSP, 0x040)),
-                    0,
-                    0,
-                    0,
-                );
-                break;
-            }
-            sleep_us(100);
-        }
-    }
-}
-
-/// A driver profile is active (module parameter `ga10x_gsp_rm=<release>|<major>|auto`): boot that release's GSP-RM
-/// on the GMCAPI path.
-pub(crate) fn gmc_active() -> bool {
-    nv_rs_core::profile::active().is_some()
 }
 
 /// The zeroed state [`boot`] runs on, or `None` when the allocation fails (nothing touched).
@@ -6203,130 +4418,6 @@ fn rpc_wait_reads_its_reply_when_the_full_ring_has_no_overflow_slot() {
     });
 }
 
-/// A 615 transport over the DMA and GSP register fixtures: the status queue linked, `records` (NVDM type, payload)
-/// published in it one element each, and the posted ring full.
-#[cfg(test)]
-fn with_test_gmc_status<T>(records: &[(u8, &[u8])], run: impl FnOnce(&mut Ga10xGsp) -> T) -> T {
-    use nv_rs_core::gpu::gsp_rpc::{MCTP_MAGIC, MCTP_MSG_HEADER_VENDOR_ID_NV};
-    unsafe extern "C" {
-        fn fixture_pci_create() -> *mut c_void;
-        fn fixture_pci_close(pci: *mut c_void) -> i32;
-        fn fixture_gsp_regs(on: bool);
-    }
-    struct RegsOff;
-    impl Drop for RegsOff {
-        fn drop(&mut self) {
-            unsafe { fixture_gsp_regs(false) };
-        }
-    }
-    let pci = unsafe { fixture_pci_create() };
-    assert!(!pci.is_null());
-    unsafe { fixture_gsp_regs(true) };
-    let _regs_off = RegsOff;
-    let mut elem = std::vec![0u8; fw::MAX_ELEMENT_BYTES];
-    let mut state = alloc_state().unwrap();
-    let gsp = state.get();
-    gsp.dma = unsafe { LinuxDma::from_owned_pci(pci, 47) }.ok().unwrap();
-    gsp.elem = elem.as_mut_ptr();
-    gsp.gmc = true;
-    gsp.running = true;
-    let (_, stat) = Ga10xGsp::stat_queue_offset_gmc();
-    let size = gsp_gmc::queue::status_queue_bytes() as u32;
-    gsp.shm.alloc_into(&mut gsp.dma, stat + u64::from(size)).unwrap();
-    let msg = gsp_gmc::queue::element_size_min();
-    let mut regs = PciRegIo(ptr::null_mut(), None);
-    let r = gsp.mq.tx_create(
-        &mut regs,
-        gsp_gmc::queue::command_queue_bytes() as u32,
-        msg,
-        gsp_gmc::queue::header_align(),
-        gsp_gmc::queue::element_align(),
-        msgq_gmc::gsp_queue_head(0),
-        msgq_gmc::gsp_queue_tail(0),
-        |_| true,
-    );
-    assert_eq!(r, 0);
-    let entry_off = 1u32 << gsp_gmc::queue::element_align();
-    let their = msgq_gmc::TxHeader {
-        version_major: msgq_gmc::VERSION_MAJOR,
-        version_minor: 0,
-        size,
-        msg_size: msg,
-        msg_count: (size - entry_off) / msg,
-        entry_off,
-    };
-    let r = gsp.mq.rx_link(
-        &mut regs,
-        &their,
-        size,
-        msg,
-        msgq_gmc::gsp_msgq_head(0),
-        msgq_gmc::gsp_msgq_tail(0),
-    );
-    assert_eq!(r, 0);
-    for (i, &(nvdm_type, payload)) in records.iter().enumerate() {
-        let len = ELEM_PAYLOAD + payload.len();
-        let mut rec = std::vec![0u8; len];
-        fw::wr32(&mut rec, 0, MCTP_MAGIC).unwrap();
-        fw::wr32(&mut rec, 4, len as u32).unwrap();
-        fw::wr32(&mut rec, 8, 1).unwrap(); // MCTP_HEADER_VERSION
-        fw::wr32(&mut rec, 12, (MCTP_MSG_HEADER_VENDOR_ID_NV << 8) | (u32::from(nvdm_type) << 24)).unwrap();
-        rec[ELEM_PAYLOAD..].copy_from_slice(payload);
-        let off = stat + u64::from(entry_off + i as u32 * msg);
-        gsp.shm.write(&mut gsp.dma, off, &rec).unwrap();
-    }
-    Regs(ptr::null_mut()).wr(msgq_gmc::gsp_msgq_head(0), records.len() as u32);
-    for event in 0..POSTED_EVENT_RING as u32 {
-        gsp.test_post_event(1, event);
-    }
-
-    let result = run(gsp);
-    gsp.shm.free(&mut gsp.dma);
-    assert!(gsp.dma.close_in_place().is_ok());
-    drop(state);
-    assert_eq!(unsafe { fixture_pci_close(pci) }, 0);
-    result
-}
-
-/// An RM RPC header (`rpc_message_header_v`) for a 615 status record: `function` at 12, `sequence` at 24.
-#[cfg(test)]
-fn test_gmc_rpc_header(function: u32, sequence: u32) -> [u8; 32] {
-    let mut p = [0u8; 32];
-    fw::wr32(&mut p, 12, function).unwrap();
-    fw::wr32(&mut p, 24, sequence).unwrap();
-    p
-}
-
-#[cfg(test)]
-#[test]
-fn gmc_drain_reads_the_awaited_reply_when_the_full_ring_has_no_overflow_slot() {
-    use nv_rs_core::gpu::gsp_rpc::NVDM_TYPE_RM_RPC as RM_RPC;
-    let reply = test_gmc_rpc_header(function::GSP_RM_CONTROL, 5);
-    let post = test_gmc_rpc_header(function::EVENT_POST_EVENT, 0);
-    // GSP-RM answers the request sent with sequence 5, then posts an event
-    with_test_gmc_status(&[(RM_RPC, &reply), (RM_RPC, &post)], |gsp| {
-        let _oom = crate::kernel_vec::test_oom::FailAfterGuard::fail_after(0);
-        // no room for a post: the awaited reply is read all the same
-        let mut out = DrainOut::default();
-        assert_eq!(
-            gsp.drain_gmc(function::GSP_RM_CONTROL, 5, u64::MAX, &mut out),
-            Ok(true)
-        );
-        assert_eq!(out.records, 1);
-        assert!(gsp.has_pending_msgq());
-        // the post behind it is not: the next awaited drain ends before it, and it stays queued
-        let mut out = DrainOut::default();
-        assert_eq!(
-            gsp.drain_gmc(function::GSP_RM_CONTROL, 6, u64::MAX, &mut out),
-            Err(ENOMEM)
-        );
-        assert_eq!(out.records, 0);
-        assert!(gsp.has_pending_msgq());
-        assert_eq!(usize::from(gsp.posted_count), POSTED_EVENT_RING);
-        assert_eq!(gsp.posted_spill.0.len(), 0);
-    });
-}
-
 #[cfg(test)]
 #[test]
 fn fini_prints_the_xids_a_failed_boot_queued() {
@@ -6469,7 +4560,6 @@ pub(crate) struct BootFailure {
     pub error: i32,
     pub dma_leaked: bool,
     pub pending_hbm: u32,
-    pub launch_reached: bool,
     pub retained: Option<Heap<Ga10xGsp>>,
 }
 
@@ -6483,20 +4573,9 @@ pub(crate) fn boot(
     let g = h.get();
     Ga10xGsp::new_into(g, pci);
     g.suspend_gen = suspend_gen;
-    g.gmc = gmc_active();
-    if g.gmc {
-        note(
-            pci,
-            b"gmc: GSP-RM of the driver profile (ga10x_gsp_rm) with its RM API\0",
-            0,
-            0,
-            0,
-            0,
-        );
-    }
     // master's `gsp_abi` picks the firmware and the framing of gsp_bringup's path; this one boots a 580 GSP-RM
     // (580.196.07 on TU102 / TU116 / GA102 when driver_version is 580.196.07, else 580.178.04; its .fwversion is
-    // checked) or, with ga10x_gsp_rm=615, GSP-RM 615.71.09, and speaks that ABI whatever `gsp_abi` says
+    // checked), and speaks that ABI whatever `gsp_abi` says
     if crate::gsp_bringup::gsp_abi() != nv_rs_core::gpu::gsp_rpc::GspAbiVersion::R580 {
         note(
             pci,
@@ -6511,15 +4590,6 @@ pub(crate) fn boot(
     let (boot0, boot42) = (g.regs.rd(0), g.regs.rd(0xa00));
     let boot_id = nv_rs_core::gpu::chip_arch::BootId::from_pmc_boot(boot0, boot42);
     let family = GspFirmwareChipFamily::from_boot_id(&boot_id);
-    if let Err(error) = gmc_family_check(pci, g.gmc, family, boot0) {
-        return Err(BootFailure {
-            error,
-            dma_leaked: false,
-            pending_hbm: 0,
-            launch_reached: false,
-            retained: None,
-        });
-    }
     if fw::uses_tu_falcons(family) && (g.rd(0x1f_a828) >> 4) != 0 {
         error(
             pci,
@@ -6533,7 +4603,6 @@ pub(crate) fn boot(
             error: EBUSY,
             dma_leaked: false,
             pending_hbm: 0,
-            launch_reached: false,
             retained: None,
         });
     }
@@ -6563,7 +4632,6 @@ pub(crate) fn boot(
             error: e.0,
             dma_leaked: false,
             pending_hbm: 0,
-            launch_reached: false,
             retained: None,
         }
     })?;
@@ -6580,7 +4648,6 @@ pub(crate) fn boot(
     .and_then(|()| g.boot());
     if let Err(e) = r {
         error(pci, b"boot failed\0", e as u64, 0, 0, 0);
-        let launch_reached = g.launch_reached;
         #[cfg(not(test))]
         let _node_guard = crate::gsp_bringup::NodeLockGuard::acquire();
         let fini = g.fini();
@@ -6590,7 +4657,6 @@ pub(crate) fn boot(
             error: e,
             dma_leaked,
             pending_hbm: fini.pending_hbm_baseline,
-            launch_reached,
             retained,
         });
     }
@@ -6599,89 +4665,13 @@ pub(crate) fn boot(
 
 #[cfg(test)]
 #[test]
-fn build_system_info_gmc_wires_pcie_corelogic_and_bif_fields() {
-    let info = PciInfo {
-        bar: [0xfe00_0000, 0x10_0000_0000, 0, 0x12_0000_0000, 0, 0],
-        bar_len: [0x100_0000, 0x1_0000_0000, 0, 0x200_0000, 0, 0],
-        vendor: 0x10de,
-        device: 0x2704,
-        subsystem_vendor: 0x10de,
-        subsystem_device: 0x16bc,
-        revision: 0xa1,
-        flr_supported: 1,
-        bar0_64b: 1,
-        behind_bridge: 1,
-        dev_id: 0x0100,
-        max_user_va: 0x0000_7fff_ffff_f000,
-        page_size: 4096,
-        domain: 0,
-        link_cap: 0x0043_e844,
-        hypervisor_type: 3, // KVM
-        is_passthru: 1,
-        upstream_l0s_unsupported: 1,
-        upstream_l1_unsupported: 1,
-        upstream_address_valid: 1,
-        fhb_revision_id: 0x07,
-        fhb_device_id: 0x14d8,
-        fhb_vendor_id: 0x1022,
-        fhb_subdevice_id: 0x14d8,
-        fhb_subvendor_id: 0x1022,
-        primary_vga: 1,
-        console_fb_size: 0x0100_0000,
-        pf0_device_control2: 0x0000_0050,
-        chipset_l1ss_enable: 0x0000_000f,
-        pcie_atomics_cpl_dev_cap_mask: 0x7f,
-        pcie_atomics_op_mask: 0x7,
-        ..PciInfo::default()
-    };
-    let ad107 = BootId::decode(0x1970_00a1, 0x1970_00a1);
-    let s = Ga10xGsp::build_system_info_gmc(&info, &ad107, GspFirmwareChipFamily::Ad10x, true);
-    assert!(s.gpu_behind_bridge);
-    assert!(s.upstream_l0s_unsupported);
-    assert!(s.upstream_l1_unsupported);
-    assert!(s.upstream_address_valid);
-    assert_eq!(s.hypervisor_type, 3);
-    assert!(s.is_passthru);
-    assert!(s.is_primary);
-    assert_eq!(
-        s.console_mem_size,
-        gsp_gmc::reserved_console_size(info.console_fb_size, true)
-    );
-    let bif = s.bif.expect("bif populated");
-    assert_eq!(bif.pf0_device_control2, 0x0000_0050);
-    assert_eq!(bif.chipset_l1ss_enable, 0x0000_000f);
-    assert_eq!(bif.pcie_atomics_cpl_dev_cap_mask, 0x7f);
-    assert_eq!(bif.pcie_atomics_op_mask, 0x7);
-    assert_eq!(bif.link_cap, 0x0043_e844);
-    assert!(bif.flr_supported);
-    assert!(bif.bar0_64b_supported);
-    let cl = s.core_logic.expect("core_logic populated");
-    assert_eq!(cl.flags, 1);
-    assert_eq!(cl.fhb.vendor_id, 0x1022);
-    assert_eq!(cl.fhb.device_id, 0x14d8);
-    assert_eq!(cl.fhb.subvendor_id, 0x1022);
-    assert_eq!(cl.fhb.subdevice_id, 0x14d8);
-    assert_eq!(cl.fhb.revision_id, 0x07);
-
-    // Clamping of out-of-range hypervisor_type to OS_HYPERVISOR_UNKNOWN.
-    let mut bare = info;
-    bare.hypervisor_type = 99;
-    let s_bare = Ga10xGsp::build_system_info_gmc(&bare, &ad107, GspFirmwareChipFamily::Ad10x, false);
-    assert_eq!(s_bare.hypervisor_type, OS_HYPERVISOR_UNKNOWN);
-
+fn effective_flr_supported_follows_devcap_except_on_gb20b() {
     // GB20B (DGX Spark GB10) suppresses FLR even when PCIe DevCap advertises FLR.
     let gb20b = BootId::decode(0x1bb0_00a1, 0x1bba_1000);
     assert!(!Ga10xGsp::effective_flr_supported(&gb20b, 1));
-    let s_gb20b = Ga10xGsp::build_system_info_gmc(&info, &gb20b, GspFirmwareChipFamily::Gb20y, false);
-    assert!(!s_gb20b.bif.expect("bif populated").flr_supported);
     let gb202 = BootId::decode(0x1b20_00a1, 0x1b20_00a1);
     assert!(Ga10xGsp::effective_flr_supported(&gb202, 1));
     assert!(!Ga10xGsp::effective_flr_supported(&gb202, 0));
-
-    // Encodes cleanly through gsp_gmc::encode_system_info into a standard NVKV buffer.
-    let mut buf = [0u8; 4096];
-    let words = gsp_gmc::encode_system_info(&mut buf, &s).expect("encode_system_info");
-    assert!(words > 16);
 }
 
 #[cfg(test)]

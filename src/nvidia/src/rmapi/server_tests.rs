@@ -891,35 +891,7 @@ fn gsp_host_side_controls_keep_cpu_rm_compute_policy_off_gsp_rm() {
     let short_top = escape_top(&[mine, 0xcaf0_0001]);
     assert!(node.gsp_forward_allowed(&CALLER, 0x2a, &short_top));
 
-    // Under Gmc every host-side control stays host-only, and GSS-legacy 0x2080_8165 (bit 15 set,
-    // ROUTE_TO_PHYSICAL in 580.178.04) forwards to GSP-RM. Both forwarder checks (ioctl ownership and
-    // the flat check the modeset escape also takes) must agree.
     use crate::gpu::{gsp_pointer_controls::escape_forwards_flat, gsp_rpc::GspAbiVersion};
-    use crate::rmapi::abi::{self, Abi};
-    abi::set_thread_override(Some(Abi::Gmc));
-    let got = GSP_HOST_SIDE_CONTROLS.map(|cmd| {
-        let top = escape_top(&[mine, 0xcaf0_0001, cmd, 0, 0, 0, 0, 0]);
-        (
-            cmd,
-            node.gsp_forward_allowed(&CALLER, 0x2a, &top),
-            escape_forwards_flat(GspAbiVersion::R580, 0x2a, &top),
-        )
-    });
-    let gss_legacy_top = escape_top(&[mine, 0xcaf0_0001, 0x2080_8165, 0, 0, 0, 0, 0]);
-    let gss_legacy = (
-        node.gsp_forward_allowed(&CALLER, 0x2a, &gss_legacy_top),
-        escape_forwards_flat(GspAbiVersion::R580, 0x2a, &gss_legacy_top),
-    );
-    abi::set_thread_override(None);
-    for (cmd, allowed, flat) in got {
-        assert!(!allowed, "{cmd:#x} gsp_forward_allowed");
-        assert_eq!(flat, allowed, "{cmd:#x} escape_forwards_flat");
-    }
-    assert_eq!(
-        gss_legacy,
-        (true, true),
-        "0x2080_8165 under Gmc must forward to GSP-RM"
-    );
 }
 
 /// A user may not take a client handle the driver uses outside this server.
@@ -1246,45 +1218,6 @@ fn debugger_alloc_keeps_own_client_and_admin() {
 }
 
 #[test]
-fn gss_legacy_controls_are_not_sized_by_an_exported_row_under_615() {
-    use crate::rmapi::abi::{self, Abi};
-    let mut server: Server<4, 64> = Server::new();
-    let mut request = Alloc {
-        root: 0,
-        parent: 0,
-        new: 0,
-        class: 0x41,
-        flags: 0,
-    };
-    assert_eq!(
-        server.alloc(&CALLER, &mut request, false, &mut [], &mut NoObjects),
-        status::OK
-    );
-    let control = |cmd: u32, params_size: u32| Control {
-        client: request.new,
-        object: request.new,
-        cmd,
-        flags: 0,
-        params_size,
-        pointer_nonnull: params_size != 0,
-    };
-    // 0x208081f4 is exported by a 615 class with 2052 bytes; the 615 RM forwards it to GSP-RM before any lookup
-    let row = abi::tables(Abi::Gmc)
-        .methods
-        .iter()
-        .find(|m| m.id == 0x2080_81f4)
-        .map(|m| m.param_size);
-    assert_eq!(row, Some(2052));
-    abi::set_thread_override(Some(Abi::Gmc));
-    let gss = server.control_plan(&CALLER, &control(0x2080_81f4, 7));
-    // an ordinary 615 control keeps its fixed size
-    let ordinary = server.control_plan(&CALLER, &control(0x2080_0102, 7));
-    abi::set_thread_override(None);
-    assert_eq!(gss, ControlPlan::Copy(7));
-    assert_eq!(ordinary, ControlPlan::Done(status::INVALID_ARGUMENT));
-}
-
-#[test]
 fn global_control_index_preserves_first_match_and_misses() {
     use super::control_lookup::first_by_id;
     use super::control_table::METHODS;
@@ -1310,42 +1243,11 @@ fn global_control_index_preserves_first_match_and_misses() {
 }
 
 const FLAG_PRIVILEGED: u32 = 0x4;
-const FLAG_NON_PRIVILEGED: u32 = 0x8;
-
-/// The 580.178.04 commands a 615-or-later client may send without being an administrator, read from the
-/// tables: PRIVILEGED in 580.178.04, and NON_PRIVILEGED with the same parameter block in every compiled-in
-/// GMCAPI-generation profile.
-fn privileged_in_580_only() -> Vec<u32> {
-    use crate::rmapi::control_table::METHODS;
-    let mut found: Vec<u32> = METHODS
-        .iter()
-        .filter(|old| old.flags & FLAG_PRIVILEGED != 0)
-        .filter(|old| {
-            crate::profile::PROFILES.iter().all(|profile| {
-                profile.tables.methods.iter().any(|new| {
-                    new.id == old.id
-                        && new.class == old.class
-                        && new.param_size == old.param_size
-                        && new.flags & FLAG_NON_PRIVILEGED != 0
-                        && new.flags & FLAG_PRIVILEGED == 0
-                })
-            })
-        })
-        .map(|old| old.id)
-        .collect();
-    found.sort_unstable();
-    found.dedup();
-    found
-}
 
 #[test]
 fn r615_unprivileged_controls_are_the_ones_the_release_tables_relax() {
     // NV2080_CTRL_CMD_CE_GET_LCE_SHIM_INFO: 0x145 in 580.178.04, 0x149 from 615.71.09 on, 12 bytes in both.
-    let relaxed = privileged_in_580_only();
-    assert_eq!(relaxed, [0x2080_2a0c]);
-    for &cmd in &relaxed {
-        assert!(r615_unprivileged_control(cmd));
-    }
+    assert!(r615_unprivileged_control(0x2080_2a0c));
     // A command the 615 generation relaxed with a different parameter block is not one of them
     // (0x2080_1361: 16 bytes PRIVILEGED in 580.178.04, 8,208 bytes NON_PRIVILEGED from 615.71.09 on).
     assert!(!r615_unprivileged_control(0x2080_1361));
@@ -1353,13 +1255,11 @@ fn r615_unprivileged_controls_are_the_ones_the_release_tables_relax() {
 }
 
 #[test]
-fn lce_shim_info_needs_no_administrator_under_the_580_interface_only() {
-    use crate::rmapi::abi::{set_thread_override, Abi};
+fn lce_shim_info_needs_no_administrator_under_the_580_interface() {
     const LCE_SHIM_INFO: u32 = 0x2080_2a0c;
     // Still PRIVILEGED in 580.178.04's table: NV2080_CTRL_CMD_CE_UPDATE_PCE_LCE_MAPPINGS_V2 (the next entry).
     const STILL_PRIVILEGED: u32 = 0x2080_2a0d;
 
-    set_thread_override(Some(Abi::R580));
     let method = control_info(LCE_SHIM_INFO).unwrap();
     assert_ne!(method.flags & FLAG_PRIVILEGED, 0);
     assert!(unprivileged_since_r615(LCE_SHIM_INFO));
@@ -1368,9 +1268,4 @@ fn lce_shim_info_needs_no_administrator_under_the_580_interface_only() {
         0
     );
     assert!(!unprivileged_since_r615(STILL_PRIVILEGED));
-
-    // Under a GMCAPI-generation interface the active table is the release's own: nothing is added.
-    set_thread_override(Some(Abi::Gmc));
-    assert!(!unprivileged_since_r615(LCE_SHIM_INFO));
-    set_thread_override(None);
 }

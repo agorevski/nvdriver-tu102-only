@@ -59,31 +59,11 @@ fn parameter_blocks_match_the_615_headers() {
 }
 
 #[test]
-fn control_sizes_and_flags_follow_the_615_tables() {
-    use crate::rmapi::abi::Abi;
-    use crate::rmapi::server::control_info_in;
-    // (command, size, ROUTE_TO_PHYSICAL): the two internal controls go to GSP-RM, the kernel-side RM answers the rest
-    for (cmd, size, physical) in [
-        (
-            cmd_init_user_shared_data(),
-            INTERNAL_PARAMS_BYTES as u32,
-            true,
-        ),
-        (cmd_set_data_poll(), INTERNAL_PARAMS_BYTES as u32, true),
-        (CMD_REQUEST_DATA_POLL, 8, false),
-        (CMD_REQUEST_POLL_INTERVAL, 4, false),
-        (cmd_get_supported_features(), 4, false),
-    ] {
-        let m = control_info_in(Abi::Gmc, cmd).unwrap_or_else(|| panic!("{cmd:#010x}"));
-        assert_eq!(m.param_size, size, "{cmd:#010x}");
-        assert_eq!(m.flags & 0x40 != 0, physical, "{cmd:#010x}");
-    }
+fn control_sizes_follow_the_580_tables() {
+    use crate::rmapi::server::control_info;
     // 580 numbers the feature query differently and has no interval control
-    assert!(control_info_in(Abi::R580, CMD_REQUEST_POLL_INTERVAL).is_none());
-    assert_eq!(
-        control_info_in(Abi::R580, 0x2080_81ea).map(|m| m.param_size),
-        Some(4)
-    );
+    assert!(control_info(CMD_REQUEST_POLL_INTERVAL).is_none());
+    assert_eq!(control_info(0x2080_81ea).map(|m| m.param_size), Some(4));
 }
 
 #[test]

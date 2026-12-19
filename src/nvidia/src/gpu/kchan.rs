@@ -2,8 +2,8 @@
 //! the RM objects, their order and wire parameters, channel memory and VA geometry, copy-engine /
 //! GRCE selection, work-submit token notification, and failure/idle release policy.
 //!
-//! Works across both R580 (`CHANNEL_ALLOC_580`, 368 B) and GMCAPI 615/620/621 (`DriverProfile`
-//! `rm_layout::ChannelAlloc`, 376 B) and across Turing through Blackwell channel/copy classes.
+//! Works with the R580 channel allocation layout ([`CHANNEL_ALLOC_580`], 368 B) and across Turing
+//! through Blackwell channel/copy classes.
 //! The kernel layer (`ga10x_kchan.rs`) allocates the backing memory, maps it, and sends the RPCs.
 //!
 //! The object sequence follows NVIDIA's `ceutilsConstruct_IMPL` (`ce_utils.c:248-404`): client,
@@ -15,7 +15,46 @@
 #![forbid(unsafe_code)]
 
 use super::ga10x_gsp::{copy, rd32, wr16, wr32, wr64, zero, Error, Result};
-use super::gsp_gmc::rm_layout::ChannelAlloc;
+
+/// The fields of `NV_CHANNEL_ALLOC_PARAMS` the kernel side reads or fills, by offset.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChannelAlloc {
+    pub bytes: usize,
+    /// The end of the part a client fills (`hObjectEccError` included).
+    pub user_end: usize,
+    pub h_userd_memory: usize,
+    pub userd_offset: usize,
+    pub engine_type: usize,
+    pub cid: usize,
+    pub sub_device_id: usize,
+    pub instance_mem: usize,
+    pub userd_mem: usize,
+    pub ramfc_mem: usize,
+    pub mthdbuf_mem: usize,
+    pub h_phys_channel_group: usize,
+    pub internal_flags: usize,
+    pub error_notifier_mem: usize,
+    pub process_id: usize,
+}
+
+/// 580.178.04 (the offsets the GA10x path has used since trial 2).
+pub const CHANNEL_ALLOC_580: ChannelAlloc = ChannelAlloc {
+    bytes: 0x170,
+    user_end: 0x90,
+    h_userd_memory: 0x20,
+    userd_offset: 0x40,
+    engine_type: 0x80,
+    cid: 0x84,
+    sub_device_id: 0x88,
+    instance_mem: 0x90,
+    userd_mem: 0xa8,
+    ramfc_mem: 0xc0,
+    mthdbuf_mem: 0xd8,
+    h_phys_channel_group: 0xf0,
+    internal_flags: 0xf4,
+    error_notifier_mem: 0xf8,
+    process_id: 0x128,
+};
 
 /// `NV01_ROOT`, `NV01_DEVICE_0`, `NV20_SUBDEVICE_0`, `FERMI_VASPACE_A`.
 pub const CLASS_ROOT: u32 = 0x0;
@@ -511,8 +550,7 @@ impl Rpc {
         }
     }
 
-    /// Wire parameter byte count for this RPC under `layout` (`CHANNEL_ALLOC_580` for R580 or
-    /// `rm_layout::channel_alloc()` for GMCAPI 615/620/621).
+    /// Wire parameter byte count for this RPC under `layout` (`CHANNEL_ALLOC_580`).
     pub const fn params_len(self, layout: &ChannelAlloc) -> usize {
         match self {
             Rpc::Client => CLIENT_PARAMS,
@@ -584,7 +622,7 @@ pub fn schedule_params(out: &mut [u8]) -> Result<()> {
 
 /// Encodes the client-side prefix (`out[..layout.user_end]`) of `NV_CHANNEL_ALLOC_PARAMS`
 /// (`_memUtilsAllocateChannel`, `mem_utils_gm107.c:1141-1149,1184,1206-1210`) for copy engine
-/// `ce` under `layout` (R580 or GMCAPI 615/620/621).
+/// `ce` under `layout` (R580).
 pub fn channel_request(out: &mut [u8], layout: &ChannelAlloc, ce: u32, spec: &Spec) -> Result<()> {
     let eng = copy_engine_nv2080_type(ce).ok_or(Error::BadLayout)?;
     let (h, geo) = (&spec.handles, &spec.geometry);

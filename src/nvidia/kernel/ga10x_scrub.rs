@@ -343,7 +343,7 @@ fn init_inner(g: &mut Ga10xGpu) -> Result<(), i32> {
     g.sys.alloc_dma_buf(&mut g.scrub.ring, RING_BYTES)?;
     let ring_dma = g.scrub.ring.addr();
 
-    let l = objs::channel_layout(g);
+    let l = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
     let mut pb = crate::ga10x_mem::params(l.bytes.max(120))?;
 
     // 1. Private internal GSP-RM client, device, subdevice, and kernel-managed VA space.

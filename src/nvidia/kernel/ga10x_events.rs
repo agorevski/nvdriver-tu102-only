@@ -93,7 +93,7 @@ pub(crate) fn fast_post_nonstall(_gpu: u32, mask: u32) -> u32 {
 /// - `0` = GR0 (`MC_ENGINE_IDX_GR0` `0x54` / `NV2080_NOTIFIERS_GR0` `0x0c`)
 /// - `1..=10` = CE0..9 (`MC_ENGINE_IDX_CE0..9` `0x0f..=0x18` / `NV2080_NOTIFIERS_CE0..9` `0x17..=0x20`)
 /// - `11` = GSP stall (`MC_ENGINE_IDX_GSP` `0x32`, MSGQ async events)
-/// - `12` = Display stall (`MC_ENGINE_IDX_DISP` `0x02` / `DISP_LOW` `0xb1` on R580, `0xb5` on GMCAPI/R620, head VBLANK timing)
+/// - `12` = Display stall (`MC_ENGINE_IDX_DISP` `0x02` / `DISP_LOW` `0xb1` on R580, head VBLANK timing)
 /// - `13..=20` = NVDEC0..7 (`MC_ENGINE_IDX_NVDEC0..7` `0x41..=0x48` / `NV2080_NOTIFIERS_NVDEC0..7` `0x0e..=0x15`)
 /// - `21..=24` = NVENC0..3 (`MC_ENGINE_IDX_MSENC0..3` `0x26..=0x29` / `NV2080_NOTIFIERS_MSENC0..2` `0x26..=0x28`, `MSENC3` `0xb7`)
 /// - `25` = NVJPG0 (`MC_ENGINE_IDX_NVJPG0` `0x33` / `NV2080_NOTIFIERS_NVJPG0` `0x7e`)
@@ -1105,7 +1105,7 @@ static GA10X_OPS: IrqCallbacks = IrqCallbacks {
 };
 
 /// At boot: GSP-RM's kernel interrupt table (`NV2080_CTRL_CMD_INTERNAL_INTR_GET_KERNEL_TABLE` 0x20800a5c, 0x840
-/// bytes on R580/615 and 0x850 bytes on 620/621: tableLen, table[128] of { u16 engineIdx; u32 pmcIntrMask,
+/// bytes on R580: tableLen, table[128] of { u16 engineIdx; u32 pmcIntrMask,
 /// vectorStall, vectorNonStall }), the GR0 (`MC_ENGINE_IDX_GR0` 84) and CE0..9 (15..24) non-stall vectors,
 /// then prepare the PCI IRQs for our handler. The IRQs are armed when the first event is registered ([`arm`]).
 #[inline(never)]
@@ -1122,8 +1122,7 @@ pub(crate) fn setup(g: &mut Ga10xGpu) -> Result<(), i32> {
     if !unsafe { nv_rs_ga10x_events_enabled() } {
         return Ok(());
     }
-    let gmc = g.gmc();
-    let table_bytes = fw::intr_kernel_table_param_size(gmc);
+    let table_bytes = fw::intr_kernel_table_param_size();
     let mut p = crate::ga10x_mem::params(table_bytes)?;
     let (c, s) = (g.mem.info.client, g.mem.info.subdevice);
     let st = g.rm_control(
@@ -1198,8 +1197,8 @@ pub(crate) fn setup(g: &mut Ga10xGpu) -> Result<(), i32> {
         }
     }
     // MC_ENGINE_IDX_DISP (0x02) on Ampere/Turing and MC_ENGINE_IDX_DISP_LOW (0xb1 on R580,
-    // 0xb5 on GMCAPI/R620+, engine_idx.h:163 / :168) on Ada/Hopper+.
-    e.vec[SLOT_DISP] = fw::resolve_disp_stall_vector(b, gmc);
+    // engine_idx.h:163) on Ada/Hopper+.
+    e.vec[SLOT_DISP] = fw::resolve_disp_stall_vector(b);
     e.recompute_leaves();
     ga10x_gsp::note(
         g.pci,

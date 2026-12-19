@@ -955,7 +955,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
     /// before its parameter copy changes `top` (its status field).
     /// Stateless `prepare()` fast path for `NV_ESC_RM_ALLOC` (`0x2b`): computes the
     /// user parameter `(address, len)` to copy without needing `nv_rs_rmapi_lock`.
-    /// The size is the active interface's (`abi::parameter_size`, as in [`Self::prepare`] and
+    /// The size is the active interface's (`resources::parameter_size`, as in [`Self::prepare`] and
     /// the server's own check): under a driver profile a class can be larger than in the 580
     /// table (615.71.09: `0xa06c` 28 vs 20 bytes, `0x503b` 88 vs 72).
     pub fn prepare_alloc_stateless(control_node: bool, top: &[u8]) -> (u64, usize) {
@@ -966,7 +966,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
             return (0, 0);
         };
         let address = quad(top, 16);
-        match crate::rmapi::abi::parameter_size(class, address != 0) {
+        match crate::resources::parameter_size(class, address != 0) {
             Ok(len) => (address, len as usize),
             Err(_) => (0, 0),
         }
@@ -1015,7 +1015,7 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         match escape {
             escape::RM_ALLOC => {
                 let address = quad(top, 16);
-                match crate::rmapi::abi::parameter_size(class, address != 0) {
+                match crate::resources::parameter_size(class, address != 0) {
                     Ok(len) => {
                         // R620 userspace sends a 376-byte `NV_CHANNEL_ALLOC_PARAMS` (it inserted
                         // `hHandleVASpace` at +0x20); on a GSP-RM GPU ask for the whole struct so
@@ -8273,32 +8273,6 @@ mod version_negotiation_tests {
         assert_eq!(step, Step::Copy { address: addr, len });
         assert_eq!(addr, 0x7f00_0000_1000);
         assert!(len > 0);
-
-        // Under a driver profile the fast path sizes the copy as the locked path and the server do:
-        // every class whose 615.71.09 size differs from the 580 table (trial 615-10: the TSG's 20
-        // bytes against the server's 28 refused every CUDA context with INVALID_ARGUMENT).
-        crate::rmapi::abi::set_thread_override(Some(crate::rmapi::abi::Abi::Gmc));
-        for (class, size) in [
-            (0xa06cu32, 28usize),
-            (0x503b, 88),
-            (0xc46f, 376),
-            (0xc96f, 376),
-        ] {
-            let mut top = [0u8; 48];
-            set_word(&mut top, 12, class);
-            set_quad(&mut top, 16, 0x7f00_0000_2000);
-            let stateless = ControlNode::<8, 64>::prepare_alloc_stateless(true, &top);
-            assert_eq!(stateless, (0x7f00_0000_2000, size), "{class:#x}");
-            assert_eq!(
-                node.prepare(&call, &mut top),
-                Step::Copy {
-                    address: 0x7f00_0000_2000,
-                    len: size
-                },
-                "{class:#x}"
-            );
-        }
-        crate::rmapi::abi::set_thread_override(None);
 
         // Short/rejected buffer returns (0, 0)
         let mut short = [0u8; 8];

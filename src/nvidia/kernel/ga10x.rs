@@ -12,7 +12,7 @@ use core::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, AtomicUsiz
 
 use crate::ga10x_events::Events;
 use crate::ga10x_gsp::{
-    self, Ga10xGsp, Heap, PciInfo, EBUSY, EINVAL, EIO, ENODEV, ENOMEM, EOPNOTSUPP, EREMOTEIO,
+    self, Ga10xGsp, Heap, PciInfo, EBUSY, EINVAL, EIO, ENODEV, ENOMEM, EREMOTEIO,
 };
 use crate::ga10x_mem::Ga10xMem;
 use crate::ga10x_objects::{GoldenTemps, Objects, SysPool};
@@ -177,68 +177,6 @@ impl Slot {
         }
         self.finish_teardown(0, 0, false, 0);
         true
-    }
-}
-
-/// A driver profile's GSP-RM boot of a GPU is tried once until it is confirmed over: after a failed boot later opens of
-/// that GPU are refused instead of booting GSP-RM again on it; a GPU whose GSP-RM was stopped cleanly (`end`: falcons
-/// and DMA confirmed stopped, nothing left to restore, e.g. for suspend or RTD3) is re-armed, so the open after resume
-/// boots it again, and so is one whose open failed before GSP-RM's boot started (an allocation before
-/// `ga10x_gsp::boot`). Other GPUs keep their own attempt. An entry is a GPU that was tried: its PCI address
-/// ([`GMC_TRIED_ID`], `gpu_id + 1`, 0: free) and its whole PCIe device serial number ([`GMC_TRIED_DSN`]), so another
-/// card later found at the same address is a GPU of its own (a card without a serial number cannot be told apart and
-/// stays refused). An address holds one entry: a different card found there replaces the previous card's entry, since
-/// that card was physically removed (a logical remove and rescan of the same card keeps its serial number, and so its
-/// refusal). The table only fills when more addresses than [`GMC_TRIED_ENTRIES`] had a failed boot. A free entry is
-/// claimed by its address (compare-exchange), so two GPUs never share one; an entry's serial number is only written
-/// by the boot or the stop of the GPU at that address. The slot quarantine is separate and is not touched here.
-static GMC_TRIED_ID: [AtomicU64; GMC_TRIED_ENTRIES] =
-    [const { AtomicU64::new(0) }; GMC_TRIED_ENTRIES];
-static GMC_TRIED_DSN: [AtomicU64; GMC_TRIED_ENTRIES] =
-    [const { AtomicU64::new(0) }; GMC_TRIED_ENTRIES];
-const GMC_TRIED_ENTRIES: usize = 32;
-
-/// The entry of the GPU at `gpu_id` (whichever card), if any.
-fn gmc_entry(gpu_id: u32) -> Option<usize> {
-    let id = u64::from(gpu_id) + 1;
-    GMC_TRIED_ID
-        .iter()
-        .position(|t| t.load(Ordering::Acquire) == id)
-}
-
-/// Records the first GMCAPI boot of the GPU at `gpu_id` with serial number `dsn`; `true` when it was tried already
-/// (or no entry is left to record it).
-fn gmc_tried_before(gpu_id: u32, dsn: u64) -> bool {
-    // the entry of another card at this address is taken over, else a free one is claimed
-    match gmc_entry(gpu_id) {
-        Some(i) if GMC_TRIED_DSN[i].load(Ordering::Acquire) == dsn => true,
-        Some(i) => {
-            GMC_TRIED_DSN[i].store(dsn, Ordering::Release);
-            false
-        }
-        None => {
-            let id = u64::from(gpu_id) + 1;
-            for (i, t) in GMC_TRIED_ID.iter().enumerate() {
-                if t.compare_exchange(0, id, Ordering::AcqRel, Ordering::Acquire)
-                    .is_ok()
-                {
-                    GMC_TRIED_DSN[i].store(dsn, Ordering::Release);
-                    return false;
-                }
-            }
-            true
-        }
-    }
-}
-
-/// A clean stop of the GMCAPI GSP-RM of the card at `gpu_id` with serial number `dsn` (see [`GMC_TRIED_ID`]): its
-/// next open may boot it again. Only that card's entry is cleared; another card's failed attempt at the same address
-/// stays.
-fn gmc_rearm(gpu_id: u32, dsn: u64) {
-    if let Some(i) = gmc_entry(gpu_id) {
-        if GMC_TRIED_DSN[i].load(Ordering::Acquire) == dsn {
-            GMC_TRIED_ID[i].store(0, Ordering::Release);
-        }
     }
 }
 
@@ -451,9 +389,7 @@ impl Ga10xGpu {
     }
 
     /// Applies opt-in `gpc_clk_offset_mhz` / `mem_clk_offset_mhz` via GSP-RM's
-    /// `0x2080_9029` -> `0x2080_9030` -> `0x2080_d031` sequence, clamped to VBIOS bounds. GSP-RM 615
-    /// (`gmc`) takes the same sequence and sizes: its own NVML sends these three controls at 904 and
-    /// 1544 bytes for `nvmlDeviceSetGpcClkVfOffset` / `nvmlDeviceSetMemClkVfOffset`.
+    /// `0x2080_9029` -> `0x2080_9030` -> `0x2080_d031` sequence, clamped to VBIOS bounds.
     #[inline(never)]
     fn apply_boot_clock_offsets_locked(&mut self) {
         use nv_rs_core::gpu::gsp_clk_offset as co;
@@ -466,12 +402,8 @@ impl Ga10xGpu {
             self.boot_clk_offsets_applied = true;
             return;
         }
-        // The 615 export table lists none of the three (its NVML calls reach GSP-RM through the gmc
-        // pass-through): there an absent entry is the observed size, a listed one must still match.
-        let gmc = self.gmc();
-        let size_is = |cmd: u32, bytes: usize| match nv_rs_core::rmapi::server::control_info(cmd) {
-            Some(m) => m.param_size as usize == bytes,
-            None => gmc,
+        let size_is = |cmd: u32, bytes: usize| {
+            nv_rs_core::rmapi::server::control_info(cmd).is_some_and(|m| m.param_size as usize == bytes)
         };
         let sizes_ok = size_is(co::CMD_CLK_DOMAINS_GET_INFO, co::GET_INFO_BYTES)
             && size_is(co::CMD_CLK_DOMAINS_GET_CONTROL, co::CONTROL_BYTES)
@@ -713,11 +645,6 @@ impl Ga10xGpu {
             self.device_info()?;
         }
         Ok(())
-    }
-
-    /// GSP-RM 615.71.09 (`ga10x_gsp_rm=615`).
-    pub(crate) fn gmc(&self) -> bool {
-        !self.gsp.is_null() && unsafe { (*self.gsp).gmc }
     }
 
     /// The GPU's and its root port's PCIe Link Capabilities and Link Control/Status registers,
@@ -1100,8 +1027,8 @@ impl Ga10xGpu {
     #[inline(never)]
     fn user_register_access_map(&mut self, info: &fw::StaticInfo) -> Result<u64, i32> {
         const CMD: u32 = 0x2080_0a41;
-        // R580 has two 4 KiB arrays; the GMC layout expands the compressed map.
-        let len = if self.gmc() { 20492 } else { 8204 };
+        // R580 has two 4 KiB arrays.
+        let len = 8204;
         match self
             .scratch_control_status(info.client, info.subdevice, CMD, len, |_| {})
             .map(|b| fw::rd32(b, 0).map(|n| u64::from(n).next_multiple_of(4)))
@@ -1524,11 +1451,6 @@ impl Ga10xGpu {
     #[inline(never)]
     pub(crate) fn poll_hwmon(&mut self) -> nv_rs_core::gpu::hwmon_telemetry::HwmonSample {
         use nv_rs_core::gpu::hwmon_telemetry as ht;
-        // as at bring-up: the PMGR/CLK/PERF/thermal controls are not sent to a GMCAPI-release GSP-RM (their layouts
-        // there are not verified); the sample stays empty, so no hwmon value is valid
-        if self.gmc() {
-            return ht::HwmonSample::default();
-        }
         let transport_ok = if self.hwmon_disc.should_probe() {
             self.probe_hwmon_static()
         } else {
@@ -1685,27 +1607,6 @@ impl Ga10xGpu {
     // ---- facts from GSP-RM at boot ----
     #[inline(never)]
     fn static_info(&mut self) -> Result<fw::StaticInfo, i32> {
-        if self.gmc() {
-            // 615: decoded from the GSP_INIT answer at boot (GET_GSP_STATIC_INFO is gone)
-            let s = unsafe { (*self.gsp).static_gmc };
-            ga10x_gsp::note(
-                self.pci,
-                b"static info: FB length, heap base, limit, BAR1 root\0",
-                s.fb_length,
-                s.heap_base,
-                s.heap_limit,
-                s.bar1_pde,
-            );
-            ga10x_gsp::note(
-                self.pci,
-                b"static info: internal client, device, subdevice, engineCaps[0]\0",
-                u64::from(s.client),
-                u64::from(s.device),
-                u64::from(s.subdevice),
-                u64::from(s.engine_caps[0]),
-            );
-            return Ok(s);
-        }
         let b = self.scratch(fw::static_info::BYTES)?;
         let _ = b;
         let (res, n) = self.rpc_scratch(function::GET_GSP_STATIC_INFO, fw::static_info::BYTES)?;
@@ -1752,13 +1653,8 @@ impl Ga10xGpu {
     /// `info.subdevice` so the internal VRAM pool can be sized from exact GR0 buffer footprints.
     #[inline(never)]
     fn query_gr_buffer_info(&mut self, info: &fw::StaticInfo) -> Result<(), i32> {
-        use nv_rs_core::gpu::gsp_gmc::rm_layout;
-        // NV2080_CTRL_INTERNAL_STATIC_KGR_GET_INFO_PARAMS: 0xe80 bytes on 580, 4032 on 615 (infoList 58 -> 63)
-        let info_len = if self.gmc() {
-            rm_layout::kgr_get_info_bytes()
-        } else {
-            0xe80
-        };
+        // NV2080_CTRL_INTERNAL_STATIC_KGR_GET_INFO_PARAMS: 0xe80 bytes on 580
+        let info_len = 0xe80;
         let mut p = crate::ga10x_mem::params(info_len)?;
         let (c, s) = (info.client, info.subdevice);
         // Require copied-back output (`(0, true)`) before sizing the internal VRAM pool from
@@ -1878,7 +1774,7 @@ impl Ga10xGpu {
     }
 
     /// Decides once per bring-up whether NV0080 GET_CLASSLIST(_V2) uses the 580.178.04 CPU-RM list: only where its
-    /// evidence holds ([O] AD106M GeForce with display; `!gmc()` is the 580 path, any profile sets it). Headless,
+    /// evidence holds ([O] AD106M GeForce with display). Headless,
     /// non-GeForce (L4/L40/L40S: `_nv030928rm` GRID-displayless predicate) and other AD10x chips keep GSP-RM's
     /// answer, as does a board whose boot query of GSP-RM's own list failed (PMU class unknown).
     #[inline(never)]
@@ -1887,7 +1783,7 @@ impl Ga10xGpu {
         self.gsp_lists_pmu_class = false;
         self.mem.sec2_class = false;
         let id = self.boot_id();
-        if self.gmc() || id.architecture != 0x190 || id.implementation != 6 || self.display_fused_off() {
+        if id.architecture != 0x190 || id.implementation != 6 || self.display_fused_off() {
             return Ok(());
         }
         let Some(product) =
@@ -1906,8 +1802,7 @@ impl Ga10xGpu {
         if !product.name.starts_with("NVIDIA GeForce") {
             return Ok(());
         }
-        // SEC2 is an exposed engine where the static 580 class database has a SEC2 class (AD106, GeForce, not the
-        // 615/GMC path: no evidence there). The query below decides only the PMU class, so its failure does not hide SEC2.
+        // SEC2 is an exposed engine where the static 580 class database has a SEC2 class (AD106, GeForce). The query below decides only the PMU class, so its failure does not hide SEC2.
         self.mem.sec2_class =
             nv_rs_core::gpu::class_list_gmc::ad10x_580_has_sec2(id.implementation);
         // a stopped transport fails bring-up (boot_rm's error path tears GSP-RM down); other failures keep GSP-RM's list
@@ -1922,19 +1817,8 @@ impl Ga10xGpu {
     /// { engineData[16|17|18] (RM_ENGINE_TYPE 2, RUNLIST 3), pbdmaIds[2], pbdmaFaultIds[2], numPbdmas, engineName[16] }.
     #[inline(never)]
     fn device_info(&mut self) -> Result<(), i32> {
-        use nv_rs_core::gpu::gsp_gmc::rm_layout;
-        // NV2080_CTRL_FIFO_DEVICE_ENTRY: 100 bytes on 580, 104 on 615, 108 on 620.85/621.73.
-        let (len, stride, entries_off, eng_off, rl_off) = if self.gmc() {
-            (
-                rm_layout::device_info_table_bytes(),
-                rm_layout::device_info_entry_bytes(),
-                rm_layout::device_info_entries(),
-                rm_layout::engine_info_type_rm_engine_type() * 4,
-                rm_layout::engine_info_type_runlist() * 4,
-            )
-        } else {
-            (0xc + 32 * 100, 100, 0xc, 8, 12)
-        };
+        // NV2080_CTRL_FIFO_DEVICE_ENTRY: 100 bytes on 580.
+        let (len, stride, entries_off, eng_off, rl_off) = (0xc + 32 * 100, 100, 0xc, 8, 12);
         let mut p = crate::ga10x_mem::params(len)?;
         self.num_engines = 0;
         let mut count = 0usize;
@@ -2081,7 +1965,7 @@ impl Ga10xGpu {
             p.family == nv_rs_core::gpu::chip_arch::ArchFamily::Ampere && p.boot42_impl == 0
         });
         let has_pma = info.pma != Default::default();
-        let r580_pma = has_pma && !self.gmc();
+        let r580_pma = has_pma;
         let r580_access_map = if r580_pma {
             self.user_register_access_map(&info)?
         } else {
@@ -2199,20 +2083,7 @@ impl Ga10xGpu {
                 }
             }
         }
-        if self.gmc() {
-            // the PMGR/CLK/PERF telemetry controls are not in the open 615 headers: their 615 layouts are not
-            // verified, so they are not sent to GSP-RM 615
-            ga10x_gsp::note(
-                self.pci,
-                b"gmc: telemetry (PMGR/CLK/PERF/thermal controls) off: their GMCAPI-release layouts are not verified\0",
-                0,
-                0,
-                0,
-                0,
-            );
-        } else {
-            self.init_telemetry();
-        }
+        self.init_telemetry();
         if ga100 {
             self.ce_pce_lce_update();
         }
@@ -2323,9 +2194,6 @@ impl Ga10xGpu {
     /// Caller must hold the RM API node's lock.
     #[inline(never)]
     fn poll_telemetry_locked(&mut self, include_thermal_limits: bool) {
-        if self.gmc() {
-            return; // see boot_rm: no unverified 615 layouts
-        }
         use nv_rs_core::rmapi::nvml_ctrl;
         let Ok(mut p) = crate::ga10x_mem::params(16916) else {
             return;
@@ -2439,9 +2307,6 @@ impl Ga10xGpu {
 
     #[inline(never)]
     fn query_aux_power_state_locked(&mut self) -> Option<u32> {
-        if self.gmc() {
-            return None;
-        }
         let (c, s) = (self.mem.info.client, self.mem.info.subdevice);
         let mut p = [0u8; 4];
         match self.rm_control_with_copyback(c, s, fw::CMD_INTERNAL_PERF_GET_AUX_POWER_STATE, &mut p)
@@ -2490,19 +2355,6 @@ impl Ga10xGpu {
         val: u32,
         label: &'static [u8],
     ) -> Result<(u32, Option<u32>), i32> {
-        // The PERF power-state and aux-power-state controls have unverified 615 layouts under
-        // GMCAPI-release GSP-RM; refuse before dispatching any RPC.
-        if self.gmc() {
-            ga10x_gsp::note(
-                self.pci,
-                b"gmc: PERF power control off: GMCAPI-release 615 layouts not verified (cmd, val)\0",
-                u64::from(cmd),
-                u64::from(val),
-                0,
-                0,
-            );
-            return Err(EOPNOTSUPP);
-        }
         let (c, s) = (self.mem.info.client, self.mem.info.subdevice);
         let mut p = val.to_le_bytes();
         let st = self.rm_control(c, s, cmd, &mut p)?;
@@ -2775,7 +2627,6 @@ pub(crate) fn hwmon_poll(
     let Some(g) = get(gpu_id) else {
         return -19; // -ENODEV
     };
-    // a GMCAPI-release GPU gets an empty sample (`poll_hwmon`)
     let sample = g.poll_hwmon();
     unsafe { core::ptr::write(out, sample) };
     0
@@ -2933,26 +2784,8 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
     slot.gpu_id.store(gpu_id, Ordering::Relaxed);
     slot.dma_leaked.store(false, Ordering::Relaxed);
     slot.state.store(BOOTING, Ordering::Release);
-    // recorded only here, once every check that refuses without touching the GPU has passed: an open refused
-    // above (quarantine, no slot, a racing boot) does not use up the GPU's one GMCAPI boot
-    if ga10x_gsp::gmc_active() && gmc_tried_before(gpu_id, cur_dsn) {
-        slot.state.store(FREE, Ordering::Release);
-        ga10x_gsp::note(
-            pci,
-            b"gmc: GSP-RM boot on this GPU failed or was not confirmed stopped in this module load: open refused without booting again (gpu)\0",
-            u64::from(gpu_id),
-            0,
-            0,
-            0,
-        );
-        return Err(ga10x_gsp::EOPNOTSUPP);
-    }
     #[cfg(not(test))]
     drop(reserve_guard);
-    // set once the boot reaches its first step that can start firmware on a falcon, or when teardown could not confirm
-    // the falcons stopped: a clean failure before that (the allocations below, a firmware file missing or refused,
-    // LibOS / WPR2 setup) started nothing on the falcons and is no boot attempt
-    let mut firmware_started = false;
     let r = (|| -> Result<(Heap<Ga10xGpu>, Result<(), i32>), (i32, bool, u32)> {
         // Safety: Ga10xGpu is valid all-zero (integers, bools, raw pointers, and the all-zero parts below).
         let mut h = unsafe { Heap::<Ga10xGpu>::zeroed() }.ok_or((ENOMEM, false, 0))?;
@@ -2970,8 +2803,6 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
         g.gsp = match ga10x_gsp::boot(state, pci, suspend_gen) {
             Ok(gsp) => gsp.into_raw(),
             Err(failed) => {
-                firmware_started =
-                    failed.launch_reached || failed.dma_leaked || failed.pending_hbm != 0;
                 ga10x_gsp::free(g.scratch);
                 g.scratch = ptr::null_mut();
                 if let Some(gsp) = failed.retained {
@@ -2981,20 +2812,7 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
                 return Err((failed.error, failed.dma_leaked, failed.pending_hbm));
             }
         };
-        firmware_started = true;
         let rm = g.boot_rm();
-        if rm.is_ok() && g.gmc() {
-            // ga10x_gsp_rm=615: GSP-RM and the kernel-side RM are up and stay up; the RM API presents the 615.71.09
-            // interface (rmapi::abi, selected at module load)
-            ga10x_gsp::note(
-                pci,
-                b"gmc: GSP-RM and kernel-side RM up; GPU published with the profile's RM API\0",
-                0,
-                0,
-                0,
-                0,
-            );
-        }
         Ok((h, rm))
     })();
     #[cfg(not(test))]
@@ -3022,20 +2840,6 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
                 let (dma_leaked, pending_hbm) = h.get().teardown();
                 if dma_leaked {
                     slot.retire_gpu(h.into_raw());
-                } else if pending_hbm == 0 {
-                    // GSP-RM and the falcons confirmed stopped and its DMA closed (`teardown`): the same clean stop
-                    // that `end` re-arms after, so the next open boots it again, as stock retries `rm_init_adapter` on
-                    // the next open after a failed one (615 nv.c `nv_start_device`); a stop it cannot confirm stays
-                    // refused and quarantined
-                    gmc_rearm(gpu_id, cur_dsn);
-                    ga10x_gsp::note(
-                        pci,
-                        b"gmc: GSP-RM stopped cleanly after a failed setup; the next open boots it again (gpu)\0",
-                        u64::from(gpu_id),
-                        0,
-                        0,
-                        0,
-                    );
                 }
                 slot.finish_teardown(pci as usize, cur_dsn, dma_leaked, pending_hbm);
                 return Err(e);
@@ -3062,9 +2866,6 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
             Ok(())
         }
         Err((e, dma_leaked, pending_hbm)) => {
-            if !firmware_started && !dma_leaked {
-                gmc_rearm(gpu_id, cur_dsn);
-            }
             slot.finish_teardown(pci as usize, cur_dsn, dma_leaked, pending_hbm);
             Err(e)
         }
@@ -3332,11 +3133,9 @@ fn end_with_restore(
             let mut pending_hbm = 0u32;
             let mut pci_raw = ptr::null_mut();
             let mut dsn = 0u64;
-            let mut gmc = false;
             let mut stopped = false;
             if let Some(mut h) = unsafe { Heap::from_raw(p) } {
                 pci_raw = h.get().pci;
-                gmc = h.get().gmc();
                 dsn = unsafe { nv_rs_pci_dsn(pci_raw) };
                 (dma_leaked, pending_hbm) = h.get().teardown();
                 stopped = true;
@@ -3367,20 +3166,6 @@ fn end_with_restore(
             let quarantine = dma_leaked || pending_hbm != 0;
             if quarantine {
                 result = Err(EIO);
-            }
-            if gmc && stopped && !dma_leaked {
-                // GSP-RM confirmed stopped after a successful boot: the next open boots it again
-                gmc_rearm(gpu_id, s.dsn.load(Ordering::Relaxed));
-                if !quarantine && !pci_raw.is_null() {
-                    ga10x_gsp::note(
-                        pci_raw,
-                        b"gmc: GSP-RM stopped cleanly; the next open boots it again (gpu)\0",
-                        u64::from(gpu_id),
-                        0,
-                        0,
-                        0,
-                    );
-                }
             }
             let token = if removing { 0 } else { pci_raw as usize };
             s.finish_teardown(token, dsn, dma_leaked, pending_hbm);

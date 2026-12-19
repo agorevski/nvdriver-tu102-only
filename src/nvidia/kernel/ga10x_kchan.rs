@@ -1,6 +1,5 @@
 //! Shared kernel copy-engine channel constructor (`build`, `release`, `release_idle`) for
-//! `Ga10xGpu` across both R580 and GMCAPI (615/620/621) GSP-RM and across Turing through
-//! Blackwell (`DriverProfile` + `ga10x_objects` + `ga10x_mem`).
+//! `Ga10xGpu` on R580 GSP-RM across Turing through Blackwell (`ga10x_objects` + `ga10x_mem`).
 //!
 //! Sequence matches stock `ceutilsConstruct_IMPL` (`ce_utils.c:248-404`): copy engine selection,
 //! kernel ChID reservation, instance block / USERD / method buffer / notifier / channel
@@ -20,8 +19,7 @@ use core::sync::atomic::{fence, Ordering};
 use crate::ga10x::Ga10xGpu;
 use crate::ga10x_gsp::{self, EBUSY, EINVAL, ENOMEM};
 use crate::ga10x_objects as objs;
-use nv_rs_core::gpu::gsp_gmc::rm_layout::ChannelAlloc;
-use nv_rs_core::gpu::kchan::{self, Build, ChannelMemory, Classes, PageRuns, Rpc, Spec, Step};
+use nv_rs_core::gpu::kchan::{self, Build, ChannelAlloc, ChannelMemory, Classes, PageRuns, Rpc, Spec, Step};
 
 unsafe extern "C" {
     fn nv_rs_rmapi_os_alloc_pages(
@@ -217,8 +215,7 @@ pub(crate) fn pick_first_async_ce(g: &mut Ga10xGpu) -> Result<u32, Fail> {
         .ok_or(Fail::status(Step::CopyEngine, ST_INSUFFICIENT_RESOURCES))
 }
 
-/// Builds a kernel CE channel on `g` according to `cfg` (works on both R580 and GMCAPI
-/// 615/620/621).
+/// Builds a kernel CE channel on `g` according to `cfg`.
 ///
 /// Cleanup responsibility is handled internally so a rejected attempt can never tear down an
 /// existing live channel owner:
@@ -271,7 +268,7 @@ fn build_inner(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
     let classes = g
         .ce_classes()
         .ok_or(Fail::errno(Step::CopyEngine, EINVAL))?;
-    let layout = objs::channel_layout(g);
+    let layout = nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
 
     choose_ce(g, cfg)?;
     take_ids(g, cfg)?;
@@ -321,7 +318,7 @@ fn build_inner(g: &mut Ga10xGpu, cfg: &KchanConfig) -> Result<(), Fail> {
     Ok(())
 }
 
-/// Sends `GSP_RM_ALLOC` for the channel using `layout` (R580 or GMCAPI 615/620/621). If GSP-RM
+/// Sends `GSP_RM_ALLOC` for the channel using `layout` (R580). If GSP-RM
 /// explicitly refuses the channel while USERD is in system memory, moves USERD to kernel-side
 /// VRAM and retries once (bounded to at most 2 iterations since `userd_to_video` clears
 /// `userd_sysmem`).
@@ -830,7 +827,7 @@ fn release_with(g: &mut Ga10xGpu, cfg: &KchanConfig, idle: bool, drain: Option<f
 mod tests {
     use super::*;
     use nv_rs_core::gpu::ga10x_gsp as fw;
-    use nv_rs_core::gpu::gsp_gmc::rm_layout::channel_alloc;
+    use nv_rs_core::gpu::kchan::CHANNEL_ALLOC_580;
     use nv_rs_core::gpu::gsp_rpc::RM_ALLOC_HEADER_BYTES as H;
     use nv_rs_core::gpu::kchan::{Geometry, Handles};
 
@@ -885,7 +882,7 @@ mod tests {
     #[test]
     fn kchan_leaves_internal_tsg_id_unset_and_skips_user_scrubber_and_held_golden_chids() {
         let gpu_id = 0x0007_0061u32;
-        let layout = channel_alloc();
+        let layout = CHANNEL_ALLOC_580;
         let classes = Classes {
             channel: kchan::CLASS_CHANNEL_AMPERE,
             copy: kchan::CLASS_COPY_AMPERE_B,
