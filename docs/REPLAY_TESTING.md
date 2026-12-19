@@ -757,7 +757,7 @@ has been verified.
 
 ## Offline pointer-control check (620 and 580 trees)
 
-`gsp_bringup::forward_escape` does not forward a control to GSP-RM as a flat block when its
+The GA10x route (`gsp_route::pre`) does not forward a control to GSP-RM as a flat block when its
 parameter struct holds an `NvP64`, or when stock FINN-serializes it or converts it from a
 deprecated v1 control (`nv_rs_core::gpu::gsp_pointer_controls`); nvdriver's own server answers
 it. The exceptions mirror stock: an exported control flagged `RMCTRL_FLAGS_ROUTE_TO_PHYSICAL`
@@ -777,10 +777,10 @@ an argument it checks only a 620 tree, found through `NV_RS_OGKM_620`, `OPEN_GPU
 `target/ref/ogkm`.
 
 - The unit tests check that the lists are sorted and disjoint, that the 580 list is the 620 list
-  without the three commands the trees differ in, that `forwards_flat` refuses every entry on
+  without the three commands the trees differ in, that `holds_user_pointer` flags every entry on
   its ABI, that the three ROUTE_TO_PHYSICAL controls stock forwards flat are on no list and go
-  flat on both ABIs, that `escape_forwards_flat` (the check `forward_escape` makes) reads the
-  command of an `NV_ESC_RM_CONTROL` block and leaves other escapes alone, and that every control
+  flat on both ABIs, that the GA10x route (`ga10x_route_forwards_flat`) never forwards a pointer
+  control flat, and that every control
   `rmapi::node::Node::nested_plan` copies a nested buffer for is on the lists of both ABIs.
 - The script recomputes, from the tree, every exported control whose parameter struct holds an
   `NvP64` (the NVOC method tables and the SDK headers), and which of them stock forwards flat:

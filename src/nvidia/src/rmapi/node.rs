@@ -540,28 +540,6 @@ impl<const C: usize, const R: usize, A: RmAlloc> ControlNode<C, R, A> {
         }
     }
 
-    /// Whether an escape that `escape_target_gpu_id` routes to a GSP-RM session may be
-    /// forwarded for `caller`. The forwarding path sends the caller's handles to GSP-RM
-    /// as-is and skips `execute_full`, so the client checks that `execute_full` makes come
-    /// first: the caller must own `hClient` (word 0), and for `NV_ESC_RM_DUP_OBJECT` the
-    /// source client must pass the share policy of `Server::dup_resource`. A refused escape
-    /// goes through `execute_full`, which returns the status for it.
-    pub fn gsp_forward_allowed(&self, caller: &Caller, escape: u32, top: &[u8]) -> bool {
-        if top.len() < 4 || !self.server.client_owned_by(word(top, 0), caller) {
-            return false;
-        }
-        match escape {
-            0x2a => !(top.len() >= 12 && server::gsp_forwarder_keeps_host_side(word(top, 8))),
-            0x34 => {
-                top.len() >= 20
-                    && self
-                        .server
-                        .may_dup_from(caller, word(top, 12), word(top, 16))
-            }
-            _ => true,
-        }
-    }
-
     /// The UVM bridge for stock `nvidia-uvm.ko` names an RM object by handle only: stock passes no control file
     /// (its "Bug 1624521" TODO). The object gets the RM dup share policy of `Server::may_share` with no control
     /// file, and it must be on the UVM device's GPU `gpu_id` (0: not known) as `nvGpuOpsDupAddressSpace` and

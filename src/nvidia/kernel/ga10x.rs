@@ -27,7 +27,6 @@ use nv_rs_core::gpu::gsp_rpc::{
 };
 
 unsafe extern "C" {
-    fn nv_rs_ga10x_gsp_enabled() -> bool;
     fn nv_rs_pci_gpu_id(pci: *mut c_void) -> u32;
     fn nv_rs_pci_dsn(pci: *mut c_void) -> u64;
     fn nv_rs_pci_is_removed(pci: *mut c_void) -> bool;
@@ -2851,11 +2850,6 @@ pub(crate) fn set_aux_power_state(
     finish_power_control(res, out_aux_state, out_has_aux)
 }
 
-/// Module parameter `ga10x_gsp` (default on): off sends a GA10x GPU down gsp_bringup's own path.
-pub(crate) fn gsp_enabled() -> bool {
-    unsafe { nv_rs_ga10x_gsp_enabled() }
-}
-
 /// Whether any GA10x GPU is published.
 pub(crate) fn any_active() -> bool {
     SLOTS
@@ -2869,17 +2863,6 @@ pub(crate) fn is_ga10x(gpu_id: u32) -> bool {
 #[inline(never)]
 fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
     let suspend_gen = unsafe { nv_rs_pci_suspend_dma_gen(pci) };
-    if crate::gsp_bringup::native_dma_quarantined(gpu_id) {
-        ga10x_gsp::error(
-            pci,
-            b"GSP-RM slot quarantined after skipped or failed teardown: hardware reset required (gpu_id)\0",
-            u64::from(gpu_id),
-            0,
-            0,
-            0,
-        );
-        return Err(EBUSY);
-    }
     let cur_dsn = unsafe { nv_rs_pci_dsn(pci) };
     #[cfg(not(test))]
     let reserve_guard = crate::gsp_bringup::NodeLockGuard::acquire();
@@ -2922,8 +2905,7 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
     }
     if SLOTS.iter().any(|s| {
         s.state.load(Ordering::Acquire) != FREE && s.gpu_id.load(Ordering::Relaxed) == gpu_id
-    }) || crate::gsp_bringup::native_dma_quarantined(gpu_id)
-    {
+    }) {
         return Err(EBUSY);
     }
     let slot = SLOTS
@@ -3002,7 +2984,6 @@ fn boot(pci: *mut c_void, gpu_id: u32) -> Result<(), i32> {
     match r {
         Ok((mut h, rm)) => {
             if !slot.boot_publishable()
-                || crate::gsp_bringup::native_dma_quarantined(gpu_id)
                 || unsafe {
                     nv_rs_pci_is_removed(pci) || boot_dma_invalidated_for(pci, suspend_gen)
                 }
@@ -3641,8 +3622,8 @@ mod tests {
     use super::*;
     use crate::gsp_bringup::{
         nv_rs_gpu_pm_mark_suspend_teardown_skipped, nv_rs_gpu_pm_quarantine_state,
-        nv_rs_gpu_pm_suspend_cleanup, reset_native_quarantine_for_test, test_quarantine_lock,
-        PM_QUARANTINE_BOOT_IN_PROGRESS, PM_QUARANTINE_NONE, PM_QUARANTINE_PERMANENT,
+        nv_rs_gpu_pm_suspend_cleanup, test_quarantine_lock, PM_QUARANTINE_BOOT_IN_PROGRESS,
+        PM_QUARANTINE_NONE, PM_QUARANTINE_PERMANENT,
     };
 
     #[test]
@@ -3734,7 +3715,6 @@ mod tests {
     #[test]
     fn ga10x_end_propagates_quarantine_failure_and_reports_pm_quarantine() {
         let _guard = test_quarantine_lock();
-        reset_native_quarantine_for_test();
         reset_slots_for_test();
 
         let gpu_a = 0x0003_0001u32;
@@ -3766,13 +3746,11 @@ mod tests {
         assert_eq!(end(gpu_b, false), Ok(()));
 
         reset_slots_for_test();
-        reset_native_quarantine_for_test();
     }
 
     #[test]
     fn ga10x_lost_suspend_freezes_boot_until_its_owner_reports_dma_state() {
         let _guard = test_quarantine_lock();
-        reset_native_quarantine_for_test();
         reset_slots_for_test();
 
         let gpu_id = 0x0003_0010u32;
@@ -3801,7 +3779,6 @@ mod tests {
         }
 
         reset_slots_for_test();
-        reset_native_quarantine_for_test();
     }
 
     #[test]
@@ -3863,7 +3840,6 @@ mod tests {
     #[test]
     fn ga10x_end_propagates_unrestored_hbm_baseline_failure() {
         let _guard = test_quarantine_lock();
-        reset_native_quarantine_for_test();
         reset_slots_for_test();
 
         let gpu_id = 0x0003_0020u32;
@@ -3882,13 +3858,11 @@ mod tests {
         assert_eq!(end(gpu_id, false), Err(EIO));
 
         reset_slots_for_test();
-        reset_native_quarantine_for_test();
     }
 
     #[test]
     fn ga10x_repeated_failed_stop_replacements_and_logical_replug_bounded() {
         let _guard = test_quarantine_lock();
-        reset_native_quarantine_for_test();
         reset_slots_for_test();
 
         // Fill all MAX_GPUS runtime slots with distinguishable failed-stop devices (distinct gpu_id & DSN).
@@ -3917,6 +3891,5 @@ mod tests {
         assert_eq!(quarantine_state(0x0004_00ffu32), PM_QUARANTINE_NONE);
 
         reset_slots_for_test();
-        reset_native_quarantine_for_test();
     }
 }

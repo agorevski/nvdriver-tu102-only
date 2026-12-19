@@ -237,15 +237,9 @@ def expected_default_versions():
     p = pathlib.Path('/sys/module/nvidia_rs/parameters')
     dv = _read_optional_text(p / 'driver_version', '580.178.04')
     if not dv or dv == 'auto':
-        # Mirror nv_rs_core::rmapi::client::default_auto_driver_version: with ga10x_gsp
-        # enabled (the default) GA10x GSP-RM always boots an R580 image, so auto is 580.
-        ga10x_gsp = _read_optional_text(p / 'ga10x_gsp', 'Y').lower() in ('y', '1', 'true')
-        abi = _read_optional_text(p / 'gsp_abi', '620')
-        fallback = b'580.178.04' if ga10x_gsp or abi == '580' else b'620.73.04'
-        if not ga10x_gsp:
-            return (fallback,)
-        # Mirror auto_default_version_for_abi in kernel/rmapi_node.rs: with ga10x_gsp enabled and
-        # no 580.178.04 GSP-RM image installed, a host carrying 580.196.07 images answers 580.196.07.
+        # Mirror auto_default_version_for_abi in kernel/rmapi_node.rs: GSP-RM always boots an R580
+        # image, so auto is 580.178.04, or 580.196.07 on a host carrying only 580.196.07 images.
+        fallback = b'580.178.04'
         has_178 = _gsp_firmware_installed('580.178.04')
         if has_178 is True:
             return (fallback,)

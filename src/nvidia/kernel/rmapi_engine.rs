@@ -12742,14 +12742,6 @@ impl Engine for LiveEnginePool {
                 None => {}
             }
         }
-        #[cfg(not(nv_rs_edu_guest))]
-        if self.by_gpu_mut(gpu).is_none()
-            && crate::gsp_bringup::has_scrub_provider_locked(gpu, clear_cbc)
-        {
-            return crate::gsp_bringup::scrub_video_memory_for_kind_locked(
-                gpu, offset, bytes, clear_cbc,
-            );
-        }
         if clear_cbc {
             return status::NOT_SUPPORTED;
         }
@@ -12762,17 +12754,8 @@ impl Engine for LiveEnginePool {
         }
     }
 
-    /// Background scrub-on-free hook. Dispatches to the GSP CE scrubber only when the
-    /// session has an active CE channel (`scrub_ce.active`); until follow-up GSP channel
-    /// bring-up activates `SCRUB_CE_CLIENT`, `has_async_scrub_ready_locked` returns `false`.
+    /// Background scrub-on-free hook: no runtime engine has a background scrubber.
     fn async_scrub_video_memory(&mut self, gpu: u32, offset: u64, bytes: u64) {
-        #[cfg(not(nv_rs_edu_guest))]
-        if self.by_gpu_mut(gpu).is_none()
-            && crate::gsp_bringup::has_async_scrub_ready_locked(gpu)
-        {
-            crate::gsp_bringup::async_scrub_video_memory_locked(gpu, offset, bytes);
-        }
-        #[cfg(nv_rs_edu_guest)]
         let _ = (gpu, offset, bytes);
     }
 
@@ -21581,144 +21564,6 @@ mod tests {
         unsafe { nv_rs_uvm_reclaim_backings() };
         assert_eq!(TEST_FREED_OWNED_SYSMEM.with_borrow(|v| v.clone()), [cpu_ptr]);
         assert_eq!(TEST_RETIREMENT_RETRY_COUNT.with(|c| c.get()), 1);
-    }
-
-    #[cfg(all(not(nv_rs_edu_guest), feature = "host"))]
-    #[test]
-    fn deferred_parent_finalization_retries_failed_access_bits_free_only_for_owning_session() {
-        use crate::gsp_bringup::{
-            set_test_access_bits_session, take_test_access_bits_calls, TestAccessBitsSessionState,
-        };
-        use crate::uvm_interface_ffi::{
-            nv_rs_uvm_iface_channel_allocate, nv_rs_uvm_iface_session_destroy,
-            nv_rs_uvm_reclaim_backings, test_iface_registry, TEST_RETIREMENT_RETRY_COUNT,
-        };
-        use nv_rs_core::uvm::interface_abi::{UvmGpuChannelAllocParams, UvmGpuTsgAllocParams};
-
-        let _qguard = crate::gsp_bringup::test_quarantine_lock();
-        let mock = MockPraminGuard::install();
-        let fixture = UvmFfiFixture::new();
-        let (pde3, pde0) = unsafe {
-            let eng = &mut (*fixture.pool).engines[0];
-            eng.active = true;
-            eng.gpu_id = UvmFfiFixture::GPU_ID;
-            eng.pci = mock.pci();
-            eng.arch_mode = EngineArchMode::VoltaGv100;
-            eng.vram_floor = 0x1000_0000;
-            eng.vram_cursor = 0x1200_0000;
-            eng.runlist_bufs[0] = [0x4_0000, 0x6_0000];
-            eng.uvm_create_vas().unwrap()
-        };
-
-        // Case 1: Deferred parent finalization retries failed GSP free while owning session is active,
-        // then discards the retry record upon success.
-        let (vas1, dev1, sess1) = fixture.create_vas_with_parents(pde3, pde0);
-        let ab1 = unsafe {
-            let reg = test_iface_registry();
-            let h = reg.access_bits_buf_alloc(dev1).unwrap();
-            assert!(reg.access_bits_buf_set_gsp_backed(dev1, h, 101));
-            let tsg = reg
-                .tsg_allocate(vas1, UvmGpuTsgAllocParams { engine_type: 1, engine_index: 0 })
-                .unwrap();
-            let params = UvmGpuChannelAllocParams {
-                num_gp_fifo_entries: 1024,
-                gp_fifo_loc: 1,
-                gp_put_loc: 1,
-            };
-            let (mut ch, mut rl, mut chid, mut bar0) = (0, 0, 0, 0);
-            assert_eq!(
-                nv_rs_uvm_iface_channel_allocate(
-                    tsg, &params, 0x8000, 0x9000, 0x2000, &mut ch, &mut rl, &mut chid, &mut bar0,
-                ),
-                status::OK.0
-            );
-            h as u32
-        };
-
-        set_test_access_bits_session(Some(TestAccessBitsSessionState {
-            gpu_id: UvmFfiFixture::GPU_ID,
-            session_gen: 101,
-            handle: ab1,
-            free_status: status::TIMEOUT,
-            calls: Vec::new(),
-        }));
-        TEST_RETIREMENT_RETRY_COUNT.with(|c| c.set(0));
-        mock.with(|m| m.tsg_preempt_read = Err(status::INVALID_STATE));
-        assert_eq!(
-            unsafe { nv_rs_uvm_iface_session_destroy(sess1) },
-            status::INVALID_STATE.0
-        );
-        mock.with(|m| m.tsg_preempt_read = Ok(0));
-        TEST_RETIREMENT_RETRY_COUNT.with(|c| c.set(0));
-        unsafe { nv_rs_uvm_reclaim_backings() };
-        assert_eq!(take_test_access_bits_calls(), [(UvmFfiFixture::GPU_ID, 101, ab1)]);
-        assert_eq!(TEST_RETIREMENT_RETRY_COUNT.with(|c| c.get()), 1);
-
-        // Retry with same session succeeding discards the record.
-        set_test_access_bits_session(Some(TestAccessBitsSessionState {
-            gpu_id: UvmFfiFixture::GPU_ID,
-            session_gen: 101,
-            handle: ab1,
-            free_status: status::OK,
-            calls: Vec::new(),
-        }));
-        unsafe { nv_rs_uvm_reclaim_backings() };
-        assert_eq!(take_test_access_bits_calls(), [(UvmFfiFixture::GPU_ID, 101, ab1)]);
-        assert_eq!(TEST_RETIREMENT_RETRY_COUNT.with(|c| c.get()), 1);
-        unsafe { nv_rs_uvm_reclaim_backings() };
-        assert!(take_test_access_bits_calls().is_empty());
-
-        // Case 2: If the owning session retires and a replacement session starts on the same GPU,
-        // the pending free record is discarded and NEVER replayed against the replacement session.
-        let (vas2, dev2, sess2) = fixture.create_vas_with_parents(pde3, pde0);
-        let ab2 = unsafe {
-            let reg = test_iface_registry();
-            let h = reg.access_bits_buf_alloc(dev2).unwrap();
-            assert!(reg.access_bits_buf_set_gsp_backed(dev2, h, 202));
-            let tsg = reg
-                .tsg_allocate(vas2, UvmGpuTsgAllocParams { engine_type: 1, engine_index: 0 })
-                .unwrap();
-            let params = UvmGpuChannelAllocParams {
-                num_gp_fifo_entries: 1024,
-                gp_fifo_loc: 1,
-                gp_put_loc: 1,
-            };
-            let (mut ch, mut rl, mut chid, mut bar0) = (0, 0, 0, 0);
-            assert_eq!(
-                nv_rs_uvm_iface_channel_allocate(
-                    tsg, &params, 0xc000, 0xd000, 0x2000, &mut ch, &mut rl, &mut chid, &mut bar0,
-                ),
-                status::OK.0
-            );
-            h as u32
-        };
-
-        set_test_access_bits_session(Some(TestAccessBitsSessionState {
-            gpu_id: UvmFfiFixture::GPU_ID,
-            session_gen: 202,
-            handle: ab2,
-            free_status: status::TIMEOUT,
-            calls: Vec::new(),
-        }));
-        mock.with(|m| m.tsg_preempt_read = Err(status::INVALID_STATE));
-        assert_eq!(
-            unsafe { nv_rs_uvm_iface_session_destroy(sess2) },
-            status::INVALID_STATE.0
-        );
-        mock.with(|m| m.tsg_preempt_read = Ok(0));
-        unsafe { nv_rs_uvm_reclaim_backings() };
-        assert_eq!(take_test_access_bits_calls(), [(UvmFfiFixture::GPU_ID, 202, ab2)]);
-
-        set_test_access_bits_session(Some(TestAccessBitsSessionState {
-            gpu_id: UvmFfiFixture::GPU_ID,
-            session_gen: 203,
-            handle: ab2,
-            free_status: status::OK,
-            calls: Vec::new(),
-        }));
-        unsafe { nv_rs_uvm_reclaim_backings() };
-        assert!(take_test_access_bits_calls().is_empty());
-        set_test_access_bits_session(None);
     }
 
     #[cfg(all(not(nv_rs_edu_guest), feature = "host"))]

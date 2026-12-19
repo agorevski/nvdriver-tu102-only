@@ -318,16 +318,6 @@ fn bar1_window_offset(gpu: u32, offset: u64, length: u64) -> Result<u64, NvStatu
         }
         let bar1_base = super::bar1_identity_base(gpu);
         let id_bytes = super::bar1_identity_bytes(gpu);
-        let (gsp_bar1_base, gsp_bar1_len) = crate::gsp_bringup::bar1_identity_window_locked(gpu);
-        if gsp_bar1_base != 0
-            && bar1_base == gsp_bar1_base
-            && id_bytes == gsp_bar1_len
-            && offset
-                .checked_add(length)
-                .is_none_or(|end| end > gsp_bar1_len)
-        {
-            return Err(status::NOT_SUPPORTED);
-        }
         // `mmu::bar1_setup` maps aperture `base + v` to VRAM `v` for `v < identity_bytes`:
         // the identity window starts at `base` (the instance-block/mailbox area below it
         // is reserved) and ends at `base + identity_bytes` (on 256 MiB BAR1 boards, the
@@ -386,10 +376,6 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
     #[cfg(not(nv_rs_edu_guest))]
     {
         let id_bytes = super::bar1_identity_bytes(gpu);
-        let (gsp_bar1_base, gsp_bar1_len) =
-            crate::gsp_bringup::bar1_identity_window_locked(gpu);
-        let use_gsp_window =
-            gsp_bar1_base != 0 && bar1_base == gsp_bar1_base && id_bytes == gsp_bar1_len;
         let doorbell = crate::gsp_route::bar1_doorbell(gpu);
         for ext in extents {
             if ext.last < ext.base {
@@ -398,14 +384,6 @@ fn map_video_scatter_owned(gpu: u32, extents: &[Extent], descriptor: i32) -> Res
             let seg_len = (ext.last - ext.base)
                 .checked_add(1)
                 .ok_or(status::INVALID_ARGUMENT)?;
-            if use_gsp_window
-                && ext
-                    .base
-                    .checked_add(seg_len)
-                    .is_none_or(|end| end > gsp_bar1_len)
-            {
-                return Err(status::NOT_SUPPORTED);
-            }
             let bar1_offset = nv_rs_core::mmu::bar1_setup::bar1_identity_offset_checked(
                 ext.base, seg_len, bar1_base, id_bytes,
             )

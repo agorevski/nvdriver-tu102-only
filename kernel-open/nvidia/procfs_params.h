@@ -83,7 +83,7 @@ static const struct nv_rs_proc_param nv_rs_proc_params[] = {
     { "EnablePCIERelaxedOrderingMode", 0, NV_RS_PROC_PARAM_FIXED },
     { "EnableResizableBar", 0, NV_RS_PROC_PARAM_RESIZABLE_BAR },
     /* 0x12: mode DEFAULT, policy ALLOW_FALLBACK (nv-firmware-registry.h). nvdriver has no option to turn GPU
-     * firmware off: ga10x_gsp=0 only selects gsp_bringup's own GSP path. */
+     * firmware off. */
     { "EnableGpuFirmware", 0x12, NV_RS_PROC_PARAM_FIXED },
     { "EnableGpuFirmwareLogs", 2, NV_RS_PROC_PARAM_FIXED },
     { "RmNvlinkBandwidthLinkCount", 0, NV_RS_PROC_PARAM_FIXED },

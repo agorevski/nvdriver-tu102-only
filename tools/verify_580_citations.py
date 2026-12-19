@@ -161,15 +161,15 @@ def run_self_check() -> int:
     markers = parse_ghidra_markers(sample_log)
     _check(markers == [("_nv041361rm", "06887400"), ("_nv041332rm", "00717920")], markers)
 
-    # 2. Verify citation collector scans gsp_boot.rs + gsp_transport.rs without error,
+    # 2. Verify citation collector scans gsp_boot.rs + kernel/ga10x_gsp.rs without error,
     #    and rejects nonexistent or empty scan targets.
     gsp_files = [
         ROOT / "src/nvidia/src/gpu/gsp_boot.rs",
-        ROOT / "src/nvidia/src/gpu/gsp_transport.rs",
+        ROOT / "src/nvidia/kernel/ga10x_gsp.rs",
     ]
     cited = collect_citations(gsp_files)
     _check(
-        "_nv041332rm" in cited and "_nv041222rm" in cited and "_nv041429rm" in cited,
+        "_nv041332rm" in cited and "_nv041222rm" in cited,
         f"unexpected GSP citation set: {sorted(cited)[:10]}",
     )
     try:

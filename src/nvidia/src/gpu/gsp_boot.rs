@@ -172,113 +172,6 @@ impl GspFwWprMeta {
     }
 }
 
-/// Inputs for computing Turing/Ampere/Ada WPR2 metadata (`_nv041392rm`).
-#[derive(Clone, Copy, Debug)]
-pub struct Tu102WprInputs {
-    pub fb_size: u64,
-    /// Optional VBIOS-reported VGA workspace base (if `None`, defaults to `fb_size - 1 MiB`).
-    pub vga_workspace_offset: Option<u64>,
-    /// Optional FB region cap below VGA workspace (from `MemoryManager + 0x328`).
-    pub fb_cap_offset: Option<u64>,
-    /// Reserved size above `gsp_fw_wpr_end` (`_nv041361rm`).
-    pub top_reserved_size: u64,
-    pub frts_size: u64,
-    pub sysmem_addr_of_radix3_elf: u64,
-    pub size_of_radix3_elf: u64,
-    pub sysmem_addr_of_bootloader: u64,
-    pub size_of_bootloader: u64,
-    pub bootloader_code_offset: u64,
-    pub bootloader_data_offset: u64,
-    pub bootloader_manifest_offset: u64,
-    pub sysmem_addr_of_signature: u64,
-    pub size_of_signature: u64,
-    pub non_wpr_heap_size: u64,
-    pub gsp_fw_heap_size: u64,
-    pub sysmem_addr_of_crash_report: u64,
-    pub size_of_crash_report: u32,
-    pub vf_partition_count: u8,
-    pub boost_clocks: bool,
-}
-
-/// Exact Turing/Ampere/Ada top-down WPR2 layout calculation matching `_nv041392rm`.
-pub fn init_wpr_meta_tu102(inp: &Tu102WprInputs) -> Option<GspFwWprMeta> {
-    let mut m = GspFwWprMeta::zeroed();
-    m.fb_size = inp.fb_size;
-
-    let (vga_off, vga_sz) = match inp.vga_workspace_offset {
-        Some(off) if off > inp.fb_size => return None,
-        Some(off) if off >= inp.fb_size.saturating_sub(DEFAULT_VGA_WORKSPACE_SIZE) => {
-            (off, inp.fb_size.checked_sub(off)?)
-        }
-        Some(_) => (
-            inp.fb_size.checked_sub(GH100_VGA_WORKSPACE_SIZE)?,
-            GH100_VGA_WORKSPACE_SIZE,
-        ),
-        None => (
-            inp.fb_size.checked_sub(DEFAULT_VGA_WORKSPACE_SIZE)?,
-            DEFAULT_VGA_WORKSPACE_SIZE,
-        ),
-    };
-    m.vga_workspace_offset = vga_off;
-    m.vga_workspace_size = vga_sz;
-
-    let mut top = vga_off;
-    if let Some(cap) = inp.fb_cap_offset {
-        if cap < top {
-            top = cap;
-        }
-    }
-
-    // `_nv041392rm` exact downward alignment sequence:
-    //   gspFwWprEnd    = (top - top_reserved_size) & !0x1_ffff       (128 KiB)
-    //   frtsOffset     = gspFwWprEnd - frtsSize
-    //   bootBinOffset  = (frtsOffset - sizeOfBootloader) & !0xfff    (4 KiB)
-    //   gspFwOffset    = (bootBinOffset - sizeOfRadix3Elf) & !0xffff (64 KiB)
-    //   nonWprHeapSize = (nonWprHeapSize + 0xf_ffff) & !0xf_ffff     (1 MiB up)
-    //   gspFwHeapOffset= (gspFwOffset - gspFwHeapSize) & !0xf_ffff   (1 MiB)
-    //   gspFwHeapSize  = (gspFwOffset - gspFwHeapOffset) & !0xf_ffff (1 MiB)
-    //   gspFwWprStart  = gspFwHeapOffset - 0x10_0000
-    //   nonWprHeapOff  = gspFwWprStart - nonWprHeapSize
-    //   gspFwRsvdStart = nonWprHeapOff
-    m.gsp_fw_wpr_end = top.checked_sub(inp.top_reserved_size)? & !0x1_ffff;
-    m.frts_size = inp.frts_size;
-    m.frts_offset = m.gsp_fw_wpr_end.checked_sub(inp.frts_size)?;
-
-    m.size_of_bootloader = inp.size_of_bootloader;
-    m.boot_bin_offset = m.frts_offset.checked_sub(inp.size_of_bootloader)? & !0xfff;
-
-    m.size_of_radix3_elf = inp.size_of_radix3_elf;
-    m.gsp_fw_offset = m.boot_bin_offset.checked_sub(inp.size_of_radix3_elf)? & !0xffff;
-
-    let non_wpr_sz = inp.non_wpr_heap_size.checked_add(0xf_ffff)? & !0xf_ffff;
-    m.non_wpr_heap_size = non_wpr_sz;
-
-    m.gsp_fw_heap_offset = m.gsp_fw_offset.checked_sub(inp.gsp_fw_heap_size)? & !0xf_ffff;
-    m.gsp_fw_heap_size = m.gsp_fw_offset.checked_sub(m.gsp_fw_heap_offset)? & !0xf_ffff;
-
-    m.gsp_fw_wpr_start = m.gsp_fw_heap_offset.checked_sub(WPR2_META_GUARD_SIZE)?;
-    m.non_wpr_heap_offset = m.gsp_fw_wpr_start.checked_sub(non_wpr_sz)?;
-    m.gsp_fw_rsvd_start = m.non_wpr_heap_offset;
-
-    m.sysmem_addr_of_radix3_elf = inp.sysmem_addr_of_radix3_elf;
-    m.sysmem_addr_of_bootloader = inp.sysmem_addr_of_bootloader;
-    m.bootloader_code_offset = inp.bootloader_code_offset;
-    m.bootloader_data_offset = inp.bootloader_data_offset;
-    m.bootloader_manifest_offset = inp.bootloader_manifest_offset;
-    m.sysmem_addr_of_signature = inp.sysmem_addr_of_signature;
-    m.size_of_signature = inp.size_of_signature;
-    m.sysmem_addr_of_crash_report = inp.sysmem_addr_of_crash_report;
-    m.size_of_crash_report = inp.size_of_crash_report;
-    m.gsp_fw_heap_vf_partition_count = inp.vf_partition_count;
-    if inp.boost_clocks {
-        m.flags |= GSP_FW_WPR_META_FLAG_BOOST_CLOCKS;
-    }
-
-    m.revision = GSP_FW_WPR_META_REVISION;
-    m.magic = GSP_FW_WPR_META_MAGIC;
-    Some(m)
-}
-
 /// Inputs for Hopper/Blackwell FSP-booted WPR2 metadata (`_nv041391rm`).
 #[derive(Clone, Copy, Debug)]
 pub struct Gh100WprInputs {
@@ -671,192 +564,6 @@ impl GspRadix3Layout {
     pub const fn total_bytes(&self) -> u64 {
         self.pt_bytes + self.num_pages * 0x1000
     }
-
-    /// Fills the three page-table levels with the device addresses of the pages they map,
-    /// matching `kgspCreateRadix3_IMPL` (`nv-kernel.o` 580.178.04).
-    ///
-    /// Level 0 maps the level-1 directory pages, level 1 maps the level-2 directory pages,
-    /// and level 2 maps the data pages that follow the page tables. `base_dma` is the device
-    /// address of `buf[0]`; the pages are assumed physically contiguous, so each entry is
-    /// `base_dma + page_offset`. Returns `None` when `buf` is not exactly [`Self::total_bytes`]
-    /// long or `base_dma` is not page aligned.
-    pub fn build(&self, buf: &mut [u8], base_dma: u64) -> Option<()> {
-        if (buf.len() as u64) != self.total_bytes() {
-            return None;
-        }
-        let data = PageRun::new(
-            base_dma.checked_add(self.data_offset())?,
-            self.num_pages.checked_mul(0x1000)?,
-        );
-        let pt_bytes = self.pt_bytes as usize;
-        self.build_page_tables(&mut buf[..pt_bytes], base_dma, &[data])
-    }
-
-    /// Fills only the page-table region (`pt_bytes`, everything before [`Self::data_offset`])
-    /// from explicitly supplied address of the data pages.
-    ///
-    /// 580.178.04 backs radix3 with one `NV_MEMORY_NONCONTIGUOUS` descriptor and fills every
-    /// entry with `memdescGetPhysAddrs`, so a level-2 entry is the real address of that data
-    /// page. [`PageRun`] is that descriptor's page addresses coalesced into the runs the
-    /// allocator returned, which is why the firmware image never has to be contiguous.
-    pub fn build_page_tables(
-        &self,
-        out: &mut [u8],
-        pte_base_dma: u64,
-        data_runs: &[PageRun],
-    ) -> Option<()> {
-        if (out.len() as u64) != self.pt_bytes || (pte_base_dma & 0xfff) != 0 {
-            return None;
-        }
-        if page_run_bytes(data_runs) < self.num_pages.checked_mul(0x1000)? {
-            return None;
-        }
-        for level in 0..3usize {
-            let pages = self.level_pages(level);
-            let table = self.level_offset(level);
-            for page in 0..pages {
-                let at = (table + page * 0x1000) as usize;
-                self.pte_page_paged(
-                    level,
-                    page,
-                    pte_base_dma,
-                    data_runs,
-                    &mut out[at..at + 0x1000],
-                )?;
-            }
-        }
-        Some(())
-    }
-
-    /// Byte offset of page-table `level` (0, 1 or 2) inside the radix3 buffer.
-    pub const fn level_offset(&self, level: usize) -> u64 {
-        match level {
-            0 => 0,
-            1 => self.lvl1_offset(),
-            _ => self.lvl2_offset(),
-        }
-    }
-
-    /// Number of entries in page-table `level`.
-    pub const fn level_pages(&self, level: usize) -> u64 {
-        match level {
-            0 => self.lvl0_pages,
-            1 => self.lvl1_pages,
-            _ => self.lvl2_pages,
-        }
-    }
-
-    /// Fills one 4 KiB page-table page with the device addresses it maps.
-    ///
-    /// Level 0 maps the level-1 directory pages, level 1 maps the level-2 directory pages,
-    /// and level 2 maps the data pages. Entries beyond the mapped count stay zero.
-    pub fn pte_page(&self, level: usize, page: u64, base_dma: u64, out: &mut [u8]) -> Option<()> {
-        let data = PageRun::new(
-            base_dma.checked_add(self.data_offset())?,
-            self.num_pages.checked_mul(0x1000)?,
-        );
-        self.pte_page_paged(level, page, base_dma, &[data], out)
-    }
-
-    /// Fills one page-table page from per-page device addresses.
-    ///
-    /// The page tables themselves stay one contiguous allocation, so levels 0 and 1 map them
-    /// arithmetically from `pte_base_dma`. Level 2 maps the firmware data pages and takes each
-    /// entry from `data_runs`, exactly as `kgspCreateRadix3_IMPL` gets them from
-    /// `memdescGetPhysAddrs` over a `NV_MEMORY_NONCONTIGUOUS` descriptor.
-    pub fn pte_page_paged(
-        &self,
-        level: usize,
-        page: u64,
-        pte_base_dma: u64,
-        data_runs: &[PageRun],
-        out: &mut [u8],
-    ) -> Option<()> {
-        if level > 2 || out.len() != 0x1000 || (pte_base_dma & 0xfff) != 0 {
-            return None;
-        }
-        let total = self.level_pages(level);
-        if page >= total {
-            return None;
-        }
-        // Zero with 64-bit stores: a `fill` would emit a `memset` call, which the
-        // kernel-module codegen gate rejects.
-        // `black_box` stops the compiler folding this loop into a `memset` call, which the
-        // kernel-module codegen gate rejects.
-        let (words, _) = out.as_chunks_mut::<8>();
-        for word in words {
-            *word = core::hint::black_box(0u64).to_le_bytes();
-        }
-
-        // Each entry in this page points at the next level down; level 2 points at data.
-        let (first, count, next_offset) = if level == 2 {
-            let first = page * 512;
-            let count = self.num_pages.saturating_sub(first).min(512);
-            (first, count, self.data_offset())
-        } else {
-            let first = page * 512;
-            let count = self.level_pages(level + 1).saturating_sub(first).min(512);
-            (first, count, self.level_offset(level + 1))
-        };
-        for i in 0..count {
-            let addr = if level == 2 {
-                page_run_address(data_runs, first + i)?
-            } else {
-                pte_base_dma
-                    .checked_add(next_offset)?
-                    .checked_add((first + i) * 0x1000)?
-            };
-            let at = (i as usize) * 8;
-            out[at..at + 8].copy_from_slice(&addr.to_le_bytes());
-        }
-        Some(())
-    }
-}
-
-/// One physically contiguous run of 4 KiB pages backing part of a linear buffer.
-///
-/// 580.178.04 hands GSP one `NV_MEMORY_NONCONTIGUOUS` radix3 descriptor and fills every entry
-/// with the page's own address from `memdescGetPhysAddrs`, so nothing about the layout
-/// requires the buffer to be physically contiguous. A run list is that descriptor's page
-/// addresses collapsed into the contiguous pieces the allocator actually returned.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PageRun {
-    /// Device address of this run's first byte; 4 KiB aligned.
-    pub dma: u64,
-    /// Length in bytes; a multiple of 4 KiB.
-    pub bytes: u64,
-}
-
-impl PageRun {
-    pub const fn new(dma: u64, bytes: u64) -> Self {
-        Self { dma, bytes }
-    }
-}
-
-/// Total bytes covered by `runs`.
-pub fn page_run_bytes(runs: &[PageRun]) -> u64 {
-    runs.iter()
-        .fold(0u64, |total, run| total.saturating_add(run.bytes))
-}
-
-/// Device address of linear 4 KiB page `page` within `runs`.
-///
-/// Returns `None` when the runs do not reach that page, so a short page list fails closed
-/// instead of writing a PTE that points outside the allocation.
-pub fn page_run_address(runs: &[PageRun], page: u64) -> Option<u64> {
-    let byte = page.checked_mul(0x1000)?;
-    let mut base = 0u64;
-    for run in runs {
-        if (run.dma & 0xfff) != 0 || (run.bytes & 0xfff) != 0 {
-            return None;
-        }
-        let end = base.checked_add(run.bytes)?;
-        if byte < end {
-            return run.dma.checked_add(byte - base);
-        }
-        base = end;
-    }
-    None
 }
 
 #[repr(u8)]
@@ -1077,61 +784,6 @@ pub fn execute_sec2_booter_load<R: crate::gpu::registers::RegisterIo>(
 mod tests {
     use super::*;
     extern crate std;
-    use std::vec;
-
-    #[test]
-    fn tu102_wpr_layout_matches_nv041392rm_alignments() {
-        let fb = 16u64 * 1024 * 1024 * 1024; // 16 GiB
-        let inp = Tu102WprInputs {
-            fb_size: fb,
-            vga_workspace_offset: None,
-            fb_cap_offset: None,
-            top_reserved_size: 0,
-            frts_size: 0x10_0000,
-            sysmem_addr_of_radix3_elf: 0x1_0000_0000,
-            size_of_radix3_elf: 0x260_1234,
-            sysmem_addr_of_bootloader: 0x2_0000_0000,
-            size_of_bootloader: 0x1_8800,
-            bootloader_code_offset: 0x100,
-            bootloader_data_offset: 0x8000,
-            bootloader_manifest_offset: 0x1_8000,
-            sysmem_addr_of_signature: 0x3_0000_0000,
-            size_of_signature: 0x1000,
-            non_wpr_heap_size: 0x10_0001, // rounds up to 0x20_0000
-            gsp_fw_heap_size: 0x800_0000, // 128 MiB
-            sysmem_addr_of_crash_report: 0x4_0000_0000,
-            size_of_crash_report: 0x4000,
-            vf_partition_count: 0,
-            boost_clocks: true,
-        };
-        let m = init_wpr_meta_tu102(&inp).expect("layout");
-        assert_eq!(m.magic, GSP_FW_WPR_META_MAGIC);
-        assert_eq!(m.revision, 1);
-        assert_eq!(m.vga_workspace_offset, fb - 0x10_0000);
-        assert_eq!(m.vga_workspace_size, 0x10_0000);
-        assert_eq!(m.gsp_fw_wpr_end & 0x1_ffff, 0);
-        assert_eq!(m.boot_bin_offset & 0xfff, 0);
-        assert_eq!(m.gsp_fw_offset & 0xffff, 0);
-        assert_eq!(m.gsp_fw_heap_offset & 0xf_ffff, 0);
-        assert_eq!(m.non_wpr_heap_size, 0x20_0000);
-        assert_eq!(m.gsp_fw_wpr_start, m.gsp_fw_heap_offset - 0x10_0000);
-        assert_eq!(m.gsp_fw_rsvd_start, m.gsp_fw_wpr_start - 0x20_0000);
-        assert_eq!(m.flags, GSP_FW_WPR_META_FLAG_BOOST_CLOCKS);
-        assert!(!m.is_verified());
-
-        // VGA workspace offset past fb_size must be rejected instead of placing WPR2 outside VRAM.
-        let mut oob = inp;
-        oob.vga_workspace_offset = Some(fb + 0x1000);
-        assert!(init_wpr_meta_tu102(&oob).is_none());
-
-        // Unaligned PageRun dma or bytes must be rejected by page_run_address.
-        assert_eq!(page_run_address(&[PageRun::new(0x1004, 0x1000)], 0), None);
-        assert_eq!(page_run_address(&[PageRun::new(0x1000, 0x1004)], 0), None);
-        assert_eq!(
-            page_run_address(&[PageRun::new(0x1000, 0x2000)], 1),
-            Some(0x2000)
-        );
-    }
 
     #[test]
     fn gh100_wpr_meta_matches_nv041391rm() {
@@ -1198,89 +850,6 @@ mod tests {
         assert_eq!(r3.lvl2_pages, 24);
         assert_eq!(r3.pt_bytes, 26 * 0x1000);
         assert!(GspRadix3Layout::compute(0).is_none());
-    }
-
-    #[test]
-    fn radix3_build_links_levels_and_spans_lvl2_pages() {
-        // 600 data pages -> lvl0=1, lvl1=1, lvl2=2, three PDE pages then the data.
-        let r3 = GspRadix3Layout::compute(600 * 0x1000).unwrap();
-        assert_eq!((r3.lvl0_pages, r3.lvl1_pages, r3.lvl2_pages), (1, 1, 2));
-        assert_eq!(r3.pt_bytes, 4 * 0x1000);
-        assert_eq!(r3.total_bytes(), 4 * 0x1000 + 600 * 0x1000);
-
-        let base = 0x0000_0002_0000_0000u64;
-        let mut buf = vec![0xffu8; r3.total_bytes() as usize];
-        r3.build(&mut buf, base).unwrap();
-
-        let entry = |buf: &[u8], index: usize| {
-            u64::from_le_bytes(buf[index * 8..index * 8 + 8].try_into().unwrap())
-        };
-        assert_eq!(entry(&buf, 0), base + 0x1000);
-        assert_eq!(entry(&buf[0x1000..], 0), base + 0x2000);
-        assert_eq!(entry(&buf[0x1000..], 1), base + 0x3000);
-        // First lvl2 page maps data pages 0..512, the second maps the last 88.
-        assert_eq!(entry(&buf[0x2000..], 0), base + 0x4000);
-        assert_eq!(entry(&buf[0x2000..], 511), base + 0x4000 + 511 * 0x1000);
-        assert_eq!(entry(&buf[0x3000..], 0), base + 0x4000 + 512 * 0x1000);
-        assert_eq!(entry(&buf[0x3000..], 87), base + 0x4000 + 599 * 0x1000);
-        assert_eq!(entry(&buf[0x3000..], 88), 0);
-    }
-
-    #[test]
-    fn radix3_build_rejects_misaligned_or_wrong_sized_buffers() {
-        let r3 = GspRadix3Layout::compute(0x4000).unwrap();
-        let mut ok = vec![0u8; r3.total_bytes() as usize];
-        assert!(r3.build(&mut ok, 0x1_0000).is_some());
-        assert!(r3.build(&mut ok, 0x1_0800).is_none());
-        let mut short = vec![0u8; r3.total_bytes() as usize - 1];
-        assert!(r3.build(&mut short, 0x1_0000).is_none());
-    }
-
-    #[test]
-    fn radix3_level2_entries_use_scattered_data_page_addresses() {
-        // 600 data pages in three runs, deliberately out of address order and not aligned to
-        // the 512-entry level-2 page span, so run boundaries fall mid-table.
-        let r3 = GspRadix3Layout::compute(600 * 0x1000).unwrap();
-        assert_eq!((r3.lvl1_pages, r3.lvl2_pages), (1, 2));
-        let mut pt = vec![0xffu8; r3.pt_bytes as usize];
-        let runs = [
-            PageRun::new(0x10_0000_0000, 200 * 0x1000),
-            PageRun::new(0x40_0000_0000, 300 * 0x1000),
-            PageRun::new(0x20_0000_0000, 100 * 0x1000),
-        ];
-        r3.build_page_tables(&mut pt, 0x2_0000_0000, &runs).unwrap();
-
-        let entry = |buf: &[u8], index: usize| {
-            u64::from_le_bytes(buf[index * 8..index * 8 + 8].try_into().unwrap())
-        };
-        // The directories map their own contiguous pages arithmetically.
-        assert_eq!(entry(&pt, 0), 0x2_0000_1000);
-        assert_eq!(entry(&pt[0x1000..], 0), 0x2_0000_2000);
-        assert_eq!(entry(&pt[0x1000..], 1), 0x2_0000_3000);
-
-        // Level 2 follows the page list across every run boundary.
-        let lvl2 = &pt[0x2000..];
-        assert_eq!(entry(lvl2, 0), 0x10_0000_0000);
-        assert_eq!(entry(lvl2, 199), 0x10_0000_0000 + 199 * 0x1000);
-        assert_eq!(entry(lvl2, 200), 0x40_0000_0000);
-        assert_eq!(entry(lvl2, 499), 0x40_0000_0000 + 299 * 0x1000);
-        // The third run starts mid-table, at data page 500.
-        assert_eq!(entry(lvl2, 500), 0x20_0000_0000);
-        assert_eq!(entry(lvl2, 511), 0x20_0000_0000 + 11 * 0x1000);
-        let lvl2b = &pt[0x3000..];
-        assert_eq!(entry(lvl2b, 0), 0x20_0000_0000 + 12 * 0x1000);
-        assert_eq!(entry(lvl2b, 87), 0x20_0000_0000 + 99 * 0x1000);
-        assert_eq!(entry(lvl2b, 88), 0);
-
-        // A page list that cannot reach the last data page fails closed instead of
-        // emitting a PTE that points outside the allocation.
-        let short = [PageRun::new(0x10_0000_0000, 599 * 0x1000)];
-        assert!(r3
-            .build_page_tables(&mut pt, 0x2_0000_0000, &short)
-            .is_none());
-        assert!(page_run_address(&short, 599).is_none());
-        assert_eq!(page_run_address(&runs, 500), Some(0x20_0000_0000));
-        assert_eq!(page_run_bytes(&runs), 600 * 0x1000);
     }
 
     #[test]
@@ -1435,61 +1004,8 @@ mod tests {
     }
 
     #[test]
-    fn reset_gsp_falcon_matches_kflcn_reset_tu102() {
-        extern crate std;
-        use std::collections::BTreeMap;
-        struct MockIo {
-            regs: BTreeMap<u32, u32>,
-            writes: std::vec::Vec<(u32, u32)>,
-        }
-        impl crate::gpu::registers::RegisterIo for MockIo {
-            fn read32(&mut self, offset: u32) -> Result<u32, nv_rs_abi::NvStatus> {
-                Ok(self.regs.get(&offset).copied().unwrap_or(0))
-            }
-            fn write32(&mut self, offset: u32, value: u32) -> Result<(), nv_rs_abi::NvStatus> {
-                self.regs.insert(offset, value);
-                self.writes.push((offset, value));
-                Ok(())
-            }
-        }
-
-        // A scrubber that never finishes must fail: the caller frees device-visible buffers
-        // only when this returns Ok.
-        let mut stuck = MockIo {
-            regs: BTreeMap::new(),
-            writes: std::vec::Vec::new(),
-        };
-        stuck.regs.insert(riscv_reg::NV_PGSP_FALCON_ENGINE, 0x2);
-        stuck.regs.insert(
-            riscv_reg::NV_PGSP_FALCON_DMACTL,
-            riscv_reg::FALCON_DMACTL_IMEM_SCRUBBING,
-        );
-        assert_eq!(reset_gsp_falcon(&mut stuck), Err(nv_rs_abi::NvStatus(0x65)));
-
-        // RESET_READY then scrubbers done: exactly two `ENGINE.RESET` writes, assert then
-        // release, with the other bits preserved.
-        let mut io = MockIo {
-            regs: BTreeMap::new(),
-            writes: std::vec::Vec::new(),
-        };
-        io.regs.insert(
-            riscv_reg::NV_PGSP_FALCON_HWCFG2,
-            riscv_reg::FALCON_HWCFG2_RESET_READY,
-        );
-        io.regs.insert(riscv_reg::NV_PGSP_FALCON_ENGINE, 0x2);
-        assert_eq!(reset_gsp_falcon(&mut io), Ok(()));
-        assert_eq!(
-            io.writes,
-            std::vec::Vec::from([
-                (riscv_reg::NV_PGSP_FALCON_ENGINE, 0x3),
-                (riscv_reg::NV_PGSP_FALCON_ENGINE, 0x2),
-            ])
-        );
-    }
-
-    #[test]
     fn multi_gen_wpr_params_classes_scrubber_and_gh100_reset_match_580_rea() {
-        use crate::gpu::chip_arch::{ArchFamily, BootId};
+        use crate::gpu::chip_arch::BootId;
         let tu102 = BootId::from_pmc_boot(0x1620_00a1, 0x1620_0000)
             .profile()
             .unwrap();
@@ -1577,17 +1093,6 @@ mod tests {
         assert_eq!(gsp_classes_for_profile(&gb202).unwrap().gpfifo, 0xca6f);
         assert_eq!(gsp_classes_for_profile(&gb202).unwrap().copy_engine, 0xcab5);
 
-        for fam in [
-            ArchFamily::Turing,
-            ArchFamily::Ampere,
-            ArchFamily::Ada,
-            ArchFamily::Hopper,
-            ArchFamily::Blackwell1,
-            ArchFamily::Blackwell2,
-        ] {
-            assert!(reset_gsp_falcon_applies_to(fam));
-        }
-
         struct GhMock {
             engine: u32,
             scrub: u32,
@@ -1626,10 +1131,7 @@ mod tests {
             fuse: 0,
             mbox0: GSP_CC_HANDSHAKE_READY,
         };
-        assert_eq!(
-            reset_gsp_falcon_for_family(&mut gh, ArchFamily::Hopper),
-            Ok(())
-        );
+        assert_eq!(reset_gsp_falcon_gh100(&mut gh), Ok(()));
         assert_eq!(ad102_scrubber_needed(&mut gh), Ok(true));
         gh.scrub = 0x6000_0000;
         assert_eq!(ad102_scrubber_needed(&mut gh), Ok(false));
@@ -1838,23 +1340,6 @@ pub enum GspBootstrapClass {
     Gh100Blackwell,
 }
 
-impl GspBootstrapClass {
-    pub const fn from_fw_family(family: GspFirmwareChipFamily) -> Option<Self> {
-        match family {
-            GspFirmwareChipFamily::Tu10x
-            | GspFirmwareChipFamily::Tu11x
-            | GspFirmwareChipFamily::Ga100 => Some(Self::Tu10xGa100),
-            GspFirmwareChipFamily::Ga10x | GspFirmwareChipFamily::Ad10x => Some(Self::Ga10xAd10x),
-            GspFirmwareChipFamily::Gh100
-            | GspFirmwareChipFamily::Gb10x
-            | GspFirmwareChipFamily::Gb20x
-            | GspFirmwareChipFamily::Gb10y
-            | GspFirmwareChipFamily::Gb20y => Some(Self::Gh100Blackwell),
-            GspFirmwareChipFamily::Null => None,
-        }
-    }
-}
-
 /// Inputs for `bootstrap_riscv_os_early` matching `_nv041223rm` (TU10x/GA10x/AD10x)
 /// and `_nv041222rm` (GH100/GB10x/GB20x).
 #[derive(Clone, Copy, Debug)]
@@ -1873,47 +1358,11 @@ pub struct GspRiscvBootstrapArgs {
 /// Upper bound on the pre-reset handshake poll: `PRE_RESET_TIMEOUT_US` in
 /// `kernel_falcon_ga102.c`. Each iteration is one MMIO read of `HWCFG2`.
 const GSP_PRE_RESET_POLL_ITERS: u32 = 150;
-/// `FLCN_RESET_PROPAGATION_DELAY_COUNT` (`falcon_common.h`): read cycles the reset signal
-/// needs to propagate after each `ENGINE.RESET` write.
-const GSP_RESET_PROPAGATION_DELAY_READS: u32 = 10;
 /// Upper bound on the post-reset scrubber poll, matching the boot/RPC poll budget used by
 /// this driver.
 const GSP_RESET_SCRUB_POLL_ITERS: u32 = 100_000;
 /// `NV_ERR_TIMEOUT`.
 const NV_ERR_TIMEOUT: nv_rs_abi::NvStatus = nv_rs_abi::NvStatus(0x65);
-
-/// Whether [`reset_gsp_falcon_for_family`] implements the reference reset sequence for `family`.
-pub const fn reset_gsp_falcon_applies_to(family: super::chip_arch::ArchFamily) -> bool {
-    matches!(
-        family,
-        super::chip_arch::ArchFamily::Turing
-            | super::chip_arch::ArchFamily::Ampere
-            | super::chip_arch::ArchFamily::Ada
-            | super::chip_arch::ArchFamily::Hopper
-            | super::chip_arch::ArchFamily::Blackwell1
-            | super::chip_arch::ArchFamily::Blackwell2
-            | super::chip_arch::ArchFamily::Rubin
-    )
-}
-
-/// Family-dispatched GSP Falcon/RISC-V reset:
-/// - Turing/Ampere/Ada: `_nv041420rm` (`kgspResetHw_TU102`)
-/// - Hopper/Blackwell/Rubin: `_nv041419rm` / `_nv041418rm` (`kgspResetHw_GH100` / `GB100`),
-///   polling `NV_PGSP_FALCON_ENGINE[10:8]` (`0x1103c0`) for ASSERTED (`0`) then DEASSERTED (`2`).
-pub fn reset_gsp_falcon_for_family(
-    io: &mut impl super::registers::RegisterIo,
-    family: super::chip_arch::ArchFamily,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    use super::chip_arch::ArchFamily;
-    match family {
-        ArchFamily::Turing | ArchFamily::Ampere | ArchFamily::Ada => reset_gsp_falcon(io),
-        ArchFamily::Hopper
-        | ArchFamily::Blackwell1
-        | ArchFamily::Blackwell2
-        | ArchFamily::Rubin => reset_gsp_falcon_gh100(io),
-        _ => Err(nv_rs_abi::NvStatus::NOT_SUPPORTED),
-    }
-}
 
 /// `kgspResetHw_GH100` / `kgspResetHw_GB100` (`_nv041419rm` / `_nv041418rm` `[A]`):
 /// asserts `NV_PGSP_FALCON_ENGINE[0]`, polls `RESET_STATUS[10:8] == 0` (ASSERTED),
@@ -2013,60 +1462,6 @@ pub fn complete_cc_boot_handshake(
     Err(NV_ERR_TIMEOUT)
 }
 
-/// Resets and quiesces the GSP Falcon/RISC-V engine exactly as `kflcnReset_TU102` does —
-/// the primitive `kgspTeardown_TU102` reaches through `kflcnReset_HAL`, and the reason the
-/// reference can hand these buffers back to the allocator afterwards:
-///
-/// 1. `kflcnPreResetWait_GA102`: poll `HWCFG2[31]` (`RESET_READY`) for up to
-///    `PRE_RESET_TIMEOUT_US` (150 us) before asserting reset. The reference keeps going
-///    even when the bit never sets (bug 3419321), so a timeout here is not an error.
-/// 2. `kgspResetHw_TU102`: `ENGINE[0] = 1`, `FLCN_RESET_PROPAGATION_DELAY_COUNT` (10) read
-///    cycles, `ENGINE[0] = 0`, 10 more read cycles.
-/// 3. `kflcnWaitForResetToFinish_TU102`: poll `DMACTL[2:1]` until the IMEM and DMEM scrubbers
-///    both report done, returning `NV_ERR_TIMEOUT` otherwise. This is what proves the core
-///    is no longer issuing memory traffic, so a caller may free device-visible buffers only
-///    after this returns `Ok`.
-///
-/// `kflcnReset_TU102` finishes by writing `NV_PFALCON_FALCON_RM` (`0x110084`) with `chipId0`.
-/// That register is consumed by the FWSEC-SB and Booter Unload ucodes that follow teardown,
-/// which this driver does not execute, so it is deliberately not written here.
-pub fn reset_gsp_falcon(
-    io: &mut impl super::registers::RegisterIo,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    for _ in 0..GSP_PRE_RESET_POLL_ITERS {
-        if io.read32(riscv_reg::NV_PGSP_FALCON_HWCFG2)? & riscv_reg::FALCON_HWCFG2_RESET_READY != 0
-        {
-            break;
-        }
-    }
-
-    let v = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    io.write32(riscv_reg::NV_PGSP_FALCON_ENGINE, v | 1)?;
-    for _ in 0..GSP_RESET_PROPAGATION_DELAY_READS {
-        let _ = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    }
-    let v2 = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    io.write32(riscv_reg::NV_PGSP_FALCON_ENGINE, v2 & !1)?;
-    for _ in 0..GSP_RESET_PROPAGATION_DELAY_READS {
-        let _ = io.read32(riscv_reg::NV_PGSP_FALCON_ENGINE)?;
-    }
-
-    for _ in 0..GSP_RESET_SCRUB_POLL_ITERS {
-        let dmactl = io.read32(riscv_reg::NV_PGSP_FALCON_DMACTL)?;
-        // A card that has fallen off the bus reads all ones; stop instead of spinning the
-        // full poll budget on a register that cannot change.
-        if dmactl == u32::MAX {
-            break;
-        }
-        let scrubbing =
-            riscv_reg::FALCON_DMACTL_DMEM_SCRUBBING | riscv_reg::FALCON_DMACTL_IMEM_SCRUBBING;
-        if dmactl & scrubbing == 0 {
-            return Ok(());
-        }
-    }
-    Err(NV_ERR_TIMEOUT)
-}
-
 /// Programs `NV_PGSP_FALCON_MAILBOX0/1` (`0x110040`/`0x110044`) with the 64-bit DMA address
 /// of `LibosMemoryRegionInitArgument[]`, matching `_nv041407rm` (`[A]`).
 pub fn program_libos_boot_args_addr(
@@ -2079,43 +1474,6 @@ pub fn program_libos_boot_args_addr(
         (libos_args_dma >> 32) as u32,
     )?;
     Ok(())
-}
-
-/// Verifies FRTS / WPR2 completion registers matching `_nv041253rm` (`kgspExecuteFwsec` `[A]`).
-pub fn verify_frts_wpr2(
-    io: &mut impl super::registers::RegisterIo,
-    expected_frts_offset: u64,
-    is_frts_cmd: bool,
-) -> Result<(), nv_rs_abi::NvStatus> {
-    if is_frts_cmd {
-        let scratch = io.read32(riscv_reg::NV_PBUS_VBIOS_SCRATCH_FRTS_ERR)?;
-        if (scratch >> 16) != 0 {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        let wpr2_hi = io.read32(riscv_reg::NV_PFB_PRI_MMU_WPR2_ADDR_HI)?;
-        if (wpr2_hi >> 4) == 0 {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        let wpr2_lo = io.read32(riscv_reg::NV_PFB_PRI_MMU_WPR2_ADDR_LO)?;
-        if (wpr2_lo >> 4) != (expected_frts_offset >> 12) as u32 {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        Ok(())
-    } else {
-        let ready = io.read32(riscv_reg::NV_PSEC_FALCON_WPR2_READY)?;
-        if (ready & 1) == 0 {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        let st = io.read32(riscv_reg::NV_PSEC_FALCON_FRTS_STATUS)? as u8;
-        if st != 0xff {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        let vbios_st = io.read32(riscv_reg::NV_PBUS_VBIOS_SCRATCH_FRTS_STATUS)? as u16;
-        if vbios_st != 0 {
-            return Err(nv_rs_abi::NvStatus(0xffff));
-        }
-        Ok(())
-    }
 }
 
 /// Checks Hopper/Blackwell RISC-V BCR boot completion matching `_nv013979rm` `[A]`.

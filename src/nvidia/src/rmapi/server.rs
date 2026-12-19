@@ -715,14 +715,6 @@ pub const GSP_HOST_SIDE_CONTROLS: [u32; 6] = [
     0x2080_01a3,
 ];
 
-/// Whether a legacy GSP-RM session's escape forwarder keeps `cmd` on nvdriver's own server: a
-/// [`gsp_host_side_control`], except a GSS-legacy command (bit 15 set, `abi::gss_legacy`) under 615, which
-/// GSP-RM owns there. Shared by both forwarder checks (`ControlNode::gsp_forward_allowed` and
-/// `gsp_pointer_controls::escape_forwards_flat`) so the ioctl and kernel-modeset sites agree.
-pub fn gsp_forwarder_keeps_host_side(cmd: u32) -> bool {
-    gsp_host_side_control(cmd) && !abi::gss_legacy(abi::current(), cmd)
-}
-
 fn find_method(t: &abi::Tables, class: u32, cmd: u32) -> Option<&'static ControlMethod> {
     let methods = t.methods;
     if let Some(method) = methods

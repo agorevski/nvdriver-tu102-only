@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from rmapi_binary_emulator import Emulator
 
 # ---------------------------------------------------------------------------
-# Constants matching nv-kernel.o_binary (580.178.04) & gsp_rpc.rs / gsp_bringup.rs
+# Constants matching nv-kernel.o_binary (580.178.04) & gsp_rpc.rs
 # ---------------------------------------------------------------------------
 
 RPC_HEADER_BYTES = 0x20

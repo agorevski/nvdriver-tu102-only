@@ -564,38 +564,6 @@ mod codec {
     }
 
     #[test]
-    fn fuzz_gsp_message_round_trip_and_corruption() {
-        let mut rng = Rng(77);
-        for _ in 0..rounds() / 4 {
-            let n = (rng.next() % 300) as usize;
-            let mut payload = vec![0u8; n];
-            rng.fill(&mut payload);
-            let seq = rng.next() as u32;
-            let rpc = RpcHeader::request(rng.next() as u32, n as u32, seq, 0);
-            let mut frame =
-                vec![
-                    0u8;
-                    MSG_ELEM_HEADER_BYTES + RPC_HEADER_BYTES + n + (rng.next() % 16) as usize
-                ];
-            let (total, count) = pack_message(&mut frame, seq, &rpc, &payload).unwrap();
-            assert_eq!(total, MSG_ELEM_HEADER_BYTES + RPC_HEADER_BYTES + n);
-            assert_eq!(count as usize, total.div_ceil(MSG_PAGE_BYTES));
-            let (s, hdr, body) = unpack_message(&frame[..total]).unwrap();
-            assert_eq!((s, hdr, body), (seq, rpc, &payload[..]));
-            // One flipped bit anywhere in the checked range breaks the fold or a field.
-            let at = (rng.next() as usize) % total;
-            frame[at] ^= 1 << (rng.next() % 8);
-            assert!(unpack_message(&frame[..total]).is_err(), "flip at {at}");
-            // Random frames and truncations never panic.
-            let mut junk = vec![0u8; (rng.next() % 200) as usize];
-            rng.fill(&mut junk);
-            let _ = unpack_message(&junk);
-            let _ = unpack_message(&frame[..at]);
-            let _ = RpcHeader::decode(&junk);
-        }
-    }
-
-    #[test]
     fn fuzz_rm_headers_round_trip() {
         let mut rng = Rng(11);
         for _ in 0..rounds() / 4 {
