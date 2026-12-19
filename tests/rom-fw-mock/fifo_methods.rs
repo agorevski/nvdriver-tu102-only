@@ -65,7 +65,7 @@ unsafe fn foreign_gpu(
         }));
         let info = crate::gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,

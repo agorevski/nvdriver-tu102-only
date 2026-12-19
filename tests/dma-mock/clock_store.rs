@@ -63,7 +63,7 @@ unsafe fn prepare() -> (*mut gpu::KernelGpu, gpu::GpuLease, *mut c_void) {
         let owner = Box::into_raw(Box::new(Owner { gpu: storage, pci }));
         let info = gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,

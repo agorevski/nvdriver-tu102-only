@@ -73,7 +73,7 @@ unsafe fn prepare() -> (*mut c_void, *mut gpu::KernelGpu, gpu::GpuLease) {
         let owner = Box::into_raw(Box::new(Owner { gpu: storage, pci }));
         let info = gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,
@@ -149,7 +149,7 @@ fn real_lease_capture_failure_cleanup_and_removal() {
                 .unwrap();
         assert_eq!(
             checked
-                .validate_image(0x1db510de, 0x21, false, [0; 88])
+                .validate_image(0x1e3010de, 0x21, false, [0; 88])
                 .unwrap()
                 .status
                 .0,
@@ -167,7 +167,7 @@ fn real_lease_capture_failure_cleanup_and_removal() {
         let mut lookup = DcbLookup { calls: 0 };
         assert_eq!(
             checked
-                .verify_replacement(0x1db510de, false, false, &mut state, &mut lookup)
+                .verify_replacement(0x1e3010de, false, false, &mut state, &mut lookup)
                 .unwrap()
                 .0,
             0
@@ -178,14 +178,14 @@ fn real_lease_capture_failure_cleanup_and_removal() {
         state.bit_offset_2f8 = 0;
         assert_eq!(
             checked
-                .verify_selected_dcb(RuntimeVariant::PfMonolithic, 0x1db510de, false, &mut state)
+                .verify_selected_dcb(RuntimeVariant::PfMonolithic, 0x1e3010de, false, &mut state)
                 .unwrap()
                 .0,
             0
         );
         assert_eq!(state.bit_offset_2f8, 0x80);
         assert_eq!(
-            checked.verify_selected_dcb(RuntimeVariant::Vf, 0x1db510de, false, &mut state),
+            checked.verify_selected_dcb(RuntimeVariant::Vf, 0x1e3010de, false, &mut state),
             Err(rom::ImageError::Factory(nv_rs_abi::NvStatus::NOT_SUPPORTED))
         );
         assert_eq!(checked.normalize_prefix().unwrap().bytes, 512);
@@ -225,7 +225,7 @@ fn real_lease_capture_failure_cleanup_and_removal() {
             Err(rom::ImageError::Unavailable(-19))
         );
         assert_eq!(
-            snapshot.verify_replacement(0x1db510de, false, false, &mut state, &mut lookup),
+            snapshot.verify_replacement(0x1e3010de, false, false, &mut state, &mut lookup),
             Err(rom::ImageError::Unavailable(-19))
         );
         assert_eq!(lookup.calls, 1);

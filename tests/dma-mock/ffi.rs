@@ -213,7 +213,7 @@ unsafe fn prepare_pinned_gpu(
         ));
         let info = kernel_gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,
@@ -366,7 +366,7 @@ fn probe_preparation_retains_and_releases_actual_adapter_lease() {
     assert!(!pci.is_null());
     let info = kernel_gpu::ProbeInfo {
         vendor: 0x10de,
-        device: 0x1db5,
+        device: 0x1e30,
         subvendor: 0x10de,
         subdevice: 0,
         boot0: 0x140000a1,
@@ -408,7 +408,7 @@ fn probe_preparation_retains_and_releases_actual_adapter_lease() {
     ));
     let mut gpu = unsafe { kernel_gpu::KernelGpu::prepare(pci, info) }.unwrap();
     assert!(!gpu.hardware_ready());
-    assert_eq!(gpu.device(), 0x1db5);
+    assert_eq!(gpu.device(), 0x1e30);
     assert_eq!(gpu.architecture(), (0x14, 0));
     assert_eq!(gpu.boot().boot42, 0x14000000);
     assert_eq!(unsafe { fixture_pci_close(pci) }, -16);
@@ -629,7 +629,7 @@ fn locked_register_owner_unlocks_before_cleanup_and_rechecks_removed_after_lock(
             }));
             let info = kernel_gpu::ProbeInfo {
                 vendor: 0x10de,
-                device: 0x1db5,
+                device: 0x1e30,
                 subvendor: 0x10de,
                 subdevice: 0,
                 boot0: 0x140000a1,

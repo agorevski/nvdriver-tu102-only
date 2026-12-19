@@ -191,7 +191,7 @@ unsafe fn prepare() -> (*mut c_void, *mut gpu::KernelGpu, gpu::GpuLease) {
         let owner = Box::into_raw(Box::new(Owner { gpu: storage, pci }));
         let info = gpu::ProbeInfo {
             vendor: 0x10de,
-            device: 0x1db5,
+            device: 0x1e30,
             subvendor: 0x10de,
             subdevice: 0,
             boot0: 0x140000a1,
@@ -419,7 +419,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         drop(input_owner);
         let policy = nv_rs_core::gpu::rom_acquire::Policy {
             pmu_present: true,
-            packed_pci: 0x1db510de,
+            packed_pci: 0x1e3010de,
             ..Default::default()
         };
         let mut state = nv_rs_core::gpu::rom_acquire::State::<8>::default();
@@ -462,7 +462,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let outcome = owner
             .finish_selected_tail(
                 RuntimeVariant::PfMonolithic,
-                0x1db510de,
+                0x1e3010de,
                 false,
                 &mut state.tail,
                 &mut NoRegisters,
@@ -527,7 +527,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let outcome = owner
             .finish_selected_tail(
                 RuntimeVariant::PfMonolithic,
-                0x1db510de,
+                0x1e3010de,
                 false,
                 &mut prefix_state.tail,
                 &mut NoRegisters,
@@ -601,7 +601,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let outcome = owner
             .finish_selected_tail(
                 RuntimeVariant::PfMonolithic,
-                0x1db510de,
+                0x1e3010de,
                 false,
                 &mut large_state.tail,
                 &mut NoRegisters,
@@ -754,7 +754,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
             let outcome = owner
                 .finish_selected_tail(
                     RuntimeVariant::PfMonolithic,
-                    0x1db510de,
+                    0x1e3010de,
                     false,
                     &mut cached_state.tail,
                     &mut NoRegisters,
@@ -948,7 +948,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
                 let outcome = owner
                     .finish_selected_tail(
                         RuntimeVariant::PfMonolithic,
-                        0x1db510de,
+                        0x1e3010de,
                         false,
                         &mut state.tail,
                         &mut NoRegisters,
@@ -1044,7 +1044,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
             let outcome = owner
                 .finish_selected_tail(
                     RuntimeVariant::PfMonolithic,
-                    0x1db510de,
+                    0x1e3010de,
                     false,
                     &mut state.tail,
                     &mut NoRegisters,
@@ -1120,7 +1120,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let tail = owner
             .finish_selected_tail(
                 RuntimeVariant::PfMonolithic,
-                0x1db510de,
+                0x1e3010de,
                 false,
                 &mut state,
                 &mut NoRegisters,
@@ -1160,7 +1160,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let tail = owner
             .finish_selected_tail(
                 RuntimeVariant::PfMonolithic,
-                0x1db510de,
+                0x1e3010de,
                 false,
                 &mut state,
                 &mut NoRegisters,
@@ -1205,7 +1205,7 @@ fn actual_lease_and_c_adapter_contiguity_cache_dma_failure_and_removal() {
         let mut removing = RemoveDuringRegistry { raw, calls: 0 };
         let tail = match owner.finish_selected_tail(
             RuntimeVariant::PfMonolithic,
-            0x1db510de,
+            0x1e3010de,
             false,
             &mut state,
             &mut NoRegisters,
