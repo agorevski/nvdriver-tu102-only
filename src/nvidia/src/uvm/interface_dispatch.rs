@@ -873,8 +873,6 @@ struct AccessCntrSlot {
 struct AccessBitsBufSlot {
     in_use: bool,
     hw_populated: bool,
-    gsp_backed: bool,
-    gsp_session_gen: u64,
     handle: u64,
     device_handle: u64,
     dirty_bits: bool,
@@ -889,8 +887,6 @@ impl AccessBitsBufSlot {
     const EMPTY: Self = Self {
         in_use: false,
         hw_populated: false,
-        gsp_backed: false,
-        gsp_session_gen: 0,
         handle: 0,
         device_handle: 0,
         dirty_bits: false,
@@ -1341,8 +1337,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         for slot in self.access_bits_bufs.iter_mut() {
             if slot.in_use && slot.device_handle == device {
                 slot.in_use = false;
-                slot.gsp_backed = false;
-                slot.gsp_session_gen = 0;
                 slot.handle = 0;
                 slot.device_handle = 0;
             }
@@ -3911,8 +3905,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             if !slot.in_use {
                 slot.in_use = true;
                 slot.hw_populated = false;
-                slot.gsp_backed = false;
-                slot.gsp_session_gen = 0;
                 slot.handle = handle;
                 slot.device_handle = device;
                 slot.dirty_bits = false;
@@ -3935,88 +3927,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
             }
         }
         Err(NV_ERR_INSUFFICIENT_RESOURCES)
-    }
-
-    pub fn access_bits_buf_set_gsp_backed(
-        &mut self,
-        device: u64,
-        handle: u64,
-        generation: u64,
-    ) -> bool {
-        if let Some(slot) = self
-            .access_bits_bufs
-            .iter_mut()
-            .find(|slot| slot.in_use && slot.handle == handle && slot.device_handle == device)
-        {
-            slot.gsp_backed = true;
-            slot.gsp_session_gen = generation;
-            return true;
-        }
-        false
-    }
-
-    pub fn access_bits_buf_is_gsp_backed(&self, device: u64, handle: u64) -> bool {
-        self.access_bits_buf_gsp_owner(device, handle).is_some()
-    }
-
-    pub fn access_bits_buf_gsp_owner(&self, device: u64, handle: u64) -> Option<(u32, u64)> {
-        let (gpu_id, _) = self.device_hw_ids(device)?;
-        self.access_bits_bufs
-            .iter()
-            .find(|slot| {
-                slot.in_use
-                    && slot.handle == handle
-                    && slot.device_handle == device
-                    && slot.gsp_backed
-            })
-            .map(|slot| (gpu_id, slot.gsp_session_gen))
-    }
-
-    /// Collects `(gpu_id, gsp_session_gen, handle_u32)` triples for all GSP-backed access-bits
-    /// buffer slots owned by `device`.
-    pub fn collect_access_bits_bufs_for_device(
-        &self,
-        device: u64,
-        out: &mut [core::mem::MaybeUninit<(u32, u64, u32)>; MAX_UVM_ACCESS_BITS_BUFS],
-    ) -> usize {
-        let Some((gpu_id, _)) = self.device_hw_ids(device) else {
-            return 0;
-        };
-        let mut n = 0usize;
-        for slot in self.access_bits_bufs.iter() {
-            if slot.in_use && slot.gsp_backed && slot.device_handle == device && n < out.len() {
-                out[n].write((gpu_id, slot.gsp_session_gen, slot.handle as u32));
-                n += 1;
-            }
-        }
-        n
-    }
-
-    /// Collects `(gpu_id, gsp_session_gen, handle_u32)` triples for all GSP-backed access-bits
-    /// buffer slots owned by `session`.
-    pub fn collect_access_bits_bufs_for_session(
-        &self,
-        session: u64,
-        out: &mut [core::mem::MaybeUninit<(u32, u64, u32)>; MAX_UVM_ACCESS_BITS_BUFS],
-    ) -> usize {
-        let mut n = 0usize;
-        for slot in self.access_bits_bufs.iter() {
-            if !slot.in_use || !slot.gsp_backed || n >= out.len() {
-                continue;
-            }
-            let dev_in_session = self
-                .devices
-                .iter()
-                .flatten()
-                .any(|d| d.handle == slot.device_handle && d.session_handle == session);
-            if dev_in_session {
-                if let Some((gpu_id, _)) = self.device_hw_ids(slot.device_handle) {
-                    out[n].write((gpu_id, slot.gsp_session_gen, slot.handle as u32));
-                    n += 1;
-                }
-            }
-        }
-        n
     }
 
     /// Validates that `(device, handle)` refers to an active allocated access-bits buffer slot.
@@ -4103,8 +4013,6 @@ impl<S: PmaStorage> UvmInterfaceRegistry<S> {
         for slot in self.access_bits_bufs.iter_mut() {
             if slot.in_use && slot.handle == handle && slot.device_handle == device {
                 slot.in_use = false;
-                slot.gsp_backed = false;
-                slot.gsp_session_gen = 0;
                 slot.handle = 0;
                 slot.device_handle = 0;
                 return NvStatus::OK;

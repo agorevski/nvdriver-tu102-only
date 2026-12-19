@@ -387,23 +387,6 @@ class TestNodeLockOrder(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertNotIn(helper, node_locked_functions(self.source.replace(body, mutated, 1)))
 
-    def test_access_bits_buffer_holds_node_mutex(self):
-        source = without_comments((ROOT / "src/nvidia/kernel/gsp_bringup.rs").read_text(encoding="utf-8"))
-        names = {"access_bits_buf_alloc", "access_bits_buf_free_for_session", "access_bits_buf_dump"}
-        checked = set()
-        for name, body in rust_functions(source):
-            if name not in names:
-                continue
-            # The free sends its RPC through `session.free_access_bits(.., send_access_bits_free)`.
-            call = re.search(r"\bengine\s*\.\s*rm_\w+\s*\("
-                             r"|\bsession\s*\.\s*free_access_bits\s*\([^()]*\bsend_access_bits_free\s*\)", body)
-            if call:
-                checked.add(name)
-                binding = r"\blet\s+(\w+)\s*=\s*NodeLockGuard::acquire\(\)\s*;"
-                self.assertTrue(guard_covers(body, binding, call),
-                                f"{name} needs a live node guard at its first engine RM call")
-        self.assertEqual(checked, names)
-
     def test_release_holds_node_mutex(self):
         body = c_body(self.rmapi, "nv_rs_rmapi_release")
         events = re.findall(

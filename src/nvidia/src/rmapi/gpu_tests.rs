@@ -8038,7 +8038,6 @@ fn gsp_forwarded_subdevice_answers_host_side_fabric_probe() {
     req[24..28].copy_from_slice(&(params.len() as u32).to_le_bytes());
 
     crate::rmapi::abi::set_thread_override(Some(crate::rmapi::abi::Abi::Gmc));
-    assert!(!node.gsp_forward_allowed(&user, escape::RM_CONTROL, &req));
     let call = Call {
         caller: user,
         escape: escape::RM_CONTROL,
@@ -23659,7 +23658,7 @@ mod pr10_tests {
         );
 
         // GSP forwarding must decline `0xc639`/`0xc640` even when `dst_parent` is a GPU Device,
-        // so both userspace (`gsp_forward_allowed`) and kernel (`escape_target_gpu_id`) paths
+        // so the kernel (`escape_target_gpu_id`) path
         // fall through to `dup_object` / `validate_dup` (`INVALID_ARGUMENT`).
         for smc_h in [0xc639_0010u32, 0xc640_0010u32] {
             let mut fwd_top = [0u8; 0x1c];
@@ -23672,7 +23671,6 @@ mod pr10_tests {
                 node.escape_target_gpu_id(escape::RM_DUP_OBJECT, &fwd_top, &[]),
                 None
             );
-            assert!(!node.gsp_forward_allowed(&user, escape::RM_DUP_OBJECT, &fwd_top));
         }
         // Control: a copyable handle targeting the same Device remains eligible for forwarding.
         let mut copyable_fwd = [0u8; 0x1c];
@@ -23685,7 +23683,6 @@ mod pr10_tests {
             node.escape_target_gpu_id(escape::RM_DUP_OBJECT, &copyable_fwd, &[]),
             Some(0xb300)
         );
-        assert!(node.gsp_forward_allowed(&user, escape::RM_DUP_OBJECT, &copyable_fwd));
 
         // FD export (`0x0000_3d05` `EXPORT_OBJECT_TO_FD`) mirrors `RmExportObject -> DupObject`
         // (`rmobjexportimport.c:499-506`) and rejects `0xc639`/`0xc640` with INVALID_ARGUMENT,

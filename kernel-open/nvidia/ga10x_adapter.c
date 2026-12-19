@@ -34,9 +34,6 @@ static int gsp_passthru = -1;
 module_param(gsp_passthru, int, 0444);
 MODULE_PARM_DESC(gsp_passthru, "GspSystemInfo.bIsPassthru: -1 = detect (default; x86 hypervisor flag, 0 on other architectures), 0 or 1 = force");
 
-static bool ga10x_gsp = true;
-module_param(ga10x_gsp, bool, 0444);
-MODULE_PARM_DESC(ga10x_gsp, "GA10x: boot GSP-RM and run the kernel-side RM in ga10x*.rs; 0 = gsp_bringup's own path (default: 1)");
 static bool ga10x_events = true;
 module_param(ga10x_events, bool, 0444);
 MODULE_PARM_DESC(ga10x_events, "GA10x and GV100: RM events from the engines' non-stall interrupts (default: 1)");
@@ -51,24 +48,10 @@ MODULE_PARM_DESC(ga10x_gsp_rm, "GA10x path: GSP-RM release to boot. 580 (580.178
                  "its major (615: the newest profile of it); or auto (the newest profile whose firmware is "
                  "installed). Also selects that release's userspace interface. See docs/DRIVER_PROFILES.md");
 
-bool nv_rs_ga10x_gsp_enabled(void);
-bool nv_rs_ga10x_gsp_enabled(void)
-{
-    return ga10x_gsp;
-}
-
 const char *nv_rs_ga10x_gsp_rm(void);
 const char *nv_rs_ga10x_gsp_rm(void)
 {
-    const char *want = ga10x_gsp_rm ? ga10x_gsp_rm : "580";
-
-    /* a driver profile is a GSP-RM release of the ga10x_gsp=1 path: without that path no GPU boots it, so its
-     * userspace interface is not selected either */
-    if (!ga10x_gsp && strcmp(want, "580") != 0) {
-        pr_warn("nvidia_rs: ga10x_gsp_rm=%s needs ga10x_gsp=1; keeping 580.178.04\n", want);
-        return "580";
-    }
-    return want;
+    return ga10x_gsp_rm ? ga10x_gsp_rm : "580";
 }
 
 /* Whether a firmware file (path below the firmware directory, NUL-terminated) is installed, for

@@ -581,21 +581,6 @@ pub fn is_auto_driver_version() -> bool {
     GLOBAL_VERSION_STORE.is_auto_mode()
 }
 
-/// Returns the default `driver_version=auto` string for the active GSP path.
-/// When `ga10x_gsp` is enabled, GA10x GSP-RM always boots an R580 image regardless of `gsp_abi`.
-pub fn default_auto_driver_version(
-    ga10x_gsp_enabled: bool,
-    gsp_abi: crate::gpu::gsp_rpc::GspAbiVersion,
-) -> &'static [u8] {
-    if ga10x_gsp_enabled {
-        return PRE_GSP_AUTO_DRIVER_VERSION;
-    }
-    match gsp_abi {
-        crate::gpu::gsp_rpc::GspAbiVersion::R580 => PRE_GSP_AUTO_DRIVER_VERSION,
-        crate::gpu::gsp_rpc::GspAbiVersion::R620 => b"620.85.02",
-    }
-}
-
 /// Updates the global auto-configured/reported version when GSP-RM boots a fallback 580 release.
 pub fn sync_auto_booted_driver_version(version: &[u8]) {
     GLOBAL_VERSION_STORE.sync_auto_booted(version);
@@ -2586,22 +2571,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn auto_default_tracks_ga10x_gsp_and_sync_booted_release() {
-        use crate::gpu::gsp_rpc::GspAbiVersion;
-
-        assert_eq!(
-            default_auto_driver_version(true, GspAbiVersion::R620),
-            b"580.178.04"
-        );
-        assert_eq!(
-            default_auto_driver_version(false, GspAbiVersion::R620),
-            b"620.85.02"
-        );
-        assert_eq!(
-            default_auto_driver_version(false, GspAbiVersion::R580),
-            b"580.178.04"
-        );
-
+    fn auto_default_tracks_sync_booted_release() {
         let store = VersionStore::new();
         store.set_auto_mode(true);
         store.set_configured(b"580.178.04");

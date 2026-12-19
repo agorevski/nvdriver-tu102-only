@@ -8206,7 +8206,7 @@ mod tests {
                 "NodeLockGuard::acquire()",
                 "ga10x::end(gpu_id, removing)",
                 "rmapi_node::ga10x_forget_heap_zeroed(gpu_id)",
-                "teardown_gsp_rm(gpu_id)",
+                "gsp_route::forget_gpu(gpu_id, None)",
             ],
             2,
         );

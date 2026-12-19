@@ -77,7 +77,7 @@ FTRACE_SYMBOLS = (
     "nv_rs_rmapi_ioctl", "nv_rs_unlocked_ioctl", "nv_rs_uvm_ioctl", "nv_rs_uvm_fault_work_fn", "nv_rs_rmapi_fault",
     "nv_rs_rmapi_userd_fault", "nv_rs_dyn_bar1_fault", "nv_rs_rmapi_mmap", "nv_rs_uvm_mmap", "nv_rs_rmapi_dma_map_alloc",
     "nv_rs_rmapi_dma_map_whole", "nv_rs_rmapi_dma_map_unmap_hw", "nv_rs_dma_sync_range", "nv_rs_dma_sync_range_dev",
-    "nv_rs_dma_sync_range_cpu", "nv_rs_uvm_cpu_to_dma", "nv_rs_gsp_queue_sync_write", "nv_rs_gsp_queue_sync_read",
+    "nv_rs_dma_sync_range_cpu", "nv_rs_uvm_cpu_to_dma",
     "nv_rs_gsp_sessions_lock", "nv_rs_gsp_sessions_unlock", "nv_rs_rmapi_node_lock", "nv_rs_rmapi_node_trylock",
     "nv_rs_rmapi_node_unlock", "nv_rs_rmapi_lock_is_contended", "nv_rs_fast_semsurf_lock_acquire",
     "nv_rs_fast_semsurf_lock_release",

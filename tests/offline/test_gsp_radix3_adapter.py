@@ -199,8 +199,7 @@ class Radix3AdapterTests(unittest.TestCase):
         source_path = Path(os.environ.get(
             "NV_GSP_RADIX3_SOURCE", ROOT / "kernel-open/nvidia/gsp_dma_adapter.c"))
         source = source_path.read_text()
-        source = source[source.index("#define NV_GSP_PAGE_SHIFT"):
-                        source.index("struct nv_rs_gsp_queue {")]
+        source = source[source.index("#define NV_GSP_PAGE_SHIFT"):]
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)
             (p / "fixture.c").write_text(PRELUDE + source + MAIN)

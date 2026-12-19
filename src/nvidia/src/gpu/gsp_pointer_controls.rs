@@ -34,7 +34,6 @@
 //! `T *` members.
 
 use super::gsp_rpc::GspAbiVersion;
-use crate::rmapi::escape;
 
 /// Every control the RM of 620.73.04 exports (the NVOC method tables, `generated/g_*_nvoc.c`)
 /// whose parameter struct holds an `NvP64`, directly or in a nested struct or union, less the
@@ -192,32 +191,7 @@ pub fn holds_user_pointer(abi: GspAbiVersion, cmd: u32) -> bool {
     nvp64.binary_search(&cmd).is_ok() || POINTER_CONTROLS.contains(&cmd)
 }
 
-/// Whether `gsp_bringup` may forward the control `cmd` to GSP-RM as a flat block under `abi`: not
-/// when [`holds_user_pointer`]; nvdriver's own server answers it instead.
-pub fn forwards_flat(abi: GspAbiVersion, cmd: u32) -> bool {
-    !holds_user_pointer(abi, cmd)
-}
-
-/// The check `gsp_bringup::forward_escape` makes before it forwards an escape: whether the escape
-/// `escape` with the top-level block `top` may go to GSP-RM flat under `abi`. Only
-/// `NV_ESC_RM_CONTROL` with a full `NVOS54_PARAMETERS` block (0x20 bytes, the command at +8) is
-/// looked at; for it, [`forwards_flat`] decides. Every other escape, and a shorter block, is
-/// left to the forwarder as before.
-///
-/// A control in `server::gsp_host_side_control` (CPU-RM-only in stock, no ROUTE_TO_PHYSICAL) is not
-/// forwarded: both dispatch sites (ioctl and kernel modeset escape) reach GSP-RM only through
-/// `gsp_bringup::forward_escape`, which asks this first, so nvdriver's own server answers it. The rule is
-/// `server::gsp_forwarder_keeps_host_side`, the same as `ControlNode::gsp_forward_allowed`'s (a GSS-legacy
-/// command under 615 still forwards).
-pub fn escape_forwards_flat(abi: GspAbiVersion, escape: u32, top: &[u8]) -> bool {
-    if escape != escape::RM_CONTROL || top.len() < 0x20 {
-        return true;
-    }
-    let cmd = u32::from_le_bytes([top[8], top[9], top[10], top[11]]);
-    !crate::rmapi::server::gsp_forwarder_keeps_host_side(cmd) && forwards_flat(abi, cmd)
-}
-
-/// The check the GA10x route (`gsp_route::pre`, `ga10x_gsp=1`) makes before it forwards the
+/// The check the GA10x route (`gsp_route::pre`) makes before it forwards the
 /// control `cmd` to GSP-RM as a flat block: not when the caller's block carries a nested buffer
 /// (`nested_empty` false), not for the v1 pointer controls nvdriver answers itself, and not
 /// when [`holds_user_pointer`] under either ABI. GA10x GSP-RM speaks R580 (`ga10x_gsp::RPC_ABI`)

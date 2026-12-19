@@ -32,7 +32,7 @@
 # What `run` does, in order, each step under its own time budget:
 #   unbind fbcon from the firmware framebuffer, console loglevel 1   (the screen stops updating)
 #   insmod nvidia_rs pci_target=<the GPU> runtime_engines=1 enable_resizable_bar=0
-#          ga10x_gsp=1 gsp_abi=580 driver_version=580.178.04
+#          gsp_abi=580 driver_version=580.178.04
 #   nvidia-smi under the LD_PRELOAD ioctl recorder     (first open: boots GSP-RM; stop if it fails)
 #   nvidia-smi -L, nvidia-smi -q                       (580.178.04 userspace, extracted, not installed)
 #   tools/ioctl_capture/cuda_basic.py under the recorder
@@ -103,7 +103,7 @@ CONFLICTING_MODULES="nvidia nvidia_drm nvidia_modeset nvidia_uvm nouveau nvidia_
 TAINT_STOP_MASK=$(( 16 | 128 | 16384 ))   # M (machine check), D (oops/die), L (soft lockup)
 # shellcheck source=tools/desktop_release.sh
 . "$REPO/tools/desktop_release.sh"   # nv_rs_release_args: the release's parameters, shared with the desktop
-INSMOD_ARGS="runtime_engines=1 enable_resizable_bar=0 ga10x_gsp=1"
+INSMOD_ARGS="runtime_engines=1 enable_resizable_bar=0"
 GSP_RM=${GSP_RM:-580}
 case "$GSP_RM" in 615.71.09) GSP_RM=615 ;; 580.178.04) GSP_RM=580 ;; esac  # the exact release names the same mode
 case "$GSP_RM" in
@@ -127,7 +127,7 @@ for _p in "${_words[@]}"; do
     esac
     case "$_n" in
         ''|*[!A-Za-z0-9_]*) echo "ABORT: EXTRA_INSMOD word '$_p' is not a plain module parameter" >&2; exit 1 ;;
-        ga10x_gsp_rm|driver_version|gsp_abi|ga10x_gsp|pci_target)
+        ga10x_gsp_rm|driver_version|gsp_abi|pci_target)
             echo "ABORT: EXTRA_INSMOD must not set ${_p%%=*} (GSP_RM selects the release, the trial the GPU)" >&2; exit 1 ;;
     esac
     EXTRA_ARGS+=("$_p")

@@ -13,12 +13,12 @@ Those are the exported controls whose every method entry carries
 that FINN does not serialize: `serverSerializeCtrlDown` (src/nvidia/src/kernel/rmapi/
 rmapi_finn.c) returns with the block unchanged and `rmresControl_Prologue_IMPL`
 (src/nvidia/src/kernel/rmapi/resource.c) sends it to GSP-RM with `NV_RM_RPC_CONTROL`, so
-gsp_bringup's forwarder lets them through as well and they must be on no list. Every control
+the GA10x route lets them through as well and they must be on no list. Every control
 the tree's FINN serializer handles (`finnUnserializedInterfaceSize_*`,
 src/nvidia/interface/rmapi/src/g_finn_rm_api.c) and every command of the deprecated converter
 table (`rmDeprecatedControlTable`, src/nvidia/interface/deprecated/rmapi_deprecated_control.c)
 must be on the release's list or on `POINTER_CONTROLS`. Stock CPU-RM never sends any of them to
-GSP-RM as a flat block, so gsp_bringup's forwarder must not either.
+GSP-RM as a flat block, so the GA10x route must not either.
 
 A third, independent list cross-checks the result: every command `embeddedParamCopyIn`
 (src/nvidia/src/kernel/rmapi/embedded_param_copy.c) copies an embedded buffer in for must be on

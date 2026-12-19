@@ -45,8 +45,8 @@ fn r580_list_is_the_620_list_without_three_commands() {
         .collect();
     assert_eq!(NVP64_CONTROLS_580.as_slice(), expected.as_slice());
     for cmd in only_620 {
-        assert!(!forwards_flat(R620, cmd), "{cmd:#x}");
-        assert!(forwards_flat(R580, cmd), "{cmd:#x}");
+        assert!(holds_user_pointer(R620, cmd), "{cmd:#x}");
+        assert!(!holds_user_pointer(R580, cmd), "{cmd:#x}");
     }
 }
 
@@ -58,7 +58,7 @@ fn r580_list_is_the_620_list_without_three_commands() {
 fn no_pointer_control_is_forwarded_flat() {
     for abi in ABIS {
         for &cmd in nvp64(abi).iter().chain(POINTER_CONTROLS.iter()) {
-            assert!(!forwards_flat(abi, cmd), "{abi:?} {cmd:#x}");
+            assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
         }
         for cmd in [
             0x2080_0122, // GPU_EXEC_REG_OPS
@@ -69,7 +69,7 @@ fn no_pointer_control_is_forwarded_flat() {
             0x2080_2204, // RC_READ_VIRTUAL_MEM
         ] {
             assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(!forwards_flat(abi, cmd), "{abi:?} {cmd:#x}");
+            assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
         }
         // the V2 forms carry their lists inline and still go
         for cmd in [
@@ -80,7 +80,7 @@ fn no_pointer_control_is_forwarded_flat() {
             0x0080_0292, // GPU_GET_CLASSLIST_V2
         ] {
             assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(forwards_flat(abi, cmd), "{abi:?} {cmd:#x}");
+            assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
         }
     }
 }
@@ -92,7 +92,7 @@ const STOCK_FLAT: [u32; 3] = [0x5080_0101, 0x5080_0104, 0xb06f_010d];
 /// Stock forwards these three to GSP-RM as they are: `serverSerializeCtrlDown` returns with the
 /// block unchanged (rmapi_finn.c:85-87 in 620, :86-88 in 580) and `rmresControl_Prologue_IMPL`
 /// sends `NV_RM_RPC_CONTROL` (resource.c:289). So they hold an `NvP64` but are on no list, and
-/// `forward_escape` forwards them flat on either ABI. The original 580.178.04 method table
+/// they go to GSP-RM flat on either ABI. The original 580.178.04 method table
 /// (`control_table::METHODS`) flags each of them ROUTE_TO_PHYSICAL (0x40) as well.
 #[test]
 fn route_to_physical_controls_stock_forwards_flat_still_go() {
@@ -112,77 +112,6 @@ fn route_to_physical_controls_stock_forwards_flat_still_go() {
         for abi in ABIS {
             assert!(nvp64(abi).binary_search(&cmd).is_err(), "{abi:?} {cmd:#x}");
             assert!(!holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(forwards_flat(abi, cmd), "{abi:?} {cmd:#x}");
-            assert!(
-                escape_forwards_flat(abi, escape::RM_CONTROL, &control_top(cmd)),
-                "{abi:?} {cmd:#x}"
-            );
-        }
-    }
-}
-
-/// `NVOS54_PARAMETERS` of an `NV_ESC_RM_CONTROL`: hClient, hObject, cmd at +8, flags, params,
-/// paramsSize, status.
-fn control_top(cmd: u32) -> [u8; 0x20] {
-    let mut top = [0u8; 0x20];
-    top[0..4].copy_from_slice(&0xc1d0_0001u32.to_le_bytes());
-    top[4..8].copy_from_slice(&0x5c00_0002u32.to_le_bytes());
-    top[8..12].copy_from_slice(&cmd.to_le_bytes());
-    top[16..24].copy_from_slice(&0x7fff_0000_1000u64.to_le_bytes());
-    top[24..28].copy_from_slice(&48u32.to_le_bytes());
-    top
-}
-
-/// The check `forward_escape` makes: it reads the command of an `NV_ESC_RM_CONTROL` block at +8
-/// and refuses a pointer control on either ABI. Other escapes and blocks too short to hold a
-/// command are left to the forwarder.
-#[test]
-fn forward_escape_refuses_a_pointer_control() {
-    for abi in ABIS {
-        let reg_ops = control_top(0x2080_0122); // GPU_EXEC_REG_OPS
-        assert!(!escape_forwards_flat(abi, escape::RM_CONTROL, &reg_ops));
-        let bar1 = control_top(0x2080_1310); // FB_GET_BAR1_OFFSET
-        assert!(!escape_forwards_flat(abi, escape::RM_CONTROL, &bar1));
-        let deprecated = control_top(0x2080_0101); // GPU_GET_INFO (v1)
-        assert!(!escape_forwards_flat(abi, escape::RM_CONTROL, &deprecated));
-        // an inline V2 control still goes
-        let info_v2 = control_top(0x2080_0102);
-        assert!(escape_forwards_flat(abi, escape::RM_CONTROL, &info_v2));
-        // only NV_ESC_RM_CONTROL carries a command at +8
-        for other in [
-            escape::RM_FREE,
-            escape::RM_ALLOC,
-            escape::RM_DUP_OBJECT,
-            0x57,
-        ] {
-            assert!(escape_forwards_flat(abi, other, &reg_ops), "{other:#x}");
-        }
-        // a block too short for NVOS54_PARAMETERS is not read
-        assert!(escape_forwards_flat(
-            abi,
-            escape::RM_CONTROL,
-            &reg_ops[..0x1f]
-        ));
-        assert!(escape_forwards_flat(abi, escape::RM_CONTROL, &[]));
-    }
-}
-
-/// The CPU-RM-only controls (`gsp_host_side_control`) never go to GSP-RM from the session forwarder either, on
-/// both GSP RPC ABIs (615 API clients: `server_tests`): ioctl and modeset dispatch both reach it only through `escape_forwards_flat`.
-#[test]
-fn host_side_controls_are_never_forwarded_by_the_session_forwarder() {
-    for abi in ABIS {
-        for cmd in crate::rmapi::server::GSP_HOST_SIDE_CONTROLS {
-            assert!(
-                !escape_forwards_flat(abi, escape::RM_CONTROL, &control_top(cmd)),
-                "{abi:?} {cmd:#x}"
-            );
-            // other escapes carry no command at +8
-            assert!(escape_forwards_flat(
-                abi,
-                escape::RM_ALLOC,
-                &control_top(cmd)
-            ));
         }
     }
 }
@@ -217,7 +146,7 @@ fn nested_buffer_controls_never_go_flat() {
             if Node::nested_plan(&top, &params[..len]).is_some() {
                 planned.insert(cmd);
                 for abi in ABIS {
-                    assert!(!forwards_flat(abi, cmd), "{abi:?} {cmd:#x}");
+                    assert!(holds_user_pointer(abi, cmd), "{abi:?} {cmd:#x}");
                 }
             }
         }

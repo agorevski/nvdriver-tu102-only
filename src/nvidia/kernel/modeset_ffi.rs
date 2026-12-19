@@ -760,7 +760,7 @@ pub struct NvRsKmsGpuCaps {
 fn has_live_gsp_display() -> bool {
     #[cfg(not(nv_rs_edu_guest))]
     {
-        crate::ga10x::any_active() || crate::gsp_bringup::any_active_session()
+        crate::ga10x::any_active()
     }
     #[cfg(nv_rs_edu_guest)]
     {
