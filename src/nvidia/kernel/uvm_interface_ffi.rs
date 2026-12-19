@@ -36,9 +36,7 @@ use nv_rs_core::uvm::interface_dispatch::{
     NV_ERR_INVALID_OBJECT_HANDLE, NV_ERR_NOT_SUPPORTED,
 };
 #[cfg(not(nv_rs_edu_guest))]
-use nv_rs_core::uvm::interface_dispatch::{
-    defer_or_release, PendingUnpins, MAX_UVM_RETAINED_CHANNELS,
-};
+use nv_rs_core::uvm::interface_dispatch::{defer_or_release, PendingUnpins};
 
 unsafe extern "C" {
     fn nv_rs_rm_api_lock();
@@ -456,14 +454,11 @@ const NODE_TRY_COUNT: u32 = 100;
 #[cfg(not(nv_rs_edu_guest))]
 const NODE_TRY_SLEEP_US: u32 = 1000;
 
-// Protected by nv_rs_rm_api_lock. Each new dup or retain first drains both tables
-// under the node mutex. Until the next drain, each live slot can be released once:
-// at most MAX_UVM_DUPED_HANDLES memory pins and MAX_UVM_RETAINED_CHANNELS channel pins.
+// Protected by nv_rs_rm_api_lock. Each new dup first drains the table under the node
+// mutex. Until the next drain, each live slot can be released once: at most
+// MAX_UVM_DUPED_HANDLES memory pins.
 #[cfg(not(nv_rs_edu_guest))]
 static mut PENDING_UNPINS: PendingUnpins = PendingUnpins::new();
-#[cfg(not(nv_rs_edu_guest))]
-static mut PENDING_CHANNEL_UNPINS: PendingUnpins<u64, MAX_UVM_RETAINED_CHANNELS> =
-    PendingUnpins::empty(0);
 
 /// Takes the node mutex by trylock only, inside the bridge lock.
 /// No callback into stock UVM and no user copy is made while the node guard is held.
@@ -512,8 +507,6 @@ pub(crate) unsafe fn drain_pending_unpins() {
     unsafe {
         (&mut *ptr::addr_of_mut!(PENDING_UNPINS))
             .drain(|pin| crate::rmapi_node::uvm_unpin_memory(pin));
-        (&mut *ptr::addr_of_mut!(PENDING_CHANNEL_UNPINS))
-            .drain(|retained| crate::rmapi_node::uvm_unpin_channel(retained));
     }
 }
 
@@ -553,35 +546,6 @@ unsafe fn unpin_or_defer(pin: u32) {
     }
 }
 
-/// The caller holds only the bridge lock and has released the retained channel slot.
-#[cfg(not(nv_rs_edu_guest))]
-unsafe fn unpin_channel_or_defer(retained: u64) {
-    unsafe {
-        if let Some(_node) = NodeTryGuard::try_once() {
-            crate::rmapi_node::uvm_unpin_channel(retained);
-            return;
-        }
-        defer_or_release(
-            retained,
-            |retained| {
-                let queued = (&mut *ptr::addr_of_mut!(PENDING_CHANNEL_UNPINS)).push(retained);
-                debug_assert!(queued, "each retained-channel slot is released once per drain");
-                if queued {
-                    schedule_retirement_retry(true);
-                }
-                queued
-            },
-            |retained| {
-                NodeTryGuard::acquire()
-                    .map(|_node| crate::rmapi_node::uvm_unpin_channel(retained))
-                    .is_some()
-            },
-            |_| {
-                UVM_UNPIN_LEAKS.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
-            },
-        );
-    }
-}
 
 #[inline(always)]
 unsafe fn iface_mut() -> &'static mut UvmInterfaceRegistry {
@@ -708,7 +672,7 @@ fn reclaim_page_directory_backings(iface: &mut UvmInterfaceRegistry, worker: boo
                         || b.gsp_recovery.is_some()
                         || (b.gsp_pending && crate::ga10x::get(b.gpu_id).is_some())
                         || node.is_some_and(|node| {
-                            node.classes.root_in_use(b.rm_space_id, b.gpu_id, b.root.phys, !b.root.vidmem)
+                            node.classes.page_directory_in_use(b.rm_space_id, b.root.phys, !b.root.vidmem)
                         }));
                 registered || rm_in_use
             });
@@ -774,8 +738,7 @@ pub unsafe extern "C" fn nv_rs_uvm_reclaim_backings() {
     let mut retry_unpins = false;
     unsafe {
         let _guard = LockGuard::acquire();
-        let has_pending_unpins = !(&*ptr::addr_of!(PENDING_UNPINS)).is_empty()
-            || !(&*ptr::addr_of!(PENDING_CHANNEL_UNPINS)).is_empty();
+        let has_pending_unpins = !(&*ptr::addr_of!(PENDING_UNPINS)).is_empty();
         if has_pending_unpins && NodeTryGuard::try_once().is_none() {
             retry_unpins = true;
         }
@@ -2351,31 +2314,10 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_retain_channel(
         match iface.retain_channel(va_space, user_client, user_channel, owner) {
             Ok(h) => {
                 *retained_out = h;
-                #[cfg(not(nv_rs_edu_guest))]
-                let ch_lookup = match crate::rmapi_node::lookup_channel(user_client, user_channel) {
-                    Ok(v) => Some(v),
-                    Err(st)
-                        if st == NvStatus(0x65) || st == nv_rs_core::rmapi::status::NO_MEMORY =>
-                    {
-                        let _ = iface.release_channel(h);
-                        *retained_out = 0;
-                        return st.0;
-                    }
-                    Err(_) => None,
-                };
-                #[cfg(not(nv_rs_edu_guest))]
-                {
-                    let st = crate::rmapi_node::uvm_pin_channel(h, user_client, user_channel);
-                    if st != NvStatus::OK {
-                        let _ = iface.release_channel(h);
-                        *retained_out = 0;
-                        return st.0;
-                    }
-                }
-                #[cfg(nv_rs_edu_guest)]
-                let ch_lookup: Option<(u32, u32, u32, u64, u64, u64)> = None;
+                // The node holds no channel of its own (every channel lives in GSP-RM), so
+                // there is no instance block to report or pin.
                 let (runlist_id, group_id, chid, inst_addr, ctx_vram, ctx_size) =
-                    ch_lookup.unwrap_or((0, 0, 0, 0, 0, 0));
+                    (0u32, 0u32, 0u32, 0u64, 0u64, 0u64);
                 let engine_type = if runlist_id == 0 { 1u32 } else { 2u32 };
                 if !inst_base_out.is_null() {
                     *inst_base_out = inst_addr;
@@ -2470,10 +2412,9 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_bind_channel_resources(
             if let Err(status) = check_channel_resource_mapping(iface, va_space, count) {
                 return status.0;
             }
-            let (st, _) = crate::rmapi_node::bind_channel_context(user_client, user_channel);
-            if st != NvStatus::OK {
-                return st.0;
-            }
+            // Every channel lives in GSP-RM: a handle it does not hold is not a channel.
+            let _ = (user_client, user_channel);
+            return nv_rs_core::rmapi::status::INVALID_CHANNEL.0;
         }
         iface.bind_channel_resources(retained_channel, count).0
     }
@@ -2523,12 +2464,7 @@ pub unsafe extern "C" fn nv_rs_uvm_iface_stop_channel(
 pub unsafe extern "C" fn nv_rs_uvm_iface_release_channel(retained_channel: u64) -> u32 {
     unsafe {
         let _guard = LockGuard::acquire();
-        let st = iface_mut().release_channel(retained_channel);
-        #[cfg(not(nv_rs_edu_guest))]
-        if st == NvStatus::OK {
-            unpin_channel_or_defer(retained_channel);
-        }
-        st.0
+        iface_mut().release_channel(retained_channel).0
     }
 }
 

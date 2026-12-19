@@ -2404,23 +2404,6 @@ fn find_tree(token: u64) -> Option<&'static SysmemPageTree> {
         .find(|t| t.active && t.token == token && t.hold.takes_new_mappings())
 }
 
-fn find_tree_by_client_and_gpu_mut(
-    client: u32,
-    gpu_id: u32,
-) -> Option<&'static mut SysmemPageTree> {
-    let trees = unsafe { &mut *ptr::addr_of_mut!(PAGE_TREES) };
-    let matches_client = |tree: &SysmemPageTree| {
-        tree.active && tree.hold.takes_new_mappings() && (tree.token >> 32) as u32 == client
-    };
-    if let Some(pos) = trees
-        .iter()
-        .position(|t| matches_client(t) && t.gpu_id == gpu_id)
-    {
-        return Some(&mut trees.as_mut_slice()[pos]);
-    }
-    trees.iter_mut().find(|t| matches_client(t))
-}
-
 /// Fetches DMA addresses for `out.len()` pages starting at `start_page`, adaptively halving
 /// the batch size on `NO_MEMORY` (which `nv_rs_rmapi_os_page_dma_batch` returns if the
 /// per-call scan budget is exhausted on a 512-page batch) and propagating exact `NvStatus`.
@@ -2752,8 +2735,8 @@ fn alloc_tree(
 
 /// Whether RM still holds the root (`sysmem`: in system memory) as the page directory of a handle of space `id` or
 /// of a channel on `gpu`.
-fn rm_root_in_use(id: u64, gpu: u32, root: u64, sysmem: bool) -> bool {
-    unsafe { rmapi_node::uvm_root_in_use(id, gpu, root, sysmem) }
+fn rm_root_in_use(id: u64, _gpu: u32, root: u64, sysmem: bool) -> bool {
+    unsafe { rmapi_node::uvm_root_in_use(id, root, sysmem) }
 }
 
 fn retry_tree_removal(
@@ -3818,29 +3801,9 @@ impl Backend for KernelUvmBackend {
         if crate::gsp_route::ga10x_retain_into(channel.client, channel.object, out) {
             return Ok(status::OK);
         }
-        let (runlist_id, group_id, _chid, _inst_addr, ctx_vram, ctx_size) =
-            match unsafe { rmapi_node::lookup_channel(channel.client, channel.object) } {
-                Ok(found) => found,
-                Err(st) => return Ok(st),
-            };
-        // channel_alloc already wrote the exact GV100 PDB words (0x200..0x20c, 0x298, 0x2a0..)
-        // via channel_image::PdbWords using the PageDir committed in set_page_directory.
-        out.token = (u64::from(channel.client) << 32) | u64::from(channel.object);
-        out.runlist_id = runlist_id;
-        out.tsg = Some(group_id);
-        if runlist_id == 0 && ctx_vram != 0 && ctx_size != 0 {
-            out.resources[0] = ChannelResource {
-                id: 0,
-                descriptor: ctx_vram,
-                alignment: PAGE_4K,
-                size: ctx_size,
-                page_size: PAGE_4K,
-            };
-            out.resource_count = 1;
-        } else {
-            out.resource_count = 0;
-        }
-        Ok(status::OK)
+        // Every channel lives in GSP-RM: a handle it does not hold is not a channel.
+        let _ = out;
+        Ok(status::INVALID_CHANNEL)
     }
 
     #[inline(never)]
@@ -3906,25 +3869,15 @@ impl Backend for KernelUvmBackend {
     ) -> Result<NvStatus, Unavailable> {
         let client = (channel >> 32) as u32;
         let handle = channel as u32;
-        if let Ok(gpu_id) = unsafe { rmapi_node::channel_gpu_id(client, handle) }
-            && let Some(tree) = find_tree_by_client_and_gpu_mut(client, gpu_id)
-            && let Err(st) = tree.ensure_ready()
-        {
-            return Ok(st);
-        }
         // GA10x: GSP-RM binds the buffers at UVM's VAs (PROMOTE_CTX); the mappings are in place
         #[cfg(not(nv_rs_edu_guest))]
         if let Some(st) = crate::gsp_route::ga10x_bind(client, handle, resources) {
             return Ok(NvStatus(st));
         }
-        if let Err(st) = unsafe { rmapi_node::channel_gpu_id(client, handle) } {
-            return Ok(st);
-        }
-        let (st, gpu_id) = unsafe { rmapi_node::bind_channel_context(client, handle) };
-        if let Some(tree) = find_tree_by_client_and_gpu_mut(client, gpu_id) {
-            unsafe { rmapi_node::flush_gpu_tlb(tree.gpu_id, tree.root_phys) };
-        }
-        Ok(st)
+        #[cfg(nv_rs_edu_guest)]
+        let _ = resources;
+        // Every channel lives in GSP-RM: a handle it does not hold is not a channel.
+        Ok(status::INVALID_CHANNEL)
     }
 
     fn stop_channel(&mut self, channel: u64, immediate: bool) -> Result<ChannelStop, Unavailable> {

@@ -55,9 +55,8 @@ use crate::gpu::{
     chip_arch::{ArchFamily, MmuFormat},
     cpu_rm_info,
 };
-use crate::mmu::ramin::Aperture;
 use crate::resources::ResourceDescriptor;
-use crate::rmapi::channel::{self, Engine, MemoryInfo, PageDir, Resolver, SpaceInfo};
+use crate::rmapi::channel::{self, Engine, PageDir};
 use crate::rmapi::control_table::ControlMethod;
 use crate::rmapi::ctrl_ext;
 use crate::rmapi::ctrl_ext10;
@@ -5135,11 +5134,6 @@ pub enum Kind {
     P2p,
     /// 0x40, 0x3e, 0x50a0 or 0x71; its state is in the memory table.
     Memory,
-    /// 0xa06c, 0x9067, 0xc36f, 0xc3c0 and 0xc3b5; their state is in the channel table.
-    ChannelGroup,
-    ContextShare,
-    Channel,
-    EngineObject,
     /// 0x79; its registration is in the event table.
     Event,
 }
@@ -5808,8 +5802,6 @@ pub struct GpuClasses<const N: usize, A: RmAlloc = DefaultAlloc> {
     next_semsurf_id: u32,
     /// Memory objects and their CPU mappings (`rmapi::memory`).
     pub memory: memory::Table<A>,
-    /// Channel groups, context shares, channels and engine objects (`rmapi::channel`).
-    pub channels: channel::Table<A>,
     /// OS event records and registered events (`rmapi::event`).
     pub events: event::Table<A>,
     /// RM User Shared Data buffers of GPUs run by GSP-RM (`rmapi::rusd`).
@@ -5863,14 +5855,13 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
             turing_plus,
         )?;
         let mut pte_kind = granted.pte_kind;
-        let channels = &self.channels;
         let mut scrub_res = self.memory.visit_video_extents(
             granted.offset,
             granted.size,
             granted.scatter_id,
             |ext| {
                 let len = ext.last.saturating_sub(ext.base).saturating_add(1);
-                let st = engine.scrub_video_memory_for_kind(gpu, ext.base, len, pte_kind, channels);
+                let st = engine.scrub_video_memory_for_kind(gpu, ext.base, len, pte_kind);
                 if st == status::OK {
                     Ok(())
                 } else {
@@ -5903,8 +5894,7 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
                 granted.scatter_id,
                 |ext| {
                     let len = ext.last.saturating_sub(ext.base).saturating_add(1);
-                    let st =
-                        engine.scrub_video_memory_for_kind(gpu, ext.base, len, pte_kind, channels);
+                    let st = engine.scrub_video_memory_for_kind(gpu, ext.base, len, pte_kind);
                     if st == status::OK {
                         Ok(())
                     } else {
@@ -5955,7 +5945,6 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
             semsurf_waiters: Slab::new(),
             next_semsurf_id: 1,
             memory: memory::Table::new(),
-            channels: channel::Table::new_in(),
             events: event::Table::new(),
             rusd: rusd::Table::new(),
             #[cfg(test)]
@@ -7433,13 +7422,11 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
         self.user_shared_data_polls_live += 1;
         Ok(())
     }
-    /// Whether `(client, handle)` is a channel object (native Volta `Kind::Channel` or
-    /// GSP-RM GPFIFO placeholder `Kind::BinaryApi` with a GPFIFO class).
+    /// Whether `(client, handle)` is a channel object: a GSP-RM GPFIFO placeholder
+    /// (`Kind::BinaryApi` with a GPFIFO class).
     pub fn is_channel(&self, client: u32, handle: u32) -> bool {
-        self.find(client, handle).is_some_and(|e| {
-            e.kind == Kind::Channel
-                || (e.kind == Kind::BinaryApi && matches!(e.instance, 0xc36f | 0xc46f))
-        })
+        self.find(client, handle)
+            .is_some_and(|e| e.kind == Kind::BinaryApi && matches!(e.instance, 0xc36f | 0xc46f))
     }
     /// Inserts a lightweight `Kind::BinaryApi` mirror entry for an object already
     /// allocated in GSP-RM (channel group, context share, or GPFIFO channel).
@@ -7969,12 +7956,6 @@ impl<const N: usize, A: RmAlloc> GpuClasses<N, A> {
                     .directory
                     .is_some_and(|dir| dir.sysmem == sysmem && dir.address == address)
         })
-    }
-    /// Whether the page directory at `address` in that aperture is still the directory of a handle of
-    /// `space_id` or of a channel on `gpu`.
-    pub fn root_in_use(&self, space_id: u64, gpu: u32, address: u64, sysmem: bool) -> bool {
-        self.page_directory_in_use(space_id, address, sysmem)
-            || self.channels.root_in_use(gpu, address, sysmem)
     }
 
     /// Records (or with `None` forgets) the page directory of an externally owned
@@ -8821,98 +8802,6 @@ fn device_default_space(gpus: &GpuTable, device: &Entry) -> VaSpace {
         .map_or(VaSpace::DEVICE_DEFAULT, GpuFacts::default_space)
 }
 
-/// The other objects of a client as the channel classes look them up.
-struct View<'a, A: RmAlloc> {
-    entries: &'a [Option<Entry>],
-    spaces: &'a [Option<SpaceEntry>],
-    memory: &'a memory::Table<A>,
-    /// The GPUs, for the default space of the device.
-    gpus: &'a GpuTable,
-    /// The device above the object of the request.
-    device: Option<Entry>,
-}
-
-impl<A: RmAlloc> Resolver for View<'_, A> {
-    fn space(&self, client: u32, handle: u32) -> Result<SpaceInfo, NvStatus> {
-        if handle == 0 {
-            // The default space of the device; a device in MULTIPLE_VASPACES mode has none.
-            return match self.device {
-                Some(device) if device.va_mode != 2 && device.va_plain => Ok(SpaceInfo {
-                    handle: 0,
-                    // The same space as the index-3 alias names. `kgmmuInstBlkVaLimitGet`
-                    // writes `vaspaceGetVaLimit` of it at 0x208, so on a version 1 chip the
-                    // limit is 40 bits for both selectors.
-                    space: device_default_space(self.gpus, &device),
-                    directory: None,
-                }),
-                _ => Err(status::INVALID_STATE),
-            };
-        }
-        if handle == client {
-            // The client's own object is not an address space.
-            return Err(status::INVALID_OBJECT_HANDLE);
-        }
-        let entry = self
-            .entries
-            .iter()
-            .flatten()
-            .find(|entry| entry.client == client && entry.handle == handle)
-            .ok_or(status::OBJECT_NOT_FOUND)?;
-        if entry.kind != Kind::VaSpace {
-            return Err(status::INVALID_OBJECT_HANDLE);
-        }
-        // A space of another GPU of the client is refused. Stock's lookup
-        // (`vaspaceGetByHandleOrDeviceDefault`) does not compare GPUs; the first per-GPU
-        // read of the space (`gvaspaceGetGpuState`) asserts for a GPU outside its
-        // `gpuMask` and returns NULL, which `gvaspaceGetPageDirBase` then dereferences
-        // for a space that is not externally owned. INVALID_STATE is the status
-        // `kctxshareInitCommon` gives a space with no page directory for the GPU.
-        if self
-            .device
-            .is_some_and(|device| device.gpu_id != entry.gpu_id)
-        {
-            return Err(status::INVALID_STATE);
-        }
-        let entry = self
-            .spaces
-            .iter()
-            .flatten()
-            .find(|entry| entry.client == client && entry.handle == handle)
-            .ok_or(status::INVALID_STATE)?;
-        Ok(SpaceInfo {
-            handle,
-            space: match entry.space {
-                Constructed::New(space) | Constructed::DeviceDefault(space) => space,
-            },
-            directory: entry.directory,
-        })
-    }
-    fn memory(&self, client: u32, handle: u32) -> Option<MemoryInfo> {
-        let resolved = match self
-            .entries
-            .iter()
-            .flatten()
-            .find(|entry| entry.client == client && entry.handle == handle)
-        {
-            Some(entry) if entry.kind == Kind::ContextDma && entry.instance != 0 => entry.instance,
-            _ => handle,
-        };
-        self.memory.find(client, resolved).map(|object| MemoryInfo {
-            handle: resolved,
-            size: object.size,
-            backing: object.backing,
-        })
-    }
-    fn exists(&self, client: u32, handle: u32) -> bool {
-        handle == client
-            || self
-                .entries
-                .iter()
-                .flatten()
-                .any(|entry| entry.client == client && entry.handle == handle)
-    }
-}
-
 /// The class behaviour for one request: the object table and the GPUs it refers to.
 pub struct Bound<'a, const N: usize, A: RmAlloc = DefaultAlloc> {
     pub classes: &'a mut GpuClasses<N, A>,
@@ -9449,10 +9338,9 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
             }
         } else {
             let engine = &mut *self.engine;
-            let channels = &self.classes.channels;
             let memory = &self.classes.memory;
             let mut scrub_res =
-                channel::zero_granted_video(memory, engine, channels, gpu_id, &granted, pte_kind);
+                channel::zero_granted_video(memory, engine, gpu_id, &granted, pte_kind);
             // Optional compression (`COMPR_ANY` / `DISABLE_PLC_ANY`, i.e. `compr_req != 1`):
             // when the engine cannot perform compression-aware scrubbing (`NOT_SUPPORTED`),
             // fall back to the matching uncompressed Turing+ kind, clear the granted compression
@@ -9465,9 +9353,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 )
             {
                 pte_kind = downgrade_compressible(&mut reply);
-                scrub_res = channel::zero_granted_video(
-                    memory, engine, channels, gpu_id, &granted, pte_kind,
-                );
+                scrub_res = channel::zero_granted_video(memory, engine, gpu_id, &granted, pte_kind);
             }
             scrub_res
         };
@@ -9927,22 +9813,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 }
                 None => return status::INVALID_STATE,
             },
-            Kind::Channel => {
-                let Some((gpu, _, aperture)) = self.classes.channels.channel_userd(client, handle)
-                else {
-                    return status::INVALID_STATE;
-                };
-                if aperture != Aperture::Video
-                    || !self
-                        .gpus
-                        .facts(gpu)
-                        .is_some_and(|facts| matches!(facts.arch()[0], 0x110 | 0x120 | 0x130))
-                {
-                    return status::NOT_SUPPORTED;
-                }
-                // A framebuffer-backed Maxwell/Pascal channel maps its USERD through BAR1.
-                memory::ADDR_SPACE_FBMEM
-            }
             // An object without a GPU behind it.
             Kind::ConfidentialCompute | Kind::MpsCompute | Kind::SmcSession => {
                 return status::INVALID_OBJECT;
@@ -9989,153 +9859,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         } else {
             status::OBJECT_NOT_FOUND
         }
-    }
-
-    /// The device above the parent of a channel-class object, when its GPU is one the
-    /// channel rules were established for.
-    fn channel_device(&mut self, object: &ObjectRef) -> Result<Entry, NvStatus> {
-        // deviceGetByHandle of the constructors.
-        let Some(device) = self.classes.ancestor_device(object.client, object.parent) else {
-            return Err(status::INVALID_ARGUMENT);
-        };
-        if !self
-            .gpus
-            .facts_mut(device.gpu_id)
-            .is_some_and(|facts| facts.boot0 != 0)
-        {
-            return Err(status::NOT_SUPPORTED);
-        }
-        Ok(device)
-    }
-
-    /// 0xa06c under a device (`channel::Table::group_alloc`).
-    fn channel_group(&mut self, object: &ObjectRef, params: &[u8], scope: &Scope) -> NvStatus {
-        let device = match self.channel_device(object) {
-            Ok(device) => device,
-            Err(status) => return status,
-        };
-        let classes = &mut *self.classes;
-        let view = View {
-            entries: &classes.entries,
-            spaces: &classes.spaces,
-            memory: &classes.memory,
-            gpus: &*self.gpus,
-            device: Some(device),
-        };
-        let result = classes.channels.group_alloc(
-            &mut *self.engine,
-            &view,
-            &channel::GroupRequest {
-                client: object.client,
-                handle: object.handle,
-                gpu: device.gpu_id,
-                va_mode: device.va_mode,
-                params,
-                internal: scope.internal,
-            },
-        );
-        if result != status::OK {
-            return result;
-        }
-        let result = self.child(object, Kind::ChannelGroup);
-        if result != status::OK {
-            self.classes
-                .channels
-                .group_free(&mut *self.engine, object.client, object.handle);
-        }
-        result
-    }
-
-    /// 0x9067 under a group (`channel::Table::share_alloc`).
-    fn context_share(&mut self, object: &ObjectRef, params: &mut [u8]) -> NvStatus {
-        let device = match self.channel_device(object) {
-            Ok(device) => device,
-            Err(status) => return status,
-        };
-        let classes = &mut *self.classes;
-        let view = View {
-            entries: &classes.entries,
-            spaces: &classes.spaces,
-            memory: &classes.memory,
-            gpus: &*self.gpus,
-            device: Some(device),
-        };
-        let result = classes.channels.share_alloc(
-            &mut *self.engine,
-            &view,
-            &mut channel::ShareRequest {
-                client: object.client,
-                handle: object.handle,
-                parent: object.parent,
-                params,
-            },
-        );
-        if result != status::OK {
-            return result;
-        }
-        let result = self.child(object, Kind::ContextShare);
-        if result != status::OK {
-            self.classes
-                .channels
-                .share_free(object.client, object.handle);
-        }
-        result
-    }
-
-    /// 0xc36f under a group or a device (`channel::Table::channel_alloc`).
-    fn gpfifo_channel(&mut self, object: &ObjectRef, params: &mut [u8], scope: &Scope) -> NvStatus {
-        let device = match self.channel_device(object) {
-            Ok(device) => device,
-            Err(status) => return status,
-        };
-        let parent_is_group = self
-            .classes
-            .find(object.client, object.parent)
-            .is_some_and(|parent| parent.kind == Kind::ChannelGroup);
-        let classes = &mut *self.classes;
-        let view = View {
-            entries: &classes.entries,
-            spaces: &classes.spaces,
-            memory: &classes.memory,
-            gpus: &*self.gpus,
-            device: Some(device),
-        };
-        let owner = (scope.isolation_of)(object.client).unwrap_or(scope.caller.owner);
-        let result = classes.channels.channel_alloc(
-            &mut *self.engine,
-            &view,
-            scope.isolation_of,
-            &mut channel::ChannelRequest {
-                class: object.class,
-                client: object.client,
-                handle: object.handle,
-                parent: object.parent,
-                parent_is_group,
-                va_mode: device.va_mode,
-                gpu: device.gpu_id,
-                admin: scope.caller.admin,
-                owner: channel::IsolationId(owner),
-                params,
-                internal: scope.internal,
-            },
-        );
-        classes
-            .channels
-            .drain_retired_userds(&mut classes.memory, self.os);
-        if result != status::OK {
-            return result;
-        }
-        let result = self.child(object, Kind::Channel);
-        if result != status::OK {
-            self.classes.channels.channel_free_with_memory(
-                &mut *self.engine,
-                &mut self.classes.memory,
-                self.os,
-                object.client,
-                object.handle,
-            );
-        }
-        result
     }
 
     /// 0x275 `NV0000_CTRL_CMD_GPU_GET_UUID_FROM_GPU_ID` (`_nv019638rm` -> `_nv030562rm`, 268 B).
@@ -10197,65 +9920,6 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         status::OK
     }
 
-    /// 0xc3c0 and 0xc3b5 under a channel (`channel::Table::object_alloc`).
-    // Out of line: inlining the class lookup here pushes `construct` past 1024 bytes of stack.
-    #[inline(never)]
-    fn engine_object(&mut self, object: &ObjectRef, params: &[u8]) -> NvStatus {
-        let device = match self.channel_device(object) {
-            Ok(device) => device,
-            Err(status) => return status,
-        };
-        // The class database of the GPU says which engines still own the class.
-        let Some((arch, stage)) = self
-            .gpus
-            .facts_mut(device.gpu_id)
-            .and_then(|facts| facts.class_stage().map(|s| (facts.arch(), s)))
-        else {
-            return status::NOT_SUPPORTED;
-        };
-        let class_on = |class: u32, descriptor: u32| {
-            class_db::records_for_arch(arch, stage).any(|record| record == (class, descriptor))
-        };
-        let classes = &mut *self.classes;
-        let view = View {
-            entries: &classes.entries,
-            spaces: &classes.spaces,
-            memory: &classes.memory,
-            gpus: &*self.gpus,
-            device: Some(device),
-        };
-        let result = classes.channels.object_alloc(
-            &mut *self.engine,
-            &view,
-            &channel::ObjectRequest {
-                client: object.client,
-                handle: object.handle,
-                parent: object.parent,
-                class: object.class,
-                params,
-                class_on: &class_on,
-            },
-        );
-        if result != status::OK {
-            return result;
-        }
-        let result = self.child(object, Kind::EngineObject);
-        if result != status::OK {
-            let classes = &mut *self.classes;
-            let view = View {
-                entries: &classes.entries,
-                spaces: &classes.spaces,
-                memory: &classes.memory,
-                gpus: &*self.gpus,
-                device: Some(device),
-            };
-            classes
-                .channels
-                .object_free(&mut *self.engine, &view, object.client, object.handle);
-        }
-        result
-    }
-
     /// 0x79 (and 0x05 after the fixup) under any object (`event::Table::construct`).
     fn event(
         &mut self,
@@ -10276,8 +9940,8 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         let classes = &mut *self.classes;
         let entries = &classes.entries;
         let client = object.client;
-        // Objects that implement INotifier (Subdevice, Channel, EngineObject, display/sync BinaryApi
-        // and ContextDma).
+        // Objects that implement INotifier (Subdevice, display/sync/channel BinaryApi and
+        // ContextDma).
         let source = |handle: u32| {
             let entry = entries
                 .iter()
@@ -10285,9 +9949,7 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
                 .find(|entry| entry.client == client && entry.handle == handle)?;
             let kind = match entry.kind {
                 Kind::Subdevice => event::Source::Subdevice,
-                Kind::Channel | Kind::EngineObject | Kind::BinaryApi | Kind::ContextDma => {
-                    event::Source::Notifier
-                }
+                Kind::BinaryApi | Kind::ContextDma => event::Source::Notifier,
                 Kind::Memory if entry.is_notifier => event::Source::Notifier,
                 _ => return None,
             };
@@ -10314,82 +9976,24 @@ impl<const N: usize, A: RmAlloc> Bound<'_, N, A> {
         result
     }
 
-    /// Controls of the channel classes and the two device and subdevice commands that
-    /// read channel state.
+    /// The device and subdevice commands that read channel state, for handles the node
+    /// holds no channel for (every channel lives in GSP-RM).
     #[inline(never)]
-    fn channel_control(
-        &mut self,
-        object: &ObjectRef,
-        entry: &Entry,
-        cmd: u32,
-        params: &mut [u8],
-    ) -> NvStatus {
-        let device = self.classes.ancestor_device(object.client, object.handle);
-        let classes = &mut *self.classes;
-        let view = View {
-            entries: &classes.entries,
-            spaces: &classes.spaces,
-            memory: &classes.memory,
-            gpus: &*self.gpus,
-            device,
-        };
-        let (client, handle) = (object.client, object.handle);
-        let st =
-            match (entry.kind, cmd) {
-                (Kind::ChannelGroup, channel::CMD_SCHEDULE) => {
-                    classes
-                        .channels
-                        .schedule(&mut *self.engine, &view, client, handle, params)
-                }
-                (Kind::ChannelGroup, channel::CMD_SET_TIMESLICE) => {
-                    classes
-                        .channels
-                        .set_timeslice(&mut *self.engine, client, handle, params)
-                }
-                (Kind::ChannelGroup, channel::CMD_PREEMPT) => {
-                    classes
-                        .channels
-                        .preempt(&mut *self.engine, client, handle, params)
-                }
-                (Kind::Channel, channel::CMD_CLASS_ENGINE_ID) => {
-                    classes.channels.class_engine_id(client, handle, params)
-                }
-                (Kind::Channel, channel::CMD_CHANNEL_SCHEDULE) => classes
-                    .channels
-                    .channel_schedule(&mut *self.engine, &view, client, handle, params),
-                (Kind::Channel, channel::CMD_CHANNEL_BIND) => {
-                    classes
-                        .channels
-                        .channel_bind(&mut *self.engine, client, handle, params)
-                }
-                (Kind::Channel, channel::CMD_WORK_SUBMIT_TOKEN) => classes
-                    .channels
-                    .work_submit_token(&mut *self.engine, &mut *self.os, client, handle, params),
-                (Kind::Channel, channel::CMD_SET_WORK_SUBMIT_TOKEN_NOTIF) => classes
-                    .channels
-                    .set_work_submit_token_notif(client, handle, params),
-                (Kind::Device, channel::CMD_CHANNEL_LIST) => {
-                    classes.channels.channel_list(client, params, self.nested)
-                }
-                (Kind::Subdevice, channel::CMD_CTX_BUFFER_SIZE) => classes
-                    .channels
-                    .context_buffer_size(&mut *self.engine, &view, client, params),
-                (Kind::Subdevice, channel::CMD_PROMOTE_CTX) => {
-                    classes
-                        .channels
-                        .promote_ctx(&mut *self.engine, client, params)
-                }
-                (Kind::Subdevice, channel::CMD_EVICT_CTX) => {
-                    classes
-                        .channels
-                        .evict_ctx(&mut *self.engine, client, params)
-                }
-                _ => status::NOT_SUPPORTED,
-            };
-        classes
-            .channels
-            .drain_retired_userds(&mut classes.memory, self.os);
-        st
+    fn channel_control(&mut self, object: &ObjectRef, cmd: u32, params: &mut [u8]) -> NvStatus {
+        match cmd {
+            channel::CMD_CHANNEL_LIST => channel::channel_list(params, self.nested),
+            channel::CMD_CTX_BUFFER_SIZE => {
+                let client = object.client;
+                let exists = params.len() >= 16 && {
+                    let handle = get(params, 0);
+                    handle == client || self.classes.find(client, handle).is_some()
+                };
+                channel::context_buffer_size(params, exists)
+            }
+            channel::CMD_PROMOTE_CTX => channel::promote_ctx(params),
+            channel::CMD_EVICT_CTX => channel::evict_ctx(params),
+            _ => status::NOT_SUPPORTED,
+        }
     }
 
     #[inline(never)]
@@ -11291,28 +10895,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             memory::CLASS_SUBDEVICE_MASTER => {
                 self.register_window(object, 0, 0x1000, false, false, false)
             }
-            channel::CLASS_GROUP => self.channel_group(object, params, scope),
-            channel::CLASS_SHARE => self.context_share(object, params),
-            channel::CLASS_CHANNEL
-            | channel::CLASS_CHANNEL_MAXWELL
-            | channel::CLASS_CHANNEL_PASCAL => self.gpfifo_channel(object, params, scope),
-            channel::CLASS_COMPUTE
-            | channel::CLASS_COMPUTE_MAXWELL_A
-            | channel::CLASS_COMPUTE_MAXWELL_B
-            | channel::CLASS_COMPUTE_PASCAL_A
-            | channel::CLASS_COMPUTE_PASCAL_B
-            | channel::CLASS_3D_VOLTA
-            | channel::CLASS_TWOD
-            | channel::CLASS_COPY
-            | channel::CLASS_COPY_MAXWELL
-            | channel::CLASS_COPY_PASCAL_A
-            | channel::CLASS_COPY_PASCAL_B
-            | channel::CLASS_NVDEC_GM107
-            | channel::CLASS_NVENC_GM107
-            | channel::CLASS_NVDEC_GP104
-            | channel::CLASS_NVDEC
-            | channel::CLASS_NVENC_GP104
-            | channel::CLASS_NVENC => self.engine_object(object, params),
             event::CLASS_OS_EVENT
             | event::CLASS_KERNEL_CALLBACK
             | event::CLASS_KERNEL_CALLBACK_EX => {
@@ -11343,68 +10925,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             .find(object.client, object.handle)
             .map(|entry| entry.kind);
         match entry_kind {
-            Some(Kind::EngineObject) => {
-                let classes = &mut *self.classes;
-                let view = View {
-                    entries: &classes.entries,
-                    spaces: &classes.spaces,
-                    memory: &classes.memory,
-                    gpus: &*self.gpus,
-                    device: None,
-                };
-                classes.channels.object_free(
-                    &mut *self.engine,
-                    &view,
-                    object.client,
-                    object.handle,
-                );
-            }
-            Some(Kind::Channel) => {
-                let channel = self.classes.channels.channel(object.client, object.handle);
-                let channel_gpu = channel.map_or(0, |c| c.gpu);
-                let os = &mut *self.os;
-                self.classes
-                    .memory
-                    .drop_mappings(object.client, object.handle, |mapping| {
-                        if mapping.video || mapping.kernel_io || mapping.bar1_cookie != 0 {
-                            memory::release_video_mapping(os, channel_gpu, mapping);
-                        }
-                    });
-                self.classes.channels.channel_free_with_memory(
-                    &mut *self.engine,
-                    &mut self.classes.memory,
-                    self.os,
-                    object.client,
-                    object.handle,
-                );
-                // The channel held a reference on the descriptor of its USERD memory: an
-                // object that was freed meanwhile gives its frames back with the last
-                // such channel.
-                if let Some(channel) = channel {
-                    if channel.userd_aperture != Aperture::Video
-                        || (!channel.internal_userd && channel.userd_memory == 0)
-                    {
-                        channel::release_userd_orphan(
-                            &self.classes.channels,
-                            &mut self.classes.memory,
-                            self.os,
-                            channel.gpu,
-                            channel.userd_aperture,
-                            channel.userd_base,
-                            channel.userd_pages,
-                        );
-                    }
-                }
-            }
-            Some(Kind::ContextShare) => self
-                .classes
-                .channels
-                .share_free(object.client, object.handle),
-            Some(Kind::ChannelGroup) => {
-                self.classes
-                    .channels
-                    .group_free(&mut *self.engine, object.client, object.handle)
-            }
             Some(Kind::SmcSession) => {
                 if let Some(token) = self
                     .classes
@@ -11429,38 +10949,8 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     }
                 }
             }
-            // An internal child of a channel-class constructor (no entry of its own).
-            None => {
-                if object.class == channel::CLASS_GROUP {
-                    self.classes.channels.group_free(
-                        &mut *self.engine,
-                        object.client,
-                        object.handle,
-                    );
-                } else {
-                    self.classes.channels.internal_free_with_memory(
-                        &mut *self.engine,
-                        &mut self.classes.memory,
-                        self.os,
-                        object.client,
-                        object.handle,
-                    );
-                }
-            }
             _ => {}
         }
-        // A video memory object that still holds the USERD of a live channel: the frames
-        // Freeing a USERD memory object immediately returns its frames to the allocator
-        // (verified against the executed original in chan-channel-free line 38818).
-        let held_by_channel = if !self.classes.channels.channels.is_empty()
-            && entry_kind.is_none_or(|k| k == Kind::Memory)
-        {
-            self.classes
-                .channels
-                .userd_released(object.client, object.handle)
-        } else {
-            false
-        };
         // Check upfront whether `object` is a `FLAG_SPARSE` virtual reservation and whether any
         // other live memory handle (e.g. from `RM_DUP_OBJECT`) still shares that reservation.
         let sparse_cleanup_target = if entry_kind.is_none_or(|k| k == Kind::Memory) {
@@ -11728,20 +11218,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                         _ => {}
                     }
                 });
-            if let Backing::System { pages, .. } = memory.backing {
-                let keep_orphan = (held_by_channel
-                    || !self
-                        .classes
-                        .memory
-                        .has_backing_ref(memory.gpu, memory.backing))
-                    && self.classes.channels.has_sysmem_userd(pages);
-                if keep_orphan && !self.classes.memory.has_system_orphan(pages) {
-                    let mut orphan = memory;
-                    orphan.client = 0;
-                    orphan.handle = 0;
-                    let _ = self.classes.memory.insert(orphan);
-                }
-            }
             self.classes.release_backing_if_unreferenced(
                 self.os,
                 self.engine,
@@ -11808,27 +11284,11 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
     }
 
     fn may_have_dependants(&self, object: &ObjectRef) -> bool {
-        if matches!(
-            object.class,
-            vaspace::CLASS_VASPACE
-                | channel::CLASS_PHYSICAL_CHANNEL
-                | channel::CLASS_GROUP_CONTEXT
-                | channel::CLASS_SHARE
-        ) {
+        if object.class == vaspace::CLASS_VASPACE {
             return true;
         }
         let client = object.client;
         let handle = object.handle;
-        if !self.classes.channels.channels.is_empty()
-            && self.classes.channels.channels.iter().flatten().any(|ch| {
-                ch.client == client
-                    && (ch.handle == handle
-                        || ch.share == handle
-                        || ch.notifier.is_some_and(|n| n.memory == handle))
-            })
-        {
-            return true;
-        }
         self.classes.p2p_live > 0
             && self
                 .classes
@@ -11843,75 +11303,13 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
         if candidate.client != client || candidate.handle == object.handle {
             return false;
         }
-        // A reservation, context share, or channel group in an address space depends on it.
-        if object.class == vaspace::CLASS_VASPACE {
-            if self.classes.memory.find(client, candidate.handle).is_some_and(
+        // A reservation in an address space depends on it.
+        if object.class == vaspace::CLASS_VASPACE
+            && self.classes.memory.find(client, candidate.handle).is_some_and(
                 |m| matches!(m.backing, Backing::Virtual { space, .. } if space == object.handle),
-            ) {
-                return true;
-            }
-            if self
-                .classes
-                .channels
-                .share(client, candidate.handle)
-                .is_some_and(|share| share.space == object.handle)
-            {
-                return true;
-            }
-            if self
-                .classes
-                .channels
-                .group(client, candidate.handle)
-                .is_some_and(|group| group.space == Some(object.handle))
-            {
-                return true;
-            }
-        }
-        let channels = &self.classes.channels;
-        // Channel depends on its error notifier and on its context share.
-        if let Some(ch) = channels.channel(client, candidate.handle) {
-            if ch.notifier.is_some_and(|n| n.memory == object.handle) || ch.share == object.handle {
-                return true;
-            }
-        }
-        // Physical channel (0xc572) depends on its channel (0xc36f).
-        if candidate.class == channel::CLASS_PHYSICAL_CHANNEL
-            && channels
-                .channel(client, object.handle)
-                .is_some_and(|ch| ch.physical == candidate.handle)
+            )
         {
             return true;
-        }
-        // Engine objects (0xc3b5, etc.) on a channel depend on its physical channel (0xc572).
-        if object.class == channel::CLASS_PHYSICAL_CHANNEL
-            && channels
-                .channel(client, candidate.parent)
-                .is_some_and(|ch| ch.physical == object.handle)
-        {
-            return true;
-        }
-        // Context shares (0x9067) and channels (0xc36f) of a group depend on the group's
-        // class 0x93 object (kernel_ctxshare.c:168, kernel_channel.c:1054).
-        if object.class == channel::CLASS_GROUP_CONTEXT {
-            if candidate.class == channel::CLASS_SHARE
-                && channels
-                    .share(client, candidate.handle)
-                    .is_some_and(|share| {
-                        channels
-                            .group(client, share.group)
-                            .is_some_and(|group| group.context == object.handle)
-                    })
-            {
-                return true;
-            }
-            if let Some(ch) = channels.channel(client, candidate.handle) {
-                if channels
-                    .group(client, ch.group)
-                    .is_some_and(|group| group.context == object.handle)
-                {
-                    return true;
-                }
-            }
         }
         // P2P depends on its registered memory objects.
         self.classes.p2p_live > 0
@@ -11920,36 +11318,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     && entry.handle == candidate.handle
                     && entry.state.depends_on(object.handle)
             })
-    }
-
-    fn nested_free(&self, object: &ObjectRef) -> Option<u32> {
-        let channels = &self.classes.channels;
-        if object.class == channel::CLASS_GROUP_CONTEXT {
-            if channels.groups.is_empty() {
-                return None;
-            }
-            return channels
-                .groups
-                .iter()
-                .flatten()
-                .find(|g| g.client == object.client && g.context == object.handle)
-                .map(|g| g.graphics_context)
-                .filter(|h| *h != 0);
-        }
-        if channels.channels.is_empty()
-            || !matches!(
-                object.class,
-                channel::CLASS_CHANNEL
-                    | channel::CLASS_CHANNEL_MAXWELL
-                    | channel::CLASS_CHANNEL_PASCAL
-            )
-        {
-            return None;
-        }
-        channels
-            .channel(object.client, object.handle)
-            .map(|ch| ch.rm_group)
-            .filter(|h| *h != 0)
     }
 
     fn control(
@@ -11966,16 +11334,24 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
             return cc_capabilities(&system, params);
         }
         if matches!(
-            entry.kind,
-            Kind::ChannelGroup | Kind::ContextShare | Kind::Channel | Kind::EngineObject
-        ) || matches!(
+            (entry.kind, method.id),
+            (Kind::Device, channel::CMD_CHANNEL_LIST)
+                | (
+                    Kind::Subdevice,
+                    channel::CMD_CTX_BUFFER_SIZE
+                        | channel::CMD_PROMOTE_CTX
+                        | channel::CMD_EVICT_CTX
+                )
+        ) {
+            return self.channel_control(object, method.id, params);
+        } else if matches!(
             method.id,
             channel::CMD_CHANNEL_LIST
                 | channel::CMD_CTX_BUFFER_SIZE
                 | channel::CMD_PROMOTE_CTX
                 | channel::CMD_EVICT_CTX
         ) {
-            return self.channel_control(object, &entry, method.id, params);
+            return status::NOT_SUPPORTED;
         }
         if matches!(
             method.id,

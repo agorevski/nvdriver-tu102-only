@@ -16,7 +16,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = (
     "tools/check_rmapi_binary.py",
-    "tools/check_rmapi_channel_binary.py",
     "tools/check_rmapi_memory_binary.py",
     "tools/check_uvm_gpu_ops_binary.py",
     "tools/check_uvm_gpu_ops2_binary.py",
@@ -102,16 +101,6 @@ class TestRmapiAndUvmBinaryCheckMode(unittest.TestCase):
                 }
                 ns = _extract_functions(rel, ("_verify_or_write_oracle", "main"), extra)
                 targets = [out_dir / "original-rmapi.txt", out_dir / "original-rmapi-gpu.txt"]
-            elif rel == "tools/check_rmapi_channel_binary.py":
-                target = out_dir / "original-rmapi-channel.txt"
-                extra = {
-                    **common,
-                    "TARGET": target,
-                    "sequences": lambda: [case_v],
-                    "summary": lambda lines: lines,
-                }
-                ns = _extract_functions(rel, ("main",), extra)
-                targets = [target]
             elif rel == "tools/check_rmapi_memory_binary.py":
                 extra = {
                     **common,
@@ -178,11 +167,8 @@ class TestRmapiAndUvmBinaryCheckMode(unittest.TestCase):
                 for t, content in saved.items():
                     self.assertEqual(t.read_text(), content, f"{rel} --check modified {t}")
 
-                # 5. --only mode on channel/memory scripts never overwrites existing oracle.
-                if rel in (
-                    "tools/check_rmapi_channel_binary.py",
-                    "tools/check_rmapi_memory_binary.py",
-                ):
+                # 5. --only mode on the memory script never overwrites the existing oracle.
+                if rel == "tools/check_rmapi_memory_binary.py":
                     run_main(rel, ["--only", "video_rules"], tmp_root, "v2")
                     for t, content in saved.items():
                         self.assertEqual(t.read_text(), content, f"{rel} --only overwrote {t}")

@@ -1114,7 +1114,7 @@ pub(crate) unsafe fn uvm_bridge_same_object(
     }
 }
 
-/// edu_guest: the bridge reads no RM tables (`lookup_memory`, `lookup_channel` are not built there), and the
+/// edu_guest: the bridge reads no RM tables (`lookup_memory` is not built there), and the
 /// RM-side sinks are stubs, so no stored handle reaches an RM object.
 #[cfg(nv_rs_edu_guest)]
 pub(crate) unsafe fn uvm_bridge_recheck(
@@ -1334,7 +1334,6 @@ unsafe extern "C" {
     fn nv_rs_current_comm(out: *mut u8, len: usize);
     fn nv_rs_current_has_desktop_cap() -> bool;
     fn nv_rs_os_capable_admin() -> bool;
-    fn nv_rs_os_capable_nice() -> bool;
 }
 
 /// Records a newly allocated `0xa06c` TSG in `gpu_nice` using the caller's active `Node` borrow
@@ -1463,14 +1462,9 @@ pub(crate) unsafe fn on_gsp_gpu_teardown(gpu_id: u32) {
 
 #[cfg(not(nv_rs_edu_guest))]
 fn sync_gpu_nice_interleave_fallbacks(node: &mut Node) {
-    let channels = &node.classes.channels;
-    node.gpu_nice
-        .sync_interleave_fallbacks(|client, handle, gpu| {
-            !crate::ga10x::is_ga10x(gpu)
-                && channels.group(client, handle).is_some_and(|g| {
-                    g.in_use && channels.runlist_interleave_fallback(gpu, g.runlist)
-                })
-        });
+    // Only a group the node schedules itself can fall back to uniform interleave; every
+    // group lives in GSP-RM.
+    node.gpu_nice.sync_interleave_fallbacks(|_, _, _| false);
 }
 
 #[cfg(not(nv_rs_edu_guest))]
@@ -1515,76 +1509,19 @@ pub(crate) fn drain_gpu_nice_sync_node(node: &mut Node) {
             if crate::ga10x::is_ga10x(action.gpu_id) {
                 crate::gsp_route::apply_gpu_nice_sync(&action)
             } else {
-                let mut local_timed_out = false;
+                // No GSP-RM GPU behind the group: the node holds no channel group of its own,
+                // so a schedule fails unchanged and a preempt is rejected.
                 let sched_outcome = if action.sched_now {
-                    let classes = &mut node.classes;
-                    let mut os = KernelOs;
-                    let (st_sched, il_mode) = unsafe {
-                        classes.channels.set_scheduling_report_with_memory(
-                            &mut *ptr::addr_of_mut!(RMAPI_ENGINE),
-                            &mut classes.memory,
-                            &mut os,
-                            action.client,
-                            action.handle,
-                            action.policy.timeslice_us,
-                            action.policy.interleave as u8,
-                        )
-                    };
-                    if st_sched == nv_rs_core::rmapi::status::OK {
-                        if il_mode
-                            == nv_rs_core::rmapi::channel::RunlistInterleaveMode::UniformFallback
-                        {
-                            SchedSyncOutcome::AppliedUnweightedFallback
-                        } else {
-                            SchedSyncOutcome::Applied
-                        }
-                    } else if st_sched == nv_rs_abi::NvStatus(0x65) {
-                        local_timed_out = true;
-                        SchedSyncOutcome::PartialUnknown
-                    } else {
-                        SchedSyncOutcome::UnchangedFailed
-                    }
+                    SchedSyncOutcome::UnchangedFailed
                 } else {
                     SchedSyncOutcome::Applied
                 };
                 let preempt_outcome = if action.preempt_now {
-                    if !matches!(
-                        sched_outcome,
-                        SchedSyncOutcome::Applied | SchedSyncOutcome::AppliedUnweightedFallback
-                    ) {
-                        PreemptSyncOutcome::Rejected
-                    } else {
-                        let mut pr = [0u8; 8];
-                        if action.preempt_wait {
-                            pr[0] = 1; // bWait = NV_TRUE
-                            pr[1] = 1; // bManualTimeout = NV_TRUE
-                            let t = 5_000u32.to_le_bytes();
-                            pr[4] = t[0];
-                            pr[5] = t[1];
-                            pr[6] = t[2];
-                            pr[7] = t[3];
-                        }
-                        let st_pre = unsafe {
-                            node.classes.channels.preempt(
-                                &mut *ptr::addr_of_mut!(RMAPI_ENGINE),
-                                action.client,
-                                action.handle,
-                                &pr,
-                            )
-                        };
-                        if st_pre == nv_rs_core::rmapi::status::OK {
-                            PreemptSyncOutcome::Applied
-                        } else if st_pre == nv_rs_abi::NvStatus(0x65) {
-                            local_timed_out = true;
-                            PreemptSyncOutcome::AmbiguousTimeout
-                        } else {
-                            PreemptSyncOutcome::Rejected
-                        }
-                    }
+                    PreemptSyncOutcome::Rejected
                 } else {
                     PreemptSyncOutcome::Applied
                 };
-                (sched_outcome, preempt_outcome, true, local_timed_out)
+                (sched_outcome, preempt_outcome, true, false)
             };
         node.gpu_nice
             .finish_tsg_sync_result(&action, sched_outcome, preempt_outcome, channels_ok);
@@ -1740,106 +1677,10 @@ pub(crate) unsafe fn set_vaspace_page_directory_full(
     nv_rs_core::rmapi::status::OK
 }
 
-/// Cross-node lookup of a `0xc36f` channel object for `/dev/nvidia-rs-uvm`.
-/// Returns `Ok((runlist_id, group_id, chid, inst_addr, gr_ctx_vram, gr_ctx_size))` or an
-/// RM error status (e.g. `INVALID_CHANNEL`, `NV_ERR_TIMEOUT` on pending CE retirement).
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) unsafe fn lookup_channel(
-    client: u32,
-    handle: u32,
-) -> Result<(u32, u32, u32, u64, u64, u64), nv_rs_abi::NvStatus> {
-    unsafe {
-        let ptr = RMAPI_NODE_PTR;
-        if ptr.is_null() {
-            return Err(nv_rs_core::rmapi::status::INVALID_STATE);
-        }
-        let node = &*ptr;
-        let Some(info) = node.classes.channels.channel_info(client, handle) else {
-            return Err(nv_rs_core::rmapi::status::INVALID_CHANNEL);
-        };
-        Ok((
-            info.runlist,
-            info.group_id,
-            info.id,
-            info.instance.address,
-            0,
-            0,
-        ))
-    }
-}
-
-/// Pins the channel's instance block while nvidia-uvm retains the channel, so RM
-/// free does not hand it to another channel (decision in `channel::Table::uvm_pin`).
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) unsafe fn uvm_pin_channel(
-    retained: u64,
-    client: u32,
-    handle: u32,
-) -> nv_rs_abi::NvStatus {
-    unsafe {
-        let ptr = RMAPI_NODE_PTR;
-        if ptr.is_null() {
-            return nv_rs_core::rmapi::status::OK;
-        }
-        (&mut *ptr).classes.channels.uvm_pin(retained, client, handle)
-    }
-}
-
-/// Drops the pin of UVM retain `retained` and returns any deferred channel instance
-/// block to the engine pool once its final retain ends.
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) unsafe fn uvm_unpin_channel(retained: u64) {
-    unsafe {
-        let ptr = RMAPI_NODE_PTR;
-        if !ptr.is_null() {
-            let engines = &mut *ptr::addr_of_mut!(RMAPI_ENGINE);
-            (&mut *ptr)
-                .classes
-                .channels
-                .uvm_unpin_with_engine(engines, retained);
-        }
-    }
-}
-
-/// Resolves the GPU id of a channel object without mutating its context-bound state.
-#[cfg(not(nv_rs_edu_guest))]
-pub(crate) unsafe fn channel_gpu_id(client: u32, handle: u32) -> Result<u32, nv_rs_abi::NvStatus> {
-    unsafe {
-        let ptr = RMAPI_NODE_PTR;
-        if ptr.is_null() {
-            return Err(nv_rs_core::rmapi::status::INVALID_STATE);
-        }
-        let Some(info) = (&*ptr).classes.channels.channel_info(client, handle) else {
-            return Err(nv_rs_core::rmapi::status::INVALID_CHANNEL);
-        };
-        Ok(info.gpu)
-    }
-}
-
-/// Marks a channel context-bound (`bIsContextBound`). Returns `(status, gpu_id)`.
-#[cfg(not(nv_rs_edu_guest))]
-#[inline(never)]
-pub(crate) unsafe fn bind_channel_context(client: u32, handle: u32) -> (nv_rs_abi::NvStatus, u32) {
-    unsafe {
-        let ptr = RMAPI_NODE_PTR;
-        if ptr.is_null() {
-            return (nv_rs_core::rmapi::status::INVALID_STATE, 0);
-        }
-        let node = &mut *ptr;
-        let Some(info) = node.classes.channels.channel_info(client, handle) else {
-            return (nv_rs_core::rmapi::status::INVALID_CHANNEL, 0);
-        };
-        node.classes
-            .channels
-            .set_context_bound(client, handle, true);
-        (nv_rs_core::rmapi::status::OK, info.gpu)
-    }
-}
-
 /// Clears `bIsContextBound` and evicts the channel context on `UVM_UNREGISTER_CHANNEL`. `immediate` is UVM's
 /// `bImmediate` for STOP_CHANNEL (`nvUvmInterfaceStopChannel`), sent only for a channel in GSP-RM. `Unconfirmed`
 /// only for a GSP-RM channel whose STOP_CHANNEL and EVICT_CTX both went unanswered (`ga10x_objects::stop_channel`);
-/// any other channel is only marked stopped.
+/// a handle GSP-RM does not hold is reported stopped.
 #[cfg(not(nv_rs_edu_guest))]
 pub(crate) unsafe fn stop_channel_context(
     client: u32,
@@ -1847,21 +1688,8 @@ pub(crate) unsafe fn stop_channel_context(
     immediate: bool,
 ) -> nv_rs_core::uvm::channel_stop::ChannelStop {
     use nv_rs_core::uvm::channel_stop::ChannelStop;
-    unsafe {
-        // a GA10x channel lives in GSP-RM; it is stopped and its context evicted there
-        if let Some(stop) = crate::gsp_route::ga10x_stop_channel(client, handle, immediate) {
-            return stop;
-        }
-        let ptr = RMAPI_NODE_PTR;
-        if ptr.is_null() {
-            return ChannelStop::Stopped;
-        }
-        let node = &mut *ptr;
-        if node.classes.channels.channel_info(client, handle).is_some() {
-            let _ = node.classes.channels.mark_stopped(client, handle);
-        }
-        ChannelStop::Stopped
-    }
+    // a GA10x channel lives in GSP-RM; it is stopped and its context evicted there
+    crate::gsp_route::ga10x_stop_channel(client, handle, immediate).unwrap_or(ChannelStop::Stopped)
 }
 
 /// Asks GSP-RM to invalidate the GPU MMU TLB of `gpu_id` (or of every GSP-RM GPU if
@@ -1994,9 +1822,9 @@ pub(crate) unsafe fn uvm_rm_space_id(client: u32, handle: u32) -> u64 {
 }
 
 #[cfg(not(nv_rs_edu_guest))]
-pub(crate) unsafe fn uvm_root_in_use(space_id: u64, gpu_id: u32, root: u64, sysmem: bool) -> bool {
+pub(crate) unsafe fn uvm_root_in_use(space_id: u64, root: u64, sysmem: bool) -> bool {
     unsafe { RMAPI_NODE_PTR.as_ref() }
-        .is_none_or(|node| node.classes.root_in_use(space_id, gpu_id, root, sysmem))
+        .is_none_or(|node| node.classes.page_directory_in_use(space_id, root, sysmem))
 }
 
 #[cfg(not(nv_rs_edu_guest))]
@@ -3193,7 +3021,6 @@ pub(crate) unsafe fn modeset_vram_alloc(
                     if nv_rs_core::rmapi::channel::zero_granted_video(
                         &node.classes.memory,
                         engine,
-                        &node.classes.channels,
                         gpu_id,
                         &video,
                         pte_kind,
@@ -4053,72 +3880,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
             None
         };
         #[cfg(not(nv_rs_edu_guest))]
-        let mut local_interleave_req: Option<(u32, [u8; 4])> = None;
-        #[cfg(not(nv_rs_edu_guest))]
-        if escape == 0x2a
-            && top.len() >= 32
-            && params_length == 4
-            && !params.is_null()
-            && (&*node).server.client_owned_by(
-                u32::from_le_bytes([top[0], top[1], top[2], top[3]]),
-                &caller,
-            )
-        {
-            let client = u32::from_le_bytes([top[0], top[1], top[2], top[3]]);
-            let object = u32::from_le_bytes([top[4], top[5], top[6], top[7]]);
-            let cmd = u32::from_le_bytes([top[8], top[9], top[10], top[11]]);
-            if matches!(cmd, 0xa06c_0107 | 0xa06f_0109)
-                && (&*node).classes.find(client, object).is_some_and(|e| {
-                    (cmd == 0xa06c_0107 && e.kind == nv_rs_core::rmapi::gpu::Kind::ChannelGroup)
-                        || (cmd == 0xa06f_0109 && e.kind == nv_rs_core::rmapi::gpu::Kind::Channel)
-                })
-            {
-                let p = block(params, params_length);
-                let orig = [p[0], p[1], p[2], p[3]];
-                let req_level = u32::from_le_bytes(orig);
-                if req_level > 2 {
-                    let b = nv_rs_core::rmapi::status::INVALID_ARGUMENT.0.to_le_bytes();
-                    top[28] = b[0];
-                    top[29] = b[1];
-                    top[30] = b[2];
-                    top[31] = b[3];
-                    return 0;
-                }
-                let has_nice_cap = nv_rs_os_capable_admin() || nv_rs_os_capable_nice();
-                let can_unpriv_high = on_can_unpriv_high_interleave(&(&*node).gpu_nice);
-                let eff_level = on_interleave_request(
-                    &mut (&mut *node).gpu_nice,
-                    client,
-                    object,
-                    req_level,
-                    has_nice_cap,
-                )
-                .unwrap_or(req_level);
-                if !nv_rs_core::gpu_nice::interleave_level_permitted(
-                    nv_rs_core::gpu_nice::interleave_table_requires_nice(cmd),
-                    req_level,
-                    eff_level,
-                    has_nice_cap,
-                    can_unpriv_high,
-                ) {
-                    let b = nv_rs_core::rmapi::status::INSUFFICIENT_PERMISSIONS
-                        .0
-                        .to_le_bytes();
-                    top[28] = b[0];
-                    top[29] = b[1];
-                    top[30] = b[2];
-                    top[31] = b[3];
-                    return 0;
-                }
-                let b = eff_level.to_le_bytes();
-                p[0] = b[0];
-                p[1] = b[1];
-                p[2] = b[2];
-                p[3] = b[3];
-                local_interleave_req = Some((eff_level, orig));
-            }
-        }
-        #[cfg(not(nv_rs_edu_guest))]
         let value = (&mut *node).execute_full_with_file_owner(
             &mut KernelOs,
             &mut *ptr::addr_of_mut!(RMAPI_ENGINE),
@@ -4130,19 +3891,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
             &mut pending,
             os_desc.as_mut(),
         );
-        #[cfg(not(nv_rs_edu_guest))]
-        let local_interleave_eff = if let Some((eff_level, orig)) = local_interleave_req {
-            let p = block(params, params_length);
-            if p.len() >= 4 {
-                p[0] = orig[0];
-                p[1] = orig[1];
-                p[2] = orig[2];
-                p[3] = orig[3];
-            }
-            Some(eff_level)
-        } else {
-            None
-        };
         #[cfg(not(nv_rs_edu_guest))]
         if crate::ga10x::any_active() {
             crate::gsp_route::post(
@@ -4167,10 +3915,8 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
                 let st = u32::from_le_bytes([top[28], top[29], top[30], top[31]]);
                 if matches!(cmd, 0xa06c_0107 | 0xa06f_0109) {
                     let p = block(params, params_length);
-                    let attempted_lvl = local_interleave_eff
-                        .or_else(|| {
-                            (p.len() >= 4).then(|| u32::from_le_bytes([p[0], p[1], p[2], p[3]]))
-                        })
+                    let attempted_lvl = (p.len() >= 4)
+                        .then(|| u32::from_le_bytes([p[0], p[1], p[2], p[3]]))
                         .and_then(nv_rs_core::gpu_nice::InterleaveLevel::from_u32);
                     if st == 0 {
                         if let Some(lvl) = attempted_lvl {
@@ -4217,151 +3963,6 @@ pub unsafe extern "C" fn nv_rs_rmapi_execute(
                                 // publish the accepted effective (or reset-to-default) limit to hwmon.
                                 publish_power_cap_mw(gid, f.power_limit_mw);
                             }
-                        }
-                    }
-                }
-            }
-        }
-        #[cfg(not(nv_rs_edu_guest))]
-        if value == 0 && escape == 0x2b && top.len() >= 0x20 {
-            let class = u32::from_le_bytes([top[12], top[13], top[14], top[15]]);
-            let st = if top.len() >= 0x30 {
-                u32::from_le_bytes([top[40], top[41], top[42], top[43]])
-            } else {
-                u32::from_le_bytes([top[28], top[29], top[30], top[31]])
-            };
-            if st == 0 {
-                let client = u32::from_le_bytes([top[0], top[1], top[2], top[3]]);
-                let parent = u32::from_le_bytes([top[4], top[5], top[6], top[7]]);
-                let handle = u32::from_le_bytes([top[8], top[9], top[10], top[11]]);
-                if class == 0xa06c {
-                    if let Some(gpu_id) = (&*node)
-                        .classes
-                        .channels
-                        .group(client, handle)
-                        .map(|g| g.gpu)
-                    {
-                        if !crate::ga10x::is_ga10x(gpu_id) {
-                            let eng_type = if params_length >= 16 {
-                                let p = block(params, params_length);
-                                u32::from_le_bytes([p[12], p[13], p[14], p[15]])
-                            } else {
-                                1
-                            };
-                            if let Some(pol) =
-                                on_tsg_alloc(&mut *node, gpu_id, client, handle, eng_type)
-                            {
-                                (&mut *node)
-                                    .gpu_nice
-                                    .set_tsg_channel_preempt_supported(client, handle, false);
-                                let (st_sched, il_mode) = {
-                                    let classes = &mut (&mut *node).classes;
-                                    let mut os = KernelOs;
-                                    classes.channels.set_scheduling_report_with_memory(
-                                        &mut *ptr::addr_of_mut!(RMAPI_ENGINE),
-                                        &mut classes.memory,
-                                        &mut os,
-                                        client,
-                                        handle,
-                                        pol.timeslice_us,
-                                        pol.interleave as u8,
-                                    )
-                                };
-                                if st_sched == nv_rs_core::rmapi::status::OK {
-                                    (&mut *node).gpu_nice.confirm_tsg_applied_with_fallback(
-                                        client,
-                                        handle,
-                                        pol,
-                                        il_mode == nv_rs_core::rmapi::channel::RunlistInterleaveMode::UniformFallback,
-                                    );
-                                } else if st_sched == nv_rs_abi::NvStatus(0x65) {
-                                    (&mut *node)
-                                        .gpu_nice
-                                        .mark_tsg_partial_unknown(client, handle, pol);
-                                } else {
-                                    (&mut *node).gpu_nice.mark_tsg_needs_sync(client, handle);
-                                }
-                            }
-                        }
-                    }
-                } else if matches!(
-                    class,
-                    0xb06f
-                        | 0xc06f
-                        | 0xc36f
-                        | 0xc46f
-                        | 0xc56f
-                        | 0xc76f
-                        | 0xc86f
-                        | 0xc96f
-                        | 0xca6f
-                        | 0xcb6f
-                ) {
-                    if let Some(ch) = (&*node).classes.channels.channel(client, handle) {
-                        let gpu_id = ch.gpu;
-                        let tsg_handle = ch.group;
-                        let rm_group = ch.rm_group;
-                        if tsg_handle != 0 && !crate::ga10x::is_ga10x(gpu_id) {
-                            if rm_group != 0 {
-                                let eng_type = (&*node)
-                                    .classes
-                                    .channels
-                                    .group(client, rm_group)
-                                    .map_or(1, |g| g.engine_param);
-                                if let Some(pol) =
-                                    on_tsg_alloc(&mut *node, gpu_id, client, rm_group, eng_type)
-                                {
-                                    (&mut *node)
-                                        .gpu_nice
-                                        .set_tsg_channel_preempt_supported(client, rm_group, false);
-                                    let (st_sched, il_mode) = {
-                                        let classes = &mut (&mut *node).classes;
-                                        let mut os = KernelOs;
-                                        classes.channels.set_scheduling_report_with_memory(
-                                            &mut *ptr::addr_of_mut!(RMAPI_ENGINE),
-                                            &mut classes.memory,
-                                            &mut os,
-                                            client,
-                                            rm_group,
-                                            pol.timeslice_us,
-                                            pol.interleave as u8,
-                                        )
-                                    };
-                                    if st_sched == nv_rs_core::rmapi::status::OK {
-                                        (&mut *node).gpu_nice.confirm_tsg_applied_with_fallback(
-                                            client,
-                                            rm_group,
-                                            pol,
-                                            il_mode == nv_rs_core::rmapi::channel::RunlistInterleaveMode::UniformFallback,
-                                        );
-                                    } else if st_sched == nv_rs_abi::NvStatus(0x65) {
-                                        (&mut *node)
-                                            .gpu_nice
-                                            .mark_tsg_partial_unknown(client, rm_group, pol);
-                                    } else {
-                                        (&mut *node).gpu_nice.mark_tsg_needs_sync(client, rm_group);
-                                    }
-                                }
-                            }
-                            let _ = on_channel_alloc(
-                                &mut (&mut *node).gpu_nice,
-                                client,
-                                tsg_handle,
-                                handle,
-                                false,
-                            );
-                        }
-                    }
-                } else if (class & 0xff) == 0xc0 {
-                    if let Some(ch) = (&*node).classes.channels.channel(client, parent) {
-                        if ch.group != 0 && !crate::ga10x::is_ga10x(ch.gpu) {
-                            let _ = on_channel_alloc(
-                                &mut (&mut *node).gpu_nice,
-                                client,
-                                ch.group,
-                                parent,
-                                true,
-                            );
                         }
                     }
                 }

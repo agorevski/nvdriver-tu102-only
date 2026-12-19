@@ -522,59 +522,6 @@ fn va_replies(boot0: u32, device_id: u16) -> VaReplies {
     }
 }
 
-/// A channel group names an address space of another GPU of the same client: the GV100
-/// device is refused the GM107 device's space with INVALID_STATE, so the channel never
-/// takes the GM107 space's 40-bit limit (#1185). A space of its own GPU passes the lookup.
-#[test]
-fn channel_group_refuses_a_space_of_another_gpu() {
-    let mut node = Box::new(Node::new());
-    let (gm107_gpu, gv100_gpu) = (
-        gsp_gpu(0, 0xb300, 0x1380, 0x1170_00a2),
-        gsp_gpu(1, 0xb400, 0x1db5, 0x1400_00a1),
-    );
-    node.gpus.add(gm107_gpu).unwrap();
-    node.gpus.add(gv100_gpu).unwrap();
-    node.gpu_open(0).unwrap();
-    node.gpu_open(1).unwrap();
-    let who = caller(0, false, 3);
-    let client = root(&mut node, &who);
-    let device_on = |node: &mut Node, device_id: u32| {
-        let mut params = [0u8; 56];
-        params[0..4].copy_from_slice(&device_id.to_le_bytes());
-        params[4..8].copy_from_slice(&client.to_le_bytes());
-        let (status, device) = alloc_for_client(node, &who, client, client, CLASS_DEVICE, &params);
-        assert_eq!(status, 0, "device {device_id}");
-        device
-    };
-    let gm107 = device_on(&mut node, 0);
-    let gv100 = device_on(&mut node, 1);
-    let space_on = |node: &mut Node, device: u32| {
-        let mut params = [0u8; super::vaspace::PARAMS_BYTES];
-        params[40..48].copy_from_slice(&0x10_0000u64.to_le_bytes());
-        let (status, space) = alloc_for_client(
-            node,
-            &who,
-            client,
-            device,
-            super::vaspace::CLASS_VASPACE,
-            &params,
-        );
-        assert_eq!(status, 0, "space");
-        space
-    };
-    let gm107_space = space_on(&mut node, gm107);
-    let gv100_space = space_on(&mut node, gv100);
-    let group_with = |node: &mut Node, space: u32| {
-        let mut params = [0u8; 20];
-        params[8..12].copy_from_slice(&space.to_le_bytes());
-        alloc_for_client(node, &who, client, gv100, 0xa06c, &params).0
-    };
-    assert_eq!(group_with(&mut node, gm107_space), status::INVALID_STATE.0);
-    // Its own space passes the lookup and the group stops at the next step: this test GPU
-    // has no FIFO engine (`Engine::present` in `channel.rs`), NOT_SUPPORTED.
-    assert_eq!(group_with(&mut node, gv100_space), status::NOT_SUPPORTED.0);
-}
-
 /// 0x801806 geometry of a 49-bit space with 64 KiB and with 128 KiB big pages.
 const V2_BIG_64K: BigPageCaps = (
     0x1_0000,
@@ -5358,164 +5305,6 @@ fn vulkan_rm_escapes_controls_and_usermode_bar0_parity() {
     // 8. NV_ESC_RM_MAP_MEMORY_DMA through a ContextDma with nonzero offset maps `eff_offset`.
     struct RecordVramMap(Vec<(u64, u64, u64, u8)>);
     impl crate::rmapi::channel::Engine for RecordVramMap {
-        fn present(&self, _: u32) -> bool {
-            false
-        }
-        fn kernel_ids(&mut self, _: u32) -> crate::rmapi::channel::KernelIds {
-            crate::rmapi::channel::KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: 0,
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            None
-        }
-        fn ramfc_policy(&mut self, _: u32) -> crate::rmapi::channel::RamfcPolicy {
-            crate::rmapi::channel::RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; crate::rmapi::channel::RUNQUEUES], nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<crate::rmapi::channel::Instance, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: crate::rmapi::channel::Instance) {}
-        fn instance_begin(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: crate::rmapi::channel::Phase,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_end(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: crate::rmapi::channel::Phase,
-        ) {
-        }
-        fn instance_flush(&mut self, _: u32, _: crate::rmapi::channel::Instance) {}
-        fn instance_write64(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u64,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_zero(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_write(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: &[(u32, u32)],
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: crate::rmapi::channel::Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [crate::rmapi::channel::ContextBuffer; crate::rmapi::channel::CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
         fn map_default_vram(
             &mut self,
             _: u32,
@@ -10367,10 +10156,7 @@ fn p106_090_thermal_thresholds_match_stock_and_gv100_is_unchanged() {
 mod pr10_tests {
     extern crate alloc;
     use super::*;
-    use crate::rmapi::channel::{
-        ContextBuffer, Engine, Instance, KernelIds, NoEngine, PageDir, Phase, RamfcPolicy,
-        RunlistOwner, CONTEXT_BUFFERS, RUNQUEUES,
-    };
+    use crate::rmapi::channel::{Engine, NoEngine, PageDir};
     use crate::rmapi::ctrl_ext10;
     use crate::rmapi::memory::{self, Backing, MappingContext, OsMemory, OsToken, VideoRegion};
     use alloc::vec;
@@ -10595,7 +10381,6 @@ mod pr10_tests {
         reject_compressible_scrub: bool,
         fail_all_scrub: bool,
         space_active: bool,
-        allow_channel_alloc: bool,
         defer_dma_commit: bool,
         retired_space_ids: Vec<u64>,
         confirmed_retired_spaces: Vec<(u32, u64, u64)>,
@@ -10606,8 +10391,6 @@ mod pr10_tests {
         bar1_can_retire: bool,
         disp_bind_status: Option<nv_rs_abi::NvStatus>,
         disp_bind_calls: Vec<(u32, u32, u32, u32)>,
-        /// Values stored at the instance block's address limit (0x208).
-        address_limits: Vec<u64>,
     }
 
     impl TestEngine {
@@ -10620,186 +10403,12 @@ mod pr10_tests {
     }
 
     impl Engine for TestEngine {
-        fn present(&self, _: u32) -> bool {
-            self.space_active
-        }
-        fn kernel_ids(&mut self, _: u32) -> KernelIds {
-            KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: if self.allow_channel_alloc { 0x1000 } else { 0 },
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            self.allow_channel_alloc.then_some(0)
-        }
-        fn default_page_dir(&mut self, _: u32) -> Option<u64> {
-            self.allow_channel_alloc.then_some(0x7_fdf6_4000)
-        }
-        fn ramfc_policy(&mut self, _: u32) -> RamfcPolicy {
-            RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; RUNQUEUES], nv_rs_abi::NvStatus> {
-            if self.allow_channel_alloc {
-                Ok([0x204_1000, 0x204_9000])
-            } else {
-                Err(status::NOT_SUPPORTED)
-            }
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(&mut self, _: u32, _: u32) -> Result<Instance, nv_rs_abi::NvStatus> {
-            if self.allow_channel_alloc {
-                Ok(Instance {
-                    address: 0x7_fdb9_6000,
-                    aperture: crate::mmu::ramin::Aperture::Video,
-                })
-            } else {
-                Err(status::NOT_SUPPORTED)
-            }
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: Instance) {}
-        fn instance_begin(&mut self, _: u32, _: Instance, _: Phase) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_end(&mut self, _: u32, _: Instance, _: Phase) {}
-        fn instance_flush(&mut self, _: u32, _: Instance) {}
-        fn instance_write64(
-            &mut self,
-            _: u32,
-            _: Instance,
-            offset: u32,
-            value: u64,
-        ) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                if offset == crate::rmapi::channel_image::RAMIN_ADR_LIMIT_LO {
-                    self.address_limits.push(value);
-                }
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_zero(&mut self, _: u32, _: Instance, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_write(&mut self, _: u32, _: Instance, _: &[(u32, u32)]) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            if self.allow_channel_alloc {
-                status::OK
-            } else {
-                status::NOT_SUPPORTED
-            }
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [ContextBuffer; CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
         fn scrub_video_memory_for_kind(
             &mut self,
             gpu: u32,
             offset: u64,
             bytes: u64,
             pte_kind: u8,
-            _: &dyn RunlistOwner,
         ) -> nv_rs_abi::NvStatus {
             self.scrub_kinds.push((gpu, offset, bytes, pte_kind));
             if self.fail_all_scrub {
@@ -11777,139 +11386,7 @@ mod pr10_tests {
     }
 
     impl Engine for DefaultContractEngine {
-        fn present(&self, _: u32) -> bool {
-            false
-        }
-        fn kernel_ids(&mut self, _: u32) -> KernelIds {
-            KernelIds {
-                channel_blocks: 0,
-                groups: 0,
-                channels: 0,
-            }
-        }
-        fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-            None
-        }
-        fn ramfc_policy(&mut self, _: u32) -> RamfcPolicy {
-            RamfcPolicy {
-                flag_3f9: false,
-                engine_mode_84c: None,
-                subdevice: 0,
-            }
-        }
-        fn timestamp(&mut self, _: u32) -> [u32; 2] {
-            [0, 0]
-        }
-        fn dummy_page(&mut self, _: u32) -> Option<u64> {
-            None
-        }
-        fn method_buffers_alloc(
-            &mut self,
-            _: u32,
-            _: u32,
-        ) -> Result<[u64; RUNQUEUES], nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn method_buffers_free(&mut self, _: u32, _: u32) {}
-        fn instance_alloc(&mut self, _: u32, _: u32) -> Result<Instance, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn instance_free(&mut self, _: u32, _: u32, _: Instance) {}
-        fn instance_begin(&mut self, _: u32, _: Instance, _: Phase) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_end(&mut self, _: u32, _: Instance, _: Phase) {}
-        fn instance_flush(&mut self, _: u32, _: Instance) {}
-        fn instance_write64(&mut self, _: u32, _: Instance, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_zero(&mut self, _: u32, _: Instance, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_write(&mut self, _: u32, _: Instance, _: &[(u32, u32)]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn instance_modify(
-            &mut self,
-            _: u32,
-            _: Instance,
-            _: u32,
-            _: u32,
-            _: u32,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn bind(&mut self, _: u32, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn enable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn disable(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_idle(&mut self, _: u32, _: u32) {}
-        fn unbind(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-            0
-        }
-        fn bus_flush(&mut self, _: u32) {}
-        fn runlist_flush(&mut self, _: u32) {}
-        fn runlist_begin(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn runlist_submit(&mut self, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn preempt_group(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: bool,
-            _: Option<u32>,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_alloc(
-            &mut self,
-            _: u32,
-            _: &crate::rmapi::channel::GrObject,
-        ) -> nv_rs_abi::NvStatus {
-            status::NOT_SUPPORTED
-        }
-        fn gr_object_free(&mut self, _: u32, _: &crate::rmapi::channel::GrObject) {}
-        fn gr_context_buffers(
-            &mut self,
-            _: u32,
-            _: u32,
-            _: &mut [ContextBuffer; CONTEXT_BUFFERS],
-        ) -> Result<usize, nv_rs_abi::NvStatus> {
-            Err(status::NOT_SUPPORTED)
-        }
-        fn scrub_video_memory(
-            &mut self,
-            gpu: u32,
-            offset: u64,
-            bytes: u64,
-            _: &dyn RunlistOwner,
-        ) -> nv_rs_abi::NvStatus {
+        fn scrub_video_memory(&mut self, gpu: u32, offset: u64, bytes: u64) -> nv_rs_abi::NvStatus {
             self.scrub_calls.push((gpu, offset, bytes));
             status::OK
         }
@@ -11930,27 +11407,20 @@ mod pr10_tests {
 
     #[test]
     fn engine_trait_defaults_fail_closed_and_allow_ga10x_generic_sysmem() {
-        struct DummyRunlists;
-        impl RunlistOwner for DummyRunlists {
-            fn submit_runlist(&self, _: &mut dyn Engine, _: u32, _: u32) -> nv_rs_abi::NvStatus {
-                status::OK
-            }
-        }
         let mut eng = DefaultContractEngine::default();
-        let rl = DummyRunlists;
 
         // T2: default scrub_video_memory_for_kind fails closed on compressible kinds 0x08..=0x0e,
         // while forwarding non-compressible kinds (0x00, 0x06, 0x0f).
         for kind in 0x08u8..=0x0e {
             assert_eq!(
-                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind, &rl),
+                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind),
                 status::NOT_SUPPORTED
             );
         }
         assert!(eng.scrub_calls.is_empty());
         for kind in [0x00u8, 0x06, 0x0f] {
             assert_eq!(
-                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind, &rl),
+                eng.scrub_video_memory_for_kind(1, 0x1000, 0x1000, kind),
                 status::OK
             );
         }
@@ -12035,9 +11505,8 @@ mod pr10_tests {
             status::NOT_SUPPORTED
         );
 
-        // T6: address_space_active default is conservative `true` even when present() == false;
-        // NoEngine explicitly returns `false`.
-        assert!(!eng.present(1));
+        // T6: address_space_active default is conservative `true`; NoEngine explicitly
+        // returns `false`.
         assert!(eng.address_space_active(1));
         assert!(!NoEngine.address_space_active(1));
 
@@ -13337,80 +12806,6 @@ mod pr10_tests {
                 &mut [],
             ),
             status::OBJECT_NOT_FOUND.0
-        );
-
-        // Mode-1 with a valid native channel on the named device reaches the fail-closed
-        // NOT_SUPPORTED branch (rather than returning OBJECT_NOT_FOUND or immediate TIMEOUT).
-        let mut v_node = Box::new(Node::new());
-        let mut vg = v100(0);
-        vg.facts.as_mut().unwrap().video = Some(VideoRegion {
-            base: 0x1000_0000,
-            last: 0x1_0fff_ffff,
-        });
-        v_node.gpus.add(vg).unwrap();
-        v_node.gpu_open(0).unwrap();
-        let mut v_os = TestOs::default();
-        let mut v_eng = TestEngine::active();
-        v_eng.allow_channel_alloc = true;
-        let v_cl = root(&mut v_node, &who);
-        let mut v_dev_p = device_block(v_cl);
-        v_dev_p[48] = 0; // default VA space
-        let (st, v_dev) = alloc(&mut v_node, &who, v_cl, CLASS_DEVICE, &v_dev_p);
-        assert_eq!(st, 0);
-        let mut userd_p = [0u8; memory::PARAMS];
-        userd_p[0..4].copy_from_slice(&1u32.to_le_bytes());
-        userd_p[24..28].copy_from_slice(&0x0002_0000u32.to_le_bytes()); // contiguous VRAM
-        userd_p[64..72].copy_from_slice(&0x1_0000u64.to_le_bytes());
-        assert_eq!(
-            alloc_with(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                v_cl,
-                v_dev,
-                0x4001,
-                memory::CLASS_VIDEO,
-                &mut userd_p,
-            ),
-            0
-        );
-        let mut ch_p = [0u8; crate::rmapi::channel::CHANNEL_PARAMS];
-        ch_p[4..8].copy_from_slice(&0x4001u32.to_le_bytes()); // hObjectBuffer
-        ch_p[8..16].copy_from_slice(&0x2_0040_0000u64.to_le_bytes()); // gpFifoOffset
-        ch_p[16..20].copy_from_slice(&0x400u32.to_le_bytes()); // gpFifoEntries
-        ch_p[32..36].copy_from_slice(&0x4001u32.to_le_bytes()); // hUserdMemory[0]
-        assert_eq!(
-            alloc_with(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                v_cl,
-                v_dev,
-                0x5001,
-                crate::rmapi::channel::CLASS_CHANNEL,
-                &mut ch_p,
-            ),
-            0
-        );
-        assert!(v_node.classes.channels.channel(v_cl, 0x5001).is_some());
-        let mut idle_valid_m1 = [0u8; 0x38];
-        idle_valid_m1[0..4].copy_from_slice(&v_cl.to_le_bytes());
-        idle_valid_m1[4..8].copy_from_slice(&v_dev.to_le_bytes());
-        idle_valid_m1[8..12].copy_from_slice(&0x5001u32.to_le_bytes());
-        idle_valid_m1[40..44].copy_from_slice(&(1u32 << 4).to_le_bytes()); // mode 1
-        assert_eq!(
-            run_escape(
-                &mut v_node,
-                &mut v_os,
-                &mut v_eng,
-                who,
-                escape::RM_IDLE_CHANNELS,
-                &mut idle_valid_m1,
-                &mut [],
-            ),
-            status::NOT_SUPPORTED.0
         );
     }
 
@@ -17711,7 +17106,6 @@ mod pr10_tests {
 
         let mut os = DynBar1Os::new();
         let mut eng = TestEngine::active();
-        eng.allow_channel_alloc = true;
         let user = caller(10, false, 1);
         let kernel = Caller {
             owner: KERNEL_MODESET_OWNER,
@@ -17967,55 +17361,6 @@ mod pr10_tests {
         assert_eq!(os.unmap_events[0], ("kernel_unmap_io", kva));
         assert_eq!(os.unmap_events[1].0, "unmap_video_cookie");
         assert_ne!(os.unmap_events[1].1, 0);
-
-        // 4b. Channel USERD mapping + channel free (while user client stays open):
-        //     verify freeing the channel releases its BAR1 USERD cookie without disturbing
-        //     unrelated live mappings (`0x102`, `0x103`).
-        alloc_vram(&mut node, &mut os, &mut eng, 0x105, 0x1_0000); // 64 KiB USERD backing
-        let mut ch_p = [0u8; crate::rmapi::channel::CHANNEL_PARAMS];
-        ch_p[4..8].copy_from_slice(&0x105u32.to_le_bytes()); // hObjectBuffer
-        ch_p[8..16].copy_from_slice(&0x2_0040_0000u64.to_le_bytes()); // gpFifoOffset
-        ch_p[16..20].copy_from_slice(&0x400u32.to_le_bytes()); // gpFifoEntries
-        ch_p[0x20..0x24].copy_from_slice(&0x105u32.to_le_bytes()); // hUserdMemory[0]
-        assert_eq!(
-            alloc_with(&mut node, &mut os, &mut eng, user, cl, 0x10, 0x301, 0xc36f, &mut ch_p),
-            0
-        );
-        let cookies_before_ch = os.active_cookies.len();
-        let ch_userd_va =
-            map_user(&mut node, &mut os, &mut eng, 0x301, 0x1000).expect("map channel USERD");
-        assert_ne!(ch_userd_va, 0);
-        assert_eq!(os.active_cookies.len(), cookies_before_ch + 1);
-        let ch_cookie = *os.active_cookies.last().unwrap();
-        let live_other_cookie = os.active_cookies[0];
-        os.unmap_events.clear();
-        let mut ch_free = [0u8; 16];
-        ch_free[0..4].copy_from_slice(&cl.to_le_bytes());
-        ch_free[4..8].copy_from_slice(&0x10u32.to_le_bytes());
-        ch_free[8..12].copy_from_slice(&0x301u32.to_le_bytes());
-        assert_eq!(
-            run_escape(
-                &mut node,
-                &mut os,
-                &mut eng,
-                user,
-                0x29,
-                &mut ch_free,
-                &mut []
-            ),
-            0
-        );
-        assert!(
-            os.unmap_events
-                .iter()
-                .any(|&(ev, c)| ev == "unmap_video_cookie" && c == ch_cookie),
-            "channel free must release the channel's dynamic BAR1 USERD cookie"
-        );
-        assert!(!os.active_cookies.contains(&ch_cookie));
-        assert!(
-            os.active_cookies.contains(&live_other_cookie),
-            "freeing the channel must not release unrelated live mappings"
-        );
 
         // 5. Close both clients without explicit unmaps and confirm every cookie is released.
         node.close_full(&mut os, &mut eng, user.owner);

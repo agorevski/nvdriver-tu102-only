@@ -25,7 +25,7 @@ SIGNATURE = re.compile(
 )
 RM_READ = re.compile("|".join(map(re.escape, (
     "rmapi_node::uvm_bridge_", "retained_channel_checked(", "duped_handle_checked(",
-    "rmapi_node::set_vaspace_page_directory_full(", "rmapi_node::bind_channel_context(",
+    "rmapi_node::set_vaspace_page_directory_full(",
     "rmapi_node::stop_channel_context(", "rmapi_node::lookup_memory(",
     "rmapi_node::uvm_check_pin_backing(",
 ))))

@@ -3,10 +3,7 @@
 extern crate std;
 use std::vec::Vec;
 
-use super::channel::{
-    self, ContextBuffer, Engine, GrObject, Instance, KernelIds, Phase, RamfcPolicy,
-    CONTEXT_BUFFERS, RUNQUEUES,
-};
+use super::channel::{self, Engine};
 use super::gpu;
 use super::memory::{self, VideoRegion, PAGE_64K, PARAMS};
 use super::status;
@@ -67,112 +64,6 @@ impl Engine for Scripted {
     fn has_engine(&self) -> bool {
         false
     }
-    fn present(&self, _: u32) -> bool {
-        false
-    }
-    fn kernel_ids(&mut self, _: u32) -> KernelIds {
-        KernelIds {
-            channel_blocks: 0,
-            groups: 0,
-            channels: 0,
-        }
-    }
-    fn engine_runlist(&mut self, _: u32, _: u32) -> Option<u32> {
-        None
-    }
-    fn ramfc_policy(&mut self, _: u32) -> RamfcPolicy {
-        RamfcPolicy {
-            flag_3f9: false,
-            engine_mode_84c: None,
-            subdevice: 0,
-        }
-    }
-    fn timestamp(&mut self, _: u32) -> [u32; 2] {
-        [0, 0]
-    }
-    fn dummy_page(&mut self, _: u32) -> Option<u64> {
-        None
-    }
-    fn method_buffers_alloc(&mut self, _: u32, _: u32) -> Result<[u64; RUNQUEUES], NvStatus> {
-        Err(status::NOT_SUPPORTED)
-    }
-    fn method_buffers_free(&mut self, _: u32, _: u32) {}
-    fn instance_alloc(&mut self, _: u32, _: u32) -> Result<Instance, NvStatus> {
-        Err(status::NOT_SUPPORTED)
-    }
-    fn instance_free(&mut self, _: u32, _: u32, _: Instance) {}
-    fn instance_begin(&mut self, _: u32, _: Instance, _: Phase) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn instance_end(&mut self, _: u32, _: Instance, _: Phase) {}
-    fn instance_flush(&mut self, _: u32, _: Instance) {}
-    fn instance_write64(&mut self, _: u32, _: Instance, _: u32, _: u64) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn instance_zero(&mut self, _: u32, _: Instance, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn instance_write(&mut self, _: u32, _: Instance, _: &[(u32, u32)]) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn instance_modify(&mut self, _: u32, _: Instance, _: u32, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn userd_clear(&mut self, _: u32, _: u64, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn bind(&mut self, _: u32, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn enable(&mut self, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn disable(&mut self, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn channel_idle(&mut self, _: u32, _: u32) {}
-    fn unbind(&mut self, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn channel_status(&mut self, _: u32, _: u32) -> u32 {
-        0
-    }
-    fn bus_flush(&mut self, _: u32) {}
-    fn runlist_flush(&mut self, _: u32) {}
-    fn runlist_begin(&mut self, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn runlist_group(&mut self, _: u32, _: [u32; 4]) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn runlist_channel(&mut self, _: u32, _: [u32; 4]) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn runlist_submit(&mut self, _: u32, _: u32) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn timeslice_fields(&mut self, _: u32, _: u64) -> Result<(u8, u8), NvStatus> {
-        Err(status::NOT_SUPPORTED)
-    }
-    fn set_timeslice(&mut self, _: u32, _: Option<u32>, _: u32, _: u64) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn preempt_group(&mut self, _: u32, _: u32, _: bool, _: Option<u32>) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn gr_object_alloc(&mut self, _: u32, _: &GrObject) -> NvStatus {
-        status::NOT_SUPPORTED
-    }
-    fn gr_object_free(&mut self, _: u32, _: &GrObject) {}
-    fn gr_context_buffers(
-        &mut self,
-        _: u32,
-        _: u32,
-        _: &mut [ContextBuffer; CONTEXT_BUFFERS],
-    ) -> Result<usize, NvStatus> {
-        Err(status::NOT_SUPPORTED)
-    }
-
     fn video_scrub_active(&mut self, _: u32) -> bool {
         self.active
     }
@@ -261,7 +152,6 @@ impl Engine for Scripted {
         offset: u64,
         bytes: u64,
         _: u8,
-        _: &dyn super::channel::RunlistOwner,
     ) -> NvStatus {
         self.video_scrub_sync_zero(gpu, offset, bytes)
     }
@@ -1220,11 +1110,10 @@ fn active_ce_hold_recovery_preserves_inflight_scrubbing_spans() {
 fn zero_granted_video_reports_success_and_failure() {
     let (mut table, mut engine) = armed();
     let v = rev7_scattered_two_frames(&mut table);
-    let channels = channel::Table::new();
-    assert!(channel::zero_granted_video(&table, &mut engine, &channels, 7, &v, 0).is_ok());
+    assert!(channel::zero_granted_video(&table, &mut engine, 7, &v, 0).is_ok());
 
     engine.fail_zeros = 1;
-    assert!(channel::zero_granted_video(&table, &mut engine, &channels, 7, &v, 0).is_err());
+    assert!(channel::zero_granted_video(&table, &mut engine, 7, &v, 0).is_err());
 }
 
 /// Four frames of client heap.

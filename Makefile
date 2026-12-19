@@ -42,9 +42,6 @@ help:
 CARGO ?= $(or $(shell command -v cargo),$(wildcard $(HOME)/.cargo/bin/cargo),cargo)
 REA_PYTHON ?= $(or $(wildcard $(HOME)/.local/opt/rea-python/bin/python),python3)
 NV_RS_ANALYSIS_ROOT ?= $(HOME)/nvidia-driver/analysis-580.178.04
-# Captured ioctl payloads of the original driver for the RM API replay test.
-RMAPI_CAPTURE_DIR ?= $(NV_RS_ANALYSIS_ROOT)/reports
-RMAPI_CAPTURES ?= $(RMAPI_CAPTURE_DIR)/cuda-compute-exact-allocation-ioctl-payloads.jsonl:$(RMAPI_CAPTURE_DIR)/cuda-compute-allocation-ioctl-payloads.jsonl:$(RMAPI_CAPTURE_DIR)/cuda-compute-ioctl-payloads.jsonl
 .PHONY: test check check-maintainer
 # Run from repository root so rustup selects the pinned toolchain.
 test:
@@ -166,7 +163,6 @@ check-maintainer:
 	cd $(ROOT) && python3 tools/generate_rmapi_class_db.py --check
 	cd $(ROOT) && NV_RS_RMAPI_ORACLE=$(ROOT)/target/rmapi/original-rmapi.txt $(CARGO) test -p nv-rs-core --lib rmapi::oracle_tests -- --include-ignored
 	cd $(ROOT) && NV_RS_RMAPI_GPU_ORACLE=$(ROOT)/target/rmapi/original-rmapi-gpu.txt $(CARGO) test -p nv-rs-core --lib rmapi::gpu_tests -- --include-ignored
-	cd $(ROOT) && NV_RS_RMAPI_CAPTURE=$(RMAPI_CAPTURES) $(CARGO) test -p nv-rs-core --lib rmapi::replay_tests -- --include-ignored
 	cd $(ROOT) && python3 tools/extract_rmapi_memory_workload.py --check
 	cd $(ROOT) && $(REA_PYTHON) tools/check_rmapi_memory_binary.py
 	cd $(ROOT) && NV_RS_RMAPI_MEMORY_ORACLE=$(ROOT)/target/rmapi/original-rmapi-memory.txt $(CARGO) test -p nv-rs-core --lib rmapi::memory_tests -- --include-ignored
