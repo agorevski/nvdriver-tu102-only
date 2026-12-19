@@ -320,11 +320,11 @@ Key module parameters:
 - `v100_internal_vram_mb=512` *(default, read-only `0444`, requires module reload)*: GV100/V100 top-of-VRAM region kept for the driver's own page tables, instance blocks, runlists, and GR contexts, in MiB (`0` = default `512`, clamped to `192..1024`, rounded up to an even MiB; e.g. `256` returns +256 MiB per V100 to CUDA; ignored when `vram_limit_mb` clamps below 1 GiB). Bring-up notes `0x4957_0001` / `0x4957_0002` log the allocator window size excluding the 48 MiB top guard (`effective_reserve - 48 MiB`, e.g. `464 MiB` at default `512`, `208 MiB` at `256`) and bump-cursor usage in KiB at activate/deactivate.
 - `idle_pstate=1` *(default, runtime-writable `0644`; plus `idle_pstate_delay_s=5`, `idle_pstate_gpc_khz=0`)*: Built-in headless idle P-state governor (steps GPC & LOGIC rail to P8 `300 MHz / 650 mV` after `idle_pstate_delay_s` and wakes immediately on activity).
 - `hwmon_poll_ms` *(runtime-writable `0644`)*: Cache TTL in ms for on-demand GSP-RM `hwmon` telemetry polling.
-- `gsp_abi=620` *(default)*: Selects R620 MCTP+NVDM framing (`580` for `580.178.04` compat). In auto mode the separate GSP path reports `620.85.02` to userspace and probes compatible `620.70.06`, `620.73.04`, or `620.85.02` firmware in that order; the default GA10x path uses R580 firmware. See [GSP firmware](docs/GSP_FIRMWARE.md).
+- `gsp_abi=620` *(default)*: Accepts `580` or `620`; the GA10x path boots R580 firmware either way. See [GSP firmware](docs/GSP_FIRMWARE.md).
 - With `driver_version=auto` and `strict_version_check=0` *(defaults)*, each open file keeps the version it negotiates. Files that skip negotiation use a shared fallback that tracks the most recently negotiated version.
   On hosts with mixed userspace versions, running a 620-series `nvidia-smi` can therefore change the version seen by a later 580-series CUDA process and cause `cuInit` to fail with error 803 ([#1581](https://github.com/nvdriver/nvdriver/issues/1581)).
   Set `driver_version=<ver>` to pin the fallback. The separate `strict_version_check=1` option restores strict stock version matching.
-- `ga10x_gsp=1` *(default)*: Boots Turing through Blackwell (`TU10x`/`TU11x`, `GA100`/`GA10x`, `AD10x`, `GH100`, `GB10x`/`GB20x`) on GSP-RM `580.178.04` through `ga10x_gsp.rs` regardless of `gsp_abi`; with `driver_version=580.196.07`, TU102/TU116 and GA102-class GPUs boot GSP-RM `580.196.07` instead. Set `0` to use `gsp_bringup`.
+- Turing through Blackwell (`TU10x`/`TU11x`, `GA100`/`GA10x`, `AD10x`, `GH100`, `GB10x`/`GB20x`) always boot GSP-RM `580.178.04` through `ga10x_gsp.rs`, regardless of `gsp_abi`; with `driver_version=580.196.07`, TU102/TU116 and GA102-class GPUs boot GSP-RM `580.196.07` instead. (The former `ga10x_gsp` parameter and its alternate `gsp_bringup` boot path are gone.)
 - `ga10x_events=1` *(default)*: Delivers RM events from GR and copy-engine non-stall interrupts on GA10x and GV100 so blocking-sync waits wake right away instead of hitting `libcuda`'s 100 ms fallback timer.
 - `system_memory_pool_retain_mb=0` *(default)*: Trims cached system-memory pages on client close so `MemAvailable` stays accurate.
 
@@ -419,7 +419,7 @@ an earlier note claiming otherwise was sampled during model load).
 
 ### RTX A4500 (GA102GL, 20 GB), NixOS 27.05, kernel 7.3.6 — [full report](docs/FIELD-REPORT-rtx-a4500-ga102gl.md)
 
-Single card, bare metal (`#504`), tested on default `ga10x_gsp=1` with `580.178.04` GSP firmware
+Single card, bare metal (`#504`), tested on the GA10x path with `580.178.04` GSP firmware
 and `580.178.04` userspace (`runtime_engines=1`), against stock `620.73.04` with the same
 `llama.cpp` binary (`ee4671584`) and GGUF weights (`-ngl 99 -r 3 -fa on -b 4096 -ub 2048`):
 
@@ -432,7 +432,7 @@ and `580.178.04` userspace (`runtime_engines=1`), against stock `620.73.04` with
 GSP-RM booted in 1.75 s (`20470 MiB` FB, `nvidia-smi`, `hwmon`, and CUDA Driver API all passed)
 and unloaded cleanly (`fwsec-sb` + `booter-unload`, `WPR2 hi=0`). The report also documents two
 edge cases: R620 userspace controls returning `0x1f` against 580.178.04 GSP-RM (`cuInit=100`),
-and `ga10x_gsp=0` + `gsp_abi=620` timing out on `620.73.04/gsp_ga10x.bin`.
+and the since-removed `ga10x_gsp=0` + `gsp_abi=620` path timing out on `620.73.04/gsp_ga10x.bin`.
 
 ### RTX 4070 Laptop (AD106M, 8 GiB), Ubuntu kernel 7.0.0-48 — [full report](docs/FIELD-REPORT-rtx-4070-mobile-ad106.md)
 
