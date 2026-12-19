@@ -2657,13 +2657,6 @@ pub(crate) fn ptimer(g: &Ga10xGpu) -> u64 {
 }
 
 
-/// Builds the `NV_VIRTUAL_FUNCTION_DOORBELL` work-submit token for `(runlist, chid)` across
-/// Turing through Blackwell (`kfifoGenerateWorkSubmitTokenHal_{TU102,GA100,GB100,GB202}`).
-pub(crate) fn work_submit_token_for(g: &Ga10xGpu, runlist: u8, chid: u32) -> u32 {
-    // Same encoder as `work_submit_token`; the scrubber already knows its runlist id.
-    nv_rs_core::gpu::gsp_engine_topology::DoorbellPolicy::for_existing_boot(g.boot_id())
-        .encode(runlist, chid)
-}
 
 fn chan_engine_nv2080(g: &mut Ga10xGpu, c: usize) -> Option<u32> {
     let ch = g.objs.chan[c];
@@ -2861,10 +2854,9 @@ pub(crate) fn work_submit_token(
     let Some(engine_nv2080) = chan_engine_nv2080(g, c) else {
         return Ok(None);
     };
-    let policy = nv_rs_core::gpu::gsp_engine_topology::DoorbellPolicy::for_existing_boot(g.boot_id());
     let Some(token) = g
         .engine_topology()
-        .work_submit_token(policy, engine_nv2080, ch.chid)
+        .work_submit_token(engine_nv2080, ch.chid)
     else {
         return Ok(None);
     };

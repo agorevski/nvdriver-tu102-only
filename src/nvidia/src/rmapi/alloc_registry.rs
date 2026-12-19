@@ -2693,84 +2693,6 @@ mod tests {
     }
 
     #[test]
-    fn uvm_cached_contiguous_prefix_is_read_only_bounded_and_gpu_specific() {
-        extern crate alloc;
-        use alloc::vec::Vec;
-        let mut ledger = UvmCpuDmaLedger::new();
-        let mut slots = Vec::new();
-        for i in 0..64usize {
-            for gpu in [1, 2] {
-                let rec = UvmCpuDmaRecord {
-                    cpu_ptr: 0x1000 * (i + 1),
-                    page: i + 1,
-                    gpu_id: gpu,
-                    dev: gpu as usize,
-                    dma: 0x200000 * u64::from(gpu) + 4096 * i as u64,
-                };
-                slots.push(UvmCpuDmaSlot::new_pending(rec));
-                let idx = slots.len() - 1;
-                assert!(ledger.link_appended(&mut slots, idx));
-            }
-        }
-        let cpu = |i| 0x1000 * (i + 1);
-        for n in 0..=64 {
-            assert_eq!(
-                ledger.cached_contiguous_prefix(&slots, 1, 0x200000, n, cpu),
-                Ok(n.min(32))
-            );
-            assert_eq!(
-                ledger.cached_contiguous_prefix(&slots, 2, 0x200000, n, cpu),
-                if n == 0 { Ok(0) } else { Err(0) }
-            );
-        }
-        for missing in 0..32 {
-            assert_eq!(
-                ledger.cached_contiguous_prefix(&slots, 1, 0x200000, 32, |i| if i == missing {
-                    0
-                } else {
-                    cpu(i)
-                }),
-                Err(missing)
-            );
-            assert_eq!(
-                ledger.cached_contiguous_prefix(&slots, 1, 0x200000, 32, |i| if i == missing {
-                    cpu(i + 1)
-                } else {
-                    cpu(i)
-                }),
-                Err(missing)
-            );
-            assert_eq!(
-                ledger.cached_contiguous_prefix(&slots, 1, 0x200000, 32, |i| if i == missing {
-                    0x1000000
-                } else {
-                    cpu(i)
-                }),
-                Ok(missing)
-            );
-        }
-        assert_eq!(
-            ledger.cached_contiguous_prefix(&slots, 1, 0, 32, cpu),
-            Err(0)
-        );
-        assert_eq!(
-            ledger.cached_contiguous_prefix(&slots, 1, u64::MAX - 1, 32, cpu),
-            Err(0)
-        );
-        assert_eq!(ledger.live_count(), 128);
-        let dead = ledger.detach_for_dev(&mut slots, 1);
-        assert_ne!(dead, 0);
-        assert_eq!(
-            ledger.cached_contiguous_prefix(&slots, 1, 0x200000, 32, cpu),
-            Ok(0)
-        );
-        assert_eq!(
-            ledger.cached_contiguous_prefix(&slots, 2, 0x400000, 32, cpu),
-            Ok(32)
-        );
-    }
-
-    #[test]
     fn uvm_cpu_dma_ledger_handles_races_page_free_hot_unplug_and_drain() {
         extern crate alloc;
         use alloc::vec::Vec;
@@ -4617,40 +4539,6 @@ impl UvmCpuDmaLedger {
             cur = slot.next;
         }
         None
-    }
-
-    /// Matching prefix of cached, contiguous DMA addresses. `Ok(n)` means
-    /// n matches followed by end of batch or a cache miss; `Err(n)` means
-    /// n matches followed by a definite null or non-contiguous address.
-    /// A miss is not a failure: the original mapping path must handle it.
-    /// The caller serializes access; no mapping or lifetime is extended.
-    pub fn cached_contiguous_prefix(
-        &self,
-        slots: &[UvmCpuDmaSlot],
-        gpu_id: u32,
-        first_dma: u64,
-        count: usize,
-        mut cpu_at: impl FnMut(usize) -> usize,
-    ) -> Result<usize, usize> {
-        let count = count.min(32);
-        if first_dma == 0 {
-            return Err(0);
-        }
-        for i in 0..count {
-            let Some(expected) = first_dma.checked_add(i as u64 * 4096) else {
-                return Err(i);
-            };
-            let cpu = cpu_at(i);
-            if cpu == 0 {
-                return Err(i);
-            }
-            match self.find(slots, cpu, gpu_id) {
-                Some(dma) if dma == expected => (),
-                Some(_) => return Err(i),
-                None => return Ok(i),
-            }
-        }
-        Ok(count)
     }
 
     /// Inserts `rec` into a recycled free slot in O(1) average time unless `(cpu_ptr, gpu_id)`

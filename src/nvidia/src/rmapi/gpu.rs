@@ -2814,10 +2814,6 @@ pub enum CeState {
     Unknown,
     /// The PCE-LCE words the registers held.
     Loaded(CeMapping),
-    /// A live CE topology refresh failed to read back a confirmed mapping; blocks copy-class
-    /// admission and topology-dependent CE queries (`GET_CE_PCE_MASK`, `GET_ALL_CAPS`) until
-    /// a subsequent refresh publishes a verified `Loaded` mapping.
-    Invalidated,
 }
 
 /// Bytes and words of the GPU object that no routine of this driver produces. The values a
@@ -3150,9 +3146,6 @@ impl GpuFacts {
             // With the mapping unknown the class list is taken as unaffected, which holds
             // unless every copy engine is stubbed.
             CeState::NotLoaded | CeState::Unknown => Stage::Swept(fuse),
-            // Failed post-switch snapshot: stub all 9 copy engines so copy-class admission is
-            // blocked until a subsequent refresh reads back a verified CE mapping.
-            CeState::Invalidated => Stage::Loaded(fuse, 0x1ff),
         })
     }
     /// The class database the engine table is built from; unknown on GV100 when the copy-engine
@@ -3176,7 +3169,7 @@ impl GpuFacts {
     }
     /// Big page size of a space that names none on this chip (`vaspace::default_big_page`).
     pub fn default_big_page(&self) -> u32 {
-        vaspace::default_big_page(self.mmu_format(), true)
+        vaspace::default_big_page(self.mmu_format())
     }
     /// The space a device of VA mode 0 or 1 is constructed with on this chip.
     pub fn default_space(&self) -> VaSpace {
@@ -12824,7 +12817,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                 );
                 status::OK
             }
-            ctrl_ext3::CMD_CE_2A02 if gpu.ce == CeState::Invalidated => status::INVALID_STATE,
             ctrl_ext3::CMD_CE_2A02 if let CeState::Loaded(mapping) = gpu.ce => {
                 if params.len() < 8 {
                     return status::INVALID_ARGUMENT;
@@ -12852,7 +12844,6 @@ impl<const N: usize, A: RmAlloc> Objects for Bound<'_, N, A> {
                     None => status::NOT_SUPPORTED,
                 },
                 CeState::NotLoaded => status::NOT_SUPPORTED,
-                CeState::Invalidated => status::INVALID_STATE,
             },
             // 0x20800406 `_nv058659rm` [A]: NV2080_CTRL_CMD_TIMER_GET_GPU_CPU_TIME_CORRELATION_INFO
             // (264 bytes). `source` at +0 (u8), `count` at +1 (u8 <= 16), pairs `(cpu, gpu)` at

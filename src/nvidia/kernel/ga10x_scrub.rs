@@ -333,7 +333,7 @@ fn init_inner(g: &mut Ga10xGpu) -> Result<(), i32> {
     g.arm_scrub_watch(chid);
     g.scrub.engine = engine;
     g.scrub.copy_class = copy_class;
-    g.scrub.work_token = objs::work_submit_token_for(g, runlist, chid);
+    g.scrub.work_token = nv_rs_core::gpu::gsp_engine_topology::work_submit_token(runlist, chid);
 
     g.scrub.inst_pa = g.mem.alloc(0x1000, 0x1000).ok_or(ENOMEM)?;
     g.scrub.userd_pa = g.mem.alloc(0x1000, 0x1000).ok_or(ENOMEM)?;

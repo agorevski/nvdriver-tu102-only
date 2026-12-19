@@ -1,7 +1,6 @@
 //! Borrow the live owner's engine observations; never infer a runlist from
 //! architecture identity. Keep the existing UVM projection distinct from the
 //! stricter work-submit path.
-use super::chip_arch::BootId;
 use super::ga10x_gsp::nv2080_to_rm_engine_type;
 
 /// A provider defines the exact translation for its engine namespace.
@@ -87,32 +86,16 @@ impl<'a, M: EngineMapping> EngineTopology<'a, M> {
             .map(|w| w >> (index % 32) & 1 != 0)
     }
 
-    pub fn work_submit_token(
-        &self,
-        policy: DoorbellPolicy,
-        client_engine: u32,
-        chid: u32,
-    ) -> Option<u32> {
+    pub fn work_submit_token(&self, client_engine: u32, chid: u32) -> Option<u32> {
         let runlist = self.observed_runlist(client_engine)?;
-        Some(policy.encode(runlist, chid))
+        Some(work_submit_token(runlist, chid))
     }
 }
 
-/// Reusable submission interface, independent of the reported runlist.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum DoorbellPolicy {
-    Legacy,
-    Runlist,
-}
-
-impl DoorbellPolicy {
-    pub const fn for_existing_boot(_boot: BootId) -> Self {
-        Self::Legacy
-    }
-
-    pub const fn encode(self, runlist: u8, chid: u32) -> u32 {
-        ((matches!(self, Self::Runlist) as u32) << 30) | ((runlist as u32) << 16) | (chid & 0xfff)
-    }
+/// `NV_VIRTUAL_FUNCTION_DOORBELL` work-submit token of `(runlist, chid)` in the TU102 layout
+/// (`kfifoGenerateWorkSubmitTokenHal_TU102`): runlist in bits 16..23, channel in bits 0..11.
+pub const fn work_submit_token(runlist: u8, chid: u32) -> u32 {
+    ((runlist as u32) << 16) | (chid & 0xfff)
 }
 
 #[cfg(test)]
@@ -148,15 +131,11 @@ mod tests {
                     t.reported_capability(client).unwrap_or(false),
                     client < 96 && caps[(client / 32) as usize] >> (client % 32) & 1 != 0
                 );
-                for policy in [DoorbellPolicy::Legacy, DoorbellPolicy::Runlist] {
-                    for chid in [0, 1, 0xfff, 0x1000, u32::MAX] {
-                        assert_eq!(
-                            t.work_submit_token(policy, client, chid),
-                            expected.map(|rl| u32::from(policy == DoorbellPolicy::Runlist) << 30
-                                | u32::from(rl) << 16
-                                | (chid & 0xfff))
-                        );
-                    }
+                for chid in [0, 1, 0xfff, 0x1000, u32::MAX] {
+                    assert_eq!(
+                        t.work_submit_token(client, chid),
+                        expected.map(|rl| u32::from(rl) << 16 | (chid & 0xfff))
+                    );
                 }
             }
         }
@@ -187,10 +166,7 @@ mod tests {
         assert_eq!(ext.reported_capability(127), Some(true));
         assert_eq!(ext.reported_capability(126), Some(false));
         assert_eq!(ext.reported_capability(128), None);
-        assert_eq!(
-            ext.work_submit_token(DoorbellPolicy::Runlist, 0x1000, 7),
-            Some(0x4049_0007)
-        );
+        assert_eq!(ext.work_submit_token(0x1000, 7), Some(0x0049_0007));
         assert!(EngineTopology::with_mapping(&runlists, &valid[..127], &caps, Extension).is_none());
         let old = EngineTopology::new(&[0; 64], &[false; 64], &[0; 3]);
         assert_eq!(old.observed_runlist(0x1000), None);

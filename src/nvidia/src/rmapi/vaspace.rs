@@ -83,9 +83,6 @@ pub const BIG_PAGE_128K: u32 = 0x2_0000;
 /// Coverage of one big or small page table (a version 2 PDE0 entry).
 pub const PAGE_TABLE_COVERAGE: u32 = 0x20_0000;
 pub const COMPRESSION_PAGE: u32 = 0x1_0000;
-/// Compression page size of GM10x and GM20x: `1 << 0x11`, MemorySystem HAL +0xed8
-/// `_nv044825rm` (set for these chips in `_nv005939rm`) through `_nv044827rm`.
-pub const COMPRESSION_PAGE_V1: u32 = 0x2_0000;
 
 /// Bits of the address space of a chip's GMMU format: `virtAddrBitHi + 1` of the root
 /// level. It is the `vaBitCount` of 0x801806 (`_nv034588rm`) and the width the constructor
@@ -95,8 +92,7 @@ pub const COMPRESSION_PAGE_V1: u32 = 0x2_0000;
 /// other format keeps the 49 bits established on GV100; version 3 was not examined.
 pub const fn va_bits(format: MmuFormat) -> u32 {
     match format {
-        MmuFormat::Ver1 => 40,
-        MmuFormat::Ver2 | MmuFormat::Ver3 => 49,
+        MmuFormat::Ver2 => 49,
     }
 }
 
@@ -107,17 +103,10 @@ pub const fn va_limit_max(format: MmuFormat) -> u64 {
 }
 
 /// Big page size of a space whose constructor block names none (`bigPageSize` 0), and of
-/// the default space of a device. `per_space_big_page` is whether the chip's instance
-/// block selects the big page size per space (`ChipProfile::supports_per_vas_big_page`:
-/// GM20x and later; GM107 and GM108 have one chip-wide setting).
-///
-/// Version 1 without the per-space bit (GM10x): 128 KiB, read from stock's 0x801806
-/// replies on GM107 silicon (see the module text). Everything else: 64 KiB, established
-/// on GV100 and not measured on GM20x.
-pub const fn default_big_page(format: MmuFormat, per_space_big_page: bool) -> u32 {
+/// the default space of a device: 64 KiB.
+pub const fn default_big_page(format: MmuFormat) -> u32 {
     match format {
-        MmuFormat::Ver1 if !per_space_big_page => BIG_PAGE_128K,
-        MmuFormat::Ver1 | MmuFormat::Ver2 | MmuFormat::Ver3 => BIG_PAGE_64K,
+        MmuFormat::Ver2 => BIG_PAGE_64K,
     }
 }
 
@@ -290,18 +279,7 @@ pub fn va_caps(space: &VaSpace, format: MmuFormat, params: &mut [u8]) -> NvStatu
     // `_nv034588rm` takes these from the level records of the format: the top bit of the
     // big page table's level + 1, the page sizes above the big page, the compression page.
     let (pde_bits, larger_pages, compression) = match format {
-        // `_nv040761rm`: both page tables of a PDE end at bit bigPageShift + 9. There is
-        // no 2 MiB page (`_nv005794rm` clears KernelGmmu +0x6728 for these chips).
-        MmuFormat::Ver1 => (
-            if space.big_page == BIG_PAGE_128K {
-                27
-            } else {
-                26
-            },
-            0,
-            COMPRESSION_PAGE_V1,
-        ),
-        MmuFormat::Ver2 | MmuFormat::Ver3 => (21, PAGE_TABLE_COVERAGE, COMPRESSION_PAGE),
+        MmuFormat::Ver2 => (21, PAGE_TABLE_COVERAGE, COMPRESSION_PAGE),
     };
     let coverage = 1u32 << pde_bits;
     // vaBitCount, pdeCoverageBitCount, num4KPageTableFormats.
@@ -495,164 +473,59 @@ mod tests {
             quad(&caps, 184),
         )
     }
-    /// GM10x/GM20x: `_nv040761rm` gives the root level bits 39..bigPageShift+10 and both
-    /// page tables bits bigPageShift+9 down to bigPageShift (big) or 12 (4 KiB), 8-byte
-    /// entries. `_nv034588rm` derives every number of the reply from those records.
-    #[test]
-    fn version_1_spaces_have_the_gm10x_geometry() {
-        for (big, pde_bits, small_table) in
-            [(BIG_PAGE_64K, 26, 0x2_0000), (BIG_PAGE_128K, 27, 0x4_0000)]
-        {
-            let mut params = block(0, 0, 0, 0);
-            put(&mut params, 32, big);
-            // An explicit size is taken on either kind of version 1 chip.
-            let default_big = if big == BIG_PAGE_64K {
-                BIG_PAGE_128K
-            } else {
-                BIG_PAGE_64K
-            };
-            let Ok(Constructed::New(space)) =
-                construct(&mut params, 2, None, MmuFormat::Ver1, default_big)
-            else {
-                panic!("refused");
-            };
-            // A size of 0 asks for the whole space: up to bit 39.
-            assert_eq!((space.start, space.limit), (0x10_0000, 0xff_ffff_ffff));
-            assert_eq!(quad(&params, 8), 0xff_fff0_0000);
-            let coverage = 1 << pde_bits;
-            assert_eq!(
-                caps_words(&space, MmuFormat::Ver1),
-                (
-                    [
-                        40,          // vaBitCount
-                        pde_bits,    // pdeCoverageBitCount
-                        1,           // num4KPageTableFormats
-                        big,         // bigPageSize
-                        0x2_0000,    // compressionPageSize (1 << 0x11, `_nv044825rm`)
-                        1,           // dualPageTableSupported
-                        big,         // idealVRAMPageSize
-                        0x2000,      // big page table: 1024 entries of 8 bytes
-                        coverage,    // and what it covers
-                        small_table, // 4 KiB page table bytes
-                        coverage,
-                    ],
-                    0x10_0000,
-                    0,
-                    // No 2 MiB pages on a version 1 chip (KernelGmmu +0x6728 = 0).
-                    SMALL_PAGE | u64::from(big),
-                )
-            );
-        }
-        assert_eq!(
-            VaSpace::device_default(MmuFormat::Ver1, BIG_PAGE_64K),
-            VaSpace {
-                limit: 0xff_ffff_ffff,
-                ..VaSpace::DEVICE_DEFAULT
-            }
-        );
-    }
-    /// Stock 580.178.04 on GM107 silicon (four Tesla M10 dies and a Quadro K1200, #1185):
-    /// the device default space and a new space with `bigPageSize` 0 both answer 0x801806
-    /// with 128 KiB big pages. GM20x has no such measurement and keeps 64 KiB.
-    #[test]
-    fn a_gm10x_space_that_names_no_big_page_gets_128k() {
-        assert_eq!(default_big_page(MmuFormat::Ver1, false), BIG_PAGE_128K);
-        assert_eq!(default_big_page(MmuFormat::Ver1, true), BIG_PAGE_64K);
-        for format in [MmuFormat::Ver2, MmuFormat::Ver3] {
-            for per_space in [false, true] {
-                assert_eq!(default_big_page(format, per_space), BIG_PAGE_64K);
-            }
-        }
-        let gm10x = default_big_page(MmuFormat::Ver1, false);
-        let mut params = block(0, 0, 0, 0);
-        let Ok(Constructed::New(space)) = construct(&mut params, 2, None, MmuFormat::Ver1, gm10x)
-        else {
-            panic!("refused");
-        };
-        // bigPageSize of the block stays 0: the constructor rewrites only vaBase and vaSize.
-        assert_eq!(word(&params, 32), 0);
-        assert_eq!(space, VaSpace::device_default(MmuFormat::Ver1, gm10x));
-        assert_eq!(
-            caps_words(&space, MmuFormat::Ver1),
-            (
-                [
-                    40,         // vaBitCount
-                    27,         // pdeCoverageBitCount
-                    1,          // num4KPageTableFormats
-                    0x2_0000,   // bigPageSize
-                    0x2_0000,   // compressionPageSize
-                    1,          // dualPageTableSupported
-                    0x2_0000,   // idealVRAMPageSize
-                    0x2000,     // big page table bytes
-                    0x800_0000, // and what it covers
-                    0x4_0000,   // 4 KiB page table bytes
-                    0x800_0000,
-                ],
-                0x10_0000, // vaRangeLo
-                0,
-                0x2_1000, // supportedPageSizeMask
-            )
-        );
-    }
     /// `_nv034563rm`: a limit above `(1 << (virtAddrBitHi + 1)) - 1` of the root level is
     /// refused with INVALID_ARGUMENT.
     #[test]
     fn a_limit_is_checked_against_the_root_level_of_the_format() {
         let whole = |format| (1u64 << va_bits(format)) - 0x10_0000;
-        for format in [MmuFormat::Ver1, MmuFormat::Ver2, MmuFormat::Ver3] {
-            let mut params = block(0, 0, whole(format), 0x10_0000);
-            assert!(construct(&mut params, 2, None, format, BIG_PAGE_64K).is_ok());
-            let mut params = block(0, 0, whole(format) + 1, 0x10_0000);
-            assert_eq!(
-                construct(&mut params, 2, None, format, BIG_PAGE_64K),
-                Err(status::INVALID_ARGUMENT)
-            );
-        }
-        // One byte past bit 39 is the first limit a version 1 chip refuses.
-        let mut params = block(0, 0, whole(MmuFormat::Ver1) + 1, 0x10_0000);
-        assert!(construct(&mut params, 2, None, MmuFormat::Ver2, BIG_PAGE_64K).is_ok());
-        assert_eq!(va_bits(MmuFormat::Ver1), 40);
+        let format = MmuFormat::Ver2;
+        let mut params = block(0, 0, whole(format), 0x10_0000);
+        assert!(construct(&mut params, 2, None, format, BIG_PAGE_64K).is_ok());
+        let mut params = block(0, 0, whole(format) + 1, 0x10_0000);
+        assert_eq!(
+            construct(&mut params, 2, None, format, BIG_PAGE_64K),
+            Err(status::INVALID_ARGUMENT)
+        );
     }
     /// The numbers the GV100 oracle established stay as they are for every other format.
     #[test]
     fn version_2_and_3_spaces_keep_the_49_bit_geometry() {
-        for format in [MmuFormat::Ver2, MmuFormat::Ver3] {
-            for big in [BIG_PAGE_64K, BIG_PAGE_128K] {
-                let mut params = block(0, 0, 0, 0);
-                put(&mut params, 32, big);
-                let Ok(Constructed::New(space)) =
-                    construct(&mut params, 2, None, format, BIG_PAGE_64K)
-                else {
-                    panic!("refused");
-                };
-                assert_eq!((space.start, space.limit), (0x10_0000, (1 << 49) - 1));
-                assert_eq!(
-                    caps_words(&space, format),
-                    (
-                        [
-                            49,
-                            21,
-                            1,
-                            big,
-                            0x1_0000,
-                            1,
-                            big,
-                            0x20_0000 / big * 8,
-                            0x20_0000,
-                            0x1000,
-                            0x20_0000,
-                        ],
-                        0x10_0000,
-                        0,
-                        0x20_1000 | u64::from(big),
-                    )
-                );
-            }
+        let format = MmuFormat::Ver2;
+        for big in [BIG_PAGE_64K, BIG_PAGE_128K] {
+            let mut params = block(0, 0, 0, 0);
+            put(&mut params, 32, big);
+            let Ok(Constructed::New(space)) = construct(&mut params, 2, None, format, BIG_PAGE_64K)
+            else {
+                panic!("refused");
+            };
+            assert_eq!((space.start, space.limit), (0x10_0000, (1 << 49) - 1));
             assert_eq!(
-                VaSpace::device_default(format, default_big_page(format, true)),
-                VaSpace::DEVICE_DEFAULT
+                caps_words(&space, format),
+                (
+                    [
+                        49,
+                        21,
+                        1,
+                        big,
+                        0x1_0000,
+                        1,
+                        big,
+                        0x20_0000 / big * 8,
+                        0x20_0000,
+                        0x1000,
+                        0x20_0000,
+                    ],
+                    0x10_0000,
+                    0,
+                    0x20_1000 | u64::from(big),
+                )
             );
         }
+        assert_eq!(
+            VaSpace::device_default(format, default_big_page(format)),
+            VaSpace::DEVICE_DEFAULT
+        );
+
         assert_eq!(VaSpace::DEVICE_DEFAULT.limit, 0x1_ffff_ffff_ffff);
     }
     #[test]

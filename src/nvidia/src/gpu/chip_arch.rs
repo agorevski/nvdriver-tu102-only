@@ -409,12 +409,8 @@ pub fn execute_ga10x_top<B: Ga10xTopBus>(bus: &mut B, cfg: &Ga10xTopConfig<'_>) 
 /// GPU MMU page-table format version.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MmuFormat {
-    /// Kepler / Maxwell (2-level PDE/PTE, 8-byte entries, 40-bit VA).
-    Ver1,
-    /// Pascal / Volta / Turing / Ampere / Ada (5-level 49-bit VA).
+    /// Turing (5-level 49-bit VA).
     Ver2,
-    /// Hopper / Blackwell (5-level 57-bit VA, 512 MiB pages).
-    Ver3,
 }
 
 /// Static HAL profile for a discrete GPU chip in NVIDIA 580.178.04.

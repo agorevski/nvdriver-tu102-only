@@ -1,64 +1,6 @@
 use super::*;
 
 #[test]
-fn resolve_modeset_bar1_window_fails_closed_without_a_verified_runtime_map() {
-    let pci_bar1 = 0x27cb_0000_0000u64;
-    let id_base = 2 * 1024 * 1024;
-    let id_252m = 252 * 1024 * 1024;
-
-    // Verified 256 MiB BAR1 identity map: exposes `[pci_bar1 + 2 MiB, +252 MiB)`.
-    assert_eq!(
-        resolve_modeset_bar1_window(
-            pci_bar1,
-            RuntimeBar1Window::Mapped {
-                base: id_base,
-                bytes: id_252m,
-            },
-        ),
-        (pci_bar1 + id_base, id_252m)
-    );
-
-    // Failed/unestablished runtime identity map on a 256 MiB BAR1 board must report 0 mapped
-    // bytes so modeset refuses BAR1-mappable allocations instead of using raw PCI BAR1.
-    assert_eq!(
-        resolve_modeset_bar1_window(pci_bar1, RuntimeBar1Window::Unmapped),
-        (pci_bar1, 0)
-    );
-
-    // Zero-length or missing-BAR mapped descriptors also fail closed.
-    assert_eq!(
-        resolve_modeset_bar1_window(
-            pci_bar1,
-            RuntimeBar1Window::Mapped {
-                base: id_base,
-                bytes: 0,
-            },
-        ),
-        (pci_bar1, 0)
-    );
-    assert_eq!(
-        resolve_modeset_bar1_window(
-            0,
-            RuntimeBar1Window::Mapped {
-                base: id_base,
-                bytes: id_252m,
-            },
-        ),
-        (0, 0)
-    );
-    assert_eq!(
-        resolve_modeset_bar1_window(
-            u64::MAX - 0x1000,
-            RuntimeBar1Window::Mapped {
-                base: id_base,
-                bytes: id_252m,
-            },
-        ),
-        (0, 0)
-    );
-}
-
-#[test]
 fn bar1_identity_offset_checked_enforces_mapped_extent_on_256mib_bar1() {
     let id_base = 2 * 1024 * 1024;
     let id_252m = 252 * 1024 * 1024;

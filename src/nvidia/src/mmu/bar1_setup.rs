@@ -27,40 +27,6 @@ pub const fn dual_entry_words(pieces: Option<u64>, table: Option<u64>) -> (u64, 
     (low, high)
 }
 
-/// Result of inspecting a GPU's runtime BAR1 identity map before resolving the
-/// physical BAR1 aperture exposed to `nvidia_rs_modeset` (`modeset_bar1_window`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RuntimeBar1Window {
-    /// Verified runtime BAR1 identity window: VRAM `[0, bytes)` is mapped at
-    /// `pci_bar1 + base`.
-    Mapped { base: u64, bytes: u64 },
-    /// Runtime manages the BAR1 page tables for this GPU (e.g. Volta GV100 / GSP-RM),
-    /// but no identity window was established (failed map or not yet brought up).
-    /// Must not fall back to the raw PCI BAR1 aperture.
-    Unmapped,
-}
-
-/// Resolves the physical `(bar1_phys_base, bar1_mapped_bytes)` window for the
-/// modeset VRAM allocator and BAR1 query paths.
-///
-/// A failed or unestablished runtime identity map (`RuntimeBar1Window::Unmapped`) never
-/// falls back to the raw PCI BAR1 aperture, so BAR1-mappable allocations and queries fail
-/// closed (`bar1_mapped == 0`) until a runtime BAR1 window is verified.
-pub const fn resolve_modeset_bar1_window(pci_bar1: u64, runtime: RuntimeBar1Window) -> (u64, u64) {
-    match runtime {
-        RuntimeBar1Window::Mapped { base, bytes } => {
-            if pci_bar1 == 0 || bytes == 0 {
-                return (pci_bar1, 0);
-            }
-            match pci_bar1.checked_add(base) {
-                Some(phys) => (phys, bytes),
-                None => (0, 0),
-            }
-        }
-        RuntimeBar1Window::Unmapped => (pci_bar1, 0),
-    }
-}
-
 /// Validates a video-memory BAR1 mapping range `[offset, offset + length)` against a
 /// runtime-managed BAR1 identity window (when `identity_bytes != 0`) and returns the
 /// BAR1 aperture offset `identity_base + offset`.

@@ -843,7 +843,7 @@ pub fn work_submit_token(
     chid: u32,
     time: u64,
 ) -> (u32, u64, [u8; NV_NOTIFICATION_BYTES]) {
-    let token = ((runlist & 0x7f) << 16) | (chid & 0xfff);
+    let token = super::gsp_engine_topology::work_submit_token((runlist & 0x7f) as u8, chid);
     let at = NOTIFICATION_WORK_SUBMIT_TOKEN * NV_NOTIFICATION_BYTES as u64;
     let rec = nv_notification(time, token, 0, WORK_SUBMIT_TOKEN_STATUS);
     (token, at, rec)
